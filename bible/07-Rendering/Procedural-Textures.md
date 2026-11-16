@@ -34,7 +34,8 @@ paint them. Their palette is the textures' own (`procPalette.js`).
   posts, a cap on every stone, or the face buried but its joints. A roof slab winter buries is snow all over, and a
   roof is one flat sheet of snow (`blanket` in `procPack.js`).
 - `recipes/procRooms.js` paints the rooms: upper face and wainscot, timber grids, trims, window, floor and ceiling,
-  set by set; the marble floors; the paintings. `recipes/procThings.js` paints the rest: solid colours, roofs, doors,
+  set by set, each face in its own shade rule (a floor of two - a checker, light insets - names two); the marble
+  floors, each slab a granite, a streaked stone or a veined marble in its rule; the paintings. `recipes/procThings.js` paints the rest: solid colours, roofs, doors,
   the dungeons' three sets, and the archives that stand alone, by kind and by the use the forges name a record for.
 - A painting shows its record's subject as Daggerfall does - a portrait, a profile, a figure, fruit, blooms, a field,
   a misty shore, trees at dusk - in its own shade rule, the rule's shades laid by where the subject's light falls,

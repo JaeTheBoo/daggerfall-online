@@ -10,73 +10,271 @@ import { trowel, plaster, mottle, blocks, rubble, planks, marble, tiles, cracks,
 import { timberFrame, band, windowAt, pillar, reliefFace, runes, shelves, frame } from '../procFeatures.js';
 
 /**
- * Each set's family by archive: `upper` and `lower` the wall's faces (`[face, material]`; no lower, the upper runs
- * down), `split` where they meet; `grid` a timber grid of panels (`panel` the panels' material); `posts` a timber post
- * at each side; `pillars` stone ones; `top` and `foot` trims; `runes` a carved band; `window` its kind; `floor` and
- * `ceiling` their `[kind, material]`; `first` and `second` what the first two walls carry (shelves, a relief, a
- * statue, an emblem).
+ * Each set's family by archive: `upper` and `lower` the wall's faces (`[face, material, shades]`, the shade rule
+ * optional; no lower, the upper runs down), `split` where they meet; `grid` a timber grid of panels; `posts` a timber
+ * post at each side; `pillars` stone ones; `top` and `foot` trims; `runes` a carved band; `window` its kind; `floor`
+ * and `ceiling` as the faces are (a second material and rule after, for a floor of two); `tones` other materials'
+ * rules; `first` and `second` what the first two walls carry (shelves, a relief, a statue, an emblem).
  */
 export const ROOM_FAMILIES = Object.freeze({
-  16: { upper: ['plaster', 'sandstone'], foot: 'brickTan', window: 'arch', floor: ['diamond', 'brickTan'], ceiling: ['panel', 'wood'] },
-  116: { upper: ['plaster', 'plasterWhite'], lower: ['blocks', 'stoneBlue'], split: 92, grid: 'woodDark', window: 'lattice', floor: ['planks', 'woodDark'], ceiling: ['panel', 'woodDark'] },
-  316: { upper: ['plaster', 'plasterGrey'], lower: ['vplanks', 'wood'], split: 80, posts: 'wood', top: 'woodDark', window: 'grid', floor: ['planks', 'woodOlive'], ceiling: ['panel', 'woodRed'] },
-  416: { upper: ['vplanks', 'wood'], lower: ['cobbles', 'stone'], split: 92, window: 'grid', floor: ['blocks', 'stoneDark'], ceiling: ['planks', 'woodPale'] },
-  28: { upper: ['adobe', 'adobe'], window: 'hole', floor: ['diagonal', 'wood'], ceiling: ['panel', 'woodPale'] },
-  128: { upper: ['plaster', 'clothBlue'], lower: ['blocks', 'stone'], split: 92, grid: 'wood', window: 'lattice', floor: ['planks', 'wood'], ceiling: ['panel', 'clothBlue'] },
-  328: { upper: ['plaster', 'plasterGrey'], grid: 'wood', window: 'grid', floor: ['planks', 'woodPale'], ceiling: ['shutters', 'woodDark'] },
-  428: { upper: ['plaster', 'clothBlue'], grid: 'woodDark', window: 'lattice', floor: ['planks', 'woodDark'], ceiling: ['shutters', 'woodDark'] },
-  37: { upper: ['granite', 'stoneBlue'], runes: 'stone', first: 'none', second: 'lion', window: 'lattice', floor: ['tiles', 'stoneDark'], ceiling: ['tiles', 'stoneDark'] },
-  137: { upper: ['granite', 'stoneDark'], runes: 'stone', second: 'man', window: 'lattice', floor: ['marble', 'marblePink'], ceiling: ['marble', 'marbleGreen'] },
-  337: { upper: ['granite', 'stoneDark'], runes: 'stone', frame: 'stone', first: 'shelves', second: 'lion', window: 'lattice', floor: ['marbleTiles', 'stone'], ceiling: ['marble', 'stone'] },
-  437: { upper: ['granite', 'stone'], runes: 'stone', frame: 'stone', first: 'shelves', second: 'lion', window: 'lattice', floor: ['marbleTiles', 'stone'], ceiling: ['marble', 'stone'] },
-  40: { upper: ['plaster', 'sandstone'], foot: 'brickTan', window: 'arch', floor: ['tiles', 'sandstone'], ceiling: ['panel', 'wood'] },
-  140: { upper: ['plaster', 'clothBlue'], lower: ['blocks', 'stone'], split: 92, grid: 'wood', window: 'lattice', floor: ['blocks', 'stoneDark'], ceiling: ['panel', 'wood'] },
-  340: { upper: ['bricks', 'brickDark'], lower: ['vplanks', 'wood'], split: 80, window: 'lattice', floor: ['blocks', 'brickDark'], ceiling: ['panel', 'wood'] },
-  440: { upper: ['plaster', 'marbleTeal'], top: 'clothBlue', window: 'lattice', floor: ['tiles', 'clothBlue'], ceiling: ['plaster', 'clothBlue'] },
-  44: { upper: ['plaster', 'sandstone'], top: 'stoneGreen', window: 'arch', floor: ['tiles', 'marbleTeal'], ceiling: ['plaster', 'sandstone'] },
-  144: { upper: ['plaster', 'adobe'], top: 'gold', foot: 'gold', window: 'grid', floor: ['cobbles', 'stone'], ceiling: ['plaster', 'adobe'] },
-  344: { upper: ['plaster', 'plasterWhite'], lower: ['vplanks', 'wood'], split: 80, cracked: true, window: 'lattice', floor: ['planks', 'wood'], ceiling: ['shutters', 'woodDark'] },
-  444: { upper: ['panelled', 'wood'], lower: ['vplanks', 'woodDark'], split: 92, window: 'lattice', floor: ['tiles', 'stone'], ceiling: ['planks', 'wood'] },
-  60: { upper: ['plaster', 'adobe'], lower: ['vplanks', 'woodDark'], split: 100, posts: 'wood', window: 'lattice', floor: ['blocks', 'stoneDark'], ceiling: ['panel', 'wood'] },
-  160: { upper: ['plaster', 'adobe'], pillars: 'stone', window: 'grid', floor: ['blocks', 'stoneDark'], ceiling: ['panel', 'wood'] },
-  360: { upper: ['plaster', 'plasterGrey'], posts: 'wood', cracked: true, window: 'lattice', floor: ['blocks', 'stoneDark'], ceiling: ['panel', 'wood'] },
-  460: { upper: ['blocks', 'stone'], window: 'gothic', floor: ['blocks', 'stoneDark'], ceiling: ['planks', 'woodRed'] },
-  63: { upper: ['marble', 'marbleTeal'], window: 'gothic', floor: ['diamond', 'gold'], ceiling: ['blocks', 'stoneDark'] },
-  163: { upper: ['granite', 'stoneDark'], frame: 'stone', first: 'statue', window: 'tall', floor: ['blocks', 'stoneDark'], ceiling: ['panel', 'wood'] },
-  363: { upper: ['marble', 'marbleTeal'], window: 'gothic', floor: ['diamond', 'gold'], ceiling: ['blocks', 'stoneDark'] },
-  463: { upper: ['marble', 'marblePink'], lower: ['vplanks', 'wood'], split: 104, posts: 'wood', second: 'emblem', window: 'gothic', floor: ['tiles', 'marblePink'], ceiling: ['panel', 'marblePink'] },
-  66: { upper: ['adobe', 'adobe'], cracked: true, window: 'hole', floor: ['crossed', 'woodPale'], ceiling: ['diagonal', 'woodDark'] },
-  166: { upper: ['plaster', 'plasterGrey'], lower: ['cobbles', 'stone'], split: 92, posts: 'wood', window: 'lattice', floor: ['planks', 'woodDark'], ceiling: ['shutters', 'woodDark'] },
-  366: { upper: ['planks', 'wood'], lower: ['planks', 'woodPale'], split: 80, window: 'lattice', floor: ['blocks', 'stoneDark'], ceiling: ['planks', 'woodPale'] },
-  466: { upper: ['vplanks', 'woodDark'], lower: ['cobbles', 'stoneDark'], split: 100, window: 'lattice', floor: ['blocks', 'stoneDark'], ceiling: ['shutters', 'woodDark'] },
+  16: {
+    upper: ['plaster', 'sandstone', 'snd 3.1 .8/.5 *.64, pch 1.7 .3/1.2 *.36'], foot: 'brickTan', window: 'arch',
+    floor: ['diamond', 'brickTan', 'pch 3.3 .7/1.3 *.65, snd 3.5 .7/4.1 *.35'], ceiling: ['panel', 'woodPale', 'snd 3.2 .2/2 *.77, pch 2.9 .5/4.2 *.23'],
+  },
+  116: {
+    upper: ['plaster', 'plasterWhite', 'gry .4 .2/2.1, ~lav 2.4 1/3.8 *.067'], lower: ['blocks', 'stoneBlue', 'gry 9.7 1/1 *.5, snd 10 .7/5 *.36, pch 14.3 .9/.2 *.14'], split: 92, grid: 'woodDark', window: 'lattice',
+    tones: { woodDark: 'snd 14.9 .6/5 *.7, pch 13.6 .6/.2 *.3' },
+    floor: ['planks', 'woodDark', 'snd 14.3 .2/2.8 *.44, pch 14.4 .9/.2 *.3, org 11.5 1.5/.2 *.26'], ceiling: ['panel', 'woodDark', 'rbr 10.5 .3/1 *.38, pch 14.6 2.9/.2 *.33, red 13.3 .3/.5 *.16, snd 14.5 .2/.4 *.13'],
+  },
+  316: {
+    upper: ['plaster', 'plasterGrey', 'gry 6.2 .2/1 *.7, lav 4.4 .2/1.2 *.3'], lower: ['vplanks', 'wood', 'pch 8.4 .7/1.2 *.76, snd 14.2 3.2/1.1 *.24'], split: 80, posts: 'wood', top: 'woodDark', window: 'grid',
+    floor: ['planks', 'woodOlive', 'snd 12.9 .8/.9 *.74, pch 12.6 .2/1.5 *.26'], ceiling: ['panel', 'woodRed', 'pch 11.7 2.3/.4, ~rbr 8.1 .4/.8 *.027'],
+  },
+  416: {
+    upper: ['vplanks', 'wood', 'pch 8.3 .7/1.3, ~rbr 7.2 .1/1.9 *.064'], lower: ['cobbles', 'stone', 'gry 8.1 .6/3.9 *.67, lav 12.6 3.3/.2 *.33'], split: 92, window: 'grid',
+    floor: ['blocks', 'stoneDark', 'tea 14.4 .2/.2 *.48, org 11.5 3.8/.3 *.25, gry 12.8 .2/1.8 *.15, lav 14 .4/.9 *.11'], ceiling: ['planks', 'woodPale', 'snd 10.9 1.8/.2'],
+  },
+  28: { upper: ['adobe', 'adobe', 'snd 9.7 1.2/.6'], window: 'hole', floor: ['diagonal', 'wood', 'snd 7.3 .6/3.4, ~pch 12.6 3.9/.5 *.059'], ceiling: ['panel', 'woodPale', 'snd 8.8 1.6/1 *.53, pch 8.5 .4/3.5 *.47'] },
+  128: {
+    upper: ['plaster', 'clothBlue', 'blu 11.3 1/1.3 *.55, lav 8.1 2/3.5 *.45'], lower: ['blocks', 'stone', 'lav 8.2 1.8/2.4 *.7, snd 8.9 .5/2.8 *.3'], split: 92, grid: 'wood', window: 'lattice',
+    tones: { wood: 'snd 10.6 1.4/2.3 *.6, pch 14.8 5/.2 *.4' },
+    floor: ['planks', 'wood', 'pch 13.3 3/1.5 *.86, snd 15 3.3/.2 *.14'], ceiling: ['panel', 'clothBlue', 'blu 12.1 .9/1.5 *.77, pch 13.8 4.3/.2 *.12, snd 9.4 .2/2.7 *.11'],
+  },
+  328: {
+    upper: ['plaster', 'plasterGrey', 'gry 6.5 .6/.7 *.67, lav 4.6 .3/1 *.33'], grid: 'wood', window: 'grid', tones: { wood: 'pch 13.5 1.7/.3 *.8, snd 11.4 .9/1.5 *.2' },
+    floor: ['planks', 'woodPale', 'snd 8.4 .6/1.1 *.84, org 4.3 .6/.3 *.16'], ceiling: ['shutters', 'woodDark', 'snd 15 .8/.2 *.39, pch 14.5 1.2/.2 *.38, org 10.5 1.1/.6 *.23'],
+  },
+  428: {
+    upper: ['plaster', 'clothBlue', 'blu 8.8 .4/.5 *.75, gry 6.4 .4/.7 *.25'], grid: 'woodDark', window: 'lattice', tones: { woodDark: 'snd 14.7 .5/1.2 *.55, pch 14.4 1.1/.2 *.45' },
+    floor: ['planks', 'woodDark', 'rbr 12.4 1.4/.5 *.65, red 14 .2/.2 *.2, org 9 .2/.2 *.15'], ceiling: ['shutters', 'woodDark', 'snd 15 .8/.2 *.41, pch 14.5 1.2/.2 *.37, org 10.4 1/.8 *.22'],
+  },
+  37: {
+    upper: ['granite', 'stoneBlue', 'lav 11.6 1.3/.3 *.62, gry 12.7 1.4/.2 *.38, ~blu 11.7 3.5/1.3 *.052, ~tea 12.1 3.6/1.2 *.042'], runes: 'stone', first: 'none', second: 'lion', window: 'lattice',
+    floor: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, ~tea 14.5 .6/.2 *.096'], ceiling: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, ~tea 14.5 .6/.2 *.096'],
+  },
+  137: {
+    upper: ['granite', 'stoneDark', 'gry 13.6 3.7/.2 *.43, tea 13.8 .2/.5 *.33, lav 14.5 2.4/.2 *.24'], runes: 'stone', second: 'man', window: 'lattice',
+    floor: ['checker', 'marbleGold', 'pch 11.6 3.7/.2, ~org 3 1.2/1.2 *.07', 'marbleBlack', 'gry 15 3/.2 *.7, lav 14.3 1.7/.3 *.3'], ceiling: ['marble', 'marbleGreen', 'sag 9.8 1.3/.9 *.61, grs 12.4 .3/.4 *.39'],
+  },
+  337: {
+    upper: ['granite', 'stoneDark', 'gry 11.8 1.4/.3 *.42, lav 12.6 5/.2 *.28, pch 11.5 .6/2.9 *.17, org 8.4 5/3.3 *.13'], runes: 'stone', frame: 'stone', first: 'shelves', second: 'lion', window: 'lattice',
+    floor: ['marbleTiles', 'stone', 'lav 5.7 1/1.7 *.63, gry 8.8 1.4/1.5 *.37'], ceiling: ['marble', 'stone', 'lav 5.8 .9/1.4 *.63, gry 8.6 1.2/1.5 *.37'],
+  },
+  437: {
+    upper: ['granite', 'stone', 'gry 11.8 1.4/.3 *.42, lav 12.6 5/.2 *.28, pch 11.5 .6/2.9 *.17, org 8.4 5/3.3 *.13'], runes: 'stone', frame: 'stone', first: 'shelves', second: 'lion', window: 'lattice',
+    floor: ['marbleTiles', 'stone', 'lav 5.7 1/1.7 *.63, gry 8.8 1.4/1.5 *.37'], ceiling: ['marble', 'stone', 'lav 5.8 .9/1.4 *.63, gry 8.6 1.2/1.5 *.37'],
+  },
+  40: {
+    upper: ['plaster', 'sandstone', 'snd 3.6 1.1/.2 *.72, pch 1.9 .5/.9 *.28'], foot: 'brickTan', window: 'arch',
+    floor: ['tiles', 'sandstone', 'snd 7.1 1.3/1.8 *.83, pch 6.2 .2/2.2 *.17'], ceiling: ['panel', 'woodPale', 'snd 5.4 .3/1.5 *.79, pch 5.7 .2/3.5 *.21'],
+  },
+  140: {
+    upper: ['plaster', 'clothBlue', 'blu 11.3 1/1.3 *.55, lav 6.1 .6/4.7 *.45'], lower: ['blocks', 'stone', 'lav 8.2 1.8/2.6 *.83, snd 9.2 .5/2.7 *.17'], split: 92, grid: 'wood', window: 'lattice',
+    tones: { wood: 'snd 10.7 1.4/2.2 *.65, pch 14.8 5/.2 *.35' },
+    floor: ['blocks', 'stoneDark', 'blu 14.1 .6/.6 *.54, org 11 5/.6 *.31, tea 13.6 .4/1 *.16'], ceiling: ['panel', 'wood', 'rbr 10.5 .3/1 *.38, pch 14.6 3/.2 *.33, red 13.5 .4/.3 *.16, snd 14.5 .2/.4 *.13'],
+  },
+  340: {
+    upper: ['bricks', 'brickDark', 'red 12.9 3.2/.4'], lower: ['vplanks', 'wood', 'pch 8.4 .7/1.2, ~rbr 7.3 .1/1.9 *.081, ~org 6.4 .6/.2 *.05'], split: 80, window: 'lattice',
+    floor: ['blocks', 'brickDark', 'red 13.6 .8/.4 *.71, org 11.5 5/.3 *.29'], ceiling: ['panel', 'wood', 'pch 13.7 2.7/.2 *.83, snd 14 .5/.5 *.17'],
+  },
+  440: {
+    upper: ['plaster', 'marbleTeal', 'tea 8.3 .7/.7 *.89, blu 12.6 2.8/.2 *.11'], top: 'clothBlue', window: 'lattice',
+    floor: ['insets', 'stoneDark', 'org 11 5/.4 *.75, gry 14.6 1.3/.2 *.25, ~grs 13.5 .2/.2 *.088', 'glassBlue', 'blu 1.9 .6/.5 *.55, tea 1.6 .3/.8 *.45'], ceiling: ['plaster', 'clothBlue', 'blu 8.3 .5/1.4'],
+  },
+  44: {
+    upper: ['plaster', 'sandstone', 'snd 2.3 .2/.8 *.68, pch 2.5 .5/.3 *.32'], top: 'stoneGreen', window: 'arch',
+    floor: ['tiles', 'marbleTeal', 'tea 9.4 1.4/1.7, ~blu 13.9 2.8/.4 *.044'], ceiling: ['plaster', 'sandstone', 'snd 4.3 .8/.5 *.62, pch 3.3 .6/.6 *.2, org 10 1/2 *.12, red 13 .5/.5 *.06'],
+  },
+  144: { upper: ['plaster', 'adobe', 'snd 5.5 .9/2'], top: 'gold', foot: 'gold', window: 'grid', floor: ['octagons', 'stone', 'gry 6.5 1.2/.7 *.84, sag 2.4 .2/.9 *.16, ~mau 4.7 1.1/2.9 *.042'], ceiling: ['plaster', 'adobe', 'snd 8.1 .7/1.7'] },
+  344: {
+    upper: ['plaster', 'plasterWhite', 'gry 3.1 1.1/.8 *.8, lav 2.5 .2/1.2 *.2'], lower: ['vplanks', 'wood', 'snd 9.7 .9/1.1 *.83, pch 6.6 .3/.8 *.17'], split: 80, cracked: true, window: 'lattice',
+    floor: ['planks', 'wood', 'snd 9.5 .9/1'], ceiling: ['shutters', 'woodDark', 'snd 13.3 2.1/1.2 *.81, pch 13.8 1.8/.2 *.19'],
+  },
+  444: {
+    upper: ['panelled', 'wood', 'snd 6.3 .2/1.7'], lower: ['vplanks', 'woodDark', 'snd 11.9 1.5/.3'], split: 92, window: 'lattice',
+    floor: ['ring', 'stone', 'gry 12.5 3.2/.3 *.85, snd 12.8 .4/.8 *.15, ~mau 10.2 4.1/1.9 *.097, ~lav 3.5 1.4/3 *.058'], ceiling: ['planks', 'wood', 'snd 10.7 2.6/.4'],
+  },
+  60: {
+    upper: ['plaster', 'adobe', 'org 5.5 1/.6 *.72, pch 7.6 1.9/5 *.28'], lower: ['vplanks', 'woodDark', 'snd 15 1.5/.2 *.46, pch 14.5 1.4/.2 *.4, rbr 9.6 .3/.8 *.14'], split: 100, posts: 'wood', window: 'lattice', pane: [6, 6, 58, 88],
+    floor: ['blocks', 'stoneDark', 'org 9.5 1/1.2 *.87, lav 14.1 .4/.2 *.13'], ceiling: ['panel', 'wood', 'snd 10.4 2.4/1.3 *.8, pch 10.4 .2/2.6 *.2'],
+  },
+  160: {
+    upper: ['plaster', 'adobe', 'pch 11.9 1.1/.5, ~rbr 11.5 .6/1.4 *.071'], pillars: 'stone', window: 'grid', pane: [14, 10, 50, 78], tones: { stone: 'gry 10.1 3.2/2.6' },
+    floor: ['blocks', 'stoneDark', 'org 10.8 2/.2 *.74, gry 14.3 .9/.7 *.26'], ceiling: ['panel', 'wood', 'snd 11.8 4.1/5 *.67, pch 14.5 1.2/.3 *.33'],
+  },
+  360: {
+    upper: ['plaster', 'plasterGrey', 'lav 2.9 .5/2.4 *.75, gry 3.5 .3/3.6 *.25'], grid: 'wood', cracked: true, window: 'lattice', pane: [8, 6, 56, 84], tones: { wood: 'pch 13.5 1.6/.3' },
+    floor: ['blocks', 'stoneDark', 'gry 12.4 .5/1.2 *.5, lav 12 .2/.2 *.5'], ceiling: ['panel', 'wood', 'snd 13.3 2.1/1.2 *.81, pch 13.8 1.8/.2 *.19'],
+  },
+  460: {
+    upper: ['blocks', 'stone', 'lav 8.3 1.8/3.6 *.76, gry 12.6 1.3/1.1 *.24'], window: 'gothic',
+    floor: ['blocks', 'stoneDark', 'org 10.8 2/.2 *.74, gry 14.3 .9/.7 *.26'], ceiling: ['planks', 'woodRed', 'pch 8.2 .7/3.7 *.58, rbr 10.7 2.9/1.2 *.32, snd 12.6 1.5/.2 *.11'],
+  },
+  63: {
+    upper: ['marble', 'marbleTeal', 'tea 11.6 1.9/1.4 *.81, gry 7.5 5/5 *.19'], window: 'gothic',
+    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['blocks', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2'],
+  },
+  163: {
+    upper: ['granite', 'stoneDark', 'gry 10.9 1.1/.9 *.58, lav 8.3 .2/2.8 *.42'], frame: 'stone', first: 'statue', window: 'tall',
+    floor: ['blocks', 'stoneDark', 'tea 14.4 .2/.2 *.47, org 11.5 3.4/.3 *.27, gry 12.6 .2/2 *.15, lav 14 .4/.9 *.11'], ceiling: ['panel', 'wood', 'snd 11.8 4.1/5 *.67, pch 14.5 1.2/.3 *.33'],
+  },
+  363: {
+    upper: ['marble', 'marbleTeal', 'tea 11.6 1.9/1.4 *.81, gry 7.5 5/5 *.19'], window: 'gothic',
+    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['blocks', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2'],
+  },
+  463: {
+    upper: ['marble', 'marblePink', 'mau 2.2 .9/1.1 *.62, gry 2.9 1.1/2 *.38'], lower: ['vplanks', 'wood', 'snd 10.3 1.2/.9 *.82, pch 13.5 .7/.8 *.18'], split: 104, posts: 'wood', second: 'emblem', window: 'gothic', pane: [18, 16, 46, 60],
+    floor: ['marbleTiles', 'marblePink', 'mau 13.7 2.2/.2 *.72, pch 13.8 .7/1.3 *.17, snd 10.6 1/2.5 *.11'], ceiling: ['panel', 'marblePink', 'snd 10.7 2.5/.2 *.46, mau 1.5 .3/1.8 *.38, gry 2.3 .2/2.1 *.16'],
+  },
+  66: {
+    upper: ['adobe', 'adobe', 'snd 10.7 1.1/.9 *.62, pch 13.5 4/.3 *.38'], cracked: true, window: 'hole',
+    floor: ['crossed', 'woodPale', 'snd 7.3 2.3/1.8'], ceiling: ['diagonal', 'woodPale', 'snd 5.8 1/5 *.86, pch 13.7 .9/.3 *.14'],
+  },
+  166: {
+    upper: ['plaster', 'plasterGrey', 'gry 6.4 .5/.7 *.7, lav 4.6 .3/.9 *.3'], lower: ['cobbles', 'stone', 'gry 6.6 .7/.7 *.5, snd 14.6 .5/.6 *.3, lav 4.4 .2/1.1 *.2'], split: 92, posts: 'wood', window: 'lattice',
+    floor: ['planks', 'woodDark', 'pch 14.5 2.9/.2 *.41, rbr 10.9 .5/.2 *.3, snd 14.7 .3/1.1 *.16, red 13 .2/.2 *.12'], ceiling: ['shutters', 'woodDark', 'snd 15 .8/.2 *.41, pch 14.5 1.2/.2 *.37, org 10.4 1/.8 *.22'],
+  },
+  366: {
+    upper: ['planks', 'wood', 'pch 8.2 .6/1.4, ~rbr 7.5 .2/2.6 *.083, ~org 6.5 .2/.2 *.051'], lower: ['planks', 'woodPale', 'snd 8.2 1.6/1 *.88, pch 9 1.1/.8 *.12'], split: 80, window: 'lattice',
+    floor: ['blocks', 'stoneDark', 'pch 13.5 .2/.3 *.65, snd 12.8 .2/.3 *.19, org 10.6 1.1/.2 *.16'], ceiling: ['planks', 'woodPale', 'snd 8.2 1.6/1 *.84, pch 11.4 1.9/.2 *.16'],
+  },
+  466: {
+    upper: ['vplanks', 'woodDark', 'snd 15 .7/.2 *.41, org 11.6 1.7/.2 *.3, pch 14.3 .9/.2 *.29'], lower: ['cobbles', 'stoneDark', 'org 11.5 1.6/.2 *.35, snd 15 2.3/.2 *.23, pch 13.6 .5/.6 *.15, lav 11.5 1.6/1.9 *.14, gry 14.7 2.6/.2 *.12'], split: 100, window: 'lattice',
+    floor: ['blocks', 'stoneDark', 'tea 14.4 .2/.2 *.47, org 11.5 3.4/.3 *.27, gry 12.6 .2/2 *.15, lav 14 .4/.9 *.11'], ceiling: ['shutters', 'woodDark', 'snd 15 1/.2 *.4, pch 14.6 1.3/.2 *.37, org 10.2 .9/.9 *.22'],
+  },
 });
 
-/** The marble floors' four slabs, by archive: each record's marble. */
+/** The marble floors' four slabs by archive: each record's kind - a speckled granite, a streaked stone (its grain
+ *  'level' or slanting), a veined marble - and its shade rule. */
 const MARBLE_FLOORS = {
-  41: ['marbleBlack', 'marbleTeal', 'marble', 'marblePink'],
-  141: ['marblePink', 'marble', 'marbleRed', 'marblePink'],
-  341: ['stone', 'marble', 'marblePink', 'marbleGreen'],
-  441: ['stone', 'marble', 'marblePink', 'marbleGreen'],
+  41: [
+    ['granite', 'gry 15 .9/.2 *.69, tea 14.9 .4/.2 *.17, org 8.4 .3/.2 *.13, ~pch 15 .8/0 *.077, ~mau 12.9 1.6/0 *.034'],
+    ['granite', 'lav 11.6 1.2/.3 *.65, gry 12.5 1.1/.3 *.35, ~blu 11.7 3.5/.5 *.095, ~tea 7.6 1.4/2.6 *.024'],
+    ['level', 'gry 1.3 .6/1.3 *.86, sag 0 .2/.4 *.14, ~mau .3 .1/.7 *.057'],
+    ['streaked', 'mau 6.1 1.1/.9 *.6, snd 8.6 1.2/1.5 *.4, ~pch 8.1 2.1/2.3 *.098'],
+  ],
+  141: [
+    ['streaked', 'gry 8.5 .8/2.1 *.64, snd 9.2 1.1/3.3 *.21, mau 7.7 1.6/3.6 *.15, ~pch 14 1.6/.4 *.067'],
+    ['granite', 'gry 1.1 .5/1.3 *.89, lav .6 .5/.5 *.11, ~sag 0 .2/.2 *.095'],
+    ['granite', 'gry 10.5 2.9/.7 *.55, snd 9.1 .7/2 *.26, mau 8.6 2.8/.6 *.19'],
+    ['granite', 'mau 5.6 1.8/2.6 *.53, gry 6.3 1.8/2.4 *.3, snd 11 2.2/.9 *.17, ~pch 12.1 4.4/1.2 *.043'],
+  ],
+  341: [
+    ['streaked', 'gry 7.6 1/1.3, ~sag 4.8 1.1/1.3 *.067'],
+    ['veined', 'gry 3.2 1.2/.8, ~lav 2.9 .8/2 *.061'],
+    ['streaked', 'gry 9 1.9/1.3 *.88, mau 6.9 1.7/1.8 *.12, ~snd 10.1 2.4/2 *.065'],
+    ['granite', 'grs 14.7 .3/.3 *.47, org 8.3 2.1/.4 *.35, gry 15 .6/.2 *.18, ~tea 14.5 .6/.2 *.086, ~pch 15 .2/0 *.085, ~sag 10.2 2.5/1.5 *.039'],
+  ],
 };
+MARBLE_FLOORS[441] = MARBLE_FLOORS[341];
 
-/** A family's materials. */
-function roomMats(family) {
+/** A family's materials, those of the record's faces drawn in the faces' rules, each face's `:dim` (its joints and
+ *  grout) ranked with it; `faces` the record's face entries. */
+function roomMats(family, faces = []) {
   const names = new Set(['black', 'mortar', 'glassBlue', 'glassDark', 'iron', 'wood', 'woodDark', 'stone', 'bronze', 'clothRed', 'clothGreen', 'clothPurple', 'glassCyan', 'petalYellow', 'gold']);
   for (const key of ['upper', 'lower', 'floor', 'ceiling']) if (family[key]) names.add(family[key][1]);
   for (const key of ['grid', 'posts', 'pillars', 'top', 'foot', 'runes', 'frame']) if (typeof family[key] === 'string') names.add(family[key]);
+  const rules = { ...family.tones };
+  for (const face of faces) {
+    if (face?.[2]) rules[face[1]] = face[2];
+    if (face?.[4]) rules[face[3]] = face[4];
+    if (face?.[3]) names.add(face[3]);
+  }
   const list = [...names];
-  return materials([...list, ...list.filter((n) => !['black', 'gold', 'bronze'].includes(n)).map((n) => `${n}:dim`)]);
+  const specs = new Map();
+  const own = (name) => {
+    const base = name.split(':')[0];
+    if (!rules[base]) return name;
+    if (!specs.has(base)) specs.set(base, shadeSpec(rules[base]));
+    const spec = specs.get(base);
+    return [name, RAMPS[base], spec.runs, spec.counts];
+  };
+  return materials([...list, ...list.filter((n) => !['black', 'gold', 'bronze'].includes(n)).map((n) => `${n}:dim`)].map(own));
 }
 
-/** A face of `kind` in `matName` over the box: the wall's upper or lower part, a floor, a ceiling. */
-export function paintSurfaceKind(surf, mats, kind, matName, seed, box) {
+/** A face of `kind` in `matName` over the box: the wall's upper or lower part, a floor, a ceiling; `otherName` the
+ *  second material of a floor of two (a checker's other slabs, the insets). */
+export function paintSurfaceKind(surf, mats, kind, matName, seed, box, otherName) {
   const mat = mats[matName],
-    dim = mats[`${matName}:dim`] ?? mats.black;
+    dim = mats[`${matName}:dim`] ?? mats.black,
+    other = mats[otherName] ?? mat;
   const x0 = box?.x0 ?? 0,
     y0 = box?.y0 ?? 0,
     x1 = box?.x1 ?? surf.w,
     y1 = box?.y1 ?? surf.h;
+  const midX = (x0 + x1) / 2,
+    midY = (y0 + y1) / 2;
   switch (kind) {
+    case 'checker':
+      // four slabs, two of each marble, corner to corner
+      for (const [right, lower] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const quarter = { x0: right ? midX : x0, y0: lower ? midY : y0, x1: right ? x1 : midX, y1: lower ? y1 : midY };
+        marble(surf, { mat: right === lower ? mat : other, veins: right === lower ? 0.12 : 0.22, seed: seed + right * 2 + lower, base: 0.55, amp: 0.2, sharp: 14 }, quarter);
+      }
+      tiles(surf, { nx: 2, ny: 2, gap: 1, groutMat: dim, groutTone: 0.1, relief: 0.4 }, box);
+      break;
+    case 'insets':
+      // a dark stone floor, a small light square set in the middle of each of its four slabs
+      mottle(surf, { mat, base: 0.45, amp: 0.15, cells: 6, fine: 0.08, seed }, box);
+      tiles(surf, { nx: 4, ny: 4, gap: 1, groutMat: dim, groutTone: 0.15, relief: 0.3 }, box);
+      for (const insetX of [x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75])
+        for (const insetY of [y0 + (y1 - y0) * 0.25, y0 + (y1 - y0) * 0.75])
+          surf.each((x, y, i) => {
+            surf.mat[i] = other;
+            surf.tone[i] = 0.55 + hash01(seed, x, y) * 0.2 - (Math.abs(x + 0.5 - insetX) + Math.abs(y + 0.5 - insetY)) * 0.02;
+            surf.height[i] = 0.6;
+          }, insetX - (x1 - x0) * 0.11, insetY - (y1 - y0) * 0.11, insetX + (x1 - x0) * 0.11, insetY + (y1 - y0) * 0.11);
+      break;
+    case 'octagons':
+    case 'ring': {
+      // tiles laid with octagons, small dark squares between their corners; or one great ring over four slabs
+      const cells = kind === 'octagons' ? 4 : 1,
+        cellW = (x1 - x0) / cells,
+        cellH = (y1 - y0) / cells;
+      mottle(surf, { mat, base: 0.5, amp: 0.15, cells: 6, fine: 0.06, seed }, box);
+      surf.each(
+        (x, y, i) => {
+          const across = (((x + 0.5 - x0) % cellW) / cellW) * 2 - 1,
+            down = (((y + 0.5 - y0) % cellH) / cellH) * 2 - 1;
+          const octagon = Math.max(Math.abs(across), Math.abs(down), (Math.abs(across) + Math.abs(down)) * 0.72);
+          if (kind === 'octagons') {
+            surf.tone[i] += octagon > 0.98 ? -0.3 : 0.12 - octagon * 0.1;
+            surf.height[i] = octagon > 0.98 ? -0.4 : 0.4;
+          } else if (Math.abs(octagon - 0.62) < 0.1) {
+            surf.tone[i] += 0.35;
+            surf.height[i] += 0.6;
+          }
+        },
+        x0,
+        y0,
+        x1,
+        y1,
+      );
+      tiles(surf, { nx: kind === 'octagons' ? 4 : 2, ny: kind === 'octagons' ? 4 : 2, gap: 1, groutMat: dim, groutTone: 0.15, relief: 0.4 }, box);
+      break;
+    }
+    case 'streaked':
+    case 'level': {
+      // a stone's grain in streaks, slanting or level, wandering a little
+      const across = (x, y) => (kind === 'level' ? y : x + y);
+      surf.each(
+        (x, y, i) => {
+          const wander = fbm(seed, x, y, surf.w, surf.h, { cells: 3, octaves: 3 });
+          const streak = Math.sin(((across(x, y) * Math.PI * 2) / surf.h) * 5 + wander * 14);
+          surf.mat[i] = mat;
+          surf.tone[i] = 0.5 + streak * 0.18 + (wander - 0.5) * 0.4 + (hash01(seed + 1, x, y) - 0.5) * 0.2;
+          surf.height[i] = streak * 0.2;
+        },
+        x0,
+        y0,
+        x1,
+        y1,
+      );
+      break;
+    }
+    case 'veined':
+      marble(surf, { mat, veins: 0.25, seed, base: 0.55, amp: 0.15, sharp: 14 }, box);
+      break;
     case 'plaster':
       trowel(surf, { mat, seed, cells: 9, cloud: 0.8, texel: 0.1, count: 5, wid: 2, amp: 0.7 }, box);
       break;
@@ -174,22 +372,25 @@ export function paintSurfaceKind(surf, mats, kind, matName, seed, box) {
 export function paintRoom(ctx) {
   const { archive, record, width, height, seed } = ctx;
   if (MARBLE_FLOORS[archive]) {
-    const name = MARBLE_FLOORS[archive][record % 4];
-    const mats = materials([name, 'black']);
+    const [kind, rule] = MARBLE_FLOORS[archive][record % 4];
+    const spec = shadeSpec(rule);
+    const mats = materials([['slab', RAMPS.marble, spec.runs, spec.counts], ['slab:dim', RAMPS.marble, spec.runs, spec.counts], 'black']);
     const surf = new Surface(width, height);
-    marble(surf, { mat: mats[name], veins: 0.16 + (record % 2) * 0.08, seed, base: 0.55, amp: 0.14, sharp: 20, dark: record === 0 });
+    paintSurfaceKind(surf, mats, kind, 'slab', seed);
     return { surf, mats, finish: { strength: 0.5, contrast: 0.45 } };
   }
   const family = ROOM_FAMILIES[archive];
   if (!family) return null;
-  const mats = roomMats(family);
-  const surf = new Surface(width, height);
   // the floor and the ceiling: the square records past the three walls
   if (record >= 3 || height < 96) {
-    const [kind, mat] = record === 4 ? family.ceiling : family.floor;
-    paintSurfaceKind(surf, mats, kind, mat, seed);
+    const face = record === 4 ? family.ceiling : family.floor;
+    const mats = roomMats(family, [face]);
+    const surf = new Surface(width, height);
+    paintSurfaceKind(surf, mats, face[0], face[1], seed, undefined, face[3]);
     return { surf, mats, finish: { strength: 0.6 } };
   }
+  const mats = roomMats(family, [family.upper, family.lower]);
+  const surf = new Surface(width, height);
   const split = family.lower ? (family.split ?? 80) : height;
   paintSurfaceKind(surf, mats, family.upper[0], family.upper[1], seed, { x0: 0, y0: 0, x1: width, y1: split });
   if (family.lower) {
@@ -215,18 +416,19 @@ export function paintRoom(ctx) {
   if (sight === 'lion' || sight === 'man') reliefFace(surf, 12, 10, 52, 64, { mat: sight === 'lion' ? mats.bronze : mats.stone, kind: sight === 'lion' ? 'beast' : 'man', base: 0.45 });
   if (sight === 'statue') reliefFace(surf, 14, 12, 50, 110, { mat: mats.stone, kind: 'man', base: 0.5 });
   if (sight === 'emblem') reliefFace(surf, 18, 24, 46, 60, { mat: mats.gold, kind: 'demon', base: 0.5 });
-  if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed);
+  if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed, family.pane);
   grime(surf, { k: 0.04, blot: 0.2, seed });
   return { surf, mats, finish: { strength: 0.7 }, window: record === 2 };
 }
 
-/** A room's window, its glass the night's blue. */
-function paintRoomWindow(surf, mats, kind, width, seed) {
+/** A room's window, its glass the night's blue; `pane` the box of a great window filling most of the wall, its
+ *  glass the night's deeper blue. */
+function paintRoomWindow(surf, mats, kind, width, seed, pane) {
   if (kind === 'hole') {
     windowAt(surf, 22, 44, 42, 66, { kind: 'arch', frame: mats.black, frameTone: 0.3, glass: mats.glassDark, glassTone: 0.02, frameW: 2, seed });
     return;
   }
-  const box = kind === 'tall' ? [20, 16, 44, 104] : kind === 'gothic' ? [18, 18, 46, 76] : kind === 'arch' ? [8, 30, 56, 66] : [12, 28, 52, 66];
+  const box = pane ?? (kind === 'tall' ? [20, 16, 44, 104] : kind === 'gothic' ? [18, 18, 46, 76] : kind === 'arch' ? [8, 30, 56, 66] : [12, 28, 52, 66]);
   windowAt(surf, box[0], box[1], Math.min(width, box[2]), box[3], {
     kind: kind === 'grid' ? 'grid' : kind === 'arch' ? 'arch' : kind === 'gothic' ? 'gothic' : 'lattice',
     head: kind === 'arch' ? 'round' : kind === 'gothic' ? 'pointed' : undefined,
@@ -235,7 +437,7 @@ function paintRoomWindow(surf, mats, kind, width, seed) {
     frame: mats.wood,
     frameTone: 0.5,
     glass: mats.glassBlue,
-    glassTone: 0.4,
+    glassTone: pane ? 0.12 : 0.4,
     lead: mats.iron,
     leadTone: 0.65,
     frameW: 3,
