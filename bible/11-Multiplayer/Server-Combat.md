@@ -2433,8 +2433,14 @@ When Strikes spell rides its blow, counted on the stand-in and added to the blow
 
 A swing also names the piece it struck with (`hw` its template and material, `hu` its id, or `hb` the bare hand), as
 a hit on a held foe does (`game-server/src/seatHand.js` handWeapon). The server rolls the named piece where the
-record's pack holds it, so a weapon drawn since the last save swings as itself. A piece the pack does not hold rolls
-as the record's held weapon.
+record's pack holds it. A piece the pack does not hold rolls nothing and is marked for asking again (below).
+
+A blow the fold may be too old for is answered as nothing and named in the answer's `st`: a piece the pack does not
+hold, a spell the book does not hold, an item's cast from a piece it lacks, a shaft with no bow or past its rounds, a
+cast the pool cannot pay. Nothing is spent for it: no bank, round, wear or magicka. The room's door asks the
+character's home once more by its revision (`bossDoor.js`). On a newer save it asks the blow once more, with that save,
+so a piece drawn or a spell learnt since the save lands as itself. With no newer save the blow lands nothing. One read
+a character is in flight at a time.
 
 A shaft names the technique its bow loosed it by and its press (`tc`, `tu`), as the shaft that met the body carries
 them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot looses shafts, and the server reads
@@ -2573,7 +2579,13 @@ nothing.
 A cast from a piece spends its wear: the record's condition, less 10 a use, as a seat's `_use` counts it. A
 shaft spends one of the rounds the record holds for its bow, real or conjured. A new record folded starts both counts
 again from what it holds. The game server tells no home of a round or wear spent: they reach the home through the
-page's save. A magicka potion drunk in the fight is not credited.
+page's save.
+
+A magicka potion drunk where the game server rolls the blows asks the page's save soon
+(`src/scenes/gate/bossBlowTerms.js` bossSaves). A newer record that holds fewer magicka bottles than the last fold
+credits the pool a seat's declared potion for each (`PVP_VITALS.mpPotion`), up to its most. A cast the pool cannot pay
+asks the home again, as above, and is cast when a newer save's bottles pay it. A cast that comes before the save
+reaches the home lands nothing.
 
 ### Judged first, and one body of several
 

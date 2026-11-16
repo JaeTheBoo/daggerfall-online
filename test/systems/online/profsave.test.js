@@ -75,8 +75,8 @@ test('PROF-SAVE the host: every professions act that changes the save asks saveS
     assert.ok(at > 0, `${name} stands`);
     return w.slice(at, w.indexOf('\n  };\n', at));
   };
-  assert.match(w, /\n {2}const saveSoon = createSaveSoon\(\);\n/);
-  assert.ok(w.indexOf('const saveSoon = createSaveSoon();') < w.indexOf('  const profMint = ('), 'declared before the first act that asks it');
+  assert.match(w, /\n {2}const saveSoon = bossSaves\(createSaveSoon\(\)\);\n/);   // a boss fight's drink asks it too (gate/gateCourt.js bossSaves)
+  assert.ok(w.indexOf('const saveSoon = bossSaves(createSaveSoon());') < w.indexOf('  const profMint = ('), 'declared before the first act that asks it');
   assert.match(body('profMint'), /if \(got\) \{ townTalk\.say\([^\n]*\); saveSoon\.changed\(\); \}/, 'a withdrawal that took something');
   assert.match(body('profMintCraft'), /if \(kept\?\.fee > 0\) \{ deductGold\(playerEntity, Math\.min\(kept\.fee, totalGoldAmount\(playerEntity\)\)\); saveSoon\.changed\(\); \}/, 'a kept craft\'s fee');
   assert.match(body('profMintCraft'), /if \(pieces\.length\) \{ townTalk\.say\(craftedText\(pieces\)\); saveSoon\.changed\(\); \}/, 'a craft\'s pieces');

@@ -19,6 +19,7 @@ import { mintSiegeOrder } from '../../src/net/identityToken.js';
 import { siegeRoomKey, SIEGE_UNITS_PER_M, siegeNpcAt } from '../../src/net/siege/siegeRef.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { characterSave } from '../../tools/lib/playStage.mjs';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const NO_DATA = ARENA2 && existsSync(ARENA2) ? false : 'ARENA2_PATH is not set: the records fold on the game\'s files';
@@ -67,7 +68,8 @@ async function revolt(mode, { ci = CI(2), judge = true, kind = 'fighter', spells
   const r = /** @type {any} */ (fakeRoom(siegeRoomKey(SK, SW), { now: () => clock, vars: mode ? { BOSS_BLOWS: mode } : {} }));
   const kp = /** @type {CryptoKeyPair} */ (await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']));
   r.env.GATE_SIGNING_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
-  const save = await characterSave(ARENA2, { name: 'defender', kind, level: 10, spells });
+  // the record holds the blade its look shows and its swings name
+  const save = await characterSave(ARENA2, { name: 'defender', kind, level: 10, spells, kit: { worn: [createWeapon(LOOK.items[0].templateIndex, LOOK.items[0].material, () => 0.5)] } });
   const boss = createBossBlows({ arena2: ARENA2, rolls: seeded(7) });
   const asked = [];
   Object.assign(r.env, {

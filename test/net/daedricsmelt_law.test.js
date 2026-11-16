@@ -189,5 +189,5 @@ test('DAEDRIC-SMELT the Forge (ui/professions/profPages.js): a smelt\'s most is 
   assert.match(pages, /const daedricWaits = \(book\) => !!DAEDRIC_SMELT && smeltable\(DAEDRIC_SMELT, \(k\) => workOf\(book, k\), book\.embers\?\.\(\) \?\? null\) < 1;/);
   assert.match(pages, /    const most = smeltable\(r, held, embers\);/);
   const w = src('src/scenes/world.js');
-  assert.match(w, /  const saveSoon = createSaveSoon\(\);\n(?:  \/\/[^\n]*\n)*  carryHands\.embers = emberHands\(playerEntity, saveSoon\.changed\);/);
+  assert.match(w, /  const saveSoon = bossSaves\(createSaveSoon\(\)\);\n(?:  \/\/[^\n]*\n)*  carryHands\.embers = emberHands\(playerEntity, saveSoon\.changed\);/);
 });

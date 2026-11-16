@@ -31,6 +31,11 @@ let toldEvery = null;
 export function setPotionListener(fn) {
   toldEvery = typeof fn === 'function' ? fn : null;
 }
+/** Who hears every bottle drunk for a big boss's fight, by its kinds: my record saved soon (scenes/gate/bossBlowTerms.js). */
+let toldBoss = null;
+export function setBossPotionListener(fn) {
+  toldBoss = typeof fn === 'function' ? fn : null;
+}
 /** POTION-CLOCK: the doors a made level's law registers - whether potions are timed here, and who hears one drunk. */
 export function registerPotionClockHere(fn, told = null) {
   timedHere = typeof fn === 'function' ? fn : () => false;
@@ -92,6 +97,11 @@ export function pvpPotionDrunk(item, now = Date.now()) {
     toldEvery?.(potionKindsOf(item), item?.potionRecipeKey ?? 0);
   } catch {
     /* the count hears nothing; the bottle is drunk */
+  }
+  try {
+    toldBoss?.(potionKindsOf(item, true));
+  } catch {
+    /* the fight hears nothing; the bottle is drunk */
   }
   if (!clockRuns()) return;
   const kinds = potionKindsOf(item);

@@ -8,6 +8,7 @@
 import { bookSpellName, usedPart, hitHand } from '../../net/gsWire.js';
 import { gsSwingTerms, gsShaftTerms } from '../../net/gsSwingTerms.js';
 import { struckShaft } from '../../combat/arrowFlight.js';
+import { setBossPotionListener } from '../../combat/pvpPotions.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 
 /** Each fight's word of who rolls my blows, by the fight (the court, the Hour). @type {Map<string, () => boolean>} */
@@ -32,6 +33,22 @@ export const bossServed = () => {
   for (let i = 0; i < servedFns.length; i++) if (servedFns[i]()) return true;
   return false;
 };
+
+/** The page's save asked soon (systems/online/onlineCheckpoint.js createSaveSoon). @type {(() => unknown) | null} */
+let saveSoon = null;
+/**
+ * `soon` saves my record when I drink a magicka bottle where the game server rolls my blows: its pool is counted from
+ * the record its home holds, and a bottle that record no longer holds is credited there (game-server bossBlows.js).
+ * Answers `soon`. @template T @param {T} soon
+ */
+export function bossSaves(soon) {
+  const changed = /** @type {any} */ (soon)?.changed;
+  saveSoon = typeof changed === 'function' ? changed : null;
+  return soon;
+}
+setBossPotionListener((kinds) => {
+  if (kinds.includes('magicka') && bossServed()) saveSoon?.();
+});
 
 /**
  * An item's release `token` came from `item` in `items` (my pack), casting `spell`: its claims on a body name the

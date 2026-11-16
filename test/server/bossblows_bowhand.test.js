@@ -139,21 +139,23 @@ test('the body\'s share of its health, as its room holds it, is what a power rea
   assert.notEqual(seen[1], 0.25, 'worn for its own roll alone');
 });
 
-test('a swing names the piece it struck with: the record\'s pack\'s piece of that kind, else its held weapon; the bare hand a fist (mutants: the hand read; the hand rolled)', { skip: NO_DATA }, async (t) => {
+test('a swing names the piece it struck with: the record\'s pack\'s piece of that kind; one its pack does not hold rolls nothing and is marked for its home to be asked again; the bare hand a fist (mutants: the hand read; the hand rolled)', { skip: NO_DATA }, async (t) => {
   const used = [];
   registerFormulaOverride('calculateAttackDamage', (_a, _t, o) => (used.push(o.weapon ?? null), 10));
   t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  let stale = null;
   await quiet(async () => {
     const b = await folded('fighter', 9, seeded(1));
-    const held = equipTableOf(b.sheet)[EQUIP_SLOTS.RightHand];
     const dagger = createWeapon(WEAPONS.Dagger, 3, () => 0.5);
-    b.sheet.items.push(dagger);   // drawn from the pack since the page's last save
-    const terms = [{ hw: [dagger.templateIndex, dagger.material] }, { hw: [WEAPONS.Claymore, 6] }, { hb: 1 }, {}];
+    b.sheet.items.push(dagger);
+    const terms = [{ hw: [dagger.templateIndex, dagger.material] }, { hb: 1 }, {}];
     await rolled(b, terms.length, BOSS_KINDS.Melee, (i) => terms[i], (i) => 10_000 + i * 3000);
+    stale = await b.boss.answer({ f: 't', saves: [], blows: [{ q: 7, s: 'a', ci: b.ci, r: BOSS_KINDS.Melee, t: WARDEN, at: 40_000, hw: [WEAPONS.Claymore, 6] }], hurts: [] });
   });
   assert.equal(used[0]?.templateIndex, WEAPONS.Dagger, 'the dagger in its pack');
-  assert.equal(used[1]?.templateIndex, used[3]?.templateIndex, 'a piece its pack does not hold: its held weapon');
-  assert.equal(used[2], null, 'the bare hand');
+  assert.equal(used[1], null, 'the bare hand');
+  assert.notEqual(used[2], null, 'no hand named: its held weapon');
+  assert.deepEqual([stale.d, stale.st, used.length], [[[7, 0]], [7], 3], 'a piece its pack does not hold: nothing rolled, asked again');
 });
 
 test('a siege\'s swing by its way and its off hand, as its page rolls it; a shaft names neither; the off hand only for a pair (mutants: the way; the off hand; the hand named)', { skip: NO_DATA }, async () => {

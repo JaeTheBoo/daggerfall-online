@@ -534,15 +534,15 @@
   {
     "name": "RAID-arrows-uncounted",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (ammo.spent >= ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds' };",
-    "new": "    if (ammo.spent > ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds' };",
+    "old": "    if (ammo && ammo.spent >= ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds', ...(tech ? {} : { stale: true }) };",
+    "new": "    if (ammo && ammo.spent > ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds', ...(tech ? {} : { stale: true }) };",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
     "name": "RAID-arrows-unspent",
     "file": "game-server/src/bossBlows.js",
-    "old": "    ammo.spent++;",
-    "new": "    ammo.spent += 0;",
+    "old": "    if (ammo) ammo.spent++;",
+    "new": "    if (ammo) ammo.spent += 0;",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -555,15 +555,15 @@
   {
     "name": "RAID-wand-unworn",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (!(wear.left > 0)) return { d: 0, why: 'a cast from a piece worn past its use' };",
-    "new": "    if (!(wear.left > -1e9)) return { d: 0, why: 'a cast from a piece worn past its use' };",
+    "old": "  if (wear && !(wear.left > 0)) return { d: 0, why: 'a cast from a piece worn past its use' };",
+    "new": "  if (wear && !(wear.left > -1e9)) return { d: 0, why: 'a cast from a piece worn past its use' };",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
     "name": "RAID-wand-never-worn",
     "file": "game-server/src/bossBlows.js",
-    "old": "    wear.use();",
-    "new": "    void wear;",
+    "old": "  if (wear) wear.use();",
+    "new": "  if (wear) void wear;",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -576,22 +576,22 @@
   {
     "name": "RAID-magicka-unpaid",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay' };",
-    "new": "    if (cost > pool.max + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay' };",
+    "old": "  if (pool && !item && cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay', stale: true };",
+    "new": "  if (pool && !item && cost > pool.max + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay', stale: true };",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
     "name": "RAID-magicka-never-spent",
     "file": "game-server/src/bossBlows.js",
-    "old": "    poolTaken(pool, cost);",
-    "new": "    poolTaken(pool, 0);",
+    "old": "  else poolTaken(pool, cost);",
+    "new": "  else poolTaken(pool, 0);",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
     "name": "RAID-magicka-unknown-pays",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (!pool) return { d: 0, why: 'a cast with no count of its magicka' };",
-    "new": "    if (!pool) pool = { v: 1e9, max: 1e9, credit: 0, creditAt: 0, at, round: null };",
+    "old": "  if (!item && !pool) return { d: 0, why: 'a cast with no count of its magicka' };",
+    "new": "  if (!item && !pool) pool = { v: 1e9, max: 1e9, credit: 0, creditAt: 0, at, round: null };",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -604,8 +604,8 @@
   {
     "name": "RAID-magicka-no-regen",
     "file": "game-server/src/bossBlows.js",
-    "old": "    poolAccrued(pool, VIT_PVE.mpRegen, VIT_PVE.bank, at);",
-    "new": "    void at;",
+    "old": "  if (pool && !item) poolAccrued(pool, VIT_PVE.mpRegen, VIT_PVE.bank, at);",
+    "new": "  if (pool && !item) void at;",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -1278,8 +1278,8 @@
   {
     "name": "RAID8-shaft-volley-spends",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (tech?.rule.mech !== 'rain' && loose.opened) {",
-    "new": "    if (loose.opened) {",
+    "old": "    const ammo = tech?.rule.mech !== 'rain' && loose.opened ? roundsOf(clocks, sheet, bow) : null;",
+    "new": "    const ammo = loose.opened ? roundsOf(clocks, sheet, bow) : null;",
     "tests": ["test/server/bossblows_bowhand.test.js"]
   },
   {
@@ -1320,7 +1320,7 @@
   {
     "name": "RAID8-hand-unrolled",
     "file": "game-server/src/bossBlows.js",
-    "old": "    const weapon = handWeapon(RECORD_SEAT(sheet), handOfBlow(blow), weaponOf(sheet));",
+    "old": "    const weapon = handWeapon(RECORD_SEAT(sheet), hand, weaponOf(sheet));",
     "new": "    const weapon = weaponOf(sheet);",
     "tests": ["test/server/bossblows_bowhand.test.js"]
   },
@@ -1402,5 +1402,89 @@
     "old": "      const sp = bookSpellName(spell, book);",
     "new": "      const sp = null;",
     "tests": ["test/net/siege/seat2b_guards_client.test.js"]
+  },
+  {
+    "name": "RAID8-stale-pack",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (hand && !packHolds(sheet, hand)) return { d: 0, why: 'a piece its record\\'s pack does not hold', stale: true };",
+    "new": "    if (hand && !packHolds(sheet, hand) && false) return { d: 0, why: 'a piece its record\\'s pack does not hold', stale: true };",
+    "tests": ["test/server/bossblows_bowhand.test.js", "test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-stale-marked",
+    "file": "game-server/src/bossBlows.js",
+    "old": "        if (r.stale) st.push(b.q);",
+    "new": "        if (r.stale && false) st.push(b.q);",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-stale-book",
+    "file": "game-server/src/bossBlows.js",
+    "old": "stale: !!(blow.it ? !item : !sp) };",
+    "new": "stale: false };",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-stale-pool",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (pool && !item && cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay', stale: true };",
+    "new": "  if (pool && !item && cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay', stale: false };",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-bottle-credit",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (m && drunk > 0) m.v = Math.min(m.max, m.v + (drunk * m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);",
+    "new": "    if (m && drunk > 0 && false) m.v = Math.min(m.max, m.v + (drunk * m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-bottle-gone",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    const drunk = was ? magickaBottles(was.sheet) - magickaBottles(read.sheet) : 0;",
+    "new": "    const drunk = was ? 1 : 0;",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-door-asks-again",
+    "file": "server/src/bossDoor.js",
+    "old": "        if (tries === 0 && a.st.has(mine.q) && (await fresher(c, b.ci))) continue;",
+    "new": "        if (tries === 0 && a.st.has(mine.q) && (await fresher(c, b.ci)) && false) continue;",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-door-newer-only",
+    "file": "server/src/bossDoor.js",
+    "old": "          if (!r?.held || typeof r.rev !== 'string' || typeof r.save !== 'string' || r.rev === c.rev) return false;",
+    "new": "          if (!r?.held || typeof r.rev !== 'string') return false;",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-stale-law",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (!Array.isArray(st) || st.length > BOSS_BLOWS_MAX || !st.every((q) => intIn(q, 0, 0x7fffffff))) return null;",
+    "new": "  if (!Array.isArray(st)) return null;",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-drink-saved-served",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  if (kinds.includes('magicka') && bossServed()) saveSoon?.();",
+    "new": "  if (kinds.includes('magicka')) saveSoon?.();",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-drink-saved-magicka",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  if (kinds.includes('magicka') && bossServed()) saveSoon?.();",
+    "new": "  if (bossServed()) saveSoon?.();",
+    "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-drink-told",
+    "file": "src/combat/pvpPotions.js",
+    "old": "    toldBoss?.(potionKindsOf(item, true));",
+    "new": "    void toldBoss;",
+    "tests": ["test/server/bossblows_stale.test.js"]
   }
 ]
