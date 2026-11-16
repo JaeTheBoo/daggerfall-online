@@ -1181,8 +1181,8 @@
   {
     "name": "AGC-128-the-home-pays-on-no-seen-step",
     "file": "server/src/homeQuestGear.js",
-    "old": "if (!steps?.length || !steps.every((t) => t.some((x) => PLAY_RE.test(x)))) return null;",
-    "new": "if (!steps) return null;",
+    "old": "if (!watch && (!steps?.length || !steps.every((t) => t.some((x) => PLAY_RE.test(x))))) return null;",
+    "new": "if (!watch && !steps) return null;",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1327,6 +1327,195 @@
     "file": "game-server/src/questGear.js",
     "old": "payProfileOf(x).step <= payProfileOf(best).step",
     "new": "payProfileOf(x).step < payProfileOf(best).step",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-149-pieces-held-unread",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "if (held) return [[`h:${held[2]}.${held[3]}.${held[1]}`]];",
+    "new": "if (held) return TRUE;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-151-any-count-held-enough",
+    "file": "server/src/homeQuestGear.js",
+    "old": "return got >= n;",
+    "new": "return got > 0;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-152-the-group-not-compared",
+    "file": "server/src/homeQuestGear.js",
+    "old": "it.group === GROUP_OF[c] && ",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-153-a-quest-piece-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": "!it.questItem && ",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-154-a-summoned-piece-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": " && !it.timeForItemToDisappear",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-155-a-stack-counted-one",
+    "file": "server/src/homeQuestGear.js",
+    "old": "Number.isSafeInteger(it.stackCount) && it.stackCount > 1 ? it.stackCount : 1",
+    "new": "1",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-156-the-wagon-not-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": ", ...(Array.isArray(save?.wagonItems) ? save.wagonItems : [])",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-157-held-atoms-kept",
+    "file": "server/src/homeQuestGear.js",
+    "old": ".map((w) => w.filter((a) => !a.startsWith('h:')))",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-158-the-home-copy-not-asked",
+    "file": "server/src/homeQuestGear.js",
+    "old": "heldWays(gear.steps, saveOf(h.save))",
+    "new": "gear.steps",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-159-the-mark-unread",
+    "file": "server/src/homeQuestGear.js",
+    "old": "if (gear.watch && !questWatchedFree(book, take.s, m.o)) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-160-the-mark-unkept",
+    "file": "server/src/homeQuestGear.js",
+    "old": "return { book: questWatchedPaid(next, take.s, m.o), gear: gear.pieces };",
+    "new": "return { book: next, gear: gear.pieces };",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-161-the-watched-mint-unflagged",
+    "file": "server/src/homeQuestGear.js",
+    "old": "h.flags = flagsWith(h.flags, 'watch-ending-gear');",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-162-the-second-unflagged",
+    "file": "server/src/homeQuestGear.js",
+    "old": "h.flags = flagsWith(h.flags, 'watch-ending-gear-again');",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-163-the-mark-not-in-the-book",
+    "file": "src/net/realm/questBook.js",
+    "old": "if (eg.length) out.eg = eg;",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-164-the-mark-uncut",
+    "file": "src/net/realm/questBook.js",
+    "old": ".slice(-QUEST_WATCHED_MAX);",
+    "new": ";",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-165-the-mark-by-script-alone",
+    "file": "src/net/realm/questBook.js",
+    "old": ".includes(`${s}|${o}`);",
+    "new": ".some((k) => k.startsWith(`${s}|`));",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-166-the-judge-watches-none",
+    "file": "game-server/src/questGear.js",
+    "old": "const watch = !steps.length;",
+    "new": "const watch = false;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-167-no-way-holds-every-sibling",
+    "file": "game-server/src/questGear.js",
+    "old": "const holds = (a, b) => a.length > 0 && a.every(",
+    "new": "const holds = (a, b) => a.every(",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-168-the-held-atom-refused",
+    "file": "src/net/realm/questBook.js",
+    "old": "|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
+    "new": ")$/;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-169-the-held-atom-no-play",
+    "file": "server/src/homeQuestGear.js",
+    "old": "const PLAY_RE = /^(k\\d{1,5}|b|r|d|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
+    "new": "const PLAY_RE = /^(k\\d{1,5}|b|r|d)$/;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-170-a-watched-answer-read-as-steps",
+    "file": "server/src/homeQuestGear.js",
+    "old": "const steps = watch ? [[]] : stepsOf(out?.steps);",
+    "new": "const steps = stepsOf(out?.steps);",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]

@@ -43,8 +43,8 @@ export const QUEST_FOES_MAX = 8;
 export const STEPS_TERMS_MAX = 8;
 export const STEPS_ATOMS_MAX = 6;
 /** A step's atom: a kill of a kind, the questor's seat, another building, a building of another town, a dungeon, a
- *  quest piece packed. */
-export const STEP_ATOM_RE = /^(k\d{1,5}|q|b|r|d|i:[\w$.-]{1,48})$/;
+ *  quest piece packed; where an ending's gear is asked, pieces held as it ends (its group, template and count). */
+export const STEP_ATOM_RE = /^(k\d{1,5}|q|b|r|d|i:[\w$.-]{1,48}|h:\d{1,3}\.\d{1,5}\.\d{1,5})$/;
 /** The longest seat a take keeps. */
 const ROOM_MAX = 160;
 /** The most gold one item of a quest is minted at. */
@@ -206,8 +206,9 @@ function stepsBookOf(v) {
 /** `v` as the foe kinds a take keeps: distinct, each a kind's id. @param {unknown} v @returns {number[]} */
 const foesOf = (v) => [...new Set((Array.isArray(v) ? v : []).filter((t) => within(t, 65_535)))].slice(0, QUEST_FOES_MAX);
 /**
- * The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`, the scripts whose named piece was taken `nm`.
- * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[], nm?: string[] }} QuestBook
+ * The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`, the scripts whose named piece was taken `nm`,
+ * the endings whose gear was paid on the page's word alone `eg` (`script|ending`, questWatchedPaid).
+ * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[], nm?: string[], eg?: string[] }} QuestBook
  */
 /** `v` as a quest book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {QuestBook | null} */
 export function questBookOf(v) {
@@ -234,6 +235,8 @@ export function questBookOf(v) {
   if (dn.length) out.dn = [...dn];
   const nm = [...new Set((Array.isArray(o.nm) ? o.nm : []).filter((s) => typeof s === 'string' && NAME_RE.test(s)))].slice(-QUEST_NAMED_MAX);
   if (nm.length) out.nm = nm;
+  const eg = [...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k)))].slice(-QUEST_WATCHED_MAX);
+  if (eg.length) out.eg = eg;
   return Object.keys(out).length ? out : null;
 }
 /** The open take of script `s` in `b`'s takes, or undefined: an ended take kept for its gear is no quest running.
@@ -494,6 +497,17 @@ export function questWon(book, s, { prints, named, steps, rooms }) {
   if (!won) return null;
   return questBookOf({ ...b, t: (b.t ?? []).map((x) => (x === take ? won : x)), dn: [...(b.dn ?? []), doneKey(take.s, take.n)].slice(-QUEST_DONE_MAX) });
 }
+
+/** The most endings a book keeps as paid on the page's word: far more than the scripts that have such an ending. */
+export const QUEST_WATCHED_MAX = 64;
+const WATCHED_RE = /^[\w$-]{1,48}\|[\w-]{1,48}$/;
+/** Whether ending `o` of script `s`, which shows the server no step of its play, may still pay its gear: once a
+ *  character, so a quest taken and ended at once again pays its gold and items but no second set.
+ *  @param {QuestBook | null} book @param {string} s @param {string} o */
+export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).includes(`${s}|${o}`);
+/** `book` with ending `o` of script `s` paid on the page's word. @param {QuestBook | null} book @param {string} s
+ *  @param {string} o @returns {QuestBook | null} */
+export const questWatchedPaid = (book, s, o) => questBookOf({ ...book, eg: [...(questBookOf(book)?.eg ?? []), `${s}|${o}`] });
 
 /** Whether an ending of script `s` may bear its name: its named piece was never taken, nor waits in an ended take.
  *  @param {QuestBook | null} book @param {string} s */

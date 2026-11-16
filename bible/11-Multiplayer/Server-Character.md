@@ -1747,9 +1747,19 @@ met in a building of another town: the take marks `so` when its seat's town diff
 is held on the task that hands it over, since pieces are minted at the take.
 
 **An ending with no seen way of its own** stands on the quest's own reward steps: the ways its gold and pieces are
-paid on that keep such a step (`questRewardWays`), and mints at its own step. Where those show none either, it mints
-nothing, and the home refuses a judge answer with an empty way. Of the 352 endings that pay gear, 321 are seen, 9
-stand on the reward and 22 mint nothing.
+paid on that keep such a step (`questRewardWays`), and mints at its own step. The home refuses a judge answer with an
+empty way unless the judge says the ending is watched.
+
+**Pieces held as an ending is told.** A script's `player possesses` asks pieces held (`h:` group, template and count).
+The home asks it of its own copy of the pack and the wagon when the ending is told (`heldWays`). A stack counts its
+size; a quest's own piece and a summoned one count nothing. A way whose pieces are not held is dropped, and with none
+left the ending pays no gear.
+
+**Watched endings.** An ending whose play and reward show the server no step is watched (`watch`). Its gear goes at
+once, but only once a character for that script and ending. The quest book keeps each pair paid so (`eg`,
+`questWatchedPaid`), and the mark rides the held clock. Each such mint is flagged and logged as `watch-ending-gear`,
+and a second end is flagged as `watch-ending-gear-again` and pays no gear. Its gold and items pay as before. Of the
+352 endings that pay gear, 321 are seen on their own steps, 4 on pieces held, 9 on the reward, and 18 are watched.
 
 **Endings the server cannot tell apart.** Which ending the quest settled on is the page's word, held to that
 ending's steps. Where every way of the claimed ending holds a way of another gear ending's (`b` met by `r`), and that
