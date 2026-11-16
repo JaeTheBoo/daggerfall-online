@@ -135,15 +135,15 @@
   {
     "name": "RAID-round-any-time",
     "file": "game-server/src/bossBlows.js",
-    "old": "  const due = r - kept.round;",
-    "new": "  const due = Math.max(1, r - kept.round);",
+    "old": "  const due = owed - kept.granted;",
+    "new": "  const due = Math.max(1, owed - kept.granted);",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
   {
     "name": "RAID-rounds-unkept",
     "file": "game-server/src/bossBlows.js",
-    "old": "  if (kept.length) rounds.set(key, { entries: kept, round: was?.round ?? Math.floor(at / BOSS_ROUND_MS) });",
-    "new": "  if (false) rounds.set(key, { entries: kept, round: was?.round ?? Math.floor(at / BOSS_ROUND_MS) });",
+    "old": "  if (kept.length) rounds.set(key, { entries: kept, laid: was?.laid ?? at, granted: was?.granted ?? 0 });",
+    "new": "  if (false) rounds.set(key, { entries: kept, laid: was?.laid ?? at, granted: was?.granted ?? 0 });",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
   {
@@ -520,8 +520,8 @@
   {
     "name": "RAID-kt-construct-stand-in",
     "file": "game-server/src/bossBlows.js",
-    "old": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);",
-    "new": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[0], t.m);",
+    "old": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.i ?? null);",
+    "new": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[0], t.i ?? null);",
     "tests": ["test/server/bossblows_ketch.test.js"]
   },
   {
@@ -1514,5 +1514,61 @@
     "old": "  return egHolderBlow(mm.vs, d, m.r, { stacks, low: !!mm.bd && mm.bd.v < EG_BLOODIED_UNDER });",
     "new": "  return egHolderBlow(mm.vs, d, m.r, { stacks, low: false });",
     "tests": ["test/server/egblows_vestiges.test.js"]
+  },
+  {
+    "name": "RAID8-rounds-by-world-minute",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 1.5);",
+    "new": "  const owed = Math.floor(at / BOSS_ROUND_MS) - Math.floor(kept.laid / BOSS_ROUND_MS);",
+    "tests": ["test/server/bossblows_terms.test.js"]
+  },
+  {
+    "name": "RAID8-rounds-no-wire-half",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 1.5);",
+    "new": "  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 1);",
+    "tests": ["test/server/bossblows_terms.test.js"]
+  },
+  {
+    "name": "RAID8-rounds-burst",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 1.5);",
+    "new": "  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 2.5);",
+    "tests": ["test/server/bossblows_terms.test.js"]
+  },
+  {
+    "name": "RAID8-rounds-recast-moves-clock",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (kept.length) rounds.set(key, { entries: kept, laid: was?.laid ?? at, granted: was?.granted ?? 0 });",
+    "new": "  if (kept.length) rounds.set(key, { entries: kept, laid: at, granted: 0 });",
+    "tests": ["test/server/bossblows_terms.test.js"]
+  },
+  {
+    "name": "RAID8-construct-by-kind",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.i ?? null);",
+    "new": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID8-warden-traits-by-name-server",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    giveBossTraits(e, relayBossTraits(t.k === 'w' ? KW_TRAITS_KEY : e.name, look.mobile), { own: false });",
+    "new": "    giveBossTraits(e, relayBossTraits(t.k === 'w' ? 'Tonal Warden' : e.name, look.mobile), { own: false });",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID8-warden-traits-key-page",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": ", { traitsKey: KW_TRAITS_KEY });",
+    "new": ", {});",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID8-warden-traits-key-read",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile)",
+    "new": "relayBossTraits(b.entity.name, b.mobile)",
+    "tests": ["test/scenes/bosstraits_hosts.test.js"]
   }
 ]
