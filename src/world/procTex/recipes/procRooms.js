@@ -3,7 +3,7 @@
 // ceiling - each family written as a few words: the wall's upper face and its wainscot, a timber grid of panels,
 // pillars, trims, the window; the floor's and the ceiling's kind. And the marble floors, and the paintings hung on
 // the walls.
-import { Surface, ellipse } from '../procSurface.js';
+import { Surface, ellipse, stroke, polygon } from '../procSurface.js';
 import { materials, shadeSpec, RAMPS } from '../procRamps.js';
 import { hash01, fbm, smooth } from '../procNoise.js';
 import { trowel, plaster, mottle, blocks, rubble, planks, marble, tiles, cracks, grime } from '../procMaterials.js';
@@ -414,11 +414,25 @@ export function paintRoom(ctx) {
     shelves(surf, 12, 50, 52, 68, { rows: 1, back: mats.black, wood: mats.stone, goods: ['jar', 'jar', 'bottle', 'jar'], spines: [mats.clothRed], vessels: [mats.clothRed, mats.glassCyan, mats.petalYellow, mats.clothPurple, mats.clothGreen] });
   }
   if (sight === 'lion' || sight === 'man') reliefFace(surf, 12, 10, 52, 64, { mat: sight === 'lion' ? mats.bronze : mats.stone, kind: sight === 'lion' ? 'beast' : 'man', base: 0.45 });
-  if (sight === 'statue') reliefFace(surf, 14, 12, 50, 110, { mat: mats.stone, kind: 'man', base: 0.5 });
+  if (sight === 'statue') statue(surf, mats, 14, 12, 50, 118);
   if (sight === 'emblem') emblem(surf, mats, 32, 44, 14);
   if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed, family.pane);
   grime(surf, { k: 0.04, blot: 0.2, seed });
   return { surf, mats, finish: { strength: 0.7 }, window: record === 2 };
+}
+
+/** A statue in a niche, as Daggerfall stands one: a hooded figure in verdigris bronze, a halberd at its side, in a
+ *  dark recess framed in stone. */
+function statue(surf, mats, x0, y0, x1, y1) {
+  surf.each((x, y) => surf.put(x, y, { mat: mats.stone, tone: 0.2 + ((y - y0) / (y1 - y0)) * 0.15, height: -1.5 }), x0, y0, x1, y1);
+  const midX = (x0 + x1) / 2 + 2,
+    bronze = (x, y, tone) => surf.put(x, y, { mat: mats.glassCyan, tone, height: 1.5 });
+  // the robe widens to the floor, lit from the left
+  polygon([[midX - 5, y0 + 28], [midX + 5, y0 + 28], [midX + 13, y1 - 4], [midX - 13, y1 - 4]], (x, y, relU) => bronze(x, y, 0.62 - relU * 0.4));
+  ellipse(midX, y0 + 22, 6, 8, (x, y, relU) => bronze(x, y, relU < -0.3 ? 0.6 : 0.3));
+  ellipse(midX + 1, y0 + 24, 3, 4, (x, y) => surf.put(x, y, { mat: mats.black, tone: 0.1, height: 0.5 }));
+  stroke(x0 + 7, y0 + 6, x0 + 7, y1 - 4, 2, 2, (x, y) => bronze(x, y, 0.5));
+  polygon([[x0 + 7, y0 + 6], [x0 + 13, y0 + 10], [x0 + 13, y0 + 18], [x0 + 7, y0 + 16]], (x, y) => bronze(x, y, 0.7));
 }
 
 /** A guild's emblem hung on the wall: a dark disc ringed in teal, a red star of eight points on it. */
