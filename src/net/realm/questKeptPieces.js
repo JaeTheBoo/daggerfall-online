@@ -21,6 +21,8 @@ export function questPieceKept(book, it, uid) {
   if (!b || !k || !take || !(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it))) return { book: b, uid: null };
   const was = (take.kq ?? []).find(([sym]) => sym === k.sym);
   if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };
+  // an ending's gear is one piece of its choice: another already kept is the one chosen
+  if (take.w && take.kq?.length) return { book: b, uid: null };
   // kept as the judge minted it: what is known of it and its wear are the mint's, never the page's
   const marks = questPieceMarks(take, k.sym);
   const kept = { ...it, uid };

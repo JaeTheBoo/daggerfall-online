@@ -683,5 +683,142 @@
     "tests": [
       "test/server/claims_estate.test.js"
     ]
+  },
+  {
+    "name": "AGC-76-an-end-mints-no-gear",
+    "file": "server/src/characterHome.js",
+    "old": "        const won = await questGearEnded(this.env, h, book, take, m);",
+    "new": "        const won = null;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-77-the-won-take-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "        await kept(won?.book ?? questEnded(book, m.s));",
+    "new": "        await kept(questEnded(book, m.s));",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-78-one-of-three-spends-nothing",
+    "file": "src/net/realm/questBook.js",
+    "old": "    return { ...take, p: take.w ? [] : (take.p ?? []).filter((_, j) => j !== one) };",
+    "new": "    return { ...take, p: (take.p ?? []).filter((_, j) => j !== one) };",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-79-a-second-of-three-kept",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "  if (take.w && take.kq?.length) return { book: b, uid: null };",
+    "new": "",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-80-gear-held-to-no-steps",
+    "file": "src/net/realm/questBook.js",
+    "old": "    st: Object.fromEntries(syms.map((sym) => [sym, left])),",
+    "new": "    st: Object.fromEntries(syms.map((sym) => [sym, [[]]])),",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-81-an-ending-asks-only-its-binding",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "  return and(fallback ? TRUE : bound(outcome?.on), seen(paid));",
+    "new": "  return fallback ? TRUE : bound(outcome?.on);",
+    "tests": [
+      "test/server/claims_questgear.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-82-an-ending-task-asks-nothing",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "    if (b.task != null) return seen(trig.get(/** @type {string} */ (named(b.task))));",
+    "new": "    if (b.task != null) return TRUE;",
+    "tests": [
+      "test/server/claims_questgear.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-83-a-won-take-blocks-its-script",
+    "file": "src/net/realm/questBook.js",
+    "old": "  if (openOf(b.t, s)) return 'held';",
+    "new": "  if ((b.t ?? []).some((t) => t.s === s)) return 'held';",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-84-the-won-cut-blind-to-names",
+    "file": "src/net/realm/questBook.js",
+    "old": "    const i = won.findIndex((x) => !x.nq);",
+    "new": "    const i = -1;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-85-the-page-rolls-under-a-home",
+    "file": "src/systems/questlines/qlLayer.js",
+    "old": "      if (questHomeHolds(quest)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-86-the-end-answer-not-heard",
+    "file": "src/systems/questHome.js",
+    "old": "      quest.hooks?.questGear?.(quest, r);",
+    "new": "",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-87-named-whatever-the-book",
+    "file": "game-server/src/questGear.js",
+    "old": "  const named = a.nd === 1 ? (ending.named ?? null) : null;",
+    "new": "  const named = ending.named ?? null;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-88-the-name-never-spent",
+    "file": "src/net/realm/questBook.js",
+    "old": "    if (take.w && take.nq === k.sym) nm = [...nm, take.s];",
+    "new": "",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-89-the-questor-seat-read-at-the-choice",
+    "file": "src/net/realm/questBook.js",
+    "old": "  const seated = !take.tr || rooms.includes(take.tr);",
+    "new": "  const seated = false;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-90-a-refusal-answered-with-the-page-roll",
+    "file": "src/systems/questlines/qlLayer.js",
+    "old": "      return offered(w.meta, answer?.ok === false && answer.why === 'off' ? w.own() : homePieces(answer?.gear));",
+    "new": "      return offered(w.meta, answer?.ok === true && answer.gear ? homePieces(answer.gear) : w.own());",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
   }
 ]

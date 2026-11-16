@@ -30,7 +30,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * The script's tasks: each by its symbol, its trigger lines and its action lines. The start-up's lines are the task
  * `''`, triggered from the start; a `variable` is a task with no lines. @param {string[]} qbn the lines after `QBN:`
  */
-function tasksOf(qbn) {
+function tasksOf(qbn, ql = false) {
   /** @type {Map<string, { triggers: string[][], actions: string[][], clock?: true }>} */
   const tasks = new Map([['', { triggers: [], actions: [] }]]);
   let at = '';
@@ -58,11 +58,13 @@ function tasksOf(qbn) {
     if (!begun && /^(item|person|place|clock|foe)$/i.test(words[0]) && SYM.test(words[1] ?? '')) continue;
     const t = /** @type {{ triggers: string[][], actions: string[][] }} */ (tasks.get(at));
     const w = words.map((x) => x.toLowerCase());
-    (TRIGGERS.some((re) => re.test(w.join(' '))) ? t.triggers : t.actions).push(words);
+    (TRIGGERS.some((re) => re.test(w.join(' '))) || (ql && QL_TRIGGERS.some((re) => re.test(w.join(' ')))) ? t.triggers : t.actions).push(words);
   }
   return tasks;
 }
 const TRIGGERS = [/^when /, /^killed /, /^injured /, /^clicked /, /^toting /, /^daily from /, /^level \d+ completed/, /^pc at .* set /, /^pc at /, /^have /, /^cast /, /^repute /, /^ifi?tem/, /^player /];
+/** The questlines' own conditions (questlines/qlActions.js QlAct, QlGone): an act the page heard, foes gone. */
+const QL_TRIGGERS = [/^ql act /, /^ql gone /];
 
 /**
  * Each reward's steps, by its symbol, of the script's lines. `foes` names each Foe symbol's kind as the game reads
@@ -71,9 +73,74 @@ const TRIGGERS = [/^when /, /^killed /, /^injured /, /^clicked /, /^toting /, /^
  * @returns {Record<string, Steps> | null}
  */
 export function questSteps(lines, { foes, places, questor, rewards }) {
+  const read = stepsRead(lines, { foes, places, questor });
+  if (!read) return null;
+  const { tasks, trig, foeOf, placeOf, sym } = read;
+  /** @type {Record<string, Steps>} */
+  const out = {};
+  for (const r of rewards) {
+    let s = FALSE;
+    for (const [k, t] of tasks)
+      for (const w of t.actions) {
+        const l = w.map((x) => x.toLowerCase());
+        const by = /** @type {Steps} */ (trig.get(k));
+        if (l[0] === 'give' && l[1] === 'pc' && w[2] === r) s = or(s, by);
+        else if (l[0] === 'get' && l[1] === 'item' && w[2] === r) s = or(s, by);
+        else if (l[0] === 'give' && l[1] === 'item' && w[2] === r && l[3] === 'to') s = or(s, and(by, foeOf(sym(w[4]))));
+        else if (l[0] === 'place' && l[1] === 'item' && w[2] === r && l[3] === 'at') s = or(s, and(by, placeOf(sym(w[4]))));
+      }
+    // a reward its tasks never give, as this reads them, asks nothing: the machine is the one that gives it
+    out[r] = s.length ? s : TRUE;
+  }
+  return out;
+}
+
+/**
+ * The steps of a questline's ending `outcome` (systems/questlines/qlLaw.js holds): its binding read as the steps its
+ * tasks ask, and the script's pay, since the page gives an ending's gear only to a quest that paid (qlLayer.js
+ * ending). The sheet's success fallback stands on the pay alone: the page settles on it when no binding held. Null
+ * for a script whose tasks it cannot read.
+ * @param {string[]} lines @param {{ foes: Record<string, number>, places: Record<string, 'd' | 'b'>, questor: string | null }} o
+ * @param {any} outcome @param {boolean} fallback @returns {Steps | null}
+ */
+export function questEndingSteps(lines, o, outcome, fallback) {
+  const read = stepsRead(lines, o, true);
+  if (!read) return null;
+  const { tasks, trig, foeOf } = read;
+  const named = (/** @type {unknown} */ s) => (typeof s === 'string' && s ? (s.startsWith('_') ? s : `_${s}_`) : null);
+  // a task nothing this reads sets is set by what it cannot read: it asks nothing, as a reward never given does
+  const seen = (/** @type {Steps | undefined} */ s) => (s?.length ? s : TRUE);
+  /** @param {any} b @returns {Steps} */
+  const bound = (b) => {
+    if (!b || typeof b !== 'object') return FALSE;
+    if (Array.isArray(b.all)) return b.all.length ? b.all.map(bound).reduce(and, TRUE) : FALSE;
+    if (Array.isArray(b.any)) return b.any.map(bound).reduce(or, FALSE);
+    if (b.task != null) return seen(trig.get(/** @type {string} */ (named(b.task))));
+    if (b.foeDead != null) return foeOf(named(b.foeDead));
+    if (b.item != null && named(b.item)) return [[`i:${named(b.item)}`]];
+    // a `not`, a choice, a clock, a journal step, an act the layer heard: no fact the server holds
+    return TRUE;
+  };
+  const letters = new Set(lines.map((l) => /^\s*item\s+(_[\w.$-]+_)\s+letter\b/i.exec(l)?.[1]).filter(Boolean));
+  let paid = FALSE;
+  for (const [k, t] of tasks)
+    for (const w of t.actions) {
+      const l = w.map((x) => x.toLowerCase());
+      const pays = (l[0] === 'give' && l[1] === 'pc' && !letters.has(w[2])) || (l[0] === 'train' && l[1] === 'pc') || (l[0] === 'ql' && l[1] === 'paid');
+      if (pays) paid = or(paid, /** @type {Steps} */ (trig.get(k)));
+    }
+  return and(fallback ? TRUE : bound(outcome?.on), seen(paid));
+}
+
+/**
+ * A script's tasks and what sets each, in facts the server holds, and the readers of a foe, a person and a place; null
+ * for a script with no `qbn:`. `ql`: the questlines' own lines read too. @param {string[]} lines
+ * @param {{ foes: Record<string, number>, places: Record<string, 'd' | 'b'>, questor: string | null }} o
+ */
+function stepsRead(lines, { foes, places, questor }, ql = false) {
   const from = lines.findIndex((l) => /^\s*qbn:/i.test(l));
   if (from < 0) return null;
-  const tasks = tasksOf(lines.slice(from + 1));
+  const tasks = tasksOf(lines.slice(from + 1), ql);
   const sym = (/** @type {string | undefined} */ w) => (w && SYM.test(w) ? w : null);
   const foeOf = (/** @type {string | null} */ s) => (s && Object.hasOwn(foes, s) ? [[`k${foes[s]}`]] : TRUE);
   const personOf = (/** @type {string | null} */ s) => (s && s === questor ? [['q']] : s ? [['b']] : TRUE);
@@ -127,6 +194,10 @@ export function questSteps(lines, { foes, places, questor, rewards }) {
         if (l[0] === 'start' && l[1] === 'task') started = w.slice(2);
         else if (l[0] === 'setvar') started = w.slice(1);
         else if (l[0] === 'pick' && l[1] === 'one' && l[2] === 'of') started = w.slice(3);
+        // a questline's `ask`: the choice the player takes starts its task (qlActions.js QlAsk)
+        else if (ql && l[0] === 'ask' && l[2] === 'choices') started = w.slice(3);
+        // and a prompt's yes or no starts the task it names (quest/actions.js Prompt)
+        else if (ql && l[0] === 'prompt') started = w.slice(2);
         else {
           // a condition that sets or does a task when it holds: `pc at _p_ set _t_`, `_item_ used do _t_`
           const j = l.findIndex((x, i) => i > 0 && (x === 'set' || x === 'do'));
@@ -142,21 +213,5 @@ export function questSteps(lines, { foes, places, questor, rewards }) {
     trig = next;
     if (settled) break;
   }
-  /** @type {Record<string, Steps>} */
-  const out = {};
-  for (const r of rewards) {
-    let s = FALSE;
-    for (const [k, t] of tasks)
-      for (const w of t.actions) {
-        const l = w.map((x) => x.toLowerCase());
-        const by = /** @type {Steps} */ (trig.get(k));
-        if (l[0] === 'give' && l[1] === 'pc' && w[2] === r) s = or(s, by);
-        else if (l[0] === 'get' && l[1] === 'item' && w[2] === r) s = or(s, by);
-        else if (l[0] === 'give' && l[1] === 'item' && w[2] === r && l[3] === 'to') s = or(s, and(by, foeOf(sym(w[4]))));
-        else if (l[0] === 'place' && l[1] === 'item' && w[2] === r && l[3] === 'at') s = or(s, and(by, placeOf(sym(w[4]))));
-      }
-    // a reward its tasks never give, as this reads them, asks nothing: the machine is the one that gives it
-    out[r] = s.length ? s : TRUE;
-  }
-  return out;
+  return { tasks, trig, foeOf, placeOf, sym };
 }

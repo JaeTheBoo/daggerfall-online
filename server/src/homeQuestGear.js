@@ -1,0 +1,59 @@
+// @ts-check
+// A questline's ending gear where a home keeps the quests (src/net/realm/questBook.js questWon). The judge mints the
+// choice the ending pays for the character the home's save restores, on dice the home's seed names, and answers the
+// steps the server must hold of the quest's play; the take stands for that gear alone, and the piece chosen is proved
+// by it as any quest piece is (homeQuests.js questArrivals): packed before its steps it is kept, and laid on them.
+import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm/actKinds.js';
+import { QUEST_GEAR_KIND, QUEST_OUTCOME_RE, questWon, questNameFree, questGearSym, stepsOf } from '../../src/net/realm/questBook.js';
+import { judgeOn } from './homeActs.js';
+import { questPrints } from './homeQuests.js';
+
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** The most pieces an ending offers (qlRewards.js REWARD_CHOICES). */
+const PIECES_MOST = 3;
+
+/**
+ * The judge's mint of an ending's gear for `a` on the save `text`: each piece and the steps, or null where it cannot
+ * be reached, the ending pays none or it did not answer well. @param {any} env @param {string} id @param {Record<string, unknown>} a @param {string} text
+ * @returns {Promise<{ pieces: { item: any, kind: string, tier: string, named?: true }[], steps: string[][] } | null>}
+ */
+export async function askQuestGear(env, id, a, text) {
+  if (!judgeOn(env)) return null;
+  const init = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: String(env.GS_JUDGE_KEY) },
+    body: `{"id":${JSON.stringify(id)},"k":${JSON.stringify(QUEST_GEAR_KIND)},"a":${JSON.stringify(a)},"save":${text}}`,
+    signal: AbortSignal.timeout(JUDGE_WAIT_MS),
+  };
+  try {
+    const svc = env.JUDGE;
+    const res =
+      typeof svc?.fetch === 'function'
+        ? await svc.fetch(new Request(`https://judge${JUDGE_PATH}`, init))
+        : await fetch(`${env.GS_JUDGE_URL}${JUDGE_PATH}`, init);
+    const out = await res.json().catch(() => null);
+    const steps = stepsOf(out?.steps);
+    const pieces = Array.isArray(out?.pieces) ? out.pieces.slice(0, PIECES_MOST) : [];
+    if (out?.ok !== true || !steps || !pieces.length || !pieces.every((p) => record(p) && record(p.item) && typeof p.kind === 'string' && typeof p.tier === 'string')) return null;
+    return { pieces: pieces.map((p) => ({ item: p.item, kind: p.kind, tier: p.tier, ...(p.named === true ? { named: /** @type {true} */ (true) } : {}) })), steps };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the end of `take`'s quest, on the page's ending `m.o`, pays of its gear for held character `h`: the book with
+ * the take kept for it, and the pieces the page offers, or null where the ending pays none, the judge did not answer,
+ * or no step it asks can still hold. Its name is the ending's only while the book holds it free.
+ * @param {any} env @param {any} h @param {import('../../src/net/realm/questBook.js').QuestBook} book @param {any} take @param {any} m
+ */
+export async function questGearEnded(env, h, book, take, m) {
+  if (!take || typeof m.o !== 'string' || !QUEST_OUTCOME_RE.test(m.o) || typeof h.save !== 'string' || typeof book.sd !== 'string') return null;
+  const a = { s: take.s, sd: book.sd, n: take.n, o: m.o, ...(take.lv ? { lv: take.lv } : {}), ...(questNameFree(book, take.s) ? { nd: 1 } : {}) };
+  const gear = await askQuestGear(env, h.id, a, h.save);
+  if (!gear) return null;
+  const items = Object.fromEntries(gear.pieces.map((p, i) => [questGearSym(i), p.item]));
+  const named = gear.pieces.findIndex((p) => p.named === true);
+  const next = questWon(book, take.s, { prints: /** @type {any} */ (questPrints(items)), named: named >= 0 ? questGearSym(named) : null, steps: gear.steps, rooms: h.owned?.rooms ?? [] });
+  return next ? { book: next, gear: gear.pieces } : null;
+}

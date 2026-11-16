@@ -111,9 +111,15 @@ export function questOver(quest) {
   const o = typeof quest.ql?.outcome === 'string' && QUEST_OUTCOME_RE.test(quest.ql.outcome) ? { o: quest.ql.outcome } : {};
   void Promise.resolve()
     .then(() => h.session.quest({ k: 'end', s: quest.questName, ok: quest.questSuccess ? 1 : 0, ...o }))
-    .then((r) => endHeard?.(r))
+    .then((r) => {
+      endHeard?.(r);
+      // the ending's gear the home minted, which its questline offers (questlines/qlLayer.js gearHeard)
+      quest.hooks?.questGear?.(quest, r);
+    })
     .catch(() => null);
 }
+/** Whether `quest` was taken under its character's home, which mints its ending's gear. @param {any} quest */
+export const questHomeHolds = (quest) => !!home && Number.isSafeInteger(quest?.questRoll);
 /** Who hears the home's answer to a quest's end (guildHeld.js: an initiation's memberships). @type {((r: any) => void) | null} */
 let endHeard = null;
 /** @param {unknown} fn */

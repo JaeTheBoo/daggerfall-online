@@ -39,6 +39,10 @@ function listsOf(root) {
   return q;
 }
 
+/** Where script `s` stands on the game's quest lists (questLists.js findQuestMeta), or null for none.
+ *  @param {string} s @param {string} [root] */
+export const questMetaOf = (s, root = ROOT) => listsOf(root).findQuestMeta(s);
+
 /** Whether a success's regard on faction `f` raises any of the twenty-two, on a store fresh from `dict`.
  *  @param {Map<number, any>} dict @param {number} f */
 function raisesHeld(dict, f) {
