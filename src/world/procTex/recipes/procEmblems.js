@@ -161,3 +161,376 @@ export function notice(surf, mats, opts) {
     }
   }
 }
+
+/**
+ * A pen for one motif in the box (x0, y0)-(x1, y1): places are shares of the box. `at` maps a share to texels; `fill`
+ * lays a material over a shape, lit from the top left across it (`lift` its height).
+ */
+function pen(surf, x0, y0, x1, y1) {
+  const w = x1 - x0,
+    tall = y1 - y0;
+  const at = (shareX, shareY) => [x0 + shareX * w, y0 + shareY * tall];
+  const lay = (mat, tone = 0.55, lift = 2) => (x, y, relU = 0, relV = 0) => surf.put(x, y, { mat, tone: tone - (relU + relV) * 0.15, height: lift, alpha: 255 });
+  return {
+    w,
+    tall,
+    at,
+    lay,
+    oval(shareX, shareY, radX, radY, mat, tone, lift) {
+      const [midX, midY] = at(shareX, shareY);
+      ellipse(midX, midY, radX * w, radY * tall, lay(mat, tone, lift));
+    },
+    ring(shareX, shareY, radX, radY, thick, mat, tone, lift) {
+      const [midX, midY] = at(shareX, shareY);
+      const paint = lay(mat, tone, lift);
+      ellipse(midX, midY, radX * w, radY * tall, (x, y, relU, relV) => Math.hypot(relU, relV) > 1 - thick && paint(x, y, relU, relV));
+    },
+    line(points, width, mat, tone, lift) {
+      const paint = lay(mat, tone, lift);
+      for (let k = 0; k + 1 < points.length; k++) {
+        const [fromX, fromY] = at(...points[k]),
+          [toX, toY] = at(...points[k + 1]);
+        stroke(fromX, fromY, toX, toY, width, width, (x, y, relU, relV) => paint(x, y, 0, relV * 0.6));
+      }
+    },
+    shape(points, mat, tone, lift) {
+      const paint = lay(mat, tone, lift);
+      polygon(
+        points.map(([shareX, shareY]) => at(shareX, shareY)),
+        (x, y, relU, relV) => paint(x, y, relU - 0.5, relV - 0.5),
+      );
+    },
+    rect(fx0, fy0, fx1, fy1, mat, tone, lift) {
+      const [fromX, fromY] = at(fx0, fy0),
+        [toX, toY] = at(fx1, fy1);
+      box(fromX, fromY, toX, toY, (x, y, relU, relV) => lay(mat, tone, lift)(x, y, relU - 0.5, relV - 0.5));
+    },
+  };
+}
+
+/** A soft glow filling the box: brightest at its middle, falling to `edge` at its rim, in `mat`. */
+function glow(surf, mat, x0, y0, x1, y1, seed) {
+  box(x0, y0, x1, y1, (x, y, relU, relV) => {
+    const dist = Math.min(1, Math.hypot(relU - 0.5, relV - 0.5) * 1.6);
+    surf.put(x, y, { mat, tone: 0.95 - dist * 0.8 + speckle(seed, x, y) * 0.04, height: 0.5 });
+  });
+}
+
+/** A flame rising from (shareX, shareY) in the pen's box, `size` a share of its height, in `mat`. */
+function flame(drawer, shareX, shareY, size, mat) {
+  drawer.shape(
+    [
+      [shareX - size * 0.35, shareY],
+      [shareX - size * 0.3, shareY - size * 0.5],
+      [shareX - size * 0.05, shareY - size * 1.1],
+      [shareX + size * 0.1, shareY - size * 0.55],
+      [shareX + size * 0.3, shareY - size * 0.75],
+      [shareX + size * 0.35, shareY],
+    ],
+    mat,
+    0.75,
+    2,
+  );
+  drawer.oval(shareX, shareY - size * 0.25, size * 0.12, size * 0.18, mat, 1, 2);
+}
+
+/**
+ * The motifs a sign, a banner or an organ case carries, each drawn in the box (x0, y0)-(x1, y1) from the parts it
+ * names: an ankh, a ring, a triangle, a flask over a flame, clothes, an eye, an anvil, a lily, a crested helm, an
+ * amulet, a tankard, a hand, a horn, coins, lettering, scales, an hourglass, a dagger, books, crossed arms, a dragon,
+ * a moon, a shield of flowers, a bull, a crow, a lamp, a skeleton, a figure, a keyboard and organ pipes.
+ */
+export const MOTIFS = {
+  ankh(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.ring(0.5, 0.2, 0.28, 0.17, 0.4, mats.gold, 0.6, 3);
+    drawer.rect(0.1, 0.36, 0.9, 0.44, mats.gold, 0.6, 3);
+    drawer.line([[0.5, 0.4], [0.5, 0.97]], Math.max(1.5, drawer.w * 0.16), mats.gold, 0.6, 3);
+  },
+  ring(surf, mats, box4) {
+    pen(surf, ...box4).ring(0.5, 0.5, 0.36, 0.42, 0.3, mats.grey, 0.6, 3);
+  },
+  triangle(surf, mats, box4) {
+    pen(surf, ...box4).line([[0.5, 0.12], [0.92, 0.88], [0.08, 0.88], [0.5, 0.12]], 2.2, mats.teal, 0.55, 3);
+  },
+  flask(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    flame(drawer, 0.5, 0.98, 0.32, mats.red);
+    drawer.line([[0.35, 0.6], [0.3, 0.9]], 1, mats.grey, 0.6, 2);
+    drawer.line([[0.65, 0.6], [0.7, 0.9]], 1, mats.grey, 0.6, 2);
+    drawer.oval(0.5, 0.42, 0.32, 0.24, mats.green, 0.6, 3);
+    drawer.rect(0.42, 0.08, 0.58, 0.22, mats.teal, 0.55, 3);
+    drawer.shape([[0.3, 0.12], [0.5, 0.0], [0.72, 0.1], [0.5, 0.18]], mats.teal, 0.65, 3.5);
+  },
+  clothes(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    for (const shareX of [0.08, 0.26]) drawer.shape([[shareX, 0.35], [shareX + 0.12, 0.35], [shareX + 0.12, 0.85], [shareX + 0.2, 0.92], [shareX + 0.2, 1], [shareX, 1]], mats.dark, 0.5, 3);
+    drawer.shape([[0.5, 0.1], [0.75, 0.05], [1, 0.35], [0.92, 0.45], [0.82, 0.35], [0.82, 1], [0.5, 1], [0.52, 0.35], [0.42, 0.45], [0.36, 0.3]], mats.blue, 0.55, 3);
+  },
+  eye(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.5, 0.5, 0.48, 0.42, mats.dark, 0.3, 2);
+    drawer.oval(0.5, 0.5, 0.38, 0.26, mats.gold, 0.7, 3);
+    drawer.oval(0.5, 0.5, 0.12, 0.22, mats.red, 0.5, 3.2);
+    drawer.oval(0.5, 0.5, 0.04, 0.14, mats.dark, 0.1, 3.3);
+  },
+  anvil(surf, mats, box4) {
+    pen(surf, ...box4).shape([[0, 0.12], [1, 0.12], [0.9, 0.38], [0.66, 0.42], [0.62, 0.7], [0.85, 0.82], [0.85, 0.98], [0.15, 0.98], [0.15, 0.82], [0.38, 0.7], [0.34, 0.42], [0.12, 0.36]], mats.dark, 0.5, 3);
+  },
+  lily(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.5, 0.45], [0.55, 1]], 1.4, mats.green, 0.5, 2);
+    drawer.shape([[0.55, 0.8], [0.8, 0.62], [0.62, 0.86]], mats.green, 0.55, 2);
+    for (const [shareX, shareY] of [[0.3, 0.2], [0.7, 0.18], [0.5, 0.08], [0.35, 0.42], [0.68, 0.42]]) drawer.oval(shareX, shareY, 0.16, 0.16, mats.grey, 0.75, 3);
+  },
+  helm(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.5, 0], [0.5, 0.3]], drawer.w * 0.14, mats.red, 0.5, 4);
+    drawer.oval(0.5, 0.55, 0.4, 0.42, mats.gold, 0.6, 3);
+    drawer.rect(0.44, 0.45, 0.56, 0.95, mats.dark ?? mats.red, 0.2, 2);
+  },
+  amulet(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.15, 0], [0.5, 0.6], [0.85, 0]], 1.2, mats.gold, 0.65, 2);
+    drawer.oval(0.5, 0.75, 0.14, 0.2, mats.gold, 0.7, 3);
+    drawer.oval(0.5, 0.75, 0.08, 0.13, mats.blue, 0.6, 3.5);
+  },
+  tankard(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    for (const shareX of [0.08, 0.92]) {
+      drawer.ring(shareX, 0.25, 0.12, 0.2, 0.45, mats.gold, 0.65, 3);
+      drawer.ring(shareX, 0.75, 0.12, 0.2, 0.45, mats.gold, 0.65, 3);
+      drawer.line([[shareX, 0.1], [shareX, 0.9]], 1.6, mats.gold, 0.55, 3);
+    }
+    drawer.ring(0.7, 0.55, 0.12, 0.2, 0.4, mats.grey, 0.6, 3);
+    drawer.rect(0.3, 0.3, 0.66, 0.92, mats.green, 0.55, 3);
+    drawer.oval(0.48, 0.3, 0.2, 0.12, mats.grey, 0.85, 3.5);
+  },
+  hand(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.45, 0.6, 0.32, 0.3, mats.hand, 0.65, 3);
+    for (let k = 0; k < 4; k++) drawer.line([[0.25 + k * 0.13, 0.45], [0.2 + k * 0.15, 0.1]], drawer.w * 0.09, mats.hand, 0.6, 3);
+    drawer.line([[0.72, 0.6], [0.95, 0.4]], drawer.w * 0.1, mats.hand, 0.6, 3);
+  },
+  horn(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.shape([[0.2, 0.1], [0.95, 0], [0.95, 0.3], [0.6, 0.35], [0.4, 0.55], [0.3, 0.5]], mats.gold, 0.6, 3);
+    drawer.shape([[0.3, 0.5], [0.4, 0.55], [0.38, 0.95], [0.3, 1], [0.24, 0.9]], mats.red, 0.5, 2);
+  },
+  coins(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.5, 0.28, 0.18, 0.26, mats.hand ?? mats.gold, 0.5, 3);
+    for (let row = 0; row < 3; row++) for (let k = 0; k <= row + 2; k++) drawer.oval(0.5 + (k - (row + 2) / 2) * 0.16, 0.62 + row * 0.15, 0.08, 0.1, mats.gold, 0.7, 3.5);
+  },
+  letters(surf, mats, box4, seed) {
+    const drawer = pen(surf, ...box4);
+    const rng = stream(seed);
+    for (const [shareY, count, bow] of [
+      [0.3, 7, -0.12],
+      [0.75, 5, 0.1],
+    ])
+      for (let k = 0; k < count; k++) {
+        const shareX = 0.12 + ((k + 0.5) / count) * 0.76;
+        const lift = bow * Math.cos(((shareX - 0.5) / 0.4) * Math.PI * 0.5);
+        drawer.line([[shareX - 0.03, shareY + lift + 0.12], [shareX - 0.02 + rng.range(-0.02, 0.02), shareY + lift - 0.12]], 1.6, mats.gold, 0.7, 3);
+        drawer.line([[shareX + 0.03, shareY + lift + 0.12], [shareX + 0.03, shareY + lift - 0.12 + rng.range(0, 0.1)]], 1.4, mats.gold, 0.65, 3);
+      }
+  },
+  scales(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.5, 0.05], [0.5, 0.95]], 1.6, mats.gold, 0.6, 3);
+    drawer.line([[0.12, 0.2], [0.88, 0.2]], 1.4, mats.gold, 0.6, 3);
+    for (const shareX of [0.18, 0.82]) {
+      drawer.line([[shareX, 0.2], [shareX - 0.1, 0.6]], 0.8, mats.gold, 0.5, 2);
+      drawer.line([[shareX, 0.2], [shareX + 0.1, 0.6]], 0.8, mats.gold, 0.5, 2);
+      drawer.oval(shareX, 0.7, 0.16, 0.15, mats.gold, 0.6, 3);
+    }
+  },
+  hourglass(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.shape([[0.2, 0.08], [0.8, 0.08], [0.52, 0.5], [0.8, 0.92], [0.2, 0.92], [0.48, 0.5]], mats.grey, 0.6, 2);
+    drawer.shape([[0.3, 0.75], [0.7, 0.75], [0.8, 0.92], [0.2, 0.92]], mats.red, 0.5, 2.5);
+    drawer.rect(0.12, 0.02, 0.88, 0.09, mats.gold, 0.6, 3);
+    drawer.rect(0.12, 0.91, 0.88, 0.98, mats.gold, 0.6, 3);
+  },
+  dagger(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.2, 0.95], [0.4, 0.6], [0.7, 0.25], [0.95, 0.05]], drawer.w * 0.12, mats.grey, 0.7, 3);
+    drawer.line([[0.15, 0.6], [0.5, 0.85]], drawer.w * 0.1, mats.red, 0.5, 3.2);
+  },
+  books(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    for (const [shareY, shareX, wide] of [
+      [0.72, 0.05, 0.85],
+      [0.42, 0.12, 0.75],
+      [0.14, 0.2, 0.62],
+    ]) {
+      drawer.rect(shareX, shareY, shareX + wide, shareY + 0.28, mats.green, 0.55, 3);
+      drawer.rect(shareX + wide - 0.06, shareY + 0.04, shareX + wide, shareY + 0.24, mats.grey, 0.8, 3.2);
+    }
+    drawer.shape([[0.86, 0.75], [0.98, 0.85], [0.86, 0.95]], mats.gold, 0.7, 3.4);
+  },
+  arms(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.line([[0.15, 0.95], [0.85, 0.08]], drawer.w * 0.07, mats.grey, 0.7, 3);
+    drawer.line([[0.25, 0.05], [0.8, 0.95]], drawer.w * 0.06, mats.dark, 0.4, 3);
+    drawer.shape([[0.12, 0.1], [0.38, 0.0], [0.42, 0.28], [0.2, 0.36]], mats.grey, 0.55, 3.5);
+    drawer.rect(0.62, 0.62, 0.86, 0.68, mats.blue ?? mats.grey, 0.5, 3.5);
+  },
+  dragon(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.shape([[0.25, 0.45], [0.05, 0.05], [0.4, 0.25], [0.55, 0.05], [0.6, 0.4]], mats.red, 0.4, 2.5);
+    drawer.oval(0.45, 0.55, 0.18, 0.22, mats.red, 0.6, 3);
+    drawer.line([[0.5, 0.4], [0.62, 0.2], [0.72, 0.15]], drawer.w * 0.07, mats.red, 0.6, 3);
+    drawer.oval(0.75, 0.15, 0.08, 0.06, mats.red, 0.65, 3.2);
+    drawer.line([[0.4, 0.72], [0.55, 0.9], [0.8, 0.92], [0.92, 0.75]], drawer.w * 0.06, mats.red, 0.55, 3);
+    drawer.line([[0.38, 0.68], [0.3, 0.92]], drawer.w * 0.05, mats.red, 0.5, 3);
+    drawer.line([[0.52, 0.5], [0.66, 0.6]], drawer.w * 0.04, mats.red, 0.5, 3);
+  },
+  moon(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.62, 0.5, 0.3, 0.3, mats.gold, 0.7, 2);
+    const paint = drawer.lay(mats.grey, 0.75, 3);
+    const [midX, midY] = drawer.at(0.42, 0.5);
+    ellipse(midX, midY, drawer.w * 0.32, drawer.tall * 0.36, (x, y, relU, relV) => Math.hypot(relU - 0.45, relV) > 0.82 && paint(x, y, relU, relV));
+  },
+  shield(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.shape([[0.05, 0.02], [0.95, 0.02], [0.95, 0.6], [0.5, 1], [0.05, 0.6]], mats.trim, 0.55, 3);
+    drawer.rect(0.12, 0.08, 0.48, 0.45, mats.blue, 0.55, 3.2);
+    drawer.rect(0.52, 0.08, 0.88, 0.45, mats.blue, 0.55, 3.2);
+    drawer.shape([[0.12, 0.52], [0.88, 0.52], [0.88, 0.6], [0.5, 0.9], [0.12, 0.6]], mats.blue, 0.55, 3.2);
+    for (const [shareX, shareY] of [[0.3, 0.26], [0.7, 0.26], [0.5, 0.66]]) {
+      drawer.oval(shareX, shareY, 0.12, 0.1, mats.gold, 0.75, 3.5);
+      drawer.oval(shareX, shareY, 0.04, 0.035, mats.trim, 0.5, 3.6);
+    }
+  },
+  bull(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.5, 0.5, 0.32, 0.18, mats.gold, 0.6, 3);
+    drawer.oval(0.82, 0.38, 0.12, 0.12, mats.gold, 0.65, 3);
+    drawer.line([[0.78, 0.28], [0.72, 0.18]], 1.5, mats.gold, 0.7, 3);
+    drawer.line([[0.88, 0.28], [0.95, 0.18]], 1.5, mats.gold, 0.7, 3);
+    for (const shareX of [0.28, 0.38, 0.62, 0.72]) drawer.line([[shareX, 0.6], [shareX, 0.9]], drawer.w * 0.05, mats.gold, 0.5, 3);
+    drawer.line([[0.18, 0.45], [0.06, 0.6]], 1.2, mats.gold, 0.5, 3);
+  },
+  crow(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.5, 0.45, 0.2, 0.28, mats.dark, 0.4, 3);
+    drawer.oval(0.4, 0.15, 0.12, 0.1, mats.dark, 0.45, 3);
+    drawer.shape([[0.3, 0.13], [0.12, 0.18], [0.3, 0.18]], mats.dark, 0.6, 3);
+    drawer.shape([[0.6, 0.55], [0.95, 0.85], [0.6, 0.75]], mats.dark, 0.35, 3);
+    for (const shareX of [0.45, 0.55]) drawer.line([[shareX, 0.7], [shareX, 0.85]], 1, mats.gold, 0.6, 3);
+  },
+  lamp(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.45, 0.65, 0.3, 0.16, mats.gold, 0.6, 3);
+    drawer.line([[0.7, 0.62], [0.95, 0.5]], 1.6, mats.gold, 0.6, 3);
+    drawer.ring(0.15, 0.62, 0.1, 0.12, 0.5, mats.gold, 0.55, 3);
+    flame(drawer, 0.95, 0.48, 0.3, mats.red ?? mats.gold);
+  },
+  disc(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    drawer.oval(0.5, 0.5, 0.42, 0.42, mats.gold, 0.6, 3);
+    drawer.oval(0.4, 0.38, 0.14, 0.14, mats.gold, 0.9, 3.2);
+  },
+  flames(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    for (const [shareX, size] of [[0.35, 0.6], [0.6, 0.75], [0.8, 0.45]]) flame(drawer, shareX, 0.85, size, mats.red);
+  },
+  keyboard(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    const keys = Math.round(drawer.w / 2.6);
+    for (let k = 0; k < keys; k++) drawer.rect(k / keys, 0, (k + 0.82) / keys, 1, mats.keys, 0.75, 2);
+    for (let k = 0; k < keys - 1; k++) if (k % 7 !== 2 && k % 7 !== 6) drawer.rect((k + 0.6) / keys, 0, (k + 1.2) / keys, 0.55, mats.dark ?? mats.wood, 0.15, 3);
+  },
+  pipes(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    const count = Math.max(3, Math.round(drawer.w / 6));
+    for (let k = 0; k < count; k++) {
+      const top = 0.9 - (0.8 * (k + 1)) / count;
+      const fx0 = k / count + 0.08 / count,
+        fx1 = (k + 1) / count - 0.08 / count;
+      const [fromX, fromY] = drawer.at(fx0, top),
+        [toX, toY] = drawer.at(fx1, 1);
+      box(fromX, fromY, toX, toY, (x, y, relU, relV) =>
+        surf.put(x, y, { mat: mats.gold, tone: 0.45 + Math.sin(relU * Math.PI) * 0.35 - (relU > 0.75 ? 0.2 : 0) - (Math.abs(relV - 0.85) < 0.03 ? 0.3 : 0), height: 2 + Math.sin(relU * Math.PI) * 2 }),
+      );
+      drawer.oval((fx0 + fx1) / 2, top, (fx1 - fx0) / 2, 0.02, mats.gold, 0.2, 1.5);
+    }
+  },
+  skeleton(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    const bone = drawer.w * 0.06;
+    for (const [mat, grow, tone] of [
+      [mats.dark, 1.6, 0.2],
+      [mats.bone, 0, 0.7],
+    ]) {
+      drawer.line([[0.5, 0.16], [0.5, 0.52]], bone * 1.2 + grow, mat, tone, 3);
+      for (let k = 0; k < 4; k++) drawer.line([[0.3, 0.22 + k * 0.06], [0.7, 0.22 + k * 0.06]], bone * 0.8 + grow, mat, tone, 3);
+      drawer.line([[0.32, 0.2], [0.18, 0.4], [0.16, 0.58]], bone + grow, mat, tone, 3);
+      drawer.line([[0.68, 0.2], [0.82, 0.4], [0.84, 0.58]], bone + grow, mat, tone, 3);
+      drawer.oval(0.5, 0.54, 0.16, 0.05, mat, tone, 3);
+      drawer.line([[0.42, 0.56], [0.4, 0.76], [0.4, 0.98]], bone * 1.2 + grow, mat, tone, 3);
+      drawer.line([[0.58, 0.56], [0.6, 0.76], [0.6, 0.98]], bone * 1.2 + grow, mat, tone, 3);
+      drawer.oval(0.5, 0.09, 0.12 + grow * 0.01, 0.07 + grow * 0.005, mat, tone, 3.5);
+    }
+    drawer.oval(0.45, 0.09, 0.035, 0.02, mats.dark, 0.1, 3.6);
+    drawer.oval(0.55, 0.09, 0.035, 0.02, mats.dark, 0.1, 3.6);
+  },
+  figure(surf, mats, box4) {
+    const drawer = pen(surf, ...box4);
+    const limb = drawer.w * 0.13;
+    drawer.line([[0.3, 0.22], [0.15, 0.42], [0.18, 0.6]], limb, mats.body, 0.55, 3);
+    drawer.line([[0.7, 0.22], [0.85, 0.42], [0.82, 0.6]], limb, mats.body, 0.5, 3);
+    drawer.shape([[0.28, 0.16], [0.72, 0.16], [0.66, 0.55], [0.34, 0.55]], mats.body, 0.6, 3.2);
+    drawer.line([[0.4, 0.55], [0.38, 0.97]], limb * 1.1, mats.body, 0.55, 3);
+    drawer.line([[0.6, 0.55], [0.62, 0.97]], limb * 1.1, mats.body, 0.5, 3);
+    drawer.oval(0.5, 0.09, 0.13, 0.07, mats.body, 0.6, 3.4);
+    if (mats.armour !== undefined) {
+      drawer.rect(0.32, 0.8, 0.46, 0.98, mats.armour, 0.6, 3.5);
+      drawer.rect(0.54, 0.8, 0.68, 0.98, mats.armour, 0.6, 3.5);
+      drawer.rect(0.28, 0.16, 0.72, 0.24, mats.armour, 0.6, 3.5);
+    }
+  },
+};
+
+/**
+ * A banner's cloth: its field woven in `mats.field`, parted by `layout` - 'plain', 'pale' (halves, the right in
+ * `mats.field2`), 'tierce' (three stripes, the middle in `mats.field2`) or 'quarters' (the field top left and bottom
+ * right, glows of `mats.glow` in the others, a cross of `mats.gold` between) - edged `border` texels deep in
+ * `mats.gold` with knots at the corners, then each of `motifs` [name, x0, y0, x1, y1 as shares] drawn over it.
+ */
+export function banner(surf, mats, opts) {
+  const seed = opts.seed ?? 741;
+  const w = surf.w,
+    tall = surf.h;
+  const layout = opts.layout ?? 'plain';
+  surf.each((x, y, i) => {
+    const relU = (x + 0.5) / w,
+      relV = (y + 0.5) / tall;
+    let mat = mats.field;
+    if (layout === 'pale' && relU > 0.5) mat = mats.field2;
+    if (layout === 'tierce' && relU > 1 / 3 && relU < 2 / 3) mat = mats.field2;
+    surf.mat[i] = mat;
+    surf.tone[i] = 0.5 + ((Math.floor(x) + Math.floor(y)) & 1) * 0.05 + (fbm(seed, x, y, w, tall, { cells: 4, octaves: 3 }) - 0.5) * 0.4 + speckle(seed, x, y) * 0.06;
+    surf.height[i] = 0.3;
+  });
+  if (layout === 'quarters') {
+    glow(surf, mats.glow, w / 2, 0, w, tall / 2, seed);
+    glow(surf, mats.glow, 0, tall / 2, w / 2, tall, seed + 1);
+    box(w / 2 - 1, 0, w / 2 + 1, tall, (x, y) => surf.put(x, y, { mat: mats.gold, tone: 0.6, height: 1.5 }));
+    box(0, tall / 2 - 1, w, tall / 2 + 1, (x, y) => surf.put(x, y, { mat: mats.gold, tone: 0.6, height: 1.5 }));
+  }
+  const border = opts.border ?? 0;
+  if (border)
+    surf.each((x, y, i) => {
+      const edge = Math.min(x + 0.5, w - x - 0.5, y + 0.5, tall - y - 0.5);
+      const corner = Math.min(x + 0.5, w - x - 0.5) < border * 4 && Math.min(y + 0.5, tall - y - 0.5) < border * 4 && Math.abs(Math.min(x + 0.5, w - x - 0.5) - Math.min(y + 0.5, tall - y - 0.5)) < 1.5;
+      if (edge >= border && !corner) return;
+      surf.mat[i] = mats.border ?? mats.gold;
+      surf.tone[i] = 0.55 + speckle(seed + 2, x, y) * 0.2 + (edge < 1 ? -0.2 : 0);
+      surf.height[i] = 1.5;
+    });
+  for (const [name, x0, y0, x1, y1] of opts.motifs ?? []) MOTIFS[name](surf, mats, [x0 * w, y0 * tall, x1 * w, y1 * tall], seed);
+}

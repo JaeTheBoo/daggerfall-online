@@ -11,7 +11,7 @@ import { door, windowAt, frame, band, shelves, runes, strap, arch } from '../pro
 import { paintSurfaceKind } from './procRooms.js';
 import { PALETTE_RGB } from '../procPalette.js';
 import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor, figure, joinery, bedding, roundShield, ironBars, timberWork, endGrain, wheel, slats, hearth, foliage, barrelSide, gravestone, gore, tracery } from './procThingParts.js';
-import { wares, notice } from './procEmblems.js';
+import { wares, notice, banner, MOTIFS } from './procEmblems.js';
 
 /** The shades a sod roof's earth and leaves take, and a wooden shingle roof's, in every climate that has one. */
 const SOD = ['sod', { earth: 'snd 12.1 1.5/.6 *.82, pch 13 .2/.6 *.11, gry 12.6 .8/.3 *.07', leaf: 'grs 10.4 3.2/.2 *.93, sag 9.1 .7/.7 *.07' }];
@@ -394,6 +394,57 @@ Object.assign(RECORDS, {
   ],
 });
 
+// banners, shop signs and an organ's case: a field or a board, and the motifs (procEmblems.js) drawn on it
+const MARBLE_FIGURE = (marble, vein, more, motif) => ['case', { marble, ...more, vein }, { ground: 'marble', border: 2, motifs: [motif] }];
+Object.assign(RECORDS, {
+  57: [
+    ['banner', { field: 'grs 10.4 .8/.7', gold: 'ylw 8.4 3.8/1.8', red: 'red 8.6 2.6/3.9', dark: 'org 10.5 1.2/.2' }, { border: 3, motifs: [['dragon', 0.14, 0.1, 0.86, 0.9]] }],
+    ['banner', { field: 'ylw 12.4 .8/.8', gold: '=field', grey: 'gry 1 .5/5 *.83, lav 1.5 .4/2.4 *.17' }, { border: 4, borderPart: 'grey', motifs: [['moon', 0.12, 0.12, 0.88, 0.88]] }],
+    ['banner', { field: 'mau 12.1 .5/1.2', trim: 'fir 12.6 2.9/.2', blue: 'blu 8.8 3.8/.2', gold: 'ylw 4.5 1/4.9' }, { border: 2, motifs: [['shield', 0.12, 0.08, 0.88, 0.94]] }],
+    ['banner', { field: 'org 12 .3/.3', glow: 'lav 8.7 5/3.2', gold: 'ylw 4.9 2.1/3.5' }, { layout: 'quarters', motifs: [['disc', 0.06, 0.06, 0.44, 0.44], ['disc', 0.56, 0.56, 0.94, 0.94]] }],
+    ['banner', { field: 'red 4 .2/.2', field2: 'fir 9 .2/.2', gold: 'ylw 6.9 2.4/3.8' }, { layout: 'tierce', border: 3, motifs: [['bull', 0.12, 0.22, 0.88, 0.78]] }],
+    ['banner', { field: 'blu 7 .3/.3', field2: 'grs 9.4 .4/.2', gold: 'ylw 10.9 4.5/1.5', dark: 'org 15 .7/.2' }, { layout: 'pale', border: 2, motifs: [['crow', 0.2, 0.18, 0.8, 0.85]] }],
+    ['banner', { field: 'mau 10 .4/.4', glow: 'mau 8.5 5/3.2', gold: 'ylw 6.9 2.6/5', red: 'fir 2 1/1' }, { layout: 'quarters', motifs: [['lamp', 0.06, 0.1, 0.44, 0.44], ['lamp', 0.56, 0.56, 0.94, 0.9]] }],
+    ['banner', { field: 'ylw 14.7 .3/3.2', glow: 'ylw 7.4 4.4/5', gold: '=glow', red: 'red 6.6 4.9/2.5 *.61, fir 10.9 5/5 *.39' }, { layout: 'quarters', motifs: [['flames', 0.06, 0.06, 0.44, 0.44], ['flames', 0.56, 0.56, 0.94, 0.94]] }],
+  ],
+  92: [
+    ['case', { wood: 'pch 13.4 1.8/.2 *.83, snd 13.4 1.2/.2 *.17', keys: 'gry 3.5 .2/3.5', dark: '=wood' }, { motifs: [['keyboard', 0.04, 0.45, 0.96, 0.95]] }],
+    ['case', { gold: 'ylw 6.5 .4/3.3' }, { ground: 'gold', motifs: [['pipes', 0, 0, 1, 1]] }],
+    ['case', { wood: 'pch 13.4 2/.2 *.87, snd 12.7 1.2/.3 *.13', gold: 'ylw 6.4 .2/3.3' }, { motifs: [['pipes', 0.38, 0, 0.62, 1]] }],
+    ['case', { wood: 'pch 15 1/.2 *.52, snd 14.5 1.7/.8 *.48', dark: 'org 9.3 1.4/.5', bone: 'gry 11.8 5/.9 *.93, lav 13.8 .3/.4 *.07' }, { motifs: [['skeleton', 0.1, 0.04, 0.9, 0.97]] }],
+    ['case', { wood: 'pch 15 1.2/.2 *.63, snd 13.8 1.3/.2 *.37', gold: 'org 10.1 1.7/1' }, { motifs: [['ankh', 0.32, 0.2, 0.68, 0.62]] }],
+    ['grain', { wood: 'snd 15 2.1/.2 *.5, pch 13.5 .5/5 *.3, org 8.5 .2/2.2 *.15, red 14 .2/.2 *.05' }],
+    ['case', { wood: 'pch 15 1.3/.2 *.6, snd 15 1/.2 *.4', body: 'snd 9 2.5/2 *.8, pch 12 2/1 *.2', armour: 'gry 12.7 4.2/.2 *.79, lav 13.8 .4/.3 *.21' }, { motifs: [['figure', 0.12, 0.03, 0.88, 0.97]] }],
+    ['case', { wood: 'pch 15 1.2/.2 *.63, snd 13.8 1.3/.2 *.37', dark: 'org 8.3 .2/1.6', gold: '=wood', red: '=wood' }, { motifs: [['eye', 0.25, 0.3, 0.75, 0.48]] }],
+    MARBLE_FIGURE('mau 6.3 1.4/.8', 'snd 9.2 2/1.2 *.76, pch 7.3 .2/2.9 *.24', { gold: 'fir 5.4 4.3/.2 *.5, red 12 .2/.2 *.5' }, ['ankh', 0.38, 0.22, 0.62, 0.5]),
+    MARBLE_FIGURE('mau 5.7 .9/2', 'snd 7.4 .3/2.9 *.85, pch 8.5 2.6/5 *.15', { bone: 'gry 11.9 5/.7 *.96, lav 14 .2/.2 *.04', dark: 'org 8.9 1.2/.6' }, ['skeleton', 0.1, 0.04, 0.9, 0.97]),
+    MARBLE_FIGURE('mau 5.7 .9/2.1', '=body', { body: 'snd 8.5 2.5/2.6 *.88, pch 13 5/1.2 *.12', armour: 'gry 12 4.4/.6' }, ['figure', 0.12, 0.03, 0.88, 0.97]),
+    MARBLE_FIGURE('mau 7.1 1.6/2.4', 'snd 11.3 2.6/1.3 *.83, pch 11.5 2.1/.8 *.17', {}, null),
+    ['grain', { wood: 'pch 15 1.2/.2 *.74, snd 13.5 1/.3 *.26' }],
+  ],
+  333: [
+    ['sign', { wood: 'snd 7.1 1.7/2.1', gold: 'ylw 12.9 4/.4', grey: 'gry 6.1 3.2/4.5 *.86, lav 4.5 1.8/.3 *.14' }, { ankh: true, motif: 'ring' }],
+    ['sign', { wood: 'snd 7.8 2.2/1.1', gold: 'ylw 12.9 4/.4', teal: 'tea 10.3 .3/.3' }, { ankh: true, motif: 'triangle' }],
+    ['sign', { wood: 'snd 11 2.2/.5', grey: 'gry 10.8 5/.8', teal: 'tea 10.1 4.4/2.5', green: 'grs 2.4 1/4.5', red: 'fir 9.9 5/4.8 *.66, mau 4.5 .3/2.3 *.22, red .2 .3/.4 *.12' }, { motif: 'flask', at: [0.3, 0.02, 0.7, 0.98] }],
+    ['sign', { wood: 'snd 10.3 1.9/1.2 *.85, pch 14.9 3.1/.2 *.15', blue: 'blu 10.4 .9/5', dark: '=wood' }, { motif: 'clothes', at: [0.15, 0.08, 0.85, 0.95] }],
+    ['sign', { wood: 'snd 10.3 1.8/.9', dark: 'org 14.5 1.6/.2', gold: 'ylw 11.5 3.3/5', red: 'red 12.6 3.1/.2' }, { motif: 'eye', at: [0.2, 0.12, 0.8, 0.88] }],
+    ['sign', { wood: 'pch 13.7 2.5/.2 *.85, snd 14.4 .6/.4 *.15', dark: 'org 12 2.6/5', gold: 'ylw 10.9 2.5/1.5' }, { ankh: true, motif: 'anvil' }],
+    ['sign', { wood: 'pch 13.7 2.1/.2 *.85, snd 14.6 1/.2 *.15', gold: 'ylw 10.9 2.5/1.5', grey: 'gry 4.7 5/5', green: 'grs 8.6 2.8/1.7' }, { ankh: true, motif: 'lily' }],
+    ['sign', { wood: 'pch 15 1.3/.2 *.52, snd 13 1.1/1 *.48', gold: 'ylw 14 5/2', red: 'red 11.5 3.6/.2', dark: '=wood' }, { motif: 'helm', at: [0.32, 0.04, 0.68, 0.96] }],
+    ['sign', { wood: 'pch 15 1.2/.2 *.6, snd 13.5 1.3/.6 *.4', gold: 'ylw 14 4.8/.7', blue: 'blu 8.9 .4/3.6' }, { motif: 'amulet', at: [0.3, 0.04, 0.7, 0.96] }],
+    ['sign', { wood: 'snd 15 1.2/.2 *.78, pch 14.3 .8/3.6 *.22', gold: 'ylw 7.2 1.9/3.3', grey: 'gry .1 5/5 *.88, lav 1.5 1.4/1.4 *.12', green: 'grs 2.5 .3/2.8 *.73, sag 1.5 .3/2 *.27' }, { motif: 'tankard', at: [0.04, 0.04, 0.96, 0.96] }],
+    ['sign', { wood: 'pch 13.4 3.6/.7 *.79, snd 9.9 3.8/3.3 *.21', gold: 'ylw 10.9 2.5/1.5', hand: '=wood' }, { ankh: true, motif: 'hand' }],
+    ['sign', { wood: 'pch 11.3 1.7/1.8', gold: 'ylw 10.9 3.7/2.1', red: 'red 6.4 .2/1.3' }, { ankh: true, motif: 'horn' }],
+    ['sign', { wood: 'pch 7.6 .3/2 *.79, snd 14.6 2.5/.2 *.1, org 5 .3/5 *.07, rbr 7 .2/.2 *.05', gold: 'ylw 9.4 5/1.7', hand: '=wood' }, { motif: 'coins', at: [0.25, 0.04, 0.75, 0.96] }],
+    ['sign', { wood: 'pch 8.2 .9/3.4 *.89, org 6.2 .7/.4 *.06, rbr 7 .2/.2 *.05', gold: 'ylw 1.5 .2/4.3' }, { motif: 'letters', at: [0.04, 0.04, 0.96, 0.96] }],
+    ['sign', { wood: 'snd 10.7 2.1/.9', gold: 'ylw 12.8 2.3/.2' }, { motif: 'scales', at: [0.18, 0.04, 0.82, 0.96] }],
+    ['sign', { wood: 'pch 14.5 1.8/.2 *.45, snd 15 3/.2 *.44, rbr 11.1 .4/.5 *.12', gold: 'ylw 15 4.9/.2', grey: 'gry 8.8 5/5 *.58, lav 3.1 2.2/5 *.42', red: 'red 12.8 .3/.6 *.88, mau 8.5 2.4/.2 *.12' }, { ankh: true, motif: 'hourglass' }],
+    ['sign', { wood: 'pch 14.5 1.5/.2 *.45, snd 15 1.5/.2 *.4, rbr 11.2 .5/.4 *.15', gold: 'ylw 15 4.5/.2', grey: 'gry 8.1 5/4.2 *.86, lav 3.2 1.1/.8 *.14', red: 'red 13.2 .4/.4' }, { ankh: true, motif: 'dagger' }],
+    ['sign', { wood: 'snd 7.8 1/2.3 *.8, pch 11.6 .2/.3 *.11, org 3.8 5/.5 *.09', green: 'sag 12.6 1.1/.5 *.55, grs 7.5 .2/2.1 *.45', grey: 'gry 5.4 .2/2.6', gold: 'ylw 5.5 .3/5' }, { motif: 'books', at: [0.08, 0.06, 0.92, 0.96] }],
+    ['sign', { wood: 'snd 8.3 1.2/.7 *.83, org 2.6 1.6/.2 *.1, pch 11.6 .3/.8 *.07', grey: 'lav 14 3.1/.3 *.53, gry 10.8 1.9/5 *.47', dark: 'org 10.9 5/.4', blue: 'blu 12.7 .6/1.6' }, { motif: 'arms', at: [0.12, 0.04, 0.88, 0.96] }],
+  ],
+});
+
 /** A record's materials by part, each drawn in its shade rule's proportions; a rule `=part` ranks with that part as
  *  one, so a joint takes its stone's darkest shades. `more` names plain materials beside them. */
 function partMats(rules, more = []) {
@@ -485,6 +536,23 @@ const KINDS = {
       ivy(surf, { mat: mats.moss, stemMat: mats.stem, x: share * ctx.width, spread, reach: reach * ctx.height, stems, seed: seed + 9, leaves: 0.9, fan: 4 });
     }
     return glazed;
+  },
+  banner(surf, mats, ctx, opts) {
+    banner(surf, opts.borderPart ? { ...mats, border: mats[opts.borderPart] } : mats, { seed: ctx.seed, ...opts });
+  },
+  case(surf, mats, ctx, opts) {
+    const ground = mats[opts.ground ?? 'wood'];
+    figure(surf, { mat: ground, seed: ctx.seed, pitch: 4, warp: 8 });
+    if (opts.ground === 'marble') fleck(surf, { from: ground, to: mats.vein, share: 0.48, size: 3, seed: ctx.seed + 1 });
+    if (opts.border) frame(surf, opts.border, { mat: ground, base: 0.3, lift: 1 });
+    for (const motif of opts.motifs ?? []) if (motif) MOTIFS[motif[0]](surf, mats, [motif[1] * ctx.width, motif[2] * ctx.height, motif[3] * ctx.width, motif[4] * ctx.height], ctx.seed);
+  },
+  sign(surf, mats, ctx, opts) {
+    const { width, height } = ctx;
+    figure(surf, { mat: mats.wood, seed: ctx.seed, pitch: 3, warp: 5 });
+    if (opts.ankh) MOTIFS.ankh(surf, mats, [width * 0.05, height * 0.06, width * 0.3, height * 0.94]);
+    const [x0, y0, x1, y1] = opts.at ?? [0.38, 0.08, 0.94, 0.92];
+    MOTIFS[opts.motif](surf, mats, [x0 * width, y0 * height, x1 * width, y1 * height], ctx.seed);
   },
   foliage(surf, mats, ctx, opts) {
     foliage(surf, mats, { seed: ctx.seed, ...opts });
