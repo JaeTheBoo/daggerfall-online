@@ -1759,7 +1759,7 @@
  "src/systems/modSaveData.js": 3,
  "src/systems/modSettings.js": 120,
  "src/systems/monsterVolume.js": 2,
- "src/systems/music.js": 34,
+ "src/systems/music.js": 37,
  "src/systems/musicBox.js": 1,
  "src/systems/musicReplacement.js": 1,
  "src/systems/musicSheetRow.js": 1,

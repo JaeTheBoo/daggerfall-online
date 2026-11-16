@@ -43,16 +43,15 @@ import { loadImg, nativeMetrics, pointToNative } from '../ui/native/nativePanel.
 import { makeFont } from '../ui/text.js';
 import { bitmapToColor32 } from '../formats/color32Order.js';
 import { SaveWindow } from '../ui/saveWindow.js'; // SAV4: the start menu's Load door
-import { hasComposedSong } from '../systems/song/composer.js'; // the title song, the Composer's
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the window title's step and the classic picker's words in the player's language
 
 const TITLE_SONGS = ['5STRONG.HMI', '03.HMI']; // DFU start scene song, then the stand-in
 
 async function startTitleMusic() {
   await music.ensure(fetchBytes);
-  const name = TITLE_SONGS.find((n) => hasComposedSong(n));
+  const name = TITLE_SONGS.find((n) => (music.archive?.getSongIndex(n) ?? -1) >= 0);
   if (name) music.playSong(name);
-  else if (music.enabled) console.warn('[menu] no title song (tried ' + TITLE_SONGS.join(', ') + ')');
+  else if (music.enabled) console.warn('[menu] no title song in MIDI.BSA (tried ' + TITLE_SONGS.join(', ') + ')');
 }
 
 /**
@@ -63,7 +62,7 @@ async function startTitleMusic() {
  * chargen follow).
  */
 export async function runMenu(canvas, renderer, status) {
-  startTitleMusic(); // fire-and-forget: the menu never waits on its music
+  startTitleMusic(); // fire-and-forget: the menu never waits on MIDI.BSA
   await runTitle(canvas, renderer, status);
   status(t('menu.classic.status.mainMenu', 'main menu'));
   let art = null;

@@ -1,8 +1,7 @@
 # Audio
 
 Audio is everything the player hears: the sound effects, DFO Online's own, made in code by the Synth (`Synth.md`) in
-DAGGER.SND's clip order; the music, written in code by the Composer (`Composer.md`) under MIDI.BSA's song names and
-played by our own synthesiser; the ambience of towns, dungeons, wind, sea and wild, footsteps, horses, and the volume sliders that
+DAGGER.SND's clip order; the music from MIDI.BSA played by our own synthesiser; the ambience of towns, dungeons, wind, sea and wild, footsteps, horses, and the volume sliders that
 control them. The data path follows DFU's call sites, clip indices and volumes; the engine that plays them is our own
 WebAudio code.
 
@@ -37,9 +36,8 @@ WebAudio code.
 
 ### Music (`src/systems/music.js`, `src/systems/song/`)
 
-- Every song is the Composer's (`Composer.md`), in the HMI song's shape (`src/formats/hmiFile.js`; the HMI tick is 1/BPM
-  of a second, sixty to the quarter), scheduled on the WebAudio clock with a lookahead
-  (`src/systems/song/songPlayer.js`). The service reads no music file.
+- MIDI.BSA's HMI songs are decoded byte-exactly (`src/formats/hmiFile.js`; the HMI tick is 1/BPM of a second, sixty to
+  the quarter) and scheduled on the WebAudio clock with a lookahead (`src/systems/song/songPlayer.js`).
 - DFU renders its pre-converted MIDI with a vendored synth and SoundFont that are DFU's own assets, so the sound is ours:
   a synthesised voice bank (`src/systems/gmSynth.js`), with two-operator FM voices, the synthesis the game's songs were
   arranged for. `src/systems/song/songManager.js` carries DFU's playlists verbatim, FM lists included; the sandstorm
@@ -86,8 +84,7 @@ and the enhanced sounds above. DFU plays nothing on building and dungeon transit
 
 ## Code and tests
 
-- `src/systems/synth/`, `src/systems/song/composer.js` - the sounds and songs made in code (`Synth.md`, `Composer.md`)
-- `src/formats/sndFile.js`, `src/formats/hmiFile.js` - the classic archives' readers, for the measures
+- `src/formats/sndFile.js`, `src/formats/hmiFile.js` - the two archives
 - `src/systems/audio.js` - `AudioEngine`, `REAL_VOICES`, `LIMITER`, `audioFrame`, `releaseNodes`
 - `src/systems/soundClips.js`, `src/systems/ambientEffects.js` - DFU's clips and presets
 - `src/systems/music.js`, `src/systems/song/songPlayer.js`, `src/systems/song/songManager.js`, `src/systems/gmSynth.js`

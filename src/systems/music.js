@@ -1,4 +1,4 @@
-// A5: the music service - one composer, one player, one place hosts call.
+// A5: the music service - one archive, one player, one place hosts call.
 //
 // AUDIT 18 F6's lesson, applied ahead of the bug rather than after it:
 // AudioEngine was a module singleton whose `enabled` flag only ever got
@@ -12,11 +12,11 @@
 // expensive, and two contexts have two clocks - a song scheduled on one
 // and a sound effect on the other cannot be reasoned about together.
 //
-// Every song is the Composer's (song/composer.js), written in code under
-// MIDI.BSA's song names: the service reads no music file.
+// MIDI.BSA is 1.2MB and already survives the ingest diet (the .BSA arm),
+// so there is nothing to add to KEEP for this.
 
 import { audio, decodableCopy } from './audio.js'; // AUDIT 39: one decode door, one slice law
-import { composedSong } from './song/composer.js';
+import { MidiBsaFile } from '../formats/hmiFile.js';
 import { selectSong } from './song/songManager.js';
 import { SongPlayer, AudioSongPlayer, setMusicMuted, isMusicMuted } from './song/songPlayer.js'; // M-EXT: the replacement's player shares the volume law
 import { hasReplacement, replacementBytes } from './musicReplacement.js'; // M-EXT: SoundReplacement.TryImportSong
@@ -38,6 +38,7 @@ export const MUSIC_FADE_IN_S = 1.0;
 
 export class MusicService {
   constructor() {
+    this.archive = null;
     this.player = null;
     this._audio = null; // M-EXT: the replacement player, built lazily like `player`
     this.enabled = false;
@@ -141,9 +142,21 @@ export class MusicService {
     return (this._booted ??= this._boot(fetchBytes));
   }
 
-  /** Turn music on. Every song is the Composer's, so no file is read: `_fetchBytes` is the data seam the hosts hand. */
-  async _boot(_fetchBytes) {
-    this.enabled = true;
+  async _boot(fetchBytes) {
+    try {
+      const bsa = new MidiBsaFile();
+      bsa.load(await fetchBytes('MIDI.BSA'));
+      this.archive = bsa;
+      this.enabled = true;
+    } catch (e) {
+      // NEVER TRAPS: no archive is no music, not a failed boot.
+      console.warn('[music] MIDI.BSA unavailable - music disabled:', e?.message ?? e);
+      this.enabled = false;
+      // Kept, not just logged: a host that boots silently gives no other
+      // way to ask WHY from outside, and "music is off" was indistinguishable
+      // from "music never started" during AUDIT 19.
+      this.bootError = e?.message ?? String(e);
+    }
     if (midiOutName()) this.adoptMidiOut(); // MIDI-OUT1: the device picked last time - fire-and-forget, the synth plays until it answers
     if (typeof window !== 'undefined') this.attachGestureStart();
   }
@@ -299,16 +312,28 @@ export class MusicService {
     if (this._audio?.playing) this._audio.fadeTo?.(level, seconds);
   }
 
-  /** The built-in path - the fallback for every song a pick does not cover: a song made in code by its own name
-   *  (WB7), else the Composer's song by its MIDI.BSA name. */
+  /** The MIDI.BSA path - what playSong did before replacements existed,
+   *  and still the fallback for every song a pick does not cover. */
   _playBuiltIn(name) {
     const player = this._ensurePlayer(this._made.has(name));
     if (!player) return false;
     this._audio?.stop(); // a replacement must not sound underneath
-    const song = this._made.get(name) ?? composedSong(name);
+    let song = this._made.get(name) ?? null; // WB7: a song made in code answers for its own name
     if (!song) {
-      console.warn(`[music] no song named ${name}`);
-      return false;
+      if (!this.archive) return false; // AUDIT WBX W2: no archive, no song of its
+      const index = this.archive.getSongIndex(name);
+      if (index === null || index === undefined || index < 0) {
+        console.warn(`[music] no song named ${name} in MIDI.BSA`);
+        return false;
+      }
+      try {
+        song = this.archive.getSong(index);
+      } catch (e) {
+        // The reader throws with song and offset on anything it cannot
+        // decode. One bad song must not take the music layer down.
+        console.warn(`[music] ${name} would not decode:`, e?.message ?? e);
+        return false;
+      }
     }
     this._current = name;
     const fresh = !(player.playing && player.song === song);
