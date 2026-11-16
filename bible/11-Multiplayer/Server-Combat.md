@@ -2458,11 +2458,11 @@ needs a foe record, such as an arc or a quake, lands nothing on a relay's body, 
 
 An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
 spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
-character and body. The page tells each of its rounds as `rd`. It ticks them on its own clock's minutes, one game
-minute of the shared world, so its first round comes within a round of the cast. The server counts the rounds owed
-from the cast on its own clock alone (`roundOn`): one at once, then one a round, with half a round's give for the
-wire. It ticks every round owed and not yet ticked, so a page clock that runs off the server's loses none. A recast
-renews the harm on the same count. A round asked early, or on a body the character laid nothing on, rolls nothing.
+character and body. The page tells each of its rounds as `rd`, ticked on its own clock's minutes, one game minute
+of the shared world. The server counts the rounds owed from the cast on its own clock alone (`roundOn`): one at once,
+then one a round, with half a round's give for the wire. It ticks every round owed and not yet ticked, so a page
+clock that runs off the server's loses none. A recast keeps the count. A round asked early, or on a body the
+character laid nothing on, rolls nothing.
 
 The answer's number then goes through the brain's referee as the page's number went: the fight, the ward, the blow
 rate, the pose the striker stood at when the blow came, the reach, the cap and the bucket. A blow with no answer
