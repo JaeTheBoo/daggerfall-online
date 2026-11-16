@@ -17,10 +17,50 @@ import { measureDoors } from './lib/forgeDoors.mjs';
 const MODULE = 'src/world/props/propTable.js';
 // A plain zero for a negative one rounded away, as the written table reads it back.
 const mm = (value) => Math.round(value * 1000) / 1000 || 0;
+/** A rock taller than this (m) can stand across a walker's way, so its relief is measured. */
+const RELIEF_TALL_M = 1.2;
+/** A relief's nodes, about a metre apart, and at most this many a side. */
+const RELIEF_NODES = 17;
+
+/** The classic's top over a rock's box: its nodes a side ([x, z]), the classic's top at each (centimetres over the
+ *  box's floor, row by row from the box's -z, -x corner), and its peak, its highest corner's [x, z]. */
+function reliefOf(tris, min, max) {
+  const count = (axis) => Math.min(RELIEF_NODES, Math.max(2, Math.round(max[axis] - min[axis]) + 1));
+  const grid = [count(0), count(2)];
+  const topAt = (x, z) => {
+    let top = min[1];
+    for (const { points } of tris) {
+      const [a, b, c] = points;
+      const area = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]);
+      if (Math.abs(area) < 1e-9) continue;
+      const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / area,
+        v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / area;
+      if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+      top = Math.max(top, a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
+    }
+    return top;
+  };
+  const tops = [];
+  for (let row = 0; row < grid[1]; row++)
+    for (let column = 0; column < grid[0]; column++)
+      tops.push(
+        Math.round(
+          (topAt(
+            min[0] + ((max[0] - min[0]) * column) / (grid[0] - 1),
+            min[2] + ((max[2] - min[2]) * row) / (grid[1] - 1),
+          ) -
+            min[1]) *
+            100,
+        ),
+      );
+  const peak = tris.flatMap((tri) => tri.points).reduce((best, point) => (point[1] > best[1] ? point : best));
+  return { grid, peak: [mm(peak[0]), mm(peak[2])], tops };
+}
 
 /** One model's measure: its box, its three most-worn pictures [archive, record, width, height], its doors (dfMeshToModel's,
  *  to the millimetre) and the picture each door's face wears; for a board, its top's cover - which of its four
- *  quarters, x by z, an upward face stands over (a bar's L-shaped top); for a canopy bed, its bedding. */
+ *  quarters, x by z, an upward face stands over (a bar's L-shaped top); for a canopy bed, its bedding; for a rock
+ *  taller than a walker, its relief. */
 export function measureProp(arch, sizeOf, id) {
   const index = arch.getRecordIndex(id);
   if (index < 0) return null;
@@ -85,6 +125,7 @@ export function measureProp(arch, sizeOf, id) {
     ...(doors.length ? { doors, doorLook } : {}),
     ...(PROP_ROLES[id] === 'board' && cover !== 15 ? { cover } : {}),
     ...(PROP_ROLES[id] === 'canopy' && bedding ? { bedding: look(bedding[0]) } : {}),
+    ...(PROP_ROLES[id] === 'rock' && max[1] - min[1] > RELIEF_TALL_M ? { relief: reliefOf(tris, min, max) } : {}),
   };
 }
 

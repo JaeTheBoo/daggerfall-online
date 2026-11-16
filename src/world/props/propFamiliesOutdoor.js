@@ -119,7 +119,7 @@ export const OUTDOOR_FAMILIES = {
     a.box(stone, [long.cx - leg, long.cx + leg], [long.y1 - (long.y1 - spring) / steps, long.y1], [long.z0, long.z1]);
   },
   rock(add, fit, looks, measure, id) {
-    add.rock(looks[0], [fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1], id * 2654435761);
+    add.rock(looks[0], [fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1], id * 2654435761, measure.relief);
   },
   caveMouth(add, fit, looks, measure, id) {
     const seed = id * 2654435761,

@@ -19,6 +19,24 @@ const crossOf = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
 /** A face's normal by its corners' order. */
 const faceNormal = (corners) => unit(crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0])));
 
+/** A relief's height (m over its box's floor) at x, z: its nodes, spread evenly over [x0, x1] by [z0, z1], read
+ *  between the four round the point. */
+export function reliefAt(relief, [x0, x1], [z0, z1], x, z) {
+  const [columns, rows] = relief.grid;
+  const place = (value, from, to, count) =>
+    Math.min(count - 1, Math.max(0, ((value - from) / (to - from)) * (count - 1)));
+  const across = place(x, x0, x1, columns),
+    along = place(z, z0, z1, rows);
+  const column = Math.min(columns - 2, Math.floor(across)),
+    row = Math.min(rows - 2, Math.floor(along));
+  const node = (k, j) => relief.tops[(row + j) * columns + column + k] / 100;
+  const east = across - column,
+    north = along - row;
+  return (
+    (node(0, 0) * (1 - east) + node(1, 0) * east) * (1 - north) + (node(0, 1) * (1 - east) + node(1, 1) * east) * north
+  );
+}
+
 /** A builder of a piece's solids, and `crosswise()`, the same builder with x and z swapped - a family builds along its
  *  piece's long side in it, whichever axis that is. */
 export function propParts() {
@@ -412,9 +430,11 @@ function solids(quad, tri) {
   }
   /**
    * A rock filling x0..x1, y0..y1, z0..z1: an icosahedron once divided, each point pushed out or in by its own seed's
-   * lane, flattened on the ground; flat-shaded.
+   * lane, flattened on the ground; flat-shaded. Over a `relief` (the classic's top, propBoxes.mjs) its middle stands
+   * under the classic's peak and every point keeps under the classic's top, so the ways the classic left open stay
+   * open; its highest point is lifted to the box's top.
    */
-  function rock(pic, [x0, x1], [y0, y1], [z0, z1], seed) {
+  function rock(pic, [x0, x1], [y0, y1], [z0, z1], seed, relief = null) {
     const random = laneRandom(seed >>> 0);
     const golden = (1 + Math.sqrt(5)) / 2;
     let points = [
@@ -489,11 +509,19 @@ function solids(quad, tri) {
       for (let axis = 0; axis < 3; axis++)
         [lo[axis], hi[axis]] = [Math.min(lo[axis], point[axis]), Math.max(hi[axis], point[axis])];
     const ground = lo[1] + (hi[1] - lo[1]) * 0.18;
-    const placed = points.map((point) => [
-      x0 + ((point[0] - lo[0]) / (hi[0] - lo[0])) * (x1 - x0),
-      y0 + ((Math.max(point[1], ground) - ground) / (hi[1] - ground)) * (y1 - y0),
-      z0 + ((point[2] - lo[2]) / (hi[2] - lo[2])) * (z1 - z0),
-    ]);
+    // Across the box, the blob's middle at `middle` where a relief names its peak.
+    const across = (value, axis, from, to, middle) => {
+      const share = (value - lo[axis]) / (hi[axis] - lo[axis]);
+      if (middle === undefined) return from + share * (to - from);
+      return share < 0.5 ? from + (share / 0.5) * (middle - from) : middle + ((share - 0.5) / 0.5) * (to - middle);
+    };
+    const placed = points.map((point) => {
+      const x = across(point[0], 0, x0, x1, relief?.peak[0]),
+        z = across(point[2], 2, z0, z1, relief?.peak[1]);
+      const y = y0 + ((Math.max(point[1], ground) - ground) / (hi[1] - ground)) * (y1 - y0);
+      return [x, relief ? Math.min(y, y0 + reliefAt(relief, [x0, x1], [z0, z1], x, z)) : y, z];
+    });
+    if (relief) placed.reduce((best, point) => (point[1] > best[1] ? point : best))[1] = y1;
     for (const [a, b, third] of faces) {
       const corners = [placed[a], placed[b], placed[third]];
       const n = crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0]));

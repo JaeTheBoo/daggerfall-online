@@ -10,8 +10,11 @@ the towns' 19,135.
 ## How it works
 
 - `tools/propBoxes.mjs` measures each piece into `src/world/props/propTable.js`: its box (metres, in the classic
-  model's frame), the three pictures it wears most, its doors and each door's picture, and a board's top cover (a
-  bar's L-shaped top). `test/world/props/props_arena2.test.js` holds the table to a fresh measure.
+  model's frame), the three pictures it wears most, its doors and each door's picture, a board's top cover (a bar's
+  L-shaped top) and a tall rock's relief. `test/world/props/props_arena2.test.js` holds the table to a fresh measure.
+- A rock taller than a walker (1.2 m) has a relief: the classic's top on a grid of nodes about a metre apart, and its
+  peak. The forged rock's middle stands under the peak, every point keeps under the relief, and its highest point is
+  lifted to the box's top. So the ways past a rock that the classic left open stay open.
 - `src/world/props/propRoles.js` names each piece's family. The interior kit's parts
   (`src/world/interior/fabricInteriorKit.js` `PIECES`) say it where they can; the rest are named by hand.
 - The families live in four files by place: `propFamiliesHome.js` (beds, wardrobes, tables, chairs), `propFamiliesIndoor.js`
