@@ -125,7 +125,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   const joinOf = (slot, { room, who, hello }) => {
     const keep = slot.handed.has(room) ? null : kept.get(room);
     if (keep) slot.handed.add(room);
-    return { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet, vt: hello.vt }, ...(keep ? { kept: keep } : {}) };
+    // the token's glyphs go too: a worker reads a staff seat off them (seats.js), for its word and its placements
+    return { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa, ...(Array.isArray(who.g) ? { g: who.g } : {}) }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet, vt: hello.vt }, ...(keep ? { kept: keep } : {}) };
   };
 
   const carryOf = (key) => {
@@ -305,7 +306,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       for (const [key, c] of carries) if (key.endsWith(`\n${ci}`) && !giftKnown(c.data, gift?.id)) kept = giftWaits(c, gift) || kept;
       return kept;
     },
-    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?:any, vt?: number } }} seat */
+    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1], g?: string[] }, hello: { tok: string, stats?: any, id?: string, sheet?:any, vt?: number } }} seat */
     join({ ws, room, who, hello }) {
       const slot = slots[workerOf(room, count)];
       if (!slot.worker) {

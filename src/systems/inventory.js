@@ -187,6 +187,16 @@ export const isSummoned = (item) => (item?.timeForItemToDisappear ?? 0) !== 0;
  *  in stacksWith now, where FindExistingStack keeps them. Note the
  *  ingredient arm cannot stand in for either: templates 83 and 277
  *  both ship isIngredient false. */
+/**
+ * Whether nothing about this one record keeps it out of a stack, whatever its kind: DFU's first clause (a summoned
+ * item that is no arrow) and the port's three (worn, enchanted, a quest's). isStackable asks it first; a reader that
+ * learns a kind stacks from another table (pieceBook.js) asks it too.
+ */
+export function stackOpen(item) {
+  if (isSummoned(item) && !(item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE)) return false;
+  return !(item.equipSlot != null || isEnchanted(item) || item.questItem);
+}
+
 export function isStackable(item) {
   // X11b: DFU's FIRST clause, ahead of the three below
   // (DaggerfallUnityItem.cs:682-689): a summoned item does not stack

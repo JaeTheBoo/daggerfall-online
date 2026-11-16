@@ -138,6 +138,15 @@ const T = ENCHANTMENT_TYPES;
 const TYPE_KEY = Object.freeze(Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k])));
 /** The templates whose homes cannot load headless, by index - their rows, as the homes register them. */
 const LAW_ONLY = new Map(/** @type {any[]} */ ([...RRI_TEMPLATES, ...FORAGING_TEMPLATES, ...REST_ITEM_ROWS, ...DEEP_WATERS_FISH_TEMPLATES, WEIR_KEY_LAW_ROW, SOUL_CAKE_LAW_ROW, HEARTH_OFFERING_LAW_ROW, STARGLASS_LAW_ROW, LOCKPICK_LAW_ROW]).map((t) => [t.index, t]));
+/**
+ * Whether a template the law knows only from a leaf says its kind stacks. A reader that loads none of the game has no
+ * such row in its registry, so it asks here: a single Lockpick is a stack of one to the home as it is to the page.
+ * @param {unknown} i
+ */
+export const leafRowStacks = (i) => {
+  const row = Number.isInteger(i) ? LAW_ONLY.get(/** @type {number} */ (i)) : null;
+  return row?.stackable === true || row?.isIngredient === true;
+};
 /** A template the port knows: the live registry's row, or a law-only row. */
 export const lawTemplate = (/** @type {unknown} */ i) => (Number.isInteger(i) ? templateByIndex(i) ?? LAW_ONLY.get(/** @type {number} */ (i)) ?? null : null);
 

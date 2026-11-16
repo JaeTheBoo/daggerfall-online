@@ -6,7 +6,8 @@
 // using and moving are free. What leaves with no word is gone for good: only what the page said it put down for
 // others may come back. Pure: the home, the page and the tests run it.
 import { possessedItemLists, standingHolders } from '../../systems/item/possessedItems.js';
-import { isStackable, isGoldPieces } from '../../systems/inventory.js';
+import { isStackable, isGoldPieces, stackOpen } from '../../systems/inventory.js';
+import { leafRowStacks } from '../../systems/item/itemLaw.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
 import { proofValid } from './proofBook.js';
@@ -112,7 +113,9 @@ export const isPurse = (it) => isGoldPieces(it) || it?.templateIndex === REALM_L
 /** Whether `it` is of a stacking kind, worn or not: it is counted by its key. @param {any} it */
 export const stacks = (it) =>
   (Number.isSafeInteger(it?.stackCount) && it.stackCount > 1) ||
-  isStackable(it?.equipSlot != null ? { ...it, equipSlot: null } : it);
+  isStackable(it?.equipSlot != null ? { ...it, equipSlot: null } : it) ||
+  // a kind whose row only the law's leaves hold: the home's registry has none, and one of it is a stack of one
+  (leafRowStacks(it?.templateIndex) && stackOpen({ ...it, equipSlot: null }));
 /** How many a record is. @param {any} it */
 export const countOf = (it) => (Number.isSafeInteger(it?.stackCount) && it.stackCount > 0 ? it.stackCount : 1);
 /** What a stacking kind is, as the home counts it: coarser than the pack's own rule, so two stacks the pack keeps
