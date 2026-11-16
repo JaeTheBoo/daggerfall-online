@@ -1,0 +1,571 @@
+// @ts-check
+// THE PROP FORGE'S PARTS: the solids every family builds from - boxes, prisms, gables, pyramids and rocks - each face's
+// picture laid at PROP_TEXELS_M by the face's own plane, and each face wound to its normal (cross(b - a, c - a) along
+// it, as the collider reads a face). A family stands them in its piece's box; nothing here knows a classic model.
+import { meshBuilder } from '../forge/forgeMesh.js';
+import { laneRandom } from '../dungeon/plan/seedLanes.js';
+
+/** Texels a metre a picture is laid at, as the chest's (world/chestModel.js CHEST_TEXELS_M). */
+export const PROP_TEXELS_M = 40;
+/** The wood a frame wears where its piece wore no wood of its own: TEXTURE.067's plain plank, 32 x 64. */
+export const PROP_WOOD = Object.freeze([67, 0, 32, 64]);
+
+const unit = (vector) => {
+  const length = Math.hypot(vector[0], vector[1], vector[2]) || 1;
+  return [vector[0] / length, vector[1] / length, vector[2] / length];
+};
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const crossOf = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** A face's normal by its corners' order. */
+const faceNormal = (corners) => unit(crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0])));
+
+/** A builder of a piece's solids, and `crosswise()`, the same builder with x and z swapped - a family builds along its
+ *  piece's long side in it, whichever axis that is. */
+export function propParts() {
+  const mesh = meshBuilder();
+  const uvOf = (pic, corner, normal) => {
+    const [, , wide, tall] = pic;
+    const alongX = Math.abs(normal[0]),
+      alongY = Math.abs(normal[1]);
+    const [across, upward] =
+      alongX >= alongY && alongX >= Math.abs(normal[2])
+        ? [corner[2], corner[1]]
+        : alongY >= Math.abs(normal[2])
+          ? [corner[0], corner[2]]
+          : [corner[0], corner[1]];
+    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];
+  };
+  /** A quad, its normal `normal` or its corners' own. */
+  const quad = (pic, corners, normal = faceNormal(corners)) =>
+    mesh.quad(
+      [pic[0], pic[1]],
+      corners,
+      normal,
+      corners.map((corner) => uvOf(pic, corner, normal)),
+    );
+  /** A triangle, its normal `normal` or its corners' own. */
+  const tri = (pic, corners, normal = faceNormal(corners)) =>
+    mesh.tri(
+      [pic[0], pic[1]],
+      corners,
+      normal,
+      corners.map((corner) => uvOf(pic, corner, normal)),
+    );
+  const model = () => mesh.model();
+  /** A quad with its own UVs: a picture laid once over a face (a door's). */
+  const quadUv = (pic, corners, normal, uv) => mesh.quad([pic[0], pic[1]], corners, normal, uv);
+  /** The builder seen through `turn` (a point's map) and `turnNormal` (a normal's), itself able to turn again. */
+  const seen = (turn, turnNormal) => {
+    const turnedQuad = (pic, corners, normal = faceNormal(corners)) => quad(pic, corners.map(turn), turnNormal(normal));
+    const turnedTri = (pic, corners, normal = faceNormal(corners)) => tri(pic, corners.map(turn), turnNormal(normal));
+    return {
+      ...solids(turnedQuad, turnedTri),
+      quad: turnedQuad,
+      tri: turnedTri,
+      quadUv,
+      model,
+      crosswise: () =>
+        seen(
+          (point) => turn(swap(point)),
+          (n) => turnNormal(swap(n)),
+        ),
+      mirror: (zSum) =>
+        seen(
+          (point) => turn([point[0], point[1], zSum - point[2]]),
+          (n) => turnNormal([n[0], n[1], -n[2]]),
+        ),
+    };
+  };
+  return seen(
+    (point) => point,
+    (n) => n,
+  );
+}
+
+const swapped = (fit) => ({
+  ...fit,
+  x0: fit.z0,
+  x1: fit.z1,
+  z0: fit.x0,
+  z1: fit.x1,
+  L: fit.D,
+  D: fit.L,
+  cx: fit.cz,
+  cz: fit.cx,
+});
+/** Doors ({a, b, c, n}) seen through `point` (a corner's map) and `normal` (a normal's). */
+const doorsSeen = (doors, point, normal) =>
+  doors.map((door) => ({ ...door, a: point(door.a), b: point(door.b), c: point(door.c), n: normal(door.n) }));
+const swap = (point) => [point[2], point[1], point[0]];
+
+/** A family's builder, frame and doors, turned so the piece's long side runs along x: as they are where it does already. */
+export function lengthwise(add, fit, doors = []) {
+  if (fit.L >= fit.D) return { add, fit, doors };
+  return { add: add.crosswise(), fit: swapped(fit), doors: doorsSeen(doors, swap, swap) };
+}
+
+/** A family's builder, frame and doors, turned so its first door faces +z, the side a family builds its front on. */
+export function towardDoor(add, fit, doors) {
+  const n = doors[0].n;
+  if (Math.abs(n[0]) > Math.abs(n[2])) {
+    const sum = fit.x0 + fit.x1;
+    if (n[0] > 0) return { add: add.crosswise(), fit: swapped(fit), doors: doorsSeen(doors, swap, swap) };
+    return {
+      add: add.crosswise().mirror(sum),
+      fit: swapped(fit),
+      doors: doorsSeen(
+        doors,
+        (point) => [point[2], point[1], sum - point[0]],
+        (normal) => [normal[2], normal[1], -normal[0]],
+      ),
+    };
+  }
+  if (n[2] >= 0) return { add, fit, doors };
+  const sum = fit.z0 + fit.z1;
+  return {
+    add: add.mirror(sum),
+    fit,
+    doors: doorsSeen(
+      doors,
+      (point) => [point[0], point[1], sum - point[2]],
+      (normal) => [normal[0], normal[1], -normal[2]],
+    ),
+  };
+}
+
+/** A door's frame of reference: its four corners round its edge, its centre, its normal, the way across it as one
+ *  faces it (`across`, left to right) and up it (`up`), its width and its height. */
+export function doorAxes(door) {
+  const fourth = [0, 1, 2].map((axis) => door.a[axis] + door.c[axis] - door.b[axis]);
+  const corners = [door.a, door.b, door.c, fourth];
+  const centre = [0, 1, 2].map((axis) => (door.a[axis] + door.c[axis]) / 2);
+  const n = unit(door.n);
+  const across = Math.abs(n[1]) < 0.99 ? unit(crossOf([0, 1, 0], n)) : unit(minus(door.b, door.a));
+  const up = crossOf(n, across);
+  const along = (axis) => corners.map((point) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2]);
+  const wide = along(across),
+    tall = along(up);
+  return {
+    corners,
+    centre,
+    n,
+    across,
+    up,
+    width: Math.max(...wide) - Math.min(...wide),
+    height: Math.max(...tall) - Math.min(...tall),
+  };
+}
+
+/** A block behind a door, square to it: `margin` past each jamb, `above` over its head, `deep` back from its face - each
+ *  given up, the margins first, where the block would leave the frame's box. */
+export function behindDoor(add, pic, door, fit, { margin, above, deep }) {
+  const { centre, n, across, up, width, height } = doorAxes(door);
+  const inBox = (point) =>
+    point[0] >= fit.x0 - 0.011 &&
+    point[0] <= fit.x1 + 0.011 &&
+    point[1] >= fit.y0 - 0.011 &&
+    point[1] <= fit.y1 + 0.011 &&
+    point[2] >= fit.z0 - 0.011 &&
+    point[2] <= fit.z1 + 0.011;
+  const at = (point, dir, by) => [point[0] + dir[0] * by, point[1] + dir[1] * by, point[2] + dir[2] * by];
+  // Back level with the ground, so a door that leans back at the floor has its block behind it, not under it.
+  const flat = Math.hypot(n[0], n[2]);
+  const level = flat > 0.3 ? [-n[0] / flat, 0, -n[2] / flat] : [-n[0], -n[1], -n[2]];
+  for (const [side, over] of [
+    [margin, above],
+    [0, above],
+    [0, 0],
+  ]) {
+    const back = Math.min(deep, room(centre, level, fit) - 0.01);
+    if (back <= 0.02) return;
+    const origin = at(at(centre, across, -width / 2 - side), up, -height / 2);
+    const wide = across.map((value) => value * (width + side * 2)),
+      tall = up.map((x) => x * (height + over)),
+      w = level.map((x) => x * back);
+    const corners = [0, 1].flatMap((i) =>
+      [0, 1].flatMap((j) => [0, 1].map((k) => at(at(at(origin, wide, i), tall, j), w, k))),
+    );
+    if (corners.every(inBox)) return add.block(pic, origin, wide, tall, w);
+  }
+}
+
+/** How far `point` may run along `dir` and stay in the frame's box. */
+export function room(point, dir, fit) {
+  const lo = [fit.x0, fit.y0, fit.z0],
+    hi = [fit.x1, fit.y1, fit.z1];
+  let reach = Infinity;
+  for (let axis = 0; axis < 3; axis++)
+    if (Math.abs(dir[axis]) > 1e-9)
+      reach = Math.min(reach, ((dir[axis] > 0 ? hi[axis] : lo[axis]) - point[axis]) / dir[axis]);
+  return reach;
+}
+
+/** The solids, each laid by `quad` and `tri`. */
+function solids(quad, tri) {
+  /**
+   * A box x0..x1, y0..y1, z0..z1 in `pic`, but the faces `skip` names ('bottom', 'top', '-x', '+x', '-z', '+z').
+   * @param {number[]} pic @param {number[]} xs @param {number[]} ys @param {number[]} zs @param {string[]} [skip]
+   */
+  function box(pic, [x0, x1], [y0, y1], [z0, z1], skip = ['bottom']) {
+    if (x1 - x0 <= 1e-6 || y1 - y0 <= 1e-6 || z1 - z0 <= 1e-6) return;
+    const off = new Set(skip);
+    if (!off.has('+z'))
+      quad(
+        pic,
+        [
+          [x0, y0, z1],
+          [x1, y0, z1],
+          [x1, y1, z1],
+          [x0, y1, z1],
+        ],
+        [0, 0, 1],
+      );
+    if (!off.has('-z'))
+      quad(
+        pic,
+        [
+          [x1, y0, z0],
+          [x0, y0, z0],
+          [x0, y1, z0],
+          [x1, y1, z0],
+        ],
+        [0, 0, -1],
+      );
+    if (!off.has('-x'))
+      quad(
+        pic,
+        [
+          [x0, y0, z0],
+          [x0, y0, z1],
+          [x0, y1, z1],
+          [x0, y1, z0],
+        ],
+        [-1, 0, 0],
+      );
+    if (!off.has('+x'))
+      quad(
+        pic,
+        [
+          [x1, y0, z1],
+          [x1, y0, z0],
+          [x1, y1, z0],
+          [x1, y1, z1],
+        ],
+        [1, 0, 0],
+      );
+    if (!off.has('top'))
+      quad(
+        pic,
+        [
+          [x0, y1, z1],
+          [x1, y1, z1],
+          [x1, y1, z0],
+          [x0, y1, z0],
+        ],
+        [0, 1, 0],
+      );
+    if (!off.has('bottom'))
+      quad(
+        pic,
+        [
+          [x0, y0, z0],
+          [x1, y0, z0],
+          [x1, y0, z1],
+          [x0, y0, z1],
+        ],
+        [0, -1, 0],
+      );
+  }
+  /**
+   * An upright prism about (middleX, middleZ): `sides` corners on an ellipse of radii radiusX, radiusZ at y0, scaled
+   * by `taper` at y1, its top capped, turned `turn` radians; a point where `taper` is 0. With `fill` its ring is
+   * stretched to touch the ellipse's box on all four sides, so a round piece fills the box it stands in.
+   */
+  function prism(
+    pic,
+    middleX,
+    middleZ,
+    radiusX,
+    radiusZ,
+    y0,
+    y1,
+    sides,
+    { taper = 1, top = true, turn = 0, fill = false } = {},
+  ) {
+    const angles = Array.from({ length: sides }, (_, k) => turn + (k / sides) * Math.PI * 2);
+    const span = (trig) => (fill ? [Math.min(...angles.map(trig)), Math.max(...angles.map(trig))] : [-1, 1]);
+    const [cosLow, cosHigh] = span(Math.cos),
+      [sinLow, sinHigh] = span(Math.sin);
+    const ring = (y, scale) =>
+      angles.map((a) => [
+        middleX + ((Math.cos(a) - (cosLow + cosHigh) / 2) / ((cosHigh - cosLow) / 2)) * radiusX * scale,
+        y,
+        middleZ + ((Math.sin(a) - (sinLow + sinHigh) / 2) / ((sinHigh - sinLow) / 2)) * radiusZ * scale,
+      ]);
+    const low = ring(y0, 1),
+      high = ring(y1, taper);
+    for (let k = 0; k < sides; k++) {
+      const next = (k + 1) % sides;
+      if (taper <= 1e-6) tri(pic, [low[next], low[k], high[k]], faceNormal([low[next], low[k], high[k]]));
+      else quad(pic, [low[next], low[k], high[k], high[next]], faceNormal([low[next], low[k], high[k]]));
+    }
+    if (top && taper > 1e-6) for (let k = 1; k < sides - 1; k++) tri(pic, [high[0], high[k + 1], high[k]], [0, 1, 0]);
+  }
+  /** A gable over x0..x1 by z0..z1: its eaves at y0, its ridge at y1 along x (`ridge` 'x') or z; its two slopes and ends. */
+  function gable(pic, [x0, x1], [y0, y1], [z0, z1], ridge = 'x', ends = pic) {
+    if (ridge === 'x') {
+      const midZ = (z0 + z1) / 2;
+      quad(pic, [
+        [x0, y0, z1],
+        [x1, y0, z1],
+        [x1, y1, midZ],
+        [x0, y1, midZ],
+      ]);
+      quad(pic, [
+        [x1, y0, z0],
+        [x0, y0, z0],
+        [x0, y1, midZ],
+        [x1, y1, midZ],
+      ]);
+      tri(ends, [
+        [x0, y0, z0],
+        [x0, y0, z1],
+        [x0, y1, midZ],
+      ]);
+      tri(ends, [
+        [x1, y0, z1],
+        [x1, y0, z0],
+        [x1, y1, midZ],
+      ]);
+    } else {
+      const midX = (x0 + x1) / 2;
+      quad(pic, [
+        [x1, y0, z1],
+        [x1, y0, z0],
+        [midX, y1, z0],
+        [midX, y1, z1],
+      ]);
+      quad(pic, [
+        [x0, y0, z0],
+        [x0, y0, z1],
+        [midX, y1, z1],
+        [midX, y1, z0],
+      ]);
+      tri(ends, [
+        [x0, y0, z1],
+        [x1, y0, z1],
+        [midX, y1, z1],
+      ]);
+      tri(ends, [
+        [x1, y0, z0],
+        [x0, y0, z0],
+        [midX, y1, z0],
+      ]);
+    }
+  }
+  /** A four-sided pyramid over x0..x1 by z0..z1 from y0 to its point at y1. */
+  function pyramid(pic, [x0, x1], [y0, y1], [z0, z1]) {
+    const apex = [(x0 + x1) / 2, y1, (z0 + z1) / 2];
+    tri(pic, [[x0, y0, z1], [x1, y0, z1], apex]);
+    tri(pic, [[x1, y0, z1], [x1, y0, z0], apex]);
+    tri(pic, [[x1, y0, z0], [x0, y0, z0], apex]);
+    tri(pic, [[x0, y0, z0], [x0, y0, z1], apex]);
+  }
+  /** A wedge over x0..x1 by z0..z1: its high edge at y1 along z0, its low edge on y0 along z1 (a ramp, a ledger's lid). */
+  function wedge(pic, [x0, x1], [y0, y1], [z0, z1]) {
+    quad(pic, [
+      [x0, y0, z1],
+      [x1, y0, z1],
+      [x1, y1, z0],
+      [x0, y1, z0],
+    ]);
+    quad(
+      pic,
+      [
+        [x1, y0, z0],
+        [x0, y0, z0],
+        [x0, y1, z0],
+        [x1, y1, z0],
+      ],
+      [0, 0, -1],
+    );
+    tri(
+      pic,
+      [
+        [x0, y0, z0],
+        [x0, y0, z1],
+        [x0, y1, z0],
+      ],
+      [-1, 0, 0],
+    );
+    tri(
+      pic,
+      [
+        [x1, y0, z1],
+        [x1, y0, z0],
+        [x1, y1, z0],
+      ],
+      [1, 0, 0],
+    );
+  }
+  /**
+   * A rock filling x0..x1, y0..y1, z0..z1: an icosahedron once divided, each point pushed out or in by its own seed's
+   * lane, flattened on the ground; flat-shaded.
+   */
+  function rock(pic, [x0, x1], [y0, y1], [z0, z1], seed) {
+    const random = laneRandom(seed >>> 0);
+    const golden = (1 + Math.sqrt(5)) / 2;
+    let points = [
+      [-1, golden, 0],
+      [1, golden, 0],
+      [-1, -golden, 0],
+      [1, -golden, 0],
+      [0, -1, golden],
+      [0, 1, golden],
+      [0, -1, -golden],
+      [0, 1, -golden],
+      [golden, 0, -1],
+      [golden, 0, 1],
+      [-golden, 0, -1],
+      [-golden, 0, 1],
+    ].map(unit);
+    let faces = [
+      [0, 11, 5],
+      [0, 5, 1],
+      [0, 1, 7],
+      [0, 7, 10],
+      [0, 10, 11],
+      [1, 5, 9],
+      [5, 11, 4],
+      [11, 10, 2],
+      [10, 7, 6],
+      [7, 1, 8],
+      [3, 9, 4],
+      [3, 4, 2],
+      [3, 2, 6],
+      [3, 6, 8],
+      [3, 8, 9],
+      [4, 9, 5],
+      [2, 4, 11],
+      [6, 2, 10],
+      [8, 6, 7],
+      [9, 8, 1],
+    ];
+    const middle = new Map();
+    const half = (a, b) => {
+      const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+      if (!middle.has(key)) {
+        middle.set(key, points.length);
+        points.push(
+          unit([
+            (points[a][0] + points[b][0]) / 2,
+            (points[a][1] + points[b][1]) / 2,
+            (points[a][2] + points[b][2]) / 2,
+          ]),
+        );
+      }
+      return middle.get(key);
+    };
+    faces = faces.flatMap(([a, b, third]) => {
+      const halfAB = half(a, b),
+        halfBC = half(b, third),
+        halfCA = half(third, a);
+      return [
+        [a, halfAB, halfCA],
+        [b, halfBC, halfAB],
+        [third, halfCA, halfBC],
+        [halfAB, halfBC, halfCA],
+      ];
+    });
+    points = points.map((point) => {
+      const push = 0.78 + random.next() * 0.3;
+      return [point[0] * push, point[1] * push, point[2] * push];
+    });
+    const lo = [Infinity, Infinity, Infinity],
+      hi = [-Infinity, -Infinity, -Infinity];
+    for (const point of points)
+      for (let axis = 0; axis < 3; axis++)
+        [lo[axis], hi[axis]] = [Math.min(lo[axis], point[axis]), Math.max(hi[axis], point[axis])];
+    const ground = lo[1] + (hi[1] - lo[1]) * 0.18;
+    const placed = points.map((point) => [
+      x0 + ((point[0] - lo[0]) / (hi[0] - lo[0])) * (x1 - x0),
+      y0 + ((Math.max(point[1], ground) - ground) / (hi[1] - ground)) * (y1 - y0),
+      z0 + ((point[2] - lo[2]) / (hi[2] - lo[2])) * (z1 - z0),
+    ]);
+    for (const [a, b, third] of faces) {
+      const corners = [placed[a], placed[b], placed[third]];
+      const n = crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0]));
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
+      tri(pic, corners, unit(n));
+    }
+  }
+  /** A prism lying along x (`axis` 'x') from `from` to `to` about (middleY, middleAcross), middleAcross its z - or
+   *  along z, middleAcross its x: `sides` corners on an ellipse of radii radiusY, radiusAcross, its two ends capped (a
+   *  log, a fallen column, a wheel). */
+  function lying(pic, from, to, middleY, middleAcross, radiusY, radiusAcross, sides, ends = true, axis = 'x') {
+    const at = (along, y, cross) => (axis === 'x' ? [along, y, cross] : [cross, y, along]);
+    const ring = (along) =>
+      Array.from({ length: sides }, (_, k) => {
+        const a = (k / sides) * Math.PI * 2;
+        return at(along, middleY + Math.cos(a) * radiusY, middleAcross + Math.sin(a) * radiusAcross);
+      });
+    const near = ring(from),
+      far = ring(to);
+    const inside = at((from + to) / 2, middleY, middleAcross);
+    for (let k = 0; k < sides; k++) {
+      const next = (k + 1) % sides;
+      facing(pic, [near[k], near[next], far[next], far[k]], inside);
+    }
+    if (ends)
+      for (let k = 1; k < sides - 1; k++) {
+        facing(pic, [near[0], near[k + 1], near[k]], inside);
+        facing(pic, [far[0], far[k], far[k + 1]], inside);
+      }
+  }
+  /** A wheel: a disc of radius `radius`, `thick` wide along its axle (`axis` 'x' or 'z'), about its centre. */
+  const wheel = (pic, centreX, centreY, centreZ, radius, thick, axis = 'z') =>
+    axis === 'x'
+      ? lying(pic, centreX - thick / 2, centreX + thick / 2, centreY, centreZ, radius, radius, 10)
+      : lying(pic, centreZ - thick / 2, centreZ + thick / 2, centreY, centreX, radius, radius, 10, true, 'z');
+  /** A face (three corners or four) turned away from `inside`, a point within its solid (a hull's, a canopy's). */
+  function facing(pic, corners, inside) {
+    const n = faceNormal(corners);
+    const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length);
+    const away = (middle[0] - inside[0]) * n[0] + (middle[1] - inside[1]) * n[1] + (middle[2] - inside[2]) * n[2];
+    const out = away >= 0 ? n : [-n[0], -n[1], -n[2]];
+    if (corners.length === 3) tri(pic, corners, out);
+    else quad(pic, corners, out);
+  }
+  /** A box along any three edges `along`, `upward` and `w` from `origin` (a door's frame, a block square to a slanted
+   *  door). */
+  function block(pic, origin, along, upward, w) {
+    const at = (i, j, k) => [0, 1, 2].map((axis) => origin[axis] + along[axis] * i + upward[axis] * j + w[axis] * k);
+    const inside = at(0.5, 0.5, 0.5);
+    for (const [i, j, k] of [
+      [0, 1, 1],
+      [1, 0, 1],
+      [1, 1, 0],
+    ])
+      for (const side of [0, 1]) {
+        const corner = (first, second) =>
+          i === 0 ? at(side, first, second) : j === 0 ? at(first, side, second) : at(first, second, side);
+        facing(pic, [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)], inside);
+      }
+  }
+  return { box, prism, gable, pyramid, wedge, rock, lying, wheel, facing, block };
+}
+
+/** A box's extents and sizes: x along it, z across (its front +z), y up from its floor. */
+export const frame = (/** @type {{ min: number[], max: number[] }} */ b) => {
+  const [x0, y0, z0] = b.min,
+    [x1, y1, z1] = b.max;
+  return { x0, x1, y0, y1, z0, z1, L: x1 - x0, H: y1 - y0, D: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
+};
+export const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+
+/** Four posts at a frame's corners, `inset` in, `side` square, from y0 up `high`. */
+export function posts(add, pic, fit, inset, side, y0, high) {
+  for (const x of [fit.x0 + inset, fit.x1 - inset - side])
+    for (const z of [fit.z0 + inset, fit.z1 - inset - side])
+      add.box(pic, [x, x + side], [y0, y0 + high], [z, z + side]);
+}

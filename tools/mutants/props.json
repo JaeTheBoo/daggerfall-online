@@ -2,8 +2,8 @@
   {
     "name": "PROPS-unregistered",
     "file": "src/world/props/propForge.js",
-    "old": "    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)])",
-    "new": "    if (id < 0)",
+    "old": "  for (const id of Object.keys(PROP_TABLE).map(Number))\n    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)]) registerCustomModel(id, () => propModel(id));",
+    "new": "  for (const id of Object.keys(PROP_TABLE).map(Number)) if (id < 0) registerCustomModel(id, () => propModel(id));",
     "tests": [
       "test/world/props/props.test.js"
     ],
@@ -11,7 +11,7 @@
   },
   {
     "name": "PROPS-seat-anywhere",
-    "file": "src/world/props/propForge.js",
+    "file": "src/world/props/propFamiliesHome.js",
     "old": "      seatTop = fit.y0 + clamp(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),",
     "new": "      seatTop = fit.y0 + fit.H * 0.6,",
     "tests": [
@@ -21,7 +21,7 @@
   },
   {
     "name": "PROPS-four-doors-never",
-    "file": "src/world/props/propForge.js",
+    "file": "src/world/props/propFamiliesHome.js",
     "old": "    const doors = fit.L > 2.4 ? 4 : 2,",
     "new": "    const doors = 2,",
     "tests": [
@@ -31,7 +31,7 @@
   },
   {
     "name": "PROPS-long-table-sags",
-    "file": "src/world/props/propForge.js",
+    "file": "src/world/props/propFamiliesHome.js",
     "old": "    const along =\n      fit.L > 2.6\n        ? [fit.x0 + inset, (fit.x0 + fit.x1 - leg) / 2, fit.x1 - inset - leg]\n        : [fit.x0 + inset, fit.x1 - inset - leg];",
     "new": "    const along = [fit.x0 + inset, fit.x1 - inset - leg];",
     "tests": [
@@ -42,8 +42,8 @@
   {
     "name": "PROPS-pictures-unworn",
     "file": "src/world/props/propForge.js",
-    "old": "  FAMILIES[role](add, frame(measure), /** @type {any} */ (measure.looks.length ? measure.looks : [PROP_WOOD]));",
-    "new": "  FAMILIES[role](add, frame(measure), /** @type {any} */ ([PROP_WOOD]));",
+    "old": "  const looks = /** @type {any} */ (measure.looks.length ? measure.looks : [PROP_WOOD]);",
+    "new": "  const looks = /** @type {any} */ ([PROP_WOOD]);",
     "tests": [
       "test/world/props/props.test.js"
     ],
@@ -51,12 +51,72 @@
   },
   {
     "name": "PROPS-uv-unscaled",
-    "file": "src/world/props/propForge.js",
+    "file": "src/world/props/propParts.js",
     "old": "    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];",
     "new": "    return [across, -upward];",
     "tests": [
       "test/world/props/props.test.js"
     ],
     "why": "pictures laid at a texel a metre"
+  },
+  {
+    "name": "PROPS-door-uncut",
+    "file": "src/world/props/propDoors.js",
+    "old": "  if (passage.planes.some((plane) => poly.every((vertex) => dot(plane.n, vertex.p) >= plane.d)))\n    return { kept: [poly], cut: null };",
+    "new": "  if (passage) return { kept: [poly], cut: null };",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a face before a door stands, the way in shut"
+  },
+  {
+    "name": "PROPS-door-unframed",
+    "file": "src/world/props/propDoors.js",
+    "old": "    if (!corners8.every(inBox)) return;",
+    "new": "    if (corners8.every(inBox)) return;",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a door with no frame, or a frame out of its box"
+  },
+  {
+    "name": "PROPS-door-unpictured",
+    "file": "src/world/props/propDoors.js",
+    "old": "  parts.quadUv(\n    face,\n    [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n    n,\n    [\n      [0, 1],\n      [1, 1],\n      [1, 0],\n      [0, 0],\n    ],\n  );",
+    "new": "  if (!face)\n    parts.quadUv(\n      face,\n      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n      n,\n      [\n        [0, 1],\n        [1, 1],\n        [1, 0],\n        [0, 0],\n      ],\n    );",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a way in with no door on it"
+  },
+  {
+    "name": "PROPS-doors-dropped",
+    "file": "src/world/props/propDoors.js",
+    "old": "    doors: doorsOf(measure),",
+    "new": "    doors: [],",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "the world's door lookups find no door"
+  },
+  {
+    "name": "PROPS-turn-ignored",
+    "file": "src/world/props/propParts.js",
+    "old": "  if (n[2] >= 0) return { add, fit, doors };",
+    "new": "  if (n) return { add, fit, doors };",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a piece built facing away from its door"
+  },
+  {
+    "name": "PROPS-fill-off",
+    "file": "src/world/props/propParts.js",
+    "old": "    const span = (trig) => (fill ? [Math.min(...angles.map(trig)), Math.max(...angles.map(trig))] : [-1, 1]);",
+    "new": "    const span = () => [-1, 1];",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a round piece short of its box"
   }
 ]

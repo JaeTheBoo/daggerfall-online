@@ -41,7 +41,7 @@ seas and the systems that run across it. Each page says how its system works now
 - `LeFay-Monument.md` - the monuments to Julian LeFay and Patrick Stewart.
 - `Raiding-Parties.md` - town raids.
 - `Chests.md` - the chest model.
-- `Props.md` - the Prop Forge: DFO Online's own furniture over Daggerfall's.
+- `Props.md` - the Prop Forge: DFO Online's own props over Daggerfall's, doors kept.
 
 ## Dungeons
 
