@@ -431,8 +431,8 @@
   {
     "name": "TIME3-a-copy-unmarked",
     "file": "src/systems/quest/questStamps.js",
-    "old": "  copy.ownSecondsAt = now;\n  return copy;",
-    "new": "  return copy;",
+    "old": "  copy.ownSecondsAt = now;\n  // the roll is the sender's home's",
+    "new": "  // the roll is the sender's home's",
     "tests": [
       "test/systems/quest/time3_quests.test.js",
       "test/systems/auditlived1.test.js",

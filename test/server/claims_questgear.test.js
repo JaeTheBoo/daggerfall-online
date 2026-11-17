@@ -97,7 +97,8 @@ test('ending gear, an honest page under claims on: the end mints the three, the 
   assert.ok(inSave(r.gear[1].item), 'the save holds it at once');
   const save = await H.checkpoint({ ...H.kept(), items: JSON.parse(H.home.held.save).items });
   assert.ok(save.items.some((/** @type {any} */ x) => x.uid === got.uid), 'kept through the checkpoint');
-  assert.equal((questBookHeld(H.home.held)?.t ?? []).some((/** @type {any} */ t) => t.s === S && t.w), false, 'the gear is spent');
+  // the ended take stands on only for the gold its page has not claimed yet (questBook.js goldKept): its pieces are spent
+  assert.equal((questBookHeld(H.home.held)?.t ?? []).some((/** @type {any} */ t) => t.s === S && t.w && t.p?.length), false, 'the gear is spent');
   assert.ok((questBookHeld(H.home.held)?.t ?? []).some((/** @type {any} */ t) => t.s === S && t.n === n + 1), 'the new take runs');
   // the restart reads the same record
   const back = await H.restart();

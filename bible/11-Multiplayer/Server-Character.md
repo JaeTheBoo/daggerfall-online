@@ -1716,6 +1716,13 @@ cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Under `l
 pays and counts `log-quest-steps`.
 A mate's kill the game server saw the character stand beside (`beside`) is a kill of the take's too.
 
+**The questor's seat, and the end.** The questor's seat is its building, in a private copy of it too: an instance's
+tag is read off both keys (`publicRoom`, `seatedAt`). A script gives its reward and ends in one task, and the page
+hands the gold over as the player takes it, so the quest's end reaches the home before the gold's claim. At a won
+end the gold the take never began to pay, and whose steps the record holds then, stands on the ended take with no
+step left (`goldKept`); it is paid when claimed, once, and the take goes. Gold not proved by the end goes with the
+take, and the home's log says which steps it waited for (`questStepsWanted`). A kill after the end pays nothing.
+
 **Gold asked early** (`questKept.js`, `server/src/homeQuestGold.js`). Under `on` gold asked before its steps are held
 answers `kept`, and the page takes its count off and asks nothing again. The home keeps the claim on its take (`kc`:
 the claim's id, the reward and the coin), in the held clock, so a restart keeps it. A reward is kept once, and only
@@ -1743,7 +1750,8 @@ taken at (`lv`) and the ending's step, on dice the home's seed names (`questGear
 steps (`questEndingSteps`): the tasks its binding names, and the script's pay, since the page gives gear only to a
 quest that paid. The take then stands for that gear alone (`questWon`, `w`), with three pieces under the symbols
 `ql-0` to `ql-2`. The answer to the end carries them (`gear`), and the page offers those and never a roll of its own
-(`qlLayer.js` `gearHeard`). Under `off` the page rolls its own, as it mints a quest's own items.
+(`qlLayer.js` `gearHeard`, by the machine's `questGear` hook). Under `off` the page rolls its own, as it mints a
+quest's own items.
 
 **The choice, once.** The piece chosen arrives as any quest piece and is proved by its take's print. It spends the
 other two, and a named piece spends its script's name (`nm`, `questNameFree`). What the record holds at the end

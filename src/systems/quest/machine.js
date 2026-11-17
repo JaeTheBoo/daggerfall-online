@@ -697,6 +697,8 @@ export class QuestMachine {
       // QL3: a stamped quest's reward, at GivePc's moment - the layer's (scenes/quest/questBridge.js); absent, DFU's alone
       questReward: (q, dfItem, resource) => this.deps.questReward?.(q, dfItem, resource),
       questEnding: (q) => this.deps.questEnding?.(q), // QL3: a stamped quest's outcome, at its `end quest`
+      // the home's answer to a quest's end, with the ending's gear it minted (questHome.js questOver)
+      questGear: (q, answer) => this.deps.questGear?.(q, answer),
       // REALM P0.4: the shares a quest's gold reward is paid in - the party's, for a quest kept in step with it. VERMIN-SHARED: `sharedCopy` - `quest` is a copy kept in step (its name shared, and it that name's live copy - AUDIT Q7: never a later private instance), so its `pick one of` draws the share's roll (actions.js PickOneOf)
       // QUEST-AUDIT III GOLD-HOLDERS: the shares are the copies that pay - this one and each partner heard holding it
       // (noteShareHolder), never more than the party: a share three members refused paid its one holder a quarter

@@ -89,7 +89,7 @@ import { identifiedHeld } from './homeIdentified.js';
 import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questStepsDone, questBookOf, questSeated, questRegarded, questTakeByScript } from '../../src/net/realm/questBook.js';
+import { questStepsDone, questBookOf, questSeated, questRegarded, questTakeByScript, questTakeOf, questKeyParts, questStepsWanted } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, soldUses, judgedCredit } from './homeSkills.js';
@@ -1645,6 +1645,8 @@ export class Character {
       metricsClaims(this, m.cs);
       /** @type {Map<string, string>} each claim's kind, for the line that says one waits */
       const kinds = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.k]));
+      /** @type {Map<string, unknown>} and each claim's key, for the line that says what a quest's gold waits for */
+      const keys = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.key]));
       this._heldFold(h);
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
@@ -1718,6 +1720,12 @@ export class Character {
       // a claim that waits is said with its kind: a sale, a pile and a server list's coin wait for different things
       const spoke = w.rs.flatMap((r) => (r.why ? [r.why === 'wait' ? `wait (${kinds.get(r.i) ?? 'unknown'})` : r.why] : []));
       if (spoke.length) console.log(`gains: ${h.id} ${mode} paid ${w.c}: ${spoke.join(' ')}`);
+      // a quest's gold kept for its steps says which the record does not hold yet
+      for (const r of w.rs) {
+        if (r.why !== 'kept' || kinds.get(r.i) !== 'quest') continue;
+        const qb = /** @type {any} */ (w.held)?.qb ?? null;
+        console.log(`quests: ${h.id} ${mode} gold of ${String(keys.get(r.i)).slice(0, 64)} kept: waits for ${questStepsWanted(questTakeOf(qb, keys.get(r.i)), questKeyParts(keys.get(r.i))?.sym ?? '*', o.rooms ?? [])}`);
+      }
       const flagged = !sameValue(flagsOf(h.flags), w.flags);
       h.heldClock = w.held;
       h.flags = w.flags;
@@ -3229,7 +3237,12 @@ export class Character {
         const won = await questGearEnded(this.env, h, book, take, m);
         if (this.held !== h) return;
         if (won) console.log(`quests: ${h.id} ${mode} ${m.s} ended ${m.o}: its gear minted, ${won.gear.length} to choose from`);
-        await kept(won?.book ?? questEnded(book, m.s));
+        // a won quest's gold that its page has not claimed yet stands through the end: a page hands the reward over
+        // after its script's `end quest` ran
+        // the gold a won quest does not keep, said with what its steps still wanted
+        const lost = m.ok === 1 && mode === 'on' ? (take?.g ?? []).filter(([sym, , paid]) => paid === 0 && !questStepsDone(take, sym, h.owned.rooms ?? [])) : [];
+        for (const [sym, base] of lost) console.log(`quests: ${h.id} ${mode} ${m.s} ended won with ${base} gold of ${sym} unproved: waited for ${questStepsWanted(take, sym, h.owned.rooms ?? [])}`);
+        await kept(won?.book ?? questEnded(book, m.s, { won: m.ok === 1, rooms: h.owned.rooms ?? [] }));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n, ...questJoinTold(take, m, h.save), ...(won ? { gear: won.gear } : {}) });
       }
       if (m.k === 'law') {

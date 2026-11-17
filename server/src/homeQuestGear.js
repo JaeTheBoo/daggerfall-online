@@ -104,7 +104,7 @@ export async function questGearEnded(env, h, book, take, m) {
   }
   const items = Object.fromEntries(gear.pieces.map((p, i) => [questGearSym(i), p.item]));
   const named = gear.pieces.findIndex((p) => p.named === true);
-  const next = questWon(book, take.s, { prints: /** @type {any} */ (questPrints(items)), named: named >= 0 ? questGearSym(named) : null, steps, rooms: h.owned?.rooms ?? [] });
+  const next = questWon(book, take.s, { prints: /** @type {any} */ (questPrints(items)), named: named >= 0 ? questGearSym(named) : null, steps, rooms: h.owned?.rooms ?? [], wonGold: m.ok === 1 });
   if (!next) return null;
   if (!gear.watch) return { book: next, gear: gear.pieces };
   h.flags = flagsWith(h.flags, 'watch-ending-gear');

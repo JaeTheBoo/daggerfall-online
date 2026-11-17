@@ -130,7 +130,7 @@
   {
     "name": "AGC-15-the-questor-is-never-asked-for",
     "file": "src/net/realm/questBook.js",
-    "old": "    if (a === 'q') return !take.tr || rooms.includes(take.tr);",
+    "old": "    if (a === 'q') return seatedAt(rooms, take.tr);",
     "new": "    if (a === 'q') return true;",
     "tests": [
       "test/server/claims_quests.test.js",
@@ -203,7 +203,7 @@
   {
     "name": "AGC-23-the-questors-own-hall-is-another-building",
     "file": "src/net/realm/questBook.js",
-    "old": "if (take.tr === room) return take;",
+    "old": "if (publicRoom(take.tr) === publicRoom(room)) return take;",
     "new": "if (false) return take;",
     "tests": [
       "test/net/questbook.test.js"
@@ -698,8 +698,8 @@
   {
     "name": "AGC-77-the-won-take-not-kept",
     "file": "server/src/characterHome.js",
-    "old": "        await kept(won?.book ?? questEnded(book, m.s));",
-    "new": "        await kept(questEnded(book, m.s));",
+    "old": "        await kept(won?.book ?? questEnded(book, m.s, { won: m.ok === 1, rooms: h.owned.rooms ?? [] }));",
+    "new": "        await kept(questEnded(book, m.s, { won: m.ok === 1, rooms: h.owned.rooms ?? [] }));",
     "tests": [
       "test/server/claims_questgear.test.js"
     ]
@@ -725,8 +725,8 @@
   {
     "name": "AGC-80-gear-held-to-no-steps",
     "file": "src/net/realm/questBook.js",
-    "old": "    st: Object.fromEntries(syms.map((sym) => [sym, left])),",
-    "new": "    st: Object.fromEntries(syms.map((sym) => [sym, [[]]])),",
+    "old": "    st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, left])) },",
+    "new": "    st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, [[]]])) },",
     "tests": [
       "test/server/claims_questgear.test.js"
     ]
@@ -763,8 +763,8 @@
   {
     "name": "AGC-84-the-won-cut-blind-to-names",
     "file": "src/net/realm/questBook.js",
-    "old": "    const i = won.findIndex((x) => !x.nq);",
-    "new": "    const i = -1;",
+    "old": "    const i = gold >= 0 ? gold : won.findIndex((x) => !x.nq);",
+    "new": "    const i = gold >= 0 ? gold : -1;",
     "tests": [
       "test/server/claims_questgear.test.js"
     ]
@@ -808,7 +808,7 @@
   {
     "name": "AGC-89-the-questor-seat-read-at-the-choice",
     "file": "src/net/realm/questBook.js",
-    "old": "  const seated = !take.tr || rooms.includes(take.tr);",
+    "old": "  const seated = seatedAt(rooms, take.tr);",
     "new": "  const seated = false;",
     "tests": [
       "test/server/claims_questgear.test.js"

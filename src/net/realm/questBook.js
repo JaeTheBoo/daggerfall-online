@@ -181,6 +181,13 @@ const keptOf = (v) =>
     .slice(0, QUEST_ITEMS_MAX + 1)
     .map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]]));
 const KEPT_ID_RE = /^[0-9a-f]{16}$/;
+/** An instance's tag at a room key's end, as net/instanceRoom.js INSTANCE_TAG_SOURCE spells it. */
+const INSTANCE_TAIL_RE = /\.i[0-9a-f]{16}\.[0-9a-f]{8}$/;
+/** Room `room` as the world's own: a private copy of a building is that building. @param {unknown} room */
+export const publicRoom = (room) => (typeof room === 'string' ? room.replace(INSTANCE_TAIL_RE, '') : '');
+/** Whether a character seated in `rooms` sits in the room `tr` a quest was taken in, or a copy of it; true where the
+ *  take names none. @param {readonly string[]} rooms @param {string | undefined} tr */
+export const seatedAt = (rooms, tr) => !tr || rooms.some((r) => publicRoom(r) === publicRoom(tr));
 /** `v` as a reward's steps the home keeps, or null where it is none. @param {unknown} v @returns {string[][] | null} */
 export function stepsOf(v) {
   if (!Array.isArray(v) || v.length === 0 || v.length > STEPS_TERMS_MAX) return null;
@@ -221,10 +228,12 @@ export function questBookOf(v) {
   if (o.ad === 1) out.ad = 1;
   const all = /** @type {Take[]} */ ((Array.isArray(o.t) ? o.t : []).map(takeOf).filter(Boolean));
   const open = all.filter((x) => !x.w).slice(-QUEST_TAKES_MAX);
-  // an ended take stands while its gear waits; past the most, the oldest naming no piece goes first, as on the page
-  const won = all.filter((x) => x.w && (x.p?.length || x.kq?.length));
+  // an ended take stands while its gear waits, or gold its quest won and never paid; past the most, the oldest that
+  // waits for gold alone goes first, then the oldest naming no piece, as on the page
+  const won = all.filter((x) => x.w && (x.p?.length || x.kq?.length || goldOwed(x)));
   while (won.length > QUEST_WON_MAX) {
-    const i = won.findIndex((x) => !x.nq);
+    const gold = won.findIndex((x) => !x.p?.length && !x.kq?.length);
+    const i = gold >= 0 ? gold : won.findIndex((x) => !x.nq);
     won.splice(i < 0 ? 0 : i, 1);
   }
   const t = all.filter((x) => open.includes(x) || won.includes(x));
@@ -239,6 +248,8 @@ export function questBookOf(v) {
   if (eg.length) out.eg = eg;
   return Object.keys(out).length ? out : null;
 }
+/** Whether an ended take still holds gold it never began to pay. @param {Take} take */
+const goldOwed = (take) => (take.g ?? []).some(([, , paid]) => paid === 0);
 /** The open take of script `s` in `b`'s takes, or undefined: an ended take kept for its gear is no quest running.
  *  @param {Take[] | undefined} t @param {string} s */
 const openOf = (t, s) => (t ?? []).find((x) => x.s === s && !x.w);
@@ -342,11 +353,27 @@ export function questStepsDone(take, sym, rooms) {
   const atom = (/** @type {string} */ a) => {
     if (a.startsWith('k')) return kt.includes(Number(a.slice(1)));
     if (a.startsWith('i:')) return !(take.p ?? []).some(([s]) => s === a.slice(2));
-    if (a === 'q') return !take.tr || rooms.includes(take.tr);
+    if (a === 'q') return seatedAt(rooms, take.tr);
     return a === 'b' ? take.sb === 1 : a === 'r' ? take.so === 1 : a === 'd' ? take.sd === 1 : true;
   };
   const steps = sym === '*' ? Object.values(take.st).flat(1) : take.st[sym];
   return !steps || steps.some((term) => term.every(atom));
+}
+/**
+ * What take `take` still waits for before it gives reward `sym`, the character seated in `rooms`, in words for the
+ * home's log: the atoms of its nearest term the record does not hold, with the seat it wants where that is one.
+ * @param {Take | null} take @param {string} sym @param {readonly string[]} rooms
+ */
+export function questStepsWanted(take, sym, rooms) {
+  if (!take) return 'no take';
+  const kt = take.kt ?? [];
+  if (!take.st) return `a kill of one of ${JSON.stringify(take.fo ?? [])}, has ${JSON.stringify(kt)}`;
+  const terms = sym === '*' ? Object.values(take.st).flat(1) : (take.st[sym] ?? []);
+  const missing = terms
+    .map((term) => term.filter((a) => !questStepsDone({ ...take, st: { x: [[a]] } }, 'x', rooms)))
+    .sort((a, b) => a.length - b.length)[0] ?? [];
+  const said = missing.map((a) => (a === 'q' ? `q (took in ${take.tr}, sits in ${JSON.stringify(rooms)})` : a));
+  return `${said.join(' and ') || 'nothing'}; kills held ${JSON.stringify(kt)}`;
 }
 /** The scripts whose success is the only door into the Thieves Guild and the Dark Brotherhood (guilds.js
  *  guildInitiationQuestEnded reads the same names off its GUILDS). */
@@ -381,7 +408,7 @@ export function questSeated(book, room) {
   /** @param {Take} take */
   const marked = (take) => {
     if (kind === 'sd') return take.sd === 1 ? take : { ...take, sd: /** @type {1} */ (1) };
-    if (take.tr === room) return take;
+    if (publicRoom(take.tr) === publicRoom(room)) return take;
     // a building of another town than the questor's seat: where a person another town holds is met
     const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');
     if (take.sb === 1 && (take.so === 1 || !far)) return take;
@@ -461,16 +488,17 @@ export function questPieceProved(book, key, print) {
  * `prints` (questPrints' rows, `named` the one bearing the ending's name) held to the ending's `steps`. What the
  * record holds now goes from them, a piece packed and the questor's seat in `rooms` with it: the gear is chosen
  * later, anywhere. Null where the take is none, or no term of the steps can still hold.
- * @param {QuestBook | null} book @param {string} s @param {{ prints: Record<string, [string, number, number, number]>, named: string | null, steps: unknown, rooms: readonly string[] }} gear
+ * Where the quest was won (`wonGold`) the gold it never began to pay stands with it (goldKept).
+ * @param {QuestBook | null} book @param {string} s @param {{ prints: Record<string, [string, number, number, number]>, named: string | null, steps: unknown, rooms: readonly string[], wonGold?: boolean }} gear
  * @returns {QuestBook | null}
  */
-export function questWon(book, s, { prints, named, steps, rooms }) {
+export function questWon(book, s, { prints, named, steps, rooms, wonGold = false }) {
   const b = questBookOf(book);
   const take = openOf(b?.t, s);
   const terms = stepsOf(steps);
   if (!b || !take || !terms) return null;
   const packed = (/** @type {string} */ a) => !(take.p ?? []).some(([sym]) => sym === a.slice(2));
-  const seated = !take.tr || rooms.includes(take.tr);
+  const seated = seatedAt(rooms, take.tr);
   // and what the record already holds goes: a kill, a building or a dungeon sat in stay held
   const now = (/** @type {string} */ a) =>
     a.startsWith('i:') || (a === 'q' && seated) || (a === 'b' && take.sb === 1) || (a === 'r' && take.so === 1) || (a === 'd' && take.sd === 1) || (a.startsWith('k') && (take.kt ?? []).includes(Number(a.slice(1))));
@@ -478,19 +506,21 @@ export function questWon(book, s, { prints, named, steps, rooms }) {
   const syms = Object.keys(prints).filter((sym) => NAME_RE.test(sym)).slice(0, QUEST_ITEMS_MAX);
   if (!left.length || !syms.length) return null;
   const kinds = [...new Set(left.flat().filter((a) => a.startsWith('k')).map((a) => Number(a.slice(1))))];
+  const gold = goldKept(take, rooms);
   const won = takeOf({
     s: take.s,
     n: take.n,
     at: take.at,
     w: 1,
     ...(named && syms.includes(named) ? { nq: named } : {}),
+    ...(wonGold && gold ? { g: gold.g, kc: gold.kc } : {}),
     fo: kinds,
     kt: take.kt,
     tr: take.tr,
     sb: take.sb,
     so: take.so,
     sd: take.sd,
-    st: Object.fromEntries(syms.map((sym) => [sym, left])),
+    st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, left])) },
     p: syms.map((sym) => [sym, prints[sym][0], 1]),
     pk: syms.map((sym) => [sym, prints[sym][2] === 1 ? 1 : 0, Number.isSafeInteger(prints[sym][3]) ? prints[sym][3] : -1]),
   });
@@ -538,15 +568,37 @@ export function questRegarded(book, s, t, v) {
   const r = [...(take.r ?? []).filter((e) => e[0] !== t || e[1] !== v), /** @type {[string, number, number]} */ ([t, v, n])];
   return questBookOf({ ...b, t: (b.t ?? []).map((x) => (x === take ? { ...take, r } : x)) });
 }
-/** `book` with the take of script `s` ended: what it had not paid is gone, and its roll is taken no more.
- *  @param {QuestBook | null} book @param {string} s @returns {QuestBook | null} */
-export function questEnded(book, s) {
+/**
+ * The gold take `take` never began to pay and whose steps the record holds now, the character seated in `rooms`, as
+ * it stands once its quest is won: each such item, the claims kept for it, and no step left to show. A page hands a
+ * reward over after its script's `end quest` ran, so the claim for it comes after the end. Gold whose steps the
+ * record does not hold at the end goes with the take: a kill after the end pays nothing. Null where there is none.
+ * @param {Take} take @param {readonly string[]} rooms
+ */
+export function goldKept(take, rooms) {
+  const g = (take.g ?? []).filter(([sym, , paid]) => paid === 0 && questStepsDone(take, sym, rooms));
+  if (!g.length) return null;
+  return {
+    g,
+    st: Object.fromEntries(g.map(([sym]) => [sym, /** @type {string[][]} */ ([[]])])),
+    kc: (take.kc ?? []).filter(([, sym]) => g.some((e) => e[0] === sym)),
+  };
+}
+
+/**
+ * `book` with the take of script `s` ended: its roll is taken no more. A quest that was won (`won`, the character
+ * seated in `rooms`) keeps the gold it never began to pay (goldKept); otherwise what it had not paid is gone.
+ * @param {QuestBook | null} book @param {string} s @param {{ won?: boolean, rooms?: readonly string[] }} [o] @returns {QuestBook | null}
+ */
+export function questEnded(book, s, { won = false, rooms = [] } = {}) {
   const b = questBookOf(book);
   const take = openOf(b?.t, s);
   if (!b || !take) return b;
+  const gold = won ? goldKept(take, rooms) : null;
+  const after = gold ? takeOf({ s: take.s, n: take.n, at: take.at, w: 1, g: gold.g, kc: gold.kc, st: gold.st, fo: take.fo, kt: take.kt, tr: take.tr, sb: take.sb, so: take.so, sd: take.sd }) : null;
   return questBookOf({
     ...b,
-    t: (b.t ?? []).filter((t) => t !== take),
+    t: (b.t ?? []).flatMap((t) => (t !== take ? [t] : after ? [after] : [])),
     dn: [...(b.dn ?? []), doneKey(take.s, take.n)].slice(-QUEST_DONE_MAX),
   });
 }
