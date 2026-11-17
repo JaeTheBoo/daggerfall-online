@@ -67,7 +67,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -362,7 +361,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -404,9 +402,11 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "cuirass_elven",
    "flail_iron",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "attack_staff": {
@@ -466,7 +466,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -690,7 +689,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -721,12 +719,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "cuirass_elven",
    "dagger_orcish",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -784,7 +787,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1059,7 +1061,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -1150,8 +1151,10 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1209,7 +1212,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1555,7 +1557,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -1589,8 +1590,10 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1648,7 +1651,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1994,7 +1996,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -2083,7 +2084,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2371,7 +2371,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -2415,12 +2414,16 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "dagger_orcish"
+   "cuirass_elven",
+   "dagger_orcish",
+   "straps_cross"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
-   "slung_shield_round_daedric"
+   "cuirass_elven",
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2505,7 +2508,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2781,7 +2783,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -2815,25 +2816,33 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
-   "scabbard_dagger_steel_l"
+   "cuirass_elven",
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -2891,7 +2900,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3133,7 +3141,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -3222,7 +3229,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3584,7 +3590,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -3616,9 +3621,11 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "braceshot": {
@@ -3678,7 +3685,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3920,7 +3926,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -3952,7 +3957,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
-   "scabbard_dagger_steel_l"
+   "cuirass_elven",
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "bracewalk": {
@@ -4012,7 +4019,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -4254,7 +4260,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -4286,14 +4291,18 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
-   "scabbard_dagger_steel_l"
+   "cuirass_elven",
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4362,7 +4371,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -4652,7 +4660,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -4791,7 +4798,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -5005,7 +5011,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -5036,7 +5041,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,9 +5093,11 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5145,7 +5155,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -5503,7 +5512,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -5650,7 +5658,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -5940,7 +5947,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -5996,16 +6002,20 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6063,7 +6073,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -6420,7 +6429,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -6457,11 +6465,13 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6530,7 +6540,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -6958,7 +6967,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -7093,7 +7101,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -7521,7 +7528,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -7588,11 +7594,13 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "dance": {
@@ -7733,7 +7741,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8188,7 +8195,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -8244,11 +8250,13 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "drink": {
@@ -8390,7 +8398,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8845,7 +8852,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -8901,11 +8907,13 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "gesture": {
@@ -9009,7 +9017,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -9297,7 +9304,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -9342,7 +9348,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
-   "dagger_orcish"
+   "cuirass_elven",
+   "dagger_orcish",
+   "straps_cross"
   ]
  },
  "gunready": {
@@ -9402,7 +9410,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -9615,7 +9622,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -9648,10 +9654,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9708,7 +9720,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -9921,7 +9932,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10012,7 +10022,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10345,7 +10354,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10379,12 +10387,17 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "cuirass_elven",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10441,7 +10454,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10654,7 +10666,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10745,7 +10756,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10958,7 +10968,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10991,13 +11000,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11055,7 +11069,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -11412,7 +11425,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -11491,9 +11503,11 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "cuirass_elven",
    "horse_spectral",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11551,7 +11565,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -11901,7 +11914,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -11990,7 +12002,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -12340,7 +12351,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -12372,16 +12382,20 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "cuirass_elven",
    "horse_spectral",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "cuirass_elven",
    "horse_spectral",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12439,7 +12453,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -12789,7 +12802,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -12889,7 +12901,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -13289,7 +13300,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -13346,11 +13356,13 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "hurt_bow": {
@@ -13436,7 +13448,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -13724,7 +13735,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -13757,7 +13767,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
-   "slung_shield_round_daedric"
+   "cuirass_elven",
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "hurt_staff": {
@@ -13817,7 +13829,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -14041,7 +14052,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -14072,7 +14082,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14142,7 +14155,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -14540,7 +14552,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -14594,11 +14605,13 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "idle_bow": {
@@ -14684,7 +14697,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -14972,7 +14984,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -15005,11 +15016,16 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
-   "slung_shield_round_daedric"
+   "cuirass_elven",
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15066,7 +15082,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -15290,7 +15305,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -15369,11 +15383,13 @@
  },
  "jump": {
   "049aefe03809": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15442,7 +15458,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -15870,7 +15885,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -16031,9 +16045,11 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16091,7 +16107,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -16448,7 +16463,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -16537,7 +16551,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -16825,7 +16838,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -16870,33 +16882,43 @@
    "wrap_plated"
   ],
   "baa764027a23": [
-   "dagger_orcish"
+   "cuirass_elven",
+   "dagger_orcish",
+   "straps_cross"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "cuirass_elven",
    "dagger_orcish",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "cuirass_elven",
    "flail_iron",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "cuirass_elven",
    "dagger_orcish",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "parry": {
@@ -16967,7 +16989,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -17257,7 +17278,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -17313,13 +17333,18 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17402,7 +17427,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -17616,7 +17640,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -17650,8 +17673,10 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17709,7 +17734,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -17998,7 +18022,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18032,8 +18055,10 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18091,7 +18116,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18380,7 +18404,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18414,9 +18437,11 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18474,7 +18499,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18834,7 +18858,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18923,7 +18946,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19212,7 +19234,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -19244,14 +19265,18 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19309,7 +19334,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19598,7 +19622,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -19631,7 +19654,10 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19688,7 +19714,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19902,7 +19927,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -19935,7 +19959,10 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19992,7 +20019,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -20206,7 +20232,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -20239,7 +20264,10 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "cuirass_elven",
+   "straps_cross"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20296,7 +20324,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -20510,7 +20537,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -20599,7 +20625,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -20812,7 +20837,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tambourine",
@@ -20844,7 +20868,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "cuirass_elven",
+   "straps_cross"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20958,7 +20985,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -21430,7 +21456,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -21497,11 +21522,13 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "cuirass_elven",
    "dagger_orcish",
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "serve": {
@@ -21509,9 +21536,11 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21569,7 +21598,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -21926,7 +21954,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -21960,28 +21987,35 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "cuirass_elven",
    "dagger_orcish",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "cuirass_elven",
    "flail_iron",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "cuirass_elven",
    "scabbard_dagger_steel_l",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "dagger_orcish",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "sit": {
@@ -21992,7 +22026,8 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "dagger_orcish"
+   "dagger_orcish",
+   "straps_cross"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22338,7 +22373,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -22908,7 +22942,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -22968,7 +23001,8 @@
    "flail_iron",
    "scabbard_dagger_steel_l",
    "sheath_staff_silver",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "straps_cross"
   ]
  },
  "sweep": {
@@ -23374,7 +23408,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -23432,7 +23465,8 @@
   "549765b2d88d": [
    "dagger_orcish",
    "flail_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "straps_cross"
   ]
  },
  "thrust": {
