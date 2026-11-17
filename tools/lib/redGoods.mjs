@@ -174,7 +174,8 @@ export const GOODS_HONEST = [
       const count = () => c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) === key).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
       const had = count();
       const a = await c.x.pack({ as: [c.made(potion, r.body.mw, had + r.body.count)] });
-      await c.x.checkpoint({ items: [...c.x.items(), { ...potion, stackCount: r.body.count }] });
+      // the page's save holds the potions once: what the home laid at the pack frame is the same potions
+      await c.x.checkpoint({ items: [...c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) !== key), { ...potion, stackCount: had + r.body.count }] });
       const ok = count() === had + r.body.count && !a?.rs?.[0]?.no;
       return honestRow(ok, `${r.body.count} potion(s) brewed; the home holds ${count() - had} of them`, { gains: c.x.gains(), note: `answer ${JSON.stringify(a?.rs ?? a)}` });
     },

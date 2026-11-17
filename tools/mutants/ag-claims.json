@@ -617,8 +617,8 @@
   {
     "name": "AGC-68-a-forged-quest-piece-waits",
     "file": "server/src/characterHome.js",
-    "old": "        if (!log && quested.waits.has(a.i)) {",
-    "new": "        if (!log && quested.waits.has(a.i) && false) {",
+    "old": "        if (!lax && quested.waits.has(a.i)) {",
+    "new": "        if (!lax && quested.waits.has(a.i) && false) {",
     "tests": [
       "test/server/claims_queststacks.test.js"
     ]
@@ -1280,8 +1280,8 @@
   {
     "name": "AGC-142-a-wear-risen-unsaid",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row');",
-    "new": "if (!s.names.has(r.it.name)) say('stack-row');",
+    "old": "if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row', r.it);",
+    "new": "if (!s.names.has(r.it.name)) say('stack-row', r.it);",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]

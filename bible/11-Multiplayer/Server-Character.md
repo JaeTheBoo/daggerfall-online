@@ -1187,7 +1187,15 @@ in the held clock (`pv`), with the prover's own book (`b`, at most 4,096 charact
 a piece in the piece book (`un`, the 1,024 newest), a stacking kind's count (`uc`), and gold past what its rules
 pay (`ov`): a claim paid past them, a pile not given up, a purse written higher, a marked piece's sale. The gold
 mark is held to the gold the save holds, its banks and the gold that may come back with no word. Marks ride the
-held clock in the save, and under `on` none is added.
+held clock in the save. Under `on` none is added, but where `UNPROVED` says `keep`.
+
+**What nothing proves may be kept.** The setting `UNPROVED` (`keep`, else refused) is read by the relay's homes
+(`src/net/realm/handOverLaw.js` `unprovedKeptOf`). Under `on` it makes a home take in what its piece rules would
+refuse: an arrival no source proves, a quest's piece its take does not hold, a changed piece, risen wear, a save's
+forged or copied piece, a risen stack, and a piece known with no identification. Each is marked as under `log`, so
+nothing kept is handed on. The log names each with its rule's reason in words (`gains: <id> keep kept unproved:`
+for a pack frame, `gains: <id> keep save these:` for a save). Gold, a piece past the game's bounds and a prover's
+refusal are held as ever.
 
 **Nothing marked is handed on.** The setting `HANDOVER` (`on`, `log`, else off), read by the relay's homes and by
 the account service, gates every hand-over to another player (`src/net/realm/handOverLaw.js`). A move that hands

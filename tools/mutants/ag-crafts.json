@@ -650,7 +650,7 @@
   {
     "name": "CRAFTS5-idfy-wired",
     "file": "server/src/characterHome.js",
-    "old": "    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;",
+    "old": "    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode === 'on' && unprovedKeptOf(this.env) ? 'log' : mode) : null;",
     "new": "    const unknown = null;",
     "tests": [
       "test/server/homeidentified.test.js"

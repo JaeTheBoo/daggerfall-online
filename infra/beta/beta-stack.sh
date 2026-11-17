@@ -94,8 +94,9 @@ case "$GS_AHEAD_M" in '' | [0-3] | [0-2].[0-9] | [0-2].[0-9][0-9]) ;; *) echo "G
 # The stricter laws a deploy may name, each with the file of the side that reads it and the values it takes: the
 # arena's bouts between players (server/src/arenaPvp.js), who rolls a blow on a big boss (src/net/bossBlowLaw.js), what
 # the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved
-# (src/net/realm/handOverLaw.js), an event's asked foes (game-server/src/eventAsks.js) and the bank a count keeps
-# (game-server/src/seatVitals.js). Left unset, the file keeps what it holds; with none there, as it was.
+# (src/net/realm/handOverLaw.js), whether a home keeps what nothing proves (the same file), an event's asked foes
+# (game-server/src/eventAsks.js) and the bank a count keeps (game-server/src/seatVitals.js). Left unset, the file
+# keeps what it holds; with none there, as it was.
 # STAFF_METRICS is the staff's measure of the servers (src/net/metricsLaw.js): the homes and the game server each
 # count and tell the account service, so the one word goes into both files. The name METRICS is the relay's own.
 STOCK_WORD='(takes|sales|buys|wagers|sea|prizes)'
@@ -103,6 +104,7 @@ LAWS="ARENA_PVP relay.env open|queue|closed
 BOSS_BLOWS relay.env page|log|server
 STOCK_LAW relay.env none|all|$STOCK_WORD(,$STOCK_WORD)*
 HANDOVER relay.env off|log|on
+UNPROVED relay.env refuse|keep
 GS_EVENT_ASKS gs.env page|log|server
 GS_VIT_BANK gs.env on|off
 STAFF_METRICS relay.env off|on

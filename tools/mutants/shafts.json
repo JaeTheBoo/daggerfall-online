@@ -23,8 +23,8 @@
  {
   "name": "SHAFTS-save-blind-to-handed-records",
   "file": "server/src/characterHome.js",
-  "old": "since, served: servedForSave(book) });",
-  "new": "since, served: new Map() });",
+  "old": "since, served: servedForSave(book), lawful: keep ? lawfulItem : null });",
+  "new": "since, served: new Map(), lawful: keep ? lawfulItem : null });",
   "tests": [
    "test/systems/packwatch_shafts.test.js"
   ],

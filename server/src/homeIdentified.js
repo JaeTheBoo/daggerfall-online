@@ -10,6 +10,7 @@ import { itemIsIdentified } from '../../src/systems/item/itemKnown.js';
 import { skillsAllHeld } from '../../src/net/realm/saveOwners.js';
 import { flagsWith } from '../../src/net/realm/claimBook.js';
 import { SERVED_MARK } from './homeServedPieces.js';
+import { arrivalNamed } from '../../src/net/realm/pieceBook.js';
 
 /** The pieces of `paged` known where the same piece in `held` is not. @param {any} paged @param {any} held */
 export function knownUnheld(paged, held) {
@@ -35,7 +36,8 @@ export function identifiedHeld(home, h, paged, heldSave, mode) {
   const known = knownUnheld(paged, heldSave);
   if (!known.length) return null;
   h.flags = flagsWith(h.flags, mode === 'log' ? 'log-item-identified' : 'item-identified');
-  console.log(`gains: ${h.id} ${mode} save: identified ${known.length}`);
+  // which pieces: a piece the server should have made known shows here by its name
+  console.log(`gains: ${h.id} ${mode} save: identified ${known.length}: ${known.slice(0, 8).map((it) => arrivalNamed({ it })).join(', ')}`);
   if (mode !== 'on') return null;
   for (const it of known) it.isIdentified = false;
   return home._change(h.owned, { b: known.slice(0, 32).map((it) => JSON.parse(JSON.stringify(it))), [SERVED_MARK]: 1 });

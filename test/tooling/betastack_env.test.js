@@ -15,7 +15,7 @@ import { EVENT_ASK_LAWS } from '../../game-server/src/eventAsks.js';
 import { BANK_MODES } from '../../game-server/src/seatVitals.js';
 import { ARENA_PVP_MODES } from '../../server/src/arenaPvp.js';
 import { STOCK_LAW_WORDS } from '../../src/net/realm/stockBook.js';
-import { handOverModeOf } from '../../src/net/realm/handOverLaw.js';
+import { handOverModeOf, unprovedKeptOf } from '../../src/net/realm/handOverLaw.js';
 import { lostByHome } from '../../server-account/src/lostSpoils.js';
 import { metricsOn } from '../../server-account/src/staffMetrics.js';
 import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
@@ -143,7 +143,7 @@ test("beta stack: a stricter law the caller names is checked against its own wor
     assert.equal(held('gs.env'), 'KEPT=2\nGS_EVENT_ASKS=server\nGS_VIT_BANK=off\n', "the game server's two");
     assert.equal(run([['STOCK_LAW', 'all']]).status, 0);
     assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nHANDOVER=on\nSTOCK_LAW=all\n', 'a run that names one leaves the others');
-    for (const [k, v] of [['ARENA_PVP', 'on'], ['BOSS_BLOWS', 'all'], ['STOCK_LAW', 'takes,gold'], ['STOCK_LAW', 'takes,'], ['HANDOVER', 'refuse'], ['GS_EVENT_ASKS', 'on'], ['GS_VIT_BANK', 'log']]) {
+    for (const [k, v] of [['ARENA_PVP', 'on'], ['BOSS_BLOWS', 'all'], ['STOCK_LAW', 'takes,gold'], ['STOCK_LAW', 'takes,'], ['HANDOVER', 'refuse'], ['UNPROVED', 'log'], ['GS_EVENT_ASKS', 'on'], ['GS_VIT_BANK', 'log']]) {
       const r = run([[k, v]]);
       assert.equal(r.status, 1, `${k}=${v} stops the run`);
       assert.match(r.stdout, new RegExp(`^${k} is .*, not ${v}$`, 'm'));
@@ -158,6 +158,8 @@ test("beta stack: a stricter law the caller names is checked against its own wor
   assert.deepEqual([...EVENT_ASK_LAWS], ['page', 'log', 'server']);
   assert.deepEqual([...BANK_MODES], ['on', 'off']);
   assert.deepEqual(['off', 'log', 'on', 'refuse'].map((m) => handOverModeOf({ HANDOVER: m })), ['off', 'log', 'on', 'off']);
+  assert.deepEqual(['keep', 'refuse', 'log'].map((m) => unprovedKeptOf({ UNPROVED: m })), [true, false, false]);
+  assert.match(script, /^UNPROVED relay\.env refuse\|keep$/m, 'the setting for what nothing proves, in the file the relay reads');
   // the check comes before the first key is written, and the write before the relay's judge is asked
   assert.ok(script.indexOf("STOCK_WORD='") < script.indexOf('echo "== keys and configs"'));
   assert.ok(script.indexOf('sudo -u dfo -H env N="$name"') < script.indexOf('echo "== the relay\'s judge"'));

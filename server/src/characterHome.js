@@ -34,7 +34,7 @@ import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, c
 import { wearVerdict, wearFolded, wearSpent } from '../../src/net/realm/pieceBook.js';
 import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
 import { bossRoomRead, bossRevTell } from './bossRev.js';
-import { arrivalVerdict, arrivalKeyOf, arrivalNamed, arrivalOrigin, powerNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, arrivalKeyOf, arrivalNamed, arrivalOrigin, powerNamed, keptWhy, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -65,7 +65,7 @@ import { takenOf, servedStackOf, servedPiece, servedTold, handedKept, handedGive
 import { pieceMarked, markOf, markedCopy, leastPiece, provedKept, grantsMarked } from './homeServedArrivals.js';
 import { claimsProved, packProved, proofAtOf, proofsWaited } from './homeProofs.js';
 import { handPlaced, handPlaceRefused } from '../../src/net/realm/handPlace.js';
-import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
+import { unprovedKeptOf, handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
 import { madeWorn } from '../../src/net/realm/madeGrant.js';
 import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js';
 import { craftOnSave, craftBooked } from './homeCrafts.js';
@@ -1180,6 +1180,12 @@ export class Character {
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
       if (!this.gains.take()) return no('busy');
       const log = mode === 'log';
+      // what nothing proves is kept, marked, and its reason logged where the setting says so; gold is held either way
+      const keep = !log && unprovedKeptOf(this.env);
+      const lax = log || keep;
+      const tag = keep ? 'keep' : mode;
+      /** @type {string[]} each piece kept on the page's word, and why the rules would refuse it */
+      const whys = [];
       const held = this._piecesOf(h);
       const was = this._pieceBook(h);
       let book = was;
@@ -1334,7 +1340,7 @@ export class Character {
       const accepted = [];
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
       // and a quest's piece waits for its quest's steps
-      const waits = new Set(log ? [] : [...wants.filter((w) => w.got === null).map((w) => w.i), ...quested.waits]);
+      const waits = new Set(log ? [] : [...wants.filter((w) => w.got === null).map((w) => w.i), ...(keep ? [] : quested.waits)]);
       let bought = 0;
       for (const a of m.as ?? []) {
         // its prover refused it, or its proof may yet come
@@ -1350,7 +1356,7 @@ export class Character {
           continue;
         }
         // under a take's key, yet no piece its judge minted and nobody packed: no step makes it one
-        if (!log && quested.waits.has(a.i)) {
+        if (!lax && quested.waits.has(a.i)) {
           rs.push({ i: a.i, no: 'source', ...(stacks(a.it) ? { most: Math.max(0, mostOf(a)) } : {}) });
           flags = flagsWith(flags, 'item-source');
           spoke.push(`${a.k} source`);
@@ -1367,7 +1373,7 @@ export class Character {
           continue;
         }
         const late = this._late(a);
-        const v = arrivalVerdict(book, a, { held, granted, stocked, fresh: shelved, lawful: lawfulItem, mint: mintItemId, log, late });
+        const v = arrivalVerdict(book, a, { held, granted, stocked, fresh: shelved, lawful: lawfulItem, mint: mintItemId, log: lax, late });
         book = v.book;
         // rounds go in as the list gave them up: none it holds no record of
         if (!v.no && fromStock.has(a.i) && served.get(a.i)?.length) rounds.push({ it: served.get(a.i)?.[0]?.it, n: /** @type {number} */ (fromStock.get(a.i)) });
@@ -1381,12 +1387,14 @@ export class Character {
           flags = flagsWith(flags, v.no ? `item-${v.no}` : `log-item-${said}`);
           spoke.push(`${a.k} ${said}`);
           named.push(`${arrivalNamed(a)} (${arrivalOrigin(a)})`);
+          if (lax && !v.no) whys.push(`${arrivalNamed(a)} (${arrivalOrigin(a)}): ${keptWhy(said)}`);
         }
         // a fresh piece is the home's as the server made it: what is known of it and its wear are never the page's
         // a piece no record is held for is laid as the least, but a prover's, which proved its print (homeProofs.js)
         const rec = copies.get(a.i) ?? quested.copies.get(a.i);
         const least = () => (proofs.stocked.has(a.i) && !rec ? { ...a.it, uid: v.uid } : leastPiece(a.it, /** @type {string} */ (v.uid)));
-        const own = !v.uid ? null : log ? { ...a.it, uid: v.uid } : (servedPiece(a.it, rec, v.uid) ?? least());
+        // a piece kept on the page's word is laid as the page told it
+        const own = !v.uid ? null : log || (keep && v.why) ? { ...a.it, uid: v.uid } : (servedPiece(a.it, rec, v.uid) ?? least());
         if (own) this.arrived.set(/** @type {string} */ (v.uid), own);
         const uid = typeof a.it?.uid === 'string' ? a.it.uid : '';
         const grant = v.has && uid && !held.by.has(uid) ? (this.arrived.get(uid) ?? markedCopy(a.it, /** @type {any} */ (markOf(book, 'g', uid)?.slice(2) ?? null))) : null;
@@ -1408,7 +1416,7 @@ export class Character {
         // a change its prover proved is the server's own; one it refused stands refused
         const nay = proofs.no.get(u.i);
         const proved = proofs.powered.has(u.i);
-        const v = nay ? { book, ok: false, why: nay } : powerVerdict(book, mine, u.it, { lawful: lawfulItem, log: log || proved });
+        const v = nay ? { book, ok: false, why: nay } : powerVerdict(book, mine, u.it, { lawful: lawfulItem, log: lax || proved });
         book = v.book;
         // a temper the service made keeps the piece's share of wear: the wear it rose to is the temper's (madeGrant.js)
         if (proved && v.ok && u.k === 'made') book = madeWorn(book, mine, u.it, m.n ?? 0);
@@ -1418,6 +1426,7 @@ export class Character {
           spoke.push(`power ${v.why}`);
           // which piece, and what of it changed: a refusal is read against the record, not guessed
           if (!v.ok) named.push(powerNamed(mine, u.it));
+          else if (lax) whys.push(`${powerNamed(mine, u.it)}: ${keptWhy('power')}`);
         }
         if (v.ok) this.arrived.set(u.it.uid, u.it);
         // a change refused comes back with the piece as the home holds it, for the page to put back
@@ -1430,7 +1439,7 @@ export class Character {
       const ring = ringWorn(held.by);
       for (const w of m.ws ?? []) {
         book = ringMended(book, ring, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w);
-        const v = wearVerdict(book, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w, m.n ?? 0, { log });
+        const v = wearVerdict(book, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w, m.n ?? 0, { log: lax });
         book = v.book;
         if (!v.why && v.have === undefined) continue;
         rose++;
@@ -1439,11 +1448,13 @@ export class Character {
         if (!v.ok) wears.push([w[0], v.have]);
       }
       // said once a home: wear rises with every mend, so each is counted and only the first is logged
-      if (rose && !this.wearSaid) console.log(`gains: ${h.id} ${mode} wear: ${rose} rose with no word of why`);
+      if (rose && !this.wearSaid) console.log(`gains: ${h.id} ${tag} wear: ${rose} rose with no word of why`);
       this.wearSaid ||= rose > 0;
-      if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
+      if (spoke.length) console.log(`gains: ${h.id} ${tag} pieces: ${spoke.join(', ')}`);
       // what each was and where the character sat, for whoever reads which source a rule spoke of
-      if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
+      if (named.length) console.log(`gains: ${h.id} ${tag} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
+      // the reader's line: what was kept that the rules would refuse, each with its reason in words
+      if (whys.length) console.log(`gains: ${h.id} ${tag} kept unproved: ${whys.slice(0, 8).join('; ')}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
       metricsPacked(this, bought, offeredGold, spoke, named);
@@ -1603,7 +1614,10 @@ export class Character {
     const book = this._pieceBook(h);
     // a grant not yet laid is held to its records and marks, as the piece book keeps them (homeServedArrivals.js)
     const arrived = grantsMarked(paged, book, this.arrived);
-    const s = packSettled(paged, heldSave, book, { on: mode === 'on', mint: mintItemId, arrived, since, served: servedForSave(book) });
+    // where the setting keeps what nothing proves, the save is settled as where the home only watches
+    const keep = mode === 'on' && unprovedKeptOf(this.env);
+    if (keep) mode = 'log';
+    const s = packSettled(paged, heldSave, book, { on: mode === 'on', mint: mintItemId, arrived, since, served: servedForSave(book), lawful: keep ? lawfulItem : null });
     // a grant's records go with the room it gave: once the room is used, the save holds what it became
     this._pieceBookSet(h, servedRoomed(s.book));
     this.arrived.clear();
@@ -1611,14 +1625,16 @@ export class Character {
     // wear laid over the page's save moved it, so the save kept is not the page's text
     if (!names.length) return s.laid ? { cut: null } : null;
     for (const k of names) h.flags = flagsWith(h.flags, mode === 'log' ? `log-item-${k}` : `item-${k}`);
-    console.log(`gains: ${h.id} ${mode} save: ${names.map((k) => `${k} ${s.said[k]}`).join(', ')}`);
+    console.log(`gains: ${h.id} ${keep ? 'keep' : mode} save: ${names.map((k) => `${k} ${s.said[k]}`).join(', ')}`);
+    // which pieces, and for each rule that spoke why it would refuse them
+    console.log(`gains: ${h.id} ${keep ? 'keep' : mode} save these: ${s.named.join(', ')}; ${names.map((k) => `${k}: ${keptWhy(k)}`).join('; ')}`);
     // where it only watches, what it set back is a counter's mend no act paid for (pieceBook.js packSettled)
-    if (mode === 'log' && h.owned && s.back.length) {
+    if (mode === 'log' && !keep && h.owned && s.back.length) {
       const cut = this._change(h.owned, { b: s.back.slice(0, 32) });
       h.heldClock = clockOf(h.heldClock, h.owned);
       return { cut };
     }
-    if (mode !== 'on' || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
+    if ((mode !== 'on' && !keep) || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
     const cut = this._change(h.owned, {
       ...(s.dropped.length ? { x: s.dropped.slice(0, 32) } : {}),
       ...(s.back.length ? { b: s.back.slice(0, 32) } : {}),
@@ -2549,7 +2565,7 @@ export class Character {
     const packed = heldSave ? this._packed(h, paged, heldSave, mode, m.n) : null;
     if (packed) caught.moved = true;
     // a piece known with no identification the server judged or rolled is known no more (homeIdentified.js)
-    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;
+    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode === 'on' && unprovedKeptOf(this.env) ? 'log' : mode) : null;
     if (unknown) caught.moved = true;
     this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);

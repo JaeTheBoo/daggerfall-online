@@ -9,6 +9,11 @@ import { heldOf } from './heldClock.js';
 import { piecesOf } from './pieceBook.js';
 import { countGold } from './homeChange.js';
 
+/** Whether a home keeps what nothing proves, as the process's own setting says (UNPROVED `keep`): a piece, a count or
+ *  a change its rules would refuse is taken in marked, as where it only watches, and its log says why. Gold, a piece
+ *  past the game's bounds and what a prover refused are held as ever. @param {any} env */
+export const unprovedKeptOf = (env) => env?.UNPROVED === 'keep';
+
 /** How strict the gate is, as the process's own setting says: `on`, `log`, or `off`. @param {any} env */
 export const handOverModeOf = (env) => (env?.HANDOVER === 'on' || env?.HANDOVER === 'log' ? env.HANDOVER : 'off');
 

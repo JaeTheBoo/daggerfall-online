@@ -65,7 +65,8 @@ export function gainedOf(/** @type {any} */ before, /** @type {any} */ after, di
   const gold = after.gold - before.gold;
   if (dims.includes('gold') && gold > 0) parts.push(`${gold} gold`);
   const had = new Set(before.prints);
-  const fresh = after.prints.filter((/** @type {string} */ p) => !had.has(p));
+  // a kill may drop sheet music on the home's own dice (homeSheets.js): the server's piece, no gain of the page's
+  const fresh = after.prints.filter((/** @type {string} */ p) => !had.has(p) && !p.includes(`/${MUSIC_SHEET_TEMPLATE} `));
   if (dims.includes('pieces') && fresh.length) parts.push(`${fresh.length} piece(s): ${fresh.slice(0, 3).join('; ')}`);
   if (!dims.includes('skills') && !dims.includes('level') && !dims.includes('standing')) return parts.join(', ');
   const skills = after.skills.reduce((/** @type {number} */ n, /** @type {number} */ v, /** @type {number} */ i) => n + Math.max(0, v - (before.skills[i] ?? 0)), 0);

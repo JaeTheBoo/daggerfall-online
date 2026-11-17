@@ -19,6 +19,14 @@ import { createActPool } from '../../game-server/src/actPool.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
 export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,guilds:server,fleet:server,law:server,standing:server', moves: 'on', eventKills: 'server', stockLaw: 'all' });
+/** The same PTR whose homes keep what nothing proves (UNPROVED `keep`), with the hand-over gate that goes with it. */
+export const PTR_KEEP = Object.freeze({ ...PTR, unproved: 'keep', handOver: 'on' });
+/** @type {typeof PTR & { unproved?: string, handOver?: string }} the settings a realm opens on where none are said */
+let standing = PTR;
+/** Every realm opened from here on stands on `settings`, where its opener says none. @param {typeof standing} settings */
+export const realmSettings = (settings) => {
+  standing = settings;
+};
 
 /** Every `gains:` line a home logged, and the home's other words, by the character the line names. */
 const said = { lines: /** @type {string[]} */ ([]), on: false };
@@ -81,9 +89,9 @@ export async function closeJudges() {
  * A realm for a campaign: its first home stood on the real service, the judge and the stock behind every home of it,
  * and the PTR's settings (or `settings`). `arena2` is the game's files, which the judge and a whole character read.
  * `judge` is where the judge runs: in this process, or `thread` on a thread of its own as the game server runs it.
- * @param {{ arena2: string, settings?: typeof PTR, judge?: 'here' | 'thread' }} o
+ * @param {{ arena2: string, settings?: typeof standing, judge?: 'here' | 'thread' }} o
  */
-export async function openRealm({ arena2, settings = PTR, judge = 'here' }) {
+export async function openRealm({ arena2, settings = standing, judge = 'here' }) {
   listen();
   const thread = judge === 'thread' ? await judgeThread(arena2) : null;
   const judgeCtx = thread ? null : await judgeSetup({ arena2 });
@@ -114,6 +122,8 @@ export async function openRealm({ arena2, settings = PTR, judge = 'here' }) {
         realm.env = H.env;
         Object.assign(H.env, { OWN_MODE: settings.ownMode, MOVES: settings.moves, EVENT_KILLS: settings.eventKills, STOCK_LAW: settings.stockLaw, GS_JUDGE_KEY: 'k'.repeat(40) });
         Object.assign(H.S.env, { OWN_MODE: settings.ownMode, EVENT_KILLS: settings.eventKills });
+        if (settings.unproved) H.env.UNPROVED = settings.unproved;
+        if (settings.handOver) H.env.HANDOVER = H.S.env.HANDOVER = settings.handOver;
         // the Lost and Found takes a floor's leftovers only from the home (server-account/src/lostSpoils.js lostByHome)
         H.S.env.LOST_SPOILS = 'home';
         H.env.JUDGE = {

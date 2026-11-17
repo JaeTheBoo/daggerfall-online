@@ -1,0 +1,62 @@
+[
+ {
+  "name": "KEEP-arrival-held",
+  "file": "server/src/characterHome.js",
+  "old": "lawful: lawfulItem, mint: mintItemId, log: lax, late });\n",
+  "new": "lawful: lawfulItem, mint: mintItemId, log, late });\n",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "under the setting a found piece no source gave is still refused, and arrows picked up are taken back"
+ },
+ {
+  "name": "KEEP-reason-unsaid",
+  "file": "server/src/characterHome.js",
+  "old": "          if (lax && !v.no) whys.push(`${arrivalNamed(a)} (${arrivalOrigin(a)}): ${keptWhy(said)}`);\n",
+  "new": "",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "a piece kept on the page's word is logged with no reason, so nobody finds the grant the server should have made"
+ },
+ {
+  "name": "KEEP-save-settled-strictly",
+  "file": "server/src/characterHome.js",
+  "old": "    if (keep) mode = 'log';\n",
+  "new": "",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "a piece the pack frame kept is dropped again at the next save"
+ },
+ {
+  "name": "KEEP-purse-watched-too",
+  "file": "server/src/characterHome.js",
+  "old": "this._purse(h, paged, had, mode, heldSave)",
+  "new": "this._purse(h, paged, had, unprovedKeptOf(this.env) ? 'log' : mode, heldSave)",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "the setting lets a purse written higher stand: gold is no part of what it keeps"
+ },
+ {
+  "name": "KEEP-quest-wait-left",
+  "file": "server/src/characterHome.js",
+  "old": "...(keep ? [] : quested.waits)]);\n",
+  "new": "...quested.waits]);\n",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "the letter of a quest the home never took waits for ever and never reaches the pack"
+ },
+ {
+  "name": "KEEP-bounds-unheld-at-the-save",
+  "file": "server/src/characterHome.js",
+  "old": "lawful: keep ? lawfulItem : null });",
+  "new": "lawful: null });",
+  "tests": [
+   "test/server/unproved_keep.test.js"
+  ],
+  "why": "a piece past the game's bounds written into a save is kept where the setting keeps what nothing proves"
+ }
+]

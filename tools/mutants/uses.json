@@ -767,7 +767,7 @@
   {
     "name": "US-counter-set-back-not-told",
     "file": "server/src/characterHome.js",
-    "old": "    if (mode === 'log' && h.owned && s.back.length) {",
+    "old": "    if (mode === 'log' && !keep && h.owned && s.back.length) {",
     "new": "    if (false) {",
     "tests": [
       "test/server/homemends.test.js"

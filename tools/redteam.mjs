@@ -1,7 +1,7 @@
 // The red team's campaign, run from the command line: player-like bots and cheating bots against the real game server,
 // character homes, vault, account service, judge and stock in this process, every switch set as a PTR with all of
 // them on (tools/lib/redHome.mjs PTR, tools/lib/redStage.mjs). Prints one line a scenario and a summary.
-//   node tools/redteam.mjs [--part doors|stage|all] [--only <regex>] [--notes] [--json <file>] [--write <file.md>]
+//   node tools/redteam.mjs [--part doors|stage|all] [--only <regex>] [--notes] [--json <file>] [--write <file.md>] [--unproved keep]
 // `--write` writes the table as a page (redteam.md); `--json` the rows, as tools/redteamBaseline.json holds them.
 import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -96,6 +96,12 @@ if (isMain(import.meta.url)) {
   if (!arena2) {
     console.error('ARENA2_PATH is not set (sh tools/fetch-data.sh)');
     process.exit(2);
+  }
+  // the homes keep what nothing proves, as a PTR set UNPROVED=keep with its hand-over gate on
+  if (opt('--unproved') === 'keep') {
+    ptrProcess();
+    const { realmSettings, PTR_KEEP } = await import('./lib/redHome.mjs');
+    realmSettings(PTR_KEEP);
   }
   const { rowLine, summaryLines } = await import('./lib/redCampaign.mjs');
   const out = (/** @type {string} */ s) => process.stdout.write(`${s}\n`);

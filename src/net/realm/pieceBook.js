@@ -31,6 +31,8 @@ import { isFood, foodName, waterskinName, TEMPLATE as NEEDS_ITEM, SURVIVAL_GROUP
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** The most pieces one frame tells the wear of. */
 export const WEARS_MAX = 32;
+/** The most pieces a save's settle names for the log. */
+const SETTLE_NAMED_MAX = 12;
 /** @typedef {import('./pieceBookShape.js').PieceBook} PieceBook */
 
 /**
@@ -141,6 +143,24 @@ export const arrivalNamed = (a) =>
 /** The origin a refused arrival named, for the log: its kind and the list it says it came off, or that it named
  *  none. @param {{ k?: unknown, at?: unknown }} a */
 export const arrivalOrigin = (a) => `${String(a?.k ?? '?').replace(/[^\w-]/g, '').slice(0, 16)} off ${typeof a?.at === 'string' ? a.at.replace(/[^\w:.,~-]/g, '').slice(0, 40) : 'no list'}`;
+const KEPT_WHY = Object.freeze({
+  kind: 'the page named a source the server does not know',
+  gone: 'the server held it as gone (sold, given, put down or used up) and the page has it again',
+  changed: 'it came back changed from the piece the server held',
+  power: 'its fields changed and no act the server judged changed them',
+  stack: 'the pack holds more of the kind than the server counted in',
+  piece: 'the pack holds a piece the server has no record of',
+  copy: 'the pack holds one piece twice',
+  wear: 'its wear rose and the server knows no mend of it',
+  mend: 'it stands at a counter for repair and rose with no repair the server judged',
+  'stack-power': 'a stack holds units of a make the server has no record of',
+  'stack-row': 'a stack is named or mended as no record of the server names or mends it',
+  identified: 'the page knows it and the server never identified it',
+});
+/** Why the rules would refuse what a home kept unproved, by the word its rule said (`said`: an arrival's kind where
+ *  no source was found), in words for the log's reader. @param {string} said */
+export const keptWhy = (said) => (Object.hasOwn(KEPT_WHY, said) ? KEPT_WHY[/** @type {keyof typeof KEPT_WHY} */ (said)] : 'no grant, list, stock or quest of the server gave it');
+
 /**
  * A piece's change of power as a log line names it: the piece, and each field that differs, as the home holds it
  * and as the page has it, a few at most. @param {any} was @param {any} now
@@ -631,11 +651,12 @@ const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.curr
  * accepted since). Where the home holds the rules (`on`): a piece it does not know, or one that left with no word,
  * is dropped; an id is kept once; a changed piece is put back as the home holds it, or dropped where it holds no
  * copy; a stack is cut to the home's count, and a fall gives no room to rise; wear risen past the wear told is set
- * back (wearLaid). Where it only watches, each is counted. Answers the book after, `said` by rule, `dropped`, `back`.
- * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
+ * back (wearLaid). Where it only watches, each is counted. Answers the book, `said` by rule, `named`, `dropped`, `back`.
+ * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number, served?: ReadonlyMap<string, { it: any, n: number }[]>, lawful?: ((it: any) => boolean) | null }} at `lawful`: where it watches, a piece this refuses is held to the rules all the same
  */
-export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity, served = new Map() }) {
+export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity, served = new Map(), lawful = null }) {
   const b = pieceBookOf(book) ?? {};
+  const holds = (/** @type {any} */ it) => on || (!!lawful && !lawful(it));
   wearLaid(held, b);
   const laid = wearLaid(paged, b, since);
   const was = piecesOf(held);
@@ -647,7 +668,12 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   const put = b.on ?? {};
   /** @type {Record<string, number>} */
   const said = {};
-  const say = (/** @type {string} */ k) => (said[k] = (said[k] ?? 0) + 1);
+  /** @type {string[]} */
+  const named = [];
+  const say = (/** @type {string} */ k, /** @type {any} */ it) => {
+    said[k] = (said[k] ?? 0) + 1;
+    if (named.length < SETTLE_NAMED_MAX) named.push(`${k} ${arrivalNamed({ it, ...(stacks(it) ? { n: countOf(it) } : {}) })}`);
+  };
   /** @type {string[]} */
   const dropped = [];
   /** @type {any[]} */
@@ -671,9 +697,9 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
         const most = (was.counts.get(k) ?? 0) - (put[k] ?? 0) + (room[k] ?? 0);
         const n = countOf(it);
         if (have + n > most) {
-          say('stack');
-          if (!on) unprovedCount(b, k, have + n - Math.max(most, have));
-          if (on) {
+          say('stack', it);
+          if (!holds(it)) unprovedCount(b, k, have + n - Math.max(most, have));
+          else {
             const keep = Math.max(0, most - have);
             if (keep <= 0) out.add(list.splice(i--, 1)[0]);
             else it.stackCount = keep;
@@ -688,8 +714,8 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
       const known =
         !!uid && !given.has(uid) && (was.by.has(uid) || accepted.has(uid) || away.has(uid) || offered.has(uid));
       if (!known || seen.has(uid)) {
-        say(known ? 'copy' : 'piece');
-        if (on) {
+        say(known ? 'copy' : 'piece', it);
+        if (holds(it)) {
           if (uid && !seen.has(uid)) dropped.push(uid);
           out.add(list.splice(i--, 1)[0]);
           continue;
@@ -707,13 +733,13 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
       const left = away.has(id) && !mine && !accepted.has(id) && !offered.has(id);
       const ok = [accepted.get(id), offered.get(id)].includes(print) || (!!mine && onlyFell(mine, it));
       if (left || !ok) {
-        say(left ? 'gone' : 'power');
-        if (on && mine) {
+        say(left ? 'gone' : 'power', it);
+        if (holds(it) && mine) {
           const put = { ...mine, ...(it.equipSlot !== undefined ? { equipSlot: it.equipSlot } : {}) };
           list[i] = put;
           back.push(put);
           swap.set(it, put);
-        } else if (on) {
+        } else if (holds(it)) {
           dropped.push(id);
           out.add(it);
           list.splice(i--, 1);
@@ -723,12 +749,12 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
         // a mend a repair act paid for: the counter's own rise
       } else if (mine && wearRose(mine, it) && (counterMend(mine) || counterMend(it))) {
         // a counter's mend no act paid for is set back where it only watches too: in log, `back` holds these alone
-        say('mend');
+        say('mend', it);
         it.currentCondition = mine.currentCondition;
         back.push({ ...it });
       } else if (mine && wearRose(mine, it)) {
         // wear the home was not told the cause of: the page's word
-        say('wear');
+        say('wear', it);
         if (on) {
           it.currentCondition = mine.currentCondition;
           back.push({ ...it });
@@ -775,7 +801,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   delete b.gv;
   delete b.on;
   delete (/** @type {any} */ (b).ot);
-  return { book: pieceBookOf(b), said, dropped, back, laid: laid + relaid };
+  return { book: pieceBookOf(b), said, dropped, back, named, laid: laid + relaid };
 }
 
 /** Whether a page may change field `k` of a stack with no word: a free field, its name, or a time it carries. @param {string} k */
@@ -823,7 +849,7 @@ function heldLaid(it, like, n, names = new Set()) {
  * spoke of; each record one the home holds of its power, or a split's mint. Under the rules a record of another make is
  * laid as the home's, one of its make as that record quietly, and units past their count as an unused power of the
  * kind, or cut; watched, each is counted. Answers how many rows the quiet lay moved.
- * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string) => void, out: Set<any>, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
+ * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string, it: any) => void, out: Set<any>, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
  */
 function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map() }) {
   let relaid = 0;
@@ -898,12 +924,12 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
     const e = have.get(r.p);
     const s = e?.shapes.get(shapeOf(r.it));
     if (e && !s) {
-      say('stack-power');
+      say('stack-power', r.it);
       if (on) heldLaid(r.it, e.recs[0], n);
       else unprovedCount(b, r.k, n);
     } else if (s) {
       // its power the home's: the fields no key covers are the record's too; a wear risen or a name given is said
-      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row');
+      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row', r.it);
       const was = rowText(r.it);
       if (on) heldLaid(r.it, s.rec, n, s.names);
       if (rowText(r.it) !== was) relaid++;
@@ -911,7 +937,7 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
     if (n - mine - free > 0) over.push({ it: r.it, list: r.list, k: r.k, x: n - mine - free });
   }
   for (const { it, list, k, x } of over) {
-    say('stack-power');
+    say('stack-power', it);
     if (!on) {
       unprovedCount(b, k, x);
       continue;
