@@ -371,7 +371,9 @@
   ]
  },
  "play_tambourine": {
-  "02f2b98447dc": [],
+  "02f2b98447dc": [
+   "tambourine"
+  ],
   "f6f8b8934f0c": [
    "belt",
    "boots",
@@ -391,7 +393,6 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tambourine",
    "vest"
   ]
  },
