@@ -8785,7 +8785,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
@@ -8816,10 +8815,16 @@
    "tall_boots",
    "vest"
   ],
-  "59043767680a": []
+  "59043767680a": [
+   "breeches"
+  ]
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8848,7 +8853,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -8857,7 +8861,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -8944,7 +8947,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -9233,7 +9235,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -9242,7 +9243,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -9319,7 +9319,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -9501,7 +9500,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9532,7 +9535,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -9541,7 +9543,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -9618,7 +9619,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -9800,10 +9800,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9832,7 +9840,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -9841,7 +9848,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -9918,7 +9924,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -10252,7 +10257,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -10261,7 +10265,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -10338,7 +10341,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -10520,10 +10522,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10552,7 +10562,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -10561,7 +10570,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -10638,7 +10646,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -10850,7 +10857,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -10859,7 +10865,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -10936,7 +10941,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -11263,7 +11267,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11272,7 +11280,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
@@ -11304,7 +11311,9 @@
    "tall_boots",
    "vest"
   ],
-  "bdbb3f0a2db8": []
+  "bdbb3f0a2db8": [
+   "breeches"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [
@@ -11335,7 +11344,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -11344,7 +11352,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -11421,7 +11428,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -11741,7 +11747,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11772,7 +11782,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -11781,7 +11790,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -11858,7 +11866,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -12178,7 +12185,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12209,7 +12220,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -12218,7 +12228,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -12295,7 +12304,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -12615,10 +12623,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12658,7 +12674,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -12667,7 +12682,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -12764,7 +12778,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -13143,7 +13156,11 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13192,7 +13209,6 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -13201,7 +13217,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -13284,7 +13299,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -13571,7 +13585,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -13580,7 +13593,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -13657,7 +13669,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -13848,7 +13859,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13890,7 +13905,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -13899,7 +13913,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -13996,7 +14009,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -14368,7 +14380,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14419,7 +14435,6 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -14428,7 +14443,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -14511,7 +14525,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -14768,7 +14781,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14799,7 +14816,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -14808,7 +14824,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -14885,7 +14900,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -15076,7 +15090,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15085,7 +15103,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
@@ -15117,10 +15134,16 @@
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "breeches"
+  ]
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15160,7 +15183,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -15169,7 +15191,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -15276,7 +15297,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -15683,14 +15703,15 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "breeches"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
-   "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
@@ -15723,14 +15744,15 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "breeches"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
-   "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
@@ -15795,7 +15817,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -15804,7 +15825,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -15881,7 +15901,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -16208,10 +16227,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16240,7 +16267,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -16249,7 +16275,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -16336,7 +16361,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -16597,16 +16621,32 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "breeches",
+   "casual_cloak_short_plated",
+   "formal_eodoric"
+  ]
  },
  "parry": {
   "2de141161334": [
