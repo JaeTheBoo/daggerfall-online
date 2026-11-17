@@ -126,6 +126,10 @@ class Fighter:
                 tip = Vector(gear['arrow'])
                 self.extra.append(arrow_mesh(self.M, nock, tip))
                 self.lines.append([tuple(nock), tuple(tip)])
+            if gear.get('loose'):   # an arrow off the string, held in a fist: its nock and its tip
+                nock, tip = (Vector(v) for v in gear['loose'])
+                self.extra.append(arrow_mesh(self.M, nock, tip))
+                self.lines.append([tuple(nock), tuple(tip)])
 
 
 GRADE = {}   # material -> (its brightness at GRADE_AT shares, the reference's): colour.py's grade

@@ -15,13 +15,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   measured cross-sections with the muscles laid on as swells (`tools/sprite-forge/body.py` `vloft`); the head and
   feet are blended blobs. A voxel remesh fuses them into one closed mesh. The creases where they meet are smoothed,
   and the mesh is thinned where it is flat. Each vertex keeps its share of each piece (`alpha`) and takes its joint
-  weights from them, so the body bends at elbow, knee, hip and waist by the forge's own linear-blend skinning
-  (`Skinned`). The hands, open or closed round a grip, are rigid on the hand joints (`tools/sprite-forge/rig.py`).
+  weights from them, so the body bends at elbow, knee, hip and waist by the forge's own dual-quaternion skinning
+  (`Skinned`, `body.py` `skin`). A point shared by two joints moves by one blended rigid motion, so it keeps its
+  distance from the joint where a linear blend would cave it in. The hands, open or closed round a grip, are rigid on the hand joints (`tools/sprite-forge/rig.py`).
 - **The shoulders.** The pieces are fused with each arm spread out from the side (`anatomy.py` `SPREAD`), so the armpit
   is a fold of its own. Then each arm is turned back down by its own weights. Fused hanging, an arm sinks into the
   torso and the armpit fills solid, so a raised arm drags a sheet of torso after it. The torso's skin over the
-  shoulder rides the collarbone (`CLAV_TORSO`). Where the torso meets the arm, the weights are eased over a few
-  fingers' width (`SEAM_EASE`), so the shoulder bends as one round joint.
+  shoulder rides the collarbone (`CLAV_TORSO`). Where the torso meets the arm, the weights are eased over a hand's
+  width (`SEAM_EASE`), so the shoulder bends as one round joint, even with the drawing arm pulled back.
 - **The muscles.** A body's muscles are blocks (`anatomy.py` `SHARP`): a flat top and steep sides with a crease
   round each, so the light lays a line along it at a sprite's size. What is finer, Daggerfall paints on its figures'
   skin, and so does the forge (`PAINT`, `materials.py` `paint`). His lines are the crease under the pecs, the belly in

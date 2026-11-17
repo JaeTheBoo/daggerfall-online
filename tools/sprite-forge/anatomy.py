@@ -177,7 +177,7 @@ EASE = 6   # the voxels' last easing, in rounds: enough to lose their steps, few
 # weights: fused hanging, the arm sinks into the torso's side and the armpit fills solid, so a raised arm drags a
 # sheet of torso after it. The shoulder's weights are eased over SEAM_EASE rounds where the torso meets the arm.
 SPREAD = 35.0
-SEAM_EASE = 12
+SEAM_EASE = 40
 CLAV_TORSO = 0.6   # the share of the collarbone in the torso's skin over the shoulder
 
 
