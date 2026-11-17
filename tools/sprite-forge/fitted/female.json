@@ -24299,7 +24299,10 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24518,7 +24521,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -24697,7 +24699,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -24921,7 +24922,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25100,14 +25100,19 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25306,7 +25311,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25551,7 +25555,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -25786,7 +25789,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26066,7 +26068,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -26080,10 +26081,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26308,7 +26315,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26483,13 +26489,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26688,7 +26696,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26797,7 +26804,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -27032,7 +27038,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -27204,7 +27209,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -27218,10 +27222,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27446,7 +27456,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -27545,7 +27554,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -27755,7 +27763,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -27975,10 +27982,12 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "loincloth_long_plated",
+   "waist_sash"
+  ]
  }
 }
