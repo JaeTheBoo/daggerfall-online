@@ -444,6 +444,19 @@
       ]
      }
     },
+    "helm_chain": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
     "helm_leather": {
      "roll": {
       "cell": [
@@ -850,6 +863,9 @@
     "boots": [
      "roll"
     ],
+    "boots_chain": [
+     "roll"
+    ],
     "boots_laced": [
      "roll"
     ],
@@ -925,6 +941,9 @@
     "cuffed_boots": [
      "roll"
     ],
+    "cuirass_chain": [
+     "roll"
+    ],
     "cuirass_leather": [
      "roll"
     ],
@@ -965,6 +984,9 @@
      "roll"
     ],
     "face": [
+     "roll"
+    ],
+    "face_chain": [
      "roll"
     ],
     "face_hooded": [
@@ -1021,13 +1043,22 @@
     "formal_tunic_plated": [
      "roll"
     ],
+    "gauntlets_chain": [
+     "roll"
+    ],
     "gauntlets_leather": [
+     "roll"
+    ],
+    "greaves_chain": [
      "roll"
     ],
     "greaves_leather": [
      "roll"
     ],
     "helm": [
+     "roll"
+    ],
+    "helm_chain": [
      "roll"
     ],
     "helm_horned": [
@@ -1262,6 +1293,9 @@
      "roll"
     ],
     "top": [
+     "roll"
+    ],
+    "under_chain": [
      "roll"
     ],
     "under_leather": [
