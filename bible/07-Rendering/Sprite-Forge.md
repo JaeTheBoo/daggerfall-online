@@ -257,11 +257,15 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   bow upright in a swinging fist would strike the ground, and the captured fist swings across the legs, so the fist
   keeps out beside the hip (`OUT_X`).
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
-  files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
-  clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
+  files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's, the Unreal mannequin's or KayKit's bone names. A
+  file of many clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
   turns until its bone points as the captured bone does, and each arm is solved to the captured wrist (`solve_arm`).
   Only the bones' directions are carried, never their lengths, so the forge keeps its own proportions. It renders the
   bare body from the sprites' views beside the captured skeleton, a row a frame.
+- **KayKit's rig.** Kay Lousberg's CC0 Character Animations have no neck bone and no thumb. The neck is the chest's
+  tip, and the thumb lies along the hand's weapon slot, whose axes give the blade's way and its edge. The wide body
+  hangs the arms about 25 degrees further out than a man's, so each arm is turned in toward the body (`ARMS_IN`). The
+  turn fades out as the wrist rises toward the shoulder or the arm crosses the body.
 - **Fitting the poses.** `tools/sprite-forge/fit.py` adjusts each frame's keyed pose until the body covers the
   record's outline, its colour regions (skin, boot teal, cloth green) and its weapon best. It turns joints, the
   shoulders, the body, the weapon's grip, roll and slide along the haft, the bow's draw, and each solved elbow's
@@ -1388,7 +1392,8 @@ turned. The clips are Quaternius's Universal Animation Library (CC0).
 
 `mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
-frame with a fraction (`9.3`) reads the clip between its keys. A clip that holds a sword lays the weapon in the captured fist (`in_hand`). A hand captured empty holds it on a line the
+frame with a fraction (`9.3`) reads the clip between its keys. A clip that holds a sword lays the weapon in the captured fist (`in_hand`). A rig with weapon slots also keeps each
+blade's way and edge in body space, so the weapon lies as the clip held it (`captured_blade`). A hand captured empty holds it on a line the
 animation sets, the arm solved again to the same fist (`held`), and a point aimed at the floor is raised to clear it.
 
 A body down or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the body on its

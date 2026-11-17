@@ -13,7 +13,7 @@ import re
 from mathutils import Matrix, Vector
 
 from gear import STAFF_FIST, STAFF_HANDS, STAFF_POLE, STAFF_REACH, STAFF_TOP, SWORD_TIP, bow_tips
-from rig import Pose, reach, rehinge, rest, solve_arm
+from rig import JOINTS, Pose, reach, rehinge, rest, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
 # grip and haft ('grip', 'haft', body space), the attack's fist and axe head on screen ('fist', 'head'), the axe's
@@ -652,7 +652,7 @@ def captured(name, frame, yaw):
     key = moves()[name]['keys'][frame]
     p = Pose(yaw=yaw + _adj.get('turn', 0.0))
     for j, q in key.items():
-        if j != 'travel':
+        if j in JOINTS:   # a key's travel, and the ways a captured weapon lay (`captured_blade`), are no joint's
             p.quat[j] = Quaternion(q)
     tx, ty = key['travel']
     p.root_loc = Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ Vector((tx, ty, 0.0))
@@ -660,6 +660,15 @@ def captured(name, frame, yaw):
         rehinge(p, s)
     grounded_body(p, arms=True)
     return p
+
+
+def captured_blade(name, frame, side='R'):
+    """The way the captured weapon in `side`'s fist ran and its edge faced in frame `frame` of `name` (body space), or
+    None where the capture had no weapon slot (mocap.py `bake`)."""
+    key = moves()[name]['keys'][frame]
+    if f'blade_{side}' not in key:
+        return None
+    return tuple(key[f'blade_{side}']), tuple(key[f'edge_{side}'])
 
 
 def in_hand(pose, side='R'):

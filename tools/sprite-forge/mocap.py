@@ -117,8 +117,10 @@ def cmu_frames(asf, amc):
     return out
 
 
-# Humanoid rigs by their bone names: the bone whose head each landmark is ('head_top' is the head bone's tip, or the
-# named end bone). Mixamo's (FBX), Rigify's deform bones and the Unreal mannequin's (Quaternius's libraries, glTF).
+# Humanoid rigs by their bone names: the bone whose head each landmark is (a name ending `>` its tip; 'head_top' is the
+# head bone's tip, or the named end bone). Mixamo's (FBX), Rigify's deform bones, the Unreal mannequin's (Quaternius's
+# libraries, glTF) and KayKit's (Kay Lousberg's Character Animations, glTF). KayKit's has no neck bone and no thumb:
+# its neck is the chest's tip, and its thumb is laid along its weapon slot's +Y, the way its blade runs (`slot`).
 def _rig(trunk, limb, top=None):
     out = dict(trunk)
     for s, side in (('L', 0), ('R', 1)):
@@ -143,7 +145,16 @@ RIGS = {
                    {n: (f'{b}_l', f'{b}_r') for n, b in (
                        ('hip', 'thigh'), ('knee', 'calf'), ('ankle', 'foot'), ('toe', 'ball'), ('shoulder', 'upperarm'),
                        ('elbow', 'lowerarm'), ('wrist', 'hand'), ('hand', 'middle_01'), ('thumb', 'thumb_02'))}),
+    'kaykit': _rig({'pelvis': 'hips', 'spine': 'spine', 'chest': 'chest', 'neck': 'chest>', 'head': 'head'},
+                   {n: (f'{b}.l', f'{b}.r') for n, b in (
+                       ('hip', 'upperleg'), ('knee', 'lowerleg'), ('ankle', 'foot'), ('toe', 'toes'),
+                       ('shoulder', 'upperarm'), ('elbow', 'lowerarm'), ('wrist', 'wrist'), ('hand', 'hand'),
+                       ('slot', 'handslot'))}),
 }
+SLOT_THUMB = 0.05   # metres from the hand along a weapon slot's +Y, where a rig without a thumb lays one
+# Degrees a rig's arms are turned in toward the body. KayKit's wide, round body hangs its arms about 25 degrees further
+# out than a man's; the turn fades out on a wrist raised toward the shoulder's height or laid across the body.
+ARMS_IN = {'kaykit': 26.0}
 
 
 def armature_frames(path, frames, clip=''):
@@ -164,7 +175,7 @@ def armature_frames(path, frames, clip=''):
         bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=True)
     arm = next(ob for ob in bpy.context.scene.objects if ob.type == 'ARMATURE')
     names = {b.name.split(':')[-1]: b for b in arm.pose.bones}
-    rig = next((r for r in RIGS.values() if r['pelvis'] in names and r['hip_L'] in names), None)
+    kind, rig = next(((n, r) for n, r in RIGS.items() if r['pelvis'] in names and r['hip_L'] in names), (None, None))
     if rig is None:
         raise SystemExit(f'{path}: no known rig among its bones ({", ".join(list(names)[:12])}, ...)')
     if clip:
@@ -187,15 +198,51 @@ def armature_frames(path, frames, clip=''):
         bpy.context.scene.frame_set(int(whole), subframe=float(f - whole))
         pts = {}
         for k, name in rig.items():
-            if name and name in names:
-                pts[k] = np.array((arm.matrix_world @ names[name].head)[:])
+            bone, tip = (name[:-1], True) if name and name.endswith('>') else (name, False)
+            if bone and bone in names and not k.startswith('slot_'):
+                pts[k] = np.array((arm.matrix_world @ (names[bone].tail if tip else names[bone].head))[:])
+        for s in 'LR':   # a weapon slot's +Y is its blade's way, its +X its edge's: the thumb laid along the blade
+            slot = names.get(rig.get(f'slot_{s}') or '')
+            if slot is not None and f'hand_{s}' in pts:
+                axes = (arm.matrix_world @ slot.matrix).to_3x3()
+                way, edge = np.array(axes.col[1].normalized()[:]), np.array(axes.col[0].normalized()[:])
+                pts[f'thumb_{s}'] = pts[f'hand_{s}'] + way * SLOT_THUMB
+                pts[f'blade_{s}'], pts[f'edge_{s}'] = pts[f'hand_{s}'] + way, pts[f'hand_{s}'] + edge
         top = names.get(rig['head_top']) if rig['head_top'] else None   # else the head's tip, which an importer may set
         pts['head_top'] = np.array((arm.matrix_world @ (top.head if top else names[rig['head']].tail))[:])
         for s in 'LR':   # a rig without fingers: the hand bone's tip is the hand
             if f'hand_{s}' not in pts:
                 pts[f'hand_{s}'] = np.array((arm.matrix_world @ names[rig[f'wrist_{s}']].tail)[:])
             pts.setdefault(f'thumb_{s}', pts[f'hand_{s}'])
-        out.append(pts)
+        out.append(arms_in(pts, ARMS_IN.get(kind, 0.0)))
+    return out
+
+
+def _ease(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def arms_in(pts, deg):
+    """Each arm turned `deg` toward the body about the chest's forward line through its shoulder, in full where it
+    hangs out to the side, fading out as it is laid across the body or its wrist raised toward the shoulder's height."""
+    if not deg:
+        return pts
+    out = dict(pts)
+    left = _unit(pts['shoulder_L'] - pts['shoulder_R'])
+    up = _unit(pts['neck'] - pts['chest'])
+    up = _unit(up - left * (up @ left))
+    for s, side in (('L', left), ('R', -left)):
+        sh = pts[f'shoulder_{s}']
+        d = pts[f'wrist_{s}'] - sh
+        ab = math.degrees(math.atan2(d @ side, -(d @ up)))   # out from the body's side, seen from the front
+        drop = -(_unit(d) @ up)   # the wrist's fall below the shoulder: 1 hanging, 0 level
+        t = math.radians(deg * _ease(0.0, 35.0, ab) * _ease(0.3, 0.6, drop))
+        k = np.cross(up, side)   # the turn's axis: from out toward down
+        for n in ('elbow', 'wrist', 'hand', 'thumb', 'blade', 'edge'):
+            if f'{n}_{s}' in pts:
+                v = pts[f'{n}_{s}'] - sh
+                out[f'{n}_{s}'] = sh + v * math.cos(t) + np.cross(k, v) * math.sin(t) + k * (k @ v) * (1 - math.cos(t))
     return out
 
 
@@ -300,7 +347,8 @@ def retarget(pts, yaw=0.0):
 def bake(caught):
     """A clip's frames as keys the forge plays (poses.py `MOVES`): each joint's local turn (a quaternion, w first) and
     the body's travel over the ground from where it stood, in the forge's metres. `caught` are face_front's frames, laid
-    over the first frame's pelvis so the travel stays."""
+    over the first frame's pelvis so the travel stays. A rig with weapon slots gives each hand's blade and edge too
+    (`blade_R`, `edge_R`: ways in body space), so a weapon lies as the capture held it (poses.py `captured_blade`)."""
     from rig import rest
     import poses
     tall = rest('pelvis').z / max(caught[0]['pelvis'][2], 1e-6)   # the capture's hips at the forge's height
@@ -310,6 +358,10 @@ def bake(caught):
         poses.grounded_body(pose, arms=True)
         key = {j: [round(v, 5) for v in q] for j, q in sorted(pose.quat.items())}
         key['travel'] = [round(float(pts['pelvis'][0] * tall), 4), round(float(pts['pelvis'][1] * tall), 4)]
+        for s in 'LR':
+            if f'blade_{s}' in pts:
+                for k in ('blade', 'edge'):
+                    key[f'{k}_{s}'] = [round(float(v), 4) for v in _unit(pts[f'{k}_{s}'] - pts[f'hand_{s}'])]
         out.append(key)
     return out
 
