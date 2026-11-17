@@ -44,7 +44,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -55,7 +54,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -397,6 +395,8 @@
   ],
   "cebaebe4a313": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -405,6 +405,8 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ],
@@ -442,7 +444,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -453,7 +454,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -753,7 +755,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -764,7 +765,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -1130,6 +1130,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -1170,7 +1172,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -1181,7 +1182,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -1596,7 +1596,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -1607,7 +1606,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -1987,6 +1985,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -1996,6 +1996,8 @@
  },
  "block": {
   "504c1ea0a943": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sword_mithril"
@@ -2034,7 +2036,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2045,7 +2046,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -2382,6 +2382,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -2442,7 +2444,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2453,7 +2454,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -2771,6 +2771,8 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_thunderlock_gilded",
@@ -2779,6 +2781,8 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_thunderlock_gilded",
@@ -2787,6 +2791,8 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_thunderlock_gilded",
@@ -2828,7 +2834,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2839,7 +2844,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3116,6 +3120,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l"
@@ -3156,7 +3162,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -3167,7 +3172,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3564,6 +3568,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -3606,7 +3612,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -3617,7 +3622,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3894,6 +3898,8 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l"
@@ -3901,6 +3907,8 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l"
@@ -3939,7 +3947,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -3950,7 +3957,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -4272,7 +4278,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -4283,7 +4288,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -4634,6 +4638,8 @@
   ],
   "627dd737bd49": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -4642,6 +4648,8 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ],
@@ -4699,7 +4707,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -4710,7 +4717,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -5009,6 +5015,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -5049,7 +5057,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -5060,7 +5067,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -5500,6 +5506,8 @@
  "chop": {
   "28982d6b37bf": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -5549,7 +5557,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -5560,7 +5567,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -5912,6 +5918,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -5952,7 +5960,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -5963,7 +5970,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -6403,7 +6409,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -6414,7 +6419,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -6913,6 +6917,8 @@
   ],
   "7d9e47f5b0a1": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "dagger_steel_l",
    "face_hooded",
    "hair_tied_plated_cloaked",
@@ -6925,6 +6931,8 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "dagger_steel_l",
    "face_hooded",
    "hair_tied_plated_cloaked",
@@ -6977,7 +6985,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -6988,7 +6995,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -7530,6 +7536,8 @@
  "death": {
   "581a5237ba55": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -7601,7 +7609,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -7612,7 +7619,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -8240,7 +8246,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -8251,7 +8256,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -8773,6 +8777,8 @@
   ],
   "c7b67d309693": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -8824,6 +8830,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sword_mithril"
@@ -8862,7 +8870,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -8873,7 +8880,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10533,7 +10539,8 @@
  },
  "gunwalk": {
   "477ee98c72aa": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10696,7 +10703,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -10993,7 +10999,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11271,6 +11276,7 @@
   ],
   "6dd7ef3f587d": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -11480,7 +11486,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11751,6 +11756,7 @@
   ],
   "84907992f3cd": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -11918,7 +11924,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12189,6 +12194,7 @@
   ],
   "4476c70ac7d8": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -12356,7 +12362,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12627,6 +12632,7 @@
   ],
   "c7f9cbbce283": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -12636,6 +12642,7 @@
   "37135b01b2d3": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
@@ -12832,7 +12839,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13161,6 +13167,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ],
@@ -13351,7 +13358,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13721,7 +13727,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13865,7 +13870,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ]
  },
  "idle": {
@@ -14060,7 +14066,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14383,6 +14388,7 @@
   "bec2f92506de": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
@@ -14577,7 +14583,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14786,6 +14791,7 @@
   ],
   "e47296246b58": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -14952,7 +14958,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15096,7 +15101,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ]
  },
  "juggle": {
@@ -15146,6 +15152,7 @@
    "axe_silver",
    "dagger_steel_l",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
@@ -15351,7 +15358,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15953,7 +15959,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16231,6 +16236,7 @@
   ],
   "bfc993037a1d": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -16239,6 +16245,7 @@
  "march": {
   "5c13033b9ecd": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sword_mithril"
   ],
   "a6cc1b050d80": [
@@ -16412,7 +16419,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16627,6 +16633,7 @@
   "eb7f144f99a9": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
@@ -16636,6 +16643,7 @@
   "ba613f80093f": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -16643,6 +16651,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
@@ -16652,6 +16661,7 @@
   "51474c4a58be": [
    "dagger_steel_l",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sword_mithril"
   ]
@@ -16848,7 +16858,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17065,13 +17074,15 @@
   "56d40d871302": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sword_mithril"
   ]
  },
  "parry_bow": {
   "816343cac209": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17260,7 +17271,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17556,7 +17566,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17766,6 +17775,7 @@
   ],
   "551848e311b8": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -17932,7 +17942,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18142,6 +18151,7 @@
   ],
   "945202fe948b": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -18149,6 +18159,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -18314,7 +18325,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18597,6 +18607,7 @@
  "pistolshot": {
   "038c1297251a": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ],
@@ -18761,7 +18772,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19132,7 +19142,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19342,6 +19351,7 @@
   ],
   "7570949ec933": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -19509,7 +19519,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19642,12 +19651,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19810,7 +19821,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19947,6 +19957,7 @@
  "play_recorder": {
   "33c42d861474": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "recorder"
   ],
   "ef27fd77abbb": [
@@ -20110,7 +20121,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20245,7 +20255,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
-   "face_hooded"
+   "face_hooded",
+   "hair_tied_plated_cloaked"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20408,7 +20419,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20784,7 +20794,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21185,6 +21194,7 @@
    "axe_silver",
    "dagger_steel_l",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
@@ -21356,7 +21366,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21634,6 +21643,7 @@
   ],
   "5230e6a19d78": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish"
@@ -21643,6 +21653,7 @@
   "c27d47649a7a": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
@@ -21652,6 +21663,7 @@
   "d02d7ad1c8f4": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -21659,6 +21671,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
@@ -21668,6 +21681,7 @@
   "d5540f8c3f8c": [
    "dagger_steel_l",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sword_mithril"
   ]
@@ -21681,6 +21695,7 @@
  "slash": {
   "33e034dc92b3": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sword_mithril"
   ],
   "512c5cf1719b": [
@@ -21854,7 +21869,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22300,7 +22314,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22638,6 +22651,7 @@
   "86e2bcc28d17": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
@@ -22690,6 +22704,7 @@
   "54f75fccfe1d": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sword_mithril"
   ],
@@ -22884,7 +22899,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23291,7 +23305,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23514,6 +23527,7 @@
   "3b42e0b50e29": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "sword_mithril"
   ]
@@ -23522,6 +23536,7 @@
   "f5ea4c348bce": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
@@ -23531,6 +23546,7 @@
   "f411c9010aff": [
    "axe_silver",
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish"
   ]
@@ -23538,6 +23554,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "face_hooded",
+   "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
    "slung_shield_tower_orcish",
    "sword_mithril"
