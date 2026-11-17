@@ -407,7 +407,8 @@
   "7a45956a35c4": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -667,7 +668,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -1132,7 +1132,8 @@
   "49a322c501a2": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1379,7 +1380,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -1807,7 +1807,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -1991,14 +1990,16 @@
   "39ee7b401808": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "shield_round_silver"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2306,7 +2307,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -2773,21 +2773,24 @@
   "7848f70a50b7": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "braceready": {
@@ -3381,7 +3384,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -3565,7 +3567,8 @@
   "6ef32ea6cb6e": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "braceshot": {
@@ -4563,7 +4566,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -4634,7 +4636,8 @@
   "627dd737bd49": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "breathe_bow": {
@@ -5008,7 +5011,8 @@
   "060e3b042f4e": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5267,7 +5271,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -5498,7 +5501,8 @@
   "28982d6b37bf": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5838,7 +5842,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -5911,7 +5914,8 @@
   "c909b87777a6": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6170,7 +6174,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -6686,7 +6689,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -6834,7 +6836,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -6916,14 +6917,18 @@
   "7d9e47f5b0a1": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "staff_adamantium"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "staff_adamantium"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7255,7 +7260,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -7403,7 +7407,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -7528,7 +7531,10 @@
   "581a5237ba55": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "shield_round_silver",
+   "staff_adamantium"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7869,7 +7875,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -7989,7 +7994,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -8061,7 +8065,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -8512,7 +8515,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -8632,7 +8634,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -8704,7 +8705,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -8775,7 +8775,10 @@
   "c7b67d309693": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "shield_round_silver",
+   "staff_adamantium"
   ]
  },
  "gesture": {
@@ -8823,7 +8826,8 @@
   "814695a7e189": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "shield_round_silver"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9131,7 +9135,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -9810,7 +9813,8 @@
   "c516800b3bb6": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10057,7 +10061,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11086,7 +11089,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11270,7 +11272,8 @@
   "6dd7ef3f587d": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "hold": {
@@ -11566,7 +11569,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11750,7 +11752,8 @@
   "84907992f3cd": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "horseidle": {
@@ -12004,7 +12007,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -12188,7 +12190,8 @@
   "4476c70ac7d8": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "horsewalk": {
@@ -12442,7 +12445,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -12626,14 +12628,16 @@
   "c7f9cbbce283": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12948,7 +12952,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -13815,7 +13818,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -13862,7 +13864,8 @@
   "b93887217c0a": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "idle": {
@@ -14177,7 +14180,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -14383,7 +14385,8 @@
   "bec2f92506de": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "idle_bow": {
@@ -15046,7 +15049,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -15093,7 +15095,8 @@
   "e67ed93c4374": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "juggle": {
@@ -15142,7 +15145,9 @@
   "51d07517f171": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "staff_adamantium"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15474,7 +15479,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -15622,7 +15626,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -16046,7 +16049,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -16230,14 +16232,16 @@
   "bfc993037a1d": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "shield_round_silver"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16545,7 +16549,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -16987,7 +16990,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -17058,7 +17060,8 @@
   "56d40d871302": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "parry_bow": {
@@ -18142,7 +18145,8 @@
   "29118d2e8c35": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18404,7 +18408,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -20906,7 +20909,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -21026,7 +21028,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -21098,7 +21099,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -21180,7 +21180,10 @@
   "ceaa60d5dc30": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "shield_round_silver",
+   "staff_adamantium"
   ]
  },
  "serve": {
@@ -21444,7 +21447,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -21628,7 +21630,8 @@
   "5230e6a19d78": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "side1h": {
@@ -21669,7 +21672,8 @@
   "33e034dc92b3": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "shield_round_silver"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21977,7 +21981,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -22408,7 +22411,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -22557,7 +22559,6 @@
    "slung_shield_tower_steel",
    "spark",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -22628,7 +22629,9 @@
   "86e2bcc28d17": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium",
+   "staff_adamantium"
   ]
  },
  "sweep": {
@@ -22677,7 +22680,8 @@
   "54f75fccfe1d": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23017,7 +23021,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -23431,7 +23434,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -23502,7 +23504,8 @@
   "3b42e0b50e29": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "thrust1h": {
@@ -24988,7 +24991,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -25172,7 +25174,8 @@
   "c8e6b63913ce": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "walk": {
@@ -25487,7 +25490,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -25693,7 +25695,8 @@
   "88f38e82ab71": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  },
  "walk_bow": {
@@ -26356,7 +26359,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -26403,7 +26405,8 @@
   "9dbd541eafd4": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "warcry": {
@@ -26745,7 +26748,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -26816,7 +26818,8 @@
   "d52f8d862ecc": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "staff_adamantium"
   ]
  },
  "warcry_bow": {
@@ -27396,7 +27399,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -27567,7 +27569,8 @@
   "8d7960bfed33": [
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "cuirass_brotherhood"
+   "cuirass_brotherhood",
+   "sheath_bow_long_adamantium"
   ]
  }
 }

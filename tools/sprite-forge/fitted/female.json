@@ -92,7 +92,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -402,6 +401,7 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -491,7 +491,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -718,6 +717,7 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -726,6 +726,7 @@
  },
  "attack_sword": {
   "b938cc577296": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -823,7 +824,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -1152,6 +1152,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -1241,7 +1242,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -1591,6 +1591,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -1680,7 +1681,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2120,7 +2120,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2412,6 +2411,7 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
@@ -2422,6 +2422,7 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -2536,7 +2537,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2817,6 +2817,7 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -2828,6 +2829,7 @@
  },
  "bowrun": {
   "3aacbf19feca": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -2839,6 +2841,7 @@
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -2850,6 +2853,7 @@
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -2936,7 +2940,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3264,7 +3267,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3629,6 +3631,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -3720,7 +3723,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3966,6 +3968,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -4054,7 +4057,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -4300,6 +4302,7 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -4308,6 +4311,7 @@
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -4416,7 +4420,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -4833,7 +4836,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -5050,6 +5052,7 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -5104,6 +5107,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -5193,7 +5197,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -5705,7 +5708,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -6014,6 +6016,7 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -6023,6 +6026,7 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -6112,7 +6116,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -6477,6 +6480,7 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -6598,7 +6602,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -7158,7 +7161,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -7605,6 +7607,7 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -7789,7 +7792,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -8261,6 +8263,7 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -8447,7 +8450,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -8919,6 +8921,7 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -9067,7 +9070,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -9360,6 +9362,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
@@ -9450,7 +9453,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -9668,6 +9670,7 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -9676,6 +9679,7 @@
  },
  "gunreload": {
   "e7cc1f402768": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -9762,7 +9766,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10062,7 +10065,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10399,6 +10401,7 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -10410,6 +10413,7 @@
  },
  "gunshot": {
   "a76691415d96": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -10496,7 +10500,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10796,7 +10799,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -11014,6 +11016,7 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -11022,6 +11025,7 @@
  },
  "hang": {
   "93d616d1fa63": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -11111,7 +11115,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -11519,6 +11522,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -11608,7 +11612,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -12043,7 +12046,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -12396,6 +12398,7 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -12407,6 +12410,7 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -12496,7 +12500,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -12952,7 +12955,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -13371,6 +13373,7 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -13489,7 +13492,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -13780,6 +13782,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -13870,7 +13873,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -14097,6 +14099,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -14206,7 +14209,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -14620,6 +14622,7 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -14738,7 +14741,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -15029,6 +15031,7 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -15039,6 +15042,7 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -15125,7 +15129,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -15400,6 +15403,7 @@
  },
  "jump": {
   "049aefe03809": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -15521,7 +15525,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16064,6 +16067,7 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -16153,7 +16157,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16605,7 +16608,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16898,6 +16900,7 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
@@ -16908,6 +16911,7 @@
  },
  "over1h": {
   "5a92e27560e9": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -16918,6 +16922,7 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -16927,6 +16932,7 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -16937,6 +16943,7 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -17047,7 +17054,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -17356,6 +17362,7 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -17365,6 +17372,7 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -17477,7 +17485,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -17696,6 +17703,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -17783,7 +17791,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18078,6 +18085,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -18165,7 +18173,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18460,6 +18467,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -18549,7 +18557,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18994,7 +19001,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19287,6 +19293,7 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -19296,6 +19303,7 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -19383,7 +19391,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19678,6 +19685,7 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -19764,7 +19772,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19983,6 +19990,7 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -20069,7 +20077,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20288,6 +20295,7 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -20374,7 +20382,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20673,7 +20680,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20890,6 +20896,7 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -21054,7 +21061,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -21544,6 +21550,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -21560,6 +21567,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -21649,7 +21657,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -22011,6 +22018,7 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -22021,6 +22029,7 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -22030,6 +22039,7 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -22040,6 +22050,7 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -22055,6 +22066,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
@@ -22153,7 +22165,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -22596,7 +22607,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -23025,6 +23035,7 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -23184,7 +23195,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -23493,6 +23503,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23603,7 +23614,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -23918,6 +23928,7 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23927,6 +23938,7 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23937,6 +23949,7 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23946,6 +23959,7 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23956,6 +23970,7 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -23965,6 +23980,7 @@
  },
  "twinguard": {
   "418f17242985": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -24072,7 +24088,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -24370,6 +24385,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -24477,7 +24493,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -24875,7 +24890,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25171,6 +25185,7 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -25180,6 +25195,7 @@
  },
  "vault": {
   "739646c18831": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -25269,7 +25285,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25732,7 +25747,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26146,6 +26160,7 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -26158,6 +26173,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
@@ -26272,7 +26288,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26565,6 +26580,7 @@
  },
  "walk_staff": {
   "196824d3de6d": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -26651,7 +26667,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26981,7 +26996,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -27290,6 +27304,7 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -27299,6 +27314,7 @@
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
@@ -27411,7 +27427,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -27716,7 +27731,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -28051,6 +28065,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "face_argonian",
    "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
