@@ -1479,6 +1479,13 @@ them, and the stock charges a shelf's piece what the window asks at them (`src/s
 the page paid past it. The roll also names the region and a guild's hall (`rg`, `gf`), so the stock reads the
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
+**A yard's piece.** A town's Stable and Wagon Yard stand in its streets, which are cells of the open country, so a
+buyer there sits in no town's room. The page names the yard and its town with the piece it bought (`at` `yard:0` or
+`yard:1`, `tn` the town's map id: `stockOrigin.js` `yardCounterNow`). The home hands the town on with its ask
+(`stockBook.js` `yardAskOf`), and the stock rolls that town's yard for it wherever the buyer sits
+(`game-server/src/stock.js`), at most four towns an ask. The piece is matched by its print and charged the yard's
+price. Where the buyer stands is not held to the town: a yard's goods are everyone's and never sell out.
+
 **A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
 there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The counter is the
 building the character stands in, else the last one it stood in (`server/src/homeCounter.js` `counterSeat`), since a

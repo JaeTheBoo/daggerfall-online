@@ -20,6 +20,7 @@ import { pileFromOf, pileStacks } from './pileFrom.js';
 import { goldRead, goldPlaced } from './gainGate.js';
 import { isGoldPieces } from './inventory.js';
 import { stockOriginOf } from './stockLists.js';
+import { yardCounterNow } from './stockOrigin.js';
 import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused, tellUnsold } from './packRefusals.js';
@@ -366,6 +367,8 @@ export async function packRead() {
         asks.set(i, { obj: it, pay });
         // a piece off a shelf the server stocked names the shelf (stockLists.js); one the server proved, its proof
         const at = stockOriginOf(it);
+        // a counter's piece off no list of the server's own is a yard's, named with its town (stockOrigin.js)
+        const yard = !at && pay > 0 ? yardCounterNow() : null;
         madeSeen(it);
         const proof = proofOf(it);
         as.push({
@@ -375,6 +378,7 @@ export async function packRead() {
           it,
           ...(from ? { from } : {}),
           ...(at ? { at } : {}),
+          ...(yard ?? {}),
           ...(pay > 0 ? { pay } : {}),
         });
       } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
@@ -408,6 +412,7 @@ export async function packRead() {
         it: { ...shown, stackCount: 1 },
         n,
         ...(from ? { from } : {}),
+        ...(pay > 0 ? (yardCounterNow() ?? {}) : {}),
         ...(pay > 0 ? { pay } : {}),
       });
     }

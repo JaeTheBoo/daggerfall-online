@@ -13,6 +13,17 @@ export function stockOriginSet(it, name) {
 /** The list a piece of the server's came off (`shelf:1`), or null. @param {unknown} it */
 export const stockOriginOf = (it) => (it && typeof it === 'object' ? (origins.get(it) ?? null) : null);
 
+/** The yard whose counter is open on the page, and its town: `[yard's index, town's map id]`, or null.
+ *  @type {[number, number] | null} */
+let yardOpen = null;
+/** A town's yard opened its counter: what is bought next came off it. `i` 0 the Stable, 1 the Wagon Yard; `town`
+ *  the town's map id. Anything else is no yard. @param {number} i @param {number} town */
+export function yardCounterSet(i, town) {
+  yardOpen = (i === 0 || i === 1) && Number.isSafeInteger(town) && town >= 0 && town <= 0xffffffff ? [i, town] : null;
+}
+/** The yard's list and town a counter's piece with no list of its own is named by, or null. */
+export const yardCounterNow = () => (yardOpen ? { at: `yard:${yardOpen[0]}`, tn: yardOpen[1] } : null);
+
 /** The claim kind of coin taken off one of the server's lists: the home pays what the stock gives up. */
 export const STOCK_COIN_KIND = 'stock';
 /** The source a coin off `from` is claimed by: the list it came off, or null where the server rolled none. @param {unknown} from */

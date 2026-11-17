@@ -59,6 +59,7 @@ import { trs } from '../world/mat4.js';
 import { quatAngleAxis } from '../world/quat.js';
 import { calculateHorseOrientation, horseViewFor, HORSE_BOX_CENTER, HORSE_BOX_SIZE } from '../systems/horse/horseCartLaw.js';
 import { HORSE_ARCHIVE, horseStillRecord, HORSE_BILLBOARD_WIDTH, HORSE_BILLBOARD_HEIGHT, boxTriangles } from './horseCartPool.js';
+import { yardCounterSet } from '../systems/stockOrigin.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';   // PERF-YARD (AUDIT): a yard's box for the street's view test
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-WAGON: the cast-only renderer the wagons' pool shares
 
@@ -453,6 +454,8 @@ export function createMerchantYards({
       if (p.y.site.kind === 'carpenter') return bench(p.y.site) !== false;   // CARP-YARD: the joinery's one row - its workbench
       if (verb === 'mend' && p.y.site.kind === 'transport' && (p.what === 'keeper' || p.what === 'sign')) return mend(p.y.site) !== false;   // WAGONS4: the wright
       const trade = verb === 'sell' && (p.what === 'keeper' || p.what === 'sign') ? 'Sell' : 'Buy';
+      // what is bought at this counter is named to the server with the yard and its town (stockOrigin.js)
+      yardCounterSet(p.y.site.kind === 'stable' ? 0 : p.y.site.kind === 'transport' ? 1 : -1, p.y.site.mapId ?? 0);
       if (!open(p.y.site, trade, p.y.name)) midText(YARD_TEXT.shut);   // AUDIT MERCHANT-YARDS Y5: the counter named for its keeper
       return true;
     },

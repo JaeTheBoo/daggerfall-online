@@ -12,7 +12,7 @@ import { openStockKeep } from './stockKeep.js';
 import { judgeTheft } from './stockTheft.js';
 import { shopQuality } from './stockRolls.js';
 import { salePrices, haggleOk } from './stockSale.js';
-import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTaken, stockFloorOf, stockPieceOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTaken, stockFloorOf, stockPieceOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, yardAskOf, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
 export const STOCK_SEATS_MAX = 4000;
@@ -53,6 +53,8 @@ const WIDE_SEAT_RE = /^(interior|town|dungeon|world):[\w.:,~-]{1,160}$/;
 /** The most lists one seat keeps: past it the oldest go, as a seat's own do past STOCK_SEATS_MAX. A character's copy
  *  is only its counts beside the roll it copies, so a crowded shop's every shelf for every character fits. */
 export const STOCK_LISTS_MAX = 16384;
+/** The most towns' yards one ask rolls. */
+export const YARD_TOWNS_MAX = 4;
 /** A town's two yards, rolled when a piece of theirs is first asked for: the page never asks to see them. */
 const YARDS = Object.freeze([Object.freeze({ k: 'yard', i: 0, bt: 0 }), Object.freeze({ k: 'yard', i: 1, bt: 0 })]);
 const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why: 'shape' }) });
@@ -165,6 +167,10 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
         // the newest lists first: a piece bought as the day turned is still yesterday's
         if (m.seat.startsWith('town:')) await Promise.all(YARDS.map((s) => listOf(m, s, day, lists)));
+        // a yard's piece named with its town: that town's yard is rolled for it, wherever its buyer sits. A town's
+        // streets are cells of the open country, so a buyer at a yard sits in no town's room
+        const yards = new Map(m.take.flatMap((/** @type {any} */ t) => (yardAskOf(t) >= 0 ? [[`${t.tn}|${yardAskOf(t)}`, t]] : [])));
+        await Promise.all([...yards.values()].slice(0, YARD_TOWNS_MAX).map((t) => listOf({ ...m, seat: `town:m${t.tn}` }, YARDS[yardAskOf(t)], day, lists)));
         // a roll a character copies is taken from by nobody: each takes from its own copy
         const id = typeof m.id === 'string' ? m.id : '';
         const mine = (/** @type {any} */ l) => l.entry && !l.shared && (l.owner == null || l.owner === id);

@@ -230,6 +230,7 @@ export const arrivalValid = (a) =>
   (a.from === undefined || (typeof a.from === 'string' && /^[0-9a-zA-Z_-]{1,64}$/.test(a.from))) &&
   (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535)) &&
   (a.pay === undefined || (Number.isSafeInteger(a.pay) && a.pay > 0 && a.pay <= 1_000_000_000)) &&
+  (a.tn === undefined || (Number.isSafeInteger(a.tn) && a.tn >= 0 && a.tn <= 0xffffffff)) &&
   proofValid(a.pf);
 /** Whether `o` is an offer as a page says it: a piece by its id, a stack by its key and count, or gold. @param {any} o */
 export const offerValid = (o) =>

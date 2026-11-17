@@ -3,7 +3,7 @@
 // lists of the building its character stands in, and the pieces of them that arrived in its pack. It goes by the
 // judge's door and key (homeActs.js), and carries no save.
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
-import { STOCK_PATH, STOCK_WAIT_MS, stockAtOk, stockAtWide, stockAskOf } from '../../src/net/realm/stockBook.js';
+import { STOCK_PATH, STOCK_WAIT_MS, stockAtOk, stockAtWide, stockAskOf, yardAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks, stackKeyOf, countOf, printOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { judgeOn } from './homeActs.js';
 
@@ -44,7 +44,8 @@ export function stockAsksOf(arrivals, held, book, arrived) {
   // what the page says it paid a counter for the arrival
   const paid = (/** @type {any} */ a) => (Number.isSafeInteger(a.pay) && a.pay > 0 ? { pay: a.pay } : {});
   // the list the page says the arrival came off, for the stock to look in first
-  const named = (/** @type {any} */ a) => (stockAtOk(a.at) ? { at: a.at } : {});
+  // and the town of a yard's piece, which the stock rolls the yard of (stockBook.js yardAskOf)
+  const named = (/** @type {any} */ a) => (stockAtOk(a.at) ? { at: a.at, ...(yardAskOf(a) >= 0 ? { tn: a.tn } : {}) } : {});
   /** @type {Map<string, number>} what earlier arrivals of this frame already ask of each stack kind */
   const asked = new Map();
   for (const a of arrivals) {

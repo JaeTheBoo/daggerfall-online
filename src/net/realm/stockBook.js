@@ -157,12 +157,17 @@ export const stockAtOk = (at) => {
 };
 /** Whether the list `at` names gives its pieces up alone: no other list is looked in for them. @param {string} at */
 export const stockAtAlone = (at) => stockKindOf(at.split(':')[0])?.alone === true;
+/** Whether `tn` is a town's map id, as an arrival names the town of a yard's piece. @param {unknown} tn */
+export const stockTownOk = (tn) => Number.isSafeInteger(tn) && /** @type {number} */ (tn) >= 0 && /** @type {number} */ (tn) <= 0xffffffff;
+/** The yard's index an ask names with its town (`at` `yard:0`, `tn`), or -1: the Stable 0, the Wagon Yard 1. @param {any} a */
+export const yardAskOf = (a) => (typeof a?.at === 'string' && /^yard:[01]$/.test(a.at) && stockTownOk(a.tn) ? Number(a.at.slice(5)) : -1);
 /** Whether the list `at` names is asked wherever the character sits. @param {string} at */
 export const stockAtWide = (at) => stockKindOf(at.split(':')[0])?.wide === true;
 /** Whether `a` is an ask a list can be searched for; `at` is the list to look in first. @param {any} a */
 export const stockAskOk = (a) =>
   record(a) &&
   (a.at === undefined || stockAtOk(a.at)) &&
+  (a.tn === undefined || stockTownOk(a.tn)) &&
   (a.pay === undefined || whole(a.pay, 1, 1_000_000_000)) &&
   (typeof a.p === 'string'
     ? a.s === undefined && a.n === undefined
