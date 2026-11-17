@@ -64,7 +64,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -378,7 +377,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -400,13 +398,17 @@
   ],
   "cebaebe4a313": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -461,7 +463,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -701,7 +702,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -715,7 +715,9 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -770,7 +772,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1075,7 +1076,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -1130,7 +1130,9 @@
  "benchdrive": {
   "49a322c501a2": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1185,7 +1187,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1549,7 +1550,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -1614,7 +1614,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1978,7 +1977,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -1990,13 +1988,17 @@
   ],
   "39ee7b401808": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2051,7 +2053,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2368,7 +2369,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -2382,7 +2382,9 @@
  "bow": {
   "180ccb2e8b1c": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2464,7 +2466,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2757,7 +2758,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -2771,19 +2771,25 @@
  "bowready": {
   "7848f70a50b7": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "braceready": {
@@ -2840,7 +2846,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3099,7 +3104,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -3111,7 +3115,9 @@
   ],
   "d08f839045e3": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "bracerun": {
@@ -3168,7 +3174,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3549,7 +3554,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -3561,7 +3565,9 @@
   ],
   "6ef32ea6cb6e": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "braceshot": {
@@ -3618,7 +3624,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3877,7 +3882,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -3889,13 +3893,17 @@
   ],
   "3936cfae159b": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -3950,7 +3958,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4209,7 +4216,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -4285,7 +4291,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4608,7 +4613,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -4630,13 +4634,17 @@
   ],
   "627dd737bd49": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4717,7 +4725,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4947,7 +4954,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -5002,7 +5008,9 @@
  "cast": {
   "060e3b042f4e": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5057,7 +5065,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -5435,7 +5442,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -5491,7 +5497,9 @@
  "chop": {
   "28982d6b37bf": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5557,7 +5565,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -5880,7 +5887,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -5904,7 +5910,9 @@
  "climb": {
   "c909b87777a6": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -5959,7 +5967,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -6335,7 +6342,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -6414,7 +6420,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -6888,7 +6893,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -6910,13 +6914,17 @@
   ],
   "7d9e47f5b0a1": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -6982,7 +6990,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -7456,7 +7463,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -7520,7 +7526,9 @@
  "death": {
   "581a5237ba55": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7612,7 +7620,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -8102,7 +8109,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -8255,7 +8261,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -8745,7 +8750,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -8767,7 +8771,9 @@
   ],
   "c7b67d309693": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "gesture": {
@@ -8813,7 +8819,9 @@
  "guard": {
   "814695a7e189": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8868,7 +8876,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9186,7 +9193,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -9251,7 +9257,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9482,7 +9487,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -9494,7 +9498,9 @@
   ],
   "25112e2072c1": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "gunreload": {
@@ -9551,7 +9557,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9782,7 +9787,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -9794,13 +9798,17 @@
   ],
   "b89ee698a604": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9855,7 +9863,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10208,7 +10215,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -10273,7 +10279,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10504,7 +10509,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -10516,13 +10520,17 @@
   ],
   "f77836a033d4": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10577,7 +10585,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10808,7 +10815,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -10873,7 +10879,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -11249,7 +11254,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -11261,7 +11265,9 @@
   ],
   "6dd7ef3f587d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "hold": {
@@ -11359,7 +11365,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -11728,7 +11733,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -11740,7 +11744,9 @@
   ],
   "84907992f3cd": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "horseidle": {
@@ -11797,7 +11803,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -12166,7 +12171,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -12178,7 +12182,9 @@
   ],
   "4476c70ac7d8": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "horsewalk": {
@@ -12235,7 +12241,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -12604,7 +12609,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -12616,13 +12620,17 @@
   ],
   "c7f9cbbce283": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12688,7 +12696,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13124,7 +13131,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -13148,7 +13154,9 @@
  "hurt_bow": {
   "266baa614b42": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13229,7 +13237,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13535,7 +13542,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -13600,7 +13606,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13840,7 +13845,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -13852,7 +13856,9 @@
   ],
   "b93887217c0a": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "idle": {
@@ -13920,7 +13926,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -14351,7 +14356,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -14373,7 +14377,9 @@
   ],
   "bec2f92506de": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "idle_bow": {
@@ -14456,7 +14462,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -14762,7 +14767,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -14774,7 +14778,9 @@
   ],
   "e47296246b58": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "idle_staff": {
@@ -14831,7 +14837,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -15071,7 +15076,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -15083,7 +15087,9 @@
   ],
   "e67ed93c4374": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "juggle": {
@@ -15130,7 +15136,9 @@
  "jump": {
   "51d07517f171": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15196,7 +15204,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -15670,7 +15677,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -15829,7 +15835,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -16205,7 +16210,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -16217,13 +16221,17 @@
   ],
   "bfc993037a1d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16278,7 +16286,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -16596,7 +16603,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -16610,25 +16616,33 @@
  "over1h": {
   "eb7f144f99a9": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "parry": {
@@ -16696,7 +16710,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17019,7 +17032,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -17041,13 +17053,17 @@
   ],
   "56d40d871302": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17128,7 +17144,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17358,7 +17373,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -17423,7 +17437,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17730,7 +17743,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -17742,7 +17754,9 @@
   ],
   "551848e311b8": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "pistolreload": {
@@ -17799,7 +17813,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18106,7 +18119,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18118,13 +18130,17 @@
   ],
   "945202fe948b": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18179,7 +18195,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18558,7 +18573,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18572,7 +18586,9 @@
  "pistolshot": {
   "038c1297251a": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18627,7 +18643,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18934,7 +18949,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18999,7 +19013,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19306,7 +19319,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19318,7 +19330,9 @@
   ],
   "7570949ec933": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "play_flute": {
@@ -19375,7 +19389,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19605,7 +19618,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19617,13 +19629,17 @@
   ],
   "e1bf8c687e31": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19678,7 +19694,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19908,7 +19923,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19922,7 +19936,9 @@
  "play_recorder": {
   "33c42d861474": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -19977,7 +19993,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -20207,7 +20222,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -20221,7 +20235,9 @@
  "play_tambourine": {
   "042303e85096": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20276,7 +20292,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -20506,7 +20521,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -20622,7 +20636,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -21140,7 +21153,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -21162,7 +21174,9 @@
   ],
   "ceaa60d5dc30": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "serve": {
@@ -21222,7 +21236,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -21598,7 +21611,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -21610,31 +21622,41 @@
   ],
   "5230e6a19d78": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "sit": {
@@ -21646,7 +21668,9 @@
  "slash": {
   "33e034dc92b3": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21701,7 +21725,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -22019,7 +22042,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22137,7 +22159,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -22583,7 +22604,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22605,7 +22625,9 @@
   ],
   "86e2bcc28d17": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "sweep": {
@@ -22652,7 +22674,9 @@
  "swing2h": {
   "54f75fccfe1d": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22718,7 +22742,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23041,7 +23064,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -23127,7 +23149,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23456,7 +23477,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -23478,31 +23498,41 @@
   ],
   "3b42e0b50e29": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "twinguard": {
@@ -23559,7 +23589,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23889,7 +23918,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -23901,7 +23929,9 @@
   ],
   "dcb9f5276167": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "twinmarch": {
@@ -23958,7 +23988,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -24288,7 +24317,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -24300,7 +24328,9 @@
   ],
   "9f9d8ace3028": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "twinslash": {
@@ -24357,7 +24387,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -24687,7 +24716,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -24699,7 +24727,9 @@
   ],
   "86cdd2db0c5e": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "vault": {
@@ -24756,7 +24786,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25132,7 +25161,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25144,7 +25172,9 @@
   ],
   "c8e6b63913ce": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "walk": {
@@ -25212,7 +25242,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25643,7 +25672,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25665,13 +25693,17 @@
   ],
   "88f38e82ab71": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25752,7 +25784,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -26058,7 +26089,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26123,7 +26153,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -26363,7 +26392,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26375,7 +26403,9 @@
   ],
   "9dbd541eafd4": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "warcry": {
@@ -26443,7 +26473,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -26766,7 +26795,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26788,7 +26816,9 @@
   ],
   "d52f8d862ecc": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "warcry_bow": {
@@ -26871,7 +26901,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -27101,7 +27130,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -27113,7 +27141,9 @@
   ],
   "97c888080be7": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  },
  "xbowrun": {
@@ -27176,7 +27206,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -27527,7 +27556,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -27539,7 +27567,9 @@
   ],
   "8d7960bfed33": [
    "casual_cloak_drape",
-   "hair_tied_plated"
+   "cuirass_chain",
+   "hair_tied_plated",
+   "under_orcish"
   ]
  }
 }
