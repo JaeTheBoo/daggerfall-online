@@ -11,7 +11,9 @@ import { awakePathId } from '../../src/systems/arcanePowers.js';
 import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js';
 import { firmamentFight } from '../../src/systems/firmamentPowers.js';
-import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { maxFatigue, liveStat, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
+import { NEEDS_TOP } from './seatBuffs.js';
 import { REST_ITEM, REST_ITEM_GROUP, CANDLE_USES } from '../../src/systems/rest/restItemRows.js';
 import { TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
 import { FOODS, FORAGING_GROUP } from '../../src/systems/foraging/foragingLaw.js';
@@ -111,14 +113,28 @@ export function crossHeal(/** @type {Array<{ below: number, heal: number }>} */ 
   return n;
 }
 
+/** An attribute as it stands with the needs at their best: without the needs' entry, and the needs' most on it. */
+const needsBest = (/** @type {any} */ sheet, /** @type {string} */ stat) => liveStat(sheet, stat, 'survival') + (NEEDS_TOP[stat] ?? 0);
+/** The magicka Well rested is worth to `sheet`: its spell points at the boon's Intelligence, past those without it. */
+function restedWorth(/** @type {any} */ sheet) {
+  const by = spellPointMultiplier(sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000);
+  const wit = liveStat(sheet, 'intelligence', 'survival');
+  return Math.max(0, spellPoints(wit + (NEEDS_TOP.intelligence ?? 0), by) - spellPoints(wit, by));
+}
+
 /**
  * The most of a pool the record holds (`m` magicka, `f` fatigue), or null when the server cannot tell: a sheet that is
- * no record's, or one that says nothing of it.
+ * no record's, or one that says nothing of it. The needs are the page's to run, and a meal or a night's rest moves
+ * them while the seat sits, so the most counts them at their best: Well fed's Strength and Endurance in the fatigue,
+ * Well rested's Intelligence in the magicka. A page that shows a boon it earned since the record was read is not past it.
  */
 export function poolMaxOf(/** @type {any} */ seat, /** @type {'m'|'f'} */ which) {
   const sheet = seat?.sheetFrom === 'record' ? seat.sheet : null;
   if (!sheet) return null;
-  const n = which === 'm' ? Number(sheet.maxMagicka) : maxFatigue(sheet);
+  const n =
+    which === 'm'
+      ? Number(sheet.maxMagicka) + restedWorth(sheet)
+      : Math.max(maxFatigue(sheet), (needsBest(sheet, 'strength') + needsBest(sheet, 'endurance')) * FATIGUE_MULTIPLIER);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 

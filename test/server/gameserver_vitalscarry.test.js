@@ -417,7 +417,8 @@ test('vitals carry: a Renown level gained between rooms raises the counts by the
   Object.assign(next.events.carry, structuredClone(parked));
   const b = roomOf('dungeon:b');
   b.vitals.join(next, {}, 0);
-  assert.deepEqual([next.vitals.hp, next.vitals.m.v, next.vitals.m.max], [60, 50, 125], 'each kept its fraction');
+  // the most of the magicka counts a night's rest too (poolCount.js poolMaxOf): 130, and two fifths of it
+  assert.deepEqual([next.vitals.hp, next.vitals.m.v, next.vitals.m.max], [60, 52, 130], 'each kept its fraction');
   assert.deepEqual(b.vitals.report(next, vit(1, 0, 60, { m: 50, mm: 125, f: 10, fm: 90 }), 0), { hp: 60 });
   assert.deepEqual(next.sent, [], 'and the page that kept it is cut nothing');
   // a layer that fell leaves the counts where they stand

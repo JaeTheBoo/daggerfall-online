@@ -197,7 +197,7 @@
   {
     "name": "GSSHEET-3-a-poison-gain-stands",
     "file": "game-server/src/seatBuffs.js",
-    "old": "    if (a.kind === 'disease' || a.kind === 'poison' || a.kind === 'survival') entry.statMods = lowersOnly(a.statMods);",
+    "old": "    if (a.kind === 'disease' || a.kind === 'poison') entry.statMods = lowersOnly(a.statMods);",
     "new": "    void lowersOnly;",
     "tests": [
       "test/server/gameserver_buffs.test.js"

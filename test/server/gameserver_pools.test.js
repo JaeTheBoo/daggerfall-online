@@ -6,6 +6,15 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { RoomVitals, VIT_PVE, VIT_CUT_MIN } from '../../game-server/src/seatVitals.js';
 import { poolBookOf, roundGift, crossHeal, shareOf, poolMaxOf, ROUND_S } from '../../game-server/src/poolCount.js';
+import { NEEDS_TOP } from '../../game-server/src/seatBuffs.js';
+import { spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
+
+/** The magicka Well rested is worth to a sheet: the most the server counts past its record's (poolCount.js). */
+const restedOf = (sheet) => {
+  const by = spellPointMultiplier(sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000);
+  const wit = liveStat(sheet, 'intelligence', 'survival');
+  return spellPoints(wit + NEEDS_TOP.intelligence, by) - spellPoints(wit, by);
+};
 import { stockSheet, recordStats } from '../../game-server/src/character.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
@@ -27,7 +36,7 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { masterSkill } from '../../src/systems/masterSkills.js';
-import { maxFatigue } from '../../src/systems/statMods.js';
+import { maxFatigue, liveStat } from '../../src/systems/statMods.js';
 import { kindEntity } from '../../tools/lib/playKinds.mjs';
 import { createRestItem, useTonic, useCandle, meditate, TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
 import { REST_ITEM } from '../../src/systems/rest/restItemRows.js';
@@ -175,9 +184,10 @@ test('pools: a round gives its share a second, more under half; a line crossed g
   const cross = [{ below: 0.3, heal: 25 }];
   assert.deepEqual([crossHeal(cross, 40, 20, 100), crossHeal(cross, 25, 20, 100), crossHeal(cross, 40, 0, 100)], [25, 0, 0], 'only a blow that takes the count under the line, and leaves it standing');
   assert.equal(shareOf(201, 1), 3);
+  // the record's most counts the needs at their best: Well rested's Intelligence, Well fed's Strength and Endurance
   const seat = { sheetFrom: 'record', sheet: Object.assign(stockSheet(), { maxMagicka: 120 }) };
-  assert.equal(poolMaxOf(seat, 'm'), 120);
-  assert.equal(poolMaxOf(seat, 'f'), maxFatigue(seat.sheet));
+  assert.equal(poolMaxOf(seat, 'm'), 120 + restedOf(seat.sheet));
+  assert.equal(poolMaxOf(seat, 'f'), maxFatigue(seat.sheet) + (NEEDS_TOP.strength + NEEDS_TOP.endurance) * FATIGUE_MULTIPLIER);
   assert.equal(poolMaxOf({ ...seat, sheetFrom: 'stock' }, 'm'), null, 'no record, no maximum the server holds');
 });
 
@@ -185,7 +195,7 @@ test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself 
   const { p, sheet } = await hero({ gear: ['ring-of-artaeum'] });
   const { room, seat, report, cuts, lines } = table(p, sheet);
   const max = p.maxMagicka;
-  assert.ok(max > 0 && poolMaxOf(seat, 'm') === max, `the record holds the page's ${max} magicka`);
+  assert.ok(max > 0 && poolMaxOf(seat, 'm') === max + restedOf(seat.sheet), `the record holds the page's ${max} magicka, and a night's rest more`);
   // a foe beside it throughout, so no rest pays any of it
   room.foes.push(near());
   p.magicka = 0;
@@ -223,7 +233,7 @@ test('pools: GS_VITALS=enforce only logs a rise of magicka or fatigue, as before
     const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
     vitals.join(seat, { vt: true, signed: 5 }, 0);
     room.foes.push(near());
-    const fm = maxFatigue(seat.sheet);
+    const fm = /** @type {number} */ (poolMaxOf(seat, 'f'));
     const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
     vitals.report(seat, { n: 1, w: 0, h: 100, f: 0, ...base }, 100);
     vitals.report(seat, { n: 2, w: 0, h: 100, f: fm, ...base }, 200);
@@ -256,13 +266,14 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   vitals.join(seat, { vt: true, signed: 5 }, 0);
   room.foes.push(near());
   const base = { hm: 100, f: null, fm: null, u: [], g: [], cv: null };
+  const most = /** @type {number} */ (poolMaxOf(seat, 'm'));
   vitals.report(seat, { n: 1, w: 0, h: 100, m: 900, mm: 1000, ...base }, 100);
-  assert.equal(seat.vitals.m.max, 100 * VIT_PVE.maxSlack);
-  assert.equal(seat.vitals.m.v, 100 * VIT_PVE.maxSlack, 'the first word held to that');
+  assert.equal(seat.vitals.m.max, most * VIT_PVE.maxSlack);
+  assert.equal(seat.vitals.m.v, most * VIT_PVE.maxSlack, 'the first word held to that');
   vitals.report(seat, { n: 2, w: 0, h: 100, m: 900, mm: 1000, ...base }, 200);
-  assert.equal(lines.filter((l) => l.includes('shows 1000 magicka at most, past the 100 its record holds')).length, 1);
+  assert.equal(lines.filter((l) => l.includes(`shows 1000 magicka at most, past the ${most} its record holds`)).length, 1);
   const over = sent.find((f) => f.cm);
-  assert.equal(over?.cm, 900 - 100 * VIT_PVE.maxSlack, 'what the page shows past that most is cut');
+  assert.equal(over?.cm, 900 - most * VIT_PVE.maxSlack, 'what the page shows past that most is cut');
   seat.vitals.m.v = 50;
   seat.vitals.m.credit = 0;
   // more than half the least: owed twice, it would be one
@@ -479,7 +490,7 @@ test('pools: under all the band’s dues are paid by the page’s own falls, ear
     const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
     vitals.join(seat, { vt: true, signed: 5 }, 0);
     assert.equal(poolRooms.get(seat), vitals, 'the room that counts the seat hears its steps');
-    const fm = maxFatigue(seat.sheet);
+    const fm = /** @type {number} */ (poolMaxOf(seat, 'f'));
     const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
     let n = 0;
     const said = (f, t) => vitals.report(seat, { n: ++n, w: seat.vitals.word, h: 100, f, ...base }, t);
