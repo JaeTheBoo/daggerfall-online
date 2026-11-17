@@ -53,7 +53,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -216,7 +215,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -227,7 +225,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -406,7 +403,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -451,7 +452,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -604,7 +604,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -615,7 +614,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -720,10 +718,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -766,7 +772,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -929,7 +934,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -950,7 +954,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -1107,7 +1110,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -1144,10 +1146,16 @@
    "tights",
    "vest"
   ],
-  "f367a724ba11": []
+  "f367a724ba11": [
+   "casual_dress"
+  ]
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1190,7 +1198,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -1343,7 +1350,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1354,7 +1360,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -1585,7 +1590,11 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1628,7 +1637,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -1781,7 +1789,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1792,7 +1799,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -2065,7 +2071,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -2228,7 +2233,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -2249,7 +2253,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -2411,10 +2414,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2478,7 +2489,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -2637,7 +2647,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -2648,7 +2657,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -2808,16 +2816,32 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2860,7 +2884,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -3013,7 +3036,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3024,7 +3046,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -3192,7 +3213,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -3345,7 +3365,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3356,7 +3375,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -3602,7 +3620,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3647,7 +3669,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -3800,7 +3821,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3811,7 +3831,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -3935,7 +3954,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -3980,7 +4003,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -4133,7 +4155,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -4144,7 +4165,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -4268,10 +4288,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4325,7 +4353,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -4498,7 +4525,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -4519,7 +4545,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -4751,7 +4776,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -4910,7 +4934,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -4921,7 +4944,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -5016,7 +5038,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5024,7 +5050,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -5061,10 +5086,16 @@
    "tights",
    "vest"
   ],
-  "8a249a0d20fc": []
+  "8a249a0d20fc": [
+   "casual_dress"
+  ]
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5107,7 +5138,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -5260,7 +5290,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -5271,7 +5300,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -5521,7 +5549,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -5559,7 +5586,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "casual_dress"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -5615,7 +5644,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -5788,7 +5816,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -5809,7 +5836,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -5977,10 +6003,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6023,7 +6057,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -6176,7 +6209,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -6187,7 +6219,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -6433,7 +6464,11 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6487,7 +6522,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -6670,7 +6704,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -6701,7 +6734,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -7055,7 +7087,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -7238,7 +7269,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -7269,7 +7299,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -7568,7 +7597,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7576,7 +7609,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -7612,7 +7644,9 @@
    "tights",
    "vest"
   ],
-  "fd62dc5cd138": []
+  "fd62dc5cd138": [
+   "casual_dress"
+  ]
  },
  "death": {
   "7cdf9297250c": [
@@ -7688,7 +7722,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -7867,7 +7900,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -7888,7 +7920,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -8223,16 +8254,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "drink": {
-  "a1691dd18460": [],
+  "a1691dd18460": [
+   "casual_dress"
+  ],
   "feb46d2def1d": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -8344,7 +8380,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -8523,7 +8558,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -8544,7 +8578,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -8879,16 +8912,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "gesture": {
-  "00fcc9acba54": [],
+  "00fcc9acba54": [
+   "casual_dress"
+  ],
   "4bdab0fdc910": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -8968,7 +9006,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -9131,7 +9168,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9152,7 +9188,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -9315,7 +9350,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9360,7 +9399,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -9513,7 +9551,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9524,7 +9561,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -9620,10 +9656,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9666,7 +9710,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -9819,7 +9862,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9830,7 +9872,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -9970,7 +10011,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -10123,7 +10163,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10134,7 +10173,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -10352,10 +10390,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10398,7 +10444,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -10551,7 +10596,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10562,7 +10606,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -10702,7 +10745,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -10855,7 +10897,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10866,7 +10907,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -10962,10 +11002,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "hang": {
-  "93d616d1fa63": [],
+  "93d616d1fa63": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11008,7 +11056,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -11161,7 +11208,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -11172,7 +11218,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -11420,7 +11465,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -11457,10 +11501,16 @@
    "tights",
    "vest"
   ],
-  "4301d5ab1b22": []
+  "4301d5ab1b22": [
+   "casual_dress"
+  ]
  },
  "horsegallop": {
-  "5025aa60f34b": [],
+  "5025aa60f34b": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11503,7 +11553,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -11661,7 +11710,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -11672,7 +11720,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -11945,7 +11992,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -12103,7 +12149,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -12114,7 +12159,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -12343,10 +12387,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3c7819204b7": []
+  "e3c7819204b7": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "horsewalk": {
-  "0940a21c63ad": [],
+  "0940a21c63ad": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12389,7 +12441,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -12547,7 +12598,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -12558,7 +12608,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -12842,7 +12891,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -13015,7 +13063,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13036,7 +13083,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -13317,7 +13363,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "0ec822af9ece": []
+  "0ec822af9ece": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "hurt_bow": {
   "85eb371c089e": [
@@ -13382,7 +13432,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -13541,7 +13590,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13552,7 +13600,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -13723,7 +13770,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ac9e55237432": []
+  "ac9e55237432": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "hurt_staff": {
   "429553b6fa92": [
@@ -13768,7 +13819,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -13921,7 +13971,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13932,7 +13981,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -14037,7 +14085,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14093,7 +14145,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -14266,7 +14317,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -14287,7 +14337,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -14563,7 +14612,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e0f4583d98f5": []
+  "e0f4583d98f5": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "idle_bow": {
   "c01c9c3a1ccd": [
@@ -14628,7 +14681,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -14787,7 +14839,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -14798,7 +14849,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -14969,10 +15019,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f5109ce2f854": []
+  "f5109ce2f854": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15015,7 +15073,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -15168,7 +15225,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -15179,7 +15235,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -15291,7 +15346,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -15328,10 +15382,16 @@
    "tights",
    "vest"
   ],
-  "630f424719f3": []
+  "630f424719f3": [
+   "casual_dress"
+  ]
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15385,7 +15445,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -15568,7 +15627,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -15599,7 +15657,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -15900,13 +15957,14 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "casual_dress"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -15949,7 +16007,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -15986,13 +16043,19 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "casual_dress"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16035,7 +16098,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -16188,7 +16250,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -16199,7 +16260,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -16484,7 +16544,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -16647,7 +16706,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -16668,7 +16726,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -16831,19 +16888,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -16899,7 +16976,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -17072,7 +17148,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17093,7 +17168,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -17261,10 +17335,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17327,7 +17409,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -17486,7 +17567,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17497,7 +17577,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -17594,7 +17673,11 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17637,7 +17720,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -17790,7 +17872,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17801,7 +17882,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -17975,7 +18055,11 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18018,7 +18102,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -18171,7 +18254,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18182,7 +18264,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -18356,7 +18437,11 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18399,7 +18484,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -18552,7 +18636,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18563,7 +18646,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -18851,7 +18933,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -19004,7 +19085,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19015,7 +19095,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -19187,10 +19266,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19233,7 +19320,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -19386,7 +19472,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19397,7 +19482,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -19571,7 +19655,11 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19614,7 +19702,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -19768,7 +19855,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19779,7 +19865,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -19875,7 +19960,11 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19918,7 +20007,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -20071,7 +20159,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -20083,7 +20170,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "lute",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -20179,7 +20265,11 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20222,7 +20312,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -20375,7 +20464,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -20386,7 +20474,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -20525,7 +20612,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -20678,7 +20764,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -20689,7 +20774,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -20784,16 +20868,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "casual_dress"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -20884,7 +20973,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -21067,7 +21155,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -21098,7 +21185,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -21441,13 +21527,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21490,7 +21584,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -21643,7 +21736,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -21654,7 +21746,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -21897,16 +21988,32 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "sidehaft": {
-  "4e226b5880a9": []
+  "4e226b5880a9": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -21915,7 +22022,11 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21958,7 +22069,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -22121,7 +22231,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -22142,7 +22251,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -22312,7 +22420,6 @@
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -22350,7 +22457,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "casual_dress"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22406,7 +22515,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -22579,7 +22687,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -22600,7 +22707,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -22891,16 +22997,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "casual_dress"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -22992,7 +23103,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -23165,7 +23275,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -23186,7 +23295,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -23354,7 +23462,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23410,7 +23522,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -23583,7 +23694,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -23604,7 +23714,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -23778,22 +23887,46 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "twinguard": {
-  "418f17242985": [],
+  "418f17242985": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "45db4e744eaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23836,7 +23969,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -24009,7 +24141,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -24040,7 +24171,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -24197,7 +24327,11 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24240,7 +24374,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -24413,7 +24546,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -24444,7 +24576,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -24643,7 +24774,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -24816,7 +24946,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -24847,7 +24976,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -25002,10 +25130,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25048,7 +25184,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -25201,7 +25336,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25212,7 +25346,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -25508,7 +25641,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -25681,7 +25813,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25702,7 +25833,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -25978,10 +26108,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26044,7 +26182,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -26203,7 +26340,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26214,7 +26350,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -26387,7 +26522,11 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26430,7 +26569,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -26583,7 +26721,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26594,7 +26731,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -26754,7 +26890,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -26927,7 +27062,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26948,7 +27082,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -27116,10 +27249,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27182,7 +27323,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -27341,7 +27481,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -27352,7 +27491,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -27491,7 +27629,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -27650,7 +27787,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -27661,7 +27797,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -27877,6 +28012,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "casual_dress",
+   "loincloth_drape",
+   "mage_belt"
+  ]
  }
 }
