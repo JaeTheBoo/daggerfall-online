@@ -23953,7 +23953,10 @@
  },
  "twinguard": {
   "418f17242985": [
-   "scabbard_dagger_adamantium_l"
+   "reversible_tunic_drape",
+   "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24242,7 +24245,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -24283,12 +24285,10 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -24358,7 +24358,10 @@
  },
  "twinmarch": {
   "6425ad663d78": [
-   "scabbard_dagger_adamantium_l"
+   "reversible_tunic_drape",
+   "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24647,7 +24650,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -24688,12 +24690,10 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -25049,7 +25049,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -25090,12 +25089,10 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -25163,12 +25160,18 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
-   "scabbard_dagger_adamantium_l"
+   "reversible_tunic_drape",
+   "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round"
   ]
  },
  "vault": {
   "739646c18831": [
+   "reversible_tunic_drape",
    "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round",
    "slung_shield_kite_daedric"
   ],
   "84a24b9ef826": [
@@ -25419,7 +25422,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -25525,12 +25527,10 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -25906,7 +25906,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -26025,12 +26024,10 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -26140,12 +26137,18 @@
   ],
   "3bf93e1e16b1": [
    "axe_ebony",
+   "reversible_tunic_drape",
    "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round",
    "slung_shield_kite_daedric"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_short_round",
    "slung_shield_kite_daedric"
   ],
   "8ea972335550": [
@@ -26422,7 +26425,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -26458,12 +26460,10 @@
    "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -26552,7 +26552,11 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_short_round"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26800,17 +26804,14 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -27155,7 +27156,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -27196,12 +27196,10 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -27281,11 +27279,18 @@
   ],
   "b8929402b311": [
    "axe_ebony",
-   "scabbard_dagger_adamantium_l"
+   "reversible_tunic_drape",
+   "scabbard_dagger_adamantium_l",
+   "shirt_long_long_hem",
+   "shirt_short_round"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_short_round"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27560,17 +27565,14 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -27869,7 +27871,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -27951,12 +27952,10 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -28043,6 +28042,9 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_short_round",
    "slung_shield_kite_daedric"
   ]
  }
