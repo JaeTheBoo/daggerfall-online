@@ -295,7 +295,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_cane",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -305,7 +304,9 @@
    "tall_boots",
    "vest"
   ],
-  "f17597315428": []
+  "f17597315428": [
+   "prop_cane"
+  ]
  },
  "play_flute": {
   "3f4b5e2a6bdc": [
@@ -334,7 +335,9 @@
   "cc4d7255a1c4": []
  },
  "play_lute": {
-  "3b3ff6df9772": [],
+  "3b3ff6df9772": [
+   "lute"
+  ],
   "a44a9b3495c7": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -348,7 +351,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "lute",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
