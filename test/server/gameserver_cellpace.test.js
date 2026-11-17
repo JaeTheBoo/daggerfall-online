@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldBody, FIELD_HOLD_S, FIELD_PLACE_M, FIELD_SAY_MS, fieldMps } from '../../game-server/src/fieldBody.js';
 import { CELL_PACE, CELL_PACE_LAWS, cellPaceFromEnv, carriersOf, ownCeiling, noteBoats } from '../../game-server/src/cellPace.js';
-import { tripFrame, tripPace, tripActed, tripRefused, TRIP_ENDS } from '../../game-server/src/seatTrip.js';
+import { tripFrame, tripPace, tripRefused } from '../../game-server/src/seatTrip.js';
 import { PlaceCauses, JOURNEY_LAND_MS, JOURNEY_EDGE_M } from '../../game-server/src/placeCause.js';
 import { carryOut, carryIn } from '../../game-server/src/seatEvents.js';
 import { seatWord, SEAT_WORDS } from '../../game-server/src/seatWords.js';
@@ -228,17 +228,11 @@ test('cell pace: a journey named in a cell runs from the body along its line, an
   assert.equal(pace(), groundPace(null, [on[0], on[2]]), 'on its line, at the ground’s pace');
   assert.equal(pace([IN_PX[0] + 100, 0, IN_PX[2] + JOURNEY_LANE_M + 1]), 1, 'a step that ends off its line is the character’s own');
   assert.equal(pace([IN_PX[0] + 500 + JOURNEY_LANE_M + 1, 0, IN_PX[2]]), 1, 'and one past its end');
-  // the page's end, a fight's frame, a death and a hold
+  // the page's end, a death and a hold
   tripFrame(rooms, seat, { t: 'trip' });
   assert.equal(pace(), 1, 'the page said it ended');
-  for (const kind of TRIP_ENDS) {
-    tripFrame(rooms, seat, { t: 'trip', w: line });
-    tripActed(seat, kind);
-    assert.equal(pace(), 1, kind);
-  }
   tripFrame(rooms, seat, { t: 'trip', w: line });
-  tripActed(seat, 'in');
-  assert.ok(pace() > 1, 'a step is no fight');
+  assert.ok(pace() > 1, 'and named it again');
   shadow.held = () => true;
   assert.equal(pace(), 1, 'a body the server holds paralysed walks at no pace');
   shadow.held = () => false;

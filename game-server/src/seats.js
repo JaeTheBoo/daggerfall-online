@@ -36,7 +36,7 @@ import { parkVitals, letVitalsGo } from './vitalsCarry.js';
 import { exerted } from './poolDue.js';
 import { readGsPull } from '../../src/net/gsWire.js';
 import { staffPulls, pulledHere } from './staffPull.js';
-import { tripFrame, tripPace, tripActed } from './seatTrip.js';
+import { tripFrame, tripPace } from './seatTrip.js';
 import { tell, tellError, measureOn } from './measure.js';
 
 export const CLOSE_BAD_HELLO = 4001;
@@ -269,8 +269,7 @@ function readFrame(rooms, seat, text) {
   seat.feel?.arrived(m.t);
   // a seat out of the fight is answered each kind's own refusal, where the kind has one (seatOut.js)
   if (answerOut(rooms, seat, m)) return undefined;
-  // a frame of a fight ends the seat's journey, and a journey's word is judged on what the server holds (seatTrip.js)
-  tripActed(seat, m.t);
+  // a journey's word is judged on what the server holds (seatTrip.js)
   if (m.t === 'trip') return tripFrame(rooms, seat, m) ? undefined : seat.close(CLOSE_BAD_FRAME, 'bad trip');
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');

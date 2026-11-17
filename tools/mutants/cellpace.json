@@ -101,15 +101,6 @@
     ]
   },
   {
-    "name": "TRIP-a-fight-never-ends-it",
-    "file": "game-server/src/seatTrip.js",
-    "old": "  if (h.walk) h.walk = null;\n",
-    "new": "  void h;\n",
-    "tests": [
-      "test/server/gameserver_cellpace.test.js"
-    ]
-  },
-  {
     "name": "TRIP-the-dead-journey-on",
     "file": "game-server/src/seatTrip.js",
     "old": "  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return 1;\n",
@@ -135,15 +126,6 @@
     "new": "  if (!room) return 'room';\n",
     "tests": [
       "test/server/gameserver_cellpace.test.js"
-    ]
-  },
-  {
-    "name": "TRIP-the-seat-hears-no-fight",
-    "file": "game-server/src/seats.js",
-    "old": "  tripActed(seat, m.t);\n",
-    "new": "",
-    "tests": [
-      "test/tooling/playtour_cellpace.test.js"
     ]
   },
   {

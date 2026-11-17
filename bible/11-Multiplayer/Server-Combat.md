@@ -2115,8 +2115,9 @@ arrays, a hamlet's or a village's streets', else the open ground's; past the Bay
 to the seat slows it as the page's governor does, to the near-enemies pace its player set. A paralysed body
 walks at no pace.
 
-**A journey's line.** A step ending more than `JOURNEY_LANE_M` off the line is the character's own. A swing, a
-shot, a cast, a take or a death ends the journey. It goes with its character over a cell's edge. A journey the
+**A journey's line.** A step ending more than `JOURNEY_LANE_M` off the line is the character's own. The page's
+word or a death ends the journey. A fight's frame does not: the page travels on past a foe that swings at it, and
+names its line again only when its way changes. It goes with its character over a cell's edge. A journey the
 judge let go names its far pixel (`journeyTo`), and a landing there within `JOURNEY_LAND_MS` is its end, once.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a

@@ -3,8 +3,9 @@
 // from what it holds: the ground under the body (journeyGround.js), the held foes alerted to the seat, which slow it
 // as the page's governor does (travelThreat.js) down to the near-enemies pace its player set, and the paralysis it
 // holds; at no more than the room's most (paceLaw.js paceCapOf). A step that ends off the line is the character's own.
-// A journey ends at the page's word, at the seat's death, and at the first blow, shot, cast or take its page sends, and
-// goes with its character over a cell's edge, on its carries (seatEvents.js carryOut).
+// A journey ends at the page's word and at the seat's death, and goes with its character over a cell's edge, on its
+// carries (seatEvents.js carryOut). A fight's frame does not end one: the page travels on past a foe that swings at
+// it, and names its line again only when its way changes, so a journey ended here would hold it to its own pace.
 import { readGsTrip, offLineM, lineHeading, foeFloorOf, JOURNEY_LANE_M } from '../../src/net/gsTripLaw.js';
 import { paceCapOf } from '../../src/net/realm/paceLaw.js';
 import { threatCap } from '../../src/systems/travel/travelThreat.js';
@@ -12,9 +13,6 @@ import { SIGHT_RADIUS } from '../../src/characters/enemy/enemyMotor.js';
 import { walkSpeed } from '../../src/player/motor.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { groundPace, onRoadAt } from './journeyGround.js';
-
-/** The frames a page sends in a fight: each one ends the seat's journey. */
-export const TRIP_ENDS = Object.freeze(['hit', 'swing', 'cast', 'shot', 'charge', 'fcast', 'ally', 'gift', 'claim']);
 
 /** Where a seat's journey is kept: on its character's carries, or on the seat where it has none. @param {any} seat */
 const holderOf = (seat) => seat.events?.carry ?? seat;
@@ -75,11 +73,4 @@ function foesPace(seat, room, p, w, want) {
   const speed = seat.sheet?.stats?.speed != null ? liveStat(seat.sheet, 'speed') : 50;
   const { cap } = threatCap({ threats, heading: way ? { x: way[0], z: way[1] } : null, speedMps: walkSpeed(speed) });
   return Math.min(want, Math.max(cap, foeFloorOf(w.f, onRoadAt(p))));
-}
-
-/** The seat's page sent a frame of kind `kind`: one of a fight ends its journey. @param {any} seat @param {unknown} kind */
-export function tripActed(seat, kind) {
-  if (!TRIP_ENDS.includes(/** @type {string} */ (kind))) return;
-  const h = holderOf(seat);
-  if (h.walk) h.walk = null;
 }

@@ -5,7 +5,8 @@
 // ground's), or the judge let one go to a far pixel; a wagon's rider is carried by the body beside it; a fall is the
 // ground's; a Recall's anchor, a journey's end and a respawn are causes. The cheats are each held: a fast motor, a
 // warp, a journey's clock with no journey named or kept after one ends, a road's pace off the road, a body gone off
-// its line, and a mate's journey taken from afar. Under the default law the body is held as it was.
+// its line, and a mate's journey taken from afar. A fight's frame ends no journey: the page travels on through one.
+// Under the default law the body is held as it was.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -162,6 +163,32 @@ test('cell pace, honest: a horse’s gallop and a cart’s drive on a Travel Opt
   assert.deepEqual(rider.fixes, []);
 });
 
+test('cell pace, honest: a journey goes on through a fight: a foe’s swing its page tells, and the page’s own blow, leave the journey named and its body keeps up', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  const bot = await stage.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter' }, home: START });
+  await stage.tick(20);
+  const seat = stage.seat(bot);
+  const trip = journey(stage, bot, 60);
+  const from = bot.at();
+  const goal = [from[0] + 6000, 0, from[2]];
+  const before = await goes(stage, bot, goal, 30);
+  // a wild foe the page leads swings at the traveller: its page tells the swing and travels on, its way unchanged
+  for (const frame of [{ t: 'swing', i: 1 }, { t: 'hit', i: 1, d: 1 }]) {
+    bot.send(frame);
+    await stage.tick(2);
+  }
+  assert.equal(bot.open, true, 'the seat took the frames (guard)');
+  const mid = bot.at();
+  const after = await goes(stage, bot, goal, 60);
+  t.diagnostic(`trailed ${m(before)} before the swing and ${m(after)} after it; ran ${m(apart(bot.at(), mid))} after; ${seat.shadow.summary()}`);
+  assert.ok(apart(bot.at(), mid) > 1000, `the journey went on: ${m(apart(bot.at(), mid))}`);
+  assert.ok(after <= 30 && gap(stage, bot) <= FIELD_SLACK_M, `kept up after the swing: trailed ${m(after)} at most, ${m(gap(stage, bot))} at the end`);
+  trip.end();
+  await stage.tick(5);
+  trip.stop();
+  assert.deepEqual(bot.fixes, []);
+});
+
 test('cell pace, honest and cheat: the server decides a journey’s pace: x100 along a road and a helm’s heading keep up; x100 off the road is held to x60, and a body gone off its line to its own', { skip, timeout: 240_000 }, async (t) => {
   const stage = await staged(t, { heldSwings: 'server' });
   // a straight road three map pixels long in this cell (vendor/roads-hazelnut), and the open ground 200 m off it
@@ -252,7 +279,7 @@ test('cell pace, honest and cheat: a paid journey’s landing in its far pixel s
   assert.deepEqual(bot.fixes, []);
 });
 
-test('cell pace, cheats: a motor three times its run, a pace said with no journey, and one kept after the journey ends or a swing, are held to its own pace', { skip, timeout: 240_000 }, async (t) => {
+test('cell pace, cheats: a motor three times its run, a pace said with no journey, and one kept after the journey ends, are held to its own pace', { skip, timeout: 240_000 }, async (t) => {
   const stage = await staged(t, { heldSwings: 'server' });
   const bot = await stage.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter' }, home: START });
   await stage.tick(20);
@@ -287,22 +314,11 @@ test('cell pace, cheats: a motor three times its run, a pace said with no journe
   const kept = journey(stage, bot, 60, { tell: false });
   const after = await fast(60);
   kept.stop();
-  bot.placeAt(bodyOf(stage, bot).slice(), stage.clock.now);
-  await stage.tick(5);
-  // a journey told, a swing at the air, and its clock kept on: the fight ended the journey
-  const swung = journey(stage, bot, 60);
-  await fast(60, 10);
-  bot.send({ t: 'hit', i: 0, kind: 'melee', dmg: 0, q: 1 });
-  swung.stop();
-  const still = journey(stage, bot, 60, { tell: false });
-  const fought = await fast(60);
-  still.stop();
-  t.diagnostic(`own pace ${m(top)} a second; three times: body ${m(three.body)} of the page's ${m(three.page)}; unsaid ${m(unsaid.body)} of ${m(unsaid.page)}; told ${m(ran.body)} of ${m(ran.page)}; after its end ${m(after.body)} of ${m(after.page)}; after a swing ${m(fought.body)} of ${m(fought.page)}`);
+  t.diagnostic(`own pace ${m(top)} a second; three times: body ${m(three.body)} of the page's ${m(three.page)}; unsaid ${m(unsaid.body)} of ${m(unsaid.page)}; told ${m(ran.body)} of ${m(ran.page)}; after its end ${m(after.body)} of ${m(after.page)}`);
   assert.ok(three.page - three.body > 20 && three.body <= most(40), 'the speed-cell motor is held');
   assert.ok(unsaid.page > 1000 && unsaid.body <= most(40), 'a pace no journey said is held');
   assert.ok(ran.body >= ran.page - 30, 'the journey told is believed');
   assert.ok(after.page > 1000 && after.body <= most(40), 'a pace kept after the journey ends is held');
-  assert.ok(fought.page > 1000 && fought.body <= most(40), 'and one kept after a swing');
   assert.ok(stage.lines.every((l) => !/threw/.test(l.line)));
 });
 

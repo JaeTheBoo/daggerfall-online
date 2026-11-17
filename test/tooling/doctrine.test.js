@@ -37,7 +37,7 @@ const tracked = (dir) => execFileSync('git', ['ls-files', '-z', dir], { cwd: roo
  *  that keeps the original silhouette answers yes. */
 const PUBLIC_ALLOWLIST = new Map([
   ['public/README.md', 'documentation'],
-  // The test realm's copy of the desktop app shows the website's entrance (bible/01-Overview/Desktop-App.md).
+  // The test realm's copy of the desktop app shows the website's entrance.
   ['app/launcher/ptr-art/hero-back.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
   ['app/launcher/ptr-art/hero-far.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
   ['app/launcher/ptr-art/hero-glow.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
