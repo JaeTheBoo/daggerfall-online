@@ -691,6 +691,58 @@
       ]
      }
     },
+    "hair_shoulder": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       97
+      ]
+     }
+    },
+    "hair_shoulder_cloaked": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       97
+      ]
+     }
+    },
+    "hair_shoulder_plated": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       97
+      ]
+     }
+    },
+    "hair_shoulder_plated_cloaked": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       97
+      ]
+     }
+    },
     "helm": {
      "roll": {
       "cell": [
@@ -1802,6 +1854,33 @@
      "roll"
     ],
     "greaves_thieves": [
+     "roll"
+    ],
+    "hair_crop": [
+     "roll"
+    ],
+    "hair_shoulder": [
+     "roll"
+    ],
+    "hair_shoulder_cloaked": [
+     "roll"
+    ],
+    "hair_shoulder_plated": [
+     "roll"
+    ],
+    "hair_shoulder_plated_cloaked": [
+     "roll"
+    ],
+    "hair_tied": [
+     "roll"
+    ],
+    "hair_tied_cloaked": [
+     "roll"
+    ],
+    "hair_tied_plated": [
+     "roll"
+    ],
+    "hair_tied_plated_cloaked": [
      "roll"
     ],
     "helm": [
@@ -13057,6 +13136,15 @@
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
   "greaves_thieves": 0.035,
+  "hair_crop": 0.07,
+  "hair_shoulder": 0.07,
+  "hair_shoulder_cloaked": 0.07,
+  "hair_shoulder_plated": 0.07,
+  "hair_shoulder_plated_cloaked": 0.07,
+  "hair_tied": 0.07,
+  "hair_tied_cloaked": 0.07,
+  "hair_tied_plated": 0.07,
+  "hair_tied_plated_cloaked": 0.07,
   "helm_adamantium": 0.035,
   "helm_brotherhood": 0.035,
   "helm_chain": 0.035,
@@ -13180,5 +13268,16 @@
   "waist_sash": 0.0075,
   "wrap_drape": 0.045,
   "wrap_plated": 0.045
+ },
+ "under": {
+  "hair_crop": 0.03,
+  "hair_shoulder": 0.03,
+  "hair_shoulder_cloaked": 0.03,
+  "hair_shoulder_plated": 0.03,
+  "hair_shoulder_plated_cloaked": 0.03,
+  "hair_tied": 0.03,
+  "hair_tied_cloaked": 0.03,
+  "hair_tied_plated": 0.03,
+  "hair_tied_plated_cloaked": 0.03
  }
 }
