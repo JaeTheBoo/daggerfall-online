@@ -9,6 +9,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';
+// the gun's module names its pellets ammunition as it loads, and the relay loads it
+import '../../src/systems/thunderlock.js';
 import { setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
@@ -42,8 +45,8 @@ async function keeper(t, save) {
 
 test('unproved kept: the setting reads `keep` alone, and gear is a weapon, armour or anything enchanted or rolled (mutants: arrows read as gear; a rolled piece read as plain; a gem holding a soul read as plain)', () => {
   assert.deepEqual([{ UNPROVED: 'keep' }, { UNPROVED: 'refuse' }, { UNPROVED: 'on' }, {}, null].map(unprovedKeptOf), [true, false, false, false, false]);
-  const plain = [arrows(14), lantern(), letter, { group: 'Jewellery', templateIndex: 133 }, { group: 'MiscItems', templateIndex: 278 }, { group: 'MiscItems', templateIndex: 274, trappedSoulType: -1 }, null];
-  const gear = [sword(), { group: 'Armor', templateIndex: 102, material: 515 }, lantern(null, { enchantments: [{ type: 1, param: 0 }] }), lantern(null, { customEnchantments: [{}] }),
+  const plain = [arrows(14), { group: 'Weapons', templateIndex: PELLET_TEMPLATE, stackCount: 8 }, lantern(), letter, { group: 'Jewellery', templateIndex: 133 }, { group: 'MiscItems', templateIndex: 278 }, { group: 'MiscItems', templateIndex: 274, trappedSoulType: -1 }, null];
+  const gear = [sword(), sword(null, { stackCount: 5 }), { group: 'Armor', templateIndex: 102, material: 515 }, lantern(null, { enchantments: [{ type: 1, param: 0 }] }), lantern(null, { customEnchantments: [{}] }),
     { group: 'Jewellery', templateIndex: 133, rarity: 'rare' }, { group: 'Jewellery', templateIndex: 133, affixes: [{}] }, { group: 'Jewellery', templateIndex: 133, sockets: [null] }, { group: 'Jewellery', templateIndex: 133, sigil: 2 }, { group: 'MiscItems', templateIndex: 274, trappedSoulType: 30 }];
   assert.deepEqual(plain.map(gearPiece), plain.map(() => false));
   assert.deepEqual(gear.map(gearPiece), gear.map(() => true));
