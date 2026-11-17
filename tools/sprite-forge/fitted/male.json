@@ -23500,7 +23500,10 @@
   ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23593,7 +23596,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -23708,7 +23710,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -23898,7 +23899,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23991,7 +23995,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24106,7 +24109,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -24296,7 +24298,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24389,7 +24394,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24504,7 +24508,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -24694,7 +24697,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24767,7 +24773,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24882,7 +24887,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -25138,7 +25142,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25232,7 +25239,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25357,7 +25363,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -25658,10 +25663,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "day_gown_drape",
+   "kimono_drape"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25758,7 +25769,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25873,7 +25883,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -26131,7 +26140,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -26246,7 +26254,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -26366,7 +26373,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26460,7 +26470,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -26585,7 +26594,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -26778,7 +26786,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26877,7 +26888,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -26992,7 +27002,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -27102,7 +27111,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27181,7 +27193,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -27296,7 +27307,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -27527,6 +27537,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "day_gown_drape",
+   "kimono_drape"
+  ]
  }
 }
