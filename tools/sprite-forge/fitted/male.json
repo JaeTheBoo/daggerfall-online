@@ -97,7 +97,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -149,7 +148,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -399,12 +397,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "8475f7f25435": [
@@ -493,7 +495,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -535,7 +536,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "e61effc2884e": [
@@ -812,7 +814,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -854,7 +855,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -1129,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -1220,7 +1222,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -1262,7 +1263,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -1647,7 +1647,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -1689,7 +1688,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -1987,6 +1985,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -1995,6 +1995,8 @@
  },
  "block": {
   "504c1ea0a943": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "a5001c3ffbd0": [
@@ -2093,7 +2095,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2135,7 +2136,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2383,6 +2383,8 @@
   "180ccb2e8b1c": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ],
@@ -2497,7 +2499,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2539,7 +2540,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2771,6 +2771,8 @@
  "bowready": {
   "7848f70a50b7": [
    "bow_long_steel",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -2780,6 +2782,8 @@
  "bowrun": {
   "7c09077ebf27": [
    "bow_long_steel",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -2789,6 +2793,8 @@
  "bowwalk": {
   "605b064525ef": [
    "bow_long_steel",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -2882,7 +2888,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2924,7 +2929,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -3119,6 +3123,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
@@ -3210,7 +3216,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -3252,7 +3257,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -3566,6 +3570,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -3660,7 +3666,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -3702,7 +3707,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -3897,12 +3901,16 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ],
@@ -3992,7 +4000,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -4034,7 +4041,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -4337,7 +4343,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -4389,7 +4394,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -4638,6 +4642,8 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
@@ -4646,6 +4652,8 @@
   "372cea5be1e4": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "8489418765b8": [
@@ -4758,7 +4766,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -4800,7 +4807,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -5010,6 +5016,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -5101,7 +5109,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -5143,7 +5150,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -5499,6 +5505,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ],
@@ -5609,7 +5617,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -5661,7 +5668,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -5912,6 +5918,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -6003,7 +6011,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -6045,7 +6052,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -6476,7 +6482,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -6528,7 +6533,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -6916,6 +6920,8 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -6924,6 +6930,8 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -7046,7 +7054,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -7098,7 +7105,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -7530,6 +7536,8 @@
   "581a5237ba55": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -7667,7 +7675,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -7719,7 +7726,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -8305,7 +8311,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -8357,7 +8362,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -8772,6 +8776,8 @@
   "c7b67d309693": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -8821,6 +8827,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "af84c8638649": [
@@ -8919,7 +8927,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -8961,7 +8968,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9293,7 +9299,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -9335,7 +9340,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9503,6 +9507,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -9593,7 +9599,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -9635,7 +9640,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9803,11 +9807,15 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -9899,7 +9907,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -9941,7 +9948,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -10315,7 +10321,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -10357,7 +10362,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -10525,11 +10529,15 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "582e054ad6dc": [
@@ -10618,7 +10626,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -10660,7 +10667,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -10915,7 +10921,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -10957,7 +10962,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -11267,6 +11271,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -11401,7 +11407,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -11443,7 +11448,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -11746,6 +11750,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -11839,7 +11845,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -11881,7 +11886,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -12184,6 +12188,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -12277,7 +12283,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -12319,7 +12324,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -12622,6 +12626,8 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -12630,6 +12636,8 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -12743,7 +12751,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -12795,7 +12802,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13158,6 +13164,8 @@
   "266baa614b42": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "slung_shield_kite_daedric"
@@ -13272,7 +13280,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -13314,7 +13321,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13642,7 +13648,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -13684,7 +13689,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13861,6 +13865,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -13972,7 +13978,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -14024,7 +14029,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -14379,6 +14383,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -14496,7 +14502,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -14538,7 +14543,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -14781,6 +14785,8 @@
   "e47296246b58": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "slung_shield_kite_daedric"
@@ -14873,7 +14879,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -14915,7 +14920,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -15092,6 +15096,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -15138,6 +15144,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -15260,7 +15268,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -15312,7 +15319,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -15871,7 +15877,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -15913,7 +15918,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16223,6 +16227,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -16231,6 +16237,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "a6cc1b050d80": [
@@ -16329,7 +16337,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -16371,7 +16378,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16618,24 +16624,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -16747,7 +16761,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -16799,7 +16812,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -17048,6 +17060,8 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
@@ -17056,6 +17070,8 @@
   "816343cac209": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "b3c4e9347098": [
@@ -17168,7 +17184,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -17210,7 +17225,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -17464,7 +17478,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -17506,7 +17519,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -17748,6 +17760,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "slung_shield_kite_daedric"
@@ -17840,7 +17854,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -17882,7 +17895,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18124,6 +18136,8 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "slung_shield_kite_daedric"
@@ -18131,6 +18145,8 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -18223,7 +18239,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -18265,7 +18280,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18579,6 +18593,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "slung_shield_kite_daedric"
@@ -18669,7 +18685,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -18711,7 +18726,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19040,7 +19054,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -19082,7 +19095,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19324,6 +19336,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "slung_shield_kite_daedric"
@@ -19416,7 +19430,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -19459,7 +19472,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19625,11 +19637,15 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "be984b07b23c": [
@@ -19718,7 +19734,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -19760,7 +19775,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19929,6 +19943,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "ef27fd77abbb": [
@@ -20017,7 +20033,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -20059,7 +20074,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -20228,6 +20242,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "3e2d0a11ff54": [
@@ -20316,7 +20332,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -20358,7 +20373,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -20683,7 +20697,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -20735,7 +20748,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -21167,6 +21179,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -21263,7 +21277,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -21305,7 +21318,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -21615,6 +21627,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -21623,24 +21637,32 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -21652,6 +21674,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ],
   "512c5cf1719b": [
@@ -21750,7 +21774,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -21792,7 +21815,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -22187,7 +22209,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -22239,7 +22260,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -22608,6 +22628,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet",
    "sheath_dagger_orcish",
@@ -22658,6 +22680,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ],
@@ -22768,7 +22792,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -22820,7 +22843,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23177,7 +23199,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -23229,7 +23250,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23484,30 +23504,40 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "slung_shield_kite_daedric"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -23618,7 +23648,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -23660,7 +23689,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23907,6 +23935,8 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -24017,7 +24047,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -24059,7 +24088,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -24306,6 +24334,8 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -24416,7 +24446,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -24458,7 +24487,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -24705,6 +24733,8 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -24795,7 +24825,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -24837,7 +24866,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25147,6 +25175,8 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -25261,7 +25291,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -25313,7 +25342,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25668,6 +25696,8 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
@@ -25678,6 +25708,8 @@
   "4028646877f6": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "slung_shield_kite_daedric"
@@ -25792,7 +25824,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -25834,7 +25865,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26162,7 +26192,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -26204,7 +26233,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26381,6 +26409,8 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -26492,7 +26522,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -26544,7 +26573,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26793,6 +26821,8 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "pistolet"
   ]
@@ -26908,7 +26938,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -26950,7 +26979,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -27119,6 +27147,8 @@
   "97c888080be7": [
    "bow_long_steel",
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm"
   ]
  },
@@ -27214,7 +27244,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -27256,7 +27285,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -27542,6 +27570,8 @@
   ],
   "8d7960bfed33": [
    "crossbow_elven",
+   "face_daedric",
+   "gauntlets_iron",
    "helm",
    "sheath_dagger_orcish",
    "sheath_staff_ebony",
