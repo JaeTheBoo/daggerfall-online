@@ -16,7 +16,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -343,7 +342,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -406,7 +404,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -414,7 +415,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -720,16 +720,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "back_plate"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "back_plate",
+   "dagger_silver"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -799,7 +803,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -1147,13 +1150,15 @@
   "f367a724ba11": []
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -1530,7 +1535,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -1585,13 +1589,15 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -1968,7 +1974,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -2028,7 +2033,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -2098,7 +2102,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -2411,16 +2414,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -2753,7 +2761,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -2808,22 +2815,32 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "back_plate"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -3155,7 +3172,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -3549,7 +3565,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -3602,7 +3617,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3610,7 +3628,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -3935,7 +3952,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "back_plate"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -3943,7 +3962,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -4268,10 +4286,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "back_plate"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "back_plate",
+   "dagger_silver"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4288,7 +4311,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -4358,7 +4380,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -4694,7 +4715,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -5016,7 +5036,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "back_plate"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5064,13 +5086,15 @@
   "8a249a0d20fc": []
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -5459,7 +5483,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -5578,7 +5601,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -5648,7 +5670,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -5977,16 +5998,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -6375,7 +6401,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -6433,7 +6458,11 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6450,7 +6479,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -6528,7 +6556,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -6901,7 +6928,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -7018,7 +7044,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -7096,7 +7121,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -7469,7 +7493,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -7568,7 +7591,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7631,7 +7658,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -7727,7 +7753,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -8135,7 +8160,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -8223,7 +8247,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "drink": {
   "a1691dd18460": [],
@@ -8287,7 +8315,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -8383,7 +8410,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -8791,7 +8817,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -8879,7 +8904,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "gesture": {
   "00fcc9acba54": [],
@@ -8931,7 +8960,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -9001,7 +9029,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -9315,7 +9342,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9323,7 +9353,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -9620,16 +9649,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "back_plate"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "back_plate"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -9933,7 +9965,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -10297,7 +10328,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -10352,16 +10382,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "back_plate"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -10665,7 +10699,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -10962,16 +10995,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "back_plate"
+  ]
  },
  "hang": {
-  "93d616d1fa63": [],
+  "93d616d1fa63": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -11360,7 +11397,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -11460,13 +11496,15 @@
   "4301d5ab1b22": []
  },
  "horsegallop": {
-  "5025aa60f34b": [],
+  "5025aa60f34b": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -11848,7 +11886,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -11908,7 +11945,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -12290,7 +12326,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -12343,16 +12378,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3c7819204b7": []
+  "e3c7819204b7": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "horsewalk": {
-  "0940a21c63ad": [],
+  "0940a21c63ad": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -12734,7 +12774,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -12805,7 +12844,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -12875,7 +12913,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -13239,7 +13276,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -13317,7 +13353,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "0ec822af9ece": []
+  "0ec822af9ece": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "hurt_bow": {
   "85eb371c089e": [
@@ -13325,7 +13365,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -13669,7 +13708,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -13723,7 +13761,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ac9e55237432": []
+  "ac9e55237432": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "hurt_staff": {
   "429553b6fa92": [
@@ -13731,7 +13772,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -14037,7 +14077,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "back_plate"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14056,7 +14098,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -14126,7 +14167,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -14488,7 +14528,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -14563,7 +14602,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e0f4583d98f5": []
+  "e0f4583d98f5": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "idle_bow": {
   "c01c9c3a1ccd": [
@@ -14571,7 +14614,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -14915,7 +14957,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -14969,16 +15010,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f5109ce2f854": []
+  "f5109ce2f854": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "back_plate"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -15331,7 +15376,11 @@
   "630f424719f3": []
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15348,7 +15397,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -15426,7 +15474,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -15799,7 +15846,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -15992,13 +16038,15 @@
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -16387,7 +16435,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -16447,7 +16494,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -16517,7 +16563,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -16831,19 +16876,35 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -16862,7 +16923,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -16932,7 +16992,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -17261,16 +17320,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "back_plate"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -17594,13 +17657,15 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -17920,7 +17985,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -17975,13 +18039,15 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -18301,7 +18367,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -18356,13 +18421,15 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -18754,7 +18821,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -18814,7 +18880,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -19134,7 +19199,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -19187,16 +19251,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -19516,7 +19585,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -19571,13 +19639,14 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "back_plate"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -19875,13 +19944,14 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "back_plate"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -20179,13 +20249,14 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "back_plate"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -20488,7 +20559,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -20784,7 +20854,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "back_plate"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20847,7 +20919,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -20925,7 +20996,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -21342,7 +21412,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -21441,19 +21510,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -21842,7 +21917,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -21897,16 +21971,29 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "sidehaft": {
-  "4e226b5880a9": []
+  "4e226b5880a9": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -21915,13 +22002,15 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "back_plate",
+   "dagger_silver"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -21991,7 +22080,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -22369,7 +22457,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -22439,7 +22526,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -22802,7 +22888,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -22891,7 +22976,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "sweep": {
   "253bf29edd19": [],
@@ -22955,7 +23044,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -23025,7 +23113,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -23354,7 +23441,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23373,7 +23463,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -23443,7 +23532,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -23778,28 +23866,46 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "twinguard": {
-  "418f17242985": [],
+  "418f17242985": [
+   "back_plate",
+   "dagger_silver"
+  ],
   "45db4e744eaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -23877,7 +23983,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -24197,13 +24302,15 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "back_plate",
+   "dagger_silver"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -24281,7 +24388,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -24606,7 +24712,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -24684,7 +24789,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -25002,16 +25106,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -25400,7 +25509,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -25471,7 +25579,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -25541,7 +25648,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -25903,7 +26009,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -25978,16 +26083,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "back_plate",
+   "dagger_silver",
+   "slung_shield_round_elven"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -26331,7 +26442,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -26387,13 +26497,14 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "back_plate"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -26717,7 +26828,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -26787,7 +26897,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -27116,16 +27225,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "back_plate",
+   "dagger_silver"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "back_plate"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -27454,7 +27567,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -27824,7 +27936,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -27877,6 +27988,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "back_plate",
+   "slung_shield_round_elven"
+  ]
  }
 }
