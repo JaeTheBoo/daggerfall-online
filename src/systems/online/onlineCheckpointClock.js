@@ -9,6 +9,7 @@
 
 import { checkpointWhenDue } from './onlineCheckpoint.js';
 import { watchRealmUnsaved } from './realmUnsavedNotice.js';
+import { setRestartHeard, restartSoonText } from '../../net/restartSoon.js';
 
 /**
  * @typedef {import('./realmUnsavedNotice.js').RealmSaveSession & { idle?: (run: () => unknown) => unknown }} CheckpointSession
@@ -36,6 +37,12 @@ export function createOnlineCheckpointClock({
   stands = () => true,
 }) {
   const unsaved = session ? watchRealmUnsaved(session, { say, now }) : null;
+  // a restart the servers tell ahead: one checkpoint asked at once, and the player told (net/restartSoon.js)
+  const restartTold = (/** @type {number} */ s) => {
+    _asked = true;
+    say(restartSoonText(s));
+  };
+  setRestartHeard(session ? restartTold : null);
   return {
     /** A frame of play, alive: the periodic checkpoint if it is due, then the word if the realm holds nothing new. */
     frame(/** @type {number} */ nowMs) {

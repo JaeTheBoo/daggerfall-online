@@ -415,6 +415,8 @@ export const NEW_VOICE_GAP_MS = 4000;
 /** SAFE4: the public path the account service pushes a signed mute or ban order to (server/src/index.js) - the hub
  *  applies it and hands it to its target. The Worker checks the signature before the hub is woken. */
 export const SAFE_LAW_PATH = '/v1/law';
+/** The relay's door a deploy tells a restart at, ahead of it (server/src/restartNotice.js). */
+export const RESTART_PATH = '/v1/restart';
 
 /** ═══ RED1: THE SERVER'S OWN LINE ════════════════════════════════
  *
