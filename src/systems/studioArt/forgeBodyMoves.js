@@ -1,8 +1,8 @@
 // @ts-check
-// THE BODY'S MOVES IN A PERSON'S DRESS: the run, crouched still and walking, the jump, and the climb - hanging from a
-// lip, shimmying along it, climbing a face, a mantle and a vault (tools/sprite-forge). Each is five views on a cell of
-// its own. The run, the crouch and the jump are drawn with the weapon held and with it put away; the climb with it put
-// away alone, as the hands are on the wall. A look plays a move, held or worn, only where every layer it stacks there
+// THE BODY'S MOVES IN A PERSON'S DRESS: the run, crouched still and walking, the jump, the climb - hanging from a
+// lip, shimmying along it, climbing a face, a mantle and a vault - and the dodge roll (tools/sprite-forge). Each is
+// five views on a cell of its own. The run, the crouch and the jump are drawn with the weapon held and with it put
+// away; the climb and the roll with it put away alone, as the hands are on the wall or the ground. A look plays a move, held or worn, only where every layer it stacks there
 // is drawn and both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows
 // the picture it shows without the move. DFU draws no player in the world, so these are the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
@@ -13,8 +13,8 @@ import { GUN_RUNS, CROSSBOW_RUN } from './forgeGuns.js';
 const VIEWS = 5;
 /** Drawn with the weapon held and with it put away; played over the idle and the walk alone. */
 const HELD_AND_WORN = Object.freeze(['run', 'crouch_idle', 'crouch_walk', 'jump']);
-/** Drawn with the weapon put away alone; played over any table, as the hands are on the wall. */
-const WORN_ONLY = Object.freeze(['hang', 'shimmy', 'climb', 'mantle', 'vault']);
+/** Drawn with the weapon put away alone; played over any table, as the hands are on the wall or the ground. */
+const WORN_ONLY = Object.freeze(['hang', 'shimmy', 'climb', 'mantle', 'vault', 'roll']);
 /** Every body move, in the order a look's own records list them. */
 export const BODY_MOVES = Object.freeze([...HELD_AND_WORN, ...WORN_ONLY]);
 
