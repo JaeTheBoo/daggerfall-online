@@ -16775,6 +16775,18 @@
    "wrap_plated"
   ]
  },
+ "over1h": {
+  "7bf56e9a62b6": []
+ },
+ "overhaft": {
+  "c084853c3a08": []
+ },
+ "overhilt": {
+  "8f92f5470b38": []
+ },
+ "overpair": {
+  "b96988bae9c4": []
+ },
  "parry": {
   "730880fe79dc": [
    "anticlere_surcoat",
@@ -21812,6 +21824,18 @@
    "wrap_plated"
   ]
  },
+ "side1h": {
+  "04b0cfbf8f42": []
+ },
+ "sidehaft": {
+  "ae048d652093": []
+ },
+ "sidehilt": {
+  "00d91e383769": []
+ },
+ "sidepair": {
+  "16f9189d7ae2": []
+ },
  "sit": {
   "e53d82af3e80": []
  },
@@ -23677,6 +23701,18 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "thrust1h": {
+  "6660da9be6ad": []
+ },
+ "thrusthaft": {
+  "bf68d2379ba0": []
+ },
+ "thrusthilt": {
+  "fd518d7f8f66": []
+ },
+ "thrustpair": {
+  "0eaac74868cc": []
  },
  "twinguard": {
   "45db4e744eaa": [

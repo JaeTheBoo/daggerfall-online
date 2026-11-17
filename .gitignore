@@ -129,3 +129,5 @@ app/private/
 
 # a render shard's groups already drawn (tools/sprite-forge/fanout.py run), its own machine's
 *.json.done
+# and the keys' locks a render holds while it writes them
+tools/sprite-forge/keys/*.lock
