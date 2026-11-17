@@ -52,7 +52,9 @@
   "6d62bfd1d69e": []
  },
  "charm": {
-  "983600b07066": [],
+  "983600b07066": [
+   "prop_snake_basket"
+  ],
   "aecef836c306": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -67,7 +69,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_snake_basket",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -231,7 +232,9 @@
   ]
  },
  "juggle": {
-  "5e9d7d3879fb": [],
+  "5e9d7d3879fb": [
+   "prop_balls"
+  ],
   "63155174ca89": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -245,7 +248,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_balls",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
