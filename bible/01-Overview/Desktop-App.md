@@ -199,6 +199,16 @@ A build of the same shell packed for one test realm (`app/lib/realm.cjs`, `app/p
 Realm is the only one. It has its own name, app id and userData folder, so it installs beside the main app and shares
 no save, setting or session with it. It carries no game and asks the release host nothing.
 
+**Entered through its website.** A realm with an `entrance` (the Public Test Realm has one) is the realm's own
+website in one window (`app/lib/realmSite.cjs`). The window opens the site's entrance, where the player signs in
+with Discord as on the web, and the site goes on to the game. The session is the site's own, kept in the app's
+folder, so the next start goes straight in. The window carries no preload and runs sandboxed. It shows the site's
+hosts alone: any other address goes to the player's browser. The blank tab the entrance opens on the press stays
+hidden, and the address it is given, Discord's, goes to the player's browser, where Discord knows them. No
+launcher is raised, and the three parts below are not used.
+
+A realm with no entrance is played through the shell, in three parts.
+
 - **The game** comes from the realm's own host (`app/lib/realmGame.cjs`). The shell asks the host for each file the
   page asks for and keeps it under `<userData>/Realm`. A page is asked for at every load, a file with a hashed name
   once, and any other file once a build, named by the page's build tag. So the copy plays the build the realm's
@@ -260,11 +270,13 @@ no save, setting or session with it. It carries no game and asks the release hos
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,
   `test/tooling/ptr_realm.test.js` - a test realm's copy
+- `app/lib/realmSite.cjs`, `test/tooling/ptr_site.test.js` - a realm entered through its website
 
 ## Open
 
 - Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
 - `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
-- The test realm's copy: a whole sign-in and a session of play are not seen yet. Windows is built; the macOS and
-  Linux builds are not.
+- The test realm's copy: its window is seen to open the site's entrance and to hand Discord's address to the
+  browser; a whole sign-in and a session of play in it are not seen yet. Windows is built; the macOS and Linux
+  builds are not.

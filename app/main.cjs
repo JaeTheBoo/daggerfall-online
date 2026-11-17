@@ -39,11 +39,14 @@ const { pathToFileURL } = require('node:url');
 const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VSync off lifts Chromium's wait
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
+const { createRealmSite } = require('./lib/realmSite.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
 const REALM = realmOf({ pkg: require('./package.json') });
 if (REALM) process.env.DAGGER_NO_UPDATE_CHECK = '1';
+// A realm entered through its website: the one window is the site's, with no bridge and no launcher (lib/realmSite.cjs)
+const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app }) : null;
 
 // DAGGER_USER_DATA points saves/config somewhere else - the probe's
 // door (tools/appShellProbe.mjs writes into a temp dir it can read
@@ -2083,6 +2086,8 @@ ipcMain.on('launcher:act', async (e, msg) => {
 // else is refused. Same law for in-place navigation, with the dev
 // server's own origin allowed when DAGGER_DEV_URL is driving.
 app.on('web-contents-created', (_e, contents) => {
+  // a realm's site has fences of its own: its pages carry no bridge, and stay on the site
+  if (realmSite) { realmSite.fence(contents); return; }
   contents.setWindowOpenHandler(({ url }) => {
     if (launcherContents.has(contents)) return { action: 'deny' };
     if (url.startsWith('dagger://')) return { action: 'allow' };
@@ -2225,6 +2230,12 @@ ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__da
 
 app.whenReady().then(() => {
   if (!isSingleInstance) return;   // quitting; do not raise a window on the way out
+  // a realm entered through its website shows the site's entrance at once: no launcher, no bundled page
+  if (realmSite) {
+    realmSite.open();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) realmSite.open(); });
+    return;
+  }
   protocol.handle('dagger', handleDagger);
   // L1-2: the launcher is granted nothing it asks for; every other page keeps Electron's default (granted).
   // AUDIT INSTALL R2-B3: nor anything it merely CHECKS. Chromium asks two questions - the request (a prompt) and the
