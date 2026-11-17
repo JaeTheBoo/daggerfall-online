@@ -165439,31 +165439,31 @@
        84
       ]
      },
-     "block": {
+     "bowwalk": {
       "cell": [
        79,
-       111
+       114
       ],
-      "frames": 1,
+      "frames": 4,
       "root": [
        38,
-       107
+       109
       ]
      },
      "braceready": {
       "cell": [
-       67,
+       70,
        112
       ],
       "frames": 1,
       "root": [
-       33,
+       38,
        110
       ]
      },
      "bracewalk": {
       "cell": [
-       84,
+       76,
        114
       ],
       "frames": 4,
@@ -165474,52 +165474,41 @@
      },
      "breathe": {
       "cell": [
-       70,
+       75,
        112
       ],
       "frames": 4,
       "root": [
-       30,
+       35,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       76,
+       77,
        112
       ],
       "frames": 4,
       "root": [
-       39,
+       36,
        108
       ]
      },
      "climb": {
       "cell": [
-       74,
+       67,
        140
       ],
       "frames": 4,
       "root": [
-       37,
+       34,
        138
-      ]
-     },
-     "crouch_walk": {
-      "cell": [
-       94,
-       73
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       67
       ]
      },
      "death": {
       "cell": [
        225,
-       155
+       157
       ],
       "frames": 6,
       "root": [
@@ -165535,7 +165524,7 @@
       "frames": 1,
       "root": [
        112,
-       36
+       37
       ]
      },
      "guard": {
@@ -193487,6 +193476,41 @@
       ]
      }
     },
+    "plain_robes": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
+     "climb": {
+      "cell": [
+       64,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       138
+      ]
+     },
+     "drink": {
+      "cell": [
+       60,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       114
+      ]
+     }
+    },
     "plain_robes_drape": {
      "beg": {
       "cell": [
@@ -196802,6 +196826,30 @@
       "frames": 1,
       "root": [
        27,
+       138
+      ]
+     }
+    },
+    "reversible_tunic": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
+     "climb": {
+      "cell": [
+       64,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       32,
        138
       ]
      }
@@ -234624,6 +234672,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -234649,14 +234699,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -243103,6 +243154,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -243141,14 +243194,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "plain_robes_drape": [
      "walk",
@@ -244063,6 +244117,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -244088,14 +244144,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "reversible_tunic_drape": [
      "walk",
