@@ -13,7 +13,7 @@ import re
 from mathutils import Matrix, Vector
 
 from gear import STAFF_FIST, STAFF_HANDS, STAFF_POLE, STAFF_REACH, STAFF_TOP, SWORD_TIP, bow_tips
-from rig import Pose, reach, rest, solve_arm
+from rig import Pose, reach, rehinge, rest, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
 # grip and haft ('grip', 'haft', body space), the attack's fist and axe head on screen ('fist', 'head'), the axe's
@@ -635,6 +635,8 @@ def captured(name, frame, yaw):
             p.quat[j] = Quaternion(q)
     tx, ty = key['travel']
     p.root_loc = Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ Vector((tx, ty, 0.0))
+    for s in 'LR':   # baked by turns, each arm rolled onto its elbow's hinge where it is
+        rehinge(p, s)
     grounded_body(p, arms=True)
     return p
 

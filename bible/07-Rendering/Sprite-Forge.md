@@ -17,6 +17,11 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   and the mesh is thinned where it is flat. Each vertex keeps its share of each piece (`alpha`) and takes its joint
   weights from them, so the body bends at elbow, knee, hip and waist by the forge's own linear-blend skinning
   (`Skinned`). The hands, open or closed round a grip, are rigid on the hand joints (`tools/sprite-forge/rig.py`).
+- **The shoulders.** The pieces are fused with each arm spread out from the side (`anatomy.py` `SPREAD`), so the armpit
+  is a fold of its own. Then each arm is turned back down by its own weights. Fused hanging, an arm sinks into the
+  torso and the armpit fills solid, so a raised arm drags a sheet of torso after it. The torso's skin over the
+  shoulder rides the collarbone (`CLAV_TORSO`). Where the torso meets the arm, the weights are eased over a few
+  fingers' width (`SEAM_EASE`), so the shoulder bends as one round joint.
 - **The muscles.** A body's muscles are blocks (`anatomy.py` `SHARP`): a flat top and steep sides with a crease
   round each, so the light lays a line along it at a sprite's size. What is finer, Daggerfall paints on its figures'
   skin, and so does the forge (`PAINT`, `materials.py` `paint`). His lines are the crease under the pecs, the belly in
@@ -175,6 +180,11 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
+- **The arms.** `solve_arm` rolls the upper arm so the biceps faces the way the forearm bends. The elbow only hinges,
+  and the forearm takes half the hand's roll (`PRONATE`). A hand given no way of its own keeps the turn it had, so
+  what it holds stays put. A raised arm lifts the collarbone, and an upper arm that points ahead or behind swings it
+  forward or back (`_girdle`). A captured arm already moves its collarbone, so it is only rolled onto its hinge where
+  it lies (`rehinge`).
 
 - **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
   hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,

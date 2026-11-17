@@ -291,7 +291,7 @@ def retarget(pts, yaw=0.0):
         thumb = P[f'thumb_{s}'] - wr
         thumb = thumb - hand * (thumb @ hand)
         back = np.cross(thumb, hand) if s == 'L' else np.cross(hand, thumb)
-        solve_arm(pose, s, Vector(target), Vector(R0 @ pole if np.linalg.norm(pole) > 1e-4 else R0 @ np.array([0, 1, 0])),
+        solve_arm(pose, s, Vector(target), Vector(R0 @ pole if np.linalg.norm(pole) > 1e-4 else R0 @ np.array([0, 1, 0])), girdle=False,
                   hand_dir=Vector(R0 @ hand), hand_up=Vector(R0 @ back) if np.linalg.norm(back) > 1e-6 else None)
     poses.grounded(pose)
     return pose
