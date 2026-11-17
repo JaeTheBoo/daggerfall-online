@@ -1,5 +1,6 @@
 {
  "beg": {
+  "8ee938c85e6d": [],
   "cf89edbe3e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -47,9 +48,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "6d62bfd1d69e": []
  },
  "charm": {
+  "983600b07066": [],
   "aecef836c306": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -76,6 +79,7 @@
   ]
  },
  "dance": {
+  "744143107536": [],
   "8d87344deebf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -122,7 +126,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "6163289c7b4a": []
  },
  "gesture": {
   "729b9a78dfff": [
@@ -146,7 +151,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "ffc32890de7c": []
  },
  "hold": {
   "030125077d8f": [
@@ -171,7 +177,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "64ee98b38409": []
  },
  "horseidle": {
   "245f4093af8a": [
@@ -195,9 +202,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "259277be2a6d": []
  },
  "idle": {
+  "07097b5fe2dc": [],
   "4c88b8677342": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
