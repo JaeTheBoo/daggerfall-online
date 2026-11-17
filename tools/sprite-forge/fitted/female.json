@@ -259,7 +259,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -406,7 +405,8 @@
   ],
   "772091e8c7fc": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "attack_staff": {
@@ -648,7 +648,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -721,13 +720,15 @@
   ],
   "95fa4309c8eb": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -987,7 +988,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1153,7 +1153,8 @@
  "benchdrive": {
   "44e185428f88": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1393,7 +1394,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1592,7 +1592,8 @@
  "benchidle": {
   "632fe5f31749": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1832,7 +1833,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2287,7 +2287,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2417,13 +2416,15 @@
   ],
   "d35048cadfcb": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2690,7 +2691,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2818,25 +2818,29 @@
  "bowready": {
   "07db07a30c64": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3080,7 +3084,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3410,7 +3413,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3620,7 +3622,8 @@
   ],
   "8b89b14c9c90": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "braceshot": {
@@ -3866,7 +3869,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3954,7 +3956,8 @@
   ],
   "89d2002b49f5": [
    "hair_braid_cloaked",
-   "hair_long_plated_cloaked"
+   "hair_long_plated_cloaked",
+   "priest_robes"
   ]
  },
  "bracewalk": {
