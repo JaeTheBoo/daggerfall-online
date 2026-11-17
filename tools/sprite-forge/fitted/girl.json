@@ -443,7 +443,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "prop_anvil",
    "prop_hammer",
    "shoes",
    "tall_boots",
@@ -459,6 +458,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "prop_anvil",
    "shirt_long_round",
    "shirt_short_round"
   ]
