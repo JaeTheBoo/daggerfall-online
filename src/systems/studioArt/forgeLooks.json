@@ -2192,6 +2192,39 @@
       110
      ]
     },
+    "bowready": {
+     "cell": [
+      73,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      36,
+      110
+     ]
+    },
+    "bowrun": {
+     "cell": [
+      93,
+      105
+     ],
+     "frames": 4,
+     "root": [
+      46,
+      99
+     ]
+    },
+    "bowwalk": {
+     "cell": [
+      75,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      37,
+      110
+     ]
+    },
     "braceready": {
      "cell": [
       61,
@@ -101487,6 +101520,9 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -132284,6 +132320,39 @@
      "root": [
       59,
       110
+     ]
+    },
+    "bowready": {
+     "cell": [
+      75,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      37,
+      109
+     ]
+    },
+    "bowrun": {
+     "cell": [
+      95,
+      103
+     ],
+     "frames": 4,
+     "root": [
+      47,
+      97
+     ]
+    },
+    "bowwalk": {
+     "cell": [
+      77,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      38,
+      109
      ]
     },
     "braceready": {
@@ -226117,6 +226186,9 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",

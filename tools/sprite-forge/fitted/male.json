@@ -2761,6 +2761,15 @@
    "wrap_plated"
   ]
  },
+ "bowready": {
+  "7848f70a50b7": []
+ },
+ "bowrun": {
+  "7c09077ebf27": []
+ },
+ "bowwalk": {
+  "605b064525ef": []
+ },
  "braceready": {
   "45b69af8335c": [
    "anticlere_surcoat",
