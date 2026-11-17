@@ -181,6 +181,12 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
+- **The shot's string arm.** Drawn, the string fist comes back to the front of the right shoulder (`DRAW_FIST`), and
+  its elbow points straight out to the side at the shoulder's height (`DRAW_POLE`). From behind, both arms make one
+  level line, as Daggerfall's archer draws. Drawn back to the jaw, the elbow could only tuck in behind the head or
+  rise over it. The arrow runs a hand past the bow, however long the draw. Loosed, the fist stays before the chest
+  with its elbow out. Lowered, it drops to the right hip (`BOW_RIGHT`). This arm is keyed in every view and never
+  fitted.
 - **The arms.** `solve_arm` rolls the upper arm so the biceps faces the way the forearm bends. The elbow only hinges,
   and the forearm takes half the hand's roll (`PRONATE`). A hand given no way of its own keeps the turn it had, so
   what it holds stays put. A raised arm lifts the collarbone, and an upper arm that points ahead or behind swings it
