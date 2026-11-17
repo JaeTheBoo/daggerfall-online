@@ -8729,7 +8729,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "c7b67d309693": []
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8768,9 +8769,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "59043767680a": []
  },
  "guard": {
+  "814695a7e189": [],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9451,7 +9454,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "25112e2072c1": []
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9749,9 +9753,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "b89ee698a604": []
  },
  "gunrun": {
+  "c516800b3bb6": [],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10467,9 +10473,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "f77836a033d4": []
  },
  "gunwalk": {
+  "477ee98c72aa": [],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11208,7 +11216,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "6dd7ef3f587d": []
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11248,7 +11257,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "bdbb3f0a2db8": []
  },
  "horsegallop": {
   "312691a9d61e": [
@@ -11684,7 +11694,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "84907992f3cd": []
  },
  "horseidle": {
   "203178d76e23": [
@@ -12120,7 +12131,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "4476c70ac7d8": []
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12556,9 +12568,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "c7f9cbbce283": []
  },
  "hurt": {
+  "37135b01b2d3": [],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13083,6 +13097,7 @@
   ]
  },
  "hurt_bow": {
+  "266baa614b42": [],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13786,7 +13801,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "b93887217c0a": []
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14305,7 +14321,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "bec2f92506de": []
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14704,7 +14721,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "e47296246b58": []
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -15011,7 +15029,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "e67ed93c4374": []
  },
  "juggle": {
   "7f57338682b3": [
