@@ -1,6 +1,8 @@
 {
  "beg": {
-  "8ee938c85e6d": [],
+  "8ee938c85e6d": [
+   "prop_bowl"
+  ],
   "cf89edbe3e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14,7 +16,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_bowl",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -168,7 +169,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_bowl",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -178,7 +178,9 @@
    "tall_boots",
    "vest"
   ],
-  "64ee98b38409": []
+  "64ee98b38409": [
+   "prop_bowl"
+  ]
  },
  "horseidle": {
   "245f4093af8a": [
