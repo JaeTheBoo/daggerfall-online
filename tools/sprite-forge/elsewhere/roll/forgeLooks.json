@@ -106,6 +106,19 @@
       ]
      }
     },
+    "boots_fighters": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
     "boots_iron": {
      "roll": {
       "cell": [
@@ -691,6 +704,19 @@
       ]
      }
     },
+    "helm_fighters": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       97
+      ]
+     }
+    },
     "helm_iron": {
      "roll": {
       "cell": [
@@ -1232,6 +1258,9 @@
     "boots_elven": [
      "roll"
     ],
+    "boots_fighters": [
+     "roll"
+    ],
     "boots_iron": [
      "roll"
     ],
@@ -1358,6 +1387,9 @@
     "cuirass_elven": [
      "roll"
     ],
+    "cuirass_fighters": [
+     "roll"
+    ],
     "cuirass_iron": [
      "roll"
     ],
@@ -1440,6 +1472,9 @@
      "roll"
     ],
     "face_elven": [
+     "roll"
+    ],
+    "face_fighters": [
      "roll"
     ],
     "face_hooded": [
@@ -1538,6 +1573,9 @@
     "gauntlets_elven": [
      "roll"
     ],
+    "gauntlets_fighters": [
+     "roll"
+    ],
     "gauntlets_iron": [
      "roll"
     ],
@@ -1581,6 +1619,9 @@
      "roll"
     ],
     "greaves_elven": [
+     "roll"
+    ],
+    "greaves_fighters": [
      "roll"
     ],
     "greaves_iron": [
@@ -1632,6 +1673,9 @@
      "roll"
     ],
     "helm_elven": [
+     "roll"
+    ],
+    "helm_fighters": [
      "roll"
     ],
     "helm_iron": [
@@ -1764,6 +1808,9 @@
      "roll"
     ],
     "pauldrons_elven": [
+     "roll"
+    ],
+    "pauldrons_fighters": [
      "roll"
     ],
     "pauldrons_iron": [
@@ -1940,6 +1987,9 @@
     "under_elven": [
      "roll"
     ],
+    "under_fighters": [
+     "roll"
+    ],
     "under_iron": [
      "roll"
     ],
@@ -1990,6 +2040,7 @@
   "boots_dwarven": 0.07,
   "boots_ebony": 0.07,
   "boots_elven": 0.07,
+  "boots_fighters": 0.07,
   "boots_iron": 0.07,
   "boots_leather": 0.07,
   "boots_mages": 0.07,
@@ -2005,6 +2056,7 @@
   "cuirass_dwarven": 0.07,
   "cuirass_ebony": 0.07,
   "cuirass_elven": 0.07,
+  "cuirass_fighters": 0.07,
   "cuirass_iron": 0.07,
   "cuirass_leather": 0.07,
   "cuirass_mages": 0.07,
@@ -2020,6 +2072,7 @@
   "gauntlets_dwarven": 0.07,
   "gauntlets_ebony": 0.07,
   "gauntlets_elven": 0.07,
+  "gauntlets_fighters": 0.07,
   "gauntlets_iron": 0.07,
   "gauntlets_leather": 0.07,
   "gauntlets_mages": 0.07,
@@ -2035,6 +2088,7 @@
   "greaves_dwarven": 0.07,
   "greaves_ebony": 0.07,
   "greaves_elven": 0.07,
+  "greaves_fighters": 0.07,
   "greaves_iron": 0.07,
   "greaves_leather": 0.07,
   "greaves_mages": 0.07,
@@ -2050,6 +2104,7 @@
   "helm_dwarven": 0.07,
   "helm_ebony": 0.07,
   "helm_elven": 0.07,
+  "helm_fighters": 0.07,
   "helm_iron": 0.07,
   "helm_leather": 0.07,
   "helm_mages": 0.07,
@@ -2064,6 +2119,7 @@
   "pauldrons_dwarven": 0.07,
   "pauldrons_ebony": 0.07,
   "pauldrons_elven": 0.07,
+  "pauldrons_fighters": 0.07,
   "pauldrons_iron": 0.07,
   "pauldrons_leather": 0.07,
   "pauldrons_mages": 0.07,
@@ -2091,6 +2147,7 @@
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
   "boots_laced",
   "boots_leather",
@@ -2127,6 +2184,7 @@
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
   "cuirass_leather",
   "cuirass_mages",
@@ -2170,6 +2228,7 @@
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
   "gauntlets_leather",
   "gauntlets_mages",
@@ -2185,6 +2244,7 @@
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
   "greaves_leather",
   "greaves_mages",
@@ -2200,6 +2260,7 @@
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
   "helm_leather",
   "helm_mages",
@@ -2240,6 +2301,7 @@
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
   "pauldrons_leather",
   "pauldrons_mages",
@@ -2298,6 +2360,7 @@
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
   "under_leather",
   "under_mages",
@@ -12558,6 +12621,7 @@
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
   "boots_leather",
   "boots_mages",
@@ -12573,6 +12637,7 @@
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
   "cuirass_leather",
   "cuirass_mages",
@@ -12588,6 +12653,7 @@
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
   "gauntlets_leather",
   "gauntlets_mages",
@@ -12603,6 +12669,7 @@
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
   "greaves_leather",
   "greaves_mages",
@@ -12618,6 +12685,7 @@
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
   "helm_leather",
   "helm_mages",
@@ -12632,6 +12700,7 @@
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
   "pauldrons_leather",
   "pauldrons_mages",
@@ -12647,6 +12716,7 @@
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
   "under_leather",
   "under_mages",
@@ -12670,6 +12740,7 @@
   "boots_dwarven": 0.035,
   "boots_ebony": 0.035,
   "boots_elven": 0.035,
+  "boots_fighters": 0.035,
   "boots_iron": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
@@ -12706,6 +12777,7 @@
   "cuirass_dwarven": 0.035,
   "cuirass_ebony": 0.035,
   "cuirass_elven": 0.035,
+  "cuirass_fighters": 0.035,
   "cuirass_iron": 0.035,
   "cuirass_leather": 0.035,
   "cuirass_mages": 0.035,
@@ -12733,6 +12805,7 @@
   "face_dwarven": 0.0008,
   "face_ebony": 0.0008,
   "face_elven": 0.0008,
+  "face_fighters": 0.0008,
   "face_hooded": 0.0008,
   "face_iron": 0.0008,
   "face_leather": 0.0008,
@@ -12765,6 +12838,7 @@
   "gauntlets_dwarven": 0.035,
   "gauntlets_ebony": 0.035,
   "gauntlets_elven": 0.035,
+  "gauntlets_fighters": 0.035,
   "gauntlets_iron": 0.035,
   "gauntlets_leather": 0.035,
   "gauntlets_mages": 0.035,
@@ -12780,6 +12854,7 @@
   "greaves_dwarven": 0.035,
   "greaves_ebony": 0.035,
   "greaves_elven": 0.035,
+  "greaves_fighters": 0.035,
   "greaves_iron": 0.035,
   "greaves_leather": 0.035,
   "greaves_mages": 0.035,
@@ -12795,6 +12870,7 @@
   "helm_dwarven": 0.035,
   "helm_ebony": 0.035,
   "helm_elven": 0.035,
+  "helm_fighters": 0.035,
   "helm_iron": 0.035,
   "helm_leather": 0.035,
   "helm_mages": 0.035,
@@ -12835,6 +12911,7 @@
   "pauldrons_dwarven": 0.035,
   "pauldrons_ebony": 0.035,
   "pauldrons_elven": 0.035,
+  "pauldrons_fighters": 0.035,
   "pauldrons_iron": 0.035,
   "pauldrons_leather": 0.035,
   "pauldrons_mages": 0.035,
@@ -12893,6 +12970,7 @@
   "under_dwarven": 0.0008,
   "under_ebony": 0.0008,
   "under_elven": 0.0008,
+  "under_fighters": 0.0008,
   "under_iron": 0.0008,
   "under_leather": 0.0008,
   "under_mages": 0.007,
