@@ -30,7 +30,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -211,12 +210,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -237,7 +234,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -393,6 +389,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -400,11 +397,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -412,7 +413,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -433,7 +437,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -604,12 +607,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -630,7 +631,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -714,14 +714,19 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -742,7 +747,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -790,7 +794,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -923,7 +926,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -938,7 +940,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -959,7 +960,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -1136,7 +1137,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1157,7 +1161,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1328,12 +1331,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -1354,7 +1355,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -1580,7 +1580,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1751,12 +1750,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -1777,7 +1774,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -1983,6 +1979,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -1990,19 +1987,28 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2023,7 +2029,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2071,7 +2076,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -2204,7 +2208,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -2219,7 +2222,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2240,7 +2242,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2281,7 +2282,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -2388,7 +2389,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2409,7 +2413,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2607,12 +2610,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2633,7 +2634,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -2777,11 +2778,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -2789,11 +2794,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -2801,7 +2810,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "braceready": {
@@ -2824,7 +2836,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2995,12 +3006,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -3021,7 +3030,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3122,6 +3130,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -3129,7 +3138,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "bracerun": {
@@ -3152,7 +3164,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3323,12 +3334,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -3349,7 +3358,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3572,6 +3580,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -3579,7 +3588,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "braceshot": {
@@ -3602,7 +3614,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3773,12 +3784,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -3799,7 +3808,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3900,6 +3908,7 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -3907,11 +3916,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -3919,7 +3932,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -3940,7 +3956,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4111,12 +4126,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4137,7 +4150,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -4269,7 +4281,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4317,7 +4328,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -4460,7 +4470,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -4475,7 +4484,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4496,7 +4504,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -4641,18 +4648,24 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -4660,7 +4673,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4681,7 +4697,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4878,12 +4893,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4904,7 +4917,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -5019,6 +5031,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -5026,7 +5039,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5047,7 +5063,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5218,12 +5233,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -5244,7 +5257,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -5508,14 +5520,19 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5547,7 +5564,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5595,7 +5611,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -5738,7 +5753,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -5753,7 +5767,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -5774,7 +5787,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -5921,6 +5933,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -5928,7 +5941,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -5949,7 +5965,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6120,12 +6135,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -6146,7 +6159,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -6398,7 +6410,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6446,7 +6457,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -6599,14 +6609,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -6624,7 +6632,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -6645,7 +6652,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -6921,26 +6927,38 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -6972,7 +6990,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -7020,7 +7037,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -7173,14 +7189,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -7198,7 +7212,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -7219,7 +7232,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -7537,14 +7549,20 @@
  },
  "death": {
   "581a5237ba55": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7576,7 +7594,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -7650,7 +7667,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -7793,7 +7809,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -7808,7 +7823,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -7829,7 +7843,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -7976,7 +7989,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -8213,7 +8225,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8287,7 +8298,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -8430,7 +8440,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -8445,7 +8454,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -8466,7 +8474,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -8613,7 +8620,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -8778,14 +8784,20 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ]
  },
  "gesture": {
@@ -8830,14 +8842,20 @@
  },
  "guard": {
   "814695a7e189": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8858,7 +8876,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8906,7 +8923,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -9039,7 +9055,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -9054,7 +9069,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9075,7 +9089,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9116,7 +9129,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -9235,7 +9247,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9406,12 +9417,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9432,7 +9441,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9505,6 +9513,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -9512,7 +9521,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "gunreload": {
@@ -9535,7 +9547,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9706,12 +9717,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9732,7 +9741,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9805,6 +9813,7 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -9812,11 +9821,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -9824,7 +9837,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9845,7 +9861,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10016,12 +10031,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10042,7 +10055,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10257,7 +10269,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10428,12 +10439,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10454,7 +10463,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10527,6 +10535,7 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -10534,11 +10543,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -10546,7 +10559,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10567,7 +10583,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10738,12 +10753,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10764,7 +10777,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10857,7 +10869,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11028,12 +11039,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -11054,7 +11063,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -11272,6 +11280,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -11279,7 +11288,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "hold": {
@@ -11343,7 +11355,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11519,12 +11530,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -11545,7 +11554,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -11751,6 +11759,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -11758,7 +11767,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "horseidle": {
@@ -11781,7 +11793,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11957,12 +11968,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -11983,7 +11992,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -12189,6 +12197,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -12196,7 +12205,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "horsewalk": {
@@ -12219,7 +12231,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12395,12 +12406,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -12421,7 +12430,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -12627,6 +12635,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -12634,19 +12643,27 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12678,7 +12695,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12726,7 +12742,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -12869,7 +12884,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -12884,7 +12898,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -12905,7 +12918,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -13165,6 +13177,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -13172,7 +13185,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13193,7 +13209,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13390,12 +13405,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13416,7 +13429,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -13584,7 +13596,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13755,12 +13766,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13781,7 +13790,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -13863,6 +13871,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -13870,7 +13879,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "idle": {
@@ -13904,7 +13916,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13952,7 +13963,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -14095,7 +14105,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -14110,7 +14119,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -14131,7 +14139,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -14384,14 +14391,19 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "idle_bow": {
@@ -14414,7 +14426,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14611,12 +14622,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -14637,7 +14646,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -14785,6 +14793,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -14792,7 +14801,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "idle_staff": {
@@ -14815,7 +14827,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14986,12 +14997,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -15012,7 +15021,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -15094,6 +15102,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -15101,7 +15110,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "juggle": {
@@ -15147,14 +15159,20 @@
  },
  "jump": {
   "51d07517f171": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15186,7 +15204,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15234,7 +15251,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -15387,14 +15403,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -15412,7 +15426,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -15433,7 +15446,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -15813,7 +15825,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15984,12 +15995,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16010,7 +16019,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -16228,6 +16236,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -16235,19 +16244,28 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16268,7 +16286,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16316,7 +16333,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -16449,7 +16465,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -16464,7 +16479,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16485,7 +16499,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -16526,7 +16539,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -16627,18 +16639,24 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -16646,11 +16664,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -16658,19 +16680,28 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "parry": {
@@ -16704,7 +16735,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16752,7 +16782,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -16895,7 +16924,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -16910,7 +16938,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16931,7 +16958,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -17076,18 +17102,24 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -17095,7 +17127,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17116,7 +17151,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17313,12 +17347,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -17339,7 +17371,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -17431,7 +17462,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17602,12 +17632,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -17628,7 +17656,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -17777,6 +17804,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -17784,7 +17812,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "pistolreload": {
@@ -17807,7 +17838,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17978,12 +18008,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18004,7 +18032,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18153,6 +18180,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -18160,11 +18188,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -18172,7 +18204,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18193,7 +18228,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18364,12 +18398,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18390,7 +18422,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18613,6 +18644,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -18620,7 +18652,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18641,7 +18676,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18812,12 +18846,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18838,7 +18870,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19007,7 +19038,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19178,12 +19208,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -19204,7 +19232,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19353,6 +19380,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -19360,7 +19388,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "play_flute": {
@@ -19383,7 +19414,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19555,12 +19585,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -19581,7 +19609,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19652,6 +19679,7 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -19659,11 +19687,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -19671,7 +19703,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19692,7 +19727,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19863,13 +19897,11 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "lute",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -19890,7 +19922,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19963,6 +19994,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -19970,7 +20002,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -19991,7 +20026,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20162,12 +20196,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -20188,7 +20220,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -20262,6 +20293,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -20269,7 +20301,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20290,7 +20325,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20461,12 +20495,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -20487,7 +20519,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -20630,7 +20661,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20678,7 +20708,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -20831,14 +20860,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -20856,7 +20883,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -20877,7 +20903,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -21021,7 +21046,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -21197,14 +21221,21 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ]
  },
  "serve": {
@@ -21230,7 +21261,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21401,12 +21431,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -21427,7 +21455,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -21645,6 +21672,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -21652,23 +21680,32 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -21676,11 +21713,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -21688,19 +21729,28 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "sit": {
@@ -21711,14 +21761,20 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish",
+   "shield_buckler_orcish"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21739,7 +21795,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21787,7 +21842,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -21920,7 +21974,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -21935,7 +21988,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -21956,7 +22008,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -21997,7 +22048,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -22169,7 +22219,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22217,7 +22266,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -22360,7 +22408,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -22375,7 +22422,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -22396,7 +22442,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -22664,14 +22709,19 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "sweep": {
@@ -22717,14 +22767,19 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22756,7 +22811,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22804,7 +22858,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -22947,7 +23000,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -22962,7 +23014,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -22983,7 +23034,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -23159,7 +23209,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23207,7 +23256,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -23350,7 +23398,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -23365,7 +23412,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -23386,7 +23432,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -23537,30 +23582,41 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -23568,11 +23624,15 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -23580,19 +23640,28 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "twinguard": {
@@ -23615,7 +23684,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23663,7 +23731,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -23806,14 +23873,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -23831,7 +23896,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -23852,7 +23916,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -23984,14 +24047,20 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "twinmarch": {
@@ -24014,7 +24083,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24062,7 +24130,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -24205,14 +24272,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -24230,7 +24295,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -24251,7 +24315,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -24383,14 +24446,20 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "twinslash": {
@@ -24413,7 +24482,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24461,7 +24529,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -24604,14 +24671,12 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
-   "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
@@ -24629,7 +24694,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -24650,7 +24714,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -24782,14 +24845,20 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mace_dwarven_l",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "vault": {
@@ -24812,7 +24881,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24983,12 +25051,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25009,7 +25075,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25227,6 +25292,7 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -25234,7 +25300,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "walk": {
@@ -25268,7 +25337,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25316,7 +25384,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -25459,7 +25526,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -25474,7 +25540,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25495,7 +25560,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25748,18 +25812,24 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -25767,7 +25837,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25788,7 +25861,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25985,12 +26057,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26011,7 +26081,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26179,7 +26248,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26350,12 +26418,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26376,7 +26442,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26458,6 +26523,7 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -26465,7 +26531,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "warcry": {
@@ -26499,7 +26568,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26547,7 +26615,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -26690,7 +26757,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -26705,7 +26771,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26726,7 +26791,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26871,14 +26935,19 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
+   "dagger_adamantium",
    "day_gown_drape",
    "day_gown_plated",
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "warcry_bow": {
@@ -26901,7 +26970,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -27098,12 +27166,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -27124,7 +27190,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -27196,6 +27261,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -27203,7 +27269,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  },
  "xbowrun": {
@@ -27226,7 +27295,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -27403,12 +27471,10 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -27429,7 +27495,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -27622,6 +27687,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "boots_leather",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -27629,7 +27695,10 @@
    "eodoric_drape",
    "eodoric_plated",
    "kimono_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "long_skirt_slit_drape",
+   "mage_loincloth_drape",
+   "pauldrons_orcish"
   ]
  }
 }
