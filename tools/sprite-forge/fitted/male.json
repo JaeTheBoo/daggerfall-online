@@ -128,7 +128,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -252,7 +251,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -364,7 +362,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -400,10 +397,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -511,7 +516,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -635,7 +639,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -683,7 +686,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -711,7 +713,11 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -829,7 +835,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -963,7 +968,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -1056,7 +1060,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1084,7 +1087,9 @@
   ]
  },
  "beg": {
-  "2946882798a0": [],
+  "2946882798a0": [
+   "plain_robes_hooded"
+  ],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1107,7 +1112,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -1125,7 +1129,11 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1233,7 +1241,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -1357,7 +1364,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -1529,7 +1535,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1664,7 +1669,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -1788,7 +1792,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -1960,7 +1963,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1986,10 +1988,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2107,7 +2117,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -2241,7 +2250,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -2346,7 +2354,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -2374,7 +2381,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2509,7 +2520,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -2633,7 +2643,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -2734,7 +2743,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -2762,13 +2770,25 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2878,7 +2898,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -3006,7 +3025,6 @@
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -3069,7 +3087,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3095,7 +3112,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3205,7 +3226,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -3333,7 +3353,6 @@
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -3518,7 +3537,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3544,7 +3562,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3654,7 +3676,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -3782,7 +3803,6 @@
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -3845,7 +3865,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3871,10 +3890,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3982,7 +4009,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -4110,7 +4136,6 @@
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -4173,7 +4198,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -4339,7 +4363,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -4475,7 +4498,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -4574,7 +4596,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -4610,10 +4631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4747,7 +4776,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -4871,7 +4899,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -4909,7 +4936,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -4937,7 +4963,9 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "plain_robes_hooded"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4960,7 +4988,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -4978,7 +5005,11 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5086,7 +5117,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -5210,7 +5240,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -5395,7 +5424,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -5424,7 +5452,9 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "plain_robes_hooded"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5448,7 +5478,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -5466,7 +5495,11 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5605,7 +5638,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -5741,7 +5773,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -5840,7 +5871,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -5878,7 +5908,11 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5986,7 +6020,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -6110,7 +6143,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -6294,7 +6326,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -6473,7 +6504,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -6617,7 +6647,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -6848,7 +6877,6 @@
    "sword_steel_l",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -6885,10 +6913,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7037,7 +7073,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -7181,7 +7216,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -7412,7 +7446,6 @@
    "sword_steel_l",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -7473,7 +7506,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -7488,10 +7520,16 @@
    "tall_boots",
    "vest"
   ],
-  "c7fd81233672": []
+  "c7fd81233672": [
+   "plain_robes_hooded"
+  ]
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7656,7 +7694,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -7792,7 +7829,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -8058,7 +8094,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -8118,7 +8153,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -8134,7 +8168,9 @@
    "tall_boots",
    "vest"
   ],
-  "4fefb00b2fc1": []
+  "4fefb00b2fc1": [
+   "plain_robes_hooded"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [
@@ -8301,7 +8337,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -8437,7 +8472,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -8703,7 +8737,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -8739,7 +8772,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8764,7 +8801,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -8779,10 +8815,16 @@
    "tall_boots",
    "vest"
   ],
-  "59043767680a": []
+  "59043767680a": [
+   "plain_robes_hooded"
+  ]
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8900,7 +8942,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -9034,7 +9075,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -9139,7 +9179,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -9275,7 +9314,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -9399,7 +9437,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -9438,7 +9475,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9464,7 +9500,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9574,7 +9614,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -9698,7 +9737,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -9737,7 +9775,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9763,10 +9800,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9874,7 +9919,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -9998,7 +10042,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -10159,7 +10202,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -10294,7 +10336,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -10418,7 +10459,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -10457,7 +10497,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -10483,10 +10522,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10594,7 +10641,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -10718,7 +10764,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -10757,7 +10802,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -10892,7 +10936,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -11016,7 +11059,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -11200,7 +11242,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -11226,7 +11267,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11251,7 +11296,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -11267,7 +11311,9 @@
    "tall_boots",
    "vest"
   ],
-  "bdbb3f0a2db8": []
+  "bdbb3f0a2db8": [
+   "plain_robes_hooded"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [
@@ -11377,7 +11423,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -11506,7 +11551,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -11678,7 +11722,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -11704,7 +11747,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11814,7 +11861,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -11943,7 +11989,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -12115,7 +12160,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -12141,7 +12185,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12251,7 +12299,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -12380,7 +12427,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -12552,7 +12598,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -12578,10 +12623,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12720,7 +12773,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -12856,7 +12908,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -13067,7 +13118,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -13106,7 +13156,11 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13240,7 +13294,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -13364,7 +13417,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -13477,7 +13529,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -13613,7 +13664,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -13737,7 +13787,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -13785,7 +13834,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -13811,7 +13859,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13952,7 +14004,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -14086,7 +14137,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -14295,7 +14345,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -14331,7 +14380,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14467,7 +14520,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -14591,7 +14643,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -14704,7 +14755,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -14731,7 +14781,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14841,7 +14895,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -14965,7 +15018,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -15013,7 +15065,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -15039,7 +15090,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15064,7 +15119,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -15080,10 +15134,16 @@
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "plain_robes_hooded"
+  ]
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15232,7 +15292,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -15376,7 +15435,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -15607,7 +15665,6 @@
    "sword_steel_l",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -15646,7 +15703,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "plain_robes_hooded"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15669,7 +15728,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -15686,7 +15744,9 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "plain_robes_hooded"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15709,7 +15769,6 @@
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -15837,7 +15896,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -15961,7 +16019,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -16145,7 +16202,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -16171,10 +16227,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16292,7 +16356,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -16426,7 +16489,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -16531,7 +16593,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -16560,16 +16621,32 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "formal_cloak_hooded_drape",
+   "plain_robes_hooded",
+   "toga"
+  ]
  },
  "parry": {
   "2de141161334": [

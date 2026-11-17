@@ -162404,17 +162404,6 @@
      }
     },
     "formal_cloak_hooded_drape": {
-     "attack_axe": {
-      "cell": [
-       102,
-       126
-      ],
-      "frames": 6,
-      "root": [
-       55,
-       123
-      ]
-     },
      "attack_staff": {
       "cell": [
        103,
@@ -162461,12 +162450,12 @@
      },
      "block": {
       "cell": [
-       77,
+       79,
        114
       ],
       "frames": 1,
       "root": [
-       38,
+       40,
        110
       ]
      },
@@ -162481,20 +162470,53 @@
        114
       ]
      },
-     "braceready": {
+     "bowready": {
       "cell": [
-       68,
+       75,
        116
       ],
       "frames": 1,
       "root": [
-       33,
+       37,
+       113
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       95,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       103
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       114
+      ]
+     },
+     "braceready": {
+      "cell": [
+       64,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       31,
        114
       ]
      },
      "braceshot": {
       "cell": [
-       104,
+       97,
        116
       ],
       "frames": 6,
@@ -162505,34 +162527,34 @@
      },
      "bracewalk": {
       "cell": [
-       74,
+       70,
        118
       ],
       "frames": 4,
       "root": [
-       39,
+       34,
        113
       ]
      },
      "breathe": {
       "cell": [
-       67,
+       71,
        117
       ],
       "frames": 4,
       "root": [
-       32,
+       34,
        113
       ]
      },
      "breathe_bow": {
       "cell": [
-       63,
+       78,
        117
       ],
       "frames": 4,
       "root": [
-       28,
+       41,
        113
       ]
      },
@@ -162549,12 +162571,12 @@
      },
      "climb": {
       "cell": [
-       65,
+       64,
        140
       ],
       "frames": 4,
       "root": [
-       30,
+       31,
        138
       ]
      },
@@ -162583,7 +162605,7 @@
      "death": {
       "cell": [
        225,
-       144
+       162
       ],
       "frames": 6,
       "root": [
@@ -162594,7 +162616,7 @@
      "fallen": {
       "cell": [
        225,
-       47
+       97
       ],
       "frames": 1,
       "root": [
@@ -162604,34 +162626,34 @@
      },
      "guard": {
       "cell": [
-       67,
+       69,
        114
       ],
       "frames": 1,
       "root": [
-       33,
+       35,
        111
       ]
      },
      "gunready": {
       "cell": [
-       61,
+       64,
        116
       ],
       "frames": 1,
       "root": [
-       30,
+       31,
        114
       ]
      },
      "gunreload": {
       "cell": [
-       67,
+       69,
        117
       ],
       "frames": 4,
       "root": [
-       33,
+       35,
        115
       ]
      },
@@ -162659,13 +162681,24 @@
      },
      "gunwalk": {
       "cell": [
-       79,
+       69,
        118
       ],
       "frames": 4,
       "root": [
        34,
        113
+      ]
+     },
+     "hang": {
+      "cell": [
+       62,
+       140
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       138
       ]
      },
      "horsegallop": {
@@ -162725,7 +162758,7 @@
      },
      "idle": {
       "cell": [
-       63,
+       64,
        116
       ],
       "frames": 1,
@@ -162736,7 +162769,7 @@
      },
      "idle_bow": {
       "cell": [
-       67,
+       68,
        116
       ],
       "frames": 1,
@@ -162780,13 +162813,35 @@
      },
      "march": {
       "cell": [
-       70,
+       77,
        118
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        113
+      ]
+     },
+     "over1h": {
+      "cell": [
+       87,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       119
+      ]
+     },
+     "overpair": {
+      "cell": [
+       83,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       119
       ]
      },
      "parry": {
@@ -193739,6 +193794,41 @@
       "root": [
        34,
        109
+      ]
+     }
+    },
+    "plain_robes_hooded": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
+     "climb": {
+      "cell": [
+       64,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       138
+      ]
+     },
+     "drink": {
+      "cell": [
+       60,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       114
       ]
      }
     },
@@ -234270,6 +234360,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -234284,6 +234378,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -234309,14 +234405,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "formal_cloak_hooded_plated": [
      "walk",
@@ -243251,6 +243348,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -243265,6 +243366,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -243303,14 +243406,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "plain_robes_hooded_drape": [
      "walk",
@@ -252228,6 +252332,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -252242,6 +252350,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -252267,14 +252377,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "toga_drape": [
      "walk",
