@@ -130,8 +130,9 @@ class _Limb:
     outline beside it, where what stands off it shows. A make's places are metres past the riser, `riser` along the
     line, stretched `k` times along a longer span (`z`)."""
 
-    def __init__(self, c, w, a, b, x, seen, riser=0.0, k=1.0):
+    def __init__(self, c, w, a, b, x, seen, riser=0.0, k=1.0, swell=1.0):
         self.c, self.w, self.a, self.b, self.x = c, w, a, b, x
+        self.swell = swell   # the share of a sleeve's growth past the limb's girth it keeps
         self.s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
         self.belly = seen == 'belly'
         self.riser, self.k = riser, k
@@ -160,9 +161,10 @@ class _Limb:
         """A sleeve round the limb: a ring at each (place, growth) row, the limb's girth that many times there and a
         hair proud of it."""
         secs = [self.sec(self.z(p)) for p, _ in rows]
+        grows = [1.0 + (g - 1.0) * self.swell for _, g in rows]
         m = tube([s[0] for s in secs], [s[2] for s in secs], [s[4] for s in secs],
-                 [s[3] * g + lift for s, (_, g) in zip(secs, rows)],
-                 [s[5] * g + lift for s, (_, g) in zip(secs, rows)], n=n, radius=radius)
+                 [s[3] * g + lift for s, g in zip(secs, grows)],
+                 [s[5] * g + lift for s, g in zip(secs, grows)], n=n, radius=radius)
         return facets(*m) if flat else m
 
     def band(self, p, long, grow, n=8, bevel=0.3):
@@ -617,10 +619,10 @@ def look(metal):
     return LOOK[metal]
 
 
-def grip(lk, r, g):
+def grip(lk, r, g, cap=CAP):
     """The grip's dressing in first person, about the bow's axis (+Z): the metal's warhammer's haft work, as its staff's
     pole wears it, from the wrap's middle up to its upper collar at `g` (`r` the wrap's girth), and its mirror down to
-    the lower. [(vertices, triangles, stuff)]"""
+    the lower, its reach held near `cap` times the wrap's girth. [(vertices, triangles, stuff)]"""
     work = lk.get('grip')
     if not work:
         return []
@@ -630,22 +632,24 @@ def grip(lk, r, g):
     for v, t, m in work(H):
         v, t = np.asarray(v, float).copy(), np.asarray(t)
         reach = np.hypot(v[:, 0], v[:, 1])
-        cap = CAP * r
-        far = reach > cap
-        v[far, :2] *= ((cap + (reach[far] - cap) * SQUEEZE) / reach[far])[:, None]
+        cap_r = cap * r
+        far = reach > cap_r
+        v[far, :2] *= ((cap_r + (reach[far] - cap_r) * SQUEEZE) / reach[far])[:, None]
         out += [(v, t, HAMMER_STUFF[m]), (v * np.array([1.0, 1.0, -1.0]), t[:, ::-1], HAMMER_STUFF[m])]
     return out
 
 
-def limb(lk, c, w, a, b, x, seen='belly', span=SEEN, riser=0.0, own=None):
+def limb(lk, c, w, a, b, x, seen='belly', span=SEEN, riser=0.0, own=None, swell=1.0):
     """A limb in look `lk`: along its line `c` (its back `w`, its half-width `a` and half-thickness `b` at each point,
     `x` its across), the stave and its work, which runs `span` metres past the riser at `riser` along the line (SEEN's
     places stretched along it): [(vertices, triangles, stuff)]. `seen` is the face the eye meets (_Limb). Its stuffs
-    are its own with `own` (first person's, by default), else folded onto a sprite bow's (PLAIN)."""
+    are its own with `own` (first person's, by default), else folded onto a sprite bow's (PLAIN). `swell` is the share
+    a make keeps of its own stave's width and thickness over the fitted bow's, and of its sleeves' flare."""
     c, w, x = np.asarray(c, float), np.asarray(w, float), np.asarray(x, float)
-    a, b = a * lk.get('width', 1.0), b * lk.get('thick', 1.0)
+    a = a * (1.0 + (lk.get('width', 1.0) - 1.0) * swell)
+    b = b * (1.0 + (lk.get('thick', 1.0) - 1.0) * swell)
     k = span / SEEN
-    L = _Limb(c, w, a, b, x, seen, riser, k)
+    L = _Limb(c, w, a, b, x, seen, riser, k, swell)
     stuff = 'metal' if lk.get('metal') else 'wood'
     th = (2 * np.pi * lk.get('twist', 0.0) * L.s / SEEN)[:, None]   # its section turned `twist` times along SEEN
     us, ws = np.cos(th) * x + np.sin(th) * w, np.cos(th) * w - np.sin(th) * x
