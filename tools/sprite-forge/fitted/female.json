@@ -58,7 +58,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -107,7 +106,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -144,7 +142,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -404,7 +401,10 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
@@ -457,7 +457,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -506,7 +505,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -534,7 +532,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -721,10 +718,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ],
@@ -775,7 +779,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -834,7 +837,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -862,7 +864,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -1150,6 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ],
@@ -1200,7 +1204,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -1249,7 +1252,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1277,7 +1279,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -1589,6 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ],
@@ -1639,7 +1643,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -1688,7 +1691,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1716,7 +1718,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -2074,7 +2075,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -2133,7 +2133,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2161,7 +2160,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -2414,12 +2412,18 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "shield_kite_ebony"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "slung_shield_kite_iron"
   ],
   "eb3fa7164734": [
@@ -2490,7 +2494,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -2545,7 +2548,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2573,7 +2575,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -2815,24 +2816,36 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l"
   ],
   "b38f981e6d7b": [
@@ -2882,7 +2895,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -2931,7 +2943,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2959,7 +2970,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -3213,7 +3223,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -3262,7 +3271,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -3290,7 +3298,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -3616,6 +3623,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -3669,7 +3679,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -3718,7 +3727,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -3746,7 +3754,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -3952,6 +3959,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l"
   ]
  },
@@ -4003,7 +4013,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -4052,7 +4061,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -4080,7 +4088,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -4286,12 +4293,18 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ],
@@ -4353,7 +4366,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -4412,7 +4424,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -4449,7 +4460,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -4776,7 +4786,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -4831,7 +4840,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -4859,7 +4867,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -5036,7 +5043,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,6 +5096,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -5136,7 +5150,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -5185,7 +5198,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -5213,7 +5225,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -5641,7 +5652,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -5700,7 +5710,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -5737,7 +5746,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -5996,13 +6004,19 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -6054,7 +6068,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -6103,7 +6116,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -6131,7 +6143,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -6457,7 +6468,10 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -6521,7 +6535,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -6590,7 +6603,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -6627,7 +6639,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -7084,7 +7095,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -7153,7 +7163,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -7190,7 +7199,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -7588,7 +7596,10 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -7718,7 +7729,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -7783,7 +7793,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -7820,7 +7829,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -8243,7 +8251,10 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -8375,7 +8386,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -8440,7 +8450,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -8477,7 +8486,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -8900,7 +8908,10 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -9000,7 +9011,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -9059,7 +9069,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -9087,7 +9096,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -9341,6 +9349,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "shield_kite_ebony"
   ]
@@ -9393,7 +9404,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -9442,7 +9452,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -9470,7 +9479,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -9648,10 +9656,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9699,7 +9715,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -9748,7 +9763,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -9776,7 +9790,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -10003,7 +10016,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -10052,7 +10064,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -10080,7 +10091,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -10379,12 +10389,19 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10432,7 +10449,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -10481,7 +10497,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -10509,7 +10524,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -10736,7 +10750,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -10785,7 +10798,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -10813,7 +10825,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -10991,10 +11002,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -11046,7 +11064,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -11095,7 +11112,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -11123,7 +11139,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -11491,6 +11506,9 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ],
@@ -11541,7 +11559,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -11590,7 +11607,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -11618,7 +11634,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -11981,7 +11996,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -12030,7 +12044,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -12058,7 +12071,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -12373,12 +12385,18 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ],
@@ -12429,7 +12447,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -12478,7 +12495,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -12506,7 +12522,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -12880,7 +12895,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -12939,7 +12953,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -12976,7 +12989,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -13346,7 +13358,10 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -13421,7 +13436,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -13476,7 +13490,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -13504,7 +13517,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -13757,6 +13769,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "slung_shield_kite_iron"
   ]
  },
@@ -13808,7 +13823,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -13857,7 +13871,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -13885,7 +13898,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -14072,7 +14084,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14133,7 +14149,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -14192,7 +14207,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -14229,7 +14243,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -14594,7 +14607,10 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -14669,7 +14685,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -14724,7 +14739,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -14752,7 +14766,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -15005,11 +15018,18 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "slung_shield_kite_iron"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15057,7 +15077,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -15106,7 +15125,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -15134,7 +15152,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -15369,7 +15386,10 @@
  },
  "jump": {
   "049aefe03809": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -15433,7 +15453,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -15502,7 +15521,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -15539,7 +15557,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -16031,6 +16048,9 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -16082,7 +16102,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -16131,7 +16150,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -16159,7 +16177,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -16528,7 +16545,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -16587,7 +16603,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -16615,7 +16630,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -16869,12 +16883,18 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "shield_kite_ebony"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
@@ -16882,19 +16902,28 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
@@ -16958,7 +16987,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -17017,7 +17045,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -17054,7 +17081,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -17313,13 +17339,20 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17387,7 +17420,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -17442,7 +17474,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -17470,7 +17501,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -17650,6 +17680,9 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ],
@@ -17700,7 +17733,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -17749,7 +17781,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -17777,7 +17808,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -18032,6 +18062,9 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ],
@@ -18082,7 +18115,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -18131,7 +18163,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18159,7 +18190,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -18414,6 +18444,9 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -18465,7 +18498,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -18514,7 +18546,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18542,7 +18573,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -18914,7 +18944,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -18963,7 +18992,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18991,7 +19019,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -19244,12 +19271,18 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ],
@@ -19300,7 +19333,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -19349,7 +19381,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19377,7 +19408,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -19631,7 +19661,11 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19679,7 +19713,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -19728,7 +19761,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19757,7 +19789,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -19935,7 +19966,11 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19983,7 +20018,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -20032,7 +20066,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -20060,7 +20093,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -20239,7 +20271,11 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20287,7 +20323,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -20336,7 +20371,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -20364,7 +20398,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -20590,7 +20623,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -20639,7 +20671,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -20667,7 +20698,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -20844,7 +20874,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20949,7 +20983,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -21018,7 +21051,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -21055,7 +21087,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -21496,7 +21527,10 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -21509,6 +21543,9 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -21560,7 +21597,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -21609,7 +21645,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -21637,7 +21672,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -21960,6 +21994,9 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
@@ -21967,19 +22004,28 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
@@ -21992,6 +22038,9 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "shield_kite_ebony"
   ],
@@ -22042,7 +22091,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -22101,7 +22149,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -22129,7 +22176,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -22488,7 +22534,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -22547,7 +22592,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -22584,7 +22628,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -22964,7 +23007,10 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -23075,7 +23121,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -23134,7 +23179,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -23171,7 +23215,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -23430,7 +23473,10 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
@@ -23494,7 +23540,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -23553,7 +23598,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -23590,7 +23634,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -23855,13 +23898,19 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
@@ -23869,25 +23918,37 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "slung_shield_kite_iron"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ],
@@ -23938,7 +23999,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -24007,7 +24067,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -24035,7 +24094,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -24293,6 +24351,9 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ],
@@ -24343,7 +24404,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -24412,7 +24472,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -24440,7 +24499,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -24744,7 +24802,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -24813,7 +24870,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -24841,7 +24897,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -25097,12 +25152,18 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "vault": {
   "739646c18831": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
@@ -25154,7 +25215,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -25203,7 +25263,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25231,7 +25290,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -25611,7 +25669,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -25670,7 +25727,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25707,7 +25763,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -26072,7 +26127,10 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l",
    "sheath_staff_dwarven",
@@ -26081,6 +26139,9 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "slung_shield_kite_iron"
   ],
   "8ea972335550": [
@@ -26150,7 +26211,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -26205,7 +26265,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26233,7 +26292,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -26487,7 +26545,11 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26535,7 +26597,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -26584,7 +26645,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26612,7 +26672,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -26859,7 +26918,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -26918,7 +26976,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26955,7 +27012,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -27214,13 +27270,20 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "champion_straps",
+   "face_mages",
    "flail_steel",
+   "gauntlets_elven",
    "mace_iron",
    "scabbard_dagger_silver_l"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27288,7 +27351,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -27343,7 +27405,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -27371,7 +27432,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -27597,7 +27657,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -27652,7 +27711,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -27680,7 +27738,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -27977,6 +28034,9 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "champion_straps",
+   "face_mages",
+   "gauntlets_elven",
    "sheath_staff_dwarven",
    "slung_shield_kite_iron"
   ]
