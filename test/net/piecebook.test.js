@@ -19,7 +19,8 @@ import {
   giveVerdict,
   handedOut,
   stackKeyOf,
-  pieceBookOf, boughtNoted, soldRoomOf } from '../../src/net/realm/pieceBook.js';
+  pieceBookOf, boughtNoted, soldRoomOf, fieldsFilled } from '../../src/net/realm/pieceBook.js';
+import { setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -57,6 +58,40 @@ test('piece book: what a piece is, and what its print reads', () => {
   assert.equal(onlyFell(sword(U(1), { trappedSoulType: 5 }), sword(U(1), { trappedSoulType: null })), true);
   assert.equal(onlyFell(sword(U(1)), sword(U(1), { trappedSoulType: 5 })), false);
   assert.equal(onlyFell(sword(U(1), { poisonType: 3 }), sword(U(1), { poisonType: -1 })), true);
+});
+
+test('piece book: a piece held with no name or no worth, filled as its template fills it, is the same piece; any other name or worth is a change (mutants: the fill refused)', () => {
+  // the shapes the home held: a quest's letter minted with no worth, a looted recipe minted with no name
+  const letter = { uid: U(70), group: 'UselessItems2', templateIndex: 279, material: 0, flags: 0, variant: 0, message: 1040, stackCount: 1, name: 'Parchment', maxCondition: 1, currentCondition: 1 };
+  const recipe = { uid: U(71), group: 'MiscItems', templateIndex: 278, potionRecipeKey: 4975678, value: 50, maxCondition: 1, currentCondition: 1 };
+  for (const was of [letter, recipe]) {
+    const now = setItemFields(structuredClone(was));
+    assert.notEqual(printOf(was), printOf(now), 'the page\'s setter tells the piece whole (guard)');
+    assert.equal(fieldsFilled(was, now), true);
+    const v = powerVerdict(null, was, now, { lawful: lawfulItem });
+    assert.deepEqual([v.ok, v.why], [true, undefined], `${was.name ?? 'the recipe'}: kept, and no word of a change`);
+  }
+  assert.equal(setItemFields(structuredClone(letter)).value, 0);
+  assert.equal(setItemFields(structuredClone(recipe)).name, 'Potion Recipe');
+  // a worth or a name that is not the template's own is still the page's word
+  assert.equal(powerVerdict(null, letter, { ...letter, value: 5000 }, { lawful: lawfulItem }).ok, false, 'a letter priced by its page');
+  assert.equal(powerVerdict(null, recipe, { ...recipe, name: 'Recipe of Kings' }, { lawful: lawfulItem }).ok, false, 'a recipe named by its page');
+  // and a fill beside another change is that change
+  assert.equal(powerVerdict(null, letter, { ...setItemFields(structuredClone(letter)), message: 9 }, { lawful: lawfulItem }).ok, false);
+  // a piece that holds both is filled by nothing
+  assert.equal(fieldsFilled({ ...letter, value: 0 }, { ...letter, value: 1 }), false);
+});
+
+test('piece book: a stack held with no name, named by its page as its template names it, is no row risen; a name of the page\'s own still is (mutants: the template\'s name no name of the record)', () => {
+  // the shape the home held for seven characters: empty bottles minted with no name
+  const bottles = (/** @type {number} */ n, /** @type {any} */ more = {}) => ({ group: 'UselessItems1', templateIndex: 83, material: 0, flags: 0, variant: 0, message: 0, stackCount: n, value: 0, maxCondition: 1, currentCondition: 1, ...more });
+  assert.equal(setItemFields(bottles(1)).name, 'Glass Bottle', 'the page\'s setter names them (guard)');
+  const page = { items: [bottles(4, { name: 'Glass Bottle' })] };
+  const kept = packSettled(page, { items: [bottles(4)] }, null, { on: true, mint: () => U(9) });
+  assert.deepEqual([kept.said, kept.laid, page.items[0].name, page.items[0].stackCount], [{}, 0, 'Glass Bottle', 4], 'nothing said, nothing laid back, the name stands');
+  const own = { items: [bottles(4, { name: 'Bottle of Kings' })] };
+  const said = packSettled(own, { items: [bottles(4)] }, null, { on: true, mint: () => U(9) });
+  assert.deepEqual([said.said['stack-row'], own.items[0].name], [1, undefined], 'a name of the page\'s own is the record\'s to refuse');
 });
 
 test('piece book: an arrival, as a table', () => {

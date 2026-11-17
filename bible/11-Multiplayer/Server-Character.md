@@ -691,6 +691,12 @@ home keeps it even where it holds the item rules. A second rise is no mend paid.
 piece left at a counter (`repairData`) rises by that act alone. A rise no act paid for is refused, with the home's
 wear sent back, even where the home only watches the rest of the wear.
 
+**A piece told whole.** A piece minted with no name or no worth, a quest's letter or a looted recipe, is named and
+priced by its page's field setter at the next load. That is no change of power: the home works the same fill out
+from the piece's template and takes that alone (`pieceBook.js` `fieldsFilled`). Any other name or worth is still
+the page's word. A stack held with no name takes its template's name as one of its own, so a row its page named
+so is no row risen.
+
 **A mend in the field** (`src/net/realm/mendLaw.js`). A piece used up to mend others is told at once as an offer of
 that piece with `used` 1 and `on`, the pieces it mended (`src/systems/mendTold.js`, the pack watch's `packMended`).
 The home gives the used piece up for nowhere and writes each named piece in `rp`, with the most its cause mends it

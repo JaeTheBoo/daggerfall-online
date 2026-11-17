@@ -8,6 +8,7 @@
 import { possessedItemLists, standingHolders } from '../../systems/item/possessedItems.js';
 import { isStackable, isGoldPieces, stackOpen } from '../../systems/inventory.js';
 import { leafRowStacks } from '../../systems/item/lawLeafRows.js';
+import { setItemFields } from '../../systems/item/itemTemplates.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
 import { proofValid } from './proofBook.js';
@@ -477,6 +478,32 @@ export function giveVerdict(book, ask) {
   return { book: pieceBookOf(b), ok: true };
 }
 
+/** The name the game's field setter gives a piece that has none, or nothing where it gives none. @param {any} it */
+function templateNameOf(it) {
+  try {
+    return setItemFields(it)?.name;
+  } catch {
+    return undefined;
+  }
+}
+/**
+ * Whether `now` is `was` with only a name or a worth it lacked filled in, each as the game's own field setter fills
+ * it from the piece's template (item/itemTemplates.js setItemFields). A piece minted with neither, a quest's letter
+ * or a looted recipe, is named and priced by its page at the next load: the home works the same fill out and takes
+ * that alone, so any other name or worth is still a change. @param {any} was @param {any} now
+ */
+export function fieldsFilled(was, now) {
+  if (!record(was) || !record(now) || (was.name !== undefined && was.value !== undefined)) return false;
+  let set = null;
+  try {
+    set = setItemFields(was);
+  } catch {
+    return false;
+  }
+  const whole = { ...was, ...(was.name === undefined && set?.name !== undefined ? { name: set.name } : {}), ...(was.value === undefined && set?.value !== undefined ? { value: set.value } : {}) };
+  return printOf(whole) === printOf(now);
+}
+
 /**
  * A change of a held piece's power answered: `was` the piece as the home holds it, `it` as the page has it. A piece
  * that only fell is accepted. Any other change is the page's word: accepted and counted where the home only watches,
@@ -488,12 +515,14 @@ export function powerVerdict(book, was, it, { lawful, log = false }) {
   const b = pieceBookOf(book) ?? {};
   const uid = uidOf(it);
   if (!uid || !record(was) || !lawful(it)) return { book: pieceBookOf(b), ok: false, why: 'law' };
-  if (!onlyFell(was, it) && !log) return { book: pieceBookOf(b), ok: false, why: 'source' };
-  if (!onlyFell(was, it)) unproved(b, uid);
+  // a name or a worth the piece lacked, filled as its own template fills it, is the same piece told whole
+  const same = onlyFell(was, it) || fieldsFilled(was, it);
+  if (!same && !log) return { book: pieceBookOf(b), ok: false, why: 'source' };
+  if (!same) unproved(b, uid);
   b.up = [...(b.up ?? []).filter(([u]) => u !== uid), /** @type {[string, string]} */ ([uid, printOf(it)])].slice(
     -ACCEPTED_MAX,
   );
-  return { book: pieceBookOf(b), ok: true, ...(onlyFell(was, it) ? {} : { why: 'power' }) };
+  return { book: pieceBookOf(b), ok: true, ...(same ? {} : { why: 'power' }) };
 }
 
 /**
@@ -809,6 +838,8 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
       const s = e.shapes.get(shapeOf(r)) ?? { rec: r, names: new Set() };
       if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;
       s.names.add(r.name);
+      // a record minted with no name is named by its page's field setter: that name is the record's own too
+      if (r.name === undefined) s.names.add(templateNameOf(r));
       e.shapes.set(shapeOf(r), s);
     }
   };

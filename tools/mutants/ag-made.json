@@ -155,8 +155,8 @@
   {
     "name": "MEND-5-the-kit-from-the-wear-the-save-held",
     "file": "src/net/realm/mendLaw.js",
-    "old": "    const have = toldOf(book, uid) ?? t.currentCondition;",
-    "new": "    const have = t.currentCondition;",
+    "old": "    const told = toldOf(book, uid) ?? t.currentCondition;",
+    "new": "    const told = t.currentCondition;",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
