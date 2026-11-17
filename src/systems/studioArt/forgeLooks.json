@@ -149731,6 +149731,17 @@
      }
     },
     "casual_cloak_skirted": {
+     "block": {
+      "cell": [
+       81,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       107
+      ]
+     },
      "braceready": {
       "cell": [
        67,
@@ -149744,41 +149755,52 @@
      },
      "bracewalk": {
       "cell": [
-       75,
+       71,
        114
       ],
       "frames": 4,
       "root": [
-       38,
+       36,
        109
       ]
      },
      "breathe": {
       "cell": [
-       63,
+       68,
        112
       ],
       "frames": 4,
       "root": [
-       29,
+       32,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       62,
+       67,
        112
       ],
       "frames": 4,
       "root": [
-       29,
+       32,
        108
+      ]
+     },
+     "climb": {
+      "cell": [
+       69,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       138
       ]
      },
      "death": {
       "cell": [
        225,
-       132
+       154
       ],
       "frames": 6,
       "root": [
@@ -149789,7 +149811,7 @@
      "fallen": {
       "cell": [
        225,
-       60
+       89
       ],
       "frames": 1,
       "root": [
@@ -149799,51 +149821,73 @@
      },
      "gunready": {
       "cell": [
-       67,
+       69,
        112
       ],
       "frames": 1,
       "root": [
-       32,
+       34,
        110
       ]
      },
      "gunreload": {
       "cell": [
-       69,
+       73,
        110
       ],
       "frames": 4,
       "root": [
-       33,
+       36,
        108
       ]
      },
      "gunwalk": {
       "cell": [
-       71,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        109
       ]
      },
      "hang": {
       "cell": [
-       58,
+       66,
        140
       ],
       "frames": 1,
       "root": [
-       27,
+       30,
        138
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       74,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
       ]
      },
      "idle": {
       "cell": [
-       64,
+       67,
        111
       ],
       "frames": 1,
@@ -149854,13 +149898,35 @@
      },
      "march": {
       "cell": [
-       74,
+       76,
        114
       ],
       "frames": 4,
       "root": [
-       35,
+       37,
        109
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       84,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       41,
+       119
+      ]
+     },
+     "overpair": {
+      "cell": [
+       82,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       119
       ]
      },
      "pistolready": {
@@ -211216,6 +211282,39 @@
        110
       ]
      },
+     "bowready": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       109
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       95,
+       104
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       97
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       109
+      ]
+     },
      "braceready": {
       "cell": [
        63,
@@ -211621,6 +211720,39 @@
       "root": [
        34,
        109
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       83,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       41,
+       119
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       83,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       41,
+       119
+      ]
+     },
+     "overpair": {
+      "cell": [
+       81,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       119
       ]
      },
      "parry": {
@@ -229033,6 +229165,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -229047,6 +229183,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -229072,14 +229210,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "casual_dress": [
      "walk",
@@ -229454,6 +229593,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -229468,6 +229611,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -229493,14 +229638,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "coif": [
      "walk",
@@ -248970,6 +249116,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -248984,6 +249134,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -249022,14 +249174,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "short_skirt_drape": [
      "walk",
