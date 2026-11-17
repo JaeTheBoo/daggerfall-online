@@ -1,0 +1,12 @@
+[
+ {
+  "name": "RESTVITALS-said-as-they-stand",
+  "file": "src/ui/restWindow.js",
+  "old": "(Number.isFinite(Number(v)) ? Math.floor(Number(v)) : 0);",
+  "new": "(Number.isFinite(Number(v)) ? Number(v) : 0);",
+  "tests": [
+   "test/ui/ol2.test.js"
+  ],
+  "why": "a health that holds a fraction is printed with all its decimals in the rest and loiter windows"
+ }
+]

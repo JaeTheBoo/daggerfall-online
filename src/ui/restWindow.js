@@ -169,6 +169,12 @@ export const restArtLoaded = () => !!_art;
 /** LOITER-ANYWHERE: what an act's refusal adds - Loiter in its place (3, or the RestLoiter binding). */
 export const LOITER_OFFER_LINE = '3 - Loiter instead';
 
+/** A vital as a rest's window says it: whole, rounded down, so a health of 31.7 reads 31 and is never said full
+ *  before it is. A value that is no number reads 0. @param {unknown} v */
+export const restVital = (v) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : 0);
+/** The three vitals as a rest's window says them, whole. @param {{ health?: unknown, maxHealth?: unknown, fatigue?: unknown, magicka?: unknown }} v */
+export const restVitalsLine = (v) => `Health ${restVital(v.health)}/${restVital(v.maxHealth)}  Fatigue ${restVital(v.fatigue)}  Magicka ${restVital(v.magicka)}`;
+
 export function restClockLine(worldMinutes, { loiter = false } = {}) {
   const d = dateFromClassicMinutes(worldMinutes);
   const two = (n) => String(n).padStart(2, '0');
@@ -884,7 +890,7 @@ export class RestWindow {
       `${st.texture === 'hoursPast' ? 'Hours passed' : 'Hours remaining'}: ${st.hours}`,
     ];
     if (Number.isFinite(st.worldMinutes)) lines.push(restClockLine(st.worldMinutes, { loiter: this.mode === 'loiter' }));
-    if (v) lines.push(`Health ${v.health}/${v.maxHealth}  Fatigue ${v.fatigue}  Magicka ${v.magicka}`);
+    if (v) lines.push(restVitalsLine(v));
     lines.push('', 'Esc - stop');
     return lines;
   }
@@ -934,7 +940,7 @@ export class RestWindow {
     // the running page gives.
     const v = this.deps.vitals?.();
     if (v) {
-      shadowText(renderer, font, `Health ${v.health}/${v.maxHealth}  Fatigue ${v.fatigue}  Magicka ${v.magicka}`,
+      shadowText(renderer, font, restVitalsLine(v),
         m, 0, REST_PANEL_Y + REST_COUNTER_RECT[3] + 8, { align: 'center', w: NATIVE_W });
     }
     // OL2: the world's clock, under the vitals, while the shared clock stands (RESTX2: the pace half is gone)
