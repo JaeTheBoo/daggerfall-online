@@ -364,7 +364,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -400,13 +399,15 @@
    "anticlere_surcoat_drape",
    "flail_mithril",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -689,7 +690,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -716,7 +716,8 @@
   "0daf15c0f55d": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1063,7 +1064,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1133,7 +1133,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1538,7 +1539,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1965,7 +1965,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1991,14 +1990,16 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "shield_kite_steel"
+   "shield_kite_steel",
+   "under_brotherhood"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2357,7 +2358,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2384,7 +2384,8 @@
   "180ccb2e8b1c": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2746,7 +2747,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2773,21 +2773,24 @@
   "7848f70a50b7": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_crossbow_mithril_kite"
+   "sheath_crossbow_mithril_kite",
+   "under_brotherhood"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_crossbow_mithril_kite"
+   "sheath_crossbow_mithril_kite",
+   "under_brotherhood"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_crossbow_mithril_kite"
+   "sheath_crossbow_mithril_kite",
+   "under_brotherhood"
   ]
  },
  "braceready": {
@@ -3090,7 +3093,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3115,7 +3117,8 @@
   "d08f839045e3": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "bracerun": {
@@ -3539,7 +3542,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3565,7 +3567,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "braceshot": {
@@ -3868,7 +3871,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3893,14 +3895,16 @@
   "3936cfae159b": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4201,7 +4205,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -4598,7 +4601,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -4634,13 +4636,15 @@
    "anticlere_surcoat_drape",
    "flail_mithril",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4939,7 +4943,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5009,7 +5012,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5428,7 +5432,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5499,7 +5502,8 @@
    "anticlere_surcoat_drape",
    "flail_mithril",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5874,7 +5878,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5912,7 +5915,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6329,7 +6333,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -6879,7 +6882,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -6916,7 +6918,8 @@
    "flail_mithril",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "crouch_walk": {
@@ -6925,7 +6928,8 @@
    "flail_mithril",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7450,7 +7454,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -7531,7 +7534,8 @@
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
    "sheath_dagger_silver_l",
-   "shield_kite_steel"
+   "shield_kite_steel",
+   "under_brotherhood"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -8097,7 +8101,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -8737,7 +8740,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -8775,7 +8777,8 @@
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
    "sheath_dagger_silver_l",
-   "shield_kite_steel"
+   "shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "gesture": {
@@ -8823,7 +8826,8 @@
   "814695a7e189": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "shield_kite_steel"
+   "shield_kite_steel",
+   "under_brotherhood"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9183,7 +9187,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -9479,7 +9482,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -9503,7 +9505,8 @@
   ],
   "25112e2072c1": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "gunreload": {
@@ -9779,7 +9782,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -9803,14 +9805,16 @@
   ],
   "b89ee698a604": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_crossbow_mithril_kite"
+   "sheath_crossbow_mithril_kite",
+   "under_brotherhood"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10205,7 +10209,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -10501,7 +10504,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -10525,13 +10527,15 @@
   ],
   "f77836a033d4": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10805,7 +10809,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -11244,7 +11247,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -11270,7 +11272,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "hold": {
@@ -11724,7 +11727,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -11750,7 +11752,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "horseidle": {
@@ -12162,7 +12165,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -12188,7 +12190,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "horsewalk": {
@@ -12600,7 +12603,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -12626,7 +12628,8 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "hurt": {
@@ -12635,7 +12638,8 @@
    "flail_mithril",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -13122,7 +13126,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13159,7 +13162,8 @@
   "266baa614b42": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13533,7 +13537,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13838,7 +13841,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13862,7 +13864,8 @@
   ],
   "b93887217c0a": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "idle": {
@@ -14346,7 +14349,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -14383,7 +14385,8 @@
    "flail_mithril",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "idle_bow": {
@@ -14759,7 +14762,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -14784,7 +14786,8 @@
   "e47296246b58": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "idle_staff": {
@@ -15069,7 +15072,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -15093,7 +15095,8 @@
   ],
   "e67ed93c4374": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "juggle": {
@@ -15144,7 +15147,8 @@
    "flail_mithril",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15669,7 +15673,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16204,7 +16207,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16230,14 +16232,16 @@
    "anticlere_surcoat_drape",
    "pauldrons_silver",
    "sheath_crossbow_mithril_kite",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "shield_kite_steel"
+   "shield_kite_steel",
+   "under_brotherhood"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16597,7 +16601,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16624,7 +16627,8 @@
   "eb7f144f99a9": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "overhaft": {
@@ -16632,21 +16636,24 @@
    "anticlere_surcoat_drape",
    "flail_mithril",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "anticlere_surcoat_drape",
    "pauldrons_silver",
-   "sheath_dagger_silver_l"
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "parry": {
@@ -16781,7 +16788,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -16969,7 +16975,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -17025,7 +17030,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -17059,13 +17063,17 @@
   ],
   "56d40d871302": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17364,7 +17372,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -17661,7 +17668,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -17736,7 +17742,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -17760,7 +17765,9 @@
   ],
   "551848e311b8": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "pistolreload": {
@@ -18037,7 +18044,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -18112,7 +18118,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18136,13 +18141,18 @@
   ],
   "945202fe948b": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18442,7 +18452,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -18472,7 +18481,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -18564,7 +18572,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18590,7 +18597,9 @@
  "pistolshot": {
   "038c1297251a": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18865,7 +18874,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -18940,7 +18948,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19237,7 +19244,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -19312,7 +19318,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19336,7 +19341,9 @@
   ],
   "7570949ec933": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "play_flute": {
@@ -19611,7 +19618,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19635,13 +19641,15 @@
   ],
   "e1bf8c687e31": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19914,7 +19922,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19940,7 +19947,8 @@
  "play_recorder": {
   "33c42d861474": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20213,7 +20221,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20239,7 +20246,8 @@
  "play_tambourine": {
   "042303e85096": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "under_brotherhood"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20512,7 +20520,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20718,7 +20725,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -20945,7 +20951,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -20975,7 +20980,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -21018,7 +21022,6 @@
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
-   "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
@@ -21147,7 +21150,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -21181,7 +21183,12 @@
   ],
   "ceaa60d5dc30": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "serve": {
@@ -21483,7 +21490,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -21513,7 +21519,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -21605,7 +21610,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -21629,31 +21633,43 @@
   ],
   "5230e6a19d78": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "sit": {
@@ -21665,7 +21681,9 @@
  "slash": {
   "33e034dc92b3": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "shield_kite_steel",
+   "under_brotherhood"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21964,7 +21982,6 @@
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
-   "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
@@ -22026,7 +22043,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22224,7 +22240,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -22443,7 +22458,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -22473,7 +22487,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -22591,7 +22604,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22625,7 +22637,11 @@
   ],
   "86e2bcc28d17": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "sweep": {
@@ -22673,7 +22689,10 @@
  "swing2h": {
   "54f75fccfe1d": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22806,7 +22825,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -22994,7 +23012,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -23050,7 +23067,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23215,7 +23231,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -23409,7 +23424,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -23465,7 +23479,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23499,28 +23512,43 @@
   ],
   "3b42e0b50e29": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "anticlere_surcoat_drape",
-   "pauldrons_silver"
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "twinguard": {
@@ -23788,7 +23816,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -23841,7 +23868,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -23896,7 +23922,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23919,7 +23944,10 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "twinmarch": {
@@ -24187,7 +24215,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24240,7 +24267,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -24295,7 +24321,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24318,7 +24343,10 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "twinslash": {
@@ -24586,7 +24614,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24639,7 +24666,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -24694,7 +24720,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24717,7 +24742,10 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "vault": {
@@ -24945,7 +24973,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25017,7 +25044,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -25047,7 +25073,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -25139,7 +25164,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25162,7 +25186,11 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "walk": {
@@ -25297,7 +25325,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -25431,7 +25458,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25516,7 +25542,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -25546,7 +25571,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -25650,7 +25674,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25683,12 +25706,20 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25940,7 +25971,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25985,7 +26015,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -26064,7 +26093,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26312,7 +26340,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26370,7 +26397,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26393,7 +26419,9 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "warcry": {
@@ -26528,7 +26556,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -26662,7 +26689,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26717,7 +26743,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -26773,7 +26798,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26806,7 +26830,11 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "flail_mithril",
+   "pauldrons_silver",
+   "sheath_dagger_silver_l",
+   "under_brotherhood"
   ]
  },
  "warcry_bow": {
@@ -27060,7 +27088,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -27108,7 +27135,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -27131,7 +27157,9 @@
    "wrap_plated"
   ],
   "97c888080be7": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "under_brotherhood"
   ]
  },
  "xbowrun": {
@@ -27365,7 +27393,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -27425,7 +27452,6 @@
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
-   "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
@@ -27534,7 +27560,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -27557,7 +27582,10 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
-   "anticlere_surcoat_drape"
+   "anticlere_surcoat_drape",
+   "pauldrons_silver",
+   "sheath_crossbow_mithril_kite",
+   "under_brotherhood"
   ]
  }
 }
