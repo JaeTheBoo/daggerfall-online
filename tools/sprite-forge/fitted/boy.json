@@ -1,6 +1,7 @@
 {
  "beg": {
   "8ee938c85e6d": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -18,7 +19,6 @@
    "tall_boots"
   ],
   "cf89edbe3e57": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -28,7 +28,6 @@
  },
  "carry": {
   "2dc4edbf171b": [
-   "anticlere_surcoat",
    "belt",
    "prop_yoke",
    "shirt_long_round",
@@ -37,6 +36,7 @@
    "vest"
   ],
   "6d62bfd1d69e": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -55,6 +55,7 @@
  },
  "charm": {
   "983600b07066": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -72,7 +73,6 @@
    "tall_boots"
   ],
   "aecef836c306": [
-   "anticlere_surcoat",
    "belt",
    "flute",
    "shirt_long_round",
@@ -83,6 +83,7 @@
  },
  "dance": {
   "744143107536": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -99,7 +100,6 @@
    "tall_boots"
   ],
   "8d87344deebf": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -109,7 +109,6 @@
  },
  "drink": {
   "47b6b2fbb84b": [
-   "anticlere_surcoat",
    "belt",
    "prop_bottle",
    "shirt_long_round",
@@ -118,6 +117,7 @@
    "vest"
   ],
   "6163289c7b4a": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -136,7 +136,6 @@
  },
  "gesture": {
   "729b9a78dfff": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -144,6 +143,7 @@
    "vest"
   ],
   "ffc32890de7c": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -162,7 +162,6 @@
  },
  "hold": {
   "030125077d8f": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -170,6 +169,7 @@
    "vest"
   ],
   "64ee98b38409": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -189,7 +189,6 @@
  },
  "horseidle": {
   "245f4093af8a": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -197,6 +196,7 @@
    "vest"
   ],
   "259277be2a6d": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -215,6 +215,7 @@
  },
  "idle": {
   "07097b5fe2dc": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -231,7 +232,6 @@
    "tall_boots"
   ],
   "4c88b8677342": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -241,6 +241,7 @@
  },
  "juggle": {
   "5e9d7d3879fb": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -258,7 +259,6 @@
    "tall_boots"
   ],
   "63155174ca89": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -268,6 +268,7 @@
  },
  "kneel": {
   "3cf2df77bf8a": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -284,7 +285,6 @@
    "tall_boots"
   ],
   "acfa2b1f0d94": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -294,7 +294,6 @@
  },
  "lean_cane": {
   "897a4e75f67e": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -302,6 +301,7 @@
    "vest"
   ],
   "f17597315428": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -321,7 +321,6 @@
  },
  "play_flute": {
   "3f4b5e2a6bdc": [
-   "anticlere_surcoat",
    "belt",
    "flute",
    "shirt_long_round",
@@ -330,6 +329,7 @@
    "vest"
   ],
   "cc4d7255a1c4": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -348,6 +348,7 @@
  },
  "play_lute": {
   "3b3ff6df9772": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -365,7 +366,6 @@
    "tall_boots"
   ],
   "a44a9b3495c7": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -375,6 +375,7 @@
  },
  "play_recorder": {
   "92722ac013d8": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -391,7 +392,6 @@
    "tall_boots"
   ],
   "e9f985599761": [
-   "anticlere_surcoat",
    "belt",
    "recorder",
    "shirt_long_round",
@@ -402,7 +402,6 @@
  },
  "play_tambourine": {
   "ac88417ad751": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -411,6 +410,7 @@
    "vest"
   ],
   "bfca25cdd47c": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -429,7 +429,6 @@
  },
  "pray": {
   "eaf963158c12": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
@@ -437,6 +436,7 @@
    "vest"
   ],
   "f1fbbea11448": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -455,7 +455,6 @@
  },
  "smith": {
   "5324727179ce": [
-   "anticlere_surcoat",
    "belt",
    "prop_anvil",
    "prop_hammer",
@@ -465,6 +464,7 @@
    "vest"
   ],
   "7b3c6312dca1": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -483,6 +483,7 @@
  },
  "sweep": {
   "22f1d6973475": [
+   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "boots",
    "boots_laced",
@@ -500,7 +501,6 @@
    "tall_boots"
   ],
   "3bd4ecf371ce": [
-   "anticlere_surcoat",
    "belt",
    "shirt_long_round",
    "shirt_long_v",
