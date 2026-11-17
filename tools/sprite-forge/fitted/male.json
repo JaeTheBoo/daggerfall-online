@@ -173,7 +173,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -186,7 +185,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -399,12 +397,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "8475f7f25435": [
@@ -559,7 +561,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -572,7 +573,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -879,7 +881,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -892,7 +893,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -1129,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -1285,7 +1287,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -1298,7 +1299,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -1713,7 +1713,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -1726,7 +1725,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -1988,6 +1986,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -1995,6 +1995,8 @@
  },
  "block": {
   "504c1ea0a943": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -2160,7 +2162,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -2173,7 +2174,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -2381,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ],
@@ -2563,7 +2565,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -2576,7 +2577,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -2770,6 +2770,8 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -2777,6 +2779,8 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -2784,6 +2788,8 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -2942,7 +2948,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -2955,7 +2960,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -3114,6 +3118,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -3270,7 +3276,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -3283,7 +3288,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -3562,6 +3566,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -3720,7 +3726,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -3733,7 +3738,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -3892,11 +3896,15 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "885aa121e547": [
@@ -4051,7 +4059,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -4064,7 +4071,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -4407,7 +4413,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -4420,7 +4425,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -4632,12 +4636,16 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "8489418765b8": [
@@ -4818,7 +4826,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -4831,7 +4838,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -5004,6 +5010,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -5160,7 +5168,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -5173,7 +5180,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -5493,6 +5499,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -5679,7 +5687,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -5692,7 +5699,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -5906,6 +5912,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -6062,7 +6070,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -6075,7 +6082,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -6546,7 +6552,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -6559,7 +6564,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -6909,6 +6913,8 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -6918,6 +6924,8 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -7117,7 +7125,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -7130,7 +7137,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -7522,6 +7528,8 @@
  },
  "death": {
   "581a5237ba55": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -7736,7 +7744,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -7749,7 +7756,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -8377,7 +8383,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -8390,7 +8395,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -8767,6 +8771,8 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -8815,6 +8821,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -8980,7 +8988,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -8993,7 +9000,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -9353,7 +9359,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -9366,7 +9371,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -9497,6 +9501,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -9653,7 +9659,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -9666,7 +9671,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -9797,11 +9801,15 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -9958,7 +9966,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -9971,7 +9978,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -10375,7 +10381,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -10388,7 +10393,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -10519,11 +10523,15 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "582e054ad6dc": [
@@ -10678,7 +10686,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -10691,7 +10698,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -10975,7 +10981,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -10988,7 +10993,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -11262,6 +11266,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -11461,7 +11467,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -11474,7 +11479,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -11741,6 +11745,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -11899,7 +11905,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -11912,7 +11917,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -12179,6 +12183,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -12337,7 +12343,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -12350,7 +12355,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -12617,6 +12621,8 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -12624,6 +12630,8 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -12812,7 +12820,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -12825,7 +12832,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -13150,6 +13156,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ],
@@ -13331,7 +13339,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -13344,7 +13351,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -13702,7 +13708,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -13715,7 +13720,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -13855,6 +13859,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -14042,7 +14048,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -14055,7 +14060,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -14373,6 +14377,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -14558,7 +14564,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -14571,7 +14576,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -14776,6 +14780,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
@@ -14933,7 +14939,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -14946,7 +14951,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -15086,6 +15090,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -15132,6 +15138,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -15331,7 +15339,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -15344,7 +15351,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -15931,7 +15937,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -15944,7 +15949,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -16218,6 +16222,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -16225,6 +16231,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -16390,7 +16398,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -16403,7 +16410,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -16612,6 +16618,8 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -16619,12 +16627,16 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -16632,6 +16644,8 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -16821,7 +16835,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -16834,7 +16847,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -17046,12 +17058,16 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "b3c4e9347098": [
@@ -17232,7 +17248,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -17245,7 +17260,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -17528,7 +17542,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -17541,7 +17554,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -17747,6 +17759,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
@@ -17904,7 +17918,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -17917,7 +17930,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -18123,12 +18135,16 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -18285,7 +18301,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -18298,7 +18313,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -18577,6 +18591,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ],
@@ -18732,7 +18748,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -18745,7 +18760,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19104,7 +19118,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -19117,7 +19130,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19323,6 +19335,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
@@ -19481,7 +19495,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -19494,7 +19507,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19623,11 +19635,15 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "lute",
    "straps_cross"
   ],
@@ -19783,7 +19799,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -19796,7 +19811,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19927,6 +19941,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "ef27fd77abbb": [
@@ -20081,7 +20097,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -20094,7 +20109,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -20226,6 +20240,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ],
   "3e2d0a11ff54": [
@@ -20380,7 +20396,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -20393,7 +20408,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -20757,7 +20771,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -20770,7 +20783,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -21164,6 +21176,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -21327,7 +21341,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -21340,7 +21353,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -21614,6 +21626,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -21621,6 +21635,8 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -21628,12 +21644,16 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -21641,6 +21661,8 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -21654,6 +21676,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -21819,7 +21843,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -21832,7 +21855,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -22265,7 +22287,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -22278,7 +22299,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -22611,6 +22631,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -22660,6 +22682,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ],
@@ -22846,7 +22870,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -22859,7 +22882,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -23255,7 +23277,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -23268,7 +23289,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -23486,12 +23506,16 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -23499,12 +23523,16 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross",
    "sword_dwarven"
@@ -23512,6 +23540,8 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -23690,7 +23720,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -23703,7 +23732,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -23911,6 +23939,8 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -24089,7 +24119,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -24102,7 +24131,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -24310,6 +24338,8 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -24488,7 +24518,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -24501,7 +24530,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -24709,6 +24737,8 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven",
    "sword_orcish_short_l"
@@ -24867,7 +24897,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -24880,7 +24909,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -25154,6 +25182,8 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
@@ -25343,7 +25373,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -25356,7 +25385,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -25674,6 +25702,8 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross",
@@ -25682,6 +25712,8 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_ebony",
    "straps_cross"
   ],
@@ -25863,7 +25895,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -25876,7 +25907,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -26234,7 +26264,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -26247,7 +26276,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -26387,6 +26415,8 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -26574,7 +26604,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -26587,7 +26616,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -26799,6 +26827,8 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross",
    "sword_dwarven"
   ]
@@ -26982,7 +27012,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -26995,7 +27024,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -27125,6 +27153,8 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "greaves_steel",
+   "helm_brotherhood",
    "straps_cross"
   ]
  },
@@ -27287,7 +27317,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -27300,7 +27329,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -27549,6 +27577,8 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_thunderlock",
    "slung_shield_tower_ebony",
    "straps_cross"
