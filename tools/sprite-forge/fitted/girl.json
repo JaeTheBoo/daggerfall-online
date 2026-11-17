@@ -50,7 +50,9 @@
   "8797496f46e0": []
  },
  "charm": {
-  "b410d89c1317": [],
+  "b410d89c1317": [
+   "prop_snake_basket"
+  ],
   "f7f758153b4d": [
    "belt",
    "boots",
@@ -67,7 +69,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_snake_basket",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
