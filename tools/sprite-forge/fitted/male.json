@@ -25209,7 +25209,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -25306,7 +25305,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -25582,7 +25580,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -25596,7 +25593,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -25651,7 +25647,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -25668,7 +25663,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -25711,10 +25705,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "axe_silver",
+   "face_hooded",
+   "sheath_pistolet_l",
+   "sheath_thunderlock_gilded",
+   "slung_shield_tower_orcish",
+   "sword_mithril"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "face_hooded",
+   "sheath_pistolet_l",
+   "slung_shield_tower_orcish"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25832,7 +25837,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -26016,7 +26020,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -26073,7 +26076,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -26205,7 +26207,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -26419,7 +26420,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "face_hooded"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26437,7 +26440,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -26534,7 +26536,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -26746,7 +26747,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26786,7 +26786,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -26831,7 +26830,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "axe_silver",
+   "face_hooded",
+   "sheath_pistolet_l",
+   "sword_mithril"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26951,7 +26955,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -27155,7 +27158,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "face_hooded"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27255,7 +27260,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -27487,7 +27491,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -27542,7 +27545,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -27580,6 +27582,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "face_hooded",
+   "sheath_thunderlock_gilded",
+   "slung_shield_tower_orcish"
+  ]
  }
 }
