@@ -23950,6 +23950,9 @@
  },
  "twinguard": {
   "418f17242985": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ],
   "45db4e744eaa": [
@@ -24228,7 +24231,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -24284,7 +24286,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -24293,7 +24294,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -24355,6 +24355,9 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ],
   "83cc9c6daf24": [
@@ -24633,7 +24636,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -24689,7 +24691,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -24698,7 +24699,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25035,7 +25035,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -25091,7 +25090,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -25100,7 +25098,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25160,13 +25157,19 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
  "vault": {
   "739646c18831": [
+   "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel"
   ],
   "84a24b9ef826": [
@@ -25405,7 +25408,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -25525,7 +25527,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -25534,7 +25535,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -25892,7 +25892,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -26025,7 +26024,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -26034,7 +26032,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -26135,15 +26132,21 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "plain_robes_hooded",
    "sheath_dagger_steel",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel"
   ],
   "8ea972335550": [
@@ -26408,7 +26411,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -26458,7 +26460,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -26467,7 +26468,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -26549,7 +26549,11 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26786,7 +26790,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -26805,7 +26808,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -26814,7 +26816,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -27142,7 +27143,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -27198,7 +27198,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -27207,7 +27206,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -27278,11 +27276,18 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27545,7 +27550,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -27565,7 +27569,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -27574,7 +27577,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -27854,7 +27856,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -27949,7 +27950,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -27958,7 +27958,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -28038,8 +28037,11 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel"
   ]
  }

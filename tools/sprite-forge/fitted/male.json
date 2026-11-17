@@ -21618,16 +21618,24 @@
   ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21636,7 +21644,9 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "casual_cloak_hooded_drape"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21667,7 +21677,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -22022,7 +22031,9 @@
   ]
  },
  "smith": {
-  "5120021e4ed5": [],
+  "5120021e4ed5": [
+   "casual_cloak_hooded_drape"
+  ],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22030,7 +22041,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -23512,7 +23522,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -23877,7 +23886,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23910,7 +23921,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -24275,7 +24285,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24308,7 +24320,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -24673,7 +24684,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24706,7 +24719,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -25117,7 +25129,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "walk": {
   "785088d1c03e": [
