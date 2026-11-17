@@ -65,6 +65,7 @@ import { layoutMessageBox, drawMessageBox, messageBoxHit, messageBoxArtLoaded, M
 import { noticeFrame, noticeRelease } from './enhanced/enhancedNotice.js';   // ENH-NOTICE2: the window's own click-anywhere box, as the enhanced panel
 import { isEnhanced } from '../systems/uiSkin.js';   // CLK4: the enhanced skin's rest is a veil, not a wall
 import { dateFromClassicMinutes } from '../systems/gameDate.js';
+import { loiterDone } from '../systems/loiterHome.js';   // a loiter's hours told to the character's home
 import { REST_ACT_TEXT, ambushNight, actAtChannelEnd, channelBroken, channelHealTick, campNightStep } from '../systems/rest/restAct.js';   // REST1: the act's words   // AUDIT REST-PARTY A2: and the night it runs   // OL2: the world's clock, read for the counter page
 
 /** CLK4 (the Clock arc): on the ENHANCED skin the resting page is a
@@ -740,6 +741,8 @@ export class RestWindow {
     // does not), and DFU calls RemoveExpiredRentedRooms right there -
     // the landlord clears the room as the player wakes.
     if (result.rentExpired) this.deps.onRentExpired?.();
+    // a loiter's hours are told to the character's home, which counts them for a training session's wait
+    if (this.mode === 'loiter' && !result.died) void loiterDone(this.session?.totalHours ?? 0);
     if (this.mode !== 'loiter' && (this.session?.totalHours ?? 0) >= 6) this.deps.onNightSlept?.();   // REST2: a night slept (six hours, RaiseSkills' own night) spends your own camp's charge
     this.endLines = result.died ? null
       : (result.text ? [result.text, ...(result.extra ? [result.extra] : [])] : (this.deps.endLines?.(result.textId) ?? null));   // REST1: a short rest says when a night may pass again

@@ -9,6 +9,8 @@ import { setSkillRecentlyIncreased } from './skills.js';
 import { checkForLevelUp } from './advancement.js';
 import { milestoneAt, SKILL_SOFT_CAP } from './skillSoftcap.js';
 import { ACT_NOT_KEPT } from '../net/realm/actKinds.js';
+import { heldWaitMs } from './heldWaits.js';
+import { hudText } from './notify.js';
 
 /** @typedef {(entity: any, minutes?: number, rolls?: () => number, onLevelUp?: ((e: any) => unknown) | null,
  *  onMastery?: ((id: number) => void) | null, onRaise?: ((id: number) => void) | null,
@@ -47,6 +49,19 @@ export function toldPass(before) {
 /** A refusal that says the realm did not keep the ask: away, busy or with no checkpoint yet. @param {unknown} why */
 const notKept = (why) => why === 'offline' || (typeof why === 'string' && ACT_NOT_KEPT.includes(why));
 
+/** The line for a raise the home's wait holds, by the minutes the home told are left. @param {number} ms */
+export const raiseWaitLine = (ms) => {
+  const m = Math.ceil(Math.max(0, ms) / 60_000);
+  return m > 0 ? `Your skills can rise again in about ${m} ${m === 1 ? 'minute' : 'minutes'}. What you earned is kept.` : 'Your skills can rise at your next rest. What you earned is kept.';
+};
+function raiseWaitSaid() {
+  try {
+    hudText(raiseWaitLine(heldWaitMs('raise')));
+  } catch (e) {
+    console.warn('[realm] the raise wait was not said', e);
+  }
+}
+
 /**
  * The raise asked of the home, and `present` run with the told pass once it is kept. False when no home plays the
  * character: the page then runs DFU's pass itself. @param {any} entity @param {(pass: Pass) => unknown} present
@@ -60,6 +75,8 @@ export function raiseThroughHome(entity, present, again = true) {
     if (done || out.why === 'timeout') return true;
     done = true;
     if (out.ok) present(toldPass(before));
+    // the home's raise wait holds it: said, with the wait the home told beside its answer
+    else if (out.why === 'soon') raiseWaitSaid();
     else if (again && notKept(out.why)) raiseThroughHome(entity, present, false);
     return true;
   };

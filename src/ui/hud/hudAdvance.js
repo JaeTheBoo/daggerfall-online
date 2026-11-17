@@ -43,7 +43,7 @@ export function setHudPauseAt(fn) {
 export const ADV_WORDS = Object.freeze({
   skillTitle: 'Skills ready',
   skillLine: (n) =>
-    `${n === 1 ? 'One skill has' : `${n} skills have`} earned a rise. Rest or travel to raise ${n === 1 ? 'it' : 'them'}.`,
+    `${n === 1 ? 'One skill has' : `${n} skills have`} earned a rise. Rest to raise ${n === 1 ? 'it' : 'them'}.`,
   starsTitle: 'Firmament stars',
   starsLine: (stars, craft) => {
     const parts = [];

@@ -544,7 +544,7 @@ export function createHomeSession({
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }
     // each answer tells the held waits anew, and one that tells none says every wait is open
-    if (f.t === 'ckd' || f.t === 'did') toldWaits(f.w);
+    if (f.t === 'ckd' || f.t === 'did' || f.t === 'loitered') toldWaits(f.w);
     if (f.t === 'sentenced') {
       try { session.onSentenced?.(f); } catch (e) { console.warn('[realm] the sentence handler failed', e); }
     }
@@ -953,6 +953,18 @@ export function createHomeSession({
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [], ws: Array.isArray(f.ws) ? f.ws : [], un: Array.isArray(f.un) ? f.un : [] };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
+     * A loiter's whole hours told to the home (net/realm/heldClock.js heldLoitered), which counts them for a training
+     * session's wait. Answers `{ ok: true }`, or `{ ok: false, why }` as `gain` does. @param {number} hours
+     */
+    async loiter(hours) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'loiter', q, h: hours });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'loitered' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true ? { ok: true } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
      * The sheet's slice told to the home (net/realm/sheetSlice.js): the pieces worn and the effects on the character,

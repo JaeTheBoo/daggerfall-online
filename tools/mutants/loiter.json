@@ -1,0 +1,32 @@
+[
+ {
+  "name": "LOITER-raise-opened-by-a-loiter",
+  "file": "src/net/realm/heldClock.js",
+  "old": "raise: held.raise == null ? null : held.raise + n, lo: held.seconds };",
+  "new": "raise: held.raise, lo: held.seconds };",
+  "tests": [
+   "test/net/heldclock_loiter.test.js"
+  ],
+  "why": "a loiter opens a raise, so skills rise as fast as a page loiters"
+ },
+ {
+  "name": "LOITER-told-by-words-alone",
+  "file": "src/net/realm/heldClock.js",
+  "old": "  held.lo == null || held.seconds - held.lo >= Math.max(0, Math.floor(hours * HELD_LOITER_SECONDS_PER_HOUR) - 1);",
+  "new": "  true;",
+  "tests": [
+   "test/net/heldclock_loiter.test.js"
+  ],
+  "why": "a page opens a session's wait by sending loiters it never played"
+ },
+ {
+  "name": "LOITER-skills-ready-on-the-pages-word",
+  "file": "src/systems/advancement.js",
+  "old": "  if (heldWaitMs('raise') > 0) return 0;",
+  "new": "",
+  "tests": [
+   "test/systems/skillsready_home.test.js"
+  ],
+  "why": "Skills ready shows while the home will refuse the raise"
+ }
+]

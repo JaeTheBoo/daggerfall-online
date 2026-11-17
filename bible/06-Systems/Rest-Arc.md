@@ -10,7 +10,8 @@ R key.
 **Rest points.** A lit fire (a placed Campfire, a tent's fire, a dungeon's campfire, a world brazier or hearth), a bed
 where DFU lets the player rest (a rented room, an owned house, a ship, a guild hall, a dungeon's bed), or a laid
 Bedroll as the poor substitute. The R key rests at the point in reach, or says where one is needed. The rest window's
-hours, "rest until healed" and loitering are gone online.
+hours and "rest until healed" are gone online. Loitering stays, a key away in the act and in its refusal: it moves the
+character's own clock and a training session's wait, never a raise's or a night's.
 
 **The act** (`src/systems/rest/restAct.js`). The player holds still for `REST_CHANNEL_SECONDS` (6; a Bedroll 10). A
 blow, a foe arriving, or the fire or Bedroll going interrupts it. The night is the timed rest's own `RestSession` run in

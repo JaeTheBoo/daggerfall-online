@@ -885,3 +885,50 @@ test("home skill acts: with no seat that plays it, a session and a lesson carry 
   assert.deepEqual(rooms, [['interior:m5.3#2', { ci: a.character, wr: 'interior:m5.3' }]]);
   assert.equal(asks.at(-1).body.a.u, 30);
 });
+
+test("home loiter: a loiter told passes for a session's wait and no other; one told sooner than it could have run, or of no whole hours, is not taken (mutants: the raise's mark left behind; the live check gone)", async () => {
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const { HELD_LOITER_HOURS_MOST } = await import('../../src/net/realm/heldClock.js');
+  const AR = SKILLS.Archery;
+  const { judge, player, seat, act } = await stood();
+  judge.answer = (b) =>
+    b.k === 'raise' ? { ok: true, set: { lastSkillCheckTime: OWN } } : b.k === 'train' ? { ok: true, set: { timeOfLastSkillTraining: OWN } } : { ok: true, set: {} };
+  const a = await player('Aldric', makeup({ classicMinutes: OWN }));
+  const { home, ws } = await seat(a);
+  const held = () => home.held.heldClock;
+  const loiter = async (/** @type {any} */ m) => {
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'loiter', ...m }));
+    return ws.last('loitered');
+  };
+  later(60_000);
+  await act(home, ws, 1, 'raise', {});
+  assert.equal(ws.last('did').ok, true);
+  await home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${a.character}`, { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'seat', room: 'interior:m12.3', on: true }) }));
+  await act(home, ws, 2, 'train', { g: 'Akatosh', k: AR, f: 1, i: '00000000000000a1' });
+  assert.equal(ws.last('did').ok, true);
+  await act(home, ws, 3, 'train', { g: 'Akatosh', k: AR, f: 1, i: '00000000000000a2' });
+  assert.deepEqual([ws.last('did').ok, ws.last('did').why], [false, 'soon'], 'a second session waits its twelve hours');
+  const before = { ...held() };
+  // no whole hours, or more than a loiter passes: no shape of a loiter
+  for (const h of [0, -3, 2.5, HELD_LOITER_HOURS_MOST + 1, '3', null]) assert.deepEqual([(await loiter({ q: 9, h })).ok, ws.last('loitered').why], [false, 'shape'], String(h));
+  // nine hours loitered, three at a time as a page plays them (each takes real seconds): the session's wait is over
+  for (let n = 0; n < 3; n++) {
+    later(4_000);
+    const r = await loiter({ q: 10 + n, h: 3 });
+    assert.equal(r.ok, true, JSON.stringify(r));
+  }
+  assert.equal(held().minutes - before.minutes, 9 * 60 + Math.floor(12_000 / 5_000), 'nine held hours, and the live seconds between');
+  assert.equal(held().minutes - held().raise, before.minutes - before.raise + Math.floor(12_000 / 5_000), 'the raise\'s wait did not move with them');
+  assert.equal(held().night, before.night, 'nor the night\'s');
+  assert.ok(ws.last('loitered').w?.raise > 0 && !(ws.last('loitered').w?.train > 0), JSON.stringify(ws.last('loitered').w));
+  await act(home, ws, 4, 'raise', {});
+  assert.deepEqual([ws.last('did').ok, ws.last('did').why], [false, 'soon'], 'a raise still waits');
+  await act(home, ws, 5, 'train', { g: 'Akatosh', k: AR, f: 1, i: '00000000000000a3' });
+  assert.equal(ws.last('did').ok, true, 'the session is open: three hours of its own and nine loitered');
+  // words alone: twelve hours told the moment after another loiter are not taken, and move nothing
+  later(4_000);
+  assert.equal((await loiter({ q: 20, h: 3 })).ok, true);
+  const stood2 = { ...held() };
+  assert.deepEqual([(await loiter({ q: 21, h: 12 })).ok, ws.last('loitered').why], [false, 'soon']);
+  assert.equal(held().minutes, stood2.minutes);
+});

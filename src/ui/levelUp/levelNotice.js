@@ -96,7 +96,7 @@ export const improveTitle = () => t('notice.skills.improve', 'Skills can be impr
 export const improveSub = (n) =>
   t(
     'notice.skills.improveSub',
-    '{n, plural, one {# skill is ready. Rest or travel to raise it} other {# skills are ready. Rest or travel to raise them}}',
+    '{n, plural, one {# skill is ready. Rest to raise it} other {# skills are ready. Rest to raise them}}',
     { n },
   ); // AUDIT SUGGESTIONS-1019 L6-6: the pronoun in each arm
 export const questSlainTitle = () => t('pause.journal.questSlain', 'Quest target slain'); // L10N4: read when it is drawn

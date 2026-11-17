@@ -75,6 +75,7 @@ import { questJoinTold } from './homeQuests.js';
 import { questGearEnded } from './homeQuestGear.js';
 import { metricsAround, metricsAnswer, metricsClaims, metricsGained, metricsPacked, metricsActed, metricsLooted, metricsDeath, metricsNote, metricsPurse } from './homeMetrics.js';
 import { questGoldDue } from './homeQuestGold.js';
+import { loiterTold } from './homeLoiter.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
 import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
@@ -1805,6 +1806,7 @@ export class Character {
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
     if (m.t === 'pocket') return pocketAsked(this, ws, m);
+    if (m.t === 'loiter') return loiterTold(this, ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {

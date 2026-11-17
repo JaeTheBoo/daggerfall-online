@@ -105,9 +105,11 @@ const journeyKeptOf = (v) => {
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
  * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
  * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, if any.
+ * `lo` is the live second the last loiter was taken at.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook,
+ *   lo?: number }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -135,6 +137,7 @@ export function heldOf(v) {
     raise: /** @type {number | null} */ (raise),
     train: /** @type {number | null} */ (train),
     night: /** @type {number | null} */ (night),
+    ...(count(o.lo) && /** @type {number} */ (o.lo) <= s ? { lo: /** @type {number} */ (o.lo) } : {}),
     ...sequencesOf(o),
   };
 }
@@ -228,6 +231,25 @@ export const heldTrained = (held) => ({
   minutes: held.minutes + HELD_SESSION_MINUTES,
   ts: (held.ts ?? 0) + 1,
 });
+
+/** The most hours one loiter passes (restSession.js loiterLimitHours), and the real seconds a loitered hour takes on
+ *  the page (restSession.js LOITER_WAIT_PER_HOUR). */
+export const HELD_LOITER_HOURS_MOST = 12;
+export const HELD_LOITER_SECONDS_PER_HOUR = 1.25;
+/** Whether `m` is a loiter a page tells: whole hours, one to the most. @param {any} m */
+export const loiterFrameOk = (m) =>
+  !!m && typeof m === 'object' && Number.isSafeInteger(m.h) && m.h >= 1 && m.h <= HELD_LOITER_HOURS_MOST && (m.q === undefined || Number.isSafeInteger(m.q));
+/** Whether live time enough has passed since the last loiter taken for one of `hours` to have run on a page: a
+ *  loiter takes that long to play, so a page that plays one is never refused. @param {Held} held @param {number} hours */
+export const loiterHeldOpen = (held, hours) =>
+  held.lo == null || held.seconds - held.lo >= Math.max(0, Math.floor(hours * HELD_LOITER_SECONDS_PER_HOUR) - 1);
+/** `held` after a loiter of `hours` the home took: the hours pass, so a training session's wait counts them. The
+ *  raise's mark moves on with them, since a loiter is no night, and the night's wait is live time, which no loiter
+ *  moves. @param {Held} held @param {number} hours @returns {Held} */
+export function heldLoitered(held, hours) {
+  const n = Math.max(0, Math.floor(hours) || 0) * 60;
+  return { ...held, minutes: held.minutes + n, raise: held.raise == null ? null : held.raise + n, lo: held.seconds };
+}
 
 /** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock. The
  *  raise's and training's marks move on with them, since a page names its own trip: the gates count live time and

@@ -20,6 +20,7 @@ import { getBinding } from '../../systems/inputActions.js';
 import { bindings } from '../input.js';   // B5: the live InputManager registry, as restWindow.js reads it
 import { localizedText } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { restClockLine } from '../restWindow.js';   // AUDIT LIVED1 O (U3): the classic window's clock line, one home for its words
+import { loiterDone } from '../../systems/loiterHome.js';
 import { REST_ACT_TEXT, ambushNight, actAtChannelEnd, channelBroken, channelHealTick, campNightStep } from '../../systems/rest/restAct.js';   // REST1: the act's words   // AUDIT REST-PARTY A2: and the night it runs
 
 const el = (tag, cls, text) => {
@@ -120,6 +121,7 @@ export function mountEnhancedRest(hostEl, deps, ignoreAllocatedBed = false) {
   overlay._end = (result) => {
     deps.camp?.settle?.();   // CAMP-ROLL: an act that ended with no night heard is no camp's roller any more (restWindow.js _end)
     if (result.rentExpired) deps.onRentExpired?.();
+    if (overlay.mode === 'loiter' && !result.died) void loiterDone(overlay.session?.totalHours ?? 0);   // told to the home, as restWindow.js tells it
     if (overlay.mode !== 'loiter' && (overlay.session?.totalHours ?? 0) >= 6) deps.onNightSlept?.();   // REST2: a night slept spends your own camp's charge, as restWindow.js
     overlay._endLines = result.text ? [result.text, ...(result.extra ? [result.extra] : [])] : (deps.endLines?.(result.textId) ?? ['You wake up.']);   // REST1: a short rest says when a night may pass again
     if (result.died || !overlay._endLines?.length) { close(); deps.onRestFinished?.(); return; }

@@ -31,6 +31,7 @@ import { ONLINE_BONUS_POOL } from './levelEven.js'; // LEVEL-EVEN: online, every
 import { onlineLevelFor, heldSum } from './levelClimb.js'; // the online level: the climb shared out to 45
 import { refreshOnlineLayer } from './renownLayer.js'; // LEVEL-EVEN: the online health floor read again over the level's new maximum
 import { isOnlinePage } from './online/onlineLane.js';
+import { heldWaitMs } from './heldWaits.js'; // the home's raise wait, as it last told it
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from './levelCap.js'; // LEVEL-45: the level stops at 45
 // ORL1: the ONE question this file asks the vendored mod - whose law
 // levels this character. Everything DFU below is untouched by the
@@ -367,6 +368,8 @@ function lockedBy(entity, i) {
  *  SUGGESTIONS-1019 L3-4); 0 before chargen is done and while the gate is shut (`now` given). */
 export function countReadyToImprove(entity, { now = null } = {}) {
   if (!entity?.chargenDone || !Array.isArray(entity.skillUses) || skillCheckWait(entity, now) > 0) return 0;
+  // a character its home plays is ready when the home says so: while the home's raise wait runs, none is
+  if (heldWaitMs('raise') > 0) return 0;
   let n = 0;
   for (let i = 0; i < entity.skillUses.length; i++) if (skillAdvanceProgress(entity, i).ready) n++;
   return n;

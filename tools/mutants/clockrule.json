@@ -179,7 +179,7 @@
   {
     "name": "CLOCKRULE-the-page-deaf-to-the-waits",
     "file": "src/systems/realmHome.js",
-    "old": "    if (f.t === 'ckd' || f.t === 'did') toldWaits(f.w);",
+    "old": "    if (f.t === 'ckd' || f.t === 'did' || f.t === 'loitered') toldWaits(f.w);",
     "new": "",
     "tests": [
       "test/systems/realmHome.test.js"

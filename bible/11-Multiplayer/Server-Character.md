@@ -228,6 +228,13 @@ minutes, so the gates count live time and nights alone. A session's and a lesson
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
+**A loiter.** A page tells the home the whole hours a loiter passed (`loiter { h }`, `server/src/homeLoiter.js`),
+one to twelve. They pass on the held clock for training's gate alone (`heldLoitered`): the raise's mark moves on
+with them, and the night's wait is live time. A loiter takes real seconds to play, so one told sooner after the
+last than its hours could have run answers `soon` and moves nothing (`loiterHeldOpen`). The answer tells the
+waits anew. The page shows Skills ready only while the home's raise wait is over (`advancement.js`
+`countReadyToImprove`), and a raise the wait holds says how long is left (`raiseAct.js`).
+
 **A paid session** is a money act. The judge prices it as the hall's window does: DFU's 100 a level for a member and
 400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the
 mod's intensive session: five times the cost and the level's due, offered only more than four points below the cap.
