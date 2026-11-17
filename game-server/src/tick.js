@@ -85,6 +85,8 @@ export function deferBuilds(placeOf) {
         });
       }),
     after: () => queue.shift()?.(),
+    /** What a first build works out once a thread, done now, where the source has such a door (levels.js). */
+    warm: () => Promise.resolve(placeOf.warm?.() ?? null),
     get waiting() {
       return queue.length;
     },

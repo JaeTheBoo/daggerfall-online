@@ -216,6 +216,14 @@ its room's key hashes to, so every seat of a room meets on one thread. Each work
 seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since a dungeon or a building takes tens
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
 
+**A worker's warm-up.** A thread's first room past the Bay would read the game's map again and work out the
+continent's towns and lairs, some half a second, inside its ticks. So each worker does that as it starts, before any
+seat (`levels.js` `warm`, started by `roomWorker.js`): the game's files, the world-data door with the town packs,
+the continent (`serverTamriel.js`), the made towns' place host (`madeBuildings.js` `warmMadeTowns`), the lairs'
+(`pastTheBayLairs.js` `warmLairs`) and the made dungeons' readers. It says how long it took. A fault is said and
+the rooms build as before. A warmed worker holds some 260 MB more from its start, which any worker held anyway
+once a seat took it past the Bay.
+
 The main thread keeps each character's carries between its seats, so a join waits for the worker of its last seat to hand
 them back (`Server-Character.md`, The carries between seats). It hands a seat its home's ask to read its record
 again (`Server-Character.md`, The read).

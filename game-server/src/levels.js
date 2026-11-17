@@ -22,12 +22,13 @@ import { instanceOf } from '../../src/net/instanceRoom.js';
 import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
-import { interiorLevel } from './interiors.js';
+import { interiorLevel, openTownPacks } from './interiors.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
 import { noteStreetFiles } from './frontDoors.js';
-import { madeDungeonOf, pastTheBayRoom } from './madeDungeons.js';
-import { madeTownRoom } from './madeBuildings.js';
+import { madeDungeonOf, pastTheBayRoom, pastTheBayMaps, spawnIndexOf, madeBlocks } from './madeDungeons.js';
+import { warmLairs } from './pastTheBayLairs.js';
+import { madeTownRoom, warmMadeTowns } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
 import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
 
@@ -209,7 +210,7 @@ export function drownAbyss(built, dungeon, top) {
 export function levelSourceFor({ arena2 = null, places = null, log = console.log, reach = 'bay' } = {}) {
   const levelOf = arena2 ? createLevelSource(arena2, undefined, { reach }) : () => null;
   const dir = places || PLACES_DIR;
-  return (key) =>
+  const source = (/** @type {string} */ key) =>
     Promise.resolve()
       .then(() => levelOf(key))
       .catch((e) => {
@@ -217,6 +218,16 @@ export function levelSourceFor({ arena2 = null, places = null, log = console.log
         return null;
       })
       .then((level) => level ?? loadPlace(dir, key));
+  /** What a first build would read and work out, done now (createLevelSource warm). A fault is said, and the
+   *  rooms build as before. Answers the milliseconds it took, or null with nothing to warm. */
+  source.warm = () =>
+    Promise.resolve()
+      .then(() => /** @type {any} */ (levelOf).warm?.() ?? null)
+      .catch((e) => {
+        log(`build: the warm-up failed: ${e?.message ?? e}`);
+        return null;
+      });
+  return source;
 }
 
 /**
@@ -227,7 +238,7 @@ export function levelSourceFor({ arena2 = null, places = null, log = console.log
 export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay', loaded = null } = {}) {
   let files = loaded;
   let getModel = null;
-  return (roomKey) => {
+  const levelOf = (/** @type {string} */ roomKey) => {
     const dungeon = DUNGEON_KEY.test(roomKey);
     const field = !dungeon && isCellRoom(roomKey) && gsReaches(reach, 'all');
     if (!dungeon && !field && !roomKey.startsWith('interior:')) return null;
@@ -243,4 +254,25 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
     if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));
     return dungeonLevel(files, roomKey, getModel, { reach });
   };
+  /**
+   * Everything a room's first build reads and works out once a thread, done ahead of any room: the game's files,
+   * the world-data door with the town packs, the continent, and the tables of the towns, lairs and dungeons the port
+   * made past the Bay. Each takes hundreds of milliseconds, which a build in a tick's gap has not got. Answers the
+   * milliseconds it took.
+   */
+  levelOf.warm = async () => {
+    const t0 = performance.now();
+    files ??= loadGameFiles(arena2);
+    getModel ??= modelReader(files.arch);
+    openTownPacks(files, root);
+    if (await tamrielReady(files)) {
+      warmMadeTowns(files);
+      warmLairs(files);
+      pastTheBayMaps(files.maps);
+      spawnIndexOf(files.maps);
+      madeBlocks(files);
+    }
+    return performance.now() - t0;
+  };
+  return levelOf;
 }

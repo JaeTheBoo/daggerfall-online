@@ -80,6 +80,9 @@ function lairPlaces(files) {
   return had;
 }
 
+/** The lairs' place host built ahead of any room, as a thread starts (levels.js warm). @param {any} files */
+export const warmLairs = (files) => void lairPlaces(files);
+
 /**
  * The lair of cell `c` past the Bay as its page stands it, or null: no continent, or no lair its page stands there.
  * @param {{ bytes?: (name: string) => Uint8Array, blocks?: any }} files @param {number} c

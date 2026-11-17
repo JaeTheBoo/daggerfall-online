@@ -91,6 +91,9 @@ const fault = faultLines(log, clock);
 hearRejections(process, fault);
 
 const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach }));
+// what a first build works out once a thread is worked out now, before any seat: it takes hundreds of milliseconds,
+// and a build has only a tick's gap
+setImmediate(() => void builds.warm().then((ms) => (ms == null ? null : log(`worker ${index}: warmed for its first builds in ${Math.round(ms)} ms`))));
 const onKeep = (key, kept) => {
   keeps.push([key, kept]);
   soon();

@@ -60,6 +60,17 @@ function townPlaces(files, tag = 0) {
   return had;
 }
 
+/**
+ * The made towns' tables built ahead of any room: the place host of the plain layout, which reads every row of the
+ * game's map, and the Arena's stood places. A thread does this as it starts (levels.js warm), so the first building
+ * of a town past the Bay is not worked out inside a tick. Nothing while the continent is not installed.
+ * @param {any} files
+ */
+export function warmMadeTowns(files) {
+  underPacks([], () => void townPlaces(files, 0));
+  if (tamrielInstalled()) void arenaPixels();
+}
+
 /** The pixel of the capital slice map id `id` names (tamrielCapitals.js capitalPlaceId), or null. @param {number} id */
 function capitalPixelOf(id) {
   const low = id & 0x7ffff, k = low % 16, so = Math.floor(low / 16);
