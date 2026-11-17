@@ -14,8 +14,818 @@
      ]
     }
    },
+   "cells": {
+    "anticlere_surcoat_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "anticlere_surcoat_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "boots": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "boots_laced": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_cloak_hooded_drape": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "casual_cloak_hooded_plated": {
+     "roll": {
+      "cell": [
+       145,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "casual_cloak_hooded_plated_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "casual_cloak_hooded_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "casual_cloak_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_cloak_plated_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_cloak_short_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_cloak_short_plated_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_dress_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "casual_dress_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "day_gown_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "day_gown_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "dwynnen_surcoat_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "dwynnen_surcoat_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "eodoric_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "eodoric_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "evening_gown_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "evening_gown_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_cloak_drape": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_cloak_hooded_drape": {
+     "roll": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "formal_cloak_hooded_plated": {
+     "roll": {
+      "cell": [
+       145,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "formal_cloak_hooded_plated_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "formal_cloak_hooded_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "formal_cloak_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_cloak_plated_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_cloak_skirted": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_eodoric_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_eodoric_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "formal_tunic_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "kimono_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "loincloth_drape": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "loincloth_long_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "loincloth_long_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "loincloth_plated": {
+     "roll": {
+      "cell": [
+       145,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "long_skirt_plated": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "long_skirt_slit_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "long_skirt_slit_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "mage_loincloth_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "mage_loincloth_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "mage_robes_drape": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "mage_robes_plated": {
+     "roll": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "plain_robes_hooded_drape": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "plain_robes_hooded_plated": {
+     "roll": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
+    "plain_robes_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "priest_robes_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "priest_robes_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "priestess_robes_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "priestess_robes_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "reversible_tunic_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "shoes": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "short_skirt_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "short_tunic_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "strapless_dress_drape": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "strapless_dress_plated": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "tall_boots": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "toga_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
+    "wrap_plated": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    }
+   },
    "layers": {
+    "anticlere_surcoat": [
+     "roll"
+    ],
+    "anticlere_surcoat_drape": [
+     "roll"
+    ],
+    "anticlere_surcoat_plated": [
+     "roll"
+    ],
+    "armbands": [
+     "roll"
+    ],
     "back_plate": [
+     "roll"
+    ],
+    "belt": [
      "roll"
     ],
     "bodice": [
@@ -24,7 +834,73 @@
     "body": [
      "roll"
     ],
+    "boots": [
+     "roll"
+    ],
+    "boots_laced": [
+     "roll"
+    ],
     "bracers": [
+     "roll"
+    ],
+    "brassiere": [
+     "roll"
+    ],
+    "breeches": [
+     "roll"
+    ],
+    "casual_cloak_drape": [
+     "roll"
+    ],
+    "casual_cloak_hooded_drape": [
+     "roll"
+    ],
+    "casual_cloak_hooded_plated": [
+     "roll"
+    ],
+    "casual_cloak_hooded_plated_skirted": [
+     "roll"
+    ],
+    "casual_cloak_hooded_skirted": [
+     "roll"
+    ],
+    "casual_cloak_plated": [
+     "roll"
+    ],
+    "casual_cloak_plated_skirted": [
+     "roll"
+    ],
+    "casual_cloak_short_drape": [
+     "roll"
+    ],
+    "casual_cloak_short_plated": [
+     "roll"
+    ],
+    "casual_cloak_short_plated_skirted": [
+     "roll"
+    ],
+    "casual_cloak_short_skirted": [
+     "roll"
+    ],
+    "casual_cloak_skirted": [
+     "roll"
+    ],
+    "casual_dress": [
+     "roll"
+    ],
+    "casual_dress_drape": [
+     "roll"
+    ],
+    "casual_dress_plated": [
+     "roll"
+    ],
+    "casual_pants": [
+     "roll"
+    ],
+    "challenger_straps": [
+     "roll"
+    ],
+    "champion_straps": [
      "roll"
     ],
     "coif_neck": [
@@ -33,10 +909,94 @@
     "cuffed_boots": [
      "roll"
     ],
+    "day_gown": [
+     "roll"
+    ],
+    "day_gown_drape": [
+     "roll"
+    ],
+    "day_gown_plated": [
+     "roll"
+    ],
+    "dwynnen_surcoat": [
+     "roll"
+    ],
+    "dwynnen_surcoat_drape": [
+     "roll"
+    ],
+    "dwynnen_surcoat_plated": [
+     "roll"
+    ],
+    "eodoric": [
+     "roll"
+    ],
+    "eodoric_drape": [
+     "roll"
+    ],
+    "eodoric_plated": [
+     "roll"
+    ],
+    "evening_gown": [
+     "roll"
+    ],
+    "evening_gown_drape": [
+     "roll"
+    ],
+    "evening_gown_plated": [
+     "roll"
+    ],
     "face": [
      "roll"
     ],
     "face_hooded": [
+     "roll"
+    ],
+    "fancy_armbands": [
+     "roll"
+    ],
+    "formal_brassiere": [
+     "roll"
+    ],
+    "formal_cloak_drape": [
+     "roll"
+    ],
+    "formal_cloak_hooded_drape": [
+     "roll"
+    ],
+    "formal_cloak_hooded_plated": [
+     "roll"
+    ],
+    "formal_cloak_hooded_plated_skirted": [
+     "roll"
+    ],
+    "formal_cloak_hooded_skirted": [
+     "roll"
+    ],
+    "formal_cloak_plated": [
+     "roll"
+    ],
+    "formal_cloak_plated_skirted": [
+     "roll"
+    ],
+    "formal_cloak_skirted": [
+     "roll"
+    ],
+    "formal_eodoric": [
+     "roll"
+    ],
+    "formal_eodoric_drape": [
+     "roll"
+    ],
+    "formal_eodoric_plated": [
+     "roll"
+    ],
+    "formal_tunic": [
+     "roll"
+    ],
+    "formal_tunic_drape": [
+     "roll"
+    ],
+    "formal_tunic_plated": [
      "roll"
     ],
     "helm": [
@@ -48,19 +1008,238 @@
     "hood": [
      "roll"
     ],
+    "khajiit_suit": [
+     "roll"
+    ],
+    "kimono": [
+     "roll"
+    ],
+    "kimono_drape": [
+     "roll"
+    ],
+    "kimono_plated": [
+     "roll"
+    ],
     "leggings": [
      "roll"
     ],
     "loin_panels": [
      "roll"
     ],
+    "loincloth": [
+     "roll"
+    ],
+    "loincloth_drape": [
+     "roll"
+    ],
+    "loincloth_long": [
+     "roll"
+    ],
+    "loincloth_long_drape": [
+     "roll"
+    ],
+    "loincloth_long_plated": [
+     "roll"
+    ],
+    "loincloth_plated": [
+     "roll"
+    ],
+    "long_skirt": [
+     "roll"
+    ],
+    "long_skirt_drape": [
+     "roll"
+    ],
+    "long_skirt_plated": [
+     "roll"
+    ],
+    "long_skirt_slit": [
+     "roll"
+    ],
+    "long_skirt_slit_drape": [
+     "roll"
+    ],
+    "long_skirt_slit_plated": [
+     "roll"
+    ],
+    "mage_belt": [
+     "roll"
+    ],
+    "mage_gloves": [
+     "roll"
+    ],
+    "mage_loincloth": [
+     "roll"
+    ],
+    "mage_loincloth_drape": [
+     "roll"
+    ],
+    "mage_loincloth_plated": [
+     "roll"
+    ],
+    "mage_robes": [
+     "roll"
+    ],
+    "mage_robes_drape": [
+     "roll"
+    ],
+    "mage_robes_plated": [
+     "roll"
+    ],
+    "mage_top": [
+     "roll"
+    ],
+    "open_tunic": [
+     "roll"
+    ],
     "pauldrons": [
+     "roll"
+    ],
+    "peasant_blouse": [
+     "roll"
+    ],
+    "plain_robes": [
+     "roll"
+    ],
+    "plain_robes_drape": [
+     "roll"
+    ],
+    "plain_robes_hooded": [
+     "roll"
+    ],
+    "plain_robes_hooded_drape": [
+     "roll"
+    ],
+    "plain_robes_hooded_plated": [
+     "roll"
+    ],
+    "plain_robes_plated": [
+     "roll"
+    ],
+    "priest_robes": [
+     "roll"
+    ],
+    "priest_robes_drape": [
+     "roll"
+    ],
+    "priest_robes_plated": [
+     "roll"
+    ],
+    "priestess_robes": [
+     "roll"
+    ],
+    "priestess_robes_drape": [
+     "roll"
+    ],
+    "priestess_robes_plated": [
+     "roll"
+    ],
+    "reversible_tunic": [
+     "roll"
+    ],
+    "reversible_tunic_drape": [
+     "roll"
+    ],
+    "reversible_tunic_plated": [
+     "roll"
+    ],
+    "sandals": [
+     "roll"
+    ],
+    "sash": [
+     "roll"
+    ],
+    "shirt_long_deep": [
+     "roll"
+    ],
+    "shirt_long_long_hem": [
+     "roll"
+    ],
+    "shirt_long_round": [
+     "roll"
+    ],
+    "shirt_long_v": [
+     "roll"
+    ],
+    "shirt_short_deep": [
+     "roll"
+    ],
+    "shirt_short_long_hem": [
+     "roll"
+    ],
+    "shirt_short_round": [
+     "roll"
+    ],
+    "shirt_short_v": [
+     "roll"
+    ],
+    "shoes": [
+     "roll"
+    ],
+    "short_skirt_drape": [
+     "roll"
+    ],
+    "short_skirt_plated": [
+     "roll"
+    ],
+    "short_tunic": [
+     "roll"
+    ],
+    "short_tunic_drape": [
+     "roll"
+    ],
+    "short_tunic_plated": [
+     "roll"
+    ],
+    "strapless_dress": [
+     "roll"
+    ],
+    "strapless_dress_drape": [
+     "roll"
+    ],
+    "strapless_dress_plated": [
+     "roll"
+    ],
+    "straps": [
+     "roll"
+    ],
+    "straps_cross": [
+     "roll"
+    ],
+    "straps_disc": [
+     "roll"
+    ],
+    "tall_boots": [
      "roll"
     ],
     "thigh_plates": [
      "roll"
     ],
+    "tights": [
+     "roll"
+    ],
+    "toga": [
+     "roll"
+    ],
+    "toga_drape": [
+     "roll"
+    ],
+    "toga_plated": [
+     "roll"
+    ],
     "top": [
+     "roll"
+    ],
+    "vest": [
+     "roll"
+    ],
+    "waist_sash": [
+     "roll"
+    ],
+    "wrap_drape": [
+     "roll"
+    ],
+    "wrap_plated": [
      "roll"
     ]
    }
