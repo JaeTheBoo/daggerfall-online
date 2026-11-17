@@ -80,6 +80,19 @@
       ]
      }
     },
+    "boots_silver": {
+     "roll": {
+      "cell": [
+       145,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "casual_cloak_hooded_drape": {
      "roll": {
       "cell": [
@@ -493,6 +506,19 @@
       "root": [
        72,
        99
+      ]
+     }
+    },
+    "helm_silver": {
+     "roll": {
+      "cell": [
+       145,
+       110
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       102
       ]
      }
     },
@@ -914,6 +940,9 @@
     "boots_leather": [
      "roll"
     ],
+    "boots_silver": [
+     "roll"
+    ],
     "boots_steel": [
      "roll"
     ],
@@ -995,6 +1024,9 @@
     "cuirass_leather": [
      "roll"
     ],
+    "cuirass_silver": [
+     "roll"
+    ],
     "cuirass_steel": [
      "roll"
     ],
@@ -1047,6 +1079,9 @@
      "roll"
     ],
     "face_leather": [
+     "roll"
+    ],
+    "face_silver": [
      "roll"
     ],
     "face_steel": [
@@ -1109,6 +1144,9 @@
     "gauntlets_leather": [
      "roll"
     ],
+    "gauntlets_silver": [
+     "roll"
+    ],
     "gauntlets_steel": [
      "roll"
     ],
@@ -1119,6 +1157,9 @@
      "roll"
     ],
     "greaves_leather": [
+     "roll"
+    ],
+    "greaves_silver": [
      "roll"
     ],
     "greaves_steel": [
@@ -1137,6 +1178,9 @@
      "roll"
     ],
     "helm_leather": [
+     "roll"
+    ],
+    "helm_silver": [
      "roll"
     ],
     "helm_steel": [
@@ -1236,6 +1280,9 @@
      "roll"
     ],
     "pauldrons_leather": [
+     "roll"
+    ],
+    "pauldrons_silver": [
      "roll"
     ],
     "pauldrons_steel": [
@@ -1383,6 +1430,9 @@
      "roll"
     ],
     "under_leather": [
+     "roll"
+    ],
+    "under_silver": [
      "roll"
     ],
     "under_steel": [
