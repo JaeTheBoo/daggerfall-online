@@ -330,7 +330,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -406,6 +405,7 @@
   "772091e8c7fc": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -1154,6 +1154,8 @@
   "44e185428f88": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "e1945da0c5b9": [
@@ -1417,7 +1419,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -1525,7 +1526,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -1593,6 +1593,8 @@
   "632fe5f31749": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "c6c488f993e4": [
@@ -1856,7 +1858,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -1964,7 +1965,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -2315,7 +2315,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -2417,6 +2416,7 @@
   "d35048cadfcb": [
    "day_gown",
    "mage_gloves",
+   "shield_buckler_iron",
    "toga_plated"
   ]
  },
@@ -2424,6 +2424,7 @@
   "d3ade2750b1f": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "eb3fa7164734": [
@@ -2751,7 +2752,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -2819,6 +2819,8 @@
   "07db07a30c64": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -2826,6 +2828,8 @@
   "3aacbf19feca": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -2833,6 +2837,8 @@
   "7a31f275bae1": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -3449,7 +3455,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -3557,7 +3562,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -3623,6 +3627,8 @@
   "8b89b14c9c90": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -5094,6 +5100,8 @@
   "1bcbaf518fe0": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "42b26d60a0e5": [
@@ -5369,7 +5377,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -5477,7 +5484,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -6013,6 +6019,8 @@
   "1de9f49d3ed0": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "7397fba61d07": [
@@ -6288,7 +6296,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -6396,7 +6403,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -6466,7 +6472,10 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "5edfdbfdf6cc": [
@@ -6730,7 +6739,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -6815,7 +6823,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -6923,7 +6930,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -7295,7 +7301,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -7380,7 +7385,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -7488,7 +7492,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -7599,7 +7602,10 @@
   ],
   "459607b2435c": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -8004,7 +8010,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -8088,7 +8093,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -8156,7 +8160,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -8257,6 +8260,9 @@
   "fdf1e9d35e44": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "shield_buckler_iron",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -8662,7 +8668,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -8746,7 +8751,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -8814,7 +8818,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -8915,6 +8918,9 @@
   "e87896db9fd8": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "shield_buckler_iron",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -9250,7 +9256,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -9353,6 +9358,7 @@
   "e8e47951b585": [
    "day_gown",
    "mage_gloves",
+   "shield_buckler_iron",
    "toga_plated"
   ]
  },
@@ -10230,7 +10236,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -10325,7 +10330,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -10393,6 +10397,8 @@
   "9c0b72d67fb4": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -11012,6 +11018,8 @@
   "93d616d1fa63": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "f1eb27f00df5": [
@@ -11287,7 +11295,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -11395,7 +11402,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -11509,6 +11515,8 @@
   "5025aa60f34b": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "97c1e5ce5f44": [
@@ -11777,7 +11785,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -11885,7 +11892,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -12216,7 +12222,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -12324,7 +12329,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -12390,6 +12394,8 @@
   "e3c7819204b7": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -12397,6 +12403,8 @@
   "0940a21c63ad": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "ff8cff5ec1c6": [
@@ -12665,7 +12673,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -12773,7 +12780,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -13167,7 +13173,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -13275,7 +13280,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -13366,6 +13370,8 @@
   "0ec822af9ece": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -13706,7 +13712,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -13773,6 +13778,7 @@
   "ac9e55237432": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -14419,7 +14425,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -14527,7 +14532,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -14615,6 +14619,8 @@
   "e0f4583d98f5": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -14955,7 +14961,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -15022,6 +15027,7 @@
   "f5109ce2f854": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -15389,7 +15395,10 @@
  "jump": {
   "049aefe03809": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "7a37a80dfa4c": [
@@ -15653,7 +15662,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -15738,7 +15746,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -15846,7 +15853,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -16054,6 +16060,8 @@
   "2f1995174a91": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "83ce7cd43749": [
@@ -16329,7 +16337,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -16437,7 +16444,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -16788,7 +16794,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -16891,6 +16896,7 @@
   "baa764027a23": [
    "day_gown",
    "mage_gloves",
+   "shield_buckler_iron",
    "toga_plated"
   ]
  },
@@ -16898,6 +16904,7 @@
   "5a92e27560e9": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -16905,6 +16912,7 @@
   "6ed93e85a443": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -16912,12 +16920,14 @@
   "ab75e977bfd0": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ]
@@ -17676,6 +17686,7 @@
   "00deb1541d2e": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "db96b8c4c5e6": [
@@ -17990,7 +18001,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18058,6 +18068,7 @@
   "0adc3d916e73": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "2547201fd6fe": [
@@ -18372,7 +18383,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18440,6 +18450,8 @@
   "8e1e5db8dc53": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "f90aecfcff49": [
@@ -18718,7 +18730,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -18826,7 +18837,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -19203,7 +19213,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -19269,6 +19278,7 @@
   "a4bcc722a409": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -19276,6 +19286,7 @@
   "0ead43c310d6": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "0f358cb759be": [
@@ -19590,7 +19601,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -21181,7 +21191,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -21266,7 +21275,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -21350,7 +21358,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -21418,7 +21425,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -21529,7 +21535,11 @@
   ],
   "620ecebe4c5b": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "shield_buckler_iron",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -21540,6 +21550,8 @@
   "26f9c6a411eb": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "af045519f92f": [
@@ -21815,7 +21827,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -21923,7 +21934,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -21991,6 +22001,7 @@
   "5ca89efcc624": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -21998,6 +22009,7 @@
   "4e226b5880a9": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -22005,12 +22017,14 @@
   "4dcc8a5189fc": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ]
@@ -22025,6 +22039,7 @@
   "3f4eab92b020": [
    "day_gown",
    "mage_gloves",
+   "shield_buckler_iron",
    "toga_plated"
   ],
   "c878f94560f2": [
@@ -22313,7 +22328,6 @@
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
-   "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
@@ -22790,7 +22804,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -22898,7 +22911,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -23000,6 +23012,8 @@
   "bab0ceb77a43": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -23897,6 +23911,7 @@
   "ce0c57aaa06f": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -23904,6 +23919,7 @@
   "946d3d094614": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -23911,12 +23927,14 @@
   "148c78b8c301": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ]
@@ -23924,6 +23942,7 @@
  "twinguard": {
   "418f17242985": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ],
@@ -24167,7 +24186,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -24329,6 +24347,7 @@
  "twinmarch": {
   "6425ad663d78": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ],
@@ -24572,7 +24591,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -24972,7 +24990,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -25132,6 +25149,7 @@
   ],
   "6d07f52f08b6": [
    "day_gown",
+   "mace_orcish_l",
    "mage_gloves",
    "toga_plated"
   ]
@@ -25140,6 +25158,8 @@
   "739646c18831": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "84a24b9ef826": [
@@ -25415,7 +25435,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -25523,7 +25542,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -25915,7 +25933,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -26023,7 +26040,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -26111,6 +26127,8 @@
   "3bf93e1e16b1": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  },
@@ -26118,6 +26136,7 @@
   "82a4c0de74ed": [
    "day_gown",
    "mage_gloves",
+   "slung_shield_kite_elven",
    "toga_plated"
   ],
   "8ea972335550": [
@@ -26456,7 +26475,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -27854,7 +27872,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -27949,7 +27966,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -28015,6 +28031,8 @@
   "8283b346749b": [
    "day_gown",
    "mage_gloves",
+   "sheath_bow_short_adamantium",
+   "slung_shield_kite_elven",
    "toga_plated"
   ]
  }
