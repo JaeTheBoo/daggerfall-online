@@ -149606,32 +149606,21 @@
      }
     },
     "casual_cloak_short_plated": {
-     "breathe": {
+     "breathe_bow": {
       "cell": [
-       56,
+       61,
        112
       ],
       "frames": 4,
       "root": [
-       27,
+       31,
        108
-      ]
-     },
-     "climb": {
-      "cell": [
-       64,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       30,
-       138
       ]
      },
      "death": {
       "cell": [
        225,
-       123
+       128
       ],
       "frames": 6,
       "root": [
@@ -149642,12 +149631,12 @@
      "fallen": {
       "cell": [
        225,
-       51
+       59
       ],
       "frames": 1,
       "root": [
        112,
-       35
+       36
       ]
      },
      "hang": {
@@ -228205,6 +228194,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -228243,14 +228234,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -228843,6 +228835,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -228868,14 +228862,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "casual_cloak_short_plated_skirted": [
      "walk",
@@ -234760,6 +234755,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -234785,14 +234782,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "formal_eodoric_drape": [
      "walk",
