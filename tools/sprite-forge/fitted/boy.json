@@ -360,6 +360,7 @@
   ]
  },
  "play_recorder": {
+  "92722ac013d8": [],
   "e9f985599761": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -407,7 +408,8 @@
    "tall_boots",
    "tambourine",
    "vest"
-  ]
+  ],
+  "bfca25cdd47c": []
  },
  "pray": {
   "eaf963158c12": [
@@ -431,7 +433,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "f1fbbea11448": []
  },
  "smith": {
   "5324727179ce": [
@@ -457,9 +460,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "7b3c6312dca1": []
  },
  "sweep": {
+  "22f1d6973475": [],
   "3bd4ecf371ce": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",

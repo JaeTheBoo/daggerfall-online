@@ -21,7 +21,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "6743da4ee222": []
  },
  "carry": {
   "2895cbfc5eb8": [
@@ -45,9 +46,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "8797496f46e0": []
  },
  "charm": {
+  "b410d89c1317": [],
   "f7f758153b4d": [
    "belt",
    "boots",
@@ -73,6 +76,7 @@
   ]
  },
  "dance": {
+  "24fa2128580c": [],
   "6a7d6c063f34": [
    "belt",
    "boots",
@@ -96,6 +100,7 @@
   ]
  },
  "drink": {
+  "04dc5c648313": [],
   "d8974a9ed18d": [
    "belt",
    "boots",
@@ -140,7 +145,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "4333bd2314da": []
  },
  "hold": {
   "7e98457dc3e2": [
@@ -164,7 +170,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "89ee4630a498": []
  },
  "horseidle": {
   "33f06b1d6b87": [
@@ -187,9 +194,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "f1c33cbc7976": []
  },
  "idle": {
+  "85cfbe5bfb25": [],
   "b5840a7f5769": [
    "belt",
    "boots",
@@ -234,7 +243,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "d9745b8e512d": []
  },
  "kneel": {
   "d1ca70b71e73": [
@@ -257,7 +267,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "ef0331cc3dda": []
  },
  "lean_cane": {
   "20adeb7c9862": [
@@ -281,9 +292,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "9a77f8545618": []
  },
  "play_flute": {
+  "3079dff2217e": [],
   "97cfd87a3208": [
    "belt",
    "boots",
@@ -329,9 +342,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "e8e861fc4ace": []
  },
  "play_recorder": {
+  "a14fa4797dd8": [],
   "ea37923ffff4": [
    "belt",
    "boots",
@@ -356,6 +371,7 @@
   ]
  },
  "play_tambourine": {
+  "02f2b98447dc": [],
   "f6f8b8934f0c": [
    "belt",
    "boots",
@@ -380,6 +396,7 @@
   ]
  },
  "pray": {
+  "86eb0b4918f1": [],
   "c3481ed17786": [
    "belt",
    "boots",
@@ -425,7 +442,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "e6961995d310": []
  },
  "sweep": {
   "29b8727c5238": [
@@ -449,6 +467,7 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "b5213e949d2c": []
  }
 }
