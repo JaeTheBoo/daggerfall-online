@@ -58,7 +58,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -330,7 +329,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -400,10 +398,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "coif",
+   "slung_shield_kite_orcish"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "coif"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -451,7 +454,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -711,7 +713,9 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "coif"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -759,7 +763,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -1125,7 +1128,12 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1173,7 +1181,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -1430,7 +1437,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -1449,7 +1455,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -1495,7 +1500,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -1604,7 +1608,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -1861,7 +1864,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -1880,7 +1882,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -1926,7 +1927,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -1986,10 +1986,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "coif"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2037,7 +2044,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -2374,7 +2380,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "bow_short_daedric",
+   "coif",
+   "slung_shield_kite_orcish"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2413,7 +2423,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -2443,7 +2452,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -2700,7 +2708,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -2762,13 +2769,31 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2818,7 +2843,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -3095,7 +3119,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "coif"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3145,7 +3171,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -3419,7 +3444,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -3438,7 +3462,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -3484,7 +3507,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -3544,7 +3566,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3594,7 +3621,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -3871,10 +3897,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "coif"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "coif"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3922,7 +3952,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -4259,7 +4288,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -4610,10 +4638,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "coif"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "bow_short_daedric",
+   "coif"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4651,7 +4684,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -4681,7 +4713,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -4978,7 +5009,12 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5026,7 +5062,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -5295,7 +5330,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -5314,7 +5348,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -5360,7 +5393,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -5466,7 +5498,9 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "coif"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5525,7 +5559,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -5878,7 +5911,12 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5926,7 +5964,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -6195,7 +6232,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -6214,7 +6250,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -6260,7 +6295,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -6383,7 +6417,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -6714,7 +6747,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -6733,7 +6765,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -6779,7 +6810,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -6885,10 +6915,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6947,7 +6987,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -7278,7 +7317,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -7297,7 +7335,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -7343,7 +7380,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -7491,7 +7527,13 @@
   "c7fd81233672": []
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7540,7 +7582,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -7570,7 +7611,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -7890,7 +7930,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -7909,7 +7948,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -7999,7 +8037,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -8185,7 +8222,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -8215,7 +8251,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -8535,7 +8570,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -8554,7 +8588,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -8644,7 +8677,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -8739,7 +8771,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8782,7 +8820,9 @@
   "59043767680a": []
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "coif"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8830,7 +8870,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -9215,7 +9254,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -9464,7 +9502,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "coif"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9514,7 +9554,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -9763,10 +9802,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "coif"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9814,7 +9860,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -10068,7 +10113,6 @@
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
-   "sheath_dagger_ebony",
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
@@ -10078,7 +10122,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -10123,7 +10166,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -10234,7 +10276,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -10483,10 +10524,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "coif"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "coif"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10534,7 +10579,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -10832,7 +10876,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -11101,7 +11144,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -11120,7 +11162,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -11166,7 +11207,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -11226,7 +11266,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11317,7 +11362,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -11579,7 +11623,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -11598,7 +11641,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -11644,7 +11686,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -11704,7 +11745,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11754,7 +11800,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -12016,7 +12061,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -12035,7 +12079,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -12081,7 +12124,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -12141,7 +12183,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12191,7 +12238,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -12453,7 +12499,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -12472,7 +12517,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -12518,7 +12562,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -12578,10 +12621,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12640,7 +12693,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -12954,7 +13006,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -12973,7 +13024,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -13019,7 +13069,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -13106,7 +13155,12 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "slung_shield_kite_orcish"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13144,7 +13198,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -13174,7 +13227,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -13392,7 +13444,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -13443,7 +13494,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -13553,7 +13603,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -13811,7 +13860,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "coif"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13872,7 +13923,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -14184,7 +14234,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -14203,7 +14252,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -14249,7 +14297,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -14331,7 +14378,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14371,7 +14423,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -14401,7 +14452,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "crossbow_dwarven",
@@ -14619,7 +14669,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -14670,7 +14719,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -14731,7 +14779,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "bow_short_daedric",
+   "coif",
+   "sheath_dagger_ebony",
+   "slung_shield_kite_orcish"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14781,7 +14834,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -15039,7 +15091,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "coif"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15083,7 +15137,12 @@
   "e6f2675a247e": []
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15142,7 +15201,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -15473,7 +15531,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -15492,7 +15549,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -15538,7 +15594,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -15777,7 +15832,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -16046,7 +16100,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -16065,7 +16118,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -16111,7 +16163,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -16171,7 +16222,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "coif",
+   "sheath_dagger_ebony",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_orcish"
+  ]
  },
  "march": {
   "5c13033b9ecd": [],
