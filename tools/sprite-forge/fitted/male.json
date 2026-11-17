@@ -73,7 +73,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -368,7 +367,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -397,16 +395,20 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "cuirass_leather",
    "flail_orcish",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "cuirass_leather",
    "priestess_robes_drape",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -470,7 +472,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -693,7 +694,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -714,10 +714,12 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "cuirass_leather",
    "dagger_silver",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -781,7 +783,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1067,7 +1068,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1129,9 +1129,11 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1195,7 +1197,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1541,7 +1542,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1623,7 +1623,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1969,7 +1968,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1988,17 +1986,21 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "cuirass_leather",
    "dagger_silver",
    "priestess_robes_drape",
    "shield_buckler_ebony",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2062,7 +2064,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2360,7 +2361,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2381,8 +2381,10 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "cuirass_leather",
    "priestess_robes_drape",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2473,7 +2475,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2749,7 +2750,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2770,23 +2770,29 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "braceready": {
@@ -2852,7 +2858,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3093,7 +3098,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3112,9 +3116,11 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "bracerun": {
@@ -3180,7 +3186,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3542,7 +3547,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3561,10 +3565,12 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
    "sheath_crossbow_mithril_tower",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "braceshot": {
@@ -3630,7 +3636,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3871,7 +3876,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3890,16 +3894,20 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "cuirass_leather",
    "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -3963,7 +3971,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4204,7 +4211,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -4297,7 +4303,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4504,7 +4509,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -4556,7 +4560,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -4602,7 +4605,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -4631,13 +4633,22 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4726,7 +4737,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4903,7 +4913,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -4920,7 +4929,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -4941,7 +4949,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5003,8 +5010,12 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5068,7 +5079,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -5245,7 +5255,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -5362,7 +5371,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -5429,7 +5437,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5492,9 +5499,13 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5569,7 +5580,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -5776,7 +5786,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -5828,7 +5837,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -5874,7 +5882,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5905,8 +5912,12 @@
  },
  "climb": {
   "c909b87777a6": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -5970,7 +5981,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -6147,7 +6157,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -6264,7 +6273,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -6329,7 +6337,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -6425,7 +6432,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -6649,7 +6655,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -6778,7 +6783,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -6879,7 +6883,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -6908,20 +6911,28 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
    "mace_iron_l",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
    "mace_iron_l",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -6996,7 +7007,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -7220,7 +7230,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -7349,7 +7358,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -7450,7 +7458,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -7521,11 +7528,15 @@
  },
  "death": {
   "581a5237ba55": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
    "sheath_crossbow_mithril_tower",
-   "shield_buckler_ebony"
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7626,7 +7637,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -7833,7 +7843,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -8006,7 +8015,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -8096,7 +8104,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -8266,7 +8273,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -8473,7 +8479,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -8646,7 +8651,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -8736,7 +8740,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -8765,11 +8768,15 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
    "sheath_crossbow_mithril_tower",
-   "shield_buckler_ebony"
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "gesture": {
@@ -8814,8 +8821,12 @@
  },
  "guard": {
   "814695a7e189": [
+   "cuirass_leather",
    "dagger_silver",
-   "shield_buckler_ebony"
+   "priestess_robes_drape",
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8879,7 +8890,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9075,7 +9085,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -9146,7 +9155,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -9180,7 +9188,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -9262,7 +9269,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9439,7 +9445,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -9455,7 +9460,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -9478,7 +9482,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -9496,7 +9499,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9561,7 +9569,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9738,7 +9745,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -9754,7 +9760,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -9777,7 +9782,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -9795,11 +9799,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
-   "sheath_crossbow_mithril_tower"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9863,7 +9876,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10040,7 +10052,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -10133,7 +10144,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -10200,7 +10210,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10282,7 +10291,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10459,7 +10467,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -10475,7 +10482,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -10498,7 +10504,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10516,10 +10521,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10582,7 +10597,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10759,7 +10773,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -10775,7 +10788,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -10798,7 +10810,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10880,7 +10891,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -11057,7 +11067,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -11174,7 +11183,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -11239,7 +11247,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -11258,8 +11265,12 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "hold": {
@@ -11366,7 +11377,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -11547,7 +11557,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -11653,7 +11662,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -11718,7 +11726,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -11737,8 +11744,12 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "cuirass_leather",
    "horse_dawnfire",
-   "sheath_crossbow_mithril_tower"
+   "priestess_robes_drape",
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "horseidle": {
@@ -11804,7 +11815,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -11985,7 +11995,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -12091,7 +12100,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -12156,7 +12164,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -12175,8 +12182,12 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "cuirass_leather",
    "horse_dawnfire",
-   "sheath_crossbow_mithril_tower"
+   "priestess_robes_drape",
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "horsewalk": {
@@ -12242,7 +12253,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -12423,7 +12433,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -12529,7 +12538,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -12594,7 +12602,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -12613,16 +12620,24 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "cuirass_leather",
    "horse_dawnfire",
-   "sheath_crossbow_mithril_tower"
+   "priestess_robes_drape",
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12697,7 +12712,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -12904,7 +12918,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -13034,7 +13047,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -13114,7 +13126,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -13144,7 +13155,12 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13233,7 +13249,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -13410,7 +13425,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -13458,7 +13472,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -13524,7 +13537,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -13606,7 +13618,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -13783,7 +13794,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -13799,7 +13809,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -13831,7 +13840,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -13849,7 +13857,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13925,7 +13938,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -14130,7 +14142,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -14260,7 +14271,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -14337,7 +14347,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -14366,10 +14375,14 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "idle_bow": {
@@ -14461,7 +14474,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -14638,7 +14650,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -14686,7 +14697,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -14752,7 +14762,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -14770,7 +14779,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14835,7 +14849,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -15012,7 +15025,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -15028,7 +15040,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -15060,7 +15071,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -15078,7 +15088,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15123,11 +15138,15 @@
  },
  "jump": {
   "51d07517f171": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
    "mace_iron_l",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15202,7 +15221,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -15426,7 +15444,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -15555,7 +15572,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -15656,7 +15672,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -15832,7 +15847,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -16009,7 +16023,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -16126,7 +16139,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -16191,7 +16203,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -16210,14 +16221,22 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "cuirass_leather",
    "dagger_silver",
-   "shield_buckler_ebony"
+   "priestess_robes_drape",
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16281,7 +16300,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -16477,7 +16495,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -16548,7 +16565,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -16582,7 +16598,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -16603,26 +16618,42 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "cuirass_leather",
    "dagger_silver",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "cuirass_leather",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "parry": {
@@ -16699,7 +16730,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -16906,7 +16936,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -16958,7 +16987,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -17004,7 +17032,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -17033,13 +17060,22 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17128,7 +17164,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -17305,7 +17340,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -17322,7 +17356,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -17343,7 +17376,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -17425,7 +17457,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -17604,7 +17635,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -17651,7 +17681,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -17716,7 +17745,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -17735,7 +17763,11 @@
    "wrap_plated"
   ],
   "551848e311b8": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "pistolreload": {
@@ -17801,7 +17833,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -17980,7 +18011,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -18027,7 +18057,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -18092,7 +18121,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -18111,13 +18139,21 @@
    "wrap_plated"
   ],
   "945202fe948b": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18181,7 +18217,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -18360,7 +18395,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -18478,7 +18512,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -18543,7 +18576,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -18564,7 +18596,11 @@
  },
  "pistolshot": {
   "038c1297251a": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18628,7 +18664,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -18807,7 +18842,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -18854,7 +18888,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -18919,7 +18952,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19001,7 +19033,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19180,7 +19211,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -19227,7 +19257,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -19292,7 +19321,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19311,7 +19339,11 @@
    "wrap_plated"
   ],
   "7570949ec933": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "play_flute": {
@@ -19377,7 +19409,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19555,7 +19586,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -19571,7 +19601,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -19592,7 +19621,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19610,10 +19638,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19676,7 +19714,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19854,7 +19891,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -19870,7 +19906,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -19891,7 +19926,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19911,7 +19945,12 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19974,7 +20013,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -20151,7 +20189,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "recorder",
    "reversible_tunic",
@@ -20168,7 +20205,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -20189,7 +20225,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -20209,7 +20244,12 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20272,7 +20312,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -20449,7 +20488,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -20465,7 +20503,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -20487,7 +20524,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -20620,7 +20656,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -20844,7 +20879,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -21016,7 +21050,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -21117,7 +21150,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -21146,12 +21178,16 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
    "mace_iron_l",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
    "sheath_crossbow_mithril_tower",
-   "shield_buckler_ebony"
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "serve": {
@@ -21220,7 +21256,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -21397,7 +21432,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -21514,7 +21548,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -21579,7 +21612,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -21598,32 +21630,52 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "cuirass_leather",
    "dagger_silver",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "cuirass_leather",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "sit": {
@@ -21634,8 +21686,12 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "cuirass_leather",
    "dagger_silver",
-   "shield_buckler_ebony"
+   "priestess_robes_drape",
+   "shield_buckler_ebony",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21699,7 +21755,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -21895,7 +21950,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -21966,7 +22020,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -22000,7 +22053,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -22135,7 +22187,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -22342,7 +22393,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -22471,7 +22521,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -22562,7 +22611,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -22591,10 +22639,14 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "sweep": {
@@ -22640,9 +22692,13 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22717,7 +22773,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -22924,7 +22979,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -22976,7 +23030,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -23022,7 +23075,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -23125,7 +23177,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -23332,7 +23383,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -23390,7 +23440,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -23436,7 +23485,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -23465,33 +23513,53 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "cuirass_leather",
    "dagger_silver",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "cuirass_leather",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
-   "scabbard_dagger_orcish_l"
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "twinguard": {
@@ -23557,7 +23625,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -23772,7 +23839,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -23824,7 +23890,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -23869,7 +23934,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -23888,9 +23952,13 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "twinmarch": {
@@ -23956,7 +24024,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -24171,7 +24238,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -24223,7 +24289,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -24268,7 +24333,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -24287,9 +24351,13 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "twinslash": {
@@ -24355,7 +24423,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -24570,7 +24637,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -24622,7 +24688,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -24667,7 +24732,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -24686,9 +24750,13 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "cuirass_leather",
    "dagger_silver",
    "mace_iron_l",
-   "scabbard_dagger_orcish_l"
+   "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "vault": {
@@ -24754,7 +24822,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -24931,7 +24998,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -25048,7 +25114,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -25113,7 +25178,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25132,8 +25196,12 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "cuirass_leather",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "walk": {
@@ -25210,7 +25278,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -25415,7 +25482,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -25545,7 +25611,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -25622,7 +25687,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25651,14 +25715,23 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
-   "sheath_crossbow_mithril_tower"
+   "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
+   "under_ebony"
   ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
+   "under_ebony"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25747,7 +25820,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -25924,7 +25996,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -25972,7 +26043,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -26038,7 +26108,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26120,7 +26189,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -26345,7 +26413,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26363,7 +26430,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "cuirass_leather",
+   "under_ebony"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26439,7 +26509,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -26744,7 +26813,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26773,9 +26841,11 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_ebony"
   ]
  },
  "warcry_bow": {
@@ -26867,7 +26937,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -27082,7 +27151,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -27100,7 +27168,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "cuirass_leather",
+   "under_ebony"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27171,7 +27242,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -27506,7 +27576,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -27525,7 +27594,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
-   "sheath_crossbow_mithril_tower"
+   "cuirass_leather",
+   "sheath_crossbow_mithril_tower",
+   "under_ebony"
   ]
  }
 }
