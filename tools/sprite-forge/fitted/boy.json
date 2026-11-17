@@ -1,6 +1,8 @@
 {
  "beg": {
-  "8ee938c85e6d": [],
+  "8ee938c85e6d": [
+   "formal_tunic"
+  ],
   "cf89edbe3e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12,7 +14,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_bowl",
    "shirt_long_round",
@@ -37,7 +38,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_yoke",
    "shirt_long_round",
@@ -49,10 +49,14 @@
    "tall_boots",
    "vest"
   ],
-  "6d62bfd1d69e": []
+  "6d62bfd1d69e": [
+   "formal_tunic"
+  ]
  },
  "charm": {
-  "983600b07066": [],
+  "983600b07066": [
+   "formal_tunic"
+  ],
   "aecef836c306": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -65,7 +69,6 @@
    "dwynnen_surcoat_drape",
    "flute",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_snake_basket",
    "shirt_long_round",
@@ -79,7 +82,9 @@
   ]
  },
  "dance": {
-  "744143107536": [],
+  "744143107536": [
+   "formal_tunic"
+  ],
   "8d87344deebf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -91,7 +96,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -115,7 +119,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_bottle",
    "shirt_long_round",
@@ -127,7 +130,9 @@
    "tall_boots",
    "vest"
   ],
-  "6163289c7b4a": []
+  "6163289c7b4a": [
+   "formal_tunic"
+  ]
  },
  "gesture": {
   "729b9a78dfff": [
@@ -141,7 +146,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -152,7 +156,9 @@
    "tall_boots",
    "vest"
   ],
-  "ffc32890de7c": []
+  "ffc32890de7c": [
+   "formal_tunic"
+  ]
  },
  "hold": {
   "030125077d8f": [
@@ -166,7 +172,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_bowl",
    "shirt_long_round",
@@ -178,7 +183,9 @@
    "tall_boots",
    "vest"
   ],
-  "64ee98b38409": []
+  "64ee98b38409": [
+   "formal_tunic"
+  ]
  },
  "horseidle": {
   "245f4093af8a": [
@@ -192,7 +199,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -203,10 +209,14 @@
    "tall_boots",
    "vest"
   ],
-  "259277be2a6d": []
+  "259277be2a6d": [
+   "formal_tunic"
+  ]
  },
  "idle": {
-  "07097b5fe2dc": [],
+  "07097b5fe2dc": [
+   "formal_tunic"
+  ],
   "4c88b8677342": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -218,7 +228,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -231,7 +240,9 @@
   ]
  },
  "juggle": {
-  "5e9d7d3879fb": [],
+  "5e9d7d3879fb": [
+   "formal_tunic"
+  ],
   "63155174ca89": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -243,7 +254,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_balls",
    "shirt_long_round",
@@ -257,7 +267,9 @@
   ]
  },
  "kneel": {
-  "3cf2df77bf8a": [],
+  "3cf2df77bf8a": [
+   "formal_tunic"
+  ],
   "acfa2b1f0d94": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -269,7 +281,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -293,7 +304,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_cane",
    "shirt_long_round",
@@ -305,7 +315,9 @@
    "tall_boots",
    "vest"
   ],
-  "f17597315428": []
+  "f17597315428": [
+   "formal_tunic"
+  ]
  },
  "play_flute": {
   "3f4b5e2a6bdc": [
@@ -320,7 +332,6 @@
    "dwynnen_surcoat_drape",
    "flute",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -331,10 +342,14 @@
    "tall_boots",
    "vest"
   ],
-  "cc4d7255a1c4": []
+  "cc4d7255a1c4": [
+   "formal_tunic"
+  ]
  },
  "play_lute": {
-  "3b3ff6df9772": [],
+  "3b3ff6df9772": [
+   "formal_tunic"
+  ],
   "a44a9b3495c7": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -346,7 +361,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "lute",
    "shirt_long_round",
@@ -360,7 +374,9 @@
   ]
  },
  "play_recorder": {
-  "92722ac013d8": [],
+  "92722ac013d8": [
+   "formal_tunic"
+  ],
   "e9f985599761": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -372,7 +388,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "recorder",
    "shirt_long_round",
@@ -397,7 +412,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -409,7 +423,9 @@
    "tambourine",
    "vest"
   ],
-  "bfca25cdd47c": []
+  "bfca25cdd47c": [
+   "formal_tunic"
+  ]
  },
  "pray": {
   "eaf963158c12": [
@@ -423,7 +439,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
    "shirt_long_v",
@@ -434,7 +449,9 @@
    "tall_boots",
    "vest"
   ],
-  "f1fbbea11448": []
+  "f1fbbea11448": [
+   "formal_tunic"
+  ]
  },
  "smith": {
   "5324727179ce": [
@@ -448,7 +465,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
    "prop_hammer",
@@ -461,10 +477,14 @@
    "tall_boots",
    "vest"
   ],
-  "7b3c6312dca1": []
+  "7b3c6312dca1": [
+   "formal_tunic"
+  ]
  },
  "sweep": {
-  "22f1d6973475": [],
+  "22f1d6973475": [
+   "formal_tunic"
+  ],
   "3bd4ecf371ce": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -476,7 +496,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
-   "formal_tunic",
    "formal_tunic_drape",
    "prop_broom",
    "shirt_long_round",
