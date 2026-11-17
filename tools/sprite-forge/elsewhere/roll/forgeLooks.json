@@ -41,6 +41,58 @@
       ]
      }
     },
+    "body_argonian": {
+     "roll": {
+      "cell": [
+       164,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       120
+      ]
+     }
+    },
+    "body_argonian_helmed": {
+     "roll": {
+      "cell": [
+       164,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       120
+      ]
+     }
+    },
+    "body_khajiit": {
+     "roll": {
+      "cell": [
+       149,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       99
+      ]
+     }
+    },
+    "body_khajiit_helmed": {
+     "roll": {
+      "cell": [
+       149,
+       104
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
     "boots": {
      "roll": {
       "cell": [
@@ -436,6 +488,58 @@
       "cell": [
        149,
        108
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
+    "face_argonian": {
+     "roll": {
+      "cell": [
+       149,
+       104
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
+    "face_hooded_argonian": {
+     "roll": {
+      "cell": [
+       149,
+       104
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
+    "face_hooded_khajiit": {
+     "roll": {
+      "cell": [
+       149,
+       104
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
+    "face_khajiit": {
+     "roll": {
+      "cell": [
+       149,
+       104
       ],
       "frames": 6,
       "root": [
@@ -1247,6 +1351,18 @@
     "body": [
      "roll"
     ],
+    "body_argonian": [
+     "roll"
+    ],
+    "body_argonian_helmed": [
+     "roll"
+    ],
+    "body_khajiit": [
+     "roll"
+    ],
+    "body_khajiit_helmed": [
+     "roll"
+    ],
     "boots": [
      "roll"
     ],
@@ -1475,6 +1591,9 @@
     "face_adamantium": [
      "roll"
     ],
+    "face_argonian": [
+     "roll"
+    ],
     "face_brotherhood": [
      "roll"
     ],
@@ -1499,7 +1618,16 @@
     "face_hooded": [
      "roll"
     ],
+    "face_hooded_argonian": [
+     "roll"
+    ],
+    "face_hooded_khajiit": [
+     "roll"
+    ],
     "face_iron": [
+     "roll"
+    ],
+    "face_khajiit": [
      "roll"
     ],
     "face_knights": [
@@ -12858,6 +12986,7 @@
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
   "face_adamantium": 0.0008,
+  "face_argonian": 0.0008,
   "face_brotherhood": 0.0008,
   "face_chain": 0.0008,
   "face_daedric": 0.0008,
@@ -12866,7 +12995,10 @@
   "face_elven": 0.0008,
   "face_fighters": 0.0008,
   "face_hooded": 0.0008,
+  "face_hooded_argonian": 0.0008,
+  "face_hooded_khajiit": 0.0008,
   "face_iron": 0.0008,
+  "face_khajiit": 0.0008,
   "face_knights": 0.0008,
   "face_leather": 0.0008,
   "face_mages": 0.0008,
