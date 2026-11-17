@@ -104,12 +104,10 @@ const journeyKeptOf = (v) => {
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
  * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
- * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, if any.
- * `lo` is the live second the last loiter was taken at.
- * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
+ * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, `lo` the last loiter.
+ * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook,
- *   lo?: number }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
