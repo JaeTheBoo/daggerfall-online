@@ -6,8 +6,9 @@
 //   node scripts/ptrShell.mjs            (then, in app/: npx electron-builder --config ptr.builder.json)
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { join, dirname, extname, relative, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
+import { isMain } from '../tools/lib/isMain.mjs';
 
 /** What of `app/` the test realm's app is packed with: files, and folders taken whole. */
 export const SHELL_PARTS = Object.freeze(['main.cjs', 'preload.cjs', 'launcherPreload.cjs', 'launcher', 'lib']);
@@ -84,7 +85,7 @@ export async function stageShell({ appDir, outDir }) {
   return rows;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const appDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'app');
   const rows = await stageShell({ appDir, outDir: join(appDir, STAGE_DIR) });
   const sum = (/** @type {'was' | 'now'} */ k) => rows.reduce((n, r) => n + r[k], 0);

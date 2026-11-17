@@ -167,7 +167,8 @@ test('the shapes: the three kinds are money acts with their fields and seats; th
   assert.ok(ok('rentRoom', { m: -123, b: 12, d: MAX_RENTAL_DAYS, k: 1 }));
   assert.equal(ok('rentRoom', { m: 0, b: 12, d: 1, k: 0 }), false);
   assert.equal(ok('rentRoom', { m: MAP, b: 12, d: MAX_RENTAL_DAYS + 1, k: 0 }), false);
-  assert.equal(ok('rentRoom', { m: MAP, b: 0x1000000, d: 1, k: 0 }), false, 'a room key, never its layout');
+  assert.ok(ok('rentRoom', { m: MAP, b: 0x1000000, d: 1, k: 0 }), 'the first building of a first block: its key is the most a key reaches');
+  assert.equal(ok('rentRoom', { m: MAP, b: 0x1000001, d: 1, k: 0 }), false, 'a room key, never its layout');
   assert.equal(ok('rentRoom', { m: MAP, b: 12, d: 1, k: 0, h: -1 }), false);
   assert.deepEqual(
     ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook', 'rentedRooms'].map((f) => [ruleOf(f), PAGE_FIELDS.includes(f)]),
