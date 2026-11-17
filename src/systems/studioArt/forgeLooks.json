@@ -5466,6 +5466,39 @@
        116
       ]
      },
+     "thrusthaft": {
+      "cell": [
+       95,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       95,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       110,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       57,
+       111
+      ]
+     },
      "twinguard": {
       "cell": [
        67,
