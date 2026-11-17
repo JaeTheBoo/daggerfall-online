@@ -1,5 +1,22 @@
 {
  "roll": {
-  "da6b0e4c0eac": []
+  "da6b0e4c0eac": [
+   "arm_plate",
+   "bracers",
+   "coif",
+   "coif_neck",
+   "collar",
+   "cuffed_boots",
+   "cuirass",
+   "face",
+   "face_hooded",
+   "helm",
+   "helm_dark",
+   "hood",
+   "loin_panels",
+   "mail",
+   "pauldrons",
+   "war_belt"
+  ]
  }
 }

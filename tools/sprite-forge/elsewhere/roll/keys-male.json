@@ -1,3 +1,19 @@
 {
- "body_roll": {"key":"1ea10998339e3eba8b54b98d","cell":[[149,104],[74,96]]}
+ "arm_plate_roll": {"key":"9d185520c6f8d5d92361deb8","cell":[[149,104],[74,96]]},
+ "body_roll": {"key":"1ea10998339e3eba8b54b98d","cell":[[149,104],[74,96]]},
+ "bracers_roll": {"key":"93582fd0c21e069803d5cb74","cell":[[149,104],[74,96]]},
+ "coif_neck_roll": {"key":"55b0005fad23e90b45e8fdaf","cell":[[149,104],[74,96]]},
+ "coif_roll": {"key":"5c3dc939f9ad963f4eb74da7","cell":[[149,104],[74,96]]},
+ "collar_roll": {"key":"4cc4af95c68182d7f7fff2e9","cell":[[149,104],[74,96]]},
+ "cuffed_boots_roll": {"key":"472e689bb5541340f8d96dcf","cell":[[149,104],[74,96]]},
+ "cuirass_roll": {"key":"3ad1dc5da0086a0629a13c5f","cell":[[149,104],[74,96]]},
+ "face_hooded_roll": {"key":"bb76fd91ba118eba971ea763","cell":[[149,104],[74,96]]},
+ "face_roll": {"key":"3768bc5c3e186bfdd12c9e4e","cell":[[149,104],[74,96]]},
+ "helm_dark_roll": {"key":"bdf5bc1365d92524d2e1c187","cell":[[149,107],[74,99]]},
+ "helm_roll": {"key":"887a06bfb57dc1a412f9f4e6","cell":[[149,107],[74,99]]},
+ "hood_roll": {"key":"c979fbe013a7ff8f8ffd0a1d","cell":[[149,104],[74,96]]},
+ "loin_panels_roll": {"key":"5120b01c2c7ea926c9328014","cell":[[149,104],[74,96]]},
+ "mail_roll": {"key":"5bbc9cc993930336f39d1b9c","cell":[[149,104],[74,96]]},
+ "pauldrons_roll": {"key":"ea8ece584844b615e6d297b4","cell":[[149,104],[74,96]]},
+ "war_belt_roll": {"key":"315a60f426f6dfc5282ad0b9","cell":[[149,104],[74,96]]}
 }

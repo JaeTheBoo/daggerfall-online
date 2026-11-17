@@ -14,8 +14,84 @@
      ]
     }
    },
+   "cells": {
+    "helm": {
+     "roll": {
+      "cell": [
+       149,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       99
+      ]
+     }
+    },
+    "helm_dark": {
+     "roll": {
+      "cell": [
+       149,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       99
+      ]
+     }
+    }
+   },
    "layers": {
+    "arm_plate": [
+     "roll"
+    ],
     "body": [
+     "roll"
+    ],
+    "bracers": [
+     "roll"
+    ],
+    "coif": [
+     "roll"
+    ],
+    "coif_neck": [
+     "roll"
+    ],
+    "collar": [
+     "roll"
+    ],
+    "cuffed_boots": [
+     "roll"
+    ],
+    "cuirass": [
+     "roll"
+    ],
+    "face": [
+     "roll"
+    ],
+    "face_hooded": [
+     "roll"
+    ],
+    "helm": [
+     "roll"
+    ],
+    "helm_dark": [
+     "roll"
+    ],
+    "hood": [
+     "roll"
+    ],
+    "loin_panels": [
+     "roll"
+    ],
+    "mail": [
+     "roll"
+    ],
+    "pauldrons": [
+     "roll"
+    ],
+    "war_belt": [
      "roll"
     ]
    }
@@ -10263,5 +10339,8 @@
    ],
    "weapon": "sword"
   }
+ },
+ "order": {
+  "face_hooded": 0.0008
  }
 }
