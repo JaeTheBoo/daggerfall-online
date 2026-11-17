@@ -67,6 +67,19 @@
       ]
      }
     },
+    "boots_ebony": {
+     "roll": {
+      "cell": [
+       145,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_elven": {
      "roll": {
       "cell": [
@@ -536,6 +549,19 @@
      }
     },
     "helm_dwarven": {
+     "roll": {
+      "cell": [
+       145,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       104
+      ]
+     }
+    },
+    "helm_ebony": {
      "roll": {
       "cell": [
        145,
@@ -1028,6 +1054,9 @@
     "boots_dwarven": [
      "roll"
     ],
+    "boots_ebony": [
+     "roll"
+    ],
     "boots_elven": [
      "roll"
     ],
@@ -1127,6 +1156,9 @@
     "cuirass_dwarven": [
      "roll"
     ],
+    "cuirass_ebony": [
+     "roll"
+    ],
     "cuirass_elven": [
      "roll"
     ],
@@ -1191,6 +1223,9 @@
      "roll"
     ],
     "face_dwarven": [
+     "roll"
+    ],
+    "face_ebony": [
      "roll"
     ],
     "face_elven": [
@@ -1271,6 +1306,9 @@
     "gauntlets_dwarven": [
      "roll"
     ],
+    "gauntlets_ebony": [
+     "roll"
+    ],
     "gauntlets_elven": [
      "roll"
     ],
@@ -1296,6 +1334,9 @@
      "roll"
     ],
     "greaves_dwarven": [
+     "roll"
+    ],
+    "greaves_ebony": [
      "roll"
     ],
     "greaves_elven": [
@@ -1326,6 +1367,9 @@
      "roll"
     ],
     "helm_dwarven": [
+     "roll"
+    ],
+    "helm_ebony": [
      "roll"
     ],
     "helm_elven": [
@@ -1443,6 +1487,9 @@
      "roll"
     ],
     "pauldrons_dwarven": [
+     "roll"
+    ],
+    "pauldrons_ebony": [
      "roll"
     ],
     "pauldrons_elven": [
@@ -1605,6 +1652,9 @@
      "roll"
     ],
     "under_dwarven": [
+     "roll"
+    ],
+    "under_ebony": [
      "roll"
     ],
     "under_elven": [
