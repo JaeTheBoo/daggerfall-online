@@ -181,7 +181,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -400,12 +399,14 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -567,7 +568,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -714,7 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -886,7 +887,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1129,7 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1291,7 +1292,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1721,7 +1721,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1990,12 +1989,14 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "block": {
   "504c1ea0a943": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2167,7 +2168,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -2381,7 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2570,7 +2571,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -2770,17 +2770,20 @@
  },
  "bowready": {
   "7848f70a50b7": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "braceready": {
@@ -2944,7 +2947,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3108,7 +3110,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "bracerun": {
@@ -3272,7 +3275,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3558,7 +3560,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "braceshot": {
@@ -3722,7 +3725,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3886,12 +3888,14 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4053,7 +4057,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -4409,7 +4412,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -4627,12 +4629,14 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4820,7 +4824,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -4998,7 +5001,8 @@
  },
  "cast": {
   "060e3b042f4e": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5160,7 +5164,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -5487,7 +5490,8 @@
  },
  "chop": {
   "28982d6b37bf": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5680,7 +5684,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -5900,7 +5903,8 @@
  },
  "climb": {
   "c909b87777a6": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6062,7 +6066,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -6548,7 +6551,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -6907,12 +6909,14 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7115,7 +7119,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -7516,7 +7519,8 @@
  },
  "death": {
   "581a5237ba55": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7735,7 +7739,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -8379,7 +8382,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -8764,7 +8766,8 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "gesture": {
@@ -8809,7 +8812,8 @@
  },
  "guard": {
   "814695a7e189": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8981,7 +8985,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9355,7 +9358,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9491,7 +9493,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "gunreload": {
@@ -9655,7 +9658,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9791,12 +9793,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9958,7 +9962,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -10377,7 +10380,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -10513,12 +10515,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10680,7 +10684,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -10977,7 +10980,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -11258,7 +11260,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "hold": {
@@ -11463,7 +11466,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -11737,7 +11739,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "horseidle": {
@@ -11901,7 +11904,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -12175,7 +12177,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "horsewalk": {
@@ -12339,7 +12342,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -12613,12 +12615,14 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12811,7 +12815,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -13144,7 +13147,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13332,7 +13336,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -13704,7 +13707,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -13849,7 +13851,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "idle": {
@@ -14044,7 +14047,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -14370,7 +14372,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "idle_bow": {
@@ -14560,7 +14563,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -14771,7 +14773,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "idle_staff": {
@@ -14935,7 +14938,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -15080,7 +15082,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "juggle": {
@@ -15126,7 +15129,8 @@
  },
  "jump": {
   "51d07517f171": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15329,7 +15333,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -15933,7 +15936,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -16214,12 +16216,14 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16391,7 +16395,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -16606,22 +16609,26 @@
  },
  "over1h": {
   "eb7f144f99a9": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "overpair": {
   "51474c4a58be": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "parry": {
@@ -16816,7 +16823,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -17034,12 +17040,14 @@
    "wrap_plated"
   ],
   "56d40d871302": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "parry_bow": {
   "816343cac209": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17227,7 +17235,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -17523,7 +17530,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -17735,7 +17741,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "pistolreload": {
@@ -17899,7 +17906,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -18111,12 +18117,14 @@
    "wrap_plated"
   ],
   "945202fe948b": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
-   "casual_cloak_drape"
+   "casual_cloak_drape",
+   "hair_tied_plated"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18278,7 +18286,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -20212,7 +20219,9 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "casual_cloak_drape"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20242,7 +20251,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -20590,7 +20598,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -21154,7 +21161,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "casual_cloak_drape"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21189,7 +21198,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -21601,13 +21609,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "casual_cloak_drape"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "casual_cloak_drape"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "casual_cloak_drape"
+  ]
  },
  "sidehilt": {
   "e414f8b9b042": []
