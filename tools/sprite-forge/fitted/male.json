@@ -27,7 +27,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -399,12 +398,14 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "boots_iron",
    "pauldrons",
    "slung_shield_tower_iron"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "boots_iron",
    "pauldrons"
   ],
   "8475f7f25435": [
@@ -423,7 +424,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "boots_iron",
    "pauldrons"
   ],
   "e61effc2884e": [
@@ -732,7 +733,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -1149,7 +1150,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -1577,7 +1577,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -1988,6 +1987,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -1995,6 +1995,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "boots_iron",
    "pauldrons"
   ],
   "a5001c3ffbd0": [
@@ -2013,7 +2014,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons",
@@ -2402,7 +2403,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "boots_iron",
    "bow_long_elven",
    "pauldrons",
    "sheath_staff_daedric",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "boots_iron",
    "bow_long_elven",
    "pauldrons",
    "sheath_staff_daedric",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "boots_iron",
    "bow_long_elven",
    "pauldrons",
    "sheath_staff_daedric",
@@ -2809,7 +2812,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3117,6 +3119,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "boots_iron",
    "pauldrons"
   ]
  },
@@ -3137,7 +3140,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3565,6 +3567,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -3587,7 +3590,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3895,11 +3897,13 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "boots_iron",
    "pauldrons"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "boots_iron",
    "pauldrons"
   ],
   "885aa121e547": [
@@ -3918,7 +3922,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -4254,7 +4257,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -4636,11 +4638,13 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "boots_iron",
    "pauldrons"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons"
@@ -4661,7 +4665,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -5007,6 +5010,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -5027,7 +5031,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -5496,6 +5499,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "boots_iron",
    "pauldrons"
   ],
   "c12ecafe74cc": [
@@ -5525,7 +5529,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -5909,6 +5912,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -5929,7 +5933,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -6383,7 +6386,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -6914,6 +6916,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -6921,6 +6924,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -6952,7 +6956,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -7525,6 +7528,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons",
@@ -7558,7 +7562,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -8198,7 +8201,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -8769,6 +8771,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons",
@@ -8818,6 +8821,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "boots_iron",
    "pauldrons"
   ],
   "af84c8638649": [
@@ -8836,7 +8840,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -9220,7 +9223,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -9500,6 +9502,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "boots_iron",
    "pauldrons"
   ]
  },
@@ -9520,7 +9523,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -9800,11 +9802,13 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "boots_iron",
    "pauldrons"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -9825,7 +9829,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10242,7 +10245,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10522,11 +10524,13 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "boots_iron",
    "pauldrons"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "boots_iron",
    "pauldrons"
   ],
   "582e054ad6dc": [
@@ -10545,7 +10549,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10842,7 +10845,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -11265,6 +11267,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -11328,7 +11331,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -11744,6 +11746,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -11766,7 +11769,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -12182,6 +12184,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -12204,7 +12207,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -12620,6 +12622,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -12627,6 +12630,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -12658,7 +12662,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13153,6 +13156,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons",
@@ -13174,7 +13178,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13569,7 +13572,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13858,6 +13860,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "boots_iron",
    "pauldrons"
   ]
  },
@@ -13889,7 +13892,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -14377,6 +14379,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "boots_iron",
    "pauldrons",
    "sheath_staff_daedric",
    "slung_shield_tower_iron"
@@ -14399,7 +14402,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -14777,6 +14779,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "boots_iron",
    "bow_long_elven",
    "crossbow_mithril",
    "pauldrons",

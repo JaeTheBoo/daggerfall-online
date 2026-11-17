@@ -728,7 +728,8 @@
   "b938cc577296": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -1013,7 +1014,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -1154,7 +1154,9 @@
   "44e185428f88": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1418,7 +1420,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -1491,7 +1492,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -1593,7 +1593,9 @@
   "632fe5f31749": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1857,7 +1859,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -1930,7 +1931,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -2304,7 +2304,6 @@
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
@@ -2332,7 +2331,6 @@
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
-   "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
@@ -2417,7 +2415,9 @@
   "d35048cadfcb": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "shield_round_daedric"
   ]
  },
  "bow": {
@@ -2819,27 +2819,34 @@
   "07db07a30c64": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
    "hair_long",
    "mage_robes_drape",
+   "pistolet",
    "reversible_tunic"
   ],
   "b38f981e6d7b": [
@@ -3074,7 +3081,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -3403,7 +3409,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -3450,7 +3455,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -3523,7 +3527,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -3623,7 +3626,10 @@
   "8b89b14c9c90": [
    "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "braceshot": {
@@ -3859,7 +3865,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -3957,6 +3962,7 @@
   "89d2002b49f5": [
    "hair_long",
    "mage_robes_drape",
+   "pistolet",
    "reversible_tunic"
   ]
  },
@@ -4117,7 +4123,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -4194,7 +4199,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -4290,14 +4294,19 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "hair_long",
    "mage_robes_drape",
+   "pistolet",
    "reversible_tunic"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "scabbard_dagger_orcish"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4486,7 +4495,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -4573,7 +4581,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -4605,7 +4612,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -4896,7 +4902,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -5040,6 +5045,7 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -5062,7 +5068,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -5087,12 +5092,17 @@
    "tights",
    "vest"
   ],
-  "8a249a0d20fc": []
+  "8a249a0d20fc": [
+   "hair_long"
+  ]
  },
  "cast": {
   "1bcbaf518fe0": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5250,7 +5260,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -5369,7 +5378,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -5442,7 +5450,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -5561,7 +5568,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -5586,7 +5592,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "hair_long"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -5776,7 +5784,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -5863,7 +5870,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -5895,7 +5901,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -6003,14 +6008,20 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "scabbard_dagger_orcish"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6168,7 +6179,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -6287,7 +6297,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6360,7 +6369,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -6463,8 +6471,12 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6663,7 +6675,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -6791,7 +6802,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -6814,7 +6824,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6887,7 +6896,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -7229,7 +7237,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -7357,7 +7364,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -7380,7 +7386,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -7453,7 +7458,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -7597,8 +7601,12 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "dance": {
@@ -7619,7 +7627,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -7643,7 +7650,9 @@
    "tights",
    "vest"
   ],
-  "fd62dc5cd138": []
+  "fd62dc5cd138": [
+   "hair_long"
+  ]
  },
  "death": {
   "7cdf9297250c": [
@@ -7859,7 +7868,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -7946,7 +7954,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -7979,7 +7986,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -8003,7 +8009,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -8076,7 +8081,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -8103,7 +8107,6 @@
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
-   "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
@@ -8253,12 +8256,20 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword",
+   "shield_round_daedric"
   ]
  },
  "drink": {
-  "a1691dd18460": [],
+  "a1691dd18460": [
+   "hair_long"
+  ],
   "feb46d2def1d": [
    "belt",
    "boots",
@@ -8276,7 +8287,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -8516,7 +8526,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -8603,7 +8612,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -8636,7 +8644,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -8660,7 +8667,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -8733,7 +8739,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -8760,7 +8765,6 @@
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
-   "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
@@ -8910,12 +8914,20 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword",
+   "shield_round_daedric"
   ]
  },
  "gesture": {
-  "00fcc9acba54": [],
+  "00fcc9acba54": [
+   "hair_long"
+  ],
   "4bdab0fdc910": [
    "belt",
    "boots",
@@ -8933,7 +8945,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -9125,7 +9136,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -9235,7 +9245,6 @@
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
@@ -9263,7 +9272,6 @@
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
-   "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
@@ -9347,8 +9355,11 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "shield_round_daedric"
   ]
  },
  "gunready": {
@@ -9508,7 +9519,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -9653,12 +9663,14 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -9818,7 +9830,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -10120,7 +10131,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -10227,7 +10237,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -10288,7 +10297,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -10387,12 +10395,16 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "gunshot": {
   "a76691415d96": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -10552,7 +10564,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -10854,7 +10865,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -10999,14 +11009,18 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "hang": {
   "93d616d1fa63": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11164,7 +11178,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -11283,7 +11296,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11356,7 +11368,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11472,7 +11483,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -11497,12 +11507,17 @@
    "tights",
    "vest"
   ],
-  "4301d5ab1b22": []
+  "4301d5ab1b22": [
+   "hair_long"
+  ]
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11660,7 +11675,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -11772,7 +11786,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11845,7 +11858,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -12100,7 +12112,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -12212,7 +12223,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -12285,7 +12295,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -12383,14 +12392,20 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12548,7 +12563,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -12660,7 +12674,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -12733,7 +12746,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -13019,7 +13031,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -13106,7 +13117,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -13139,7 +13149,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -13163,7 +13172,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -13236,7 +13244,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -13359,8 +13366,13 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "pistolet",
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "hurt_bow": {
@@ -13546,7 +13558,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -13669,7 +13680,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -13766,8 +13776,10 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_sword"
   ]
  },
  "hurt_staff": {
@@ -13927,7 +13939,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -14081,6 +14092,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -14273,7 +14285,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -14391,7 +14402,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -14415,7 +14425,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -14488,7 +14497,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -14608,8 +14616,12 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "scabbard_dagger_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_sword"
   ]
  },
  "idle_bow": {
@@ -14795,7 +14807,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -14918,7 +14929,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -15015,12 +15025,15 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "hair_long",
    "mage_robes_drape",
-   "reversible_tunic"
+   "reversible_tunic",
+   "sheath_sword"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -15180,7 +15193,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -15352,7 +15364,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -15377,10 +15388,13 @@
    "tights",
    "vest"
   ],
-  "630f424719f3": []
+  "630f424719f3": [
+   "hair_long"
+  ]
  },
  "jump": {
   "049aefe03809": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -15581,7 +15595,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -15950,7 +15963,9 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "hair_long"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
@@ -15968,7 +15983,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -16011,7 +16025,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -16036,13 +16049,16 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "hair_long"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
  },
  "mantle": {
   "2f1995174a91": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -16202,7 +16218,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -16659,7 +16674,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -16881,30 +16895,35 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -17097,7 +17116,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -17324,12 +17342,14 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -17515,7 +17535,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -17661,6 +17680,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -17820,7 +17840,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -18043,6 +18062,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -18202,7 +18222,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -18425,6 +18444,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -18584,7 +18604,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -19034,7 +19053,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -19255,12 +19273,14 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -19420,7 +19440,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -19643,6 +19662,7 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -19803,7 +19823,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -19948,6 +19967,7 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -20107,7 +20127,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -20253,6 +20272,7 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -20412,7 +20432,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -20713,7 +20732,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -20857,12 +20875,15 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "hair_long"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20880,7 +20901,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -21103,7 +21123,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -21515,6 +21534,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -21524,6 +21544,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -21683,7 +21704,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -21975,24 +21995,28 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -22005,6 +22029,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -22174,7 +22199,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -22414,7 +22438,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -22440,7 +22463,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "hair_long"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22630,7 +22655,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -22980,12 +23004,15 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "hair_long"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23003,7 +23030,6 @@
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
@@ -23217,7 +23243,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -23444,6 +23469,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
@@ -23636,7 +23662,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -23869,36 +23894,42 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "hair_long",
    "mage_robes_drape",
    "reversible_tunic"
   ],
@@ -24078,7 +24109,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -24303,7 +24333,11 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24480,7 +24514,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -24556,7 +24589,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -24590,7 +24622,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -24883,7 +24914,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -24959,7 +24989,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -24993,7 +25022,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -25108,10 +25136,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25268,7 +25304,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -25324,7 +25359,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -25359,7 +25393,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -25748,7 +25781,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -25814,7 +25846,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -25849,7 +25880,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -26084,10 +26114,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26270,7 +26308,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -26326,7 +26363,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -26361,7 +26397,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -26493,7 +26528,11 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26650,7 +26689,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -26706,7 +26744,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -26740,7 +26777,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -26994,7 +27030,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -27060,7 +27095,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -27096,7 +27130,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -27222,10 +27255,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27408,7 +27449,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -27464,7 +27504,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -27499,7 +27538,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -27717,7 +27755,6 @@
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
-   "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
@@ -27773,7 +27810,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -27808,7 +27844,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -27983,6 +28018,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "hair_long",
+   "mage_robes_drape",
+   "reversible_tunic"
+  ]
  }
 }
