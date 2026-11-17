@@ -241,12 +241,12 @@ export const loiterFrameOk = (m) =>
  *  loiter takes that long to play, so a page that plays one is never refused. @param {Held} held @param {number} hours */
 export const loiterHeldOpen = (held, hours) =>
   held.lo == null || held.seconds - held.lo >= Math.max(0, Math.floor(hours * HELD_LOITER_SECONDS_PER_HOUR) - 1);
-/** `held` after a loiter of `hours` the home took: the hours pass, so a training session's wait counts them. The
- *  raise's mark moves on with them, since a loiter is no night, and the night's wait is live time, which no loiter
- *  moves. @param {Held} held @param {number} hours @returns {Held} */
+/** `held` after a loiter of `hours` the home took: the hours pass, so a raise's wait and a training session's count
+ *  them, as DFU's own clock does. The night's wait is live time, which no loiter moves.
+ *  @param {Held} held @param {number} hours @returns {Held} */
 export function heldLoitered(held, hours) {
   const n = Math.max(0, Math.floor(hours) || 0) * 60;
-  return { ...held, minutes: held.minutes + n, raise: held.raise == null ? null : held.raise + n, lo: held.seconds };
+  return { ...held, minutes: held.minutes + n, lo: held.seconds };
 }
 
 /** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock. The

@@ -229,8 +229,8 @@ act, the character and `ts` under the vault's key (`server/src/homeActs.js` `see
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
 **A loiter.** A page tells the home the whole hours a loiter passed (`loiter { h }`, `server/src/homeLoiter.js`),
-one to twelve. They pass on the held clock for training's gate alone (`heldLoitered`): the raise's mark moves on
-with them, and the night's wait is live time. A loiter takes real seconds to play, so one told sooner after the
+one to twelve. They pass on the held clock (`heldLoitered`), so the raise's gate and training's count them, as
+DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
 last than its hours could have run answers `soon` and moves nothing (`loiterHeldOpen`). The answer tells the
 waits anew. The page shows Skills ready only while the home's raise wait is over (`advancement.js`
 `countReadyToImprove`), and a raise the wait holds says how long is left (`raiseAct.js`).

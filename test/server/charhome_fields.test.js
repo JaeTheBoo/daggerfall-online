@@ -886,7 +886,7 @@ test("home skill acts: with no seat that plays it, a session and a lesson carry 
   assert.equal(asks.at(-1).body.a.u, 30);
 });
 
-test("home loiter: a loiter told passes for a session's wait and no other; one told sooner than it could have run, or of no whole hours, is not taken (mutants: the raise's mark left behind; the live check gone)", async () => {
+test("home loiter: a loiter told passes for a raise's wait and a session's, never the night's; one told sooner than it could have run, or of no whole hours, is not taken (mutants: the hours not counted; the live check gone)", async () => {
   const { SKILLS } = await import('../../src/systems/skills.js');
   const { HELD_LOITER_HOURS_MOST } = await import('../../src/net/realm/heldClock.js');
   const AR = SKILLS.Archery;
@@ -918,11 +918,11 @@ test("home loiter: a loiter told passes for a session's wait and no other; one t
     assert.equal(r.ok, true, JSON.stringify(r));
   }
   assert.equal(held().minutes - before.minutes, 9 * 60 + Math.floor(12_000 / 5_000), 'nine held hours, and the live seconds between');
-  assert.equal(held().minutes - held().raise, before.minutes - before.raise + Math.floor(12_000 / 5_000), 'the raise\'s wait did not move with them');
-  assert.equal(held().night, before.night, 'nor the night\'s');
-  assert.ok(ws.last('loitered').w?.raise > 0 && !(ws.last('loitered').w?.train > 0), JSON.stringify(ws.last('loitered').w));
+  assert.equal(held().raise, before.raise, 'the raise\'s mark stands, so its wait counts the hours');
+  assert.equal(held().night, before.night, 'the night\'s wait is not moved');
+  assert.ok(!(ws.last('loitered').w?.raise > 0) && !(ws.last('loitered').w?.train > 0), JSON.stringify(ws.last('loitered').w));
   await act(home, ws, 4, 'raise', {});
-  assert.deepEqual([ws.last('did').ok, ws.last('did').why], [false, 'soon'], 'a raise still waits');
+  assert.equal(ws.last('did').ok, true, 'a raise is open: more than six hours loitered since the last');
   await act(home, ws, 5, 'train', { g: 'Akatosh', k: AR, f: 1, i: '00000000000000a3' });
   assert.equal(ws.last('did').ok, true, 'the session is open: three hours of its own and nine loitered');
   // words alone: twelve hours told the moment after another loiter are not taken, and move nothing
