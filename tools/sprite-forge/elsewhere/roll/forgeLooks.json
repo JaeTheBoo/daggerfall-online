@@ -444,6 +444,19 @@
       ]
      }
     },
+    "helm_leather": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
     "kimono_plated": {
      "roll": {
       "cell": [
@@ -840,6 +853,9 @@
     "boots_laced": [
      "roll"
     ],
+    "boots_leather": [
+     "roll"
+    ],
     "bracers": [
      "roll"
     ],
@@ -909,6 +925,9 @@
     "cuffed_boots": [
      "roll"
     ],
+    "cuirass_leather": [
+     "roll"
+    ],
     "day_gown": [
      "roll"
     ],
@@ -949,6 +968,9 @@
      "roll"
     ],
     "face_hooded": [
+     "roll"
+    ],
+    "face_leather": [
      "roll"
     ],
     "fancy_armbands": [
@@ -999,10 +1021,19 @@
     "formal_tunic_plated": [
      "roll"
     ],
+    "gauntlets_leather": [
+     "roll"
+    ],
+    "greaves_leather": [
+     "roll"
+    ],
     "helm": [
      "roll"
     ],
     "helm_horned": [
+     "roll"
+    ],
+    "helm_leather": [
      "roll"
     ],
     "hood": [
@@ -1093,6 +1124,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_leather": [
      "roll"
     ],
     "peasant_blouse": [
@@ -1228,6 +1262,9 @@
      "roll"
     ],
     "top": [
+     "roll"
+    ],
+    "under_leather": [
      "roll"
     ],
     "vest": [
