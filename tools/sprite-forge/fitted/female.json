@@ -105,7 +105,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -151,7 +150,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -404,6 +402,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -504,7 +504,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -540,7 +539,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -719,6 +717,8 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -726,6 +726,8 @@
  },
  "attack_sword": {
   "b938cc577296": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -834,7 +836,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -870,7 +871,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1152,9 +1152,12 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1250,7 +1253,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -1286,7 +1288,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1444,7 +1445,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -1591,9 +1591,12 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1689,7 +1692,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -1725,7 +1727,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1883,7 +1884,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -2133,7 +2133,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2169,7 +2168,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2415,6 +2413,8 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -2422,6 +2422,9 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -2472,7 +2475,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -2547,7 +2549,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2583,7 +2584,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2817,27 +2817,41 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -2936,7 +2950,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2972,7 +2985,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3265,7 +3277,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -3301,7 +3312,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3476,7 +3486,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -3621,9 +3630,12 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "braceshot": {
@@ -3721,7 +3733,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -3757,7 +3768,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3955,6 +3965,8 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -4055,7 +4067,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -4091,7 +4102,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4289,6 +4299,8 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -4296,6 +4308,8 @@
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -4415,7 +4429,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -4461,7 +4474,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4759,7 +4771,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -4834,7 +4845,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -4870,7 +4880,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5039,6 +5048,9 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -5092,9 +5104,12 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5190,7 +5205,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -5226,7 +5240,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5396,7 +5409,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -5706,7 +5718,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -5752,7 +5763,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6004,6 +6014,8 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -6011,9 +6023,12 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6109,7 +6124,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -6145,7 +6159,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6315,7 +6328,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -6465,9 +6477,13 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6560,7 +6576,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -6594,7 +6609,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -6640,7 +6654,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6842,7 +6855,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -7125,7 +7137,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -7159,7 +7170,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -7205,7 +7215,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -7407,7 +7416,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -7598,9 +7606,13 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "dance": {
@@ -7705,7 +7717,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -7790,7 +7801,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -7836,7 +7846,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8031,7 +8040,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -8255,9 +8263,13 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "drink": {
@@ -8363,7 +8375,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -8448,7 +8459,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -8494,7 +8504,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8689,7 +8698,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -8913,9 +8921,13 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "gesture": {
@@ -9068,7 +9080,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9104,7 +9115,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9351,6 +9361,8 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -9451,7 +9463,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9487,7 +9498,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9657,6 +9667,8 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -9664,6 +9676,8 @@
  },
  "gunreload": {
   "e7cc1f402768": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -9762,7 +9776,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9798,7 +9811,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10063,7 +10075,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -10099,7 +10110,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10257,7 +10267,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -10391,13 +10400,18 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "gunshot": {
   "a76691415d96": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -10496,7 +10510,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -10532,7 +10545,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10797,7 +10809,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -10833,7 +10844,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11003,6 +11013,8 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -11010,9 +11022,12 @@
  },
  "hang": {
   "93d616d1fa63": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11108,7 +11123,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -11144,7 +11158,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11314,7 +11327,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -11507,9 +11519,12 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11605,7 +11620,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -11641,7 +11655,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11804,7 +11817,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -12044,7 +12056,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12080,7 +12091,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12243,7 +12253,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -12388,16 +12397,22 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12493,7 +12508,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12529,7 +12543,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12692,7 +12705,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -12953,7 +12965,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12999,7 +13010,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13194,7 +13204,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -13364,9 +13373,12 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "hurt_bow": {
@@ -13415,7 +13427,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -13490,7 +13501,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -13526,7 +13536,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13771,6 +13780,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -13871,7 +13883,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -13907,7 +13918,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14086,6 +14096,8 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -14207,7 +14219,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -14253,7 +14264,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14446,7 +14456,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -14613,9 +14622,12 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "idle_bow": {
@@ -14664,7 +14676,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -14739,7 +14750,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -14775,7 +14785,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15020,6 +15029,9 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -15027,6 +15039,8 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -15125,7 +15139,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -15161,7 +15174,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15388,9 +15400,13 @@
  },
  "jump": {
   "049aefe03809": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15483,7 +15499,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -15517,7 +15532,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -15563,7 +15577,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15765,7 +15778,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -16052,9 +16064,12 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16150,7 +16165,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -16186,7 +16200,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16356,7 +16369,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -16606,7 +16618,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -16642,7 +16653,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16889,6 +16899,8 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -16896,6 +16908,8 @@
  },
  "over1h": {
   "5a92e27560e9": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -16903,6 +16917,8 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -16910,6 +16926,8 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -16917,6 +16935,9 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -17038,7 +17059,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -17084,7 +17104,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17336,6 +17355,8 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -17343,6 +17364,9 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -17392,7 +17416,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -17467,7 +17490,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -17503,7 +17525,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17674,6 +17695,8 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -17772,7 +17795,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -17808,7 +17830,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18056,6 +18077,8 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -18154,7 +18177,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -18190,7 +18212,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18438,9 +18459,12 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18536,7 +18560,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -18572,7 +18595,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18745,7 +18767,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -18985,7 +19006,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19021,7 +19041,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19267,6 +19286,8 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -19274,6 +19295,8 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -19372,7 +19395,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19408,7 +19430,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19656,6 +19677,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -19754,7 +19777,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19791,7 +19813,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19961,6 +19982,8 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -20059,7 +20082,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -20095,7 +20117,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20266,6 +20287,8 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -20364,7 +20387,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -20400,7 +20422,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20664,7 +20685,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -20700,7 +20720,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20869,6 +20888,8 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -21011,7 +21032,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -21045,7 +21065,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -21091,7 +21110,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21293,7 +21311,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -21528,9 +21545,13 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "serve": {
@@ -21538,9 +21559,12 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21636,7 +21660,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -21672,7 +21695,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21842,7 +21864,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -21989,6 +22010,8 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -21996,6 +22019,8 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -22003,6 +22028,8 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -22010,6 +22037,9 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -22023,6 +22053,8 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -22131,7 +22163,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -22167,7 +22198,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22577,7 +22607,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -22623,7 +22652,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22817,7 +22845,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -22998,9 +23025,12 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "sweep": {
@@ -23165,7 +23195,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -23211,7 +23240,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23463,6 +23491,8 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23584,7 +23614,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -23630,7 +23659,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23888,6 +23916,8 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23895,6 +23925,8 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23902,6 +23934,8 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23909,6 +23943,8 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23916,6 +23952,9 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
    "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
@@ -23923,6 +23962,10 @@
  },
  "twinguard": {
   "418f17242985": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
    "loincloth",
    "mage_loincloth_plated"
   ],
@@ -24006,7 +24049,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -24040,7 +24082,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -24076,7 +24117,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24107,7 +24147,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -24327,7 +24366,14 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24408,7 +24454,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -24442,7 +24487,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -24478,7 +24522,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24509,7 +24552,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -24542,7 +24584,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -24578,7 +24619,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -24811,7 +24851,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -24845,7 +24884,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -24881,7 +24919,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24912,7 +24949,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -24945,7 +24981,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -24981,7 +25016,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25132,10 +25166,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "dagger_mithril_l",
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25230,7 +25278,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -25266,7 +25313,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25297,7 +25343,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -25330,7 +25375,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -25346,7 +25390,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25439,7 +25482,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -25700,7 +25742,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -25746,7 +25787,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25777,7 +25817,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -25810,7 +25849,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -25836,7 +25874,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25942,7 +25979,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -26108,10 +26144,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26157,7 +26207,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -26232,7 +26281,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -26268,7 +26316,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26299,7 +26346,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -26332,7 +26378,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -26348,7 +26393,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26517,7 +26561,13 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26612,7 +26662,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -26648,7 +26697,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26679,7 +26727,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -26712,7 +26759,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -26728,7 +26774,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26946,7 +26991,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -26992,7 +27036,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -27023,7 +27066,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -27056,7 +27098,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -27082,7 +27123,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27246,10 +27286,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "bow_short_silver",
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27295,7 +27348,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -27370,7 +27422,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -27406,7 +27457,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -27437,7 +27487,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -27470,7 +27519,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -27486,7 +27534,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27679,7 +27726,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -27715,7 +27761,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -27746,7 +27791,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -27779,7 +27823,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -27795,7 +27838,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27876,7 +27918,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -28007,6 +28048,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "face_knights",
+   "gauntlets_mithril",
+   "hair_short_cloaked",
+   "loincloth",
+   "mage_loincloth_plated",
+   "sheath_crossbow_mithril_round"
+  ]
  }
 }

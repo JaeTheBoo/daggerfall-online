@@ -173,7 +173,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -200,7 +199,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -400,12 +398,16 @@
   ],
   "cebaebe4a313": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "slung_shield_tower_elven"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -559,7 +561,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -586,7 +587,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -715,6 +715,8 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sword_iron"
   ],
@@ -880,7 +882,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -907,7 +908,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1130,6 +1130,8 @@
  "benchdrive": {
   "49a322c501a2": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ],
@@ -1285,7 +1287,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -1312,7 +1313,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1713,7 +1713,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -1740,7 +1739,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1989,6 +1987,8 @@
   ],
   "39ee7b401808": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -1996,6 +1996,8 @@
  "block": {
   "504c1ea0a943": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sword_iron"
   ],
@@ -2161,7 +2163,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -2188,7 +2189,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -2382,6 +2382,8 @@
  "bow": {
   "180ccb2e8b1c": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "slung_shield_tower_elven"
   ],
   "4b0e95192224": [
@@ -2563,7 +2565,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -2590,7 +2591,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -2771,6 +2771,8 @@
  "bowready": {
   "7848f70a50b7": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -2778,6 +2780,8 @@
  "bowrun": {
   "7c09077ebf27": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -2785,6 +2789,8 @@
  "bowwalk": {
   "605b064525ef": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -2942,7 +2948,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -2969,7 +2974,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3114,7 +3118,9 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "bracerun": {
@@ -3270,7 +3276,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -3297,7 +3302,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3563,6 +3567,8 @@
   ],
   "6ef32ea6cb6e": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -3720,7 +3726,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -3747,7 +3752,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3892,12 +3896,16 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4051,7 +4059,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -4078,7 +4085,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -4407,7 +4413,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -4434,7 +4439,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -4632,13 +4636,17 @@
   ],
   "627dd737bd49": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sword_iron"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4818,7 +4826,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -4845,7 +4852,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -5005,6 +5011,8 @@
  "cast": {
   "060e3b042f4e": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ],
@@ -5160,7 +5168,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -5187,7 +5194,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -5494,6 +5500,8 @@
  "chop": {
   "28982d6b37bf": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sword_iron"
   ],
@@ -5680,7 +5688,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -5707,7 +5714,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -5907,6 +5913,8 @@
  "climb": {
   "c909b87777a6": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ],
@@ -6062,7 +6070,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -6089,7 +6096,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -6546,7 +6552,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -6573,7 +6578,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -6909,6 +6913,8 @@
   ],
   "7d9e47f5b0a1": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -6919,6 +6925,8 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -7118,7 +7126,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -7145,7 +7152,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -7523,6 +7529,8 @@
  "death": {
   "581a5237ba55": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -7737,7 +7745,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -7764,7 +7771,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -8377,7 +8383,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -8404,7 +8409,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -8767,6 +8771,8 @@
   ],
   "c7b67d309693": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -8816,6 +8822,8 @@
  "guard": {
   "814695a7e189": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sword_iron"
   ],
@@ -8981,7 +8989,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -9008,7 +9015,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9353,7 +9359,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -9380,7 +9385,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9497,7 +9501,9 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "gunreload": {
@@ -9653,7 +9659,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -9680,7 +9685,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9797,12 +9801,16 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ],
@@ -9958,7 +9966,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -9985,7 +9992,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -10375,7 +10381,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -10402,7 +10407,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -10519,12 +10523,16 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10678,7 +10686,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -10705,7 +10712,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -10975,7 +10981,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -11002,7 +11007,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -11263,6 +11267,8 @@
   ],
   "6dd7ef3f587d": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -11461,7 +11467,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -11488,7 +11493,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -11742,6 +11746,8 @@
   ],
   "84907992f3cd": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -11899,7 +11905,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -11926,7 +11931,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -12180,6 +12184,8 @@
   ],
   "4476c70ac7d8": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -12337,7 +12343,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -12364,7 +12369,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -12618,6 +12622,8 @@
   ],
   "c7f9cbbce283": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
@@ -12625,6 +12631,8 @@
  "hurt": {
   "37135b01b2d3": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -12813,7 +12821,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -12840,7 +12847,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -13151,6 +13157,8 @@
  "hurt_bow": {
   "266baa614b42": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "slung_shield_tower_elven"
   ],
   "2b3ab81cf6d4": [
@@ -13331,7 +13339,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -13358,7 +13365,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -13702,7 +13708,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -13729,7 +13734,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -13855,7 +13859,9 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "idle": {
@@ -14042,7 +14048,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -14069,7 +14074,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -14373,6 +14377,8 @@
   ],
   "bec2f92506de": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -14558,7 +14564,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -14585,7 +14590,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -14777,6 +14781,8 @@
   ],
   "e47296246b58": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "slung_shield_tower_elven"
   ]
  },
@@ -14933,7 +14939,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -14960,7 +14965,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -15086,7 +15090,9 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
-   "arm_plate"
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
   ]
  },
  "juggle": {
@@ -15133,6 +15139,8 @@
  "jump": {
   "51d07517f171": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "mace_ebony",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven",
@@ -15332,7 +15340,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -15359,7 +15366,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -15931,7 +15937,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -15958,7 +15963,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16219,17 +16223,24 @@
   ],
   "bfc993037a1d": [
    "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
    "sheath_bow_short_orcish",
    "slung_shield_tower_elven"
   ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -16388,7 +16399,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -16415,7 +16425,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16438,7 +16447,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -16573,7 +16581,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -16610,23 +16617,47 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "parry": {
   "2de141161334": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -16806,7 +16837,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -16833,7 +16863,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16856,7 +16885,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -16985,7 +17013,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -17031,15 +17058,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -17214,7 +17250,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -17241,7 +17276,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -17362,7 +17396,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -17511,7 +17544,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -17538,7 +17570,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -17689,7 +17720,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -17730,14 +17760,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -17886,7 +17920,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -17913,7 +17946,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18064,7 +18096,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18105,15 +18136,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -18262,7 +18303,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -18289,7 +18329,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18389,7 +18428,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -18512,7 +18550,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18555,12 +18592,16 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -18709,7 +18750,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -18736,7 +18776,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18887,7 +18926,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18934,7 +18972,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -19083,7 +19120,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -19110,7 +19146,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19261,7 +19296,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -19302,14 +19336,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -19459,7 +19497,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -19486,7 +19523,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19600,15 +19636,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -19757,7 +19800,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -19784,7 +19826,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19901,12 +19942,15 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -20055,7 +20099,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -20082,7 +20125,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -20199,12 +20241,15 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -20353,7 +20398,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -20380,7 +20424,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -20541,7 +20584,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -20731,7 +20773,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -20758,7 +20799,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -20784,7 +20824,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -20887,7 +20926,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -21054,7 +21092,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -21080,7 +21117,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -21089,7 +21125,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -21141,7 +21176,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21151,7 +21195,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -21300,7 +21343,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -21327,7 +21369,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -21424,7 +21465,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -21547,7 +21587,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -21588,19 +21627,50 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21609,12 +21679,17 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -21773,7 +21848,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -21800,7 +21874,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -21823,7 +21896,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -21958,7 +22030,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22041,7 +22112,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -22221,7 +22291,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -22248,7 +22317,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -22271,7 +22339,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22369,7 +22436,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -22492,7 +22558,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -22523,7 +22588,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22569,7 +22633,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22613,12 +22685,17 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -22798,7 +22875,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -22825,7 +22901,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -22848,7 +22923,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22977,7 +23051,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -23029,7 +23102,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -23209,7 +23281,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -23236,7 +23307,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -23259,7 +23329,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -23394,7 +23463,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -23440,26 +23508,56 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -23628,7 +23726,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -23655,7 +23752,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -23681,7 +23777,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -23800,7 +23895,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -23809,7 +23903,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -23850,14 +23943,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -24026,7 +24125,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24053,7 +24151,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -24079,7 +24176,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -24198,7 +24294,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -24207,7 +24302,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -24248,14 +24342,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -24424,7 +24524,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24451,7 +24550,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -24477,7 +24575,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -24596,7 +24693,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -24605,7 +24701,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -24646,14 +24741,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_adamantium_l",
+   "sword_iron"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -24802,7 +24903,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24829,7 +24929,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -24926,7 +25025,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -25049,7 +25147,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25090,14 +25187,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven"
+  ]
  },
  "walk": {
   "785088d1c03e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -25277,7 +25379,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -25304,7 +25405,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25327,7 +25427,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -25424,7 +25523,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -25547,7 +25645,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25566,7 +25663,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -25610,15 +25706,27 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven",
+   "sword_iron"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "slung_shield_tower_elven"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -25793,7 +25901,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -25820,7 +25927,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25969,7 +26075,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -26017,7 +26122,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -26166,7 +26270,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -26193,7 +26296,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -26318,14 +26420,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -26505,7 +26610,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -26532,7 +26636,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -26555,7 +26658,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -26684,7 +26786,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -26730,14 +26831,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "mace_ebony",
+   "sword_iron"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -26912,7 +27018,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -26939,7 +27044,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -27054,14 +27158,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -27216,7 +27323,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -27243,7 +27349,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -27328,7 +27433,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -27438,7 +27542,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -27479,6 +27582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "arm_plate",
+   "greaves_thieves",
+   "helm_steel",
+   "sheath_bow_short_orcish",
+   "slung_shield_tower_elven"
+  ]
  }
 }
