@@ -29,7 +29,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -44,7 +43,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -205,7 +203,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -400,10 +397,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -422,7 +427,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -437,7 +441,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -588,7 +591,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -711,7 +713,11 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -730,7 +736,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -745,7 +750,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -906,7 +910,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -1084,13 +1087,14 @@
   ]
  },
  "beg": {
-  "2946882798a0": [],
+  "2946882798a0": [
+   "boots_laced"
+  ],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -1125,7 +1129,11 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1144,7 +1152,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -1159,7 +1166,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -1310,7 +1316,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -1575,7 +1580,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -1590,7 +1594,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -1741,7 +1744,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -1986,10 +1988,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2008,7 +2018,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -2023,7 +2032,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -2184,7 +2192,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -2374,7 +2381,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2393,7 +2404,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -2429,7 +2439,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -2586,7 +2595,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -2762,13 +2770,25 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2789,7 +2809,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -2804,7 +2823,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -2955,7 +2973,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -3095,7 +3112,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3116,7 +3137,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -3131,7 +3151,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -3282,7 +3301,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -3544,7 +3562,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3565,7 +3587,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -3580,7 +3601,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -3731,7 +3751,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -3871,10 +3890,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3893,7 +3920,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -3908,7 +3934,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -4059,7 +4084,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -4230,7 +4254,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -4245,7 +4268,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -4416,7 +4438,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -4610,10 +4631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4632,7 +4661,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -4667,7 +4695,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -4824,7 +4851,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -4937,13 +4963,14 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "boots_laced"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -4978,7 +5005,11 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4997,7 +5028,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -5012,7 +5042,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -5163,7 +5192,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -5424,13 +5452,14 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "boots_laced"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -5466,7 +5495,11 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5496,7 +5529,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -5511,7 +5543,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -5682,7 +5713,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -5878,7 +5908,11 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5897,7 +5931,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -5912,7 +5945,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -6063,7 +6095,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -6354,7 +6385,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -6369,7 +6399,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -6550,7 +6579,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -6885,10 +6913,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6918,7 +6954,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -6933,7 +6968,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -7114,7 +7148,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -7456,7 +7489,6 @@
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -7488,10 +7520,16 @@
    "tall_boots",
    "vest"
   ],
-  "c7fd81233672": []
+  "c7fd81233672": [
+   "boots_laced"
+  ]
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7521,7 +7559,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -7556,7 +7593,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -7733,7 +7769,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -8101,7 +8136,6 @@
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -8134,7 +8168,9 @@
    "tall_boots",
    "vest"
   ],
-  "4fefb00b2fc1": []
+  "4fefb00b2fc1": [
+   "boots_laced"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [
@@ -8166,7 +8202,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -8201,7 +8236,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -8378,7 +8412,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -8739,7 +8772,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
