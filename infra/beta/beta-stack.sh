@@ -85,6 +85,12 @@ case "$GS_PLACES" in '' | log | on) ;; *) echo "GS_PLACES is log or on, not $GS_
 # Left unset, the game server's file keeps what it holds; with none there, journey.
 GS_CELL_PACE=${GS_CELL_PACE:-}
 case "$GS_CELL_PACE" in '' | journey | log | own) ;; *) echo "GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE"; exit 1 ;; esac
+# GS_STAND_FAR: a foe a page asks for past its reach is refused, as it was, or stood and logged (ledFoes.js). Unset unless the caller says.
+GS_STAND_FAR=${GS_STAND_FAR:-}
+case "$GS_STAND_FAR" in '' | refuse | log) ;; *) echo "GS_STAND_FAR is refuse or log, not $GS_STAND_FAR"; exit 1 ;; esac
+# GS_AHEAD_M: the leeway a walled room's movement check gives, in metres a second (shadow.js). Unset unless the caller says.
+GS_AHEAD_M=${GS_AHEAD_M:-}
+case "$GS_AHEAD_M" in '' | [0-3] | [0-2].[0-9] | [0-2].[0-9][0-9]) ;; *) echo "GS_AHEAD_M is a number of metres from 0.5 to 3, not $GS_AHEAD_M"; exit 1 ;; esac
 # The stricter laws a deploy may name, each with the file of the side that reads it and the values it takes: the
 # arena's bouts between players (server/src/arenaPvp.js), who rolls a blow on a big boss (src/net/bossBlowLaw.js), what
 # the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved
@@ -236,6 +242,14 @@ fi
 # GS_CELL_PACE is the game server's alone to read, written the same way
 if [ -n "$GS_CELL_PACE" ]; then
   sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'
+fi
+# GS_STAND_FAR is the game server's alone to read, written the same way
+if [ -n "$GS_STAND_FAR" ]; then
+  sudo -u dfo -H env GS_STAND_FAR="$GS_STAND_FAR" bash -euo pipefail -c 'sed -i "/^GS_STAND_FAR=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_STAND_FAR=%s\n" "$GS_STAND_FAR" >> /srv/dfo/beta/secrets/gs.env'
+fi
+# GS_AHEAD_M is the game server's alone to read, written the same way
+if [ -n "$GS_AHEAD_M" ]; then
+  sudo -u dfo -H env GS_AHEAD_M="$GS_AHEAD_M" bash -euo pipefail -c 'sed -i "/^GS_AHEAD_M=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_AHEAD_M=%s\n" "$GS_AHEAD_M" >> /srv/dfo/beta/secrets/gs.env'
 fi
 # Each law the caller names is written as dfo into the file of the side that reads it, and stays for later runs
 while read -r name file takes; do

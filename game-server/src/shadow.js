@@ -20,6 +20,21 @@ import { PlaceCauses, PLACE_LAW } from './placeCause.js';
 /** Metres ahead, or above, summed over AHEAD_WINDOW_MS, that flag a player. */
 export const AHEAD_FLAG_M = 0.5;
 export const AHEAD_WINDOW_MS = 1000;
+/**
+ * GS_AHEAD_M: the leeway in force, in metres a window: AHEAD_FLAG_M where it names none, and never under it or past
+ * AHEAD_MOST_M. A page's motor and the server's replay part by more than half a metre on stairs and ledges, and a
+ * body put back there is a player pulled back mid-step; what the leeway allows is that much ground a second.
+ */
+export const AHEAD_MOST_M = 3;
+/** The leeway named by `v`. @param {unknown} v */
+export function aheadFromEnv(v) {
+  if (v == null || v === '') return AHEAD_FLAG_M;
+  const n = Number(v);
+  if (!(n >= AHEAD_FLAG_M && n <= AHEAD_MOST_M)) throw new Error(`GS_AHEAD_M must be a number from ${AHEAD_FLAG_M} to ${AHEAD_MOST_M}`);
+  return n;
+}
+/** The leeway this process judges a free body by. A held body's is AHEAD_FLAG_M always. */
+export const AHEAD_M = aheadFromEnv(globalThis.process?.env?.GS_AHEAD_M);
 /** Seconds of frames a client may claim before its clock has passed them, and the most it may bank. */
 export const TIME_SLACK_S = 0.25;
 export const TIME_BANK_MAX_S = 0.5;
@@ -333,8 +348,8 @@ export class MovementShadow {
       // From where the server's own body ended: the motor itself may push a body out through a thin face.
       if (this._throughWall(m.pos, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos, s0);
       else {
-        this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_FLAG_M, nowMs, b.pos, s0);
-        if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_FLAG_M, nowMs, b.pos, s0);
+        this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_M, nowMs, b.pos, s0);
+        if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_M, nowMs, b.pos, s0);
       }
     }
     if (!this.due) place(m, b.pos);

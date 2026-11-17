@@ -48,9 +48,31 @@ export function setDeclared(/** @type {string | null | undefined} */ mode) {
 /** This thread's GS_DECLARED, for the other doors whose strict half it sets (allyBlows.js). */
 export const declaredMode = () => declared;
 
-/** Why a led foe is not stood where it is asked, or null: it stands near the body that asks for it. */
-export function ledStandRefusal(body, ask) {
-  return Math.hypot(ask.p[0] - body[0], ask.p[1] - body[1], ask.p[2] - body[2]) > LED_STAND_M ? 'too far from the asker' : null;
+/**
+ * GS_STAND_FAR: what a led foe asked for past LED_STAND_M of its asker's body meets. `refuse`, the default: it is not
+ * stood, and stays its page's own. `log`: it is stood, so its fight and its spoils are the server's, and the log says
+ * how far off its spot was.
+ */
+export const STAND_FAR_LAWS = Object.freeze(['refuse', 'log']);
+/** The law named by `v`, `refuse` where it names none. @param {unknown} v */
+export function standFarFromEnv(v) {
+  if (v == null || v === '') return 'refuse';
+  if (!STAND_FAR_LAWS.includes(/** @type {string} */ (v))) throw new Error(`GS_STAND_FAR must be one of ${STAND_FAR_LAWS.join(', ')}`);
+  return /** @type {'refuse' | 'log'} */ (v);
+}
+/** The law this process judges by. */
+export const STAND_FAR = standFarFromEnv(globalThis.process?.env?.GS_STAND_FAR);
+
+/** How far a led foe's asked spot stands off its asker's body: across the ground, up, and whether past the reach. */
+export function ledStandOff(body, ask) {
+  const up = ask.p[1] - body[1];
+  const off = Math.hypot(ask.p[0] - body[0], ask.p[2] - body[2]);
+  return { off, up, far: Math.hypot(off, up) > LED_STAND_M };
+}
+
+/** Why a led foe is not stood where it is asked, or null: it stands near the body that asks for it, or the law lets one past that stand. */
+export function ledStandRefusal(body, ask, law = STAND_FAR) {
+  return ledStandOff(body, ask).far && law !== 'log' ? 'too far from the asker' : null;
 }
 
 /**

@@ -30,7 +30,7 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
-import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
+import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock, ledStandOff, LED_STAND_M } from './ledFoes.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { heldAllies, huntsAlly } from './allyHunt.js';
 import { bodySees, swingNear } from './sight.js';
@@ -803,16 +803,27 @@ export class RoomFoes {
     return answer;
   }
 
+  /** A led foe stood past its asker's reach, as GS_STAND_FAR=log lets one: counted, and said once a gap. */
+  _farStood(seat, ask, off, nowMs) {
+    const s = this._seat(seat, nowMs);
+    s.farStood = (s.farStood ?? 0) + 1;
+    if (nowMs - (s.farToldAt ?? -Infinity) < REST_ASK_GAP_MS) return;
+    s.farToldAt = nowMs;
+    this.log(`stand: ${seat.name ?? '?'} in ${this.key} asked for a ${ask.t}${off}: stood past the ${LED_STAND_M} m of its asker's reach, ${s.farStood} so far`);
+  }
+
   /**
    * A seat's ask that the room stand a foe of the page's own (restEncounters.js stand). The seat is answered
    * `stood` with its ask's number: the foe's number among the room's encounters, or `no` 1 where none stands.
    */
   askStand(seat, ask, nowMs = this.nowMs) {
     const stand = this.rest.stand(seat, ask, nowMs);
-    // a spot refused as too far is said with how far it stands off the asker's body, for whoever reads why
-    const body = stand.refused === 'too far from the asker' ? seat.shadow?.motor?.pos : null;
-    const off = body && Array.isArray(ask.p) ? `, ${Math.round(Math.hypot(ask.p[0] - body[0], ask.p[2] - body[2]))} m off and ${Math.round(ask.p[1] - body[1])} m up` : '';
-    const answer = this._asked(seat, stand, nowMs, 'stand', `a ${ask.t}${off}`);
+    // a led foe's spot past its asker's reach is said with how far off it stands: refused, or stood under GS_STAND_FAR=log
+    const body = (this.led || ask.led === true) && Array.isArray(ask.p) ? seat.shadow?.motor?.pos : null;
+    const at = body ? ledStandOff(body, ask) : null;
+    const off = at?.far ? `, ${Math.round(at.off)} m off and ${Math.round(at.up)} m up` : '';
+    const answer = this._asked(seat, stand, nowMs, 'stand', `a ${ask.t}${stand.refused === 'too far from the asker' ? off : ''}`);
+    if (off && !stand.refused) this._farStood(seat, ask, off, nowMs);
     const told = (i) => seat.send?.({ t: 'stood', n: ask.n, ...(i ? { i } : { no: 1 }) });
     this.spawnGrants.stood(ask, answer.stood);
     if (answer.refused) told(0);
