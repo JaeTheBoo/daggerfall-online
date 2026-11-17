@@ -487,6 +487,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   stand off the edge its outline shows. A short bow's make runs up its shorter limb. DFU draws one bow for every
   metal, dyed (`FPSWeapon.GetWeaponTexture2D`). Daggerfall's plain bow (`look(None)`) stays the frames every metal
   falls back to.
+- **The bow's slimness.** Every bow in first person is drawn slimmer than its fitted size, by the bow's shape
+  (`specs/WEAPON09-shape.json`). The stave past the grip is `limb` of its width, and the wrap and collars `wrap`. A make
+  keeps `swell` of its own stave's extra girth and of its sleeves' flare. Its grip work stays near `grip_cap` times the
+  wrap. Whatever stands off the stave, a horn, a blade, a leaf or a stud, is `ornament` of its own size, so it keeps
+  its proportion to the thinner stave.
 - **The plainer bows.** Iron is a dark stave forged rough. A socket flares from the riser, nailed through a strap down
   each face, and square bands run up the limb. Steel is a smith's dressed work: a squared band at the riser, and a
   framed panel round a boss on each face. Its grip is strapped, ringed three times and wound in a studded cord. Silver's

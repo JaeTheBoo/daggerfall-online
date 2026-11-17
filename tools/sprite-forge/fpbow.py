@@ -27,6 +27,7 @@ SHAPE = {
     'wrap': 1.0,         # the grip's wrap and collars, a share of the fitted stave's
     'swell': 1.0,        # the share a metal's make keeps of its own stave's swell and its sleeves' flare (bows.py)
     'grip_cap': 1.3,     # the grip's dressing held near this many times the wrap's girth (bows.py `grip`)
+    'ornament': 1.0,     # a make's horns, blades and studs, this many times their own size (bows.py `limb`)
     'grip_len': 0.11,    # the wrap's length
     'fist_z': 0.0,       # where the bow fist's middle sits up the wrap
     'rest_z': 0.0,       # and where the arrow lies on it, over the fist
@@ -163,7 +164,7 @@ def _limbs(S, draw, straight=False):
         c = np.stack([np.zeros(len(pts)), pts[:, 0], sign * pts[:, 1]], axis=1)
         w = np.stack([np.zeros(len(pts)), np.cos(ang), sign * np.sin(ang)], axis=1)   # the limb's own back
         out += [(v, q, STUFF[k]) for v, q, k in bows.limb(look, c, w, a, b, (1.0, 0.0, 0.0), span=span,
-                                                          swell=S.get('swell', 1.0),
+                                                          swell=S.get('swell', 1.0), ornament=S.get('ornament', 1.0),
                                                           riser=riser(S))]
     g = S['grip_len'] / 2
     z = np.linspace(-g, g, 16)
