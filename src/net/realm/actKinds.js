@@ -165,8 +165,9 @@ const BOOK_MAX = 10_000;
 const FACTION_ID_MOST = 1_000_000;
 const PRINCES = 16;
 /** A building's key under its layout's tag (interiorShared.js layoutRoomKey), and the days a room is rented at most
- *  (tavern.js MAX_RENTAL_DAYS, pinned by test). */
-const BUILDING_KEY_MOST = 0xffffff;
+ *  (tavern.js MAX_RENTAL_DAYS, pinned by test). The largest key is the first building's own: block 0,0's record 0
+ *  is keyed 1 << 24, since no key is 0 (talkTopics.js BUILDING_KEY_0). */
+export const BUILDING_KEY_MOST = 1 << 24;
 const ROOM_DAYS_MOST = 350;
 /** A map id as the page holds it: MAPS.BSA's 32 bits, read signed or not, never 0. @param {unknown} v */
 const mapIdOk = (v) => whole(v, -(2 ** 31), 2 ** 32 - 1) && v !== 0;

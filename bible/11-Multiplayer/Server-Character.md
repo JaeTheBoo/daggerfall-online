@@ -644,7 +644,7 @@ room's held minutes `h`.
 | --- | --- | --- |
 | `summon` | `t`, the summoner's faction; `d`, the prince asked for; `q`, the quests the page can make: 1 the prince's, 2 Sheogorath's; `i` | `daedraSummonDay`, `daedraSummonIndex`, `rewardBook` |
 | `donate` | `g`, the gold; `i` | `rewardBook` |
-| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, the page's word that the order's region frees a knight's room, which a judge that reads the game's files leaves unread; `i` | `rentedRooms`, `rewardBook` |
+| `rentRoom` | `m` and `b`, the tavern's map and room key, 1 to `1 << 24` (the first building of a town's first block is keyed `1 << 24`, since no key is 0); `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, the page's word that the order's region frees a knight's room, which a judge that reads the game's files leaves unread; `i` | `rentedRooms`, `rewardBook` |
 | `repair`, `identify` | `u`, the pieces by their ids, 1 to 16; `g`, the price the counter asked; `x` 1 for a lot's later part; `i` | none: the gold alone |
 
 **The reward book** (`src/net/realm/rewardBook.js`). `rewardBook` is an `act` field. `n` counts each service's paid

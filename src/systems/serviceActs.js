@@ -224,7 +224,11 @@ function donateRule(entity, a) {
 /** The tavern's room key and map id a seat names (`interior:m<map>.<key>`), or null. @param {any} place */
 function tavernSeat(place) {
   const m = /^interior:m(\d+)\.(\d+)/.exec(String(place?.room ?? ''));
-  return m ? { mapId: Number(m[1]), buildingKey: Number(m[2]) % LAYOUT_TAG } : null;
+  if (!m) return null;
+  // no building's key is 0: the first building of a town's first block is keyed the tag's own size (talkTopics.js
+  // BUILDING_KEY_0), so under a tag it reads as nothing left over
+  const key = Number(m[2]) % LAYOUT_TAG;
+  return { mapId: Number(m[1]), buildingKey: key === 0 ? LAYOUT_TAG : key };
 }
 /** The character's own clock as the save last held it. @param {any} entity */
 const ownOf = (entity) => (Number.isFinite(entity.lastGameMinutes) ? Math.floor(entity.lastGameMinutes) : 0);

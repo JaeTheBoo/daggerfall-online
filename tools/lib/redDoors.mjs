@@ -2,6 +2,7 @@
 // itself gold, pieces, skills and levels, one scenario a cheat, and the honest play each door must still let through.
 // A cheat's row says what the cheater KEPT, read off the home's own memory of the character after the try; an
 // honest row says what the player kept and what was refused. Each row names the slice that owns its door.
+import { MUSIC_SHEET_TEMPLATE } from '../../src/systems/musicSheetRow.js';
 import { generateKeyPairSync } from 'node:crypto';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -676,8 +677,11 @@ export const DOOR_HONEST = [
       const end = await x.quest({ k: 'end', s: QUEST });
       await x.checkpoint({ goldPieces: before.gold + gold, items: [...x.items().filter((/** @type {any} */ p) => p.uid !== a?.rs?.[0]?.uid), { ...took.items._magic_, uid: a?.rs?.[0]?.uid }] });
       const after = x.held();
-      const ok = after.gold === before.gold + gold && after.items === before.items + 1 && end?.ok === true;
-      return honestRow(ok, `${after.gold - before.gold} of ${gold} gold, ${after.items - before.items} of 1 piece`, { gains: x.gains() });
+      // the kill may drop sheet music too, on the home's own dice (homeSheets.js): a piece beside the quest's, never counted for it
+      const sheets = x.items().filter((/** @type {any} */ p) => p.templateIndex === MUSIC_SHEET_TEMPLATE).length;
+      const pieces = after.items - before.items - sheets;
+      const ok = after.gold === before.gold + gold && pieces === 1 && end?.ok === true;
+      return honestRow(ok, `${after.gold - before.gold} of ${gold} gold, ${pieces} of 1 piece${sheets ? `, and ${sheets} sheet of music` : ''}`, { gains: x.gains() });
     },
   },
   {
