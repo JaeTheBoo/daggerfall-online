@@ -25181,7 +25181,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -25192,7 +25191,8 @@
    "pauldrons_steel",
    "sheath_pistolet",
    "slung_shield_tower_mithril",
-   "straps"
+   "straps",
+   "under_thieves"
   ]
  },
  "walk": {
@@ -25690,7 +25690,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -25713,14 +25712,16 @@
    "sheath_pistolet",
    "slung_shield_tower_mithril",
    "straps",
-   "sword_silver"
+   "sword_silver",
+   "under_thieves"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
    "pauldrons_steel",
    "slung_shield_tower_mithril",
-   "straps"
+   "straps",
+   "under_thieves"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -26109,7 +26110,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -26414,7 +26414,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -26423,7 +26422,8 @@
   ],
   "9dbd541eafd4": [
    "pauldrons_steel",
-   "straps"
+   "straps",
+   "under_thieves"
   ]
  },
  "warcry": {
@@ -26815,7 +26815,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -26836,7 +26835,8 @@
    "mace_daedric",
    "pauldrons_steel",
    "straps",
-   "sword_silver"
+   "sword_silver",
+   "under_thieves"
   ]
  },
  "warcry_bow": {
@@ -27152,7 +27152,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -27161,7 +27160,8 @@
   ],
   "97c888080be7": [
    "pauldrons_steel",
-   "straps"
+   "straps",
+   "under_thieves"
   ]
  },
  "xbowrun": {
@@ -27576,7 +27576,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -27587,7 +27586,8 @@
    "pauldrons_steel",
    "sheath_pistolet",
    "slung_shield_tower_mithril",
-   "straps"
+   "straps",
+   "under_thieves"
   ]
  }
 }
