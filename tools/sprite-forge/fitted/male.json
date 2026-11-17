@@ -155,7 +155,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -288,7 +287,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -400,12 +398,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "staff_dwarven"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -541,7 +543,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -669,7 +670,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -714,7 +714,9 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -860,7 +862,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1016,7 +1017,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -1130,7 +1130,10 @@
  },
  "benchdrive": {
   "49a322c501a2": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1266,7 +1269,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1438,7 +1440,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -1464,7 +1465,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -1696,7 +1696,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1868,7 +1867,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -1894,7 +1892,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -1991,12 +1988,17 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "block": {
   "504c1ea0a943": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "shield_tower_steel"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2142,7 +2144,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2318,7 +2319,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2382,7 +2382,9 @@
  },
  "bow": {
   "180ccb2e8b1c": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2545,7 +2547,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2667,7 +2668,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -2771,17 +2771,23 @@
  },
  "bowready": {
   "7848f70a50b7": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_sword"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_sword"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_sword"
   ]
  },
  "braceready": {
@@ -2919,7 +2925,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3051,7 +3056,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -3109,7 +3113,9 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "bracerun": {
@@ -3247,7 +3253,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3436,7 +3441,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -3462,7 +3466,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -3559,7 +3562,10 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "braceshot": {
@@ -3697,7 +3703,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3829,7 +3834,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -3887,12 +3891,16 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4028,7 +4036,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -4160,7 +4167,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -4384,7 +4390,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -4535,7 +4540,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -4561,7 +4565,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -4628,11 +4631,15 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "8489418765b8": [
@@ -4795,7 +4802,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -5000,7 +5006,10 @@
  },
  "cast": {
   "060e3b042f4e": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5136,7 +5145,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -5320,7 +5328,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -5346,7 +5353,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -5490,7 +5496,10 @@
  },
  "chop": {
   "28982d6b37bf": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5657,7 +5666,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -5808,7 +5816,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -5834,7 +5841,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -5903,7 +5909,10 @@
  },
  "climb": {
   "c909b87777a6": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6039,7 +6048,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -6223,7 +6231,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -6249,7 +6256,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -6525,7 +6531,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -6741,7 +6746,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -6767,7 +6771,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -6832,7 +6835,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -6910,12 +6912,20 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "staff_dwarven"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "staff_dwarven"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7092,7 +7102,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -7308,7 +7317,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -7334,7 +7342,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -7399,7 +7406,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -7520,7 +7526,12 @@
  },
  "death": {
   "581a5237ba55": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "shield_tower_steel",
+   "staff_dwarven"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7713,7 +7724,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -7922,7 +7932,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -7948,7 +7957,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -7995,7 +8003,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -8057,7 +8064,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -8358,7 +8364,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -8567,7 +8572,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -8593,7 +8597,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -8640,7 +8643,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -8702,7 +8704,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -8769,7 +8770,12 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "shield_tower_steel",
+   "staff_dwarven"
   ]
  },
  "gesture": {
@@ -8815,7 +8821,9 @@
  },
  "guard": {
   "814695a7e189": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "shield_tower_steel"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8961,7 +8969,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9137,7 +9144,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -9335,7 +9341,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9497,6 +9502,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
@@ -9635,7 +9641,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9797,12 +9802,15 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_sword"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9938,7 +9946,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -10124,7 +10131,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -10357,7 +10363,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -10519,11 +10524,13 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "582e054ad6dc": [
@@ -10660,7 +10667,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -10957,7 +10963,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -11141,7 +11146,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -11167,7 +11171,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11264,7 +11267,10 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "hold": {
@@ -11444,7 +11450,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -11621,7 +11626,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -11647,7 +11651,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11744,7 +11747,10 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "horseidle": {
@@ -11882,7 +11888,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -12059,7 +12064,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -12085,7 +12089,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -12182,7 +12185,10 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "horsewalk": {
@@ -12320,7 +12326,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -12497,7 +12502,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -12523,7 +12527,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -12620,12 +12623,18 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12792,7 +12801,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -13001,7 +13009,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -13027,7 +13034,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -13151,7 +13157,10 @@
  },
  "hurt_bow": {
   "266baa614b42": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13313,7 +13322,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -13440,7 +13448,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -13454,7 +13461,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -13685,7 +13691,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -13813,7 +13818,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -13856,7 +13860,9 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "staff_dwarven"
   ]
  },
  "idle": {
@@ -14025,7 +14031,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -14232,7 +14237,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -14258,7 +14262,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -14377,7 +14380,10 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "idle_bow": {
@@ -14541,7 +14547,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -14668,7 +14673,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -14682,7 +14686,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -14778,7 +14781,10 @@
    "wrap_plated"
   ],
   "e47296246b58": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "idle_staff": {
@@ -14916,7 +14922,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -15044,7 +15049,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -15087,7 +15091,9 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "staff_dwarven"
   ]
  },
  "juggle": {
@@ -15134,7 +15140,11 @@
  },
  "jump": {
   "51d07517f171": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "staff_dwarven"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15311,7 +15321,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -15527,7 +15536,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -15553,7 +15561,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -15618,7 +15625,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -15917,7 +15923,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -16101,7 +16106,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -16127,7 +16131,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -16224,12 +16227,17 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "shield_tower_steel"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16375,7 +16383,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -16551,7 +16558,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -16616,22 +16622,30 @@
  },
  "over1h": {
   "eb7f144f99a9": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "overpair": {
   "51474c4a58be": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "parry": {
@@ -16800,7 +16814,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -16951,7 +16964,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -16977,7 +16989,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -17044,11 +17055,15 @@
    "wrap_plated"
   ],
   "56d40d871302": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "b3c4e9347098": [
@@ -17211,7 +17226,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -17507,7 +17521,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -17643,7 +17656,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -17745,7 +17757,9 @@
    "wrap_plated"
   ],
   "551848e311b8": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "pistolreload": {
@@ -17883,7 +17897,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18019,7 +18032,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -18121,12 +18133,17 @@
    "wrap_plated"
   ],
   "945202fe948b": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18262,7 +18279,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18449,7 +18465,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -18475,7 +18490,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -18574,7 +18588,9 @@
  },
  "pistolshot": {
   "038c1297251a": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18710,7 +18726,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18846,7 +18861,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -19083,7 +19097,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -19219,7 +19232,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -19321,7 +19333,9 @@
    "wrap_plated"
   ],
   "7570949ec933": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "play_flute": {
@@ -19460,7 +19474,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -19620,11 +19633,13 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "be984b07b23c": [
@@ -19761,7 +19776,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -19924,6 +19938,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "ef27fd77abbb": [
@@ -20060,7 +20075,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -20223,6 +20237,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "gauntlets_silver",
    "plain_robes_drape"
   ],
   "3e2d0a11ff54": [
@@ -20359,7 +20374,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -20737,7 +20751,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -20853,7 +20866,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -20954,7 +20966,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -20980,7 +20991,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -21027,7 +21037,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -21089,7 +21098,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -21166,7 +21174,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "shield_tower_steel",
+   "staff_dwarven"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21306,7 +21321,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -21402,7 +21416,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21491,7 +21504,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -21517,7 +21529,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -21613,25 +21624,40 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
+  ]
  },
  "side1h": {
   "c27d47649a7a": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
-   "plain_robes_drape"
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
   ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21640,7 +21666,11 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "shield_tower_steel"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21785,7 +21815,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -21891,7 +21920,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21962,7 +21990,6 @@
    "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
-   "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -22026,7 +22053,9 @@
   ]
  },
  "smith": {
-  "5120021e4ed5": [],
+  "5120021e4ed5": [
+   "plain_robes_drape"
+  ],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22048,7 +22077,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
@@ -22233,7 +22261,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -22341,7 +22368,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -22442,7 +22468,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -22468,7 +22493,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -22534,7 +22558,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -22600,7 +22623,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword",
+   "staff_dwarven"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22624,7 +22653,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
@@ -22641,10 +22669,17 @@
    "tall_boots",
    "vest"
   ],
-  "909aa318dd4f": []
+  "909aa318dd4f": [
+   "plain_robes_drape"
+  ]
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22810,7 +22845,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -22918,7 +22952,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -22962,7 +22995,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -22988,7 +23020,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -23221,7 +23252,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -23329,7 +23359,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -23379,7 +23408,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -23405,7 +23433,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -23471,19 +23498,40 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23640,7 +23688,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -23756,7 +23803,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -23800,7 +23846,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -23881,7 +23926,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24038,7 +24087,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -24154,7 +24202,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24198,7 +24245,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -24279,7 +24325,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24436,7 +24486,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -24552,7 +24601,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24596,7 +24644,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -24677,7 +24724,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24814,7 +24865,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -24910,7 +24960,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24999,7 +25048,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -25025,7 +25073,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -25121,7 +25168,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25289,7 +25341,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -25395,7 +25446,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -25497,7 +25547,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -25523,7 +25572,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -25641,10 +25689,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "sheath_sword"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25805,7 +25863,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -25901,7 +25958,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -25933,7 +25989,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -25947,7 +26002,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26178,7 +26232,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -26274,7 +26327,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -26307,7 +26359,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -26349,7 +26400,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "staff_dwarven"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26517,7 +26572,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -26625,7 +26679,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -26669,7 +26722,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -26695,7 +26747,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -26761,7 +26812,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_dagger_elven_l",
+   "staff_dwarven"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26924,7 +26980,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -27020,7 +27075,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -27085,7 +27139,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "gauntlets_silver",
+   "plain_robes_drape"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27228,7 +27285,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -27324,7 +27380,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -27415,7 +27470,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -27510,6 +27564,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "gauntlets_silver",
+   "plain_robes_drape",
+   "sheath_sword"
+  ]
  }
 }
