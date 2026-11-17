@@ -59,10 +59,10 @@ HOLDS = {
     'back_up': ('chest', (0.04, 0.15, 0.83), (-0.22, 0.02, 0.975), (0.975, 0.0, 0.22), (0.0, 1.0, 0.0)),
     'staff': ('chest', (0.0, 0.15, 1.20), (-0.55, 0.0, 0.83), (0.83, 0.0, 0.55), (0.0, 1.0, 0.0)),
     # a bow flat across the back from the left hip up over the right shoulder, its string toward the left shoulder; the
-    # quiver across the small of the back at the belt, riding the spine as the back plates over it do, its mouth a
+    # quiver across the top of the hips, riding the pelvis, so a bent back never swings it into the seat; its mouth a
     # little up and the arrows out past the right hip where the right hand draws, its foot short of the bow's limb
     'bow': ('chest', (-0.02, 0.15, 1.36), (-0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
-    'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
+    'quiver': ('pelvis', (-0.077, 0.14, 1.00), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
     # the left hand's blade at the right hip, the hip's mirror
     'hip_r': ('pelvis', (-0.151, -0.084, 1.04), (-0.11, 0.63, -0.77), (0.0, -0.77, -0.63), (-1.0, 0.25, 0.0)),
     # a Pistolet holstered at the front of the hip across from its hand, its muzzle down and back, its butt forward;
@@ -268,7 +268,7 @@ def build(M, A, want=()):
             bow = lay('bow', _bow(M, metal, kind))
             pieces.append(('bow', [(bow, SHEATHED)], {f'sheath_bow_{kind}_{metal.lower()}': bow}, False))
     quiver = lay('quiver', _quiver(M, A))
-    kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
+    kinds.append(pieces + [('quiver', [(quiver, QUIVER_LAID)], {'quiver': quiver}, True)])
     kinds += _guns(lay, A)
     # each shield slung on the back, laid clear of the body as every piece is; each metal's crossbow slung alone, and
     # again over each kind of shield (`_<kind>`) for the two put away at once, so they never cross (the quiver's way)
@@ -327,6 +327,9 @@ DRAWN = SHEATHED + ('attack_sword',)
 # the quiver stays on the back in every move a bow's look plays: its class records (the archer's swing and hurt), the
 # bow's own, the bow at rest and the fall, so it never comes and goes between them
 NOCKED = DRAWN + ('hurt', 'bow', *poses.AT_REST, 'death', 'fallen')
+# the frames the quiver is laid clear in: all but the flinch, drawn rigid there, whose bent back alone would push it a
+# hand off every other frame's back
+QUIVER_LAID = tuple(a for a in NOCKED if a not in ('hurt', 'hurt_bow'))
 # the left hand's weapon is in the left fist only in a brace's moves and the twin blades'. So it lies at its hip,
 # sheathed or its sheath empty, through whatever the right hand does, the hurt included
 LEFT = DRAWN + ('hurt', 'attack_axe', *gunplay.PISTOL, *gunplay.BRACE, *onehand.TWIN)

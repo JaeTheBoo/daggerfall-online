@@ -1198,8 +1198,12 @@ Weapon Sheathing hangs it (`06-Systems/Weapon-Sheathing.md`). A dagger or a swor
 the left hip, its grip at the belt, and runs back and down past it. A great sword hangs across the back, its grip over
 the right shoulder and its tip out past the left leg. An axe rides the back, its head behind the right shoulder blade.
 A staff lies across the back, its head over the right shoulder. A bow, braced and strung, lies flat across the back
-from the left hip to over the right shoulder. The quiver lies sideways across the small of the back at the belt, its
-mouth a little up and the arrows out past the right hip, where the right hand draws.
+from the left hip to over the right shoulder.
+
+The quiver lies sideways across the top of the hips, on the pelvis, its mouth a little up and the arrows out past the
+right hip, where the right hand draws. It is laid clear in every frame it is drawn in but the flinch (`QUIVER_LAID`):
+the flinch's bent back alone would push it off every other frame's back. It lies clear of every armour set worn at
+once, so on a bare back it stands off a little.
 
 Each metal's bow, staff and dagger is worn as its held one is made: `sheath_bow_<type>_<metal>` and
 `sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>`, its blade's sheath fitted to it. A sword
