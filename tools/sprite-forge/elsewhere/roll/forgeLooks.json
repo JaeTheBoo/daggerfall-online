@@ -67,6 +67,19 @@
       ]
      }
     },
+    "boots_daedric": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_ebony": {
      "roll": {
       "cell": [
@@ -561,6 +574,19 @@
       ]
      }
     },
+    "helm_daedric": {
+     "roll": {
+      "cell": [
+       145,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       111
+      ]
+     }
+    },
     "helm_dwarven": {
      "roll": {
       "cell": [
@@ -834,6 +860,19 @@
       ]
      }
     },
+    "pauldrons_daedric": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       100
+      ]
+     }
+    },
     "plain_robes_hooded_drape": {
      "roll": {
       "cell": [
@@ -1077,6 +1116,9 @@
     "boots_chain": [
      "roll"
     ],
+    "boots_daedric": [
+     "roll"
+    ],
     "boots_dwarven": [
      "roll"
     ],
@@ -1182,6 +1224,9 @@
     "cuirass_chain": [
      "roll"
     ],
+    "cuirass_daedric": [
+     "roll"
+    ],
     "cuirass_dwarven": [
      "roll"
     ],
@@ -1252,6 +1297,9 @@
      "roll"
     ],
     "face_chain": [
+     "roll"
+    ],
+    "face_daedric": [
      "roll"
     ],
     "face_dwarven": [
@@ -1338,6 +1386,9 @@
     "gauntlets_chain": [
      "roll"
     ],
+    "gauntlets_daedric": [
+     "roll"
+    ],
     "gauntlets_dwarven": [
      "roll"
     ],
@@ -1369,6 +1420,9 @@
      "roll"
     ],
     "greaves_chain": [
+     "roll"
+    ],
+    "greaves_daedric": [
      "roll"
     ],
     "greaves_dwarven": [
@@ -1405,6 +1459,9 @@
      "roll"
     ],
     "helm_chain": [
+     "roll"
+    ],
+    "helm_daedric": [
      "roll"
     ],
     "helm_dwarven": [
@@ -1528,6 +1585,9 @@
      "roll"
     ],
     "pauldrons_adamantium": [
+     "roll"
+    ],
+    "pauldrons_daedric": [
      "roll"
     ],
     "pauldrons_dwarven": [
@@ -1696,6 +1756,9 @@
      "roll"
     ],
     "under_chain": [
+     "roll"
+    ],
+    "under_daedric": [
      "roll"
     ],
     "under_dwarven": [
