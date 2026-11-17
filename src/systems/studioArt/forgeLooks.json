@@ -53172,12 +53172,45 @@
      "bow": {
       "cell": [
        117,
-       121
+       120
       ],
       "frames": 4,
       "root": [
        58,
+       116
+      ]
+     },
+     "bowready": {
+      "cell": [
+       73,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       36,
        117
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       93,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       105
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       75,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       118
       ]
      },
      "braceready": {
@@ -53477,6 +53510,17 @@
        117
       ]
      },
+     "over1h": {
+      "cell": [
+       85,
+       127
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       123
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -53609,6 +53653,50 @@
        105
       ]
      },
+     "side1h": {
+      "cell": [
+       87,
+       125
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       121
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       79,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       115
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       79,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       115
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       89,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       119
+      ]
+     },
      "slash": {
       "cell": [
        75,
@@ -53640,6 +53728,50 @@
       "root": [
        43,
        117
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       95,
+       126
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       122
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       89,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       119
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       89,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       119
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       93,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       119
       ]
      },
      "twinguard": {
@@ -114515,40 +114647,53 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "benchidle",
+     "benchdrive",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -114557,14 +114702,16 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive"
+     "bowready",
+     "bowwalk",
+     "bowrun",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "helm_elven": [
      "walk",
