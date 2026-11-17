@@ -22005,25 +22005,37 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
-   "scabbard_dagger_daedric_l"
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
+   "scabbard_dagger_daedric_l",
+   "strapless_dress"
   ]
  },
  "sit": {
@@ -22034,12 +22046,14 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "shield_round_elven"
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
+   "shield_round_elven",
+   "strapless_dress"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
    "belt",
@@ -22289,7 +22303,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22376,7 +22389,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -22451,7 +22463,6 @@
    "hair_tails_cloaked",
    "long_skirt",
    "long_skirt_drape",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22469,13 +22480,14 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "peasant_blouse"
+  ]
  },
  "spell": {
   "9d329873975d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -22746,7 +22758,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -22947,7 +22958,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -23007,14 +23017,19 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "peasant_blouse"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23040,7 +23055,6 @@
    "hair_tails_cloaked",
    "long_skirt",
    "long_skirt_drape",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -23062,7 +23076,6 @@
   "0b62cb7206d9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -23333,7 +23346,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -23414,7 +23426,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -23474,14 +23485,16 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
-   "scabbard_dagger_daedric_l"
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
+   "scabbard_dagger_daedric_l",
+   "strapless_dress"
   ]
  },
  "thrust": {
   "3c24a307e515": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -23752,7 +23765,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -23839,7 +23851,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -23899,30 +23910,45 @@
    "wrap_plated"
   ],
   "c59842075497": [
-   "scabbard_dagger_daedric_l"
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
+   "scabbard_dagger_daedric_l",
+   "strapless_dress"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "strapless_dress"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
-   "scabbard_dagger_daedric_l"
+   "anticlere_surcoat_plated",
+   "peasant_blouse",
+   "scabbard_dagger_daedric_l",
+   "strapless_dress"
   ]
  },
  "twinguard": {
