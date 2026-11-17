@@ -13787,7 +13787,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -13803,7 +13802,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -13852,7 +13850,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14135,7 +14136,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -14266,7 +14266,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -14371,7 +14370,9 @@
   ],
   "bec2f92506de": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
@@ -14642,7 +14643,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -14690,7 +14690,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -14773,7 +14772,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -15016,7 +15018,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -15032,7 +15033,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -15081,7 +15081,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15128,7 +15131,9 @@
   "51d07517f171": [
    "dagger_elven",
    "mace_steel_l",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ],
   "d5223caf139a": [
@@ -15430,7 +15435,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -15560,7 +15564,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -16013,7 +16016,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -16131,7 +16133,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -16214,13 +16215,17 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "dagger_elven",
-   "shield_round_ebony"
+   "priestess_robes_plated",
+   "shield_round_ebony",
+   "short_skirt_plated"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16481,7 +16486,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -16552,7 +16556,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -16607,25 +16610,33 @@
  "over1h": {
   "eb7f144f99a9": [
    "dagger_elven",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "parry": {
@@ -16911,7 +16922,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -16963,7 +16973,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -17037,12 +17046,17 @@
   ],
   "56d40d871302": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17309,7 +17323,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -17326,7 +17339,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -17608,7 +17620,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17655,7 +17666,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -17738,7 +17748,9 @@
    "wrap_plated"
   ],
   "551848e311b8": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "pistolreload": {
@@ -17984,7 +17996,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18031,7 +18042,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -18114,12 +18124,16 @@
    "wrap_plated"
   ],
   "945202fe948b": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18363,7 +18377,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -18482,7 +18495,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -18567,7 +18579,9 @@
  },
  "pistolshot": {
   "038c1297251a": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18811,7 +18825,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18858,7 +18871,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -19184,7 +19196,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19231,7 +19242,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -19314,7 +19324,9 @@
    "wrap_plated"
   ],
   "7570949ec933": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "play_flute": {
@@ -19559,7 +19571,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19575,7 +19586,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -19613,10 +19623,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19858,7 +19874,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19874,7 +19889,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -19914,7 +19928,10 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20155,7 +20172,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "recorder",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -20172,7 +20188,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -20212,7 +20227,10 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20453,7 +20471,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -20469,7 +20486,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -20849,7 +20865,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -21022,7 +21037,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -21152,8 +21166,10 @@
   "ceaa60d5dc30": [
    "dagger_elven",
    "mace_steel_l",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "shield_round_ebony",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
@@ -21401,7 +21417,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -21519,7 +21534,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -21602,31 +21616,41 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
    "dagger_elven",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "sit": {
@@ -21638,7 +21662,9 @@
  "slash": {
   "33e034dc92b3": [
    "dagger_elven",
-   "shield_round_ebony"
+   "priestess_robes_plated",
+   "shield_round_ebony",
+   "short_skirt_plated"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21899,7 +21925,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21970,7 +21995,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -22347,7 +22371,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -22477,7 +22500,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -22596,7 +22618,9 @@
   ],
   "86e2bcc28d17": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
@@ -22644,7 +22668,9 @@
  "swing2h": {
   "54f75fccfe1d": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ],
   "b2b1b74b2f6c": [
@@ -22929,7 +22955,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -22981,7 +23006,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -23337,7 +23361,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -23395,7 +23418,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -23469,32 +23491,42 @@
   ],
   "3b42e0b50e29": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "dagger_elven",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "twinguard": {
@@ -23776,7 +23808,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -23828,7 +23859,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -23893,7 +23923,9 @@
   "dcb9f5276167": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "twinmarch": {
@@ -24175,7 +24207,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24227,7 +24258,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -24292,7 +24322,9 @@
   "9f9d8ace3028": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "twinslash": {
@@ -24574,7 +24606,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24626,7 +24657,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -24691,7 +24721,9 @@
   "86cdd2db0c5e": [
    "dagger_elven",
    "mace_steel_l",
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "vault": {
@@ -24935,7 +24967,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -25053,7 +25084,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -25136,7 +25166,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
-   "scabbard_dagger_daedric_l"
+   "priestess_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated"
   ]
  },
  "walk": {
@@ -25420,7 +25452,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -25551,7 +25582,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -25656,12 +25686,17 @@
   ],
   "88f38e82ab71": [
    "dagger_elven",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "priestess_robes_plated",
+   "short_skirt_plated"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25928,7 +25963,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -25976,7 +26010,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
