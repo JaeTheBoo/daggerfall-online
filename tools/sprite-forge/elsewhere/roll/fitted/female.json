@@ -1,5 +1,21 @@
 {
  "roll": {
-  "0b2983f46389": []
+  "0b2983f46389": [
+   "back_plate",
+   "bodice",
+   "bracers",
+   "coif_neck",
+   "cuffed_boots",
+   "face",
+   "face_hooded",
+   "helm",
+   "helm_horned",
+   "hood",
+   "leggings",
+   "loin_panels",
+   "pauldrons",
+   "thigh_plates",
+   "top"
+  ]
  }
 }

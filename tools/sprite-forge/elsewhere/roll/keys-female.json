@@ -1,3 +1,18 @@
 {
- "body_roll": {"key":"d56a33011ebac5eff7ce3848","cell":[[145,106],[72,98]]}
+ "back_plate_roll": {"key":"0b904ac1e9a88f86c5b576fa","cell":[[145,106],[72,98]]},
+ "bodice_roll": {"key":"8011751c65b9db3284c72b4e","cell":[[145,106],[72,98]]},
+ "body_roll": {"key":"d56a33011ebac5eff7ce3848","cell":[[145,106],[72,98]]},
+ "bracers_roll": {"key":"29acdd85e5f75dcd454a96a3","cell":[[145,106],[72,98]]},
+ "coif_neck_roll": {"key":"cac7d2b9152c3a4ca282a18b","cell":[[145,106],[72,98]]},
+ "cuffed_boots_roll": {"key":"e80ad5c4290f1ed01f2f6cb8","cell":[[145,106],[72,98]]},
+ "face_hooded_roll": {"key":"39d5dfec8bc8431e03da5047","cell":[[145,106],[72,98]]},
+ "face_roll": {"key":"f0905be353ca5f8712ffb129","cell":[[145,106],[72,98]]},
+ "helm_horned_roll": {"key":"2e125b9ab71ee5afdab728a3","cell":[[145,106],[72,98]]},
+ "helm_roll": {"key":"dc1d4cf0352b2fdc3cc3d492","cell":[[145,106],[72,98]]},
+ "hood_roll": {"key":"32dc9518433dafeb9abb5769","cell":[[145,106],[72,98]]},
+ "leggings_roll": {"key":"6ef5a841a5df8dda56f526ff","cell":[[145,106],[72,98]]},
+ "loin_panels_roll": {"key":"d9fdd02d5cd62874a5b28284","cell":[[145,106],[72,98]]},
+ "pauldrons_roll": {"key":"e41270b2cce34b1d3518b182","cell":[[145,106],[72,98]]},
+ "thigh_plates_roll": {"key":"3289f2dacd040ee4eb6567e9","cell":[[145,106],[72,98]]},
+ "top_roll": {"key":"ef9198831477bb1fce4d92e1","cell":[[145,106],[72,98]]}
 }

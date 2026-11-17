@@ -15,7 +15,52 @@
     }
    },
    "layers": {
+    "back_plate": [
+     "roll"
+    ],
+    "bodice": [
+     "roll"
+    ],
     "body": [
+     "roll"
+    ],
+    "bracers": [
+     "roll"
+    ],
+    "coif_neck": [
+     "roll"
+    ],
+    "cuffed_boots": [
+     "roll"
+    ],
+    "face": [
+     "roll"
+    ],
+    "face_hooded": [
+     "roll"
+    ],
+    "helm": [
+     "roll"
+    ],
+    "helm_horned": [
+     "roll"
+    ],
+    "hood": [
+     "roll"
+    ],
+    "leggings": [
+     "roll"
+    ],
+    "loin_panels": [
+     "roll"
+    ],
+    "pauldrons": [
+     "roll"
+    ],
+    "thigh_plates": [
+     "roll"
+    ],
+    "top": [
      "roll"
     ]
    }
