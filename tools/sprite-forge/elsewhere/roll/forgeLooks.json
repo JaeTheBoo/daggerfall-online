@@ -132,6 +132,19 @@
       ]
      }
     },
+    "boots_orcish": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_silver": {
      "roll": {
       "cell": [
@@ -626,6 +639,19 @@
       ]
      }
     },
+    "helm_orcish": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       100
+      ]
+     }
+    },
     "helm_silver": {
      "roll": {
       "cell": [
@@ -1072,6 +1098,9 @@
     "boots_mithril": [
      "roll"
     ],
+    "boots_orcish": [
+     "roll"
+    ],
     "boots_silver": [
      "roll"
     ],
@@ -1171,6 +1200,9 @@
     "cuirass_mithril": [
      "roll"
     ],
+    "cuirass_orcish": [
+     "roll"
+    ],
     "cuirass_silver": [
      "roll"
     ],
@@ -1241,6 +1273,9 @@
      "roll"
     ],
     "face_mithril": [
+     "roll"
+    ],
+    "face_orcish": [
      "roll"
     ],
     "face_silver": [
@@ -1321,6 +1356,9 @@
     "gauntlets_mithril": [
      "roll"
     ],
+    "gauntlets_orcish": [
+     "roll"
+    ],
     "gauntlets_silver": [
      "roll"
     ],
@@ -1349,6 +1387,9 @@
      "roll"
     ],
     "greaves_mithril": [
+     "roll"
+    ],
+    "greaves_orcish": [
      "roll"
     ],
     "greaves_silver": [
@@ -1385,6 +1426,9 @@
      "roll"
     ],
     "helm_mithril": [
+     "roll"
+    ],
+    "helm_orcish": [
      "roll"
     ],
     "helm_silver": [
@@ -1502,6 +1546,9 @@
      "roll"
     ],
     "pauldrons_mithril": [
+     "roll"
+    ],
+    "pauldrons_orcish": [
      "roll"
     ],
     "pauldrons_silver": [
@@ -1667,6 +1714,9 @@
      "roll"
     ],
     "under_mithril": [
+     "roll"
+    ],
+    "under_orcish": [
      "roll"
     ],
     "under_silver": [
