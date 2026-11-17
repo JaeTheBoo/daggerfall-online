@@ -93,6 +93,19 @@
       ]
      }
     },
+    "boots_mithril": {
+     "roll": {
+      "cell": [
+       149,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
     "boots_silver": {
      "roll": {
       "cell": [
@@ -600,6 +613,19 @@
       ]
      }
     },
+    "helm_mithril": {
+     "roll": {
+      "cell": [
+       149,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       101
+      ]
+     }
+    },
     "helm_silver": {
      "roll": {
       "cell": [
@@ -1047,6 +1073,9 @@
     "boots_leather": [
      "roll"
     ],
+    "boots_mithril": [
+     "roll"
+    ],
     "boots_silver": [
      "roll"
     ],
@@ -1146,6 +1175,9 @@
     "cuirass_leather": [
      "roll"
     ],
+    "cuirass_mithril": [
+     "roll"
+    ],
     "cuirass_silver": [
      "roll"
     ],
@@ -1207,6 +1239,9 @@
      "roll"
     ],
     "face_leather": [
+     "roll"
+    ],
+    "face_mithril": [
      "roll"
     ],
     "face_silver": [
@@ -1278,6 +1313,9 @@
     "gauntlets_leather": [
      "roll"
     ],
+    "gauntlets_mithril": [
+     "roll"
+    ],
     "gauntlets_silver": [
      "roll"
     ],
@@ -1297,6 +1335,9 @@
      "roll"
     ],
     "greaves_leather": [
+     "roll"
+    ],
+    "greaves_mithril": [
      "roll"
     ],
     "greaves_silver": [
@@ -1324,6 +1365,9 @@
      "roll"
     ],
     "helm_leather": [
+     "roll"
+    ],
+    "helm_mithril": [
      "roll"
     ],
     "helm_silver": [
@@ -1432,6 +1476,9 @@
      "roll"
     ],
     "pauldrons_leather": [
+     "roll"
+    ],
+    "pauldrons_mithril": [
      "roll"
     ],
     "pauldrons_silver": [
@@ -1584,6 +1631,9 @@
     "under_leather": [
      "roll"
     ],
+    "under_mithril": [
+     "roll"
+    ],
     "under_silver": [
      "roll"
     ],
@@ -1614,6 +1664,7 @@
   "boots_elven": 0.07,
   "boots_iron": 0.07,
   "boots_leather": 0.07,
+  "boots_mithril": 0.07,
   "boots_silver": 0.07,
   "boots_steel": 0.07,
   "cuirass_chain": 0.07,
@@ -1621,6 +1672,7 @@
   "cuirass_elven": 0.07,
   "cuirass_iron": 0.07,
   "cuirass_leather": 0.07,
+  "cuirass_mithril": 0.07,
   "cuirass_silver": 0.07,
   "cuirass_steel": 0.07,
   "gauntlets_chain": 0.07,
@@ -1628,6 +1680,7 @@
   "gauntlets_elven": 0.07,
   "gauntlets_iron": 0.07,
   "gauntlets_leather": 0.07,
+  "gauntlets_mithril": 0.07,
   "gauntlets_silver": 0.07,
   "gauntlets_steel": 0.07,
   "greaves_chain": 0.07,
@@ -1635,6 +1688,7 @@
   "greaves_elven": 0.07,
   "greaves_iron": 0.07,
   "greaves_leather": 0.07,
+  "greaves_mithril": 0.07,
   "greaves_silver": 0.07,
   "greaves_steel": 0.07,
   "helm_chain": 0.07,
@@ -1642,12 +1696,14 @@
   "helm_elven": 0.07,
   "helm_iron": 0.07,
   "helm_leather": 0.07,
+  "helm_mithril": 0.07,
   "helm_silver": 0.07,
   "helm_steel": 0.07,
   "pauldrons_dwarven": 0.07,
   "pauldrons_elven": 0.07,
   "pauldrons_iron": 0.07,
   "pauldrons_leather": 0.07,
+  "pauldrons_mithril": 0.07,
   "pauldrons_silver": 0.07,
   "pauldrons_steel": 0.07
  },
@@ -1668,6 +1724,7 @@
   "boots_iron",
   "boots_laced",
   "boots_leather",
+  "boots_mithril",
   "boots_silver",
   "boots_steel",
   "brassiere",
@@ -1695,6 +1752,7 @@
   "cuirass_elven",
   "cuirass_iron",
   "cuirass_leather",
+  "cuirass_mithril",
   "cuirass_silver",
   "cuirass_steel",
   "day_gown",
@@ -1730,6 +1788,7 @@
   "gauntlets_elven",
   "gauntlets_iron",
   "gauntlets_leather",
+  "gauntlets_mithril",
   "gauntlets_silver",
   "gauntlets_steel",
   "greaves_chain",
@@ -1737,6 +1796,7 @@
   "greaves_elven",
   "greaves_iron",
   "greaves_leather",
+  "greaves_mithril",
   "greaves_silver",
   "greaves_steel",
   "helm_chain",
@@ -1744,6 +1804,7 @@
   "helm_elven",
   "helm_iron",
   "helm_leather",
+  "helm_mithril",
   "helm_silver",
   "helm_steel",
   "khajiit_suit",
@@ -1776,6 +1837,7 @@
   "pauldrons_elven",
   "pauldrons_iron",
   "pauldrons_leather",
+  "pauldrons_mithril",
   "pauldrons_silver",
   "pauldrons_steel",
   "peasant_blouse",
@@ -1826,6 +1888,7 @@
   "under_elven",
   "under_iron",
   "under_leather",
+  "under_mithril",
   "under_silver",
   "under_steel",
   "vest",
@@ -12078,6 +12141,7 @@
   "boots_elven",
   "boots_iron",
   "boots_leather",
+  "boots_mithril",
   "boots_silver",
   "boots_steel",
   "cuirass_chain",
@@ -12085,6 +12149,7 @@
   "cuirass_elven",
   "cuirass_iron",
   "cuirass_leather",
+  "cuirass_mithril",
   "cuirass_silver",
   "cuirass_steel",
   "gauntlets_chain",
@@ -12092,6 +12157,7 @@
   "gauntlets_elven",
   "gauntlets_iron",
   "gauntlets_leather",
+  "gauntlets_mithril",
   "gauntlets_silver",
   "gauntlets_steel",
   "greaves_chain",
@@ -12099,6 +12165,7 @@
   "greaves_elven",
   "greaves_iron",
   "greaves_leather",
+  "greaves_mithril",
   "greaves_silver",
   "greaves_steel",
   "helm_chain",
@@ -12106,12 +12173,14 @@
   "helm_elven",
   "helm_iron",
   "helm_leather",
+  "helm_mithril",
   "helm_silver",
   "helm_steel",
   "pauldrons_dwarven",
   "pauldrons_elven",
   "pauldrons_iron",
   "pauldrons_leather",
+  "pauldrons_mithril",
   "pauldrons_silver",
   "pauldrons_steel",
   "under_chain",
@@ -12119,6 +12188,7 @@
   "under_elven",
   "under_iron",
   "under_leather",
+  "under_mithril",
   "under_silver",
   "under_steel"
  ],
@@ -12135,6 +12205,7 @@
   "boots_iron": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
+  "boots_mithril": 0.035,
   "boots_silver": 0.035,
   "boots_steel": 0.035,
   "brassiere": 0.0045,
@@ -12162,6 +12233,7 @@
   "cuirass_elven": 0.035,
   "cuirass_iron": 0.035,
   "cuirass_leather": 0.035,
+  "cuirass_mithril": 0.035,
   "cuirass_silver": 0.035,
   "cuirass_steel": 0.035,
   "day_gown": 0.0045,
@@ -12182,6 +12254,7 @@
   "face_hooded": 0.0008,
   "face_iron": 0.0008,
   "face_leather": 0.0008,
+  "face_mithril": 0.0008,
   "face_silver": 0.0008,
   "face_steel": 0.0008,
   "fancy_armbands": 0.0075,
@@ -12205,6 +12278,7 @@
   "gauntlets_elven": 0.035,
   "gauntlets_iron": 0.035,
   "gauntlets_leather": 0.035,
+  "gauntlets_mithril": 0.035,
   "gauntlets_silver": 0.035,
   "gauntlets_steel": 0.035,
   "greaves_chain": 0.035,
@@ -12212,6 +12286,7 @@
   "greaves_elven": 0.035,
   "greaves_iron": 0.035,
   "greaves_leather": 0.035,
+  "greaves_mithril": 0.035,
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
   "helm_chain": 0.035,
@@ -12219,6 +12294,7 @@
   "helm_elven": 0.035,
   "helm_iron": 0.035,
   "helm_leather": 0.035,
+  "helm_mithril": 0.035,
   "helm_silver": 0.035,
   "helm_steel": 0.035,
   "khajiit_suit": 0.0008,
@@ -12251,6 +12327,7 @@
   "pauldrons_elven": 0.035,
   "pauldrons_iron": 0.035,
   "pauldrons_leather": 0.035,
+  "pauldrons_mithril": 0.035,
   "pauldrons_silver": 0.035,
   "pauldrons_steel": 0.035,
   "peasant_blouse": 0.0045,
@@ -12301,6 +12378,7 @@
   "under_elven": 0.0008,
   "under_iron": 0.0008,
   "under_leather": 0.0008,
+  "under_mithril": 0.0008,
   "under_silver": 0.0008,
   "under_steel": 0.0008,
   "vest": 0.006,
