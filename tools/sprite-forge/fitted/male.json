@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -791,7 +792,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1995,9 +1995,11 @@
  },
  "block": {
   "504c1ea0a943": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ],
   "a5001c3ffbd0": [
@@ -2072,7 +2074,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2304,7 +2305,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -4310,7 +4310,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -4633,6 +4632,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -5496,6 +5496,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -5584,7 +5585,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -6442,7 +6442,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -6608,7 +6607,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -6913,16 +6911,20 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ],
@@ -7012,7 +7014,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -7178,7 +7179,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -7525,9 +7525,11 @@
  },
  "death": {
   "581a5237ba55": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ],
   "cf86871f0b4a": [
@@ -7639,7 +7641,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -7987,7 +7988,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -8280,7 +8280,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -8628,7 +8627,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -8770,9 +8768,11 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ]
  },
@@ -8818,9 +8818,11 @@
  },
  "guard": {
   "814695a7e189": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ],
   "af84c8638649": [
@@ -8895,7 +8897,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -9127,7 +9128,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -12627,6 +12627,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -12715,7 +12716,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -13945,7 +13945,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -14376,6 +14375,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -15135,8 +15135,10 @@
  },
  "jump": {
   "51d07517f171": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ],
@@ -15226,7 +15228,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -15392,7 +15393,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -16228,9 +16228,11 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ],
   "a6cc1b050d80": [
@@ -16305,7 +16307,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -16537,7 +16538,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -16615,6 +16615,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -16639,8 +16640,10 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -16729,7 +16732,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -17052,6 +17054,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -20658,7 +20661,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -20824,7 +20826,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -21020,7 +21021,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -21173,9 +21173,12 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ]
  },
@@ -21629,6 +21632,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -21653,8 +21657,10 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -21667,9 +21673,11 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
+   "shield_round_orcish",
    "under_leather"
   ],
   "512c5cf1719b": [
@@ -21744,7 +21752,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -21976,7 +21983,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -22178,7 +22184,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -22624,6 +22629,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -22673,6 +22679,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -22761,7 +22768,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -23168,7 +23174,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -23497,6 +23502,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -23505,6 +23511,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -23529,8 +23536,10 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -23611,7 +23620,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -23767,7 +23775,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -23928,8 +23935,10 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -24010,7 +24019,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -24166,7 +24174,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -24327,8 +24334,10 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -24409,7 +24418,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -24565,7 +24573,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -24726,8 +24733,10 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
+   "mace_mithril_l",
    "mage_loincloth_plated",
    "under_leather"
   ]
@@ -25261,7 +25270,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -25692,6 +25700,7 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "dagger_ebony",
    "gauntlets_orcish",
    "long_skirt_slit_plated",
    "mage_loincloth_plated",
@@ -26298,12 +26307,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26405,6 +26412,8 @@
   ],
   "9dbd541eafd4": [
    "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
    "under_leather"
   ]
  },
@@ -26492,7 +26501,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -26638,7 +26646,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -26653,7 +26660,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26817,7 +26823,10 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "dagger_ebony",
    "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
    "under_leather"
   ]
  },
@@ -27046,12 +27055,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27143,6 +27150,8 @@
   ],
   "97c888080be7": [
    "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
    "under_leather"
   ]
  },
@@ -27351,12 +27360,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27569,6 +27576,8 @@
   ],
   "8d7960bfed33": [
    "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
    "under_leather"
   ]
  }
