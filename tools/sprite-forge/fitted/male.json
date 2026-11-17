@@ -114,7 +114,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -398,6 +397,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -405,6 +405,7 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -511,7 +512,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -831,7 +832,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -1237,7 +1238,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1664,7 +1664,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1987,6 +1986,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -1995,6 +1995,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -2112,7 +2113,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -2515,7 +2516,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -2896,7 +2899,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3116,6 +3118,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -3224,7 +3227,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3564,6 +3566,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -3674,7 +3677,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3894,12 +3896,14 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -4006,7 +4010,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4351,7 +4354,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -4634,6 +4636,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -4641,6 +4644,7 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -4773,7 +4777,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5007,6 +5010,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -5115,7 +5119,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5497,6 +5500,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -5625,7 +5629,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -5910,6 +5913,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -6018,7 +6022,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -6491,7 +6494,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -6912,6 +6914,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -6922,6 +6925,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -7063,7 +7067,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -7526,6 +7529,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -7682,7 +7686,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -8322,7 +8325,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -8770,6 +8772,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -8819,6 +8822,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -8936,7 +8940,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9308,7 +9311,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9500,6 +9502,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -9608,7 +9611,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9800,12 +9802,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -9914,7 +9918,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10330,7 +10333,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10522,12 +10524,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -10634,7 +10638,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10930,7 +10933,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11265,6 +11267,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -11416,7 +11419,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11744,6 +11746,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -11854,7 +11857,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12182,6 +12184,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -12292,7 +12295,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12620,6 +12622,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -12628,6 +12631,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -12758,7 +12762,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -13154,6 +13157,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -13287,7 +13291,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -13657,7 +13660,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -13858,6 +13860,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -13987,7 +13990,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -14376,6 +14378,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -14513,7 +14516,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14779,6 +14781,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -14888,7 +14891,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -15089,6 +15091,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -15136,6 +15139,7 @@
  },
  "jump": {
   "51d07517f171": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -15277,7 +15281,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -15886,7 +15889,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16221,6 +16223,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -16229,6 +16232,7 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -16346,7 +16350,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16616,6 +16619,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -16624,6 +16628,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -16631,6 +16636,7 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -16639,6 +16645,7 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -16770,7 +16777,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -17053,6 +17059,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -17060,6 +17067,7 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -17192,7 +17200,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17487,7 +17494,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17754,6 +17760,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -17863,7 +17870,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18130,6 +18136,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -18137,6 +18144,7 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -18245,7 +18253,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18585,6 +18592,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -18692,7 +18700,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19063,7 +19070,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19330,6 +19336,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -19439,7 +19446,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flute",
    "formal_brassiere",
@@ -19630,12 +19636,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -19742,7 +19750,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19935,6 +19942,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -20041,7 +20049,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -20234,6 +20241,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ],
@@ -20340,7 +20348,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -20706,7 +20713,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -21171,6 +21177,7 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -21286,7 +21293,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -21621,6 +21627,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -21629,6 +21636,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -21637,6 +21645,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -21644,6 +21653,7 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -21652,6 +21662,7 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -21666,6 +21677,7 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -21783,7 +21795,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -22218,7 +22229,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -22622,6 +22632,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -22672,6 +22683,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -22800,7 +22812,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -23208,7 +23219,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -23497,6 +23507,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -23504,6 +23515,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -23512,6 +23524,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -23519,6 +23532,7 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc",
@@ -23527,6 +23541,7 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -23657,7 +23672,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -23926,6 +23940,7 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -24056,7 +24071,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -24325,6 +24339,7 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -24455,7 +24470,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -24724,6 +24738,7 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_daedric_l",
@@ -24834,7 +24849,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25169,6 +25183,7 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -25300,7 +25315,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -25689,6 +25703,7 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
@@ -25698,6 +25713,7 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "face_thieves",
    "gauntlets_steel",
    "slung_shield_tower_adamantium",
    "straps_disc"
@@ -25831,7 +25847,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26201,7 +26216,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26402,6 +26416,7 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -26531,7 +26546,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -26814,6 +26828,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc",
    "sword_elven"
@@ -26949,7 +26964,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -27140,6 +27154,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "face_thieves",
    "gauntlets_steel",
    "straps_disc"
   ]
@@ -27254,7 +27269,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -27564,6 +27578,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "face_thieves",
    "gauntlets_steel",
    "sheath_pistolet_gilded",
    "slung_shield_tower_adamantium",
