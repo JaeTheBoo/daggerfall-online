@@ -248,7 +248,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -374,7 +373,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -399,12 +397,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "8475f7f25435": [
@@ -634,7 +636,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -697,7 +698,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "e61effc2884e": [
@@ -963,7 +965,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1071,7 +1072,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1129,8 +1129,10 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "d878784bea18": [
@@ -1360,7 +1362,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1545,7 +1546,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1788,7 +1788,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1973,7 +1972,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1988,13 +1986,17 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "a5001c3ffbd0": [
@@ -2244,7 +2246,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -2364,7 +2365,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2382,7 +2382,9 @@
  "bow": {
   "180ccb2e8b1c": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "4b0e95192224": [
@@ -2638,7 +2640,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -2753,7 +2754,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2771,24 +2771,30 @@
  "bowready": {
   "7848f70a50b7": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -3020,7 +3026,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3102,7 +3107,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3117,6 +3121,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -3348,7 +3354,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3550,7 +3555,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3565,8 +3569,10 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -3798,7 +3804,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3880,7 +3885,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3895,11 +3899,15 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "885aa121e547": [
@@ -4129,7 +4137,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -4211,7 +4218,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4495,7 +4501,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -4611,7 +4616,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4636,12 +4640,16 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "8489418765b8": [
@@ -4896,7 +4904,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -4949,7 +4956,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5007,8 +5013,10 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "29446f8315d4": [
@@ -5238,7 +5246,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -5437,7 +5444,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5496,6 +5502,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "c12ecafe74cc": [
@@ -5766,7 +5774,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -5882,7 +5889,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5909,8 +5915,10 @@
  },
  "climb": {
   "c909b87777a6": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "d11249bc916c": [
@@ -6140,7 +6148,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -6337,7 +6344,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6644,7 +6650,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -6889,7 +6894,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6914,15 +6918,19 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "904ebb38b668": [
@@ -7213,7 +7221,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -7458,7 +7465,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -7526,8 +7532,10 @@
  "death": {
   "581a5237ba55": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "cf86871f0b4a": [
@@ -7823,7 +7831,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -8104,7 +8111,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8464,7 +8470,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -8745,7 +8750,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8771,8 +8775,10 @@
   ],
   "c7b67d309693": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -8818,6 +8824,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "af84c8638649": [
@@ -9067,7 +9075,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9188,7 +9195,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9431,7 +9437,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9485,7 +9490,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9500,6 +9504,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -9731,7 +9737,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9785,7 +9790,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9800,13 +9804,17 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "f60ba0107871": [
@@ -10036,7 +10044,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -10210,7 +10217,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10453,7 +10459,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -10507,7 +10512,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10522,11 +10526,15 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "582e054ad6dc": [
@@ -10756,7 +10764,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -10810,7 +10817,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11053,7 +11059,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -11250,7 +11255,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11265,8 +11269,10 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -11544,7 +11550,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -11729,7 +11734,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11744,8 +11748,10 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -11982,7 +11988,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -12167,7 +12172,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12182,8 +12186,10 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -12420,7 +12426,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -12605,7 +12610,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12620,15 +12624,19 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "980b5b2ee452": [
@@ -12899,7 +12907,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -13126,7 +13133,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13154,7 +13160,9 @@
  "hurt_bow": {
   "266baa614b42": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "2b3ab81cf6d4": [
@@ -13409,7 +13417,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -13537,7 +13544,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13780,7 +13786,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -13843,7 +13848,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13858,6 +13862,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -14130,7 +14136,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -14352,7 +14357,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14377,8 +14381,10 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -14635,7 +14641,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -14763,7 +14768,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14779,7 +14783,9 @@
   ],
   "e47296246b58": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -15011,7 +15017,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -15074,7 +15079,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -15089,6 +15093,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -15135,8 +15141,10 @@
  },
  "jump": {
   "51d07517f171": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "d5223caf139a": [
@@ -15427,7 +15435,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -15672,7 +15679,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16009,7 +16015,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -16206,7 +16211,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16221,13 +16225,17 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "a6cc1b050d80": [
@@ -16477,7 +16485,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -16598,7 +16605,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16615,24 +16621,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -16905,7 +16919,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -17021,7 +17034,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17046,12 +17058,16 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "b3c4e9347098": [
@@ -17306,7 +17322,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -17359,7 +17374,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17602,7 +17616,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -17731,7 +17744,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17746,7 +17758,9 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -17978,7 +17992,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18107,7 +18120,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18122,14 +18134,18 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "c20c7171abef": [
@@ -18359,7 +18375,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18559,7 +18574,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18576,7 +18590,9 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "76f53b9b1836": [
@@ -18806,7 +18822,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18935,7 +18950,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19178,7 +19192,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -19307,7 +19320,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19322,7 +19334,9 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -19555,7 +19569,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -19607,7 +19620,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19622,11 +19634,15 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "be984b07b23c": [
@@ -19857,7 +19873,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -19909,7 +19924,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19926,6 +19940,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "ef27fd77abbb": [
@@ -20155,7 +20171,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -20208,7 +20223,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -20225,6 +20239,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "3e2d0a11ff54": [
@@ -20454,7 +20470,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -20507,7 +20522,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -20851,7 +20865,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -21140,7 +21153,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -21165,8 +21177,10 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -21401,7 +21415,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -21598,7 +21611,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -21613,31 +21625,41 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -21649,6 +21671,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "512c5cf1719b": [
@@ -21898,7 +21922,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -22019,7 +22042,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22345,7 +22367,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -22582,7 +22603,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22607,8 +22627,10 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -22655,6 +22677,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ],
   "b2b1b74b2f6c": [
@@ -22925,7 +22949,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -23041,7 +23064,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23335,7 +23357,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -23457,7 +23478,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23482,29 +23502,39 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -23776,7 +23806,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -23889,7 +23918,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23904,6 +23932,8 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -24175,7 +24205,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -24288,7 +24317,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -24303,6 +24331,8 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -24574,7 +24604,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -24687,7 +24716,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -24702,6 +24730,8 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -24933,7 +24963,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -25130,7 +25159,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25145,8 +25173,10 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -25419,7 +25449,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -25641,7 +25670,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25666,15 +25694,19 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ],
   "97c4a0193922": [
@@ -25929,7 +25961,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -26057,7 +26088,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26300,7 +26330,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -26363,7 +26392,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26378,6 +26406,8 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -26650,7 +26680,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -26766,7 +26795,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26791,6 +26819,8 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -27047,7 +27077,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -27100,7 +27129,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -27116,6 +27144,8 @@
   ],
   "97c888080be7": [
    "bow_long_dwarven",
+   "pauldrons_thieves",
+   "under_iron",
    "war_belt"
   ]
  },
@@ -27353,7 +27383,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -27525,7 +27554,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -27540,8 +27568,10 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "pauldrons_thieves",
    "sheath_bow_long_iron",
    "slung_shield_tower_steel",
+   "under_iron",
    "war_belt"
   ]
  }

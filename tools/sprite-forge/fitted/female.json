@@ -72,7 +72,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -177,7 +176,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -406,6 +404,8 @@
   ],
   "772091e8c7fc": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
@@ -471,7 +471,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -566,7 +565,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -721,13 +719,18 @@
   ],
   "95fa4309c8eb": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ],
   "ce048660c825": [
    "anticlere_surcoat_drape",
@@ -790,7 +793,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -895,7 +897,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -1001,7 +1002,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -1123,7 +1123,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -1147,12 +1146,18 @@
    "tights",
    "vest"
   ],
-  "f367a724ba11": []
+  "f367a724ba11": [
+   "hair_long_cloaked"
+  ]
  },
  "benchdrive": {
   "44e185428f88": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat_drape",
@@ -1215,7 +1220,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1310,7 +1314,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -1421,7 +1424,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -1475,7 +1477,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -1591,7 +1592,11 @@
  "benchidle": {
   "632fe5f31749": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat_drape",
@@ -1654,7 +1659,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1749,7 +1753,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -1860,7 +1863,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -1914,7 +1916,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -2089,7 +2090,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2194,7 +2194,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -2298,7 +2297,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -2321,7 +2319,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -2416,12 +2413,19 @@
   ],
   "d35048cadfcb": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "shield_kite_daedric"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
    "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "eb3fa7164734": [
@@ -2495,7 +2499,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -2512,7 +2515,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2607,7 +2609,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -2817,25 +2818,40 @@
  "bowready": {
   "07db07a30c64": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat_drape",
@@ -2898,7 +2914,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2993,7 +3008,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -3070,7 +3084,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3228,7 +3241,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3323,7 +3335,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -3400,7 +3411,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3451,7 +3461,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -3505,7 +3514,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -3619,7 +3627,12 @@
   ],
   "8b89b14c9c90": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "braceshot": {
@@ -3684,7 +3697,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3779,7 +3791,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -3856,7 +3867,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3953,7 +3963,10 @@
   ],
   "89d2002b49f5": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ]
  },
  "bracewalk": {
@@ -4018,7 +4031,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -4113,7 +4125,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -4190,7 +4201,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -4287,13 +4297,20 @@
   ],
   "dec83d7d4d7a": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat_drape",
@@ -4367,7 +4384,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -4482,7 +4498,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -4569,7 +4584,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4589,7 +4603,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -4780,7 +4793,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -4797,7 +4809,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -4892,7 +4903,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -5037,6 +5047,9 @@
   ],
   "938d51fc4648": [
    "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
@@ -5059,7 +5072,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -5083,12 +5095,18 @@
    "tights",
    "vest"
   ],
-  "8a249a0d20fc": []
+  "8a249a0d20fc": [
+   "hair_long_cloaked"
+  ]
  },
  "cast": {
   "1bcbaf518fe0": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat_drape",
@@ -5151,7 +5169,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -5246,7 +5263,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -5369,7 +5385,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -5423,7 +5438,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -5558,7 +5572,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -5582,7 +5595,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "hair_long_cloaked"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -5657,7 +5672,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -5772,7 +5786,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -5859,7 +5872,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -5879,7 +5891,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -6000,13 +6011,21 @@
   ],
   "a7825c614674": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "7397fba61d07": [
    "anticlere_surcoat_drape",
@@ -6069,7 +6088,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -6164,7 +6182,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -6287,7 +6304,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -6341,7 +6357,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -6460,7 +6475,12 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat_drape",
@@ -6534,7 +6554,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -6659,7 +6678,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -6775,7 +6793,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -6814,7 +6831,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -6868,7 +6884,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -7100,7 +7115,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -7225,7 +7239,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -7341,7 +7354,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -7380,7 +7392,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -7434,7 +7445,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -7594,7 +7604,12 @@
   ],
   "459607b2435c": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "dance": {
@@ -7616,7 +7631,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -7639,7 +7653,9 @@
    "tights",
    "vest"
   ],
-  "fd62dc5cd138": []
+  "fd62dc5cd138": [
+   "hair_long_cloaked"
+  ]
  },
  "death": {
   "7cdf9297250c": [
@@ -7723,7 +7739,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -7740,7 +7755,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -7855,7 +7869,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -7942,7 +7955,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -7963,7 +7975,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -8003,7 +8014,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -8057,7 +8067,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -8088,7 +8097,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -8250,11 +8258,21 @@
   ],
   "fdf1e9d35e44": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword",
+   "shield_kite_daedric"
   ]
  },
  "drink": {
-  "a1691dd18460": [],
+  "a1691dd18460": [
+   "hair_long_cloaked"
+  ],
   "feb46d2def1d": [
    "belt",
    "boots",
@@ -8273,7 +8291,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -8380,7 +8397,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -8397,7 +8413,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -8512,7 +8527,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -8599,7 +8613,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -8620,7 +8633,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -8660,7 +8672,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -8714,7 +8725,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -8745,7 +8755,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -8907,11 +8916,21 @@
   ],
   "e87896db9fd8": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword",
+   "shield_kite_daedric"
   ]
  },
  "gesture": {
-  "00fcc9acba54": [],
+  "00fcc9acba54": [
+   "hair_long_cloaked"
+  ],
   "4bdab0fdc910": [
    "belt",
    "boots",
@@ -8930,7 +8949,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -9016,7 +9034,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -9121,7 +9138,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -9225,7 +9241,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -9248,7 +9263,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -9344,7 +9358,11 @@
   ],
   "e8e47951b585": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "shield_kite_daedric"
   ]
  },
  "gunready": {
@@ -9409,7 +9427,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -9504,7 +9521,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -9650,12 +9666,16 @@
   ],
   "8393703d9070": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "f96851dd4525": [
@@ -9719,7 +9739,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -9814,7 +9833,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -10021,7 +10039,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -10116,7 +10133,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -10227,7 +10243,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -10271,7 +10286,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
@@ -10384,12 +10398,18 @@
   ],
   "9c0b72d67fb4": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "gunshot": {
   "a76691415d96": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "d135c4e71513": [
@@ -10453,7 +10473,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -10548,7 +10567,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -10755,7 +10773,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -10850,7 +10867,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -10996,13 +11012,19 @@
   ],
   "fc84dd37a837": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
  "hang": {
   "93d616d1fa63": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat_drape",
@@ -11065,7 +11087,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -11160,7 +11181,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -11283,7 +11303,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -11337,7 +11356,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -11469,7 +11487,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -11493,12 +11510,18 @@
    "tights",
    "vest"
   ],
-  "4301d5ab1b22": []
+  "4301d5ab1b22": [
+   "hair_long_cloaked"
+  ]
  },
  "horsegallop": {
   "5025aa60f34b": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat_drape",
@@ -11561,7 +11584,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -11656,7 +11678,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -11772,7 +11793,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -11826,7 +11846,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -12001,7 +12020,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -12096,7 +12114,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -12212,7 +12229,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -12266,7 +12282,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -12380,13 +12395,21 @@
   ],
   "e3c7819204b7": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat_drape",
@@ -12449,7 +12472,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -12544,7 +12566,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -12660,7 +12681,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -12714,7 +12734,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -12900,7 +12919,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -13015,7 +13033,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -13102,7 +13119,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -13123,7 +13139,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -13163,7 +13178,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -13217,7 +13231,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -13356,7 +13369,13 @@
   ],
   "0ec822af9ece": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "hurt_bow": {
@@ -13430,7 +13449,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -13447,7 +13465,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -13542,7 +13559,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -13662,7 +13678,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
@@ -13763,7 +13778,11 @@
   ],
   "ac9e55237432": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_greatsword"
   ]
  },
  "hurt_staff": {
@@ -13828,7 +13847,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -13923,7 +13941,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -14078,6 +14095,8 @@
   ],
   "98aaa9dfb814": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
@@ -14154,7 +14173,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -14269,7 +14287,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -14375,7 +14392,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -14415,7 +14431,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -14469,7 +14484,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -14605,7 +14619,12 @@
   ],
   "e0f4583d98f5": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "idle_bow": {
@@ -14679,7 +14698,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -14696,7 +14714,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -14791,7 +14808,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -14911,7 +14927,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
@@ -15012,12 +15027,18 @@
   ],
   "f5109ce2f854": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_greatsword"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "41709a769c75": [
@@ -15081,7 +15102,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -15176,7 +15196,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -15349,7 +15368,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -15373,12 +15391,19 @@
    "tights",
    "vest"
   ],
-  "630f424719f3": []
+  "630f424719f3": [
+   "hair_long_cloaked"
+  ]
  },
  "jump": {
   "049aefe03809": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat_drape",
@@ -15452,7 +15477,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -15577,7 +15601,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -15693,7 +15716,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -15732,7 +15754,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -15786,7 +15807,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -15946,7 +15966,9 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "hair_long_cloaked"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
@@ -15965,7 +15987,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -16008,7 +16029,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -16032,7 +16052,9 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "hair_long_cloaked"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
@@ -16040,7 +16062,11 @@
  "mantle": {
   "2f1995174a91": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat_drape",
@@ -16103,7 +16129,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -16198,7 +16223,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -16321,7 +16345,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -16375,7 +16398,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -16550,7 +16572,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -16655,7 +16676,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -16759,7 +16779,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -16782,7 +16801,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -16878,31 +16896,47 @@
   ],
   "baa764027a23": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "shield_kite_daedric"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "parry": {
@@ -16978,7 +17012,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -17093,7 +17126,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -17180,7 +17212,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17200,7 +17231,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -17321,12 +17351,19 @@
   ],
   "b1616d17b971": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
    "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "d6099b4fa14d": [
@@ -17399,7 +17436,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -17416,7 +17452,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -17511,7 +17546,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -17658,7 +17692,10 @@
  "pistolready": {
   "00deb1541d2e": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat_drape",
@@ -17721,7 +17758,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -17816,7 +17852,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -17893,7 +17928,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18040,7 +18074,10 @@
  "pistolreload": {
   "0adc3d916e73": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat_drape",
@@ -18103,7 +18140,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -18198,7 +18234,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -18275,7 +18310,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18422,7 +18456,12 @@
  "pistolrun": {
   "8e1e5db8dc53": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat_drape",
@@ -18485,7 +18524,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -18580,7 +18618,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -18657,7 +18694,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18706,7 +18742,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -18760,7 +18795,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -18935,7 +18969,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -19030,7 +19063,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -19107,7 +19139,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -19252,13 +19283,19 @@
   ],
   "a4bcc722a409": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded"
   ],
   "0f358cb759be": [
    "anticlere_surcoat_drape",
@@ -19321,7 +19358,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -19416,7 +19452,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -19493,7 +19528,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -19640,6 +19674,8 @@
  "play_flute": {
   "211591fc0fe7": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "82bacea9e49f": [
@@ -19703,7 +19739,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -19799,7 +19834,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -19945,6 +19979,8 @@
  "play_lute": {
   "8281d71ec0f5": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "854dbae85253": [
@@ -20008,7 +20044,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -20103,7 +20138,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -20250,6 +20284,8 @@
  "play_recorder": {
   "5f8efabe94b8": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ],
   "8af45ce16197": [
@@ -20313,7 +20349,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -20408,7 +20443,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -20614,7 +20648,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -20709,7 +20742,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -20854,11 +20886,15 @@
   ],
   "d26caaa3ae2e": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
    "mage_robes_plated"
   ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "hair_long_cloaked"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20877,7 +20913,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -20974,7 +21009,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -21099,7 +21133,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -21215,7 +21248,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -21254,7 +21286,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -21308,7 +21339,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -21339,7 +21369,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -21512,7 +21541,13 @@
   ],
   "620ecebe4c5b": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword",
+   "shield_kite_daedric"
   ]
  },
  "serve": {
@@ -21521,7 +21556,11 @@
  "shimmy": {
   "26f9c6a411eb": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ],
   "af045519f92f": [
    "anticlere_surcoat_drape",
@@ -21584,7 +21623,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -21679,7 +21717,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -21802,7 +21839,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -21856,7 +21892,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -21972,25 +22007,37 @@
  "side1h": {
   "5ca89efcc624": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "sit": {
@@ -22002,7 +22049,11 @@
  "slash": {
   "3f4eab92b020": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "shield_kite_daedric"
   ],
   "c878f94560f2": [
    "anticlere_surcoat_drape",
@@ -22065,7 +22116,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -22170,7 +22220,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -22274,7 +22323,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -22297,7 +22345,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -22411,7 +22458,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -22436,7 +22482,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "hair_long_cloaked"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22511,7 +22559,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -22626,7 +22673,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -22713,7 +22759,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22734,7 +22779,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -22773,7 +22817,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -22827,7 +22870,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -22977,11 +23019,19 @@
   ],
   "bab0ceb77a43": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "hair_long_cloaked"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23000,7 +23050,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -23098,7 +23147,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -23213,7 +23261,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -23300,7 +23347,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -23320,7 +23366,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -23441,7 +23486,11 @@
   ],
   "549765b2d88d": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
   ]
  },
  "thrust": {
@@ -23517,7 +23566,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -23632,7 +23680,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -23719,7 +23766,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -23739,7 +23785,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -23866,37 +23911,56 @@
   ],
   "c59842075497": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ]
  },
  "twinguard": {
   "418f17242985": [
    "anticlere_surcoat",
-   "mage_robes_plated"
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat_drape",
@@ -23959,7 +24023,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -24074,7 +24137,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24189,7 +24251,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -24299,9 +24360,14 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
-  "83cc9c6daf24": [
+  "6425ad663d78": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
+  ],
+  "83cc9c6daf24": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -24362,7 +24428,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -24477,7 +24542,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24553,7 +24617,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -24593,7 +24656,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -24704,7 +24766,6 @@
  },
  "twinslash": {
   "1428bd6fa4ef": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -24765,7 +24826,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -24880,7 +24940,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24956,7 +25015,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -24996,7 +25054,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -25104,12 +25161,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric"
+  ]
  },
  "vault": {
-  "739646c18831": [],
-  "84a24b9ef826": [
+  "739646c18831": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
+  ],
+  "84a24b9ef826": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25170,7 +25239,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -25265,7 +25333,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -25321,7 +25388,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -25389,7 +25455,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -25443,7 +25508,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -25558,7 +25622,6 @@
  },
  "walk": {
   "2518c8f50ff7": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25630,7 +25693,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -25745,7 +25807,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -25811,7 +25872,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -25852,7 +25912,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -25892,7 +25951,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -25946,7 +26004,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
@@ -26080,12 +26137,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "scabbard_dagger_daedric",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
-  "8ea972335550": [
+  "82a4c0de74ed": [
    "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_greatsword"
+  ],
+  "8ea972335550": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26155,7 +26226,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -26172,7 +26242,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -26267,7 +26336,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -26323,7 +26391,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -26388,7 +26455,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
@@ -26489,9 +26555,13 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
-  "be2d68bcf79a": [
+  "196824d3de6d": [
    "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated"
+  ],
+  "be2d68bcf79a": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26552,7 +26622,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -26647,7 +26716,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -26703,7 +26771,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -26804,7 +26871,6 @@
  },
  "warcry": {
   "9fc34a069268": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26876,7 +26942,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -26991,7 +27056,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -27057,7 +27121,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -27079,7 +27142,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -27099,7 +27161,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -27218,12 +27279,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "anticlere_surcoat",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_daedric"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
-  "8ed1402ae793": [
+  "275d53bba4e3": [
    "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated"
+  ],
+  "8ed1402ae793": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -27293,7 +27366,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -27310,7 +27382,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -27405,7 +27476,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -27461,7 +27531,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -27552,7 +27621,6 @@
  },
  "xbowrun": {
   "2dd5ecbe79ed": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -27602,7 +27670,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -27619,7 +27686,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -27714,7 +27780,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -27770,7 +27835,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "open_tunic",
    "pauldrons",
@@ -27826,7 +27890,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -27870,7 +27933,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
@@ -27979,6 +28041,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "anticlere_surcoat",
+   "crossbow_iron",
+   "cuirass_mithril",
+   "hair_long_cloaked",
+   "mage_robes_plated",
+   "sheath_bow_short_mithril",
+   "sheath_greatsword"
+  ]
  }
 }
