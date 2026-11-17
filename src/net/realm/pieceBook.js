@@ -25,6 +25,7 @@ import {
 import { MENDS_PAID_MAX, UNPROVED_MAX } from './pieceBookShape.js';
 import { skillsAllHeld } from './saveOwners.js';
 import { splitStack } from '../../systems/inventory.js';
+import { isFood, foodName, waterskinName, TEMPLATE as NEEDS_ITEM, SURVIVAL_GROUP, FOOD_STAGE, WATERSKIN_CAPACITY_KG } from '../../systems/survival/food.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** The most pieces one frame tells the wear of. */
@@ -154,12 +155,39 @@ export function printOf(it) {
   }
   return keyOf('p', JSON.stringify(core));
 }
-/** Whether `now` is `was` with nothing gained: the same power, or a spent field fallen to nothing. @param {any} was @param {any} now */
+/**
+ * The fields the needs move on a piece of their own with no word to the home (systems/survival): a food's stage as
+ * it spoils, with the name, the picture and the worth that go with the stage and the day its rot is counted from;
+ * a waterskin's water as it is drunk from and filled, and its name.
+ */
+const NEEDS_FIELDS = Object.freeze(['foodStage', 'rotDay', 'value', 'name', 'worldTextureArchive', 'worldTextureRecord', 'water']);
+const whole = (/** @type {unknown} */ v) => (Number.isFinite(v) ? /** @type {number} */ (v) : 0);
+/**
+ * Whether `now` is `was` as the needs alone move it: a food no fresher and worth no more, named as its stage names
+ * it, its rot's day kept once set; a waterskin holding what a waterskin holds. Nothing else of the piece differs.
+ * @param {any} was @param {any} now
+ */
+export function needsMoved(was, now) {
+  const skin = was?.templateIndex === NEEDS_ITEM.Waterskin && (was.group == null || was.group === SURVIVAL_GROUP);
+  if (!record(was) || !record(now) || !(skin || isFood(was))) return false;
+  const bare = (/** @type {any} */ it) => {
+    const c = { ...it };
+    for (const k of NEEDS_FIELDS) delete c[k];
+    return c;
+  };
+  if (printOf(bare(was)) !== printOf(bare(now)) || whole(now.value) > whole(was.value)) return false;
+  if (skin) return now.foodStage === was.foodStage && now.rotDay === was.rotDay && whole(now.water) >= 0 && whole(now.water) <= WATERSKIN_CAPACITY_KG && now.name === waterskinName(now);
+  if (now.water !== was.water || whole(now.foodStage) < whole(was.foodStage) || whole(now.foodStage) > FOOD_STAGE.Putrid) return false;
+  if (Number.isFinite(was.rotDay) && now.rotDay !== was.rotDay) return false;
+  return now.name === was.name || now.name === foodName(now);
+}
+/** Whether `now` is `was` with nothing gained: the same power, a spent field fallen to nothing, or a piece of the
+ *  needs' own moved as the needs move it. @param {any} was @param {any} now */
 export function onlyFell(was, now) {
   if (printOf(was) === printOf(now)) return true;
   const cleared = { ...was };
   for (const k of SPENT_FIELDS) if (spent(now?.[k])) delete cleared[k];
-  return printOf(cleared) === printOf(now);
+  return printOf(cleared) === printOf(now) || needsMoved(was, now);
 }
 
 /**
