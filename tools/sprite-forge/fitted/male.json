@@ -76,7 +76,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -168,7 +167,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -399,12 +397,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -473,7 +475,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -555,7 +556,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -782,7 +784,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -874,7 +875,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -1129,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -1197,7 +1199,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -1279,7 +1280,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -1626,7 +1626,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -1708,7 +1707,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -1989,12 +1987,16 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -2063,7 +2065,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -2155,7 +2156,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2381,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -2476,7 +2478,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -2558,7 +2559,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2770,18 +2770,24 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -2852,7 +2858,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -2934,7 +2939,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3110,6 +3114,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -3180,7 +3186,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -3262,7 +3267,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3560,6 +3564,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -3630,7 +3636,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -3712,7 +3717,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3888,12 +3892,16 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -3962,7 +3970,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -4044,7 +4051,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -4297,7 +4303,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -4399,7 +4404,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -4629,12 +4633,16 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -4729,7 +4737,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -4811,7 +4818,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -5001,6 +5007,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -5069,7 +5077,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -5151,7 +5158,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -5490,6 +5496,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -5569,7 +5577,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -5671,7 +5678,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -5903,6 +5909,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -5971,7 +5979,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -6053,7 +6060,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -6426,7 +6432,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -6538,7 +6543,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -6909,12 +6913,16 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -6994,7 +7002,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -7106,7 +7113,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -7519,6 +7525,8 @@
  },
  "death": {
   "581a5237ba55": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -7624,7 +7632,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -7726,7 +7733,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -8267,7 +8273,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -8369,7 +8374,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -8766,6 +8770,8 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -8812,6 +8818,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -8880,7 +8888,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -8972,7 +8979,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -9263,7 +9269,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -9345,7 +9350,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -9493,6 +9497,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -9563,7 +9569,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -9645,7 +9650,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -9793,12 +9797,16 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -9867,7 +9875,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -9949,7 +9956,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10285,7 +10291,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -10367,7 +10372,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10515,12 +10519,16 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -10589,7 +10597,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -10671,7 +10678,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10885,7 +10891,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -10967,7 +10972,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -11260,6 +11264,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -11371,7 +11377,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -11453,7 +11458,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -11739,6 +11743,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -11809,7 +11815,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -11891,7 +11896,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -12177,6 +12181,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -12247,7 +12253,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -12329,7 +12334,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -12615,12 +12619,16 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -12700,7 +12708,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -12802,7 +12809,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13147,6 +13153,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -13241,7 +13249,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -13323,7 +13330,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13612,7 +13618,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -13694,7 +13699,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13851,6 +13855,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -13932,7 +13938,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -14034,7 +14039,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -14372,6 +14376,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -14468,7 +14474,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -14550,7 +14555,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -14773,6 +14777,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -14843,7 +14849,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -14925,7 +14930,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -15082,6 +15086,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -15129,6 +15135,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -15208,7 +15216,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -15320,7 +15327,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -15841,7 +15847,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -15923,7 +15928,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -16216,12 +16220,16 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -16290,7 +16298,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -16382,7 +16389,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -16609,24 +16615,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -16708,7 +16722,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -16810,7 +16823,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17040,12 +17052,16 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ],
@@ -17140,7 +17156,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -17222,7 +17237,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17435,7 +17449,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -17517,7 +17530,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17741,6 +17753,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "cuirass_orcish",
+   "greaves_leather",
    "long_skirt_plated",
    "mage_robes_plated"
   ]
@@ -17811,7 +17825,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -17893,7 +17906,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17942,7 +17954,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -17953,7 +17964,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -18118,10 +18128,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18187,7 +18207,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -18269,7 +18288,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18318,7 +18336,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -18329,7 +18346,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -18568,7 +18584,12 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18634,7 +18655,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -18716,7 +18736,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18765,7 +18784,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -18776,7 +18794,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19008,7 +19025,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -19090,7 +19106,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19139,7 +19154,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -19150,7 +19164,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19315,7 +19328,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19383,7 +19401,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -19466,7 +19483,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19515,7 +19531,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -19526,7 +19541,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19613,10 +19627,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19682,7 +19706,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -19764,7 +19787,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19813,7 +19835,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -19825,7 +19846,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19914,7 +19934,12 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19980,7 +20005,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -20062,7 +20086,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20111,7 +20134,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -20122,7 +20144,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -20212,7 +20233,12 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20278,7 +20304,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -20360,7 +20385,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20409,7 +20433,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -20420,7 +20443,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -20626,7 +20648,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -20738,7 +20759,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20787,7 +20807,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -20818,7 +20837,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -21154,7 +21172,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21225,7 +21248,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -21307,7 +21329,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21356,7 +21377,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -21367,7 +21387,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -21601,19 +21620,44 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21622,7 +21666,12 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21688,7 +21737,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -21780,7 +21828,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21829,7 +21876,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -21850,7 +21896,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -22126,7 +22171,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -22228,7 +22272,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22277,7 +22320,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -22298,7 +22340,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -22582,7 +22623,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22626,7 +22672,12 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22703,7 +22754,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -22805,7 +22855,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22854,7 +22903,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -22875,7 +22923,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -23114,7 +23161,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -23216,7 +23262,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23265,7 +23310,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -23286,7 +23330,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -23453,19 +23496,44 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23533,7 +23601,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -23635,7 +23702,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23684,7 +23750,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -23715,7 +23780,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -23863,7 +23927,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23931,7 +24000,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -24033,7 +24101,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24082,7 +24149,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -24113,7 +24179,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -24261,7 +24326,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24329,7 +24399,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -24431,7 +24500,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24480,7 +24548,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -24511,7 +24578,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -24659,7 +24725,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24727,7 +24798,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -24809,7 +24879,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24858,7 +24927,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -24869,7 +24937,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -25103,7 +25170,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25182,7 +25254,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -25284,7 +25355,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25333,7 +25403,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -25354,7 +25423,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -25623,10 +25691,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "cuirass_orcish",
+   "greaves_leather",
+   "long_skirt_plated",
+   "mage_robes_plated"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25718,7 +25796,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -25800,7 +25877,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25849,7 +25925,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -25860,7 +25935,6 @@
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -26091,7 +26165,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -26173,7 +26246,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26331,7 +26403,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "cuirass_orcish",
+   "greaves_leather"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26410,7 +26485,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -26512,7 +26586,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26743,7 +26816,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "cuirass_orcish",
+   "greaves_leather"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26837,7 +26913,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -26919,7 +26994,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -27067,7 +27141,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "cuirass_orcish",
+   "greaves_leather"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27141,7 +27218,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -27223,7 +27299,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -27492,6 +27567,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "cuirass_orcish",
+   "greaves_leather"
+  ]
  }
 }

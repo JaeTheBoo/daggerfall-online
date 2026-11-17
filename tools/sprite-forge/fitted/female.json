@@ -196,7 +196,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -364,7 +363,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -405,8 +403,10 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "attack_staff": {
@@ -585,7 +585,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -691,7 +690,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -721,12 +719,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -912,7 +915,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -1060,7 +1062,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -1150,8 +1151,10 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1328,7 +1331,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -1556,7 +1558,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -1589,8 +1590,10 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1767,7 +1770,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -1995,7 +1997,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -2211,7 +2212,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -2372,7 +2372,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -2415,12 +2414,16 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "dagger_ebony"
+   "dagger_ebony",
+   "helm_elven",
+   "straps_disc"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
-   "slung_shield_round_orcish"
+   "helm_elven",
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2624,7 +2627,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -2782,7 +2784,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -2815,25 +2816,33 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3010,7 +3019,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -3134,7 +3142,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -3341,7 +3348,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -3585,7 +3591,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -3616,9 +3621,11 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "braceshot": {
@@ -3797,7 +3804,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -3921,7 +3927,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -3952,7 +3957,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "bracewalk": {
@@ -4131,7 +4138,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -4255,7 +4261,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -4286,13 +4291,17 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4499,7 +4508,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -4653,7 +4661,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -4910,7 +4917,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -5006,7 +5012,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -5036,7 +5041,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,9 +5093,11 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5264,7 +5274,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -5504,7 +5513,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -5788,7 +5796,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -5942,7 +5949,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -5998,14 +6004,18 @@
   ],
   "a7825c614674": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6182,7 +6192,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -6421,7 +6430,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -6458,9 +6466,11 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6677,7 +6687,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -6959,7 +6968,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -7241,7 +7249,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -7523,7 +7530,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -7590,9 +7596,11 @@
   ],
   "459607b2435c": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "dance": {
@@ -7871,7 +7879,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -8190,7 +8197,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -8246,9 +8252,11 @@
   ],
   "fdf1e9d35e44": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "drink": {
@@ -8528,7 +8536,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -8847,7 +8854,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -8903,9 +8909,11 @@
   ],
   "e87896db9fd8": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "gesture": {
@@ -9137,7 +9145,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -9298,7 +9305,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -9342,7 +9348,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
-   "dagger_ebony"
+   "dagger_ebony",
+   "helm_elven",
+   "straps_disc"
   ]
  },
  "gunready": {
@@ -9521,7 +9529,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -9616,7 +9623,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -9648,10 +9654,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9827,7 +9839,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -9922,7 +9933,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -10131,7 +10141,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -10346,7 +10355,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -10379,12 +10387,17 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10560,7 +10573,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -10655,7 +10667,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -10864,7 +10875,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -10959,7 +10969,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -10991,13 +11000,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11174,7 +11188,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -11413,7 +11426,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -11491,9 +11503,11 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "helm_elven",
    "horse_warhorse",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11670,7 +11684,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -11902,7 +11915,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -12109,7 +12121,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -12341,7 +12352,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -12372,16 +12382,20 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "helm_elven",
    "horse_warhorse",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "helm_elven",
    "horse_warhorse",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12558,7 +12572,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -12790,7 +12803,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -13027,7 +13039,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -13291,7 +13302,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -13348,9 +13358,11 @@
   ],
   "0ec822af9ece": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "hurt_bow": {
@@ -13555,7 +13567,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -13725,7 +13736,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -13757,7 +13767,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
-   "slung_shield_round_orcish"
+   "helm_elven",
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "hurt_staff": {
@@ -13936,7 +13948,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -14042,7 +14053,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -14072,7 +14082,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14280,7 +14293,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -14542,7 +14554,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -14596,9 +14607,11 @@
   ],
   "e0f4583d98f5": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "idle_bow": {
@@ -14803,7 +14816,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -14973,7 +14985,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -15005,11 +15016,16 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
-   "slung_shield_round_orcish"
+   "helm_elven",
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15185,7 +15201,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -15291,7 +15306,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -15370,9 +15384,11 @@
  "jump": {
   "049aefe03809": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15589,7 +15605,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -15871,7 +15886,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -16031,9 +16045,11 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16210,7 +16226,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -16449,7 +16464,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -16665,7 +16679,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -16826,7 +16839,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -16870,32 +16882,42 @@
    "wrap_plated"
   ],
   "baa764027a23": [
-   "dagger_ebony"
+   "dagger_ebony",
+   "helm_elven",
+   "straps_disc"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "parry": {
@@ -17104,7 +17126,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -17258,7 +17279,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -17314,11 +17334,16 @@
   ],
   "b1616d17b971": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17520,7 +17545,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -17616,7 +17640,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -17649,8 +17672,10 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17827,7 +17852,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -17998,7 +18022,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -18031,8 +18054,10 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18209,7 +18234,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -18380,7 +18404,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -18413,9 +18436,11 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18592,7 +18617,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -18834,7 +18858,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19041,7 +19064,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -19212,7 +19234,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19243,14 +19264,18 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19427,7 +19452,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -19598,7 +19622,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19630,7 +19653,10 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19807,7 +19833,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -19902,7 +19927,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19934,7 +19958,10 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20110,7 +20137,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -20206,7 +20232,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -20238,7 +20263,10 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20414,7 +20442,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -20510,7 +20537,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -20717,7 +20743,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -20812,7 +20837,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "tambourine",
    "thigh_plates",
@@ -20843,7 +20867,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "helm_elven",
+   "straps_disc"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -21105,7 +21132,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -21431,7 +21457,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -21498,9 +21523,11 @@
   ],
   "620ecebe4c5b": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "serve": {
@@ -21508,9 +21535,11 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21687,7 +21716,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -21926,7 +21954,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -21960,26 +21987,34 @@
  "side1h": {
   "5ca89efcc624": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "sit": {
@@ -21990,7 +22025,9 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "dagger_ebony"
+   "dagger_ebony",
+   "helm_elven",
+   "straps_disc"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22176,7 +22213,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -22337,7 +22373,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -22633,7 +22668,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -22908,7 +22942,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -22964,9 +22997,11 @@
   ],
   "bab0ceb77a43": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "sweep": {
@@ -23220,7 +23255,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -23374,7 +23408,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -23430,7 +23463,9 @@
   ],
   "549765b2d88d": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "thrust": {
@@ -23639,7 +23674,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -23799,7 +23833,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -23855,38 +23888,50 @@
   ],
   "c59842075497": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "helm_elven",
    "scabbard_sword_l",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "twinguard": {
   "418f17242985": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24082,7 +24127,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -24233,7 +24277,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -24291,7 +24334,9 @@
  "twinmarch": {
   "6425ad663d78": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24487,7 +24532,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -24638,7 +24682,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -24888,7 +24931,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -25039,7 +25081,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -25095,14 +25136,18 @@
   ],
   "6d07f52f08b6": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "vault": {
   "739646c18831": [
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25279,7 +25324,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -25518,7 +25562,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -25755,7 +25798,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -26017,7 +26059,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -26071,14 +26112,18 @@
   ],
   "3bf93e1e16b1": [
    "dagger_ebony",
+   "helm_elven",
    "scabbard_sword_l",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
-   "slung_shield_round_orcish"
+   "helm_elven",
+   "slung_shield_round_orcish",
+   "straps_disc"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26281,7 +26326,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -26451,7 +26495,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -26484,7 +26527,10 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26660,7 +26706,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -26766,7 +26811,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -27003,7 +27047,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -27157,7 +27200,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -27213,11 +27255,16 @@
   ],
   "b8929402b311": [
    "dagger_ebony",
-   "scabbard_sword_l"
+   "helm_elven",
+   "scabbard_sword_l",
+   "straps_disc"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "helm_elven",
+   "straps_disc"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27419,7 +27466,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -27515,7 +27561,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -27728,7 +27773,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -27943,7 +27987,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -27974,8 +28017,10 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "helm_elven",
    "sheath_staff_steel",
-   "slung_shield_round_orcish"
+   "slung_shield_round_orcish",
+   "straps_disc"
   ]
  }
 }
