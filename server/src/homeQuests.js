@@ -142,6 +142,22 @@ export function questArrivals(book, arrivals, { rooms = [], log = true } = {}) {
 /** The book after the game server told kills of foe kinds `kinds`, one take each (questBook.js questKilled).
  *  @param {QuestBook | null} book @param {number[]} kinds */
 export const questKillsSeen = (book, kinds) => kinds.reduce((b, t) => questKilled(b, t), questBookOf(book));
+/**
+ * What the home's log says of kills `kinds` against `book`, where a take counts kills at all: each kind with the
+ * take it is counted for, or that none wanted it. Null where no take counts a kill.
+ * @param {any} book @param {number[]} kinds
+ */
+export function questKillsWord(book, kinds) {
+  let b = questBookOf(book);
+  if (!(b?.t ?? []).some((take) => (take.fo ?? []).length)) return null;
+  const said = [];
+  for (const t of kinds.slice(0, 8)) {
+    const take = (b?.t ?? []).find((x) => (x.fo ?? []).includes(t) && !(x.kt ?? []).includes(t)) ?? null;
+    said.push(take ? `${t} for ${take.s}|${take.n}${take.w ? ' (won)' : ''}` : `${t} for none`);
+    b = questKilled(b, t);
+  }
+  return said.join(', ');
+}
 
 /**
  * The home's save `text` with a quest's regard counted where the server holds the guilds: the judge moves it on the

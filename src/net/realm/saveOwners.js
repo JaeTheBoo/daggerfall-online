@@ -518,8 +518,18 @@ export function careerWithMirrors(career, save) {
   out.arcaneMirror = { path: save.arcanePath, prompted: save.pathPrompted, of: save.characterId };
   return out;
 }
-/** A field's value as the merge compares it: a career without its mirrors. @param {string} key @param {unknown} v */
-const compared = (key, v) => (key === 'career' ? bareCareer(v) : v);
+/**
+ * A guild list as the merge compares it: the page writes a store of two books once it has read the list, and a
+ * home that never held one holds none, so no list, an empty book and two empty books are the same list, and a
+ * plain book is the mortal book. @param {unknown} v
+ */
+const guildsCompared = (v) => {
+  const store = record(v) && Object.hasOwn(/** @type {object} */ (v), 'mortal') && Object.hasOwn(/** @type {object} */ (v), 'vampire');
+  const book = (/** @type {unknown} */ b) => (record(b) ? b : {});
+  return store ? { mortal: book(/** @type {any} */ (v).mortal), vampire: book(/** @type {any} */ (v).vampire) } : { mortal: book(v), vampire: {} };
+};
+/** A field's value as the merge compares it: a career without its mirrors, a guild list by what it holds. @param {string} key @param {unknown} v */
+const compared = (key, v) => (key === 'career' ? bareCareer(v) : key === 'guildMemberships' ? guildsCompared(v) : v);
 
 /**
  * The server's fields of a save: each one the save carries that the page does not own, and each slot field whole,

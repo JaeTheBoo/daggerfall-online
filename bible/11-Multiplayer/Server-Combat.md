@@ -675,7 +675,9 @@ reports 0 died on its own path and is told nothing. Only the counts at 0 are ste
 is a death, what the server's count held as it came, and the blows the server rolled at the seat in the
 `VIT_FELL_LOOK_MS` before. The last blow is named by its foe's kind and marks (`foeWord`) and what it took. A
 death with no such blow, or one that came while the count still held health, was the client's own: a foe the
-server does not hold, the client's scale of a blow, a fall. `tools/lib/gsJournal.mjs` reads the line as `fell`.
+server does not hold, the client's scale of a blow, a fall. Such a line adds how the server's copy of the body
+stood (`bodyWord`): falling and how far down, swimming, levitating or riding, and its height.
+`tools/lib/gsJournal.mjs` reads the line as `fell`.
 
 **Out of the fight.** Under `enforce` a dead seat is refused its blows, its companions' blows, its shots, its casts
 (an item's among them), its gifts, its reflections, its rest asks and its takes. No foe hunts it, and it gets no
@@ -2020,6 +2022,11 @@ for none of it (`gsLedHost.js` `stand`), so no ask is refused for the want of it
 player who left waits the same way: for the grant handed to it, and for one asked anew at once as `kept`. The first
 to come is laid on it.
 
+**An ask's reach.** The server stands a foe of a page's own within `LED_STAND_M` of its asker's body
+(`src/net/ledStandLaw.js`, shared by `game-server/src/ledFoes.js` and the page). The page asks for one only once
+its player stands that near across the ground (`gsLedHost.js` `stand`), so a camp a map square from a town is
+asked for as the player walks up, with no refusal and no wait. The height is the server's to weigh.
+
 **A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
 and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds
 in a cell (`game-server/src/wilds.js`), and wears it between an elite's mark and a champion's, as that build does.
@@ -2137,6 +2144,13 @@ server's id. A refusal for where the player stands says the server's reason, and
 while the room's word still has it. A piece the player lays on the body goes back to the pack. The relay carries
 nothing of such a body: its owner's page offers no pile of it (`bodyLootHost.js` `placesLeft`) and answers no
 take, peek or claim a peer sends.
+
+**Coin off it.** A realm character's granted coin comes as its home's change (`gsBodyHost.js` `verdict`), so the
+page claims a server body's coin of nobody: `compose` marks each gold stack on the list as told
+(`src/systems/coinOrigin.js`). The window still shows the coin in the purse at the click, and the ledger lifts it
+out until the verdict. That lift is told to the purse's flow (`roomLoot.js` `liftPiece`, `gainGate.js`
+`goldPlaced`), so the purse's read (`goldRead`) never takes waiting coin for gold the page paid out. A coin read
+as paid out comes off the home's count, and the grant would only put it back.
 
 **A watchman's body.** A watchman is his asker's to answer for. His body's box is his asker's account's alone
 (`only`): no other seat hears its word or its list, and another seat's claim finds no body. It carries his kit

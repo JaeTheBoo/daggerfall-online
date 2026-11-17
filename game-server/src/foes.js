@@ -700,6 +700,8 @@ export class RoomFoes {
     if (seat) this.vitals.killed(seat, nowMs);
     const rg = regionOfLevel(this.level);
     tellKill(seat, f, false, nowMs, rg);
+    // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for
+    if (f.quest) this.log(`quest foe: a ${f.t} fell in ${this.key} to ${seat?.name ?? 'nobody'}${seat && !seat.events ? ', whose home hears no kill' : ''}`);
     // a world event's foe that no seat's blow felled is still one of the event's dead
     if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);
     // every other seat that fought it lately earns its Renown, as each page pays its own player who fought it

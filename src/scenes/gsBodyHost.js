@@ -10,6 +10,8 @@ import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount,
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
+import { coinMarked } from '../systems/coinOrigin.js';
+import { TOLD } from '../systems/gainGate.js';
 import { isQuestPiece } from '../systems/loot/serverBodies.js';
 
 /** How long after a foe fell here a record that says it stands is believed: one sent before the server heard of
@@ -66,6 +68,8 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       list.push(piece);
       seen.set(piece, { bp, n: pieceCount(piece) });
     });
+    // the server grants this coin and the home tells it as a change: the page claims it of nobody
+    if (actThroughHome()) coinMarked(list, TOLD);
     // what the body's quest put on it is no part of the server's list, and stays
     const quests = body.list.filter(isQuestPiece);
     body.list.length = 0;

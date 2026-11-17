@@ -1,5 +1,5 @@
 // @ts-check
-// A restart told ahead (bible/11-Multiplayer/Server-Character.md, A restart told). A deploy asks the relay's door
+// A restart told ahead, so no player loses work to it. A deploy asks the relay's door
 // (`RESTART_PATH`, under the vault's key, which only the box holds) before it restarts anything. The door hands the
 // word to the hub, which sends every player's socket `{ t: 'restart', s }` and a line in the chat. Each page saves at
 // once and tells its player (src/net/restartSoon.js), so no one loses the minutes since their last save.

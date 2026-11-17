@@ -2,7 +2,7 @@
  {
   "name": "GSFELL-a-death-is-not-said",
   "file": "game-server/src/seatVitals.js",
-  "old": "    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)}`);\n",
+  "old": "    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, L.seat?.shadow?.motor)}`);\n",
   "new": "",
   "tests": [
    "test/server/gameserver_rise.test.js"
@@ -11,8 +11,8 @@
  {
   "name": "GSFELL-the-count-is-read-after-the-pages-word",
   "file": "game-server/src/seatVitals.js",
-  "old": "fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)",
-  "new": "fellWord(L, L.hp, nowMs, why)",
+  "old": "fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, L.seat?.shadow?.motor)",
+  "new": "fellWord(L, L.hp, nowMs, why, L.seat?.shadow?.motor)",
   "tests": [
    "test/server/gameserver_rise.test.js"
   ]

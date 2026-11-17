@@ -12,6 +12,7 @@ import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TEAMS } from '../characters/enemy/enemyTargets.js';
 import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
 import { isCellRoom, FOE_LEVEL_MAX } from '../net/wire.js';
+import { LED_STAND_M, ledStandOff } from '../net/ledStandLaw.js';
 import { createGsBodies } from './gsBodyHost.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
@@ -113,7 +114,7 @@ const modeOfRoom = (room) =>
  * `puppetOf(owner, n, dead)`, `wild(f)`. `lootLane` and `entity` give a held foe's body the server's list.
  * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean, lootLane?: () => any, entity?: any }} io
  */
-export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true, lootLane = () => null, entity = null }) {
+export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true, lootLane = () => null, entity = null, body = () => null }) {
   let live = false;
   /** The bodies of the held foes that died by the server's word, mine and my puppets of others': its list on
    *  each, and my takes claimed of it. */
@@ -208,6 +209,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       // the server places a foe by its asker's body, so no foe is asked for before the body was told
       const p = here() && pool && ledEligible(f) && f._gsAsk == null && bodyTold() && now() >= (waits.get(f)?.at ?? 0) ? inRoom(f.ai.feet) : null;
       if (!p) return false;
+      // the server stands a foe near its asker's body alone: one a map square off waits, and is asked for as the
+      // player nears, with no refusal's wait in between
+      const me = body();
+      if (me && ledStandOff(inRoom(me) ?? p, { p }).off > LED_STAND_M) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
       const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {}) };

@@ -184,6 +184,10 @@ Under `skills:server` a realm character is paid it only where the receipt carrie
 account strike one of the raid's party (`raidStrikeSeen`). So it needs `eventKills` at `log` or `server`; under
 `page` no raid pays Renown. A serpent's receipt is the relay's own record of its fight, and pays as before.
 
+**Whose receipt.** The page takes a receipt for a staff event's where its claims name an event's id, a text
+(`staffEventSpoils.js` `staffClaims`), and for a raid's otherwise. A raid's receipt that carries `v` is still the
+raid's, and goes to the raid's claim (`raidHost.js` `onRaidReceipt`).
+
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
 in order, by the tally's own rule, and its save says the last it applied (`held.tn`, `held.tl`). A page back on a new
@@ -1512,6 +1516,12 @@ buyer there sits in no town's room. The page names the yard and its town with th
 (`game-server/src/stock.js`), at most four towns an ask. The piece is matched by its print and charged the yard's
 price. Where the buyer stands is not held to the town: a yard's goods are everyone's and never sell out.
 
+**A yard's day.** The page mints a yard's stock as its counter opens, on the sky's day (`worldModes.js`
+`openYardCounter`), the day the stock rolls it on. The stock rolls the named town's yard for the day before and
+the day after as well (`YARD_DAYS`), so a counter open as the day turns still sells what it shows. A horse's
+price follows the player's horse care setting, so the stable holds each horse at both prices
+(`game-server/src/stockRolls.js` `townYard`).
+
 **A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
 there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The counter is the
 building the character stands in, else the last one it stood in (`server/src/homeCounter.js` `counterSeat`), since a
@@ -1755,6 +1765,10 @@ another building (`b`) or a dungeon (`d`) sat in since, and a quest piece packed
 cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Under `log` gold asked before its steps
 pays and counts `log-quest-steps`.
 A mate's kill the game server saw the character stand beside (`beside`) is a kill of the take's too.
+
+**A kill said.** The home's log says each kill a character with a take that counts kills was told, and the take
+it counted for, the oldest that wanted its kind (`homeQuests.js` `questKillsWord`). The game server's log says
+each quest foe that fell and to whom (`foes.js`).
 
 **The questor's seat, and the end.** The questor's seat is its building, in a private copy of it too: an instance's
 tag is read off both keys (`publicRoom`, `seatedAt`). A script gives its reward and ends in one task, and the page
@@ -2062,6 +2076,12 @@ stays the page's, so a checkpoint takes the page's store with the home's twenty-
 the home's save and clock (`src/systems/guildActs.js`). `guildJoin` runs Daggerfall's own test and writes rank 0.
 `guildReview` is the hall's review, under the online ceiling of rank 7. A quest's success adds its questor's regard at
 its end (`standing`, the home's own ask), and a donation's favour is rolled on the home's seed.
+
+**The guild list compared.** The page writes the list as a store of two books, mortal and vampire, once it has
+read it (`guilds.js` `activeMemberships`); a home that never held a membership holds none. The merge compares the
+list by what it holds (`saveOwners.js` `guildsCompared`): no list, an empty book and two empty books are the same,
+and a plain book is the mortal book. So a character in no guild is told no list back at each checkpoint, and a
+guild or a rank the home does not hold is still kept.
 
 **The guilds' other regard.** A script's own `change repute with` line is the judge's too. The page tells the home
 that the line ran (`rep`). The judge gives what the script names, no more often than the script says it, to a faction

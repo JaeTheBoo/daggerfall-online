@@ -3,6 +3,7 @@
 // it and says when its blow comes due, since only a page has the ground it walks on. So a page cannot say what a foe
 // is worth, how hard it was hit or how hard it hits, but it can still keep its own foe away from itself.
 import { take } from './bucket.js';
+import { LED_STAND_M, ledStandOff } from '../../src/net/ledStandLaw.js';
 import { bumpAtkCount } from '../../src/characters/enemy/enemyTargets.js';
 import { HIT_HZ_MAX } from '../../src/net/wire.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
@@ -13,7 +14,7 @@ import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 import { tell } from './measure.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
-export const LED_STAND_M = 250;
+export { LED_STAND_M, ledStandOff };
 /** The fastest a led foe's body is believed to move, in metres a second, and the slack a report's lag is given. */
 export const LED_PACE_MPS = 40;
 export const LED_SLACK_M = 3;
@@ -62,13 +63,6 @@ export function standFarFromEnv(v) {
 }
 /** The law this process judges by. */
 export const STAND_FAR = standFarFromEnv(globalThis.process?.env?.GS_STAND_FAR);
-
-/** How far a led foe's asked spot stands off its asker's body: across the ground, up, and whether past the reach. */
-export function ledStandOff(body, ask) {
-  const up = ask.p[1] - body[1];
-  const off = Math.hypot(ask.p[0] - body[0], ask.p[2] - body[2]);
-  return { off, up, far: Math.hypot(off, up) > LED_STAND_M };
-}
 
 /** Why a led foe is not stood where it is asked, or null: it stands near the body that asks for it, or the law lets one past that stand. */
 export function ledStandRefusal(body, ask, law = STAND_FAR) {

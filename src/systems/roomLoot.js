@@ -46,6 +46,7 @@ import { addGoldPieces, addItem, isGoldPieces, stacksWith } from './inventory.js
 import { isEquipped, unequipItem } from './equip.js';
 import { notCarried } from './peerWord.js';
 import { pileFrom } from './pileFrom.js';
+import { goldPlaced } from './gainGate.js';
 import { registerModSaveData } from './modSaveData.js';
 import { healingSupplyChances, mintHealingPotion, mintMagickaPotion } from './healingSupply.js';
 import {
@@ -620,6 +621,8 @@ export function liftPiece(/** @type {any} */ entity, /** @type {any} */ item, /*
     const had = entity.goldPieces ?? 0,
       t = Math.min(had, n);
     entity.goldPieces = had - t;
+    // the coin waits for its verdict: it was paid to nobody, so the purse's read must not find it spent
+    goldPlaced(-t);
     return t;
   }
   let left = n;

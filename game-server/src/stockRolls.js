@@ -4,7 +4,7 @@
 // dungeon's shared roll reads it.
 import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildPotions, stockGuildMagicItems, isShop } from '../../src/systems/shopStock.js';
 import { stockPlaceOf } from './stockPlaces.js';
-import { yardStock, YARD_QUALITY } from '../../src/systems/merchantYards.js';
+import { yardStock, yardBuysItem, YARD_QUALITY } from '../../src/systems/merchantYards.js';
 import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
 import { getMagicItemTemplates } from '../../src/systems/loot/loot.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -78,10 +78,16 @@ function guildShelf(m, quality, sheet) {
   if (m.s.i === 1) return stockGuildPotions(day);
   return stockGuildMagicItems({ ...day, sellsSoulGems: m.s.i === 3 }, { magicItemTemplates: getMagicItemTemplates(), playerLevel: sheet.level, gender: sheet.gender, soulPointsOf });
 }
-/** A town's yard as the page mints it, by the town's map id and the day: the stable, or the wagon yard. */
+/**
+ * A town's yard as the page mints it, by the town's map id and the day: the stable, or the wagon yard. A page whose
+ * player turned horse care the other way prices the same horses the other way, so the stable holds each at both.
+ */
 function townYard(m) {
   const town = /^town:m(\d{1,10})/.exec(m.seat);
-  return yardStock(m.s.i === 0 ? 'stable' : 'transport', { mapId: town ? Number(town[1]) : 0, day: m.day, online: true, priced: !!horseCareRules() });
+  const kind = m.s.i === 0 ? 'stable' : 'transport';
+  const cared = !!horseCareRules();
+  const of = (/** @type {boolean} */ priced) => yardStock(kind, { mapId: town ? Number(town[1]) : 0, day: m.day, online: true, priced });
+  return [...of(cared), ...(kind === 'stable' ? of(!cared).filter((/** @type {any} */ it) => yardBuysItem(kind, it)) : [])];
 }
 
 /**

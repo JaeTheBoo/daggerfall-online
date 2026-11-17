@@ -96,11 +96,11 @@ const AT = [100, 0, 200];
 const ME = 'mac-0001';
 const ROOM = 'interior:m1.2';
 /** A building whose pool is `pool`, a socket that keeps its frames, and the led host over them. */
-function served(pool, t, pe = playerEntity()) {
+function served(pool, t, pe = playerEntity(), opts = {}) {
   const sent = [];
   const modes = { mode: 'interior' };
   const clock = { now: 0 };
-  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => clock.now, log: () => {} });
+  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => clock.now, log: () => {}, ...opts });
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
@@ -208,6 +208,26 @@ test('gs led: a plain foe that stands in a served building is asked of the serve
   // the socket closes: every foe is the page's own again
   S.host.stop();
   assert.deepEqual([S.host.door.held(rat), rat._gs, early._gs], [false, null, null]);
+});
+
+test('gs led: a foe past the server\'s reach of my body across the ground is not asked for, and is asked as I near it, with no refusal\'s wait (mutants: asked however far)', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const me = [110, 0, 210];
+  const S = served(pool, t, pe, { body: () => me });
+  S.host.welcome(true, ROOM);
+  // a camp a map square off: 800 m across the ground
+  const far = await pool.spawnFoe(0, [910, 0, 210], { feetGiven: true, placed: true });
+  const near = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true });
+  S.step(0, me);
+  assert.deepEqual(S.sent.filter((f) => f.t === 'stand').map((f) => f.n), [ledNumberOf(near)], 'the one beside me is asked for, the far one is not');
+  S.step(LED_ASK_AGAIN_MS * 20, me);
+  assert.equal(S.sent.filter((f) => f.t === 'stand').length, 1, 'however long I stand off');
+  // within the reach, and below me: the height is the server's to weigh, as it was
+  me[0] = 910 - 249;
+  me[1] = 300;
+  S.step(LED_ASK_AGAIN_MS * 40, me);
+  assert.deepEqual(S.sent.filter((f) => f.t === 'stand').map((f) => f.n), [ledNumberOf(near), ledNumberOf(far)], 'asked at once as I come within the reach');
 });
 
 test('gs led: a held foe\'s blow at me is asked of the server and lands as the server rolled it; mine on it goes up unrolled and lands by the verdict', async (t) => {

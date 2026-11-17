@@ -69,7 +69,7 @@ import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../s
 import { madeWorn } from '../../src/net/realm/madeGrant.js';
 import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js';
 import { craftOnSave, craftBooked } from './homeCrafts.js';
-import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
+import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen, questKillsWord } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questJoinTold } from './homeQuests.js';
 import { questGearEnded } from './homeQuestGear.js';
@@ -1647,6 +1647,8 @@ export class Character {
       metricsClaims(this, m.cs);
       /** @type {Map<string, string>} each claim's kind, for the line that says one waits */
       const kinds = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.k]));
+      /** @type {Map<string, number>} and each claim's coin, for the line that says one was refused */
+      const coinOf = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.c]));
       /** @type {Map<string, unknown>} and each claim's key, for the line that says what a quest's gold waits for */
       const keys = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.key]));
       this._heldFold(h);
@@ -1719,8 +1721,9 @@ export class Character {
       }
       // coin past what one change carries pays nothing, and the book stands as it was
       if (w.c > 0 && !coinIn(o.pc + w.c)) return no('busy');
-      // a claim that waits is said with its kind: a sale, a pile and a server list's coin wait for different things
-      const spoke = w.rs.flatMap((r) => (r.why ? [r.why === 'wait' ? `wait (${kinds.get(r.i) ?? 'unknown'})` : r.why] : []));
+      // a claim that waits is said with its kind: a sale, a pile and a server list's coin wait for different things;
+      // one refused or kept is said with its kind and its coin
+      const spoke = w.rs.flatMap((r) => (r.why ? [r.why === 'wait' ? `wait (${kinds.get(r.i) ?? 'unknown'})` : `${r.why} (${kinds.get(r.i) ?? 'unknown'} ${coinOf.get(r.i) ?? '?'})`] : []));
       if (spoke.length) console.log(`gains: ${h.id} ${mode} paid ${w.c}: ${spoke.join(' ')}`);
       // a quest's gold kept for its steps says which the record does not hold yet
       for (const r of w.rs) {
@@ -2265,6 +2268,8 @@ export class Character {
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      const killsWord = killed.length ? questKillsWord(questBookHeld(h), killed) : null;
+      if (killsWord) console.log(`quests: ${h.id} kills told: ${killsWord}`);
       const quests = killed.length ? questKillsSeen(questBookHeld(h), killed) : null;
       const quested = !!quests && !sameValue(quests, questBookOf(questBookHeld(h)));
       if (quested) {

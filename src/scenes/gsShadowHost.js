@@ -183,7 +183,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
   /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
   let bodyAt = null;
-  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity });
+  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity, body: () => motor?.pos ?? null });
   // what the player wears is the server's: each set told, a refused one laid back, the others worn as it holds them
   const wear = createGsWearHost({ send, entity, session, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);

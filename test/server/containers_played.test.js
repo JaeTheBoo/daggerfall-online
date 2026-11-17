@@ -186,8 +186,17 @@ test('a tavern\'s treasure pile: the honest take of a piece and of its coin is k
     assert.deepEqual([past.rs[0].c, past.rs[0].why], [0, 'stock'], 'a pile the tavern has not');
     const nameless = await A.gained([{ i: U(13), k: 'stock', key: 'treasure:99', c: 500 }]);
     assert.deepEqual([nameless.rs[0].c, nameless.rs[0].why], [0, 'stock'], 'a list no stock could name: nobody to prove it');
-    const bare = await A.gained([{ i: U(12), k: 'take', c: 500 }]);
+    const lines = [];
+    const logWas = console.log;
+    console.log = (l) => lines.push(String(l));
+    let bare;
+    try {
+      bare = await A.gained([{ i: U(12), k: 'take', c: 500 }]);
+    } finally {
+      console.log = logWas;
+    }
     assert.deepEqual([bare.rs[0].c, bare.rs[0].why], [0, 'proof'], 'coin off no list under the law');
+    assert.ok(lines.some((l) => l.endsWith('paid 0: proof (take 500)')), 'and the log says the kind and the coin refused');
     assert.equal(A.coin(), before + n, 'nothing more paid');
     // a lawful piece no roll made, named as the pile's: the stock's refusal, not the item law's
     const forged = createWeapon(WEAPONS.Dagger, 0, () => 0.5);

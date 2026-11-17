@@ -55,6 +55,8 @@ const WIDE_SEAT_RE = /^(interior|town|dungeon|world):[\w.:,~-]{1,160}$/;
 export const STOCK_LISTS_MAX = 16384;
 /** The most towns' yards one ask rolls. */
 export const YARD_TOWNS_MAX = 4;
+/** The days a named town's yard is rolled for, against today: its page mints the yard as its counter opens. */
+export const YARD_DAYS = Object.freeze([0, -1, 1]);
 /** A town's two yards, rolled when a piece of theirs is first asked for: the page never asks to see them. */
 const YARDS = Object.freeze([Object.freeze({ k: 'yard', i: 0, bt: 0 }), Object.freeze({ k: 'yard', i: 1, bt: 0 })]);
 const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why: 'shape' }) });
@@ -120,12 +122,13 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
     return rolling;
   };
 
-  /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. */
-  const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists) => {
+  /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. `off` names
+   *  the same list a period earlier or later, with `day` its own day. */
+  const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists, off = 0) => {
     const id = typeof m.id === 'string' ? m.id : '';
     // a search's find is named by the period it stands for, as a shelf's is by its day; a lone kind by no seat
     const seat = stockKindOf(s.k)?.lone ? LONE_SEAT : m.seat;
-    const key = stockKey(seat, stockPeriodOf(s, skyClassicMinutes(clock())), s, id);
+    const key = stockKey(seat, stockPeriodOf(s, skyClassicMinutes(clock())) + off, s, id);
     const paid = s.k !== 'house' && !(/** @type {any} */ (STOCK_KINDS)[s.k]?.free);
     // a list that is one character's own is nobody else's to take from
     if (seat === LONE_SEAT) return rolledAt(key, key, m, s, day, listsOf(LONE_SEAT, day), { owner: id, paid, seat });
@@ -170,7 +173,10 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         // a yard's piece named with its town: that town's yard is rolled for it, wherever its buyer sits. A town's
         // streets are cells of the open country, so a buyer at a yard sits in no town's room
         const yards = new Map(m.take.flatMap((/** @type {any} */ t) => (yardAskOf(t) >= 0 ? [[`${t.tn}|${yardAskOf(t)}`, t]] : [])));
-        await Promise.all([...yards.values()].slice(0, YARD_TOWNS_MAX).map((t) => listOf({ ...m, seat: `town:m${t.tn}` }, YARDS[yardAskOf(t)], day, lists)));
+        // and for the day on either side: its page mints the yard as its counter opens, and the day may turn
+        // before the purchase is told
+        const yardDays = [...yards.values()].slice(0, YARD_TOWNS_MAX).flatMap((t) => YARD_DAYS.map((off) => /** @type {[any, number]} */ ([t, off])));
+        await Promise.all(yardDays.map(([t, off]) => listOf({ ...m, seat: `town:m${t.tn}` }, YARDS[yardAskOf(t)], day + off, lists, off)));
         // a roll a character copies is taken from by nobody: each takes from its own copy
         const id = typeof m.id === 'string' ? m.id : '';
         const mine = (/** @type {any} */ l) => l.entry && !l.shared && (l.owner == null || l.owner === id);

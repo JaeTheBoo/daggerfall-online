@@ -92,6 +92,12 @@ export function staffSpoilsList(/** @type {number} */ seed, /** @type {number} *
 }
 
 /**
+ * Whether a receipt's claims `c` are a staff event's: they name the event's id, a text. A raid's receipt may carry
+ * `v` too, the number 1 where the relay saw its account strike, and is the raid's all the same. @param {any} c
+ */
+export const staffClaims = (c) => typeof c?.v === 'string';
+
+/**
  * A RECEIPT'S SPOILS INTO THE PACK (scenes/world.js onRaidReceipt, for an `e1`): through `pool` (the town's thanks'
  * pool) under `lock` (the world's spoils lock), at `level`, once a receipt and account.
  * @param {{ grant: (o: any) => any }} pool @param {(f: () => any) => Promise<any>} lock

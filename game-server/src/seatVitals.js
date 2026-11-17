@@ -85,15 +85,26 @@ export function foeWord(/** @type {any} */ f) {
 }
 
 /**
+ * How the server's copy of a body stood as a death with no blow came, for the death's line: falling and how far
+ * down so far, swimming, levitating or riding, and its height. Nothing with no body. @param {any} motor
+ */
+export function bodyWord(motor) {
+  if (!motor?.pos) return '';
+  const drop = motor.falling ? Math.max(0, (Number(motor.fallStart) || 0) - motor.pos[1]) : 0;
+  const how = [motor.falling ? `falling, ${drop.toFixed(1)} m down so far` : 'not falling', motor.swimming ? 'swimming' : null, motor.levitating ? 'levitating' : null, motor.riding ? 'riding' : null];
+  return `; its body ${how.filter(Boolean).join(', ')}, at height ${Math.round(motor.pos[1])}`;
+}
+/**
  * What a death's line says after the seat's name: why it is a death, what the server's count held as it came, and
  * the blows the server rolled at the seat in the VIT_FELL_LOOK_MS before, with the last one's foe and what it took.
  * A death with no such blow was the page's own: a foe the server does not hold, a fall, a poison.
  * @param {any} L the seat's count @param {number} count what it held before the death @param {number} nowMs @param {string} why
+ * @param {any} [motor] the server's copy of the seat's body, which a death with no blow is said with (bodyWord)
  */
-export function fellWord(L, count, nowMs, why) {
+export function fellWord(L, count, nowMs, why, motor = null) {
   const blows = L.blows.filter((/** @type {any} */ b) => nowMs - b.at <= VIT_FELL_LOOK_MS);
   const head = `fell (${why}): the count at ${Math.round(count)} of ${Math.round(L.max)}`;
-  if (!blows.length) return `${head}; no blow on it in ${VIT_FELL_LOOK_MS / 1000} s`;
+  if (!blows.length) return `${head}; no blow on it in ${VIT_FELL_LOOK_MS / 1000} s${bodyWord(motor)}`;
   const took = blows.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.d, 0);
   const last = blows.at(-1);
   return `${head}; ${blows.length} ${blows.length === 1 ? 'blow' : 'blows'} in ${VIT_FELL_LOOK_MS / 1000} s took ${Math.round(took)}; the last a ${last.kind} for ${Math.round(last.d)}`;
@@ -477,7 +488,7 @@ export class RoomVitals {
       return;
     }
     // Each death is said, the page's own word of one too: what the count held, and the blows that came before.
-    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)}`);
+    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, L.seat?.shadow?.motor)}`);
     // the staff's measure: every death, and apart the ones the server's count called (measure.js)
     fellTold(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, told);
     L.dead = true;

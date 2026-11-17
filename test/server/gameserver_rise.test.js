@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
-import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, VIT_UNRISEN_MS, START_MAP_ID, RISE_MODES, RISE_UNHEARD, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, VIT_UNRISEN_MS, START_MAP_ID, RISE_MODES, RISE_UNHEARD, foeWord, fellWord, bodyWord } from '../../game-server/src/seatVitals.js';
 import { seatFrame } from '../../game-server/src/seats.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { createLevelSource } from '../../game-server/src/levels.js';
@@ -185,7 +185,7 @@ test('fell: a death the page says itself is logged with what the server’s coun
   quiet.vitals.join(other, { vt: true, signed: 5 }, 0);
   quiet.vitals.report(other, vit(1, 0, 60), 0);
   quiet.vitals.report(other, vit(2, 0, 0), 1000);
-  assert.deepEqual(quiet.lines.filter((l) => l.includes(' fell (')), ['vitals: acct-a in dungeon:test fell (its own): the count at 60 of 100; no blow on it in 10 s']);
+  assert.deepEqual(quiet.lines.filter((l) => l.includes(' fell (')), ['vitals: acct-a in dungeon:test fell (its own): the count at 60 of 100; no blow on it in 10 s; its body not falling, at height 0']);
 });
 
 test('fell: a death the server calls is said the same way before its own line, and a death it only measures is not', () => {
@@ -201,6 +201,12 @@ test('fell: a death the server calls is said the same way before its own line, a
   const said = lines.filter((l) => l.includes(' fell (') || l.includes('died on the server'));
   assert.deepEqual(said, ['vitals: acct-a in dungeon:test fell (no word): the count at -15 of 100; 1 blow in 10 s took 55; the last a Rat for 55', "vitals: acct-a in dungeon:test died on the server's count (no word)"]);
   assert.equal(fellWord({ blows: [{ at: 0, d: 7, kind: 'Rat' }, { at: 4000, d: 2.6, kind: 'Bat' }], max: 50 }, 3.4, 5000, 'its own'), 'fell (its own): the count at 3 of 50; 2 blows in 10 s took 10; the last a Bat for 3');
+  // a death with no blow says how the server's copy of the body stood: a fall is told from a death with no cause
+  const falling = { pos: [0, 40.4, 0], falling: true, fallStart: 62.9 };
+  assert.equal(fellWord({ blows: [], max: 50 }, 50, 5000, 'its own', falling), 'fell (its own): the count at 50 of 50; no blow on it in 10 s; its body falling, 22.5 m down so far, at height 40');
+  assert.equal(bodyWord({ pos: [0, 3.2, 0], falling: false, swimming: true, riding: true }), '; its body not falling, swimming, riding, at height 3');
+  assert.equal(fellWord({ blows: [], max: 50 }, 50, 5000, 'its own'), 'fell (its own): the count at 50 of 50; no blow on it in 10 s', 'and nothing where no body is held');
+  assert.equal(fellWord({ blows: [{ at: 4000, d: 2.6, kind: 'Bat' }], max: 50 }, 3.4, 5000, 'its own', falling).includes('body'), false, 'a death by a blow says the blow alone');
   // where the server only measures, a count at nothing is a death that would have been
   const measured = roomOf('log');
   const b = seatOf();

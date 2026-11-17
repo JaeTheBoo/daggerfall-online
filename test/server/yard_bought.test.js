@@ -45,6 +45,16 @@ test('a yard\'s piece bought from a cell of the open country is kept and charged
     assert.match(c.r.uid ?? '', /^[0-9a-f]{16}$/, JSON.stringify(c.r));
     assert.ok(c.cost > 1);
     assert.ok(x.save().items.some((/** @type {any} */ p) => p.uid === h.r.uid) && x.save().items.some((/** @type {any} */ p) => p.uid === c.r.uid), 'the home holds both');
+    // a counter opened as the day turned: the day before's horse and the day after's are the yard's still, and a
+    // day further off is no day's
+    const on = (/** @type {number} */ d) => yardStock('stable', { mapId: TOWN, day: day + d, online: true, priced: !!horseCareRules() })[0];
+    assert.notEqual(on(-1).horseSeed, horse.horseSeed, 'another day stands another horse (guard)');
+    assert.match((await buy(on(-1), { at: 'yard:0', tn: TOWN })).r.uid ?? '', /^[0-9a-f]{16}$/, 'yesterday');
+    assert.match((await buy(on(1), { at: 'yard:0', tn: TOWN })).r.uid ?? '', /^[0-9a-f]{16}$/, 'tomorrow');
+    assert.equal((await buy(on(-3), { at: 'yard:0', tn: TOWN })).r.no, 'source', 'three days back');
+    // a page whose player turned horse care the other way prices the same horse the other way: the yard's still
+    const turned = yardStock('stable', { mapId: TOWN, day: day + 1, online: true, priced: !horseCareRules() })[1];
+    assert.match((await buy(turned, { at: 'yard:0', tn: TOWN })).r.uid ?? '', /^[0-9a-f]{16}$/, 'priced the other way');
     // with no town named, as before the fix: the server knows no yard for a cell
     const other = stock('stable', TOWN + 1)[0];
     assert.equal((await buy(other, {})).r.no, 'source');
@@ -56,6 +66,9 @@ test('a yard\'s piece bought from a cell of the open country is kept and charged
   } finally {
     realm.release();
   }
+  // the page mints the yard on the sky's day, the day the server rolls it on
+  const { readFileSync } = await import('node:fs');
+  assert.ok(readFileSync(new URL('../../src/scenes/worldModes.js', import.meta.url), 'utf8').includes('mapId, day: Math.floor(skyMinutes() / 1440), online: isOnlinePage()'));
   // the shapes: a town is a map id, and only a yard's list is named with one
   const it = { group: 'Transportation', templateIndex: 94 };
   const arrival = (/** @type {any} */ more) => ({ i: '00000000000000a1', k: 'find', it, ...more });

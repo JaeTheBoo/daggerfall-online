@@ -18,6 +18,7 @@ import {
   careerWithMirrors,
   serverFieldsOf,
   mergeServerFields,
+  holdPageFields,
   serverSetOf,
   withServerSet,
   withActSlots,
@@ -104,6 +105,30 @@ test('saveOwners: a checkpoint keeps the server\'s act fields and says them; the
   assert.deepEqual(r.kept.sort(), ['masteredSkills', 'race']);
   assert.deepEqual(r.told, { race: 'breton', masteredSkills: [] });
   assert.equal(page.race, 'nord', 'the page\'s object is not written');
+});
+
+test('saveOwners: a guild list is compared by what it holds: none, an empty book and two empty books are one list, and a join the home does not hold is still kept (mutants: compared as written)', () => {
+  const none = [undefined, null, {}, { mortal: {}, vampire: {} }];
+  for (const have of none)
+    for (const page of none) {
+      const r = mergeServerFields({ ...held(), guildMemberships: have }, { ...held(), guildMemberships: page });
+      assert.deepEqual([r.kept, r.told], [[], {}], `${JSON.stringify(have)} against ${JSON.stringify(page)}`);
+    }
+  // a plain book is the mortal book of a store
+  const book = { 41: { rank: 2, lastRankChange: 10 } };
+  assert.deepEqual(mergeServerFields({ ...held(), guildMemberships: book }, { ...held(), guildMemberships: { mortal: book, vampire: {} } }).kept, []);
+  // where the home holds the list, a guild it does not hold, a rank it does not and a book moved to the other life are kept
+  holdPageFields(['guildMemberships']);
+  try {
+    for (const page of [{ mortal: book, vampire: {} }, book, { mortal: {}, vampire: book }])
+      assert.deepEqual(mergeServerFields({ ...held(), guildMemberships: {} }, { ...held(), guildMemberships: page }).kept, ['guildMemberships'], JSON.stringify(page));
+    const risen = { mortal: { 41: { rank: 9, lastRankChange: 10 } }, vampire: {} };
+    const r = mergeServerFields({ ...held(), guildMemberships: { mortal: book, vampire: {} } }, { ...held(), guildMemberships: risen });
+    assert.deepEqual([r.kept, r.save.guildMemberships], [['guildMemberships'], { mortal: book, vampire: {} }]);
+    for (const have of none) assert.deepEqual(mergeServerFields({ ...held(), guildMemberships: have }, { ...held(), guildMemberships: { mortal: {}, vampire: {} } }).kept, [], 'held, and none still none');
+  } finally {
+    holdPageFields([]);
+  }
 });
 
 test('saveOwners: an honest checkpoint keeps nothing against the page, and the held clock is written in', () => {
