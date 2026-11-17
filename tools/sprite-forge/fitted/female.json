@@ -23953,11 +23953,13 @@
  },
  "twinguard": {
   "418f17242985": [
-   "scabbard_dagger_orcish_l"
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "scabbard_dagger_orcish_l",
+   "shirt_long_round"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -24078,7 +24080,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24284,7 +24285,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24358,11 +24358,13 @@
  },
  "twinmarch": {
   "6425ad663d78": [
-   "scabbard_dagger_orcish_l"
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "scabbard_dagger_orcish_l",
+   "shirt_long_round"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -24483,7 +24485,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24689,7 +24690,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24764,7 +24764,6 @@
  "twinslash": {
   "1428bd6fa4ef": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -24885,7 +24884,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25091,7 +25089,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25163,17 +25160,22 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
-   "scabbard_dagger_orcish_l"
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "scabbard_dagger_orcish_l",
+   "shirt_long_round"
   ]
  },
  "vault": {
   "739646c18831": [
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
    "scabbard_dagger_orcish_l",
+   "shirt_long_round",
    "slung_shield_tower_iron"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -25274,7 +25276,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25526,7 +25527,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25620,7 +25620,6 @@
  "walk": {
   "2518c8f50ff7": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -25751,7 +25750,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26026,7 +26024,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26139,18 +26136,23 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "anticlere_surcoat_drape",
    "axe_daedric",
+   "formal_brassiere",
    "scabbard_dagger_orcish_l",
+   "shirt_long_round",
    "slung_shield_tower_iron"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "shirt_long_round",
    "slung_shield_tower_iron"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -26277,7 +26279,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26459,7 +26460,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26552,10 +26552,13 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "shirt_long_round"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -26656,7 +26659,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26806,7 +26808,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26868,7 +26869,6 @@
  "warcry": {
   "9fc34a069268": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -26999,7 +26999,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -27197,7 +27196,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -27279,16 +27277,22 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "anticlere_surcoat_drape",
    "axe_daedric",
+   "formal_brassiere",
    "scabbard_dagger_orcish_l",
+   "shirt_long_round",
    "thunderlock_gilded"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "shirt_long_round"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -27415,7 +27419,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -27566,7 +27569,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -27617,7 +27619,6 @@
  "xbowrun": {
   "2dd5ecbe79ed": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -27724,7 +27725,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -27952,7 +27952,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -28043,6 +28042,9 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "anticlere_surcoat_drape",
+   "formal_brassiere",
+   "shirt_long_round",
    "slung_shield_tower_iron"
   ]
  }
