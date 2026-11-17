@@ -129,7 +129,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -209,7 +208,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -256,7 +254,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -400,10 +397,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -512,7 +517,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -592,7 +596,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -639,7 +642,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -711,7 +713,11 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -830,7 +836,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -910,7 +915,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -967,7 +971,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1084,7 +1087,9 @@
   ]
  },
  "beg": {
-  "2946882798a0": [],
+  "2946882798a0": [
+   "priest_robes"
+  ],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1109,7 +1114,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "prop_bowl",
    "sandals",
@@ -1125,7 +1129,11 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1234,7 +1242,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -1314,7 +1321,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -1361,7 +1367,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1665,7 +1670,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -1745,7 +1749,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -1792,7 +1795,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1986,10 +1988,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2108,7 +2118,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2188,7 +2197,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -2245,7 +2253,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2374,7 +2381,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2510,7 +2521,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2590,7 +2600,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -2637,7 +2646,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2762,13 +2770,25 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2879,7 +2899,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2959,7 +2978,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3010,7 +3028,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3095,7 +3112,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3206,7 +3227,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -3286,7 +3306,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3337,7 +3356,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3544,7 +3562,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3655,7 +3677,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -3735,7 +3756,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3786,7 +3806,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3871,10 +3890,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3983,7 +4010,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -4063,7 +4089,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -4114,7 +4139,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -4340,7 +4364,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -4420,7 +4443,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -4479,7 +4501,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -4610,10 +4631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4748,7 +4777,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -4828,7 +4856,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -4875,7 +4902,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -4937,7 +4963,9 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "priest_robes"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4962,7 +4990,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "prop_yoke",
    "sandals",
@@ -4978,7 +5005,11 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5087,7 +5118,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -5167,7 +5197,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -5214,7 +5243,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -5424,7 +5452,9 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "priest_robes"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5450,7 +5480,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "prop_snake_basket",
    "sandals",
@@ -5466,7 +5495,11 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5606,7 +5639,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -5686,7 +5718,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -5745,7 +5776,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -5878,7 +5908,11 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5987,7 +6021,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -6067,7 +6100,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -6114,7 +6146,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -6474,7 +6505,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -6554,7 +6584,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -6621,7 +6650,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -6885,10 +6913,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7038,7 +7074,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -7118,7 +7153,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -7185,7 +7219,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -7475,7 +7508,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -7488,10 +7520,16 @@
    "tall_boots",
    "vest"
   ],
-  "c7fd81233672": []
+  "c7fd81233672": [
+   "priest_robes"
+  ]
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7657,7 +7695,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -7737,7 +7774,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -7796,7 +7832,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -8120,7 +8155,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "prop_bottle",
    "sandals",
@@ -8134,7 +8168,9 @@
    "tall_boots",
    "vest"
   ],
-  "4fefb00b2fc1": []
+  "4fefb00b2fc1": [
+   "priest_robes"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [
@@ -8302,7 +8338,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -8382,7 +8417,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -8441,7 +8475,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -8739,7 +8772,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8766,7 +8803,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -8779,10 +8815,16 @@
    "tall_boots",
    "vest"
   ],
-  "59043767680a": []
+  "59043767680a": [
+   "priest_robes"
+  ]
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8901,7 +8943,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -8981,7 +9022,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -9038,7 +9078,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -9276,7 +9315,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -9356,7 +9394,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -9403,7 +9440,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -9464,7 +9500,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9575,7 +9615,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -9655,7 +9694,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -9702,7 +9740,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -9763,10 +9800,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9875,7 +9920,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -9955,7 +9999,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -10002,7 +10045,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -10295,7 +10337,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -10375,7 +10416,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -10422,7 +10462,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -10483,10 +10522,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10595,7 +10642,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -10675,7 +10721,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -10722,7 +10767,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -10893,7 +10937,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -10973,7 +11016,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -11020,7 +11062,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -11226,7 +11267,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11253,7 +11298,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priest_robes",
    "priest_robes_drape",
    "prop_bowl",
    "sandals",
@@ -11267,7 +11311,9 @@
    "tall_boots",
    "vest"
   ],
-  "bdbb3f0a2db8": []
+  "bdbb3f0a2db8": [
+   "priest_robes"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [
@@ -11378,7 +11424,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -11463,7 +11508,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -11510,7 +11554,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -11704,7 +11747,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11815,7 +11862,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -11900,7 +11946,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -11947,7 +11992,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -12141,7 +12185,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12252,7 +12300,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -12337,7 +12384,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -12384,7 +12430,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -12578,10 +12623,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12721,7 +12774,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -12801,7 +12853,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -12860,7 +12911,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -13106,7 +13156,11 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "formal_cloak_hooded_plated",
+   "loincloth",
+   "priest_robes"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13241,7 +13295,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -13321,7 +13374,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -13368,7 +13420,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
