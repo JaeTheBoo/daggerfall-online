@@ -6879,6 +6879,7 @@
   "7d9e47f5b0a1": []
  },
  "crouch_walk": {
+  "5325e87aa0e9": [],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7477,9 +7478,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "c7fd81233672": []
  },
  "death": {
+  "581a5237ba55": [],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8121,7 +8124,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "4fefb00b2fc1": []
  },
  "fallen": {
   "9ef7a7f312f0": [
