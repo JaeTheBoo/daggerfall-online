@@ -399,9 +399,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "cebaebe4a313": []
  },
  "attack_staff": {
+  "7a45956a35c4": [],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -709,6 +711,7 @@
   ]
  },
  "attack_sword": {
+  "0daf15c0f55d": [],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1081,6 +1084,7 @@
   ]
  },
  "beg": {
+  "2946882798a0": [],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1121,6 +1125,7 @@
   ]
  },
  "benchdrive": {
+  "49a322c501a2": [],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1980,9 +1985,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "39ee7b401808": []
  },
  "block": {
+  "504c1ea0a943": [],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2367,6 +2374,7 @@
   ]
  },
  "bow": {
+  "180ccb2e8b1c": [],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3077,7 +3085,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "d08f839045e3": []
  },
  "bracerun": {
   "2f458674a744": [
@@ -3525,7 +3534,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "6ef32ea6cb6e": []
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3851,9 +3861,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "3936cfae159b": []
  },
  "bracewalk": {
+  "7b4e31823f1d": [],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4588,9 +4600,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "627dd737bd49": []
  },
  "breathe_bow": {
+  "372cea5be1e4": [],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4914,6 +4928,7 @@
   ]
  },
  "carry": {
+  "28a08d62b75c": [],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4954,6 +4969,7 @@
   ]
  },
  "cast": {
+  "060e3b042f4e": [],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5399,6 +5415,7 @@
   ]
  },
  "charm": {
+  "0dc585cb5746": [],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5440,6 +5457,7 @@
   ]
  },
  "chop": {
+  "28982d6b37bf": [],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5851,6 +5869,7 @@
   ]
  },
  "climb": {
+  "c909b87777a6": [],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6294,7 +6313,7 @@
   ]
  },
  "crouch": {
-  "d81d788f0c27": []
+  "71af24acdc70": []
  },
  "crouch_idle": {
   "5088905a12a6": [
@@ -6856,7 +6875,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "7d9e47f5b0a1": []
  },
  "crouch_walk": {
   "904ebb38b668": [
