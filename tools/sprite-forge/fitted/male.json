@@ -392,7 +392,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -400,7 +399,8 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "warhammer_mithril"
   ]
  },
  "attack_staff": {
@@ -714,7 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1054,7 +1055,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -1130,7 +1130,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1413,7 +1414,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -1843,7 +1843,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -1991,12 +1990,14 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "block": {
   "504c1ea0a943": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2348,7 +2349,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -2771,17 +2771,20 @@
  },
  "bowready": {
   "7848f70a50b7": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "braceready": {
@@ -3411,7 +3414,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -3559,7 +3561,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "braceshot": {
@@ -4584,7 +4587,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -4620,7 +4622,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -4628,7 +4629,9 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "breathe_bow": {
@@ -5000,7 +5003,9 @@
  },
  "cast": {
   "060e3b042f4e": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "spark"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5295,7 +5300,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -5408,7 +5412,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "spark",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -5490,7 +5493,9 @@
  },
  "chop": {
   "28982d6b37bf": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5857,7 +5862,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -5893,7 +5897,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -5903,7 +5906,8 @@
  },
  "climb": {
   "c909b87777a6": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6198,7 +6202,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -6716,7 +6719,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -6859,12 +6861,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -6902,7 +6902,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -6910,12 +6909,20 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_l",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_l",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7283,7 +7290,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -7426,12 +7432,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -7469,7 +7473,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -7520,7 +7523,10 @@
  },
  "death": {
   "581a5237ba55": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7897,7 +7903,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -8080,7 +8085,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -8116,7 +8120,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -8542,7 +8545,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -8725,7 +8727,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -8761,7 +8762,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -8769,7 +8769,10 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "gesture": {
@@ -8815,7 +8818,8 @@
  },
  "guard": {
   "814695a7e189": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9167,7 +9171,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -9802,7 +9805,8 @@
  },
  "gunrun": {
   "c516800b3bb6": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10085,7 +10089,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11116,7 +11119,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11264,7 +11266,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "hold": {
@@ -11596,7 +11599,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11744,7 +11746,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "horseidle": {
@@ -12034,7 +12037,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -12182,7 +12184,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "horsewalk": {
@@ -12472,7 +12475,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -12620,12 +12622,16 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12976,7 +12982,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -13104,7 +13109,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -13141,7 +13145,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -14207,7 +14210,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -14335,7 +14337,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -14369,7 +14370,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -14377,7 +14377,10 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "idle_bow": {
@@ -15134,7 +15137,11 @@
  },
  "jump": {
   "51d07517f171": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_l",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15502,7 +15509,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -15645,12 +15651,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -15688,7 +15692,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -16076,7 +16079,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -16224,12 +16226,14 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16581,7 +16585,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -16616,12 +16619,14 @@
  },
  "over1h": {
   "eb7f144f99a9": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "warhammer_mithril"
   ]
  },
  "overhilt": {
@@ -16631,7 +16636,9 @@
  },
  "overpair": {
   "51474c4a58be": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_l",
+   "sword_orcish_short"
   ]
  },
  "parry": {
@@ -17000,7 +17007,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -17036,7 +17042,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -17044,7 +17049,9 @@
    "wrap_plated"
   ],
   "56d40d871302": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "parry_bow": {
@@ -18126,7 +18133,8 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18424,7 +18432,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -20928,7 +20935,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -21115,12 +21121,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -21158,7 +21162,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -21166,7 +21169,11 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "sword_l",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "serve": {
@@ -21466,7 +21473,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -21614,17 +21620,20 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "warhammer_mithril"
   ]
  },
  "sidehilt": {
@@ -21634,7 +21643,9 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_l",
+   "sword_orcish_short"
   ]
  },
  "sit": {
@@ -21645,7 +21656,8 @@
  },
  "slash": {
   "33e034dc92b3": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21997,7 +22009,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -22422,7 +22433,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -22535,7 +22545,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "spark",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -22562,7 +22571,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -22598,7 +22606,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -22606,7 +22613,11 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sheath_crossbow_iron_tower",
+   "spark",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "sweep": {
@@ -22653,7 +22664,9 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23020,7 +23033,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -23056,7 +23068,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -23436,7 +23447,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -23472,7 +23482,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -23480,17 +23489,21 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short",
+   "warhammer_mithril"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_orcish_short"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "warhammer_mithril"
   ]
  },
  "thrusthilt": {
@@ -23500,7 +23513,9 @@
  },
  "thrustpair": {
   "8571c14d273e": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "sword_l",
+   "sword_orcish_short"
   ]
  },
  "twinguard": {
@@ -23860,12 +23875,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -23899,7 +23912,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "sword_l",
+   "sword_orcish_short"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24258,12 +24274,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -24297,7 +24311,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "sword_l",
+   "sword_orcish_short"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24656,12 +24673,10 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -24695,7 +24710,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "sword_l",
+   "sword_orcish_short"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24992,7 +25010,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -25139,7 +25156,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "sheath_crossbow_iron_tower"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25490,7 +25509,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -25618,7 +25636,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -25652,14 +25669,17 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "sheath_crossbow_iron_tower",
+   "sword_orcish_short",
+   "warhammer_mithril"
+  ]
  },
  "walk_bow": {
   "4028646877f6": [],
@@ -26736,7 +26756,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -26772,14 +26791,16 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "sword_orcish_short",
+   "warhammer_mithril"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -27394,7 +27415,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -27528,6 +27548,8 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "sheath_crossbow_iron_tower"
+  ]
  }
 }
