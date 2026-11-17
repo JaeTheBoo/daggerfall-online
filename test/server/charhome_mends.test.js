@@ -25,7 +25,7 @@ import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { doItemEnchantmentPayloads, PAYLOAD, CONDITION_PER_ROUNDS } from '../../src/systems/enchantments.js';
 import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
-import { stackKeyOf, printOf } from '../../src/net/realm/pieceBook.js';
+import { stackKeyOf, printOf, wearVerdict } from '../../src/net/realm/pieceBook.js';
 import { mendCaused } from '../../src/net/realm/mendLaw.js';
 
 const settle = async () => {
@@ -259,4 +259,48 @@ test('field mends, the law alone: a kit mends only weapons and armour, one piece
   assert.equal(mendCaused(offered(kit), { uid: kit.uid, on: [sword.uid] }, hands), null, 'an offer not used is no mend');
   assert.deepEqual(mendCaused(offered(stone), { uid: stone.uid, used: 1, on: [charm.uid, sword.uid] }, hands).rp, [[charm.uid, 200]], 'the stone mends the enchanted piece alone');
   assert.equal(mendCaused({}, { uid: kit.uid, used: 1, on: [sword.uid] }, hands), null, 'a kit never offered is no mend');
+});
+
+test('field mends, played: two bottles of oil poured back to back fill the lantern twice, and the home keeps the whole rise (mutants: the second bottle counted from the wear told)', async (t) => {
+  const lantern = useless(248);
+  lantern.currentCondition = 20;
+  const c = await traveller(t, [lantern, useless(252, { stackCount: 3 })]);
+  const page = (/** @type {number} */ tpl) => c.entity.items.find((/** @type {any} */ it) => it.templateIndex === tpl);
+  const l = page(248);
+  assert.equal(useItem(page(252), c.entity.items, { entity: c.entity }).kind, 'refuelled');
+  assert.equal(useItem(page(252), c.entity.items, { entity: c.entity }).kind, 'refuelled');
+  assert.deepEqual([l.currentCondition, page(252).stackCount], [70, 1], 'the page poured both');
+  const r = await c.wearRead();
+  assert.ok(r, 'the wear was told');
+  assert.deepEqual(r.ws ?? [], [], `nothing set back: ${JSON.stringify(r)}`);
+  assert.equal(l.currentCondition, 70, 'the lantern holds both bottles');
+  const after = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
+  assert.equal(after.items.find((/** @type {any} */ it) => it.uid === l.uid)?.currentCondition, 70, 'and the home keeps it');
+});
+
+test('field mends, two bottles before a save: each fills on top of the one before, to the lantern\'s brim and no further, and a rise told spends them (mutants: the second bottle counted from the wear told)', () => {
+  const OIL = { group: 'UselessItems2', templateIndex: 252, name: 'Oil', value: 5, maxCondition: 25, currentCondition: 25, stackCount: 1 };
+  const lantern = { uid: 'f'.repeat(16), group: 'UselessItems2', templateIndex: 248, name: 'Lantern', currentCondition: 20, maxCondition: 100 };
+  const hands = { by: new Map([[lantern.uid, lantern]]), counts: new Map() };
+  const pour = (/** @type {any} */ book) => mendCaused(book, { key: stackKeyOf(OIL), n: 1, used: 1, on: [lantern.uid], it: { ...OIL } }, hands);
+  // sixteen bottles put down for the mends, as the page's offers of them are taken
+  let book = /** @type {any} */ ({ os: { [stackKeyOf(OIL)]: 16 } });
+  book = pour(book);
+  assert.deepEqual(book.rp, [[lantern.uid, 45]], 'one bottle: 20 and a fill');
+  book = pour(book);
+  assert.deepEqual(book.rp, [[lantern.uid, 70]], 'a second, poured before the first was told: on top of it');
+  book = pour(book);
+  book = pour(book);
+  assert.deepEqual(book.rp, [[lantern.uid, 100]], 'to the brim, and no further');
+  assert.equal(pour(book), null, 'a bottle poured on a full lantern mends nothing');
+  // the page tells the lantern's wear: the rise the bottles paid for is kept, and nothing past it
+  const kept = wearVerdict({ rp: [[lantern.uid, 70]] }, lantern, [lantern.uid, 70], 1, {});
+  assert.deepEqual([kept.ok, kept.book?.rp ?? []], [true, []], 'two bottles\' rise is the lantern\'s, and the mends are spent');
+  assert.equal(wearVerdict({ rp: [[lantern.uid, 70]] }, lantern, [lantern.uid, 71], 1, {}).ok, false, 'a point past them is the page\'s word');
+  // once told, the next bottle counts from the wear told, never from a mend long spent
+  const later = mendCaused({ os: { [stackKeyOf(OIL)]: 1 }, wr: [[lantern.uid, 30, 2]] }, { key: stackKeyOf(OIL), n: 1, used: 1, on: [lantern.uid], it: { ...OIL } }, hands);
+  assert.deepEqual(later.rp, [[lantern.uid, 55]]);
+  // a mend paid that stands under the wear told lifts nothing by itself
+  const under = mendCaused({ os: { [stackKeyOf(OIL)]: 1 }, wr: [[lantern.uid, 60, 2]], rp: [[lantern.uid, 45]] }, { key: stackKeyOf(OIL), n: 1, used: 1, on: [lantern.uid], it: { ...OIL } }, hands);
+  assert.deepEqual(under.rp, [[lantern.uid, 85]]);
 });

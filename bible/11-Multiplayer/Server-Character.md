@@ -699,6 +699,9 @@ Lamp oil gives one bottle's fill to a lantern, and firewood three nights to a Ca
 quarter of the wagon, to 60%. A Varla Stone makes every enchanted piece named whole. A kit not held, used twice or
 named to two pieces mends nothing.
 
+**Two mends before a save.** A mend told while an earlier one of the same piece is paid and not yet told stands on that one, so two bottles poured
+before a save fill twice.
+
 **Repairs Objects.** While the held save wears an unbroken piece that repairs objects, a rise of any piece its tick
 may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
 

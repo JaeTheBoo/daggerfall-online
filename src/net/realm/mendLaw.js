@@ -70,6 +70,12 @@ const toldOf = (b, uid) => {
   return e ? e[1] : null;
 };
 
+/** The wear a mend already paid lets piece `uid` rise to, not yet told, else null. @param {any} b @param {string} uid @returns {number | null} */
+const paidOf = (b, uid) => {
+  const e = (Array.isArray(b?.rp) ? b.rp : []).find((/** @type {any} */ w) => w[0] === uid);
+  return e && wearOk(e[1]) ? e[1] : null;
+};
+
 /** Book `b` with each mend of `ups` paid, one a piece. @param {any} b @param {[string, number][]} ups */
 const mendsAdded = (b, ups) => {
   const named = new Set(ups.map(([u]) => u));
@@ -96,7 +102,11 @@ export function mendCaused(book, o, hands) {
   for (const uid of new Set(o.on)) {
     const t = typeof uid === 'string' && PIECE_UID_RE.test(uid) ? hands.by.get(uid) : null;
     if (!t || !wearOk(t.maxCondition)) continue;
-    const have = toldOf(book, uid) ?? t.currentCondition;
+    const told = toldOf(book, uid) ?? t.currentCondition;
+    // a mend already paid and not yet told stands under this one: a second bottle poured before the page's next
+    // save fills on top of the first, where one rise alone would leave the lantern below what its page shows
+    const paid = paidOf(book, uid);
+    const have = paid !== null && wearOk(told) && paid > told ? paid : told;
     const to = wearOk(have) ? cause.to(used, t, have) : null;
     if (to !== null && wearOk(to) && to > have) ups.push([uid, to]);
   }
