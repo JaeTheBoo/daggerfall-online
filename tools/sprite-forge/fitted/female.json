@@ -190,7 +190,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -403,6 +402,7 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -579,7 +579,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -719,6 +718,7 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -726,6 +726,7 @@
  },
  "attack_sword": {
   "b938cc577296": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -910,7 +911,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1152,6 +1152,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -1328,7 +1329,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1591,6 +1591,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -1767,7 +1768,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2208,7 +2208,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2413,6 +2412,7 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
    "shirt_short_deep",
@@ -2422,6 +2422,7 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -2623,7 +2624,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2817,6 +2817,7 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -2827,6 +2828,7 @@
  },
  "bowrun": {
   "3aacbf19feca": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -2837,6 +2839,7 @@
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -2847,6 +2850,7 @@
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -3020,7 +3024,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3349,7 +3352,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3627,6 +3629,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -3805,7 +3808,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3964,6 +3966,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -4139,7 +4142,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4298,6 +4300,7 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -4305,6 +4308,7 @@
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -4510,7 +4514,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4918,7 +4921,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5048,6 +5050,7 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -5101,6 +5104,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -5277,7 +5281,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5800,7 +5803,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6012,6 +6014,7 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -6020,6 +6023,7 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -6196,7 +6200,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6474,6 +6477,7 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -6692,7 +6696,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -7253,7 +7256,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -7603,6 +7605,7 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -7884,7 +7887,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8259,6 +8261,7 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -8542,7 +8545,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8917,6 +8919,7 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -9152,7 +9155,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9358,6 +9360,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
    "shirt_short_deep",
@@ -9535,7 +9538,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9666,6 +9668,7 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -9673,6 +9676,7 @@
  },
  "gunreload": {
   "e7cc1f402768": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -9846,7 +9850,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10147,7 +10150,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10397,6 +10399,7 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -10407,6 +10410,7 @@
  },
  "gunshot": {
   "a76691415d96": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -10580,7 +10584,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10881,7 +10884,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11012,6 +11014,7 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -11019,6 +11022,7 @@
  },
  "hang": {
   "93d616d1fa63": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -11195,7 +11199,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11516,6 +11519,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -11692,7 +11696,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12128,7 +12131,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12394,6 +12396,7 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -12404,6 +12407,7 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -12580,7 +12584,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13047,7 +13050,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13369,6 +13371,7 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -13574,7 +13577,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13778,6 +13780,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "shirt_short_deep",
@@ -13955,7 +13958,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14095,6 +14097,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -14301,7 +14304,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14618,6 +14620,7 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -14823,7 +14826,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15027,6 +15029,7 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "shirt_short_deep",
@@ -15036,6 +15039,7 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -15209,7 +15213,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15397,6 +15400,7 @@
  },
  "jump": {
   "049aefe03809": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -15615,7 +15619,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16061,6 +16064,7 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -16237,7 +16241,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16690,7 +16693,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16896,6 +16898,7 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
    "shirt_short_deep",
@@ -16905,6 +16908,7 @@
  },
  "over1h": {
   "5a92e27560e9": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -16914,6 +16918,7 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -16922,6 +16927,7 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -16931,6 +16937,7 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -17138,7 +17145,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17350,6 +17356,7 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -17358,6 +17365,7 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -17557,7 +17565,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17689,6 +17696,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -17863,7 +17871,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18071,6 +18078,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -18245,7 +18253,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18453,6 +18460,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -18629,7 +18637,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19075,7 +19082,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19281,6 +19287,7 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -19289,6 +19296,7 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -19463,7 +19471,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19671,6 +19678,7 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -19845,7 +19853,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19976,6 +19983,7 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -20149,7 +20157,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20281,6 +20288,7 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -20454,7 +20462,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20754,7 +20761,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20884,6 +20890,7 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -21145,7 +21152,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -21538,6 +21544,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -21553,6 +21560,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -21729,7 +21737,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22004,6 +22011,7 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -22013,6 +22021,7 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -22021,6 +22030,7 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -22030,6 +22040,7 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -22044,6 +22055,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shield_tower_elven",
    "shirt_short_deep",
@@ -22229,7 +22241,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22683,7 +22694,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23015,6 +23025,7 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -23271,7 +23282,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23483,6 +23493,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23690,7 +23701,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23908,6 +23918,7 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23916,6 +23927,7 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23925,6 +23937,7 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23933,6 +23946,7 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23942,6 +23956,7 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -23950,6 +23965,7 @@
  },
  "twinguard": {
   "418f17242985": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -24144,7 +24160,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24355,6 +24370,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -24549,7 +24565,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24948,7 +24963,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25157,6 +25171,7 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -25165,6 +25180,7 @@
  },
  "vault": {
   "739646c18831": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -25341,7 +25357,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25815,7 +25830,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26132,6 +26146,7 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
@@ -26143,6 +26158,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "shirt_short_deep",
@@ -26344,7 +26360,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26550,6 +26565,7 @@
  },
  "walk_staff": {
   "196824d3de6d": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -26723,7 +26739,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27064,7 +27079,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27276,6 +27290,7 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated",
@@ -27284,6 +27299,7 @@
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "shirt_short_deep",
    "short_tunic_plated"
@@ -27483,7 +27499,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27789,7 +27804,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -28037,6 +28051,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "helm_adamantium",
    "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
