@@ -809,8 +809,8 @@ export class RoomFoes {
    */
   askStand(seat, ask, nowMs = this.nowMs) {
     const stand = this.rest.stand(seat, ask, nowMs);
-    // a refused spot is said with how far it stands off the asker's body, for whoever reads why an ask was refused
-    const body = stand.refused ? seat.shadow?.motor?.pos : null;
+    // a spot refused as too far is said with how far it stands off the asker's body, for whoever reads why
+    const body = stand.refused === 'too far from the asker' ? seat.shadow?.motor?.pos : null;
     const off = body && Array.isArray(ask.p) ? `, ${Math.round(Math.hypot(ask.p[0] - body[0], ask.p[2] - body[2]))} m off and ${Math.round(ask.p[1] - body[1])} m up` : '';
     const answer = this._asked(seat, stand, nowMs, 'stand', `a ${ask.t}${off}`);
     const told = (i) => seat.send?.({ t: 'stood', n: ask.n, ...(i ? { i } : { no: 1 }) });
