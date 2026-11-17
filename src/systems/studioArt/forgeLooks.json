@@ -35154,7 +35154,7 @@
      },
      "gunready": {
       "cell": [
-       59,
+       60,
        117
       ],
       "frames": 1,
@@ -35209,12 +35209,12 @@
      },
      "hang": {
       "cell": [
-       58,
+       60,
        138
       ],
       "frames": 1,
       "root": [
-       27,
+       30,
        136
       ]
      },
@@ -35275,7 +35275,7 @@
      },
      "idle_bow": {
       "cell": [
-       66,
+       65,
        118
       ],
       "frames": 1,
@@ -35319,13 +35319,24 @@
      },
      "march": {
       "cell": [
-       69,
+       70,
        119
       ],
       "frames": 4,
       "root": [
        34,
        114
+      ]
+     },
+     "over1h": {
+      "cell": [
+       85,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       120
       ]
      },
      "parry": {
@@ -97867,6 +97878,17 @@
        110
       ]
      },
+     "overhaft": {
+      "cell": [
+       81,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -109479,6 +109501,8 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -127782,6 +127806,8 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
      "play_lute",
      "play_flute",
      "play_recorder",
