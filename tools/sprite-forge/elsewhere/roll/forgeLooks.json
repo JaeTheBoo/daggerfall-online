@@ -665,6 +665,19 @@
       ]
      }
     },
+    "helm_mages": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       100
+      ]
+     }
+    },
     "helm_mithril": {
      "roll": {
       "cell": [
@@ -1166,6 +1179,9 @@
     "boots_leather": [
      "roll"
     ],
+    "boots_mages": [
+     "roll"
+    ],
     "boots_mithril": [
      "roll"
     ],
@@ -1277,6 +1293,9 @@
     "cuirass_leather": [
      "roll"
     ],
+    "cuirass_mages": [
+     "roll"
+    ],
     "cuirass_mithril": [
      "roll"
     ],
@@ -1359,6 +1378,9 @@
      "roll"
     ],
     "face_leather": [
+     "roll"
+    ],
+    "face_mages": [
      "roll"
     ],
     "face_mithril": [
@@ -1451,6 +1473,9 @@
     "gauntlets_leather": [
      "roll"
     ],
+    "gauntlets_mages": [
+     "roll"
+    ],
     "gauntlets_mithril": [
      "roll"
     ],
@@ -1491,6 +1516,9 @@
      "roll"
     ],
     "greaves_leather": [
+     "roll"
+    ],
+    "greaves_mages": [
      "roll"
     ],
     "greaves_mithril": [
@@ -1539,6 +1567,9 @@
      "roll"
     ],
     "helm_leather": [
+     "roll"
+    ],
+    "helm_mages": [
      "roll"
     ],
     "helm_mithril": [
@@ -1668,6 +1699,9 @@
      "roll"
     ],
     "pauldrons_leather": [
+     "roll"
+    ],
+    "pauldrons_mages": [
      "roll"
     ],
     "pauldrons_mithril": [
@@ -1845,6 +1879,9 @@
      "roll"
     ],
     "under_leather": [
+     "roll"
+    ],
+    "under_mages": [
      "roll"
     ],
     "under_mithril": [
