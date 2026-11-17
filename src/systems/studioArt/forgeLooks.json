@@ -213,6 +213,19 @@
     }
    },
    "cells": {
+    "anticlere_surcoat_drape": {
+     "horseidle": {
+      "cell": [
+       48,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       24,
+       105
+      ]
+     }
+    },
     "body_argonian": {
      "beg": {
       "cell": [
@@ -1603,6 +1616,7 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "horseidle",
      "kneel",
      "beg",
      "lean_cane",
@@ -1615,8 +1629,7 @@
      "juggle",
      "smith",
      "sweep",
-     "charm",
-     "horseidle"
+     "charm"
     ],
     "belt": [
      "idle",
@@ -169307,6 +169320,17 @@
        113
       ]
      },
+     "attack_sword": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       113
+      ]
+     },
      "braceready": {
       "cell": [
        68,
@@ -169349,6 +169373,17 @@
       "root": [
        28,
        108
+      ]
+     },
+     "climb": {
+      "cell": [
+       61,
+       142
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       140
       ]
      },
      "death": {
@@ -183434,6 +183469,39 @@
       "frames": 4,
       "root": [
        59,
+       116
+      ]
+     },
+     "bowready": {
+      "cell": [
+       75,
+       119
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       116
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       95,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       103
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       38,
        116
       ]
      },
@@ -236278,6 +236346,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -236303,14 +236373,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "gauntlets_mages": [
      "walk",
@@ -239607,6 +239678,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -239632,14 +239705,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "helm_silver": [
      "walk",
