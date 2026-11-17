@@ -59,4 +59,11 @@ function acceptedOf(law) {
   return terms && privacy ? { terms, privacy } : null;
 }
 
-module.exports = { REALMS, SERVICE_KEY, realmOf, gameUrl, acceptedOf };
+/**
+ * The one door a realm's modules ask their hosts through: the shell's own network stack, handed to each with the
+ * one address it may ask (the realm's page for its game, the realm's account service for its sign-in).
+ * @param {{ fetch: (url: string, init?: any) => Promise<any> }} net Electron's `net`
+ */
+const askThrough = (net) => (url, init) => net.fetch(url, init);
+
+module.exports = { REALMS, SERVICE_KEY, realmOf, gameUrl, acceptedOf, askThrough };

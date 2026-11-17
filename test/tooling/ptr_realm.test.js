@@ -33,7 +33,8 @@ test('realm: the main app is no realm, and the PTR is one by its packed name or 
   const ptr = R.realmOf({ env: {}, pkg: { dfoRealm: 'ptr' } });
   assert.equal(ptr, R.realmOf({ env: { DAGGER_REALM: 'ptr' } }));
   assert.equal(ptr.title, 'Public Test Realm');
-  assert.notEqual(ptr.userData, 'Daggerfall JavaScript', 'a folder of its own: no save, setting or session shared with the main app');
+  assert.equal(ptr.userData, 'DFO Online PTR', 'a folder of its own: no save, setting or session shared with the main app');
+  assert.ok(!rd('app/main.cjs').includes(`'${ptr.userData}'`), 'and never the folder the main app is pinned to');
   for (const at of [ptr.page, ptr.service, ...Object.values(ptr.links)]) assert.match(at, /^https:\/\/[a-z0-9.-]+(\/[a-z0-9/._-]*)?$/);
   const said = new URL(R.gameUrl(ptr));
   assert.equal(`${said.protocol}//${said.host}${said.pathname}`, 'dagger://game/play/index.html');
@@ -245,7 +246,11 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   assert.match(main, /const realmGame = REALM && isSingleInstance\n/);
   assert.match(main, /\n {2}if \(realmGame\) return realmGame\.respond\(rel\)\.then\(realmAnswer\);\n {2}const store = servingStore \?\? gameStore;/, 'after the player\'s own ARENA2 folder, before any bundled game');
   assert.match(main, /const launcherPageOf = \(rel\) => \(REALM && rel === 'index\.html' \? REALM\.launcher : rel\);/, 'the realm\'s page stands at the launcher\'s one address');
-  assert.match(main, /\n {2}if \(REALM\) \{\n {4}await win\.loadURL\(gameUrl\(REALM\)\);\n/, 'the realm\'s game, told the realm\'s addresses');
+  assert.match(main, /\n {2}if \(REALM\) await win\.loadURL\(gameUrl\(REALM\)\);\n {2}else \{\n/, 'the realm\'s game, told the realm\'s addresses');
+  // the realm's two modules ask through one door, each handed the one address it may ask
+  assert.match(main, /base: REALM\.page, fetch: askThrough\(net\) \}\)/);
+  assert.match(main, /via: \{ fetch: askThrough\(net\), base: REALM\.service \},/);
+  assert.equal((main.match(/askThrough\(net\)/g) ?? []).length, 2);
   assert.match(main, /const \{ action, arg \} = msg \?\? \{\};\n {2}if \(realmSign && !realmHears\(action, arg\)\) return;\n/, 'a realm\'s presses are heard first');
   assert.match(main, /else return action !== 'play' \|\| realmSign\.signedIn\(\);/, 'and Play is not heard before the sign-in');
   for (const act of REALM_ACTS) assert.ok(main.includes(`action === '${act}') realmSign.`), act);

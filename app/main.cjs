@@ -38,7 +38,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VSync off lifts Chromium's wait
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
-const { realmOf, gameUrl, acceptedOf, SERVICE_KEY } = require('./lib/realm.cjs');
+const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
@@ -181,7 +181,7 @@ const gameVersion = () => gameStore?.version() ?? app.getVersion();
 // A realm's game: each file the page asks for, from the realm's host, kept under userData.
 const { createRealmGame } = require('./lib/realmGame.cjs');
 const realmGame = REALM && isSingleInstance
-  ? createRealmGame({ root: path.join(app.getPath('userData'), 'Realm'), base: REALM.page, fetch: (url, init) => net.fetch(url, init) })
+  ? createRealmGame({ root: path.join(app.getPath('userData'), 'Realm'), base: REALM.page, fetch: askThrough(net) })
   : null;
 app.on('will-quit', () => realmGame?.flush());
 const realmAnswer = (r) => (r.file
@@ -1594,13 +1594,12 @@ async function createWindow({ onShown = null } = {}) {
     restarting = true;
     win.webContents.forcefullyCrashRenderer();
   });
-  if (REALM) {
-    await win.loadURL(gameUrl(REALM));
-    if (arena2Dir && !win.isDestroyed() && await clearIngestIfPending(win.webContents) && !win.isDestroyed()) win.reload();
-    return win;
+  // a realm's game is the realm's own, told the realm's addresses (lib/realm.cjs gameUrl)
+  if (REALM) await win.loadURL(gameUrl(REALM));
+  else {
+    gameStore?.bootStarting();
+    await win.loadURL('dagger://game/play/index.html');
   }
-  gameStore?.bootStarting();
-  await win.loadURL('dagger://game/play/index.html');
   // a boot that serves a folder clears the copy a pick asked to be cleared (a game on the in-page picker keeps its own)
   if (arena2Dir && !win.isDestroyed() && await clearIngestIfPending(win.webContents) && !win.isDestroyed()) win.reload();
   return win;
@@ -1693,7 +1692,7 @@ function openRealmSign() {
   // the game reads the realm's account service from where it keeps its own settings
   try { storage.setItem(SERVICE_KEY, REALM.service); } catch { /* the page's own script says it too */ }
   realmSign = createRealmSign({
-    via: { fetch: (url, init) => net.fetch(url, init), base: REALM.service },
+    via: { fetch: askThrough(net), base: REALM.service },
     storage,
     title: REALM.title,
     label: `${REALM.product} (${process.platform === 'win32' ? 'Windows' : process.platform === 'darwin' ? 'macOS' : 'Linux'})`,
