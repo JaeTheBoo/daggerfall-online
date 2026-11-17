@@ -26362,7 +26362,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26378,7 +26377,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -26429,7 +26427,9 @@
   ],
   "9dbd541eafd4": [
    "face_ebony",
-   "pauldrons_leather"
+   "pauldrons_leather",
+   "priestess_robes_plated",
+   "short_skirt_plated"
   ]
  },
  "warcry": {
@@ -26713,7 +26713,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26765,7 +26764,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -26841,7 +26839,9 @@
    "dagger_elven",
    "face_ebony",
    "pauldrons_leather",
+   "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "warhammer_orcish"
   ]
  },
@@ -27110,7 +27110,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -27127,7 +27126,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -27167,7 +27165,9 @@
   ],
   "97c888080be7": [
    "face_ebony",
-   "pauldrons_leather"
+   "pauldrons_leather",
+   "priestess_robes_plated",
+   "short_skirt_plated"
   ]
  },
  "xbowrun": {
@@ -27415,7 +27415,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -27509,7 +27508,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -27593,7 +27591,9 @@
   ],
   "8d7960bfed33": [
    "face_ebony",
-   "pauldrons_leather"
+   "pauldrons_leather",
+   "priestess_robes_plated",
+   "short_skirt_plated"
   ]
  }
 }
