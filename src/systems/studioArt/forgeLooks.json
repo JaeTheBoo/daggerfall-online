@@ -176146,6 +176146,39 @@
        111
       ]
      },
+     "bowready": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       110
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       95,
+       104
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       98
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       111
+      ]
+     },
      "braceready": {
       "cell": [
        63,
@@ -238669,6 +238702,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -238694,14 +238729,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "helm_daedric": [
      "walk",

@@ -186,7 +186,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -400,12 +399,14 @@
   ],
   "cebaebe4a313": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "8475f7f25435": [
@@ -573,7 +574,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "e61effc2884e": [
@@ -892,7 +893,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "d878784bea18": [
@@ -1297,7 +1298,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1726,7 +1726,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1990,12 +1989,14 @@
   ],
   "39ee7b401808": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
@@ -2173,7 +2174,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "4b0e95192224": [
@@ -2576,7 +2577,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -2771,18 +2771,21 @@
  "bowready": {
   "7848f70a50b7": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
@@ -2952,7 +2955,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -3111,6 +3113,7 @@
   ],
   "d08f839045e3": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
@@ -3280,7 +3283,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -3561,6 +3563,7 @@
   ],
   "6ef32ea6cb6e": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
@@ -3730,7 +3733,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -3889,12 +3891,14 @@
   ],
   "3936cfae159b": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "885aa121e547": [
@@ -4062,7 +4066,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -4417,7 +4420,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -4630,12 +4632,14 @@
   ],
   "627dd737bd49": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "8489418765b8": [
@@ -4829,7 +4833,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -5002,6 +5005,7 @@
  "cast": {
   "060e3b042f4e": [
    "hair_shoulder_plated_cloaked",
+   "helm_chain",
    "wrap_plated"
   ],
   "29446f8315d4": [
@@ -5169,7 +5173,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
