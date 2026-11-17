@@ -66,6 +66,9 @@ export const boughtUses = (bought) => (skillsAllHeld() && bought > 0 ? { [SKILLS
  * reach the home over two reads, so the claim is the trade. Gold paid with no such room (`room`) is none.
  * @param {any[]} cs the gain frame's claims @param {any[]} rs the home's answers to them
  */
+/** The use a sale the home paid as its pieces were taken earns, while every slot is held: Mercantile once. @param {number} paid */
+export const soldUses = (paid) => (skillsAllHeld() && paid > 0 ? { [SKILLS.Mercantile]: 1 } : {});
+
 export function saleUses(cs, rs) {
   if (!skillsAllHeld()) return {};
   const paid = new Set(rs.filter((r) => r?.c > 0 && r.why !== 'room').map((r) => r.i));

@@ -50,7 +50,7 @@ export const counterTermsHeard = (answer, law) =>
 export async function salePricesAsked(home, h, of, pieceOf, law) {
   /** @type {Map<any, number>} */
   const prices = new Map();
-  const seat = law.has('sales') ? seatFor(h.owned?.rooms ?? [], 'building') : null;
+  const seat = law.has('sales') ? counterSeat(h) : null;
   if (!seat) return prices;
   const sold = of.filter((o) => o?.g === undefined && o?.sold === 1).map((o) => [o, pieceOf(o)]).filter(([, s]) => s);
   for (let i = 0; i < sold.length; i += STOCK_ASKS_MAX) {
@@ -63,17 +63,42 @@ export async function salePricesAsked(home, h, of, pieceOf, law) {
 }
 
 /**
- * Why the sold offers of pack frame offers `of` are no sale yet under the law's `sales`, or null: `seat` where the
- * character stands in no building, so no counter prices them, `busy` where the stock priced one of them not. The
- * page asks its frame again, so a sale is never paid at a piece's whole worth for want of a counter.
+ * The building whose counter prices a sale: the one the character's seat stands in, else the last one it stood in
+ * (`shop`, kept as its seats are told). A page tells its sold pieces a read after the sale, so the seller may have
+ * walked out by then: the sale is still that counter's.
+ * @param {any} h
+ */
+export const counterSeat = (h) => seatFor(h.owned?.rooms ?? [], 'building') ?? (typeof h.owned?.shop === 'string' && seatFor([h.owned.shop], 'building'));
+
+/** Whether the home pays a sale itself, as its pieces are taken: where the rules are held and the law holds sales. @param {string} mode @param {Set<string>} law */
+export const salesPaidAtOnce = (mode, law) => mode === 'on' && law.has('sales');
+
+/**
+ * Why sold offers of pack frame offers `of` are not sold under the law's `sales`, or null: `seat` where no counter
+ * stands to price them (the character stood in no building), `busy` where the stock priced one of them not. Such a
+ * piece is not taken, and stays the character's: no sale is ever paid at a piece's whole worth for want of a counter,
+ * and none waits.
  * @param {any} h @param {any[]} of @param {Map<any, number>} priced @param {(o: any) => any} pieceOf @param {Set<string>} law
  */
 export function saleHeldBack(h, of, priced, pieceOf, law) {
   if (!law.has('sales')) return null;
   const sold = of.filter((o) => o?.g === undefined && o?.sold === 1 && pieceOf(o));
   if (!sold.length) return null;
-  if (!seatFor(h.owned?.rooms ?? [], 'building')) return 'seat';
+  if (!counterSeat(h)) return 'seat';
   return sold.every((o) => priced.has(o)) ? null : 'busy';
+}
+
+/**
+ * The sale claims of gain frame `m` answered where the home pays a sale as its pieces are taken (salesPaidAtOnce):
+ * each is taken out of the frame and answered at once, paid nothing here, with the mark that has the page take its
+ * own count of the coin off (`pv`): the gold is the home's change, told with the pieces. Empty elsewhere.
+ * @param {any} m @param {string} mode @param {Set<string>} law @returns {{ i: string, c: number, pv: 1 }[]}
+ */
+export function saleClaimsAnswered(m, mode, law) {
+  if (!salesPaidAtOnce(mode, law)) return [];
+  const sales = m.cs.filter((/** @type {any} */ c) => c.k === 'sale');
+  m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'sale');
+  return sales.map((/** @type {any} */ c) => ({ i: c.i, c: 0, pv: /** @type {1} */ (1) }));
 }
 
 /**

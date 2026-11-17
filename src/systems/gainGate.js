@@ -5,7 +5,7 @@
 // gold whose answer has not come (gainPending). Gold paid out is told to the home too, as it goes (goldRead). With
 // no home, or its door off, the gold stands as it was written.
 import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS, CLAIM_COIN_MOST } from '../net/realm/claimBook.js';
-import { countGold } from '../net/realm/homeChange.js';
+import { countGold, placeChange } from '../net/realm/homeChange.js';
 import { questWholeKey } from '../net/realm/questBook.js';
 import { stockCoinOf } from './stockOrigin.js';
 import { prizeCoinOf } from './prizeOrigin.js';
@@ -225,7 +225,9 @@ async function flush(g) {
     }
     for (const c of cs) if (!again.some((x) => x.i === c.i)) g.pending.delete(c.i);
     if (off) {
-      g.entity.goldPieces = Math.max(0, (g.entity.goldPieces ?? 0) - off);
+      // coin first, then paper: a purse too heavy to carry took the page's count as a letter (inventory.js goldEarned)
+      const paper = placeChange(g.entity, { c: -off }).c;
+      if (paper < 0) placeChange(g.entity, { p: paper });
       g.flow.added -= off;
     }
     if (again.length)

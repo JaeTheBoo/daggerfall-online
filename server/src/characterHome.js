@@ -92,7 +92,7 @@ import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } fr
 import { questStepsDone, questBookOf, questSeated, questRegarded, questTakeByScript } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
-import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
+import { nightUses, boughtUses, saleUses, soldUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
 import { renownQuest } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
@@ -118,7 +118,7 @@ import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorL
 import { portalOpened } from './portalRing.js';
 import { stockFrameOk, searchSource, stockLawOf } from '../../src/net/realm/stockBook.js';
 import { stockCoinClaims, stockCoinsPaid } from './homeStockCoin.js';
-import { counterHaggle, counterTermsHeard, salePricesAsked, saleHeldBack, salesTrimmed } from './homeCounter.js';
+import { counterHaggle, counterTermsHeard, salePricesAsked, saleHeldBack, salesTrimmed, salesPaidAtOnce, saleClaimsAnswered } from './homeCounter.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1196,10 +1196,18 @@ export class Character {
       // the realism kit's bandages used up: gone for nowhere, and each a use of Medical (homeSkills.js)
       let bandaged = 0;
       const priced = await salePricesAsked(this, h, m.of ?? [], (o) => soldPiece(o, hands, lawfulItem), stockLawNow(this.env));
-      // a sold piece no counter priced is not sold: the frame is asked again once the character's seat is told
+      // a sold piece no counter priced is not sold: it is not taken, stays the character's, and the log says why
+      const atOnce = salesPaidAtOnce(mode, stockLawNow(this.env));
       const heldBack = log ? null : saleHeldBack(h, m.of ?? [], priced, (o) => soldPiece(o, hands, lawfulItem), stockLawNow(this.env));
-      if (heldBack) return no(heldBack);
+      let unsold = 0;
+      /** @type {({ uid: string } | { key: string, n: number })[]} the sold pieces not taken, for the page to put back */
+      const un = [];
       for (const o of m.of ?? []) {
+        if (heldBack && o.g === undefined && o.sold === 1 && !priced.has(o) && soldPiece(o, hands, lawfulItem)) {
+          unsold++;
+          un.push(typeof o.uid === 'string' ? { uid: o.uid } : { key: o.key, n: o.n });
+          continue;
+        }
         if (o.g === undefined) {
           const offered = offerVerdict(book, hands, o);
           book = offered.book;
@@ -1473,10 +1481,21 @@ export class Character {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         h.heldClock = { ...clock, cb: goldOffered(clock.cb ?? null, offeredGold) };
       }
+      if (unsold) console.log(`gains: ${h.id} ${mode} sale: ${unsold} sold ${unsold === 1 ? 'piece' : 'pieces'} not taken, ${heldBack === 'seat' ? 'no counter where it stood' : 'the stock did not price it'}`);
+      // a sale is paid as its pieces are taken, at the counter's price: a change told now, with no room and no claim
+      // to wait for it (homeCounter.js salesPaidAtOnce). Coin past what one change carries keeps the room, as it was
+      let sale = null;
       if (soldWorth > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
-        h.heldClock = { ...clock, cb: overKept(saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0), soldOver, Infinity) };
+        const paysNow = atOnce && coinIn(h.owned.pc + soldWorth);
+        h.heldClock = { ...clock, cb: overKept(paysNow ? (clock.cb ?? null) : saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0), soldOver, Infinity) };
+        if (paysNow) {
+          sale = this._change(h.owned, { c: soldWorth });
+          h.owned.pc += soldWorth;
+        }
       }
+      // a sale the home paid is a use it judged, as a buy is: Mercantile (homeSkills.js)
+      const sold = sale ? judgedCredit(this, h, soldUses(sale.c)) : null;
       h.flags = flags;
       if (moved) {
         h.dirty = true;
@@ -1495,11 +1514,14 @@ export class Character {
       // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
-      this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
+      this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}), ...(un.length ? { un } : {}) });
       if (quested.proved.size) await questGoldDue(this, h, mode);
       if (quested.proved.size) await questLawDue(this, h);
+      if (sale) this._tell({ t: 'own', n: sale.n, c: sale.c });
       if (traded) this._tell({ t: 'own', ...traded });
       if (traded) await this._keepOwn();
+      if (sold) this._tell({ t: 'own', ...sold });
+      if (sold) await this._keepOwn();
       if (mended) this._tell({ t: 'own', ...mended });
       if (mended) await this._keepOwn();
       if (moved) await this._arm();
@@ -1621,6 +1643,8 @@ export class Character {
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
       if (!this.gains.take()) return no('busy');
       metricsClaims(this, m.cs);
+      /** @type {Map<string, string>} each claim's kind, for the line that says one waits */
+      const kinds = new Map(m.cs.map((/** @type {any} */ c) => [c.i, c.k]));
       this._heldFold(h);
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
@@ -1636,6 +1660,8 @@ export class Character {
       const coins = stockCoinClaims(m, mode, stockLawNow(this.env));
       // a chart's cache is its act's, off the chart the home holds: a cache the page claims is refused, or counted
       const caches = cacheClaims(m, mode);
+      // a sale the home pays as its pieces are taken has no claim to pay: each is answered at once (homeCounter.js)
+      const soldOut = saleClaimsAnswered(m, mode, stockLawNow(this.env));
       salesTrimmed(m, heldOf(h.heldClock), mode, stockLawNow(this.env));
       // a receipt's gold is paid out of its roll's slot, once (homeSpoils.js)
       m.cs = spoilsClaimed(h, m.cs, mode);
@@ -1644,7 +1670,7 @@ export class Character {
       pf.flags = watchedFlags(pf.flags, m.cs, pf.rs);
       const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits, rooms: o.rooms ?? [] });
       w.c += pf.c;
-      w.rs.push(...pf.rs);
+      w.rs.push(...pf.rs, ...soldOut);
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       if (unpicked.length && mode === 'on') for (const c of unpicked) w.rs.push({ i: c.i, c: 0, why: 'kind' });
@@ -1689,7 +1715,8 @@ export class Character {
       }
       // coin past what one change carries pays nothing, and the book stands as it was
       if (w.c > 0 && !coinIn(o.pc + w.c)) return no('busy');
-      const spoke = w.rs.flatMap((r) => (r.why ? [r.why] : []));
+      // a claim that waits is said with its kind: a sale, a pile and a server list's coin wait for different things
+      const spoke = w.rs.flatMap((r) => (r.why ? [r.why === 'wait' ? `wait (${kinds.get(r.i) ?? 'unknown'})` : r.why] : []));
       if (spoke.length) console.log(`gains: ${h.id} ${mode} paid ${w.c}: ${spoke.join(' ')}`);
       const flagged = !sameValue(flagsOf(h.flags), w.flags);
       h.heldClock = w.held;
@@ -2926,6 +2953,8 @@ export class Character {
       this.leftRooms = roomsLeft(this.leftRooms, room, on, Date.now());
       const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
       o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
+      // the last building it stood in: a sale told a read after its seller walked out is still that counter's
+      o.shop = seatFor(o.rooms, 'building') ?? o.shop ?? null;
       await this._keepOwn();
       // a crime done elsewhere clears once the character sits down out of its place (homeLaw.js)
       if (lawSeated(this.held, room, on)) await this._keep();

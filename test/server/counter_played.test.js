@@ -90,9 +90,16 @@ test('a sold piece is paid what the server prices it at: an honest seller its wi
       assert.ok(price > 0 && price < L.itemWorth(it), 'a counter pays less than the worth (guard)');
       const asked = greedy ? L.itemWorth(it) : price;
       const before = x.held();
+      // the greedy page claims first, as a page's claim goes before its pieces are told: answered at once, paid
+      // nothing, with the mark that takes the page's own count off
+      const early = greedy ? await x.gain([{ k: 'sale', c: asked }]) : null;
+      if (early) assert.deepEqual([early.rs[0].c, early.rs[0].pv, early.rs[0].why ?? null], [0, 1, null], 'no wait: answered at once');
+      if (early) assert.equal(x.held().gold, before.gold, 'and nothing is paid on a claim');
       await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
-      const g = await x.gain([{ k: 'sale', c: asked }]);
-      assert.equal(g.rs[0].c, price, greedy ? 'past the price: paid the price' : 'the window\'s price, paid');
+      assert.equal(x.held().gold, before.gold + price, 'paid as its pieces are taken, the counter\'s price');
+      const g = early ?? (await x.gain([{ k: 'sale', c: asked }]));
+      assert.deepEqual([g.rs[0].c, g.rs[0].pv, g.rs[0].why ?? null], [0, 1, null], 'the claim pays nothing more, and never waits');
+      assert.equal(x.held().gold, before.gold + price, greedy ? 'past the price: paid the price' : 'the window\'s price, paid once');
       await x.checkpoint({ items: x.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: before.gold + asked });
       assert.equal(x.held().gold, before.gold + price, 'the purse ends at the server\'s price');
     }
@@ -202,8 +209,9 @@ test('the page\'s session hands its trade window the server\'s terms: an honest 
     assert.ok(paid > 0, 'a counter pays for the piece (guard)');
     const had = y.held();
     await y.pack({ of: [{ uid: it.uid, sold: 1 }] });
+    assert.equal(y.held().gold, had.gold + paid, 'paid what the window showed, as its pieces are taken');
     const g = await y.gain([{ k: 'sale', c: paid }]);
-    assert.equal(g.rs[0].c, paid, 'paid what the window showed');
+    assert.deepEqual([g.rs[0].c, g.rs[0].pv], [0, 1], 'and its claim is answered at once');
     await y.checkpoint({ items: y.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: had.gold + paid });
     assert.equal(y.held().gold, had.gold + paid);
   } finally {

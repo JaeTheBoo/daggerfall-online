@@ -42,6 +42,31 @@ export function refusedLine(refused) {
   return `The server took back ${what}${and}. ${why}`;
 }
 
+/**
+ * The one line for sold pieces no counter took, which are back in the pack, or '' for none.
+ * @param {{ it: any, n: number }[]} back
+ */
+export function unsoldLine(back) {
+  const kept = back.filter((r) => r && Number.isSafeInteger(r.n) && r.n > 0);
+  if (!kept.length) return '';
+  const one = kept[0];
+  const what = one.n > 1 ? `${nameOf(one.it)} (${one.n})` : nameOf(one.it);
+  const more = kept.length - 1;
+  const and = more === 0 ? '' : more === 1 ? ' and one more piece' : ` and ${more} more pieces`;
+  return `The counter could not buy ${what}${and}. ${more === 0 && one.n === 1 ? 'It is' : 'They are'} back in your pack.`;
+}
+
+/** Tells the player the line for sold pieces put back, if there is one. @param {{ it: any, n: number }[]} back */
+export function tellUnsold(back) {
+  const line = unsoldLine(back);
+  try {
+    if (line) hudText(line);
+  } catch (e) {
+    console.warn('[realm] the unsold line was not shown', e);
+  }
+  return line;
+}
+
 /** Tells the player the line for `refused`, if there is one. @param {{ it: any, n: number, no: string }[]} refused */
 export function tellRefused(refused) {
   const line = refusedLine(refused);

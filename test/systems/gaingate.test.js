@@ -8,7 +8,7 @@ import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
-import { addGoldPieces } from '../../src/systems/inventory.js';
+import { addGoldPieces, goldEarned } from '../../src/systems/inventory.js';
 import { setGainHome, gainPending, toldWhile, questGold, coinTaken, goldRead, goldPlaced, TOLD } from '../../src/systems/gainGate.js';
 import { questBookSeeded, questTaken } from '../../src/net/realm/questBook.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
@@ -300,4 +300,28 @@ test('purse check: a rise the home did not pay is cut where the rules are held a
   off.entity.goldPieces += 5000;
   assert.equal((await off.checkpoint()).goldPieces, 5100);
   assert.equal(off.home.held.flags ?? null, null, 'the door off counts nothing');
+});
+
+test('gain gate: the count the page wrote comes off the whole purse, coin first and then the letter it was written as', async () => {
+  // a sale by a seller too heavy for coin is written as a letter; the home pays the sale itself and answers the claim
+  // with the mark that takes the page's count off, so the count comes off the letter where the coin does not hold it
+  const answers = [];
+  const session = { gain: async (cs) => (answers.push(cs), { ok: true, rs: cs.map((c) => ({ i: c.i, c: 0, pv: 1 })) }) };
+  const entity = { goldPieces: 10, items: [], skillUses: [] };
+  setGainHome(session, entity);
+  goldEarned(entity, 500, 'sale');
+  assert.deepEqual([entity.goldPieces, entity.items.map((it) => it.value)], [10, [500]], 'shown at once, as a letter');
+  await tick();
+  await tick();
+  assert.deepEqual(answers.map((cs) => cs.map((c) => [c.k, c.c])), [[['sale', 500]]]);
+  assert.deepEqual([entity.goldPieces, entity.items.map((it) => it.value)], [0, [10]], 'all 500 came off: 10 in coin, 490 off the letter');
+  assert.equal(goldRead(), 0, 'and none of it reads as gold paid out');
+  // with coin enough, the coin alone answers
+  entity.goldPieces = 800;
+  goldRead();
+  goldEarned(entity, 300, 'sale');
+  await tick();
+  await tick();
+  assert.deepEqual([entity.goldPieces, entity.items.map((it) => it.value)], [500, [300, 10]]);
+  setGainHome(null);
 });

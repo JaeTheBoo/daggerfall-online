@@ -108,8 +108,8 @@ stands, and a level is owed only on the server's skills (`heldSum` reads the sav
 **The acts the home judges.** Under `skills:server` the home gives the uses of acts it judges itself
 (`server/src/homeSkills.js`). A night it takes on the held clock earns Medical once for each of its eight hours, as
 DFU's rest window tallies a rested hour (`nightUses`). A buy it prices earns Mercantile once, in the pack frame that
-took the pieces (`boughtUses`). A sale earns it once for the gold claim the home paid out of the room its sold pieces
-gave (`saleUses`), since one sale's pieces can reach the home over two reads. These go to the page as numbered
+took the pieces (`boughtUses`). A sale earns it once in the pack frame the home paid it in (`soldUses`), or, where
+the home pays a sale by its claim, once for that claim (`saleUses`). These go to the page as numbered
 changes, as the game server's uses do (`judgedCredit`). A realism kit's bandage used goes in a pack frame, an offer
 marked `used`: the home lets it go for nowhere and gives Medical once for each it held (`bandageUsed`). With claims
 `off` none of these reaches the home, so none earns.
@@ -1473,9 +1473,13 @@ the page paid past it. The roll also names the region and a guild's hall (`rg`, 
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
 **A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
-there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The sale gets that
-room, and a sale claimed past it is paid that (`server/src/homeCounter.js`). The relay never prices a lot itself.
-A piece the stock did not price gives its worth.
+there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The counter is the
+building the character stands in, else the last one it stood in (`server/src/homeCounter.js` `counterSeat`), since a
+page tells its sold pieces a read after the sale. The home pays that price in the frame that takes the pieces, as a
+numbered change (`salesPaidAtOnce`). The page's own claim for the sale is answered at once and pays nothing
+(`saleClaimsAnswered`), so the page takes its own count of the coin off. The relay never prices a lot itself. A
+piece no counter priced is not taken: it stays the character's, and the home's log says why. The answer names it
+(`un`), and the page puts it back in the pack and tells the player (`packWatch.js` `unsoldBack`).
 
 **A search.** The page's press asks first (`stockLists.js` `searchAsks`, `searchRoom.js` `waits`), and runs again
 when the word came. The stock rolls the outcome (a foe, a find, nothing) and the find's pieces as the page's own

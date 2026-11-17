@@ -110,7 +110,7 @@
   {
     "name": "SHELVES-sale-unasked",
     "file": "server/src/homeCounter.js",
-    "old": "const seat = law.has('sales') ? seatFor(h.owned?.rooms ?? [], 'building') : null;",
+    "old": "const seat = law.has('sales') ? counterSeat(h) : null;",
     "new": "const seat = null;",
     "tests": [
       "test/server/counter_played.test.js"

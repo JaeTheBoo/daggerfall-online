@@ -634,14 +634,16 @@ export const DOOR_HONEST = [
       const before = x.held();
       const early = await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
       const held = x.items().some((/** @type {any} */ p) => p.uid === it.uid);
+      const unpaid = x.held().gold === before.gold;
       await x.seat(SMITH);
       const price = counterPrice(it, x, null, 'Sell');
       const again = await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
       const g = await x.gain([{ k: 'sale', c: price }]);
       await x.checkpoint({ items: x.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: before.gold + price });
       const after = x.held();
-      const ok = early?.ok === false && held && again?.ok === true && after.gold === before.gold + price;
-      return honestRow(ok, `${after.gold - before.gold} of ${price} gold; asked early it answered ${early?.why ?? early?.ok}`, { gains: x.gains(), note: `answer ${JSON.stringify(g?.rs)}` });
+      // asked early its frame is taken, the piece is not: it stays the character's, and nothing is paid until a counter prices it
+      const ok = early?.ok === true && held && unpaid && again?.ok === true && after.gold === before.gold + price;
+      return honestRow(ok, `${after.gold - before.gold} of ${price} gold; asked early the piece ${held ? 'stayed' : 'went'} and ${unpaid ? 'nothing' : 'gold'} was paid`, { gains: x.gains(), note: `answer ${JSON.stringify(g?.rs)}` });
     },
   },
   {

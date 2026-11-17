@@ -22,7 +22,7 @@ import { isGoldPieces } from './inventory.js';
 import { stockOriginOf } from './stockLists.js';
 import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
-import { tellRefused } from './packRefusals.js';
+import { tellRefused, tellUnsold } from './packRefusals.js';
 import { proofOf, proofDone } from './proofTold.js';
 import { madeSeen, MADE_KIND } from './madeWords.js';
 import { setMendTeller } from './mendTold.js';
@@ -59,6 +59,9 @@ const wearOf = (/** @type {any} */ it) =>
  *  A piece sold to a counter says so (`sold`), with its kind for a stack (`it`).
  *  @type {{ uid?: string, key?: string, n?: number, g?: number, sold?: 1, it?: any }[]} */
 let offers = [];
+/** The piece each sold offer stands for, kept on the page: the home may answer that no counter took it (`un`).
+ *  @type {WeakMap<object, any>} */
+let soldOf = new WeakMap();
 
 /**
  * `n` of `item` just put down for others, in a container another player may take from: told to the home at once, so
@@ -145,7 +148,44 @@ export function packSold(item, n) {
     offers.push({ uid: item.uid, sold: 1 });
     watch.released.add(item.uid);
   } else return;
+  soldOf.set(/** @type {object} */ (offers.at(-1)), item);
   void packRead();
+}
+
+/**
+ * The sold offers of one frame that the home answered no counter took (`un`, by id or by kind and count): each piece
+ * is the character's still, so it goes back in the pack as it was, and the player is told. Answers how many.
+ * @param {NonNullable<typeof watch>} w @param {any[]} of @param {unknown} un
+ */
+function unsoldBack(w, of, un) {
+  const left = Array.isArray(un) ? un.filter((u) => u && typeof u === 'object') : [];
+  /** @type {{ it: any, n: number }[]} */
+  const back = [];
+  for (const o of of) {
+    if (o.sold !== 1 || !left.length) continue;
+    const at = left.findIndex((u) => (o.uid !== undefined ? u.uid === o.uid : u.key === o.key && u.n === o.n));
+    if (at < 0) continue;
+    left.splice(at, 1);
+    const items = Array.isArray(w.entity.items) ? w.entity.items : (w.entity.items = []);
+    if (o.uid !== undefined) {
+      const it = soldOf.get(o);
+      if (!it || listsOf(w.entity).some((list) => list.includes(it))) continue;
+      items.push(it);
+      w.released.delete(o.uid);
+      w.known.add(o.uid);
+      w.prints.set(o.uid, printOf(it));
+      back.push({ it, n: 1 });
+      continue;
+    }
+    const n = /** @type {number} */ (o.n);
+    const stack = items.find((/** @type {any} */ it) => it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === o.key);
+    if (stack) stack.stackCount = countOf(stack) + n;
+    else items.push({ ...o.it, stackCount: n });
+    w.counts.set(/** @type {string} */ (o.key), (w.counts.get(/** @type {string} */ (o.key)) ?? 0) + n);
+    back.push({ it: o.it, n });
+  }
+  tellUnsold(back);
+  return back.length;
 }
 
 /** What a counter was paid for one of `it`, as the counter marked it (tradeModes.js markCounterBought), or 0. @param {any} it */
@@ -232,6 +272,7 @@ export function setPackHome(session, entity = null, { later = waitFor, rand = Ma
         }
       : null;
   offers = [];
+  soldOf = new WeakMap();
   if (!watch) return;
   rebase(watch);
   const w = watch;
@@ -487,6 +528,7 @@ export async function packRead() {
     }
   }
   tellRefused(refused);
+  taken += unsoldBack(w, of, r.un);
   // the wear told is the home's now; a rise it refused comes back as the wear it holds, and the piece is set to it
   for (const [uid, c] of ws) w.wears.set(uid, c);
   for (const back of Array.isArray(r.ws) ? r.ws : []) {

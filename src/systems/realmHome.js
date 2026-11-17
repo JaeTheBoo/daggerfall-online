@@ -941,7 +941,8 @@ export function createHomeSession({
     /**
      * Pieces asked of the home (pieceBook.js): arrivals (`as`), changes of a held piece's power (`us`) and the
      * wear of held pieces (`ws`), with the count of the last save taken, so the home lays wear over a save older
-     * than it. Answers `{ ok: true, rs, us, ws }`, the home's answer to each, or `{ ok: false, why }` as `gain` does.
+     * than it. Answers `{ ok: true, rs, us, ws, un }`, the home's answer to each and the sold pieces no counter took,
+     * or `{ ok: false, why }` as `gain` does.
      * @param {{ as?: any[], us?: any[], of?: any[], ws?: any[] }} asks
      */
     async pack(asks) {
@@ -950,7 +951,7 @@ export function createHomeSession({
       link.send({ t: 'pack', q, n: ckN, ...asks });
       const f = await waitFor((/** @type {any} */ g) => g.t === 'packed' && g.q === q, HOME_ANSWER_MS, true);
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
-      if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [], ws: Array.isArray(f.ws) ? f.ws : [] };
+      if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [], ws: Array.isArray(f.ws) ? f.ws : [], un: Array.isArray(f.un) ? f.un : [] };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
