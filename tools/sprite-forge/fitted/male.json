@@ -161,7 +161,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -398,6 +397,7 @@
   "cebaebe4a313": [
    "flail_ebony",
    "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
    "strapless_dress_drape",
    "waist_sash"
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "formal_eodoric_drape",
+   "greaves_ebony",
    "strapless_dress_drape",
    "waist_sash"
   ],
@@ -550,7 +551,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -716,6 +716,7 @@
   "0daf15c0f55d": [
    "dagger_steel",
    "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
    "strapless_dress_drape",
    "waist_sash"
@@ -870,7 +871,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "formal_eodoric_drape",
+   "greaves_ebony",
    "sheath_crossbow_elven_tower",
    "strapless_dress_drape",
    "waist_sash"
@@ -1275,7 +1276,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -1702,7 +1702,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -1988,6 +1987,7 @@
   ],
   "39ee7b401808": [
    "formal_eodoric_drape",
+   "greaves_ebony",
    "sheath_crossbow_elven_tower",
    "strapless_dress_drape",
    "waist_sash"
@@ -1997,6 +1997,7 @@
   "504c1ea0a943": [
    "dagger_steel",
    "formal_eodoric_drape",
+   "greaves_ebony",
    "shield_kite_adamantium",
    "strapless_dress_drape",
    "waist_sash"
@@ -2151,7 +2152,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "formal_eodoric_drape",
+   "greaves_ebony",
    "strapless_dress_drape",
    "waist_sash"
   ],
@@ -2553,7 +2554,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -2770,17 +2770,29 @@
  },
  "bowready": {
   "7848f70a50b7": [
-   "sheath_crossbow_elven_tower"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
-   "sheath_crossbow_elven_tower"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
-   "sheath_crossbow_elven_tower"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "braceready": {
@@ -2899,7 +2911,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -2926,7 +2937,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3074,7 +3084,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -3102,13 +3111,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "d08f839045e3": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "bracerun": {
@@ -3227,7 +3239,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -3254,7 +3265,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3523,7 +3533,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -3551,14 +3560,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "braceshot": {
@@ -3677,7 +3689,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -3704,7 +3715,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3852,7 +3862,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -3880,18 +3889,25 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "3936cfae159b": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4008,7 +4024,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -4035,7 +4050,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -4183,7 +4197,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -4211,7 +4224,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -4362,7 +4374,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -4389,7 +4400,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -4567,7 +4577,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -4609,7 +4618,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -4627,11 +4635,20 @@
   "627dd737bd49": [
    "dagger_steel",
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4773,7 +4790,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -4800,7 +4816,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -4920,7 +4935,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -4948,7 +4962,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -4997,8 +5010,12 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5115,7 +5132,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -5142,7 +5158,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -5407,7 +5422,6 @@
    "slung_shield_tower_steel",
    "spark",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -5436,7 +5450,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -5488,7 +5501,11 @@
   "28982d6b37bf": [
    "dagger_steel",
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5634,7 +5651,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -5661,7 +5677,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -5839,7 +5854,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -5881,7 +5895,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -5899,8 +5912,12 @@
  },
  "climb": {
   "c909b87777a6": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6017,7 +6034,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -6044,7 +6060,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -6308,7 +6323,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -6336,7 +6350,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -6499,7 +6512,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -6526,7 +6538,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -6833,7 +6844,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -6886,7 +6896,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -6905,8 +6914,12 @@
    "dagger_orcish_l",
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "crouch_walk": {
@@ -6914,8 +6927,12 @@
    "dagger_orcish_l",
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7070,7 +7087,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -7097,7 +7113,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -7404,7 +7419,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -7457,7 +7471,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -7517,9 +7530,13 @@
   "581a5237ba55": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
    "sheath_crossbow_elven_tower",
-   "shield_kite_adamantium"
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7691,7 +7708,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -7718,7 +7734,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -8061,7 +8076,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -8103,7 +8117,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -8331,7 +8344,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -8358,7 +8370,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -8701,7 +8712,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -8743,7 +8753,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -8761,9 +8770,13 @@
   "c7b67d309693": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
    "sheath_crossbow_elven_tower",
-   "shield_kite_adamantium"
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "gesture": {
@@ -8809,7 +8822,11 @@
  "guard": {
   "814695a7e189": [
    "dagger_steel",
-   "shield_kite_adamantium"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8935,7 +8952,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -8962,7 +8978,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9146,7 +9161,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -9187,7 +9201,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -9309,7 +9322,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -9336,7 +9348,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9455,7 +9466,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -9485,12 +9495,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9608,7 +9622,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -9635,7 +9648,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9754,7 +9766,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -9784,16 +9795,24 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
-   "sheath_crossbow_elven_tower"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9910,7 +9929,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -9937,7 +9955,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -10177,7 +10194,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -10207,7 +10223,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -10329,7 +10344,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -10356,7 +10370,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -10475,7 +10488,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -10505,15 +10517,24 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10629,7 +10650,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -10656,7 +10676,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -10775,7 +10794,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -10805,7 +10823,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -10927,7 +10944,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -10954,7 +10970,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -11218,7 +11233,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11246,14 +11260,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "hold": {
@@ -11413,7 +11430,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -11440,7 +11456,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -11697,7 +11712,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11725,14 +11739,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "horse_warhorse",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "horseidle": {
@@ -11851,7 +11868,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -11878,7 +11894,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -12135,7 +12150,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -12163,14 +12177,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "horse_warhorse",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "horsewalk": {
@@ -12289,7 +12306,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -12316,7 +12332,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -12573,7 +12588,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -12601,22 +12615,29 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "horse_warhorse",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12762,7 +12783,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -12789,7 +12809,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -13078,7 +13097,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13121,7 +13139,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -13138,7 +13155,12 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13280,7 +13302,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -13307,7 +13328,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -13502,7 +13522,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13531,7 +13550,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -13653,7 +13671,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -13680,7 +13697,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -13810,7 +13826,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13838,12 +13853,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13990,7 +14009,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14017,7 +14035,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -14304,7 +14321,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -14344,7 +14360,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -14362,8 +14377,12 @@
   "bec2f92506de": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "idle_bow": {
@@ -14508,7 +14527,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14535,7 +14553,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -14730,7 +14747,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -14759,12 +14775,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14882,7 +14902,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14909,7 +14928,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -15039,7 +15057,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -15067,12 +15084,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15120,8 +15141,12 @@
    "dagger_orcish_l",
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15276,7 +15301,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -15303,7 +15327,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -15610,7 +15633,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -15663,7 +15685,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -15879,7 +15900,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -15906,7 +15926,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -16170,7 +16189,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -16198,20 +16216,27 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "dagger_steel",
-   "shield_kite_adamantium"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16337,7 +16362,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -16364,7 +16388,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -16548,7 +16571,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -16589,7 +16611,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -16598,25 +16619,41 @@
  "over1h": {
   "eb7f144f99a9": [
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "parry": {
@@ -16764,7 +16801,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -16791,7 +16827,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -16969,7 +17004,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17011,7 +17045,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -17029,11 +17062,20 @@
   "56d40d871302": [
    "dagger_steel",
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17175,7 +17217,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -17202,7 +17243,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -17322,7 +17362,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17350,7 +17389,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -17472,7 +17510,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -17499,7 +17536,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -17695,7 +17731,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17723,13 +17758,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "551848e311b8": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "pistolreload": {
@@ -17848,7 +17886,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -17875,7 +17912,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18071,7 +18107,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -18099,19 +18134,26 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "945202fe948b": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18228,7 +18270,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -18255,7 +18296,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18522,7 +18562,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -18550,7 +18589,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -18558,7 +18596,11 @@
  },
  "pistolshot": {
   "038c1297251a": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18675,7 +18717,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -18702,7 +18743,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18898,7 +18938,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -18926,7 +18965,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -19048,7 +19086,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -19075,7 +19112,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19271,7 +19307,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19299,13 +19334,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "7570949ec933": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "play_flute": {
@@ -19425,7 +19463,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -19452,7 +19489,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19571,7 +19607,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19599,15 +19634,24 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19723,7 +19767,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -19750,7 +19793,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19870,7 +19912,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19898,14 +19939,18 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20021,7 +20066,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -20048,7 +20092,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -20168,7 +20211,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -20196,14 +20238,18 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20319,7 +20365,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -20346,7 +20391,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -20465,7 +20509,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -20494,7 +20537,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -20694,7 +20736,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -20721,7 +20762,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -21071,7 +21111,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -21124,7 +21163,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -21143,9 +21181,13 @@
    "dagger_orcish_l",
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
    "sheath_crossbow_elven_tower",
-   "shield_kite_adamantium"
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "serve": {
@@ -21267,7 +21309,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -21294,7 +21335,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -21558,7 +21598,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -21586,38 +21625,57 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "sit": {
@@ -21629,7 +21687,11 @@
  "slash": {
   "33e034dc92b3": [
    "dagger_steel",
-   "shield_kite_adamantium"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "shield_kite_adamantium",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21755,7 +21817,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -21782,7 +21843,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -21966,7 +22026,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -22007,7 +22066,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -22200,7 +22258,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -22227,7 +22284,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -22527,7 +22583,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -22569,7 +22624,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22587,8 +22641,12 @@
   "86e2bcc28d17": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "sweep": {
@@ -22636,7 +22694,11 @@
   "54f75fccfe1d": [
    "dagger_steel",
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22782,7 +22844,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -22809,7 +22870,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -22987,7 +23047,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -23029,7 +23088,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -23190,7 +23248,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -23217,7 +23274,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -23401,7 +23457,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -23443,7 +23498,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -23461,31 +23515,51 @@
   "3b42e0b50e29": [
    "dagger_steel",
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
    "flail_ebony",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "twinguard": {
@@ -23622,7 +23696,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -23649,7 +23722,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -23824,7 +23896,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -23876,7 +23947,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -23884,7 +23954,11 @@
   "dcb9f5276167": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "twinmarch": {
@@ -24021,7 +24095,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -24048,7 +24121,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -24223,7 +24295,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24275,7 +24346,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -24283,7 +24353,11 @@
   "9f9d8ace3028": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "twinslash": {
@@ -24420,7 +24494,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -24447,7 +24520,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -24622,7 +24694,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24674,7 +24745,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -24682,7 +24752,11 @@
   "86cdd2db0c5e": [
    "dagger_orcish_l",
    "dagger_steel",
-   "scabbard_dagger_adamantium_l"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "vault": {
@@ -24801,7 +24875,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -24828,7 +24901,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25092,7 +25164,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25120,14 +25191,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "walk": {
@@ -25275,7 +25349,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -25302,7 +25375,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25589,7 +25661,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25629,7 +25700,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -25647,12 +25717,21 @@
   "88f38e82ab71": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25794,7 +25873,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -25821,7 +25899,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26016,7 +26093,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26045,7 +26121,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -26194,7 +26269,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26357,7 +26431,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "greaves_ebony"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26531,7 +26607,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26769,6 +26844,7 @@
   "d52f8d862ecc": [
    "dagger_steel",
    "flail_ebony",
+   "greaves_ebony",
    "scabbard_dagger_adamantium_l"
   ]
  },
@@ -26941,7 +27017,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -27094,7 +27169,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "greaves_ebony"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27245,7 +27322,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -27519,6 +27595,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "greaves_ebony",
    "sheath_crossbow_elven_tower"
   ]
  }
