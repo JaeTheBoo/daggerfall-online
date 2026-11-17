@@ -234,7 +234,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -399,6 +398,7 @@
   ],
   "cebaebe4a313": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "8475f7f25435": [
@@ -621,7 +622,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "e61effc2884e": [
@@ -950,7 +951,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -1348,7 +1349,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -1774,7 +1774,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -1987,6 +1986,7 @@
   ],
   "39ee7b401808": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "coif_neck",
+   "pauldrons_daedric",
    "shield_round_daedric",
    "under_chain"
   ],
@@ -2232,7 +2233,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -2383,6 +2383,7 @@
   "180ccb2e8b1c": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ],
@@ -2625,7 +2626,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -2772,6 +2772,7 @@
   "7848f70a50b7": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -2782,6 +2783,7 @@
   "7c09077ebf27": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -2792,6 +2794,7 @@
   "605b064525ef": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -3012,7 +3015,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -3123,6 +3125,7 @@
   ],
   "d08f839045e3": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -3340,7 +3343,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -3570,6 +3572,7 @@
   ],
   "6ef32ea6cb6e": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -3790,7 +3793,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -3901,12 +3903,14 @@
   ],
   "3936cfae159b": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "885aa121e547": [
@@ -4122,7 +4126,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -4487,7 +4490,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -4642,6 +4644,7 @@
   ],
   "627dd737bd49": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -4649,6 +4652,7 @@
   "372cea5be1e4": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "8489418765b8": [
@@ -4889,7 +4893,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -5014,6 +5017,7 @@
  "cast": {
   "060e3b042f4e": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -5232,7 +5236,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -5503,6 +5506,7 @@
  "chop": {
   "28982d6b37bf": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "c12ecafe74cc": [
@@ -5759,7 +5763,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -5916,6 +5919,7 @@
  "climb": {
   "c909b87777a6": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -6134,7 +6138,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -6636,7 +6639,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -6919,6 +6921,7 @@
   ],
   "7d9e47f5b0a1": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -6928,6 +6931,7 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -7207,7 +7211,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -7533,6 +7536,7 @@
   "581a5237ba55": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "shield_round_daedric",
@@ -7818,7 +7822,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -8456,7 +8459,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -8775,6 +8777,7 @@
   "c7b67d309693": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "shield_round_daedric",
@@ -8825,6 +8828,7 @@
  "guard": {
   "814695a7e189": [
    "coif_neck",
+   "pauldrons_daedric",
    "shield_round_daedric",
    "under_chain"
   ],
@@ -9061,7 +9065,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -9423,7 +9426,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -9506,6 +9508,7 @@
   ],
   "25112e2072c1": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -9723,7 +9726,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -9806,12 +9808,14 @@
   ],
   "b89ee698a604": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -10030,7 +10034,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -10445,7 +10448,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -10528,12 +10530,14 @@
   ],
   "f77836a033d4": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "582e054ad6dc": [
@@ -10749,7 +10753,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -11045,7 +11048,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -11270,6 +11272,7 @@
   ],
   "6dd7ef3f587d": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -11536,7 +11539,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -11749,6 +11751,7 @@
   ],
   "84907992f3cd": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -11974,7 +11977,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -12187,6 +12189,7 @@
   ],
   "4476c70ac7d8": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -12412,7 +12415,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -12625,6 +12627,7 @@
   ],
   "c7f9cbbce283": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -12634,6 +12637,7 @@
  "hurt": {
   "37135b01b2d3": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -12893,7 +12897,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -13161,6 +13164,7 @@
   "266baa614b42": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "slung_shield_kite_dwarven",
    "under_chain"
@@ -13403,7 +13407,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -13772,7 +13775,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -13864,6 +13866,7 @@
   ],
   "b93887217c0a": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -14122,7 +14125,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -14382,6 +14384,7 @@
   ],
   "bec2f92506de": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -14627,7 +14630,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -14784,6 +14786,7 @@
   "e47296246b58": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "slung_shield_kite_dwarven",
    "under_chain"
@@ -15003,7 +15006,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -15095,6 +15097,7 @@
   ],
   "e67ed93c4374": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -15142,6 +15145,7 @@
  "jump": {
   "51d07517f171": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -15421,7 +15425,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -16001,7 +16004,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -16226,6 +16228,7 @@
   ],
   "bfc993037a1d": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -16235,6 +16238,7 @@
  "march": {
   "5c13033b9ecd": [
    "coif_neck",
+   "pauldrons_daedric",
    "shield_round_daedric",
    "under_chain"
   ],
@@ -16471,7 +16475,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -16622,6 +16625,7 @@
  "over1h": {
   "eb7f144f99a9": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -16629,6 +16633,7 @@
  "overhaft": {
   "ba613f80093f": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -16636,6 +16641,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -16643,6 +16649,7 @@
  "overpair": {
   "51474c4a58be": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -16901,7 +16908,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -17056,6 +17062,7 @@
   ],
   "56d40d871302": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -17063,6 +17070,7 @@
   "816343cac209": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "b3c4e9347098": [
@@ -17303,7 +17311,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -17598,7 +17605,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -17756,6 +17762,7 @@
   ],
   "551848e311b8": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -17974,7 +17981,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -18132,6 +18138,7 @@
   ],
   "945202fe948b": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -18139,6 +18146,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -18357,7 +18365,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -18587,6 +18594,7 @@
  "pistolshot": {
   "038c1297251a": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ],
@@ -18803,7 +18811,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19174,7 +19181,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19332,6 +19338,7 @@
   ],
   "7570949ec933": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -19551,7 +19558,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19632,12 +19638,14 @@
   ],
   "e1bf8c687e31": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "be984b07b23c": [
@@ -19854,7 +19862,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19937,6 +19944,7 @@
  "play_recorder": {
   "33c42d861474": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "ef27fd77abbb": [
@@ -20152,7 +20160,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -20236,6 +20243,7 @@
  "play_tambourine": {
   "042303e85096": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "3e2d0a11ff54": [
@@ -20451,7 +20459,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -20847,7 +20854,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -21173,6 +21179,7 @@
   ],
   "ceaa60d5dc30": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "shield_round_daedric",
@@ -21397,7 +21404,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -21622,6 +21628,7 @@
   ],
   "5230e6a19d78": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -21631,6 +21638,7 @@
  "side1h": {
   "c27d47649a7a": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -21638,6 +21646,7 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -21645,6 +21654,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -21652,6 +21662,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -21664,6 +21675,7 @@
  "slash": {
   "33e034dc92b3": [
    "coif_neck",
+   "pauldrons_daedric",
    "shield_round_daedric",
    "under_chain"
   ],
@@ -21900,7 +21912,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -22345,7 +22356,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -22620,6 +22630,7 @@
   ],
   "86e2bcc28d17": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -22670,6 +22681,7 @@
  "swing2h": {
   "54f75fccfe1d": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ],
   "b2b1b74b2f6c": [
@@ -22926,7 +22938,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -23335,7 +23346,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -23496,12 +23506,14 @@
   ],
   "3b42e0b50e29": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -23509,6 +23521,7 @@
  "thrusthaft": {
   "f411c9010aff": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -23516,6 +23529,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "coif_neck",
+   "pauldrons_daedric",
    "slung_shield_kite_dwarven",
    "under_chain"
   ]
@@ -23523,6 +23537,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -23780,7 +23795,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -23922,6 +23936,7 @@
   ],
   "dcb9f5276167": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -24179,7 +24194,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -24321,6 +24335,7 @@
   ],
   "9f9d8ace3028": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -24578,7 +24593,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -24720,6 +24734,7 @@
   ],
   "86cdd2db0c5e": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -24937,7 +24952,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -25162,6 +25176,7 @@
   ],
   "c8e6b63913ce": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -25423,7 +25438,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -25683,6 +25697,7 @@
   ],
   "88f38e82ab71": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
@@ -25693,6 +25708,7 @@
   "4028646877f6": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "slung_shield_kite_dwarven",
    "under_chain"
@@ -25935,7 +25951,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -26304,7 +26319,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -26396,6 +26410,7 @@
   ],
   "9dbd541eafd4": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -26654,7 +26669,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -26809,6 +26823,7 @@
   ],
   "d52f8d862ecc": [
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -27051,7 +27066,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -27134,6 +27148,7 @@
   "97c888080be7": [
    "bow_short_mithril",
    "coif_neck",
+   "pauldrons_daedric",
    "under_chain"
   ]
  },
@@ -27357,7 +27372,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -27557,6 +27571,7 @@
   ],
   "8d7960bfed33": [
    "coif_neck",
+   "pauldrons_daedric",
    "sheath_dagger_elven",
    "sheath_staff_silver",
    "slung_shield_kite_dwarven",
