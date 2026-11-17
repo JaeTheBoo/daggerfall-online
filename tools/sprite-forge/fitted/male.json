@@ -26365,7 +26365,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -26381,7 +26380,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -26432,6 +26430,8 @@
   ],
   "9dbd541eafd4": [
    "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
    "under_ebony"
   ]
  },
@@ -26715,7 +26715,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -26767,7 +26766,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -26844,7 +26842,9 @@
    "cuirass_leather",
    "dagger_silver",
    "flail_orcish",
+   "priestess_robes_drape",
    "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
    "under_ebony"
   ]
  },
@@ -27113,7 +27113,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -27130,7 +27129,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -27170,6 +27168,8 @@
   ],
   "97c888080be7": [
    "cuirass_leather",
+   "priestess_robes_drape",
+   "short_skirt_drape",
    "under_ebony"
   ]
  },
@@ -27418,7 +27418,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -27511,7 +27510,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -27595,7 +27593,9 @@
   ],
   "8d7960bfed33": [
    "cuirass_leather",
+   "priestess_robes_drape",
    "sheath_crossbow_mithril_tower",
+   "short_skirt_drape",
    "under_ebony"
   ]
  }
