@@ -180,5 +180,5 @@ export default [
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-unsafe-negation': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   // generated and gitignored trees the lint paths above reach into
-  { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
+  { ignores: ['app/release/**', 'app/release-ptr/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
 ];

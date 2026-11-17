@@ -38,6 +38,12 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VSync off lifts Chromium's wait
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
+const { realmOf, gameUrl, acceptedOf, SERVICE_KEY } = require('./lib/realm.cjs');
+
+// A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
+// release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
+const REALM = realmOf({ pkg: require('./package.json') });
+if (REALM) process.env.DAGGER_NO_UPDATE_CHECK = '1';
 
 // DAGGER_USER_DATA points saves/config somewhere else - the probe's
 // door (tools/appShellProbe.mjs writes into a temp dir it can read
@@ -54,6 +60,8 @@ const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, r
 // created with, whatever the product is called on the outside.
 if (process.env.DAGGER_USER_DATA) app.setPath('userData', process.env.DAGGER_USER_DATA);
 else app.setPath('userData', path.join(app.getPath('appData'), 'Daggerfall JavaScript'));
+// a realm's copy keeps a folder of its own, so it shares no save, setting or session with the main app
+if (REALM && !process.env.DAGGER_USER_DATA) app.setPath('userData', path.join(app.getPath('appData'), REALM.userData));
 
 // GPU-BACKEND (2026-10-26): Vulkan on Windows, the player's opt-in (`graphicsBackend`), held on the default while a
 // failure is on record. The guard reads the renderer once the first window is up and relaunches on the default when
@@ -169,6 +177,16 @@ function openGame() {
 /** The version of the game this copy plays - the channel's, or the install's own. What the player is told they have,
  *  what a release is compared against, and what Play keeps as the last played. */
 const gameVersion = () => gameStore?.version() ?? app.getVersion();
+
+// A realm's game: each file the page asks for, from the realm's host, kept under userData.
+const { createRealmGame } = require('./lib/realmGame.cjs');
+const realmGame = REALM && isSingleInstance
+  ? createRealmGame({ root: path.join(app.getPath('userData'), 'Realm'), base: REALM.page, fetch: (url, init) => net.fetch(url, init) })
+  : null;
+app.on('will-quit', () => realmGame?.flush());
+const realmAnswer = (r) => (r.file
+  ? fileResponse(r.file, r.type ?? undefined)
+  : new Response(r.body ?? 'not found', r.body ? { headers: { 'Content-Type': r.type ?? 'application/octet-stream' } } : { status: r.status }));
 
 // The store opens before ready, and the GPU caches are turned here, before Chromium opens them, when they have grown
 // past their limit - never for an update alone (lib/gpuCacheTurn.cjs).
@@ -384,13 +402,18 @@ const MENU_PAD = app.isPackaged ? path.join(LAUNCHER_DIR, 'menuPad.js') : path.j
 // AUDIT BR5: the launcher's wordmark is the product's logo, and the logo is the GAME's own file
 // (src/assets/branding/dfo-online.png, BR5) - packed beside the launcher's page as the pad module is and read from
 // the source tree unpacked, so the launcher can never draw a logo the game does not.
+// The documents' versions a new account agrees to are the game's own (src/net/legalLaw.js), packed beside the shell's
+// modules and read from the source tree unpacked, so a realm's launcher never sends versions the game does not.
+const LEGAL_LAW = app.isPackaged ? path.join(__dirname, 'lib', 'legalLaw.js') : path.join(__dirname, '..', 'src', 'net', 'legalLaw.js');
 const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'dfo-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'dfo-online.png');
+/** A realm's copy shows the realm's own page where the launcher's page stands. */
+const launcherPageOf = (rel) => (REALM && rel === 'index.html' ? REALM.launcher : rel);
 async function serveLauncherFile(parts) {
   const p = parts.length === 1 && parts[0] === 'menuPad.js'
     ? MENU_PAD
     : parts.length === 1 && parts[0] === 'dfo-online.png'
       ? LAUNCHER_LOGO
-      : path.normalize(path.join(LAUNCHER_DIR, parts.length ? parts.join('/') : 'index.html'));
+      : path.normalize(path.join(LAUNCHER_DIR, launcherPageOf(parts.length ? parts.join('/') : 'index.html')));
   if (p !== MENU_PAD && p !== LAUNCHER_LOGO && !p.startsWith(LAUNCHER_DIR + path.sep)) return new Response('forbidden', { status: 403 });
   try {
     const body = await fs.promises.readFile(p);
@@ -428,6 +451,7 @@ function handleDagger(req) {
   // DA13: a version the channel brought is served by its own index - its own files, or the seed's where they are the
   // same - and a path it does not name is no file of the game's, whatever the seed holds (a file it removed). A
   // directory serves its index.html, as below.
+  if (realmGame) return realmGame.respond(rel).then(realmAnswer);
   const store = servingStore ?? gameStore;   // a private server plays the pinned game (hostingGame)
   if (store?.active()) {
     const file = store.resolve(rel) ?? store.resolve(`${rel}/index.html`);
@@ -1220,6 +1244,7 @@ function reloadOntoUpdate() {
 
 /** The menu's check, out loud - the game's own channel first, then the installer's path on its transport (DA7). */
 async function checkForUpdatesLoudly() {
+  if (REALM) { tellBox({ type: 'info', message: `${REALM.title} is up to date`, detail: 'This app reads the game from the test realm each time it starts.' }); return undefined; }
   const g = await askGame();
   if (g === 'installer') return currentUpdateTransport() === 'updater' ? checkForUpdatesViaUpdater() : checkForUpdates();
   const stays = 'your saves, settings and ARENA2 path all stay where they are.';
@@ -1526,7 +1551,7 @@ async function createWindow({ onShown = null } = {}) {
   const devUrl = process.env.DAGGER_DEV_URL;
   if (devUrl) { await win.loadURL(devUrl); return win; }
 
-  if (!fs.existsSync(path.join(DIST, 'play', 'index.html'))) {
+  if (!REALM && !fs.existsSync(path.join(DIST, 'play', 'index.html'))) {
     dialog.showErrorBox('No build found',
       `The game build is missing (${DIST}).\nRun \`npm run build\` at the repository root first.`);
     app.quit();
@@ -1569,6 +1594,11 @@ async function createWindow({ onShown = null } = {}) {
     restarting = true;
     win.webContents.forcefullyCrashRenderer();
   });
+  if (REALM) {
+    await win.loadURL(gameUrl(REALM));
+    if (arena2Dir && !win.isDestroyed() && await clearIngestIfPending(win.webContents) && !win.isDestroyed()) win.reload();
+    return win;
+  }
   gameStore?.bootStarting();
   await win.loadURL('dagger://game/play/index.html');
   // a boot that serves a folder clears the copy a pick asked to be cleared (a game on the in-page picker keeps its own)
@@ -1595,6 +1625,7 @@ const LAUNCHER_LINKS = Object.freeze({
   discord: 'https://discord.gg/jM2JdwSM8w',
   // the landing page's own link for the game files a Mac player can get (L5-3)
   zip: 'https://forums.dfworkshop.net/viewtopic.php?t=2360',
+  ...(REALM ? REALM.links : {}),
 });
 
 /** The open launcher: its window, its state, and how many of its dialogs
@@ -1650,9 +1681,42 @@ function openLauncherWindow() {
   return win;
 }
 
+// A realm's launcher signs the player in before Play (lib/realmSignIn.cjs): made with the launcher, kept for the run.
+let realmSign = null;
+/** What a realm's launcher says it plays: the build the realm's host last served, where one has been read. */
+const realmVersion = () => `PTR ${String(realmGame?.tag() ?? '').slice(0, 10)}`.trim();
+function openRealmSign() {
+  if (!REALM || realmSign) return;
+  const { createFileStorage } = require('./lib/fileStorage.cjs');
+  const { createRealmSign } = require('./lib/realmSignIn.cjs');
+  const storage = createFileStorage(app.getPath('userData'));
+  // the game reads the realm's account service from where it keeps its own settings
+  try { storage.setItem(SERVICE_KEY, REALM.service); } catch { /* the page's own script says it too */ }
+  realmSign = createRealmSign({
+    via: { fetch: (url, init) => net.fetch(url, init), base: REALM.service },
+    storage,
+    title: REALM.title,
+    label: `${REALM.product} (${process.platform === 'win32' ? 'Windows' : process.platform === 'darwin' ? 'macOS' : 'Linux'})`,
+    accepted: () => fs.promises.readFile(LEGAL_LAW, 'utf8').then(acceptedOf, () => null),
+    open: (url) => { shell.openExternal(url); },
+    changed: () => renderLauncher(),
+  });
+  realmSign.start();
+}
+
+/** A realm's own presses, and Play held until its sign-in. True where the launcher's own switch hears the press. */
+function realmHears(action, arg) {
+  if (action === 'realm-sign-in') realmSign.signIn(arg === true);
+  else if (action === 'realm-open') realmSign.openAgain();
+  else if (action === 'realm-again') realmSign.again();
+  else if (action === 'realm-sign-out') realmSign.signOut();
+  else return action !== 'play' || realmSign.signedIn();
+  return false;
+}
+
 function renderLauncher() {
   const w = launcher?.win;
-  if (w && !w.isDestroyed()) w.webContents.send('launcher:view', viewOf(launcher.state));
+  if (w && !w.isDestroyed()) w.webContents.send('launcher:view', realmSign ? { ...viewOf(launcher.state), version: realmVersion(), realm: realmSign.view() } : viewOf(launcher.state));
 }
 
 /** One event into the launcher; the state moves, the window redraws, and
@@ -1923,6 +1987,7 @@ function runLauncher() {
       backend: process.platform === 'win32' ? backendOption(app.getPath('userData'), BACKEND_LAUNCH) : null,
     }),
   };
+  openRealmSign();
   buildMenu();
   if (checkEnabled) {
     startLaunchCheck();
@@ -1963,6 +2028,7 @@ ipcMain.on('launcher:ready', (e) => { if (fromLauncher(e)) renderLauncher(); });
 ipcMain.on('launcher:act', async (e, msg) => {
   if (!fromLauncher(e)) return;
   const { action, arg } = msg ?? {};
+  if (realmSign && !realmHears(action, arg)) return;
   const st = launcher.state;
   switch (action) {
     case 'play': launcherDispatch({ type: 'play' }); break;
