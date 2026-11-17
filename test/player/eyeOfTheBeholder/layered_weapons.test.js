@@ -890,7 +890,7 @@ test('AUDIT the hands: a spell hand keeps its weapon readied too; a shot is the 
   assert.equal(layeredSprite('MoveMelee', 1, 0, 4, L({ weapon: 'ls7' }), false).pair, null);
   // the hands as a clip starts, for all of it - mine and a walker's
   const peerSrc = readFileSync(new URL('../../../src/net/peer/peerRiders.js', import.meta.url), 'utf8');
-  assert.match(peerSrc, /i: 0, hands: lgBody \? walkerHeld\(peer\.look, pose\) : null \}/, 'a worn-armour walker\'s alone');
+  assert.match(peerSrc, /i: 0, hands: lgBody \? walkerHeld\(peer\.look, pose\) : null, stroke: /, 'a worn-armour walker\'s alone, beside its blow\'s stroke');
   assert.match(peerSrc, /\.\.\.\(r\.shot\?\.hands \?\? walkerHeld\(peer\.look, pose\)\)/);
   // a walker's cast is the same look as its stance: its pictures go together
   assert.equal(spriteLookOf({ key: 'LA:male:c:7-2:lll@0!3' }), spriteLookOf({ key: 'LA:male:c:2-0:lll@0' }));
