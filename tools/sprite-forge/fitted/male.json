@@ -9250,7 +9250,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -9261,7 +9260,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -9511,6 +9509,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ]
@@ -9550,7 +9550,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -9561,7 +9560,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -9811,12 +9809,16 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_thunderlock_gilded",
@@ -9856,7 +9858,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -9867,7 +9868,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10272,7 +10272,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -10283,7 +10282,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10533,12 +10531,16 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ],
@@ -10576,7 +10578,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -10587,7 +10588,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10872,7 +10872,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -10883,7 +10882,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -11275,6 +11273,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -11359,7 +11359,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -11370,7 +11369,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -11755,6 +11753,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -11797,7 +11797,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -11808,7 +11807,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -12193,6 +12191,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -12235,7 +12235,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -12246,7 +12245,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -12631,6 +12629,8 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -12641,6 +12641,8 @@
  "hurt": {
   "37135b01b2d3": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -12692,7 +12694,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -12703,7 +12704,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -13166,6 +13166,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -13225,7 +13227,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -13236,7 +13237,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -13600,7 +13600,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -13611,7 +13610,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -13870,6 +13868,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ]
@@ -13919,7 +13919,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -13930,7 +13929,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -14387,6 +14385,8 @@
   ],
   "bec2f92506de": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -14450,7 +14450,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -14461,7 +14460,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -14790,6 +14788,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -14831,7 +14831,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -14842,7 +14841,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -15101,6 +15099,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ]
@@ -15150,6 +15150,8 @@
  "jump": {
   "51d07517f171": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "dagger_steel_l",
    "face_hooded",
    "hair_tied_plated_cloaked",
@@ -15202,7 +15204,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -15213,7 +15214,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -15832,7 +15832,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -15843,7 +15842,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -16235,6 +16233,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -16244,6 +16244,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sword_mithril"
@@ -16282,7 +16284,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -16293,7 +16294,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -16632,6 +16632,8 @@
  "over1h": {
   "eb7f144f99a9": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -16642,6 +16644,8 @@
  "overhaft": {
   "ba613f80093f": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -16650,6 +16654,8 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -16659,6 +16665,8 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "dagger_steel_l",
    "face_hooded",
    "hair_tied_plated_cloaked",
@@ -16711,7 +16719,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -16722,7 +16729,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -17073,6 +17079,8 @@
   ],
   "56d40d871302": [
    "axe_silver",
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
    "sheath_pistolet_l",
@@ -17081,6 +17089,8 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "casual_cloak_plated",
+   "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked"
   ],
@@ -17138,7 +17148,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -17149,7 +17158,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
