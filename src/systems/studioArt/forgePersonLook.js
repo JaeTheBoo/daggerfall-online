@@ -26,10 +26,11 @@ const VIEWS = 5;
 /** Each move's keyed frames where the index has none (tools/sprite-forge/layers.py ANIMS). */
 const FRAMES = Object.freeze({ idle: 1, walk: 4, hurt: 1, spell: 4, death: 6, fallen: 1, block: 1, thrust: 6, guard: 1,
   march: 4, slash: 6, twinguard: 1, twinmarch: 4, twinslash: 6, horseidle: 1, horsewalk: 8, horsegallop: 8, idle_bow: 1,
-  walk_bow: 4, hurt_bow: 1, cast: 4, benchidle: 1, benchdrive: 4 });
-/** A class record's moves as the weapon worn plays them: a staff's and a bow's at rest are the body's own. */
+  walk_bow: 4, hurt_bow: 1, bowready: 1, bowwalk: 4, cast: 4, benchidle: 1, benchdrive: 4 });
+/** A class record's moves as the weapon worn plays them: a staff's, a bow's at rest and a bow's own hold are the body's
+ *  own. */
 const WORN_MOVE = Object.freeze({ walk: 'walk', idle: 'idle', hurt: 'hurt', walk_staff: 'walk', idle_staff: 'idle',
-  hurt_staff: 'hurt', walk_bow: 'walk', idle_bow: 'idle', hurt_bow: 'hurt' });
+  hurt_staff: 'hurt', walk_bow: 'walk', idle_bow: 'idle', hurt_bow: 'hurt', bowwalk: 'walk', bowready: 'idle' });
 /** The shield's moves for a class record's, and the twin blades'. */
 const SHIELD_MOVES = Object.freeze({ walk: 'march', idle: 'guard', attack_sword: 'slash' });
 const TWIN_MOVES = Object.freeze({ walk: 'twinmarch', idle: 'twinguard', attack_sword: 'twinslash' });

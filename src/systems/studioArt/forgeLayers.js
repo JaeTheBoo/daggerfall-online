@@ -148,8 +148,15 @@ export function mountedAnims(body, looks = LOOKS) {
  *  crossbow in hand plays instead - the bow in the left fist, the right hand empty (forgeDressed.js dressedLook). */
 export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
   idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow' });
-/** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall as any weapon is. */
-const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen', CROSSBOW_RUN]);   // a crossbow's sprint too
+/** A bow's own holds (tools/sprite-forge/bowhold.py), a bow's alone: its combat hold and its walk, both hands on the
+ *  bow and the string drawn part way, played where the bow at rest would be once the bow is drawn in them. A crossbow
+ *  and a torch keep the bow at rest (AT_REST). */
+export const BOW_HOLD = Object.freeze({ walk: 'bowwalk', idle: 'bowready', walk_staff: 'bowwalk', idle_staff: 'bowready' });
+/** A bow's own sprint: the bow level in the left fist, an arrow in the right (bowhold.py). */
+export const BOW_RUN = 'bowrun';
+/** Where a look's own bow is in hand outside the bow's frames: at rest, in its own holds, and let fall as any weapon
+ *  is; a crossbow's sprint and a bow's too. */
+const BOW_HELD = new Set([...Object.values(AT_REST), ...Object.values(BOW_HOLD), 'death', 'fallen', CROSSBOW_RUN, BOW_RUN]);
 
 /** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames (a look's
  *  own bow at rest, in its fall and a crossbow in its sprint, where the body draws it there), else its staff or its

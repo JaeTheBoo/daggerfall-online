@@ -14,7 +14,7 @@ import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { shortSwordLayer } from './forgeShortSwords.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, frameMaker, LAYER_DIR, AT_REST, HORSE_LAYER, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, frameMaker, LAYER_DIR, AT_REST, BOW_HOLD, HORSE_LAYER, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
 import { BLOW_STROKES, DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, blowDrawn, blowMove, blowRecords, holdOf, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
@@ -57,7 +57,9 @@ export function heldWeaponLayer(item, drawn) {
 
 /** What a character wears and holds on class archive `base`'s body and records: its armour and clothes (wornLook; the
  *  left hand's sheathed unless a brace holds it), each dyed; the right hand's gun (forgeGuns.js), bow, crossbow, staff
- *  or blade. A bow at rest is in the left fist (AT_REST); a blade in an axe's class swings as the sword does. `race`
+ *  or blade. A bow at rest is in the left fist (AT_REST), and a bow (not a crossbow) is held in both hands in its own
+ *  hold and walk where every layer of the look is drawn there (BOW_HOLD); a blade in an axe's class swings as the sword
+ *  does. `race`
  *  its race, `face` (0..9) its hair (forgeHair.js), hung for the armour and cloak worn. Null with no class look.
  *  @param {number} base @param {any} slots an equip table's slots
  *  @param {{ race?: string | null, face?: number | null, looks?: any }} [o] */
@@ -83,7 +85,11 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
     out.bow = bow;
     const dye = forgeBowDye(bow) ?? forgeCrossbowDye();
     if (dye != null) out.dyes[bow] = dye;
+    const skin = out.race && drawn[`body_${out.race}`] ? `body_${out.race}` : 'body';   // a race's own body where drawn
+    const layers = [bow, skin, ...out.gear, ...(out.hair ? [out.hair.layer] : [])];
     const rest = (/** @type {any} */ rec) => {
+      const own = forgeBowLayerOf(right) ? BOW_HOLD[/** @type {keyof typeof BOW_HOLD} */ (rec.anim)] : null;
+      if (own && layers.every((layer) => drawn[layer]?.includes(own))) return { ...rec, anim: own };
       const twin = AT_REST[/** @type {keyof typeof AT_REST} */ (rec.anim)];
       return twin && drawn[bow].includes(twin) ? { ...rec, anim: twin } : rec;
     };

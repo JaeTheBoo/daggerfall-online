@@ -14,13 +14,14 @@ import { mobileOrientation } from '../../characters/mobile/mobileUnit.js';
 import { mobileBillboardSize } from '../../world/rmbFlats.js';
 import { GUN_RUNS, CROSSBOW_RUN } from '../../systems/studioArt/forgeGuns.js';
 import { BODY_MOVES } from '../../systems/studioArt/forgeBodyMoves.js';
+import { BOW_HOLD, BOW_RUN } from '../../systems/studioArt/forgeLayers.js';
 
 /** The class records' moves, each its first record (the front view) in a class archive: five views each. */
 export const CLASS_MOVES = Object.freeze({ walk: 0, attack: 5, hurt: 10, idle: 15, spell: 20 });
 /** Every move the forge draws of anyone: a foe's own moves, the body's moves and the runs the code names, and every
  *  body's animations the looks list. A move named in code before its art is drawn is offered too. */
 export const OWN_ANIMS = Object.freeze([...new Set([...Object.keys(FORGE_MOVES), ...BODY_MOVES, ...Object.values(GUN_RUNS), CROSSBOW_RUN,
-  ...Object.values(/** @type {Record<string, { anims: Record<string, any> }>} */ (LOOKS.bodies)).flatMap((body) => Object.keys(body.anims))])].sort());
+  BOW_RUN, ...Object.values(BOW_HOLD), ...Object.values(/** @type {Record<string, { anims: Record<string, any> }>} */ (LOOKS.bodies)).flatMap((body) => Object.keys(body.anims))])].sort());
 /** The whole move list the panel offers: the class records' moves, then the forge's own. */
 export const FIGURE_MOVES = Object.freeze([...Object.keys(CLASS_MOVES), ...OWN_ANIMS.filter((move) => !Object.hasOwn(CLASS_MOVES, move))]);
 /** Moves played once and held, then begun again; any other loops. */

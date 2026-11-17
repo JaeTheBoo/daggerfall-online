@@ -75,6 +75,7 @@ test('the move list covers every move the forge draws: a foe\'s own, every body\
   const moves = new Set(FIGURE_MOVES);
   assert.equal(moves.size, FIGURE_MOVES.length, 'each move once');
   const want = [...Object.keys(CLASS_MOVES), ...Object.keys(FORGE_MOVES), ...BODY_MOVES, ...Object.values(GUN_RUNS), CROSSBOW_RUN, 'slash',
+    'bowready', 'bowwalk', 'bowrun',
     ...Object.values(LOOKS.bodies).flatMap((body) => Object.keys(body.anims))];
   for (const move of want) assert.ok(moves.has(move), move);
   for (const move of ['thrust', 'chop', 'swing2h', 'attack', 'gunrun', 'pistolrun', 'bracerun', 'parry', 'warcry', 'breathe', 'death']) assert.ok(moves.has(move), move);

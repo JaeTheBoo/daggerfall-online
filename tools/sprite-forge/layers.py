@@ -36,6 +36,7 @@ import fit  # noqa: E402
 import forge  # noqa: E402
 import materials  # noqa: E402
 import model  # noqa: E402
+import bowhold  # noqa: E402
 import bows  # noqa: E402
 from gear import (BENT, BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow,  # noqa: E402
                   build_crossbow, build_metal_bow, build_axe, build_sparks, build_staff, build_sword,  # noqa: E402
@@ -154,7 +155,7 @@ def class_records(archive):
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **blows.BLOWS, **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **driving.DRIVE, **people.PEOPLE, **gunplay.GUNPLAY,
-         **agility.MOVES, **casting.CAST}
+         **agility.MOVES, **casting.CAST, **bowhold.ANIMS}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
@@ -235,8 +236,8 @@ def weapon_anims(weapon):
         return list(torch3p.ANIMS)
     if weapon in CROSSBOW_LAYERS:   # and carried at port arms in its own sprint (gunplay.py `xbowrun`)
         return ['bow', *BOW_REST, 'death', 'fallen', 'xbowrun']
-    if weapon in BOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
-        return ['bow', *BOW_REST, 'death', 'fallen']
+    if weapon in BOW_LAYERS:   # in hand at rest too, let fall as any weapon is, and in its own holds (bowhold.py)
+        return ['bow', *BOW_REST, 'death', 'fallen', *bowhold.ANIMS]
     if weapon == 'bow':
         return ['bow']
     if weapon == 'spark':   # and in the player's own cast (casting.py)
@@ -249,6 +250,7 @@ def weapon_anims(weapon):
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
             and a not in gunplay.GUNPLAY   # a gun's moves hold the gun alone
             and a not in riding.RIDE and a not in BOW_REST   # a rider's fists are on the reins; at rest, the bow's
+            and a not in bowhold.ANIMS   # and in its own holds
             and a not in driving.DRIVE   # and a driver's
             and a not in agility.BARE   # a climber's hands are on the wall
             and a not in casting.CAST   # a player casts with the weapon put away

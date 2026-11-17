@@ -6,7 +6,7 @@
 // is drawn and both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows
 // the picture it shows without the move. DFU draws no player in the world, so these are the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
-import { layerPath, lookAs, beastOf, heldLayerOf, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
+import { layerPath, lookAs, beastOf, heldLayerOf, TORCH_LAYER, SPARK_LAYER, BOW_RUN } from './forgeLayers.js';
 import { GUN_RUNS, CROSSBOW_RUN } from './forgeGuns.js';
 
 /** The views a move is drawn from, front to back. */
@@ -25,30 +25,34 @@ export const bodyMoveHeld = (anim) => HELD_AND_WORN.includes(anim);
 
 /** Whether a look holds a crossbow (forgeDressed.js lays it in `bow`). @param {any} look */
 const holdsCrossbow = (look) => /^crossbow_/.test(look?.bow ?? '');
+/** Whether a look holds a bow of the forge's own, a metal's (the class layer `bow` is Daggerfall's). @param {any} look */
+const holdsBow = (look) => /^bow_/.test(look?.bow ?? '');
 
 /**
- * The animation a look draws for body move `anim`: held, a gun's run is its sprint and a crossbow's its own
- * (forgeGuns.js GUN_RUNS, CROSSBOW_RUN), as a blade's run would swing either about; else the move itself.
+ * The animation a look draws for body move `anim`: held, a gun's run is its sprint, a crossbow's its own and a bow's
+ * its own (forgeGuns.js GUN_RUNS, CROSSBOW_RUN; forgeLayers.js BOW_RUN), as a blade's run would swing either about;
+ * else the move itself.
  * @param {any} look @param {string} anim @param {boolean} worn
  */
 export function bodyMoveDrawn(look, anim, worn) {
   if (worn || anim !== 'run') return anim;
   if (look?.gun) return GUN_RUNS[/** @type {'rifle'} */ (look.gun)] ?? anim;
+  if (holdsBow(look)) return BOW_RUN;
   return holdsCrossbow(look) ? CROSSBOW_RUN : anim;
 }
 
 /**
  * Whether a person's look plays body move `move`, with the weapon put away (`worn`) or held. Every layer the look
  * stacks there must be drawn in the move and both its strips listed: its body (a beast race's own too), its hair, each
- * piece worn (a weapon worn on the body as well), the weapon in hand and the left fist's. A bow has no twin at rest in
- * these moves, so a look holding one plays them worn alone. A beast's face the index never draws is none, as
+ * piece worn (a weapon worn on the body as well), the weapon in hand and the left fist's. A bow or a crossbow is held
+ * in its own sprint alone, so a look holding one plays the other moves worn alone. A beast's face the index never draws is none, as
  * forgeDressed.js dressedWhole reads it. On the wall a torch is not drawn, so it never keeps a look off the climb.
  * @param {any} look @param {string} move @param {boolean} worn @param {Set<string> | null | undefined} listed
  */
 export function bodyMovePlays(look, move, worn, listed, looks = LOOKS) {
   const own = looks.bodies?.[look?.body];
   const anim = bodyMoveDrawn(look, move, worn);
-  const bow = look?.bow && !(anim !== move && holdsCrossbow(look));   // a bow is never held in a body move
+  const bow = look?.bow && !(anim !== move && (holdsCrossbow(look) || holdsBow(look)));   // held in its own sprint alone
   if (!listed || !own?.anims?.[anim] || look.mounted || (!worn && (bow || !bodyMoveHeld(move)))) return false;
   const drawn = own.layers ?? {};
   const has = (/** @type {string} */ layer) => !!drawn[layer]?.includes(anim) &&

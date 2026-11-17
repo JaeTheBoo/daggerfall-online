@@ -249,6 +249,13 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`XBOW_AIM`). Hurt, the bow is flung out in the left fist and the empty right arm is flung out too. In the parry, the
   war cry and the breathing it is held where the captured left hand is. Daggerfall's archers carry a sword between
   shots; this is the owner's departure.
+- **The bow's own holds.** A bow, never a crossbow, has a combat hold of its own (`bowhold.py`). In `bowready` both
+  hands are on the bow, the arrow nocked and the string drawn back part way (`DRAW`). The body is bladed, the left
+  shoulder toward the target (`TURN`). The bow is held low before the left hip and canted (`CANT`), its arrow ahead and
+  down (`PITCH`), the string fist by the right hip. `bowwalk` carries the hold over the march's legs. `bowrun` is the
+  bow's sprint: the captured run, the bow level beside the left hip, top ahead, and an arrow in the right fist. A long
+  bow upright in a swinging fist would strike the ground, and the captured fist swings across the legs, so the fist
+  keeps out beside the hip (`OUT_X`).
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
@@ -510,8 +517,9 @@ under a hundredth of the swing. An axe held where the class swings a sword is sw
 drawn as the class looks draw it.
 
 A bow or a crossbow is held at rest in the left fist. The look's walk, idle and hurt records, and its parry, war cry
-and breathing, play their twins at rest (`forgeLayers.js` `AT_REST`) wherever the body draws that bow so. It falls
-with the body, and the class weapon keeps its swing in the attack.
+and breathing, play their twins at rest (`forgeLayers.js` `AT_REST`) wherever the body draws that bow so. A bow's walk
+and idle play its own hold instead (`BOW_HOLD`), once every layer of the look is drawn there. It falls with the body,
+and the class weapon keeps its swing in the attack.
 
 Each distinct look gets an archive pair when first asked (`dressedArchive`): its records at an even number past 70000
 (`forgeMoves.js` `DRESSED_ARCHIVE`), the forge's own moves at the odd one beside it. Its frames are composed when first
@@ -622,13 +630,14 @@ are drawn with the weapon held and with it put away; the climb with it put away 
 
 A look plays a move, held or worn, only where every layer it stacks there is drawn in the index and both its strips
 are listed (`bodyMovePlays`): its body (a beast race's own), its hair, every piece worn (a sheath, a scabbard, a slung
-shield and a quiver too), the weapon in hand and the left fist's. A bow has no twin at rest in them, so a look holding
-one plays them worn alone. `personArchive` hands the studio's listing to `personDressLook`, which adds each move drawn
+shield and a quiver too), the weapon in hand and the left fist's. A bow or a crossbow is held in its own sprint alone,
+so a look holding one plays the other moves worn alone. `personArchive` hands the studio's listing to `personDressLook`, which adds each move drawn
 whole after every other record (`bodyMoveEntries`). A move half drawn is left out: `dressedWhole` never asks for one,
 so the look keeps its whole archive and shows the picture it shows without the move. A class look's own list never
 carries one in (`dressedLook`), and the look's key follows the moves it plays.
 
-Held, a gun's run is its own sprint and a crossbow's its own port arms (`bodyMoveDrawn`, gunplay.py `RUNS`).
+Held, a gun's run is its own sprint, a crossbow's its own port arms and a bow's its own sprint (`bodyMoveDrawn`,
+gunplay.py `RUNS`, `forgeLayers.js` `BOW_RUN`).
 Each plays as the run (`as`), so the player, the others and a running foe ask for it by that name.
 
 Which move shows is one law for my sprite and the others' (`eotbMoves.js` `spriteMoveOf`), read off the motion bag
@@ -1808,7 +1817,8 @@ the run's, from the forge's held layers.
 
 `--anims walk_bow,idle_bow,hurt_bow,parry_bow,warcry_bow,breathe_bow` renders the bow at rest (`layers.py`
 `BOW_REST`). Its first run sets their cells, so it holds the body, every bow and crossbow and the quiver. Every
-piece a look may wear is drawn in them too, as in the walk.
+piece a look may wear is drawn in them too, as in the walk. `--anims bowready,bowwalk,bowrun` renders a bow's own
+holds (`bowhold.py`) the same way: every bow, never a crossbow, the quiver rigid and every worn piece.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
@@ -2010,7 +2020,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired; FB7 - a bow or a
-  crossbow at rest, its twins' records and moves, its fall, and the class weapon's swing
+  crossbow at rest, its twins' records and moves, its fall, and the class weapon's swing; FB8 - a bow's own hold, walk
+  and sprint where its whole look is drawn there, a crossbow's rest kept
 - `src/systems/studioArt/forgeDressed.js`, `src/characters/enemy/foeWeapon.js`, `src/characters/foeBodies.js`
   `foeSpriteDress` - a character drawn in what they wear; `test/systems/studioArt/forge_dressed.test.js` - the held
   weapon, the look, its gate, its archives, a foe dressed and its fall

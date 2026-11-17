@@ -11,7 +11,8 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import {
   FORGE_BOWS_ARCHIVE, FORGE_BOWS_LAST, FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye, forgeBowLayerOf, isForgeBowArchive,
 } from '../../../src/systems/studioArt/forgeBows.js';
-import { forgeLookEntries, forgeLayerFile, heldLayerOf, layerPath, layersOf, AT_REST, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLookEntries, forgeLayerFile, heldLayerOf, layerPath, layersOf, AT_REST, BOW_HOLD, BOW_RUN, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { bodyMoveDrawn, bodyMovePlays } from '../../../src/systems/studioArt/forgeBodyMoves.js';
 import { dressedLook } from '../../../src/systems/studioArt/forgeDressed.js';
 import { recordAnims } from '../../../tools/forgeCanvas.mjs';
 import { createCrossbow } from '../../../src/systems/crossbow.js';
@@ -165,5 +166,33 @@ test('FB7: a bow or a crossbow in hand is held at rest in the left fist: walk, i
   assert.deepEqual(unrest.records.map((/** @type {any} */ rec) => rec.anim), ['walk', 'idle', 'hurt', 'attack_sword', 'bow'], 'a body with no bow at rest carries the class weapon as before');
   assert.equal(heldLayerOf({ ...index.looks[482], bow: 'bow_long_ebony' }, 'walk', index), 'sword', 'a class look keeps Daggerfall\'s sword between shots');
   assert.equal(forgeLayerFile('forge/layers/male/body_walk_bow.png', index)?.anim, 'walk_bow', 'a twin\'s strip, not the bow\'s');
-  assert.deepEqual(recordAnims({ weapon: 'sword' }, { anim: 'walk' }), ['walk', 'walk_bow'], 'a record\'s canvas holds its twin at rest');
+  assert.deepEqual(recordAnims({ weapon: 'sword' }, { anim: 'walk' }), ['walk', 'walk_bow', 'bowwalk'], 'a record\'s canvas holds its twins');
+});
+
+test('FB8: a bow, not a crossbow, is held in both hands in its own hold, walk and sprint where its whole look is drawn there, else at rest', () => {
+  const OWN = [...new Set(Object.values(BOW_HOLD))];
+  const index = restIndex(['bow', 'death', 'fallen', ...REST, ...OWN, BOW_RUN]);
+  const male = index.bodies.male;
+  for (const anim of [...OWN, BOW_RUN, 'run']) male.anims[anim] = { frames: 1, cell: [4, 3], root: [2, 2] };
+  male.layers.body = [...male.layers.body, ...OWN, BOW_RUN, 'run'];
+  male.layers.crossbow_steel = ['bow', 'death', 'fallen', ...REST];
+  male.layers.quiver = [...male.layers.quiver, ...OWN, BOW_RUN];
+  const slots = (/** @type {any} */ right) => Object.assign([], { [EQUIP_SLOTS.RightHand]: right });
+  const look = dressedLook(482, slots(bow(130, 'Ebony')), { looks: index });
+  assert.deepEqual(look.records.map((/** @type {any} */ rec) => rec.anim), ['bowwalk', 'bowready', 'hurt_bow', 'attack_sword', 'bow']);
+  for (const anim of [...OWN, BOW_RUN]) assert.equal(heldLayerOf(look, anim, index), 'bow_long_ebony', anim);
+  assert.deepEqual(layersOf(look, 'bowwalk', index), ['body', 'quiver', 'bow_long_ebony'], 'the quiver stays');
+  const crossbow = dressedLook(482, slots(createCrossbow({ material: 1 })), { looks: index });
+  assert.deepEqual(crossbow.records.map((/** @type {any} */ rec) => rec.anim), ['walk_bow', 'idle_bow', 'hurt_bow', 'attack_sword', 'bow'], 'a crossbow keeps the bow at rest');
+  // a layer of the look not yet drawn in the hold keeps the bow at rest, so no look is left half drawn
+  male.layers.quiver = male.layers.quiver.filter((anim) => !OWN.includes(anim));
+  const half = dressedLook(482, slots(bow(130, 'Ebony')), { looks: index });
+  assert.deepEqual(half.records.map((/** @type {any} */ rec) => rec.anim), ['walk_bow', 'idle_bow', 'hurt_bow', 'attack_sword', 'bow']);
+  // held, a bow's run is its own sprint; put away it is the run
+  assert.equal(bodyMoveDrawn(look, 'run', false), BOW_RUN);
+  assert.equal(bodyMoveDrawn(look, 'run', true), 'run');
+  assert.equal(bodyMoveDrawn(crossbow, 'run', false), 'xbowrun');
+  const listed = new Set(['body', 'quiver', 'bow_long_ebony'].flatMap((layer) => [layerPath('male', layer, BOW_RUN), layerPath('male', layer, BOW_RUN, true)]));
+  assert.ok(bodyMovePlays(look, 'run', false, listed, index), 'a bow held plays its own sprint once drawn');
+  assert.ok(!bodyMovePlays(look, 'run', false, new Set(), index), 'and not before its strips are listed');
 });
