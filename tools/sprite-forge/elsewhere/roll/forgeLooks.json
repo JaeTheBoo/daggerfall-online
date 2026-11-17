@@ -54,6 +54,19 @@
       ]
      }
     },
+    "boots_adamantium": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
     "boots_elven": {
      "roll": {
       "cell": [
@@ -523,6 +536,19 @@
      }
     },
     "helm": {
+     "roll": {
+      "cell": [
+       149,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       99
+      ]
+     }
+    },
+    "helm_adamantium": {
      "roll": {
       "cell": [
        149,
@@ -1055,6 +1081,9 @@
     "boots": [
      "roll"
     ],
+    "boots_adamantium": [
+     "roll"
+    ],
     "boots_chain": [
      "roll"
     ],
@@ -1160,6 +1189,9 @@
     "cuirass": [
      "roll"
     ],
+    "cuirass_adamantium": [
+     "roll"
+    ],
     "cuirass_chain": [
      "roll"
     ],
@@ -1221,6 +1253,9 @@
      "roll"
     ],
     "face": [
+     "roll"
+    ],
+    "face_adamantium": [
      "roll"
     ],
     "face_chain": [
@@ -1298,6 +1333,9 @@
     "formal_tunic_plated": [
      "roll"
     ],
+    "gauntlets_adamantium": [
+     "roll"
+    ],
     "gauntlets_chain": [
      "roll"
     ],
@@ -1320,6 +1358,9 @@
      "roll"
     ],
     "gauntlets_steel": [
+     "roll"
+    ],
+    "greaves_adamantium": [
      "roll"
     ],
     "greaves_chain": [
@@ -1347,6 +1388,9 @@
      "roll"
     ],
     "helm": [
+     "roll"
+    ],
+    "helm_adamantium": [
      "roll"
     ],
     "helm_chain": [
@@ -1464,6 +1508,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_adamantium": [
      "roll"
     ],
     "pauldrons_dwarven": [
@@ -1616,6 +1663,9 @@
     "toga_plated": [
      "roll"
     ],
+    "under_adamantium": [
+     "roll"
+    ],
     "under_chain": [
      "roll"
     ],
@@ -1659,6 +1709,7 @@
   }
  },
  "cover": {
+  "boots_adamantium": 0.07,
   "boots_chain": 0.07,
   "boots_dwarven": 0.07,
   "boots_elven": 0.07,
@@ -1667,6 +1718,7 @@
   "boots_mithril": 0.07,
   "boots_silver": 0.07,
   "boots_steel": 0.07,
+  "cuirass_adamantium": 0.07,
   "cuirass_chain": 0.07,
   "cuirass_dwarven": 0.07,
   "cuirass_elven": 0.07,
@@ -1675,6 +1727,7 @@
   "cuirass_mithril": 0.07,
   "cuirass_silver": 0.07,
   "cuirass_steel": 0.07,
+  "gauntlets_adamantium": 0.07,
   "gauntlets_chain": 0.07,
   "gauntlets_dwarven": 0.07,
   "gauntlets_elven": 0.07,
@@ -1683,6 +1736,7 @@
   "gauntlets_mithril": 0.07,
   "gauntlets_silver": 0.07,
   "gauntlets_steel": 0.07,
+  "greaves_adamantium": 0.07,
   "greaves_chain": 0.07,
   "greaves_dwarven": 0.07,
   "greaves_elven": 0.07,
@@ -1691,6 +1745,7 @@
   "greaves_mithril": 0.07,
   "greaves_silver": 0.07,
   "greaves_steel": 0.07,
+  "helm_adamantium": 0.07,
   "helm_chain": 0.07,
   "helm_dwarven": 0.07,
   "helm_elven": 0.07,
@@ -1699,6 +1754,7 @@
   "helm_mithril": 0.07,
   "helm_silver": 0.07,
   "helm_steel": 0.07,
+  "pauldrons_adamantium": 0.07,
   "pauldrons_dwarven": 0.07,
   "pauldrons_elven": 0.07,
   "pauldrons_iron": 0.07,
@@ -1718,6 +1774,7 @@
   "armbands",
   "belt",
   "boots",
+  "boots_adamantium",
   "boots_chain",
   "boots_dwarven",
   "boots_elven",
@@ -1747,6 +1804,7 @@
   "casual_pants",
   "challenger_straps",
   "champion_straps",
+  "cuirass_adamantium",
   "cuirass_chain",
   "cuirass_dwarven",
   "cuirass_elven",
@@ -1783,6 +1841,7 @@
   "formal_tunic",
   "formal_tunic_drape",
   "formal_tunic_plated",
+  "gauntlets_adamantium",
   "gauntlets_chain",
   "gauntlets_dwarven",
   "gauntlets_elven",
@@ -1791,6 +1850,7 @@
   "gauntlets_mithril",
   "gauntlets_silver",
   "gauntlets_steel",
+  "greaves_adamantium",
   "greaves_chain",
   "greaves_dwarven",
   "greaves_elven",
@@ -1799,6 +1859,7 @@
   "greaves_mithril",
   "greaves_silver",
   "greaves_steel",
+  "helm_adamantium",
   "helm_chain",
   "helm_dwarven",
   "helm_elven",
@@ -1833,6 +1894,7 @@
   "mage_robes_plated",
   "mage_top",
   "open_tunic",
+  "pauldrons_adamantium",
   "pauldrons_dwarven",
   "pauldrons_elven",
   "pauldrons_iron",
@@ -1883,6 +1945,7 @@
   "toga",
   "toga_drape",
   "toga_plated",
+  "under_adamantium",
   "under_chain",
   "under_dwarven",
   "under_elven",
@@ -12136,6 +12199,7 @@
   }
  },
  "metal": [
+  "boots_adamantium",
   "boots_chain",
   "boots_dwarven",
   "boots_elven",
@@ -12144,6 +12208,7 @@
   "boots_mithril",
   "boots_silver",
   "boots_steel",
+  "cuirass_adamantium",
   "cuirass_chain",
   "cuirass_dwarven",
   "cuirass_elven",
@@ -12152,6 +12217,7 @@
   "cuirass_mithril",
   "cuirass_silver",
   "cuirass_steel",
+  "gauntlets_adamantium",
   "gauntlets_chain",
   "gauntlets_dwarven",
   "gauntlets_elven",
@@ -12160,6 +12226,7 @@
   "gauntlets_mithril",
   "gauntlets_silver",
   "gauntlets_steel",
+  "greaves_adamantium",
   "greaves_chain",
   "greaves_dwarven",
   "greaves_elven",
@@ -12168,6 +12235,7 @@
   "greaves_mithril",
   "greaves_silver",
   "greaves_steel",
+  "helm_adamantium",
   "helm_chain",
   "helm_dwarven",
   "helm_elven",
@@ -12176,6 +12244,7 @@
   "helm_mithril",
   "helm_silver",
   "helm_steel",
+  "pauldrons_adamantium",
   "pauldrons_dwarven",
   "pauldrons_elven",
   "pauldrons_iron",
@@ -12183,6 +12252,7 @@
   "pauldrons_mithril",
   "pauldrons_silver",
   "pauldrons_steel",
+  "under_adamantium",
   "under_chain",
   "under_dwarven",
   "under_elven",
@@ -12199,6 +12269,7 @@
   "armbands": 0.0075,
   "belt": 0.0075,
   "boots": 0.003,
+  "boots_adamantium": 0.035,
   "boots_chain": 0.035,
   "boots_dwarven": 0.035,
   "boots_elven": 0.035,
@@ -12228,6 +12299,7 @@
   "casual_pants": 0.0015,
   "challenger_straps": 0.0075,
   "champion_straps": 0.0075,
+  "cuirass_adamantium": 0.035,
   "cuirass_chain": 0.035,
   "cuirass_dwarven": 0.035,
   "cuirass_elven": 0.035,
@@ -12248,6 +12320,7 @@
   "evening_gown": 0.0045,
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
+  "face_adamantium": 0.0008,
   "face_chain": 0.0008,
   "face_dwarven": 0.0008,
   "face_elven": 0.0008,
@@ -12273,6 +12346,7 @@
   "formal_tunic": 0.006,
   "formal_tunic_drape": 0.045,
   "formal_tunic_plated": 0.045,
+  "gauntlets_adamantium": 0.035,
   "gauntlets_chain": 0.035,
   "gauntlets_dwarven": 0.035,
   "gauntlets_elven": 0.035,
@@ -12281,6 +12355,7 @@
   "gauntlets_mithril": 0.035,
   "gauntlets_silver": 0.035,
   "gauntlets_steel": 0.035,
+  "greaves_adamantium": 0.035,
   "greaves_chain": 0.035,
   "greaves_dwarven": 0.035,
   "greaves_elven": 0.035,
@@ -12289,6 +12364,7 @@
   "greaves_mithril": 0.035,
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
+  "helm_adamantium": 0.035,
   "helm_chain": 0.035,
   "helm_dwarven": 0.035,
   "helm_elven": 0.035,
@@ -12323,6 +12399,7 @@
   "mage_robes_plated": 0.045,
   "mage_top": 0.0045,
   "open_tunic": 0.006,
+  "pauldrons_adamantium": 0.035,
   "pauldrons_dwarven": 0.035,
   "pauldrons_elven": 0.035,
   "pauldrons_iron": 0.035,
@@ -12373,6 +12450,7 @@
   "toga": 0.006,
   "toga_drape": 0.045,
   "toga_plated": 0.045,
+  "under_adamantium": 0.0008,
   "under_chain": 0.0008,
   "under_dwarven": 0.0008,
   "under_elven": 0.0008,
