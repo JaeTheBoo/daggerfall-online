@@ -15070,9 +15070,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "e6f2675a247e": []
  },
  "jump": {
+  "51d07517f171": [],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15635,6 +15637,7 @@
   ]
  },
  "kneel": {
+  "d8ee72a02ce2": [],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15674,6 +15677,7 @@
   ]
  },
  "lean_cane": {
+  "183932c8251b": [],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15714,7 +15718,7 @@
   ]
  },
  "lie": {
-  "4207dd18a41a": []
+  "c7d7f2ce5b13": []
  },
  "mantle": {
   "69c8e4d03a68": [
@@ -16157,9 +16161,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "bfc993037a1d": []
  },
  "march": {
+  "5c13033b9ecd": [],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16545,16 +16551,16 @@
   ]
  },
  "over1h": {
-  "8a3a41ef6c8c": []
+  "eb7f144f99a9": []
  },
  "overhaft": {
-  "5ed56d88fae6": []
+  "ba613f80093f": []
  },
  "overhilt": {
-  "021c63739a05": []
+  "c6ad72205bf1": []
  },
  "overpair": {
-  "512d585e7819": []
+  "51474c4a58be": []
  },
  "parry": {
   "2de141161334": [
@@ -16965,9 +16971,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "56d40d871302": []
  },
  "parry_bow": {
+  "816343cac209": [],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17662,7 +17670,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "551848e311b8": []
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -18036,9 +18045,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "945202fe948b": []
  },
  "pistolrun": {
+  "29118d2e8c35": [],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18485,6 +18496,7 @@
   ]
  },
  "pistolshot": {
+  "038c1297251a": [],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19230,7 +19242,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "7570949ec933": []
  },
  "play_flute": {
   "038105065a7c": [
@@ -19527,9 +19540,11 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "e1bf8c687e31": []
  },
  "play_lute": {
+  "58c6bb4e368d": [],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19827,6 +19842,7 @@
   ]
  },
  "play_recorder": {
+  "33c42d861474": [],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20124,6 +20140,7 @@
   ]
  },
  "play_tambourine": {
+  "042303e85096": [],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20421,6 +20438,7 @@
   ]
  },
  "pray": {
+  "2e550719b1cd": [],
   "a458491efa02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21063,10 +21081,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "ceaa60d5dc30": []
  },
  "serve": {
-  "c9ff04742a88": []
+  "0f7bdaa8b8ef": []
  },
  "shimmy": {
   "0bafa15f4991": [
@@ -21509,27 +21528,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "5230e6a19d78": []
  },
  "side1h": {
-  "ffa68bfa68dc": []
+  "c27d47649a7a": []
  },
  "sidehaft": {
-  "07141fa35395": []
+  "d02d7ad1c8f4": []
  },
  "sidehilt": {
-  "59504ec56fae": []
+  "e414f8b9b042": []
  },
  "sidepair": {
-  "9b5a83132505": []
+  "d5540f8c3f8c": []
  },
  "sit": {
-  "7c11709256cc": []
+  "58afd03eed32": []
  },
  "sit_ground": {
-  "956cee9cb11f": []
+  "58fc3a56164a": []
  },
  "slash": {
+  "33e034dc92b3": [],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21915,6 +21936,7 @@
   ]
  },
  "smith": {
+  "5120021e4ed5": [],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22487,7 +22509,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "86e2bcc28d17": []
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22527,9 +22550,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "909aa318dd4f": []
  },
  "swing2h": {
+  "54f75fccfe1d": [],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23355,19 +23380,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "3b42e0b50e29": []
  },
  "thrust1h": {
-  "60466fe9595b": []
+  "f5ea4c348bce": []
  },
  "thrusthaft": {
-  "f3e3c13da995": []
+  "f411c9010aff": []
  },
  "thrusthilt": {
-  "9c3b65eb7171": []
+  "7724d3fa8ddc": []
  },
  "thrustpair": {
-  "041fd1891b67": []
+  "8571c14d273e": []
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23764,7 +23790,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "dcb9f5276167": []
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24161,7 +24188,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "9f9d8ace3028": []
  },
  "twinslash": {
   "59f753b76891": [
@@ -24558,7 +24586,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "86cdd2db0c5e": []
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -25001,7 +25030,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "c8e6b63913ce": []
  },
  "walk": {
   "785088d1c03e": [
@@ -25520,9 +25550,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "88f38e82ab71": []
  },
  "walk_bow": {
+  "4028646877f6": [],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26226,7 +26258,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "9dbd541eafd4": []
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26637,7 +26670,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "d52f8d862ecc": []
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26960,7 +26994,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "97c888080be7": []
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27384,6 +27419,7 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "8d7960bfed33": []
  }
 }

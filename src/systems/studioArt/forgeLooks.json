@@ -135307,6 +135307,17 @@
        106
       ]
      },
+     "over1h": {
+      "cell": [
+       87,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       115
+      ]
+     },
      "pistolready": {
       "cell": [
        65,
@@ -135329,15 +135340,92 @@
        110
       ]
      },
+     "side1h": {
+      "cell": [
+       113,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       57,
+       114
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       113,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       67,
+       112
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       113
+      ]
+     },
      "swing2h": {
       "cell": [
-       78,
+       80,
        113
       ],
       "frames": 6,
       "root": [
-       39,
+       41,
        109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       119,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       115
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       97,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       110
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       97,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       110
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       112,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       58,
+       111
       ]
      },
      "twinguard": {
