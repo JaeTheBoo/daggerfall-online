@@ -22004,23 +22004,35 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
@@ -22032,7 +22044,10 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "plain_robes_hooded",
    "shield_tower_elven",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ],
   "c878f94560f2": [
@@ -22291,7 +22306,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -22365,7 +22379,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -22374,7 +22387,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -22452,7 +22464,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
@@ -22467,7 +22478,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "plain_robes_hooded"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22749,7 +22762,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -22881,7 +22893,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -22890,7 +22901,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -23005,14 +23015,19 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "plain_robes_hooded",
    "sheath_dagger_steel",
    "sheath_thunderlock_gilded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "plain_robes_hooded"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23041,7 +23056,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
@@ -23336,7 +23350,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -23392,7 +23405,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -23401,7 +23413,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -23472,6 +23483,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
@@ -23755,7 +23769,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -23817,7 +23830,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -23826,7 +23838,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -23897,28 +23908,43 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_steel",
    "sword_daedric"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "plain_robes_hooded",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "sword_daedric"
   ]
  },
