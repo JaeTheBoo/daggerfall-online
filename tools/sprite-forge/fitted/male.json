@@ -105,7 +105,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -157,7 +156,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -399,12 +397,16 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "8475f7f25435": [
@@ -501,7 +503,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -543,7 +544,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -822,7 +824,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -864,7 +865,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -1129,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -1227,7 +1229,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -1269,7 +1270,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -1655,7 +1655,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -1697,7 +1696,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -1988,6 +1986,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -1995,6 +1995,8 @@
  },
  "block": {
   "504c1ea0a943": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -2103,7 +2105,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2145,7 +2146,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -2381,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ],
@@ -2505,7 +2507,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2547,7 +2548,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -2770,6 +2770,8 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -2777,6 +2779,8 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -2784,6 +2788,8 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -2884,7 +2890,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2926,7 +2931,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3114,6 +3118,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
@@ -3212,7 +3218,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -3254,7 +3259,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3562,6 +3566,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -3662,7 +3668,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -3704,7 +3709,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3892,11 +3896,15 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "885aa121e547": [
@@ -3993,7 +4001,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -4035,7 +4042,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -4339,7 +4345,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -4391,7 +4396,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -4631,6 +4635,8 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -4638,6 +4644,8 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "8489418765b8": [
@@ -4760,7 +4768,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -4802,7 +4809,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -5004,6 +5010,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -5102,7 +5110,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -5144,7 +5151,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -5493,6 +5499,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -5612,7 +5620,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -5664,7 +5671,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -5906,6 +5912,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -6004,7 +6012,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -6046,7 +6053,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -6478,7 +6484,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -6530,7 +6535,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -6908,6 +6912,8 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -6918,6 +6924,8 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -7050,7 +7058,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -7102,7 +7109,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -7522,6 +7528,8 @@
  },
  "death": {
   "581a5237ba55": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -7669,7 +7677,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -7721,7 +7728,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -8309,7 +8315,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -8361,7 +8366,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -8766,6 +8770,8 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -8815,6 +8821,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -8923,7 +8931,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -8965,7 +8972,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9295,7 +9301,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9337,7 +9342,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9497,6 +9501,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
@@ -9595,7 +9601,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9637,7 +9642,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9797,11 +9801,15 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -9900,7 +9908,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9942,7 +9949,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -10317,7 +10323,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10359,7 +10364,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -10519,11 +10523,15 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "582e054ad6dc": [
@@ -10620,7 +10628,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10662,7 +10669,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -10917,7 +10923,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10959,7 +10964,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -11262,6 +11266,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -11403,7 +11409,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -11445,7 +11450,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -11741,6 +11745,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -11841,7 +11847,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -11883,7 +11888,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -12179,6 +12183,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -12279,7 +12285,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -12321,7 +12326,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -12617,6 +12621,8 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -12624,6 +12630,8 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -12745,7 +12753,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -12797,7 +12804,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -13150,6 +13156,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ],
@@ -13273,7 +13281,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -13315,7 +13322,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -13644,7 +13650,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -13686,7 +13691,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -13855,6 +13859,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
@@ -13974,7 +13980,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -14026,7 +14031,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -14372,6 +14376,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -14500,7 +14506,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -14542,7 +14547,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -14776,6 +14780,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
@@ -14875,7 +14881,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -14917,7 +14922,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -15086,6 +15090,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
@@ -15132,6 +15138,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -15264,7 +15272,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15316,7 +15323,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -15873,7 +15879,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15915,7 +15920,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -16218,6 +16222,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -16225,6 +16231,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -16333,7 +16341,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -16375,7 +16382,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -16612,6 +16618,8 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "slung_shield_tower_silver",
@@ -16620,12 +16628,16 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver",
    "sword"
@@ -16633,6 +16645,8 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword",
@@ -16755,7 +16769,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -16807,7 +16820,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17047,6 +17059,8 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -17054,6 +17068,8 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "b3c4e9347098": [
@@ -17176,7 +17192,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17218,7 +17233,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17472,7 +17486,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17514,7 +17527,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17749,6 +17761,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
@@ -17848,7 +17862,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17890,7 +17903,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18125,12 +18137,16 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -18229,7 +18245,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18271,7 +18286,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18579,6 +18593,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ],
@@ -18676,7 +18692,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18718,7 +18733,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19048,7 +19062,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19090,7 +19103,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19325,6 +19337,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
@@ -19424,7 +19438,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19467,7 +19480,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19625,11 +19637,15 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "be984b07b23c": [
@@ -19726,7 +19742,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19768,7 +19783,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19929,6 +19943,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "ef27fd77abbb": [
@@ -20025,7 +20041,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -20067,7 +20082,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20228,6 +20242,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels"
   ],
   "3e2d0a11ff54": [
@@ -20324,7 +20340,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -20366,7 +20381,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20691,7 +20705,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -20743,7 +20756,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21165,6 +21177,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -21271,7 +21285,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -21313,7 +21326,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21616,6 +21628,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "sheath_bow_short_ebony",
    "slung_shield_tower_silver"
@@ -21623,6 +21637,8 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "slung_shield_tower_silver",
@@ -21631,12 +21647,16 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "slung_shield_tower_silver",
    "sword"
@@ -21644,6 +21664,8 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword",
@@ -21658,6 +21680,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -21766,7 +21790,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -21808,7 +21831,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22201,7 +22223,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -22253,7 +22274,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22614,6 +22634,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sheath_bow_short_ebony",
@@ -22664,6 +22686,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
@@ -22783,7 +22807,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -22835,7 +22858,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23191,7 +23213,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -23243,7 +23264,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23489,22 +23509,49 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "face_iron",
+   "gauntlets_thieves",
    "loin_panels",
    "mace_adamantium",
    "sword"
   ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "slung_shield_tower_silver",
+   "sword"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "slung_shield_tower_silver"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "slung_shield_tower_silver",
+   "sword"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sword",
+   "sword_mithril_l"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23621,7 +23668,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -23663,7 +23709,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23714,7 +23759,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -23727,7 +23771,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -23850,7 +23893,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -23865,7 +23907,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -23902,7 +23943,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sword",
+   "sword_mithril_l"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24019,7 +24067,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -24061,7 +24108,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24112,7 +24158,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -24125,7 +24170,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -24248,7 +24292,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -24263,7 +24306,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -24300,7 +24342,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sword",
+   "sword_mithril_l"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24417,7 +24466,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -24459,7 +24507,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24510,7 +24557,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -24523,7 +24569,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -24646,7 +24691,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -24661,7 +24705,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -24698,7 +24741,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sword",
+   "sword_mithril_l"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24795,7 +24845,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -24837,7 +24886,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24888,7 +24936,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -24974,7 +25021,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -25106,7 +25152,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -25142,7 +25187,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "sheath_bow_short_ebony",
+   "slung_shield_tower_silver"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25260,7 +25311,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25312,7 +25362,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25363,7 +25412,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -25376,7 +25424,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -25472,7 +25519,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -25604,7 +25650,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -25612,7 +25657,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -25662,10 +25706,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sheath_bow_short_ebony",
+   "slung_shield_tower_silver",
+   "sword"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "slung_shield_tower_silver"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25786,7 +25843,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25828,7 +25884,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25879,7 +25934,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -26026,7 +26080,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -26159,7 +26212,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26201,7 +26253,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26252,7 +26303,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -26370,7 +26420,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26488,7 +26542,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26540,7 +26593,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26591,7 +26643,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -26604,7 +26655,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -26730,7 +26780,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -26782,7 +26831,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "mace_adamantium",
+   "sword"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26905,7 +26960,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26947,7 +27001,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26998,7 +27051,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -27106,7 +27158,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27209,7 +27265,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -27251,7 +27306,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -27302,7 +27356,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -27376,7 +27429,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -27495,7 +27547,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -27531,6 +27582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "face_iron",
+   "gauntlets_thieves",
+   "loin_panels",
+   "sheath_bow_short_ebony",
+   "slung_shield_tower_silver"
+  ]
  }
 }
