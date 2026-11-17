@@ -78,7 +78,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -228,7 +227,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -372,7 +370,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -406,7 +403,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -476,7 +477,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -616,7 +616,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -696,7 +695,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -720,10 +718,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -801,7 +807,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -951,7 +956,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -1076,7 +1080,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -1109,7 +1112,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -1144,10 +1146,16 @@
    "tights",
    "vest"
   ],
-  "f367a724ba11": []
+  "f367a724ba11": [
+   "day_gown"
+  ]
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1215,7 +1223,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1355,7 +1362,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -1559,7 +1565,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -1585,7 +1590,11 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1653,7 +1662,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1793,7 +1801,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -1997,7 +2004,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -2100,7 +2106,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2250,7 +2255,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -2387,7 +2391,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -2411,10 +2414,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2509,7 +2520,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2649,7 +2659,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -2782,7 +2791,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -2808,16 +2816,32 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2885,7 +2909,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3025,7 +3048,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3124,7 +3146,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3217,7 +3238,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3357,7 +3377,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3578,7 +3597,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3602,7 +3620,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3672,7 +3694,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3812,7 +3833,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3911,7 +3931,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3935,7 +3954,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -4005,7 +4028,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4145,7 +4167,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4244,7 +4265,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -4268,10 +4288,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4360,7 +4388,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4520,7 +4547,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4653,7 +4679,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -4782,7 +4807,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4922,7 +4946,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4992,7 +5015,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -5016,7 +5038,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5026,7 +5052,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -5061,10 +5086,16 @@
    "tights",
    "vest"
   ],
-  "8a249a0d20fc": []
+  "8a249a0d20fc": [
+   "day_gown"
+  ]
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5132,7 +5163,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -5272,7 +5302,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -5489,7 +5518,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -5523,7 +5551,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -5559,7 +5586,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "day_gown"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -5650,7 +5679,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -5810,7 +5838,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -5943,7 +5970,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -5977,10 +6003,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6048,7 +6082,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -6188,7 +6221,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -6404,7 +6436,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -6433,7 +6464,11 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6532,7 +6567,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -6702,7 +6736,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -6965,7 +6998,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -7100,7 +7132,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -7270,7 +7301,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -7533,7 +7563,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -7568,7 +7597,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7578,7 +7611,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -7612,7 +7644,9 @@
    "tights",
    "vest"
   ],
-  "fd62dc5cd138": []
+  "fd62dc5cd138": [
+   "day_gown"
+  ]
  },
  "death": {
   "7cdf9297250c": [
@@ -7729,7 +7763,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -7889,7 +7922,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -8189,7 +8221,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -8223,10 +8254,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "drink": {
-  "a1691dd18460": [],
+  "a1691dd18460": [
+   "day_gown"
+  ],
   "feb46d2def1d": [
    "belt",
    "boots",
@@ -8234,7 +8271,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -8385,7 +8421,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -8545,7 +8580,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -8845,7 +8879,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -8879,10 +8912,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "gesture": {
-  "00fcc9acba54": [],
+  "00fcc9acba54": [
+   "day_gown"
+  ],
   "4bdab0fdc910": [
    "belt",
    "boots",
@@ -8890,7 +8929,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -9003,7 +9041,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9153,7 +9190,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9290,7 +9326,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -9315,7 +9350,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9385,7 +9424,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9525,7 +9563,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9596,7 +9633,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -9620,10 +9656,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9691,7 +9735,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9831,7 +9874,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9902,7 +9944,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -9995,7 +10036,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10135,7 +10175,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10328,7 +10367,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -10352,10 +10390,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10423,7 +10469,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10563,7 +10608,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10634,7 +10678,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -10727,7 +10770,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10867,7 +10909,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10938,7 +10979,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -10962,10 +11002,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "hang": {
-  "93d616d1fa63": [],
+  "93d616d1fa63": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11033,7 +11081,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -11173,7 +11220,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11389,7 +11435,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -11422,7 +11467,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -11457,10 +11501,16 @@
    "tights",
    "vest"
   ],
-  "4301d5ab1b22": []
+  "4301d5ab1b22": [
+   "day_gown"
+  ]
  },
  "horsegallop": {
-  "5025aa60f34b": [],
+  "5025aa60f34b": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11528,7 +11578,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -11673,7 +11722,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11877,7 +11925,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -11970,7 +12017,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -12115,7 +12161,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -12319,7 +12364,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -12343,10 +12387,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3c7819204b7": []
+  "e3c7819204b7": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "horsewalk": {
-  "0940a21c63ad": [],
+  "0940a21c63ad": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12414,7 +12466,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -12559,7 +12610,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -12763,7 +12813,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -12877,7 +12926,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -13037,7 +13085,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -13282,7 +13329,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -13317,7 +13363,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "0ec822af9ece": []
+  "0ec822af9ece": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "hurt_bow": {
   "85eb371c089e": [
@@ -13413,7 +13463,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -13553,7 +13602,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -13698,7 +13746,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -13723,7 +13770,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ac9e55237432": []
+  "ac9e55237432": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "hurt_staff": {
   "429553b6fa92": [
@@ -13793,7 +13844,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -13933,7 +13983,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -14013,7 +14062,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -14037,7 +14085,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14128,7 +14180,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14288,7 +14339,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -14529,7 +14579,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -14563,7 +14612,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e0f4583d98f5": []
+  "e0f4583d98f5": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "idle_bow": {
   "c01c9c3a1ccd": [
@@ -14659,7 +14712,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14799,7 +14851,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -14944,7 +14995,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -14969,10 +15019,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f5109ce2f854": []
+  "f5109ce2f854": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15040,7 +15098,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15180,7 +15237,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -15260,7 +15316,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -15293,7 +15348,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -15328,10 +15382,16 @@
    "tights",
    "vest"
   ],
-  "630f424719f3": []
+  "630f424719f3": [
+   "day_gown"
+  ]
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15430,7 +15490,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15600,7 +15659,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -15863,7 +15921,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -15900,7 +15957,9 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "day_gown"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
@@ -15908,7 +15967,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -15951,7 +16009,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -15986,13 +16043,19 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "day_gown"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16060,7 +16123,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16200,7 +16262,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -16416,7 +16477,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -16519,7 +16579,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16669,7 +16728,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -16806,7 +16864,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -16831,19 +16888,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -16934,7 +17011,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17094,7 +17170,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17227,7 +17302,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17261,10 +17335,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17358,7 +17440,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17498,7 +17579,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17568,7 +17648,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17594,7 +17673,11 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17662,7 +17745,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17802,7 +17884,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17949,7 +18030,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17975,7 +18055,11 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18043,7 +18127,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18183,7 +18266,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18330,7 +18412,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -18356,7 +18437,11 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18424,7 +18509,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18564,7 +18648,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18783,7 +18866,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -18876,7 +18958,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19016,7 +19097,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19163,7 +19243,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19187,10 +19266,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19258,7 +19345,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19398,7 +19484,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19545,7 +19630,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19571,7 +19655,11 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19639,7 +19727,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19780,7 +19867,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19849,7 +19935,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19875,7 +19960,11 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19943,7 +20032,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20084,7 +20172,6 @@
    "long_skirt_slit_plated",
    "lute",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20153,7 +20240,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -20179,7 +20265,11 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20247,7 +20337,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20387,7 +20476,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20457,7 +20545,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -20550,7 +20637,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20690,7 +20776,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20760,7 +20845,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -20784,10 +20868,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "day_gown"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20795,7 +20885,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -20929,7 +21018,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21099,7 +21187,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -21406,7 +21493,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -21441,13 +21527,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21515,7 +21609,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21655,7 +21748,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -21871,7 +21963,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -21897,16 +21988,32 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "sidehaft": {
-  "4e226b5880a9": []
+  "4e226b5880a9": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -21915,7 +22022,11 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21993,7 +22104,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22143,7 +22253,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -22280,7 +22389,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -22314,7 +22422,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -22350,7 +22457,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "day_gown"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22441,7 +22550,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22601,7 +22709,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -22857,7 +22964,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -22891,10 +22997,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "day_gown"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -22902,7 +23014,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -23027,7 +23138,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23187,7 +23297,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -23320,7 +23429,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -23354,7 +23462,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23445,7 +23557,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23605,7 +23716,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -23744,7 +23854,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -23778,19 +23887,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "day_gown",
+   "mage_gloves",
+   "toga_plated"
+  ]
  },
  "twinguard": {
   "418f17242985": [],
