@@ -10,12 +10,12 @@
   "publish": [
     {
       "provider": "generic",
-      "url": "https://beta.daggerfalljs.dev/client"
+      "url": "https://www.daggerfallonline.com/client"
     }
   ],
   "extraMetadata": {
     "dfoRealm": "ptr",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "files": [
     "main.cjs",

@@ -262,7 +262,8 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   assert.notEqual(pack.appId, live.appId);
   assert.notEqual(pack.productName, live.productName);
   // its updates come from a feed of its own: never the provider the main app's updater reads (ptr_site.test.js)
-  assert.deepEqual(pack.publish, [{ provider: 'generic', url: 'https://beta.daggerfalljs.dev/client' }], 'the realm\'s own web server, where no release of the main app is');
+  assert.deepEqual(pack.publish, [{ provider: 'generic', url: 'https://www.daggerfallonline.com/client' }], 'the realm\'s own site, where no release of the main app is');
+  assert.ok(R.realmOf({ env: { DAGGER_REALM: 'ptr' } }).siteHosts.includes(new URL(pack.publish[0].url).hostname), 'the address its players know');
   assert.notDeepEqual(pack.publish, live.publish);
   assert.ok(!pack.files.includes('dist/**') && !pack.files.includes('game-seed.json'));
   assert.deepEqual(pack.files.find((/** @type {any} */ f) => typeof f === 'object'), { from: '../src/net', to: 'lib', filter: ['legalLaw.js'] });
