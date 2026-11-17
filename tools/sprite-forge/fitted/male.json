@@ -23294,7 +23294,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -23307,7 +23306,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -23439,7 +23437,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -23491,7 +23488,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "loin_panels",
+   "mace_adamantium",
+   "sword"
+  ]
  },
  "thrust1h": {
   "f5ea4c348bce": []
