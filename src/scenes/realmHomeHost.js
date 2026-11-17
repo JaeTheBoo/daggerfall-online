@@ -25,6 +25,8 @@ import { craftServed, craftPresses } from '../systems/item/craftAsk.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
 import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
 import { setLoiterHome, loiterLeft } from '../systems/loiterHome.js';
+import { setSheetsServed } from '../systems/sheetServed.js';
+import { sheetTold } from '../systems/musicBox.js';
 import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
 import { setPortalHome, portalLeft } from '../systems/portalSay.js';
 import { setQuestHome, questLeft } from '../systems/questHome.js';
@@ -147,6 +149,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setGainHome(null);
     setPackHome(null);
     setLoiterHome(null);
+    setSheetsServed(false);
     setSheetHome(null);
     setPortalHome(null);
     setQuestHome(null);
@@ -212,7 +215,9 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setHomeClaims(s, boot.claims);
   // a home that holds the rules fills the gem a held foe's soul goes to, and the page says its word (soulHome.js)
   setSoulHome(boot.claims === 'on' || boot.claims === 'log');
-  s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity) || identifyTold(f); };
+  // and it rolls the sheet music a kill drops (server/src/homeSheets.js): the page rolls none, and says its word
+  setSheetsServed(boot.claims === 'on' || boot.claims === 'log');
+  s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity) || identifyTold(f) || sheetTold(f, entity); };
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); loiterLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });

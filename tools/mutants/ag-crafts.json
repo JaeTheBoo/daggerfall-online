@@ -227,8 +227,8 @@
   {
     "name": "CRAFTS2-imprint-not-laid-at-the-home",
     "file": "src/net/realm/actKinds.js",
-    "old": "'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);",
-    "new": "'potionMix', 'cook', 'cardPackBuy', 'cardPackOpen']);",
+    "old": "'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
+    "new": "'potionMix', 'cook', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
@@ -688,8 +688,8 @@
   {
     "name": "CRAFTS5-idfy-page-says",
     "file": "src/scenes/realmHomeHost.js",
-    "old": "soulTold(f) || conjureTold(f, entity) || identifyTold(f);",
-    "new": "soulTold(f) || conjureTold(f, entity);",
+    "old": "soulTold(f) || conjureTold(f, entity) || identifyTold(f) || sheetTold(f, entity);",
+    "new": "soulTold(f) || conjureTold(f, entity) || sheetTold(f, entity);",
     "tests": [
       "test/server/homeidentified.test.js"
     ]

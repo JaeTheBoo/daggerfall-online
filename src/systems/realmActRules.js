@@ -25,6 +25,7 @@ import { CRAFT_RULES } from './item/itemActs.js';
 import { COURT_RULES } from './courtActs.js';
 import { LAW_RULES } from './lawActs.js';
 import { CARD_PACK_RULES } from './card/cardPackActs.js';
+import { PORTAL_RULES } from './portalActs.js';
 import { SEA_RULES } from './naval/seaActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
@@ -58,6 +59,7 @@ export const ACT_RULES = Object.freeze({
   ...COURT_RULES,
   ...LAW_RULES,
   ...CARD_PACK_RULES,
+  ...PORTAL_RULES,
   ...SEA_RULES,
 });
 

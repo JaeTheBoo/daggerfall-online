@@ -416,6 +416,8 @@ export const ACT_KINDS = Object.freeze({
   imprint: craft((a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x)),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
   cardPackBuy: craft((a) => whole(a?.q, 0, 20)),
+  // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
+  portalBuy: craft((a) => whole(a?.n, 1, 999)),
   cardPackOpen: craft((a) => a?.w === 'i' || a?.w === 'w' || a?.w === 'b'),
   // the court where the server holds the legal standing (systems/courtActs.js): the arrest, and the plea `p` (0 guilty,
   // 1 debate, 2 lie); the rest is the home's word
@@ -427,7 +429,7 @@ export const ACT_KINDS = Object.freeze({
   pardon: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'seaShot', 'seaTake', 'seaCask', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'seaShot', 'seaTake', 'seaCask', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** Whether act `k`'s answer carries the pieces it moved: a craft's, and a counter's identification, whose pieces are
@@ -485,6 +487,7 @@ export const SEAT_OF = Object.freeze({
   pardon: 'building',
   rentRoom: 'building',
   cardPackBuy: 'building',
+  portalBuy: 'building',
   // the Reforge's paid works are the Mages Guild's, and a curse is lifted at a temple
   hone: 'building',
   reforge: 'building',

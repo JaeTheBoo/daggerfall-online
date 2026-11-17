@@ -76,6 +76,7 @@ import { questGearEnded } from './homeQuestGear.js';
 import { metricsAround, metricsAnswer, metricsClaims, metricsGained, metricsPacked, metricsActed, metricsLooted, metricsDeath, metricsNote, metricsPurse } from './homeMetrics.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { loiterTold } from './homeLoiter.js';
+import { sheetsServed } from './homeSheets.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
 import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
@@ -2279,6 +2280,8 @@ export class Character {
       if (spends.length) await this._wearSpent(h, spends);
       spoilKillsTold(this, h, heard, claimModeNow(this.env));
       if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
+      // a foe its character struck down may drop sheet music: the home's roll, laid in the pack (homeSheets.js)
+      if (kills.length) await sheetsServed(this, h, kills.length, claimModeNow(this.env));
       o.pc += c;
       metricsLooted(this, c, tg);
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };

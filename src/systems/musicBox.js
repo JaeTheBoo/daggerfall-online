@@ -13,6 +13,7 @@ export { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP, MUSIC_SHEET_ROW } from './musi
 import { registerPlayerKillListener } from './playerKills.js';
 import { playerDoor } from './playerDoor.js';
 import { addItem } from './inventory.js';
+import { sheetsServed } from './sheetServed.js';
 import {
   SUNNY_SONGS, CLOUDY_SONGS, OVERCAST_SONGS, RAIN_SONGS, SNOW_SONGS, NIGHT_SONGS, TAVERN_SONGS, TEMPLE_GOOD_SONGS,
   TEMPLE_NEUTRAL_SONGS, TEMPLE_BAD_SONGS, SHOP_SONGS, MAGES_GUILD_SONGS, PALACE_SONGS, CASTLE_SONGS, COURT_SONGS,
@@ -179,7 +180,11 @@ export function mintSheet(/** @type {string} */ key) {
 }
 /** Which tune a found sheet is: one not yet held MUSIC_SHEET_NEW_SHARE of the time while any is left, else any. */
 export function sheetFind(/** @type {() => number} */ rolls = Math.random) {
-  const fresh = MUSIC_TUNES.filter((x) => !Object.hasOwn(box.tunes, x.key));
+  return sheetFindOf(box.tunes, rolls);
+}
+/** The same pick for a box's tunes `tunes` (`{ key: day }`), as the character's home makes it off its save. */
+export function sheetFindOf(/** @type {Record<string, unknown>} */ tunes, /** @type {() => number} */ rolls) {
+  const fresh = MUSIC_TUNES.filter((x) => !Object.hasOwn(tunes ?? {}, x.key));
   const pool = fresh.length && rolls() < MUSIC_SHEET_NEW_SHARE ? fresh : MUSIC_TUNES;
   return pool[Math.min(pool.length - 1, Math.floor(rolls() * pool.length))].key;
 }
@@ -204,6 +209,8 @@ const _rolled = new WeakSet();
 export function sheetForKill(/** @type {any} */ entity, /** @type {any} */ door = playerDoor(), /** @type {() => number} */ rolls = Math.random) {
   if (!entity || typeof entity !== 'object' || _rolled.has(entity)) return null;
   _rolled.add(entity);
+  // where the character's home holds the rules the drop is its roll, told as a piece it laid (sheetTold)
+  if (sheetsServed()) return null;
   const me = door?.player?.();
   if (!me || rolls() >= MUSIC_SHEET_CHANCE) return null;
   const sheet = mintSheet(sheetFind(rolls));
@@ -213,3 +220,13 @@ export function sheetForKill(/** @type {any} */ entity, /** @type {any} */ door 
   return sheet;
 }
 registerPlayerKillListener(MUSIC_BOX_VENDOR, (/** @type {any} */ entity) => { sheetForKill(entity); });
+
+/** The home's word of a sheet it laid in `entity`'s pack (`{ w: 'sheet', u }`): the found line said. Answers
+ *  whether the word was a sheet's. */
+export function sheetTold(/** @type {any} */ f, /** @type {any} */ entity, /** @type {any} */ door = playerDoor()) {
+  if (f?.w !== 'sheet' || typeof f.u !== 'string') return false;
+  const sheet = (entity?.items ?? []).find((/** @type {any} */ it) => it?.uid === f.u);
+  const key = sheet ? sheetTuneOf(sheet) : null;
+  if (key) door?.say?.(MUSIC_SHEET_TEXT.found(tuneName(key)));
+  return true;
+}

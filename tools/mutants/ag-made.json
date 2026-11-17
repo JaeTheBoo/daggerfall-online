@@ -407,7 +407,7 @@
   {
     "name": "ROW27-3-the-packs-no-craft-act",
     "file": "src/net/realm/actKinds.js",
-    "old": "'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);",
+    "old": "'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
     "new": "'cook', 'imprint']);",
     "tests": [
       "test/server/charhome_cardpacks.test.js"

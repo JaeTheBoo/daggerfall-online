@@ -1479,6 +1479,17 @@ them, and the stock charges a shelf's piece what the window asks at them (`src/s
 the page paid past it. The roll also names the region and a guild's hall (`rg`, `gf`), so the stock reads the
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
+**Sheet music.** A foe the character struck down may drop a sheet (`src/systems/musicBox.js`). The home rolls it on
+each kill the game server tells it, at the game's own chance on its own dice, and picks the tune off the music box
+the save holds (`server/src/homeSheets.js`). The sheet is minted under an id of the home's, laid in the save's pack
+and told as a numbered change that adds it, with the word `sheet` for the page to say. Where a home holds the rules
+the page rolls none of its own (`sheetServed.js`).
+
+**Portal Stones.** A shop's keeper sells them for Welkynd Shards as a craft, `portalBuy` (`n`, how many) from a
+building's seat (`src/systems/portalActs.js`): the judge runs the stone's own sale on the home's copy, so the shards
+go and the stones come in one answer. The page asks it where a home holds the purse (`portalAsk.js`) and runs the
+sale itself elsewhere.
+
 **A round loosed.** A real round that leaves the pack with a shot is told to the home as a bare count gone
 (`packWatch.js` `packLoosed`), and the count the watch reads against falls with it, so a shaft picked back up before
 the next read is told as an arrival beside the shots. The home takes a bare count for as many as it can account for

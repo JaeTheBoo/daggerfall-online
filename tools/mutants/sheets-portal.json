@@ -1,0 +1,32 @@
+[
+ {
+  "name": "SHEETS-page-rolls-under-a-home",
+  "file": "src/systems/musicBox.js",
+  "old": "  if (sheetsServed()) return null;",
+  "new": "",
+  "tests": [
+   "test/systems/musicsheet_home.test.js"
+  ],
+  "why": "the page makes a sheet of no source, which the home takes back"
+ },
+ {
+  "name": "SHEETS-kill-not-rolled",
+  "file": "server/src/characterHome.js",
+  "old": "      if (kills.length) await sheetsServed(this, h, kills.length, claimModeNow(this.env));",
+  "new": "",
+  "tests": [
+   "test/server/charhome_sheets.test.js"
+  ],
+  "why": "no kill ever drops sheet music where a home holds the rules"
+ },
+ {
+  "name": "PORTALBUY-no-realm-act",
+  "file": "src/systems/realmActRules.js",
+  "old": "  ...PORTAL_RULES,\n",
+  "new": "",
+  "tests": [
+   "test/server/charhome_portalbuy.test.js"
+  ],
+  "why": "a Portal Stone can only be made by the page, so the home takes it back and the shards are lost"
+ }
+]

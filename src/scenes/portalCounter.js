@@ -31,8 +31,8 @@
 // ═══════════════════════════════════════════════════════════════════
 import { ServiceFlowWindow } from '../ui/guildServiceWindows.js';
 import { HOW_MANY_ITEMS, SPLIT_INPUT_MAX, parseSplitAmount } from '../systems/item/itemTransfer.js';
+import { buyPortalsAsked } from '../systems/portalAsk.js';
 import {
-  buyPortalStones,
   portalStoneMax,
   portalStoneRefusal,
   portalStoneRefusalText,
@@ -94,15 +94,23 @@ export function createPortalCounter({ say, mount, entity = playerEntity }) {
    *  nothing taken. Answers whether it sold. */
   function buy(n) {
     entity.items = entity.items || [];
-    const sale = buyPortalStones(entity.items, n);
-    if (!sale.ok) {
-      say(portalStoneRefusalText(entity.items, sale.reason));
-      return false;
+    const done = (/** @type {any} */ sale) => {
+      if (!sale.ok) {
+        say(sale.text ?? portalStoneRefusalText(entity.items, sale.reason));
+        return false;
+      }
+      audio.playOneShot(SOUND.GoldPieces, 1);
+      surfacePlayer();
+      say(PORTAL_TEXT.bought(n));
+      return true;
+    };
+    // where the character's home holds the rules the sale is its act, answered a moment later (portalAsk.js)
+    const sale = buyPortalsAsked(entity, n);
+    if (typeof (/** @type {any} */ (sale).then) === 'function') {
+      void /** @type {Promise<any>} */ (sale).then(done, () => done({ ok: false, reason: 'shards' }));
+      return true;
     }
-    audio.playOneShot(SOUND.GoldPieces, 1);
-    surfacePlayer();
-    say(PORTAL_TEXT.bought(n));
-    return true;
+    return done(sale);
   }
   return { ask, buy };
 }

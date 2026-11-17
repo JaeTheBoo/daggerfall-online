@@ -772,7 +772,9 @@ test('PORTAL1 the hosts: every shop\'s keeper sells it (a teller and a mod\'s se
   assert.doesNotMatch(wm, /askPortalStone|buyPortalStoneNow|buyPortalStones?\(/, 'no second sale in the host');
   const pc = read('src/scenes/portalCounter.js');
   assert.match(pc, /if \(max < 1\) \{\n\s*say\(portalStoneRefusalText\(pack\(\), portalStoneRefusal\(pack\(\), 1\)\)\);\n\s*return null;\n\s*\}/, 'a short purse (or a full stack) is told at once, nothing raised - AUDIT PORTAL1 C4');
-  assert.match(pc, /const sale = buyPortalStones\(entity\.items, n\);\n\s*if \(!sale\.ok\) \{\n\s*say\(portalStoneRefusalText\(entity\.items, sale\.reason\)\);\n\s*return false;\n\s*\}/, 'the sale the law\'s, refused in words');
+  assert.match(pc, /const sale = buyPortalsAsked\(entity, n\);/, 'the sale the law\'s, or the realm\'s where a home holds the purse (portalAsk.js)');
+  assert.match(pc, /if \(!sale\.ok\) \{\n\s*say\(sale\.text \?\? portalStoneRefusalText\(entity\.items, sale\.reason\)\);\n\s*return false;\n\s*\}/, 'refused in words: the realm\'s, or the counter\'s own');
+  assert.match(read('src/systems/portalAsk.js'), /if \(!portalsServed\(\)\) return buyPortalStones\(entity\.items, n\);/, 'with no home, the stone\'s own sale');
   const w = read('src/scenes/world.js');
   const doors = cut(w, '  const packDoors = {', '\n  };\n');
   assert.match(doors, /openPortal: \(item, list\) => \(isPortalBook\(item\) \? portalBook\.open\(\) : openPortalStone\(item, list\)\),/, 'the pack\'s door (the interior\'s pack is this host\'s)');   // PIN MOVED (PORTAL-BOOK): a book opens its window
