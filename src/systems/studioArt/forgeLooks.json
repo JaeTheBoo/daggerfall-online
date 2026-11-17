@@ -162262,32 +162262,87 @@
        34
       ]
      },
-     "gunwalk": {
+     "guard": {
       "cell": [
-       79,
-       114
+       69,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       108
+      ]
+     },
+     "gunready": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       69,
+       110
       ],
       "frames": 4,
       "root": [
-       34,
-       109
+       35,
+       108
+      ]
+     },
+     "hang": {
+      "cell": [
+       62,
+       140
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       138
       ]
      },
      "hold": {
       "cell": [
-       67,
+       64,
        113
       ],
       "frames": 1,
       "root": [
-       33,
+       31,
        111
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       108
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       68,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
       ]
      },
      "kneel": {
       "cell": [
-       83,
-       91
+       84,
+       92
       ],
       "frames": 1,
       "root": [
@@ -162297,23 +162352,23 @@
      },
      "lean_cane": {
       "cell": [
-       67,
+       68,
        112
       ],
       "frames": 1,
       "root": [
-       32,
+       33,
        110
       ]
      },
      "march": {
       "cell": [
-       70,
+       77,
        114
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        109
       ]
      },
@@ -234236,6 +234291,9 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
      "play_lute",
      "play_flute",
      "play_recorder",
