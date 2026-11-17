@@ -6,7 +6,7 @@ Every mesh carries a `rest` point attribute: its rest position (about the limb's
 it, so a lattice or a fleck stays on its texel however the mesh is posed."""
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from rig import rest
 
@@ -185,10 +185,10 @@ def skin(rest, heads, joints, w, W):
         return out
     qr, qd = [], []
     for k, j in enumerate(joints):
-        M = W[j]
-        q = M.to_quaternion()
+        M = np.asarray(W[j], float)   # a Blender matrix or its numbers, as the caller keeps them
+        q = Matrix(M[:3, :3].tolist()).to_quaternion()
         r = np.array([q.w, q.x, q.y, q.z])
-        t = np.array(M.translation) - np.array(M.to_3x3()) @ heads[k]   # the rest point's move after the turn
+        t = M[:3, 3] - M[:3, :3] @ heads[k]   # the rest point's move after the turn
         qr.append(r)
         qd.append(0.5 * _qmul(np.array([0.0, *t]), r))
     qr, qd = np.array(qr), np.array(qd)
