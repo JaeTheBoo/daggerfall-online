@@ -730,7 +730,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -1005,7 +1006,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -1156,7 +1156,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1420,7 +1421,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -1595,7 +1595,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1859,7 +1860,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -2298,7 +2298,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -2308,7 +2307,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -2417,7 +2415,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "shield_buckler_daedric"
   ]
  },
  "bow": {
@@ -2821,7 +2821,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "bowrun": {
@@ -2830,7 +2831,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "bowwalk": {
@@ -2839,7 +2841,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "braceready": {
@@ -3456,7 +3459,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -3629,7 +3631,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "braceshot": {
@@ -4306,7 +4309,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4603,7 +4607,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -5102,7 +5105,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5378,7 +5382,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -5892,7 +5895,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -6012,7 +6014,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "climb": {
@@ -6021,7 +6024,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6297,7 +6301,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -6475,7 +6478,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6791,7 +6796,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -6824,7 +6828,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -7354,7 +7357,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -7387,7 +7389,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -7606,7 +7607,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ]
  },
  "dance": {
@@ -7977,7 +7980,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -8011,7 +8013,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -8087,7 +8088,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -8263,7 +8263,10 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven",
+   "shield_buckler_daedric"
   ]
  },
  "drink": {
@@ -8635,7 +8638,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -8669,7 +8671,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -8745,7 +8746,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -8921,7 +8921,10 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven",
+   "shield_buckler_daedric"
   ]
  },
  "gesture": {
@@ -9239,7 +9242,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -9249,7 +9251,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -9359,7 +9360,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "shield_buckler_daedric"
   ]
  },
  "gunready": {
@@ -10237,7 +10240,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -10399,7 +10401,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "gunshot": {
@@ -11020,7 +11023,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11296,7 +11300,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -11517,7 +11520,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11786,7 +11790,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -12223,7 +12226,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -12396,7 +12398,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  },
  "horsewalk": {
@@ -12405,7 +12408,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12674,7 +12678,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -13140,7 +13143,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -13174,7 +13176,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -13372,7 +13373,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ]
  },
  "hurt_bow": {
@@ -14392,7 +14395,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -14426,7 +14428,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -14621,7 +14622,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ]
  },
  "idle_bow": {
@@ -15398,7 +15401,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15714,7 +15719,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -15747,7 +15751,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -16062,7 +16065,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16338,7 +16342,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -16777,7 +16780,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -16787,7 +16789,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -16897,7 +16898,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "shield_buckler_daedric"
   ]
  },
  "over1h": {
@@ -16906,7 +16909,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "overhaft": {
@@ -16915,7 +16919,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "overhilt": {
@@ -16924,7 +16929,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "overpair": {
@@ -16933,7 +16939,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "parry": {
@@ -17232,7 +17239,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -17352,7 +17358,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "parry_bow": {
@@ -18456,7 +18463,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18735,7 +18743,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -21248,7 +21255,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -21281,7 +21287,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -21357,7 +21362,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -21544,7 +21548,10 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven",
+   "shield_buckler_daedric"
   ]
  },
  "serve": {
@@ -21556,7 +21563,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21832,7 +21840,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -22007,7 +22014,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "sidehaft": {
@@ -22016,7 +22024,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "sidehilt": {
@@ -22025,7 +22034,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "sidepair": {
@@ -22034,7 +22044,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "sit": {
@@ -22049,7 +22060,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "shield_buckler_daedric"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22320,7 +22333,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -22330,7 +22342,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -22780,7 +22791,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -22813,7 +22823,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -23022,7 +23031,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ]
  },
  "sweep": {
@@ -23367,7 +23378,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -23487,7 +23497,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "thrust": {
@@ -23786,7 +23797,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -23912,7 +23922,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "thrust1h": {
@@ -23921,7 +23932,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "thrusthaft": {
@@ -23930,7 +23942,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "thrusthilt": {
@@ -23939,7 +23952,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "thrustpair": {
@@ -23948,7 +23962,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "twinguard": {
@@ -23957,7 +23972,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24251,7 +24267,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -24362,7 +24377,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24656,7 +24672,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -25054,7 +25069,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -25163,7 +25177,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "vault": {
@@ -25172,7 +25187,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25448,7 +25464,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -25912,7 +25927,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -25946,7 +25960,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -26141,7 +26154,9 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_elven"
   ]
  },
  "walk_bow": {
@@ -27162,7 +27177,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -27282,7 +27296,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "scabbard_dagger_ebony"
   ]
  },
  "warcry_bow": {
@@ -27885,7 +27900,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -28045,7 +28059,8 @@
    "formal_tunic",
    "gauntlets_knights",
    "priestess_robes_drape",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_short_elven"
   ]
  }
 }
