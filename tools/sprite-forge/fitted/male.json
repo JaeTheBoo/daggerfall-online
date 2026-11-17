@@ -94,7 +94,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -116,7 +115,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -337,7 +335,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -400,10 +397,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "face_argonian",
+   "flail_adamantium",
+   "slung_shield_round_ebony"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "face_argonian"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -487,7 +490,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -711,7 +713,11 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "face_argonian",
+   "quiver",
+   "scabbard_dagger_mithril"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -805,7 +811,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -973,7 +978,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -991,7 +995,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -1125,7 +1128,12 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1209,7 +1217,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -1367,7 +1374,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1423,7 +1429,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -1502,7 +1507,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -1640,7 +1644,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -1798,7 +1801,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1854,7 +1856,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -1933,7 +1934,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -1986,10 +1986,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "face_argonian",
+   "scabbard_dagger_mithril"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2083,7 +2091,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2262,7 +2269,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -2374,7 +2380,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "face_argonian",
+   "quiver",
+   "slung_shield_round_ebony"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2485,7 +2495,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2643,7 +2652,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2707,7 +2715,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -2762,13 +2769,28 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2854,7 +2876,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3095,7 +3116,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "face_argonian"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3181,7 +3204,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3343,7 +3365,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3412,7 +3433,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -3491,7 +3511,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -3544,7 +3563,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3630,7 +3654,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3871,10 +3894,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "face_argonian"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "face_argonian"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3958,7 +3985,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -4305,7 +4331,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -4327,7 +4352,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -4502,7 +4526,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -4610,10 +4633,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "face_argonian",
+   "quiver"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4723,7 +4753,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -4881,7 +4910,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -4937,7 +4965,9 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "prop_yoke"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4964,7 +4994,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_yoke",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -4978,7 +5007,12 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5062,7 +5096,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -5220,7 +5253,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -5288,7 +5320,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -5367,7 +5398,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -5466,7 +5496,11 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5571,7 +5605,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -5593,7 +5626,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -5768,7 +5800,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -5878,7 +5909,12 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5962,7 +5998,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -6120,7 +6155,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -6188,7 +6222,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -6267,7 +6300,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -6439,7 +6471,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -6461,7 +6492,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -6627,7 +6657,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -6645,7 +6674,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -6707,7 +6735,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -6786,7 +6813,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -6834,7 +6860,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -6885,10 +6910,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony",
+   "sword_iron_l"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony",
+   "sword_iron_l"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7003,7 +7044,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -7025,7 +7065,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -7191,7 +7230,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -7209,7 +7247,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -7271,7 +7308,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -7350,7 +7386,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -7398,7 +7433,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -7491,7 +7525,14 @@
   "c7fd81233672": []
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7622,7 +7663,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -7644,7 +7684,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -7802,7 +7841,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -7820,7 +7858,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -7883,7 +7920,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -8006,7 +8042,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -8267,7 +8302,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -8289,7 +8323,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -8447,7 +8480,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -8465,7 +8497,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -8528,7 +8559,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -8651,7 +8681,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -8739,7 +8768,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8782,7 +8818,10 @@
   "59043767680a": []
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "face_argonian",
+   "scabbard_dagger_mithril"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8876,7 +8915,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -9055,7 +9093,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -9251,7 +9288,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -9464,7 +9500,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "face_argonian"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9550,7 +9588,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -9763,10 +9800,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "face_argonian"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9850,7 +9894,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10008,7 +10051,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -10064,7 +10106,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
@@ -10130,7 +10171,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -10270,7 +10310,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10483,10 +10522,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "face_argonian"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "face_argonian"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10570,7 +10613,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -10868,7 +10910,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -11026,7 +11067,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -11094,7 +11134,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -11173,7 +11212,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -11226,7 +11264,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11353,7 +11396,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -11516,7 +11558,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -11572,7 +11613,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -11651,7 +11691,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -11704,7 +11743,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11790,7 +11834,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -11953,7 +11996,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -12009,7 +12051,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -12088,7 +12129,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -12141,7 +12181,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12227,7 +12272,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -12390,7 +12434,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -12446,7 +12489,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -12525,7 +12567,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -12578,10 +12619,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12686,7 +12739,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -12708,7 +12760,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -12866,7 +12917,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -12884,7 +12934,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -12947,7 +12996,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -13026,7 +13074,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -13106,7 +13153,11 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "face_argonian",
+   "quiver",
+   "slung_shield_round_ebony"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13216,7 +13267,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -13374,7 +13424,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -13450,7 +13499,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -13589,7 +13637,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -13811,7 +13858,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "face_argonian"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13918,7 +13967,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -13940,7 +13988,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -14096,7 +14143,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -14114,7 +14160,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -14177,7 +14222,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -14256,7 +14300,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -14331,7 +14374,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14443,7 +14493,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -14601,7 +14650,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -14677,7 +14725,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -14731,7 +14778,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "face_argonian",
+   "quiver",
+   "slung_shield_round_ebony"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14817,7 +14868,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -15039,7 +15089,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "face_argonian"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15083,7 +15135,15 @@
   "e6f2675a247e": []
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony",
+   "sword_iron_l"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15198,7 +15258,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -15220,7 +15279,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -15386,7 +15444,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -15404,7 +15461,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -15466,7 +15522,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -15545,7 +15600,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -15593,7 +15647,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -15813,7 +15866,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -15971,7 +16023,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -16039,7 +16090,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -16118,7 +16168,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -16171,10 +16220,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "face_argonian",
+   "scabbard_dagger_mithril"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16268,7 +16325,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16447,7 +16503,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -16560,16 +16615,33 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "parry": {
   "2de141161334": [
@@ -16676,7 +16748,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16698,7 +16769,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -16873,7 +16943,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -16981,10 +17050,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "face_argonian",
+   "quiver"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17094,7 +17170,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -17252,7 +17327,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17391,7 +17465,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -17627,7 +17700,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -17680,7 +17752,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "face_argonian",
+   "slung_shield_round_ebony"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -17766,7 +17841,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18002,7 +18076,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -18055,10 +18128,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "face_argonian",
+   "slung_shield_round_ebony"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18142,7 +18223,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18302,7 +18382,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18371,7 +18450,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -18450,7 +18528,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -18505,7 +18582,10 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "face_argonian",
+   "slung_shield_round_ebony"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18589,7 +18669,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18825,7 +18904,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -18963,7 +19041,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19199,7 +19276,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -19252,7 +19328,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "face_argonian",
+   "slung_shield_round_ebony"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19338,7 +19417,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19550,10 +19628,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "face_argonian"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "face_argonian"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19637,7 +19719,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19851,7 +19932,9 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "face_argonian"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19935,7 +20018,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20149,7 +20231,9 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "face_argonian"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20233,7 +20317,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20601,7 +20684,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -20623,7 +20705,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -20789,7 +20870,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -20807,7 +20887,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -20869,7 +20948,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -20992,7 +21070,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -21040,7 +21117,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -21091,7 +21167,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony",
+   "sword_iron_l"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21180,7 +21264,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -21338,7 +21421,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21406,7 +21488,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -21485,7 +21566,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -21538,19 +21618,41 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21559,7 +21661,10 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "face_argonian",
+   "scabbard_dagger_mithril"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21653,7 +21758,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -21832,7 +21936,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -22091,7 +22194,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -22113,7 +22215,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -22271,7 +22372,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -22289,7 +22389,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -22351,7 +22450,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -22430,7 +22528,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -22519,7 +22616,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22563,7 +22667,11 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22668,7 +22776,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -22690,7 +22797,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -22865,7 +22971,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -23079,7 +23184,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -23101,7 +23205,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -23276,7 +23379,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -23390,19 +23492,40 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "slung_shield_round_ebony"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23508,7 +23631,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -23703,7 +23825,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -23760,7 +23881,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -23800,7 +23920,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23906,7 +24030,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -24101,7 +24224,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -24158,7 +24280,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -24198,7 +24319,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24304,7 +24429,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -24499,7 +24623,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -24556,7 +24679,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -24596,7 +24718,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "face_argonian",
+   "scabbard_dagger_mithril",
+   "sword_iron_l"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24682,7 +24808,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -24840,7 +24965,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24908,7 +25032,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -24987,7 +25110,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25040,7 +25162,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25147,7 +25274,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25169,7 +25295,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -25325,7 +25450,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -25343,7 +25467,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -25406,7 +25529,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -25485,7 +25607,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25560,10 +25681,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "face_argonian",
+   "flail_adamantium",
+   "quiver",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "face_argonian",
+   "quiver",
+   "slung_shield_round_ebony"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25673,7 +25805,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25831,7 +25962,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -25907,7 +26037,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -26046,7 +26175,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26268,7 +26396,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "face_argonian"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26375,7 +26505,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26397,7 +26526,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -26572,7 +26700,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -26680,7 +26807,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "face_argonian",
+   "flail_adamantium",
+   "scabbard_dagger_mithril"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26792,7 +26923,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26950,7 +27080,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -27004,7 +27133,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "face_argonian",
+   "quiver"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27096,7 +27228,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -27254,7 +27385,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -27310,7 +27440,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
@@ -27376,7 +27505,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -27429,6 +27557,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "face_argonian",
+   "quiver",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_round_ebony"
+  ]
  }
 }
