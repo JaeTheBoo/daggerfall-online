@@ -484,11 +484,10 @@ export function questPieceProved(book, key, print) {
 }
 
 /**
- * `book` with the open take of script `s` ended on an ending that pays gear: it stands for that gear alone, pieces
- * `prints` (questPrints' rows, `named` the one bearing the ending's name) held to the ending's `steps`. What the
- * record holds now goes from them, a piece packed and the questor's seat in `rooms` with it: the gear is chosen
- * later, anywhere. Null where the take is none, or no term of the steps can still hold.
- * Where the quest was won (`wonGold`) the gold it never began to pay stands with it (goldKept).
+ * `book` with the open take of script `s` ended on an ending that pays gear: it stands for that gear, pieces
+ * `prints` (questPrints' rows, `named` the one bearing the ending's name) held to the ending's `steps`, less what
+ * the record holds now (a piece packed, the questor's seat in `rooms`): the gear is chosen later, anywhere. A won
+ * quest (`wonGold`) keeps its proved gold too (goldKept). Null where the take is none or no term can still hold.
  * @param {QuestBook | null} book @param {string} s @param {{ prints: Record<string, [string, number, number, number]>, named: string | null, steps: unknown, rooms: readonly string[], wonGold?: boolean }} gear
  * @returns {QuestBook | null}
  */
