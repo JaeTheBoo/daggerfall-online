@@ -1,9 +1,9 @@
-// The owner's blows in the forge (tools/sprite-forge/blows.py), read by Blender's Python:
+// The blows in the forge (tools/sprite-forge/blows.py), read by Blender's Python:
 //
-//   BL1  twelve moves, three strokes for each hold, nine frames each: the approved keys at 0, 2, 4, 6 and 8, a haft and
-//        a claymore's hilt on the same keys, the in-betweens a blend would get wrong as keyed
+//   BL1  twelve moves, three strokes for each hold, nine frames each: one hand's, both hands' drive and a pair's side and
+//        thrust KayKit's captured clips, the others the approved keys at 0, 2, 4, 6 and 8, a haft and a hilt alike
 //   BL2  a held layer is drawn in its own holds' blows alone, a pair's left in the pair's; a stroke not drawn stands in
-//   BL3  one hand's edge turns from the carried flat to lead the overhead and the side cut; the thrust keeps the flat
+//   BL3  one hand's captured edge leads the overhead and the side cut at the hit; the thrust's point drives ahead
 //
 // No game data. Skipped where Blender's Python module is not installed.
 import { test } from 'node:test';
@@ -15,9 +15,9 @@ const FORGE = fileURLToPath(new URL('../../../tools/sprite-forge/', import.meta.
 const blender = spawnSync('python3', ['-I', '-c', 'import bpy'], { encoding: 'utf8' }).status === 0;
 const skip = !blender && 'Blender\'s Python module (bpy) is not installed';
 
-/** What blows.py makes of `expr`, as JSON. @param {string} expr */
-function blows(expr) {
-  const code = `import sys, json\nsys.path.insert(0, '.')\nimport bpy\nimport blows\nprint(json.dumps(${expr}))`;
+/** What blows.py makes of `expr`, as JSON, after the lines `prelude`. @param {string} expr @param {string} [prelude] */
+function blows(expr, prelude = '') {
+  const code = `import sys, json\nsys.path.insert(0, '.')\nimport bpy\nimport blows\n${prelude}\nprint(json.dumps(${expr}))`;
   const run = spawnSync('python3', ['-I', '-c', code], { cwd: FORGE, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   return JSON.parse(run.stdout.trim().split('\n').at(-1));
@@ -26,23 +26,25 @@ function blows(expr) {
 /** Alike to Blender's single precision. */
 const close = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-6);
 
-test('BL1: twelve blows, three strokes a hold, nine frames each; the keys as approved at the even frames, the hit on the fifth', { skip }, () => {
-  const got = blows('{n: len(blows.POSES[n]) for n in blows.BLOWS}');
+test('BL1: twelve blows, three strokes a hold, nine frames each; one hand\'s captured, the keys as approved at the even frames, the hit on the fifth', { skip }, () => {
+  const got = blows("{n: len(blows.POSES[n] if n in blows.POSES else blows.poses.moves()[blows.CAPTURED[n]]['keys']) for n in blows.BLOWS}");
   assert.deepEqual(Object.keys(got).sort(), ['over', 'side', 'thrust'].flatMap((s) => ['1h', 'haft', 'hilt', 'pair'].map((h) => `${s}${h}`)).sort());
   assert.ok(Object.values(got).every((n) => n === 9), JSON.stringify(got));
   assert.deepEqual(blows('[blows.FRAMES, blows.AT]'), [9, 4]);
-  // the approved hits (design/attacks k1h, k2h, k2w): one hand's side cut, both hands' overhead chop, a pair's crossing
-  const [side, chop, cross] = blows("[blows.POSES['side1h'][4][0], blows.POSES['overhaft'][4][:2], blows.POSES['overpair'][4][:2]]");
-  assert.ok(close(side.flat(), [-0.06, -0.62, 1.28, 0.80, -0.58, 0.05]), `side cut's hit ${side}`);
+  // the captured: KayKit's clips (CC0), each key with the blade's way and its edge
+  const caught = blows("[[blows.poses.moves()[k]['clip'], blows.poses.moves()[k]['source'], all('blade_R' in f and 'edge_R' in f for f in blows.poses.moves()[k]['keys'])] for k in blows.CAPTURED.values()]");
+  assert.deepEqual(caught.map((c) => c[0]), ['Melee_1H_Attack_Chop', 'Melee_1H_Attack_Slice_Horizontal', 'Melee_1H_Attack_Stab', 'Melee_2H_Attack_Stab', 'Melee_2H_Attack_Stab', 'Melee_Dualwield_Attack_Chop', 'Melee_Dualwield_Attack_Stab']);
+  assert.ok(blows("[all('blade_L' in f for f in blows.poses.moves()[k]['keys']) for k in ('sidepair', 'thrustpair')]").every(Boolean), 'a pair\'s left blade captured too');
+  assert.ok(caught.every((c) => c[1].includes('CC0') && c[2]), JSON.stringify(caught));
+  // the approved hits (design/attacks k2h, k2w): both hands' overhead chop, a pair's crossing
+  const [chop, cross] = blows("[blows.POSES['overhaft'][4][:2], blows.POSES['overpair'][4][:2]]");
   assert.ok(close(chop.flat(2), [-0.08, -0.58, 1.30, 0.18, -0.92, -0.34, 0.0, 0.34, -0.92]), `chop's hit ${chop}`);
   assert.ok(close(cross.flat(2), [-0.13, -0.55, 1.36, 0.40, -0.88, -0.25, 0.13, -0.55, 1.34, -0.40, -0.88, -0.25]), `crossing ${cross}`);
-  assert.deepEqual(blows("[blows.POSES[f'{s}haft'] == blows.POSES[f'{s}hilt'] for s in blows.STROKES]"), [true, true, true], 'a haft and a hilt on the same keys');
+  assert.deepEqual(blows("[blows.POSES[f'{s}haft'] == blows.POSES[f'{s}hilt'] for s in ('over', 'side')]"), [true, true], 'a haft and a hilt on the same keys');
   assert.deepEqual(blows('blows.TWO_HANDS'), { haft: [0.28, 0.28], hilt: [0.0, 0.1] }, 'the haft slid up through the right fist, the hilt held just under it');
-  // the side cut's swing round the right side keyed, not blended over the top
-  const between = blows("blows.POSES['side1h'][3][0]");
-  assert.ok(close(between.flat(), [-0.38, -0.45, 1.36, -0.75, -0.55, 0.20]), `the side cut's in-between ${between}`);
-  const guard = blows("[blows.POSES[n][0][0] for n in ('over1h', 'side1h', 'thrust1h')]");
-  assert.ok(guard.every((g) => close(g.flat(), [-0.22, -0.36, 1.06, 0.1, -0.62, 0.78])), 'every one-hand stroke from the same guard');
+  // both hands' side sweep round the right side keyed, not blended over the top
+  const between = blows("blows.POSES['sidehaft'][3][0]");
+  assert.ok(close(between.flat(), [-0.34, -0.36, 1.14, -0.80, -0.55, 0.10]), `the side sweep's in-between ${between}`);
 });
 
 test('BL2: a held layer is drawn in its own holds\' blows alone, a pair\'s left in the pair\'s; a stroke not drawn has the thrust stand in', { skip }, () => {
@@ -60,13 +62,21 @@ test('BL2: a held layer is drawn in its own holds\' blows alone, a pair\'s left 
   assert.ok(blows('blows.blow_records(None, lambda a: True)').every((r) => r.stands), 'no hold: every stroke stood in for');
 });
 
-test('BL3: one hand\'s edge turns from the carried flat to lead its overhead and its side cut; the thrust keeps the flat', { skip }, () => {
-  const [flat, overHit, overGuard, sideHit, thrustHit] = blows(`[list(blows.onehand.BLADE),
-    list(blows.one_edge('over', 4, blows.POSES['over1h'][4][0][1])), list(blows.one_edge('over', 0, blows.POSES['over1h'][0][0][1])),
-    list(blows.one_edge('side', 4, blows.POSES['side1h'][4][0][1])), list(blows.one_edge('thrust', 4, blows.POSES['thrust1h'][4][0][1]))]`);
-  const unit = (/** @type {number[]} */ v) => v.map((x) => x / Math.hypot(...v));
-  assert.ok(close(overGuard, unit(flat)), 'the guard: the carried flat');
-  assert.deepEqual(thrustHit, flat, 'the thrust: the flat level');
-  assert.ok(overHit[2] < -0.9, `the overhead's edge leads it down at the hit (${overHit})`);
-  assert.ok(sideHit[0] > 0.5 && Math.abs(sideHit[2]) < 1e-6, `the side cut's edge leads it across to the left (${sideHit})`);
+// a captured blade's tip, 0.8 m out along it from the fist, in body space; how well the edge leads its motion at the hit
+const TIP = `from mathutils import Vector
+P = blows.poses
+def tip(n, f):
+    p = P.captured(n, f, 0)
+    H = p.world()['hand_R']
+    fist = P.root_matrix(p).inverted() @ (H.translation + H.to_3x3() @ Vector((0, 0, -P.FIST)))
+    return fist + Vector(P.captured_blade(n, f)[0]) * 0.8
+def lead(n):
+    way = (tip(n, blows.AT + 1) - tip(n, blows.AT - 1)).normalized()
+    return Vector(P.captured_blade(n, blows.AT)[1]).dot(way)`;
+
+test('BL3: one hand\'s captured edge leads the overhead and the side cut at the hit; the thrust\'s point drives ahead', { skip }, () => {
+  const [over, side, point] = blows("[lead('over1h'), lead('side1h'), P.captured_blade('thrust1h', blows.AT)[0]]", TIP);
+  assert.ok(over > 0.5, `the overhead's edge leads it (${over})`);
+  assert.ok(side > 0.8, `the side cut's edge leads it (${side})`);
+  assert.ok(point[1] < -0.95, `the thrust's point ahead (${point})`);
 });

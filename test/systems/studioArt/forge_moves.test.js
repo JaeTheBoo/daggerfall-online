@@ -8,8 +8,8 @@
 //   - the size: the forge's own pictures stand by the class records' scale, through the texture door
 //   - the drive: MobileUnit stamps when it was last drawn alive
 //   - the keys: each animation's captured frames, every joint turned, from a clip free to pass on
-//   - the blows: the owner's three strokes a hold, nine frames each, on the swing's own clock; a look's own hold's, the
-//     thrust standing in until drawn
+//   - the blows: three strokes a hold, nine frames each, on the swing's own clock, the captured ones KayKit's; a look's
+//     own hold's, the thrust standing in until drawn
 //   - (ARENA2) every forged class archive's records carry that scale
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -220,7 +220,7 @@ const pyNumber = (name) => Number(BLOWS_PY.match(new RegExp(`^${name} = (\\d+)`,
 const pyNames = (name) => Object.fromEntries([...BLOWS_PY.match(new RegExp(`^${name} = \\{([^}]*)\\}`, 'm'))[1]
   .matchAll(/'(\w+)': '(\w+)'/g)].map((m) => [m[1], m[2]]));
 
-test('FM9: the blows are the owner\'s, three strokes for each hold, nine frames each landing on the fifth, alike in the forge and the game; the run stays last', () => {
+test('FM9: the blows, three strokes for each hold, nine frames each landing on the fifth, alike in the forge and the game; the run stays last', () => {
   assert.deepEqual(pyTuple('STROKES'), [...BLOW_STROKES], 'blows.py STROKES, in the game\'s order');
   assert.deepEqual(pyTuple('HOLDS'), [...BLOW_HOLDS], 'blows.py HOLDS');
   assert.deepEqual({ frames: pyNumber('FRAMES'), at: pyNumber('AT') }, { ...FORGE_BLOW });
@@ -232,7 +232,12 @@ test('FM9: the blows are the owner\'s, three strokes for each hold, nine frames 
   assert.equal(blowMove('side', 'pair'), 'sidepair', 'a blow\'s move is its stroke and its hold, as the forge names it');
   assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 55], 'the run last: a look\'s records before it keep their places');
   const moves = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/moves.json'), 'utf8'));
-  assert.ok(!moves.cut && !moves.stab && !moves.hack, 'the blows are keyed by hand: no captured clip stands behind them');
+  const caught = pyNames('CAPTURED');
+  assert.ok(Object.keys(caught).length > 0, 'blows.py CAPTURED');
+  for (const [blow, key] of Object.entries(caught)) {
+    assert.equal(moves[key]?.keys.length, FORGE_BLOW.frames, `${blow}: its captured keys, a frame each`);
+    assert.match(moves[key].source, /KayKit.*CC0/, `${blow}: KayKit's, CC0`);
+  }
 });
 
 test('FM10: a blow\'s frame on its swing\'s clock: up to the landing frame by the hit, the landing frame on it, the rest after, the last held', () => {
