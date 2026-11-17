@@ -126,3 +126,6 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# a render shard's groups already drawn (tools/sprite-forge/fanout.py run), its own machine's
+*.json.done

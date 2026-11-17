@@ -1,0 +1,299 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "armbands",
+    "casual_cloak_hooded_skirted",
+    "evening_gown_drape",
+    "khajiit_suit",
+    "mage_gloves",
+    "shirt_short_deep"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 5292.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_drape",
+    "plain_robes_drape",
+    "reversible_tunic"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 4563.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "dagger_adamantium_l",
+    "face",
+    "flail_adamantium",
+    "mail",
+    "scabbard_dagger_ebony_l",
+    "scabbard_sword_l",
+    "slung_shield_round_steel",
+    "sword_elven"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 1458.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "greaves_chain"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "helm_dwarven"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "greaves_orcish"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "helm_fighters"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "axe_adamantium",
+    "coif_neck",
+    "scabbard_dagger_adamantium",
+    "slung_shield_kite_ebony",
+    "sword_dwarven",
+    "sword_steel_l"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 1032.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "gauntlets_leather"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "helm_elven"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "greaves_ebony"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "helm_mages"
+   ],
+   "anims": [
+    "over1h",
+    "overhaft",
+    "overhilt",
+    "overpair",
+    "side1h",
+    "sidehaft",
+    "sidehilt",
+    "sidepair",
+    "thrust1h",
+    "thrusthaft",
+    "thrusthilt",
+    "thrustpair"
+   ],
+   "cost": 243.0
+  }
+ ]
+}
