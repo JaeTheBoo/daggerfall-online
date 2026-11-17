@@ -348,7 +348,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -360,7 +359,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -400,10 +398,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "straps_cross"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -679,7 +682,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -711,7 +713,10 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1040,12 +1045,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -1125,7 +1128,11 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1461,7 +1468,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1513,7 +1519,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -1525,7 +1530,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -1892,7 +1896,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1944,7 +1947,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -1956,7 +1958,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -1986,10 +1987,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2330,12 +2338,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -2374,7 +2380,10 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2718,7 +2727,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -2730,7 +2738,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -2762,13 +2769,25 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -3065,7 +3084,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -3095,7 +3113,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "straps_cross"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3450,7 +3470,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3502,7 +3521,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -3514,7 +3532,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -3544,7 +3561,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3841,7 +3862,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -3871,10 +3891,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "straps_cross"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "straps_cross"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4169,7 +4193,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -4556,12 +4579,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -4610,10 +4631,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "straps_cross"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4905,7 +4931,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -4978,7 +5003,11 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5326,7 +5355,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -5378,7 +5406,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -5391,7 +5418,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -5466,7 +5492,10 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5822,12 +5851,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -5878,7 +5905,11 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6226,7 +6257,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -6278,7 +6308,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -6290,7 +6319,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -6745,7 +6773,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -6797,7 +6824,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -6820,14 +6846,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -6841,7 +6865,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -6885,10 +6908,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7309,7 +7344,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -7361,7 +7395,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -7384,14 +7417,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -7405,7 +7436,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -7491,7 +7521,12 @@
   "c7fd81233672": []
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7921,7 +7956,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -8017,7 +8051,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -8040,12 +8073,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -8566,7 +8597,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -8662,7 +8692,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -8685,12 +8714,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -8739,7 +8766,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8782,7 +8814,10 @@
   "59043767680a": []
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9123,12 +9158,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -9432,7 +9465,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thunderlock",
@@ -9464,7 +9496,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "straps_cross"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9731,7 +9765,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thunderlock",
@@ -9763,10 +9796,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "straps_cross"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10089,7 +10128,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -10141,7 +10179,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -10153,7 +10190,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thunderlock",
@@ -10451,7 +10487,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thunderlock",
@@ -10483,10 +10518,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "straps_cross"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "straps_cross"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10751,7 +10790,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thunderlock",
@@ -11132,7 +11170,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -11184,7 +11221,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -11196,7 +11232,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -11226,7 +11261,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11610,7 +11649,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -11662,7 +11700,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -11674,7 +11711,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -11704,7 +11740,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -12047,7 +12087,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -12099,7 +12138,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -12111,7 +12149,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -12141,7 +12178,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12484,7 +12525,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -12536,7 +12576,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -12548,7 +12587,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -12578,10 +12616,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12985,7 +13032,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -13037,7 +13083,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -13049,12 +13094,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -13106,7 +13149,10 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13461,7 +13507,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -13473,7 +13518,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -13781,7 +13825,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -13811,7 +13854,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "straps_cross"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14215,7 +14260,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -14267,7 +14311,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -14279,12 +14322,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -14331,7 +14372,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14688,7 +14734,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -14700,7 +14745,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -14731,7 +14775,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -15009,7 +15056,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -15039,7 +15085,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "straps_cross"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15083,7 +15131,13 @@
   "e6f2675a247e": []
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15504,7 +15558,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -15556,7 +15609,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -15579,14 +15631,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -15600,7 +15650,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -16077,7 +16126,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -16129,7 +16177,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -16141,7 +16188,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -16171,10 +16217,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16515,12 +16568,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -16560,16 +16611,31 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "parry": {
   "2de141161334": [
@@ -16927,12 +16993,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -16981,10 +17045,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "straps_cross"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17276,7 +17345,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -17638,7 +17706,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -17650,7 +17717,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -17680,7 +17746,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -18013,7 +18082,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18025,7 +18093,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -18055,10 +18122,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18409,7 +18483,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -18461,7 +18534,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18473,7 +18545,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -18505,7 +18576,10 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18836,7 +18910,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18848,7 +18921,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -19210,7 +19282,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -19222,7 +19293,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -19252,7 +19322,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19520,7 +19593,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -19550,10 +19622,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "straps_cross"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "lute",
+   "straps_cross"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19754,7 +19831,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "lute",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -19819,7 +19895,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -19851,7 +19926,9 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "straps_cross"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20117,7 +20194,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -20149,7 +20225,9 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "straps_cross"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20414,7 +20492,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tambourine",
@@ -20907,7 +20984,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -21003,7 +21079,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -21026,14 +21101,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -21047,7 +21120,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -21091,7 +21163,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21444,7 +21522,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -21496,7 +21573,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -21508,7 +21584,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -21538,19 +21613,38 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21559,7 +21653,10 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21900,12 +21997,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -22389,7 +22484,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -22441,7 +22535,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -22465,12 +22558,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -22519,7 +22610,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22563,7 +22659,10 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "straps_cross",
+   "sword_dwarven"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22919,12 +23018,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -23336,12 +23433,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -23390,19 +23485,37 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23746,14 +23859,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -23767,7 +23878,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -23800,7 +23910,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24144,14 +24258,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -24165,7 +24277,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -24198,7 +24309,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24542,14 +24657,12 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -24563,7 +24676,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -24596,7 +24708,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "straps_cross",
+   "sword_dwarven",
+   "sword_orcish_short_l"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24946,7 +25062,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -24998,7 +25113,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -25010,7 +25124,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -25040,7 +25153,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25444,7 +25561,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25496,7 +25612,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -25508,12 +25623,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -25560,10 +25673,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25918,7 +26039,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -25930,7 +26050,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -26238,7 +26357,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -26268,7 +26386,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "straps_cross"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26626,12 +26746,10 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -26680,7 +26798,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "straps_cross",
+   "sword_dwarven"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26974,7 +27095,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -27004,7 +27124,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "straps_cross"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27335,7 +27457,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -27387,7 +27508,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -27399,7 +27519,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tights",
@@ -27429,6 +27548,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "sheath_thunderlock",
+   "slung_shield_tower_ebony",
+   "straps_cross"
+  ]
  }
 }
