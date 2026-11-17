@@ -93,6 +93,19 @@
       ]
      }
     },
+    "boots_mithril": {
+     "roll": {
+      "cell": [
+       145,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_silver": {
      "roll": {
       "cell": [
@@ -548,6 +561,19 @@
       ]
      }
     },
+    "helm_mithril": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
+      ]
+     }
+    },
     "helm_silver": {
      "roll": {
       "cell": [
@@ -985,6 +1011,9 @@
     "boots_leather": [
      "roll"
     ],
+    "boots_mithril": [
+     "roll"
+    ],
     "boots_silver": [
      "roll"
     ],
@@ -1075,6 +1104,9 @@
     "cuirass_leather": [
      "roll"
     ],
+    "cuirass_mithril": [
+     "roll"
+    ],
     "cuirass_silver": [
      "roll"
     ],
@@ -1136,6 +1168,9 @@
      "roll"
     ],
     "face_leather": [
+     "roll"
+    ],
+    "face_mithril": [
      "roll"
     ],
     "face_silver": [
@@ -1207,6 +1242,9 @@
     "gauntlets_leather": [
      "roll"
     ],
+    "gauntlets_mithril": [
+     "roll"
+    ],
     "gauntlets_silver": [
      "roll"
     ],
@@ -1226,6 +1264,9 @@
      "roll"
     ],
     "greaves_leather": [
+     "roll"
+    ],
+    "greaves_mithril": [
      "roll"
     ],
     "greaves_silver": [
@@ -1253,6 +1294,9 @@
      "roll"
     ],
     "helm_leather": [
+     "roll"
+    ],
+    "helm_mithril": [
      "roll"
     ],
     "helm_silver": [
@@ -1361,6 +1405,9 @@
      "roll"
     ],
     "pauldrons_leather": [
+     "roll"
+    ],
+    "pauldrons_mithril": [
      "roll"
     ],
     "pauldrons_silver": [
@@ -1517,6 +1564,9 @@
      "roll"
     ],
     "under_leather": [
+     "roll"
+    ],
+    "under_mithril": [
      "roll"
     ],
     "under_silver": [
