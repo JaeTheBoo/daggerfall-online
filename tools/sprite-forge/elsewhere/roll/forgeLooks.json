@@ -54,6 +54,19 @@
       ]
      }
     },
+    "boots_elven": {
+     "roll": {
+      "cell": [
+       145,
+       108
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_iron": {
      "roll": {
       "cell": [
@@ -480,6 +493,19 @@
       "root": [
        72,
        99
+      ]
+     }
+    },
+    "helm_elven": {
+     "roll": {
+      "cell": [
+       145,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       105
       ]
      }
     },
@@ -931,6 +957,9 @@
     "boots_chain": [
      "roll"
     ],
+    "boots_elven": [
+     "roll"
+    ],
     "boots_iron": [
      "roll"
     ],
@@ -1018,6 +1047,9 @@
     "cuirass_chain": [
      "roll"
     ],
+    "cuirass_elven": [
+     "roll"
+    ],
     "cuirass_iron": [
      "roll"
     ],
@@ -1070,6 +1102,9 @@
      "roll"
     ],
     "face_chain": [
+     "roll"
+    ],
+    "face_elven": [
      "roll"
     ],
     "face_hooded": [
@@ -1138,6 +1173,9 @@
     "gauntlets_chain": [
      "roll"
     ],
+    "gauntlets_elven": [
+     "roll"
+    ],
     "gauntlets_iron": [
      "roll"
     ],
@@ -1151,6 +1189,9 @@
      "roll"
     ],
     "greaves_chain": [
+     "roll"
+    ],
+    "greaves_elven": [
      "roll"
     ],
     "greaves_iron": [
@@ -1169,6 +1210,9 @@
      "roll"
     ],
     "helm_chain": [
+     "roll"
+    ],
+    "helm_elven": [
      "roll"
     ],
     "helm_horned": [
@@ -1274,6 +1318,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_elven": [
      "roll"
     ],
     "pauldrons_iron": [
@@ -1424,6 +1471,9 @@
      "roll"
     ],
     "under_chain": [
+     "roll"
+    ],
+    "under_elven": [
      "roll"
     ],
     "under_iron": [
