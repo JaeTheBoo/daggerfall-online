@@ -5,7 +5,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -22,7 +21,9 @@
    "tall_boots",
    "vest"
   ],
-  "6743da4ee222": []
+  "6743da4ee222": [
+   "day_gown"
+  ]
  },
  "carry": {
   "2895cbfc5eb8": [
@@ -30,7 +31,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -47,16 +47,19 @@
    "tall_boots",
    "vest"
   ],
-  "8797496f46e0": []
+  "8797496f46e0": [
+   "day_gown"
+  ]
  },
  "charm": {
-  "b410d89c1317": [],
+  "b410d89c1317": [
+   "day_gown"
+  ],
   "f7f758153b4d": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -76,13 +79,14 @@
   ]
  },
  "dance": {
-  "24fa2128580c": [],
+  "24fa2128580c": [
+   "day_gown"
+  ],
   "6a7d6c063f34": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -100,13 +104,14 @@
   ]
  },
  "drink": {
-  "04dc5c648313": [],
+  "04dc5c648313": [
+   "day_gown"
+  ],
   "d8974a9ed18d": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -130,7 +135,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -146,7 +150,9 @@
    "tall_boots",
    "vest"
   ],
-  "4333bd2314da": []
+  "4333bd2314da": [
+   "day_gown"
+  ]
  },
  "hold": {
   "7e98457dc3e2": [
@@ -154,7 +160,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -171,7 +176,9 @@
    "tall_boots",
    "vest"
   ],
-  "89ee4630a498": []
+  "89ee4630a498": [
+   "day_gown"
+  ]
  },
  "horseidle": {
   "33f06b1d6b87": [
@@ -179,7 +186,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -195,16 +201,19 @@
    "tall_boots",
    "vest"
   ],
-  "f1c33cbc7976": []
+  "f1c33cbc7976": [
+   "day_gown"
+  ]
  },
  "idle": {
-  "85cfbe5bfb25": [],
+  "85cfbe5bfb25": [
+   "day_gown"
+  ],
   "b5840a7f5769": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -227,7 +236,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -244,7 +252,9 @@
    "tall_boots",
    "vest"
   ],
-  "d9745b8e512d": []
+  "d9745b8e512d": [
+   "day_gown"
+  ]
  },
  "kneel": {
   "d1ca70b71e73": [
@@ -252,7 +262,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -268,7 +277,9 @@
    "tall_boots",
    "vest"
   ],
-  "ef0331cc3dda": []
+  "ef0331cc3dda": [
+   "day_gown"
+  ]
  },
  "lean_cane": {
   "20adeb7c9862": [
@@ -276,7 +287,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -293,16 +303,19 @@
    "tall_boots",
    "vest"
   ],
-  "9a77f8545618": []
+  "9a77f8545618": [
+   "day_gown"
+  ]
  },
  "play_flute": {
-  "3079dff2217e": [],
+  "3079dff2217e": [
+   "day_gown"
+  ],
   "97cfd87a3208": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -326,7 +339,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -343,16 +355,19 @@
    "tall_boots",
    "vest"
   ],
-  "e8e861fc4ace": []
+  "e8e861fc4ace": [
+   "day_gown"
+  ]
  },
  "play_recorder": {
-  "a14fa4797dd8": [],
+  "a14fa4797dd8": [
+   "day_gown"
+  ],
   "ea37923ffff4": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -371,13 +386,14 @@
   ]
  },
  "play_tambourine": {
-  "02f2b98447dc": [],
+  "02f2b98447dc": [
+   "day_gown"
+  ],
   "f6f8b8934f0c": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -396,13 +412,14 @@
   ]
  },
  "pray": {
-  "86eb0b4918f1": [],
+  "86eb0b4918f1": [
+   "day_gown"
+  ],
   "c3481ed17786": [
    "belt",
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -425,7 +442,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -443,7 +459,9 @@
    "tall_boots",
    "vest"
   ],
-  "e6961995d310": []
+  "e6961995d310": [
+   "day_gown"
+  ]
  },
  "sweep": {
   "29b8727c5238": [
@@ -451,7 +469,6 @@
    "boots",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -468,6 +485,8 @@
    "tall_boots",
    "vest"
   ],
-  "b5213e949d2c": []
+  "b5213e949d2c": [
+   "day_gown"
+  ]
  }
 }
