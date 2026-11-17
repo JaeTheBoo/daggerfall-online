@@ -42,6 +42,29 @@ export function questLeft(session) {
 
 /** The fields of a piece that are where it is and whose it is, kept when the home's mint is laid over it. */
 const KEPT = Object.freeze(['uid', 'equipSlot', 'questItem', 'questUID', 'questSymbol', 'questKey']);
+/** The key the home proves a piece of `quest` by, once the quest has its roll, else null. @param {any} quest @param {string} sym */
+const questPieceKey = (quest, sym) => (typeof quest?.questName === 'string' && Number.isSafeInteger(quest.questRoll) ? questKeyOf(quest.questName, quest.questRoll, sym) : null);
+/** The quests being taken late, so a tick asks each once. @type {WeakSet<object>} */
+const adopting = new WeakSet();
+/**
+ * A quest the page runs that its home never took: begun before the home was heard, as a new character's start is, or
+ * loaded from a save made so. Once a home is heard it draws the next roll, each of its pieces takes the home's key,
+ * and the home is told, whose mint is laid over the pieces. Without it the home knows no such quest, and takes its
+ * piece back as one with no source. A quest with no piece draws no roll, as ever. Answers whether it was asked.
+ * @param {any} quest
+ */
+export function questAdopted(quest) {
+  const h = home;
+  if (!h || !quest || typeof quest.questName !== 'string' || Number.isSafeInteger(quest.questRoll) || adopting.has(quest)) return false;
+  const pieces = [...(quest.resources?.values?.() ?? [])].filter((r) => r?.isItem && r.daggerfallUnityItem && typeof r.symbol?.original === 'string');
+  if (!pieces.length) return false;
+  quest.questRoll = h.n;
+  for (const r of pieces) if (!isGoldPieces(r.daggerfallUnityItem)) r.daggerfallUnityItem.questKey = questKeyOf(quest.questName, quest.questRoll, r.symbol.original);
+  adopting.add(quest);
+  void questTook(quest);
+  return true;
+}
+
 /**
  * What the home minted laid over the items the page minted for `quest`, each in its own record: a gold item not yet
  * paid takes the home's coin, and a piece that is not the home's piece becomes it. Answers how many changed.
@@ -61,7 +84,15 @@ export function questMintLaid(quest, gold, items) {
       continue;
     }
     const made = items?.[sym];
-    if (!made || typeof made !== 'object' || printOf(rec) === printOf(made)) continue;
+    if (!made || typeof made !== 'object') continue;
+    // the home's piece is claimed by its key, which no print holds: a record the page minted before its home was
+    // heard carries none, though it is the same piece
+    const key = questPieceKey(quest, sym);
+    if (key && rec.questKey !== key) {
+      rec.questKey = key;
+      n++;
+    }
+    if (printOf(rec) === printOf(made)) continue;
     const kept = Object.fromEntries(KEPT.filter((k) => rec[k] !== undefined).map((k) => [k, rec[k]]));
     for (const k of Object.keys(rec)) delete rec[k];
     Object.assign(rec, structuredClone(made), kept);

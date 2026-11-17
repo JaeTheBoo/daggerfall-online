@@ -137,6 +137,19 @@ export const stackPowerOf = (it) =>
  *  @param {{ it: any, n?: number }} a */
 export const arrivalNamed = (a) =>
   `${String(a.it?.name ?? a.it?.group ?? '?').replace(/[^\w '-]/g, '').slice(0, 40)} #${Number.isSafeInteger(a.it?.templateIndex) ? a.it.templateIndex : '?'}${a.n ? ` x${a.n}` : ''}`;
+/** The origin a refused arrival named, for the log: its kind and the list it says it came off, or that it named
+ *  none. @param {{ k?: unknown, at?: unknown }} a */
+export const arrivalOrigin = (a) => `${String(a?.k ?? '?').replace(/[^\w-]/g, '').slice(0, 16)} off ${typeof a?.at === 'string' ? a.at.replace(/[^\w:.,~-]/g, '').slice(0, 40) : 'no list'}`;
+/**
+ * A piece's change of power as a log line names it: the piece, and each field that differs, as the home holds it
+ * and as the page has it, a few at most. @param {any} was @param {any} now
+ */
+export function powerNamed(was, now) {
+  const short = (/** @type {unknown} */ v) => (v === undefined ? 'none' : JSON.stringify(v).replace(/[^\w .:,\[\]{}"'-]/g, '').slice(0, 28));
+  const keys = [...new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})])].filter((k) => k !== 'uid' && JSON.stringify(was?.[k]) !== JSON.stringify(now?.[k]));
+  const said = keys.slice(0, 5).map((k) => `${k} ${short(was?.[k])} to ${short(now?.[k])}`);
+  return `${arrivalNamed({ it: now ?? was })} changed ${said.join('; ') || 'nothing read'}${keys.length > 5 ? ` and ${keys.length - 5} more` : ''}`;
+}
 
 /** What names an arrival from one ask of it to the next: a stacking kind's key, else a piece's id or its print.
  *  @param {{ it: any }} a */

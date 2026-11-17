@@ -34,7 +34,7 @@ import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, c
 import { wearVerdict, wearFolded, wearSpent } from '../../src/net/realm/pieceBook.js';
 import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
 import { bossRoomRead, bossRevTell } from './bossRev.js';
-import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, arrivalKeyOf, arrivalNamed, arrivalOrigin, powerNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -1380,7 +1380,7 @@ export class Character {
         if (said) {
           flags = flagsWith(flags, v.no ? `item-${v.no}` : `log-item-${said}`);
           spoke.push(`${a.k} ${said}`);
-          named.push(arrivalNamed(a));
+          named.push(`${arrivalNamed(a)} (${arrivalOrigin(a)})`);
         }
         // a fresh piece is the home's as the server made it: what is known of it and its wear are never the page's
         // a piece no record is held for is laid as the least, but a prover's, which proved its print (homeProofs.js)
@@ -1416,6 +1416,8 @@ export class Character {
         if (v.why && !nay && !(proved && v.ok)) {
           flags = flagsWith(flags, v.ok ? 'log-item-power' : `item-${v.why}`);
           spoke.push(`power ${v.why}`);
+          // which piece, and what of it changed: a refusal is read against the record, not guessed
+          if (!v.ok) named.push(powerNamed(mine, u.it));
         }
         if (v.ok) this.arrived.set(u.it.uid, u.it);
         // a change refused comes back with the piece as the home holds it, for the page to put back
@@ -1713,6 +1715,7 @@ export class Character {
       // gold the page paid out: off the home's count at once, and room for it to come back (purseMoved)
       const spent = spendValid(m.sp) ? Math.min(m.sp, Math.max(0, this._goldHeld(h))) : 0;
       if (spent > 0) {
+        console.log(`gains: ${h.id} ${mode} spent ${spent}: gold the page said it paid out`);
         o.pd = this._paidOut(h) + spent;
         const clock = /** @type {any} */ ({ ...w.held });
         const moved = purseMoved(clock.cb ?? null, -spent);
@@ -2228,6 +2231,8 @@ export class Character {
       const regions = [];
       /** @type {number[]} the kinds of foe it killed, a quest's steps where its script names them (questBook.js) */
       const killed = [];
+      /** @type {number[]} each grant of loot's gold in the batch, for the log */
+      const looted = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
       /** @type {any[]} the wear a big boss's casts spent, which the page's next save is held to */
@@ -2247,6 +2252,7 @@ export class Character {
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
+          if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold)) looted.push(ev.gold);
           // a kill's Tribute is the server's gold too, paid on the kill where the home holds the rules
           const tribute = spoilsTribute(ev, claimModeNow(this.env));
           if (coinIn(tribute) && coinIn(o.pc + c + tribute)) [c, tg] = [c + tribute, tg + tribute];
@@ -2268,6 +2274,7 @@ export class Character {
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      if (looted.length) console.log(`gains: ${h.id} granted ${looted.slice(0, 12).join(', ')} gold of loot`);
       const killsWord = killed.length ? questKillsWord(questBookHeld(h), killed) : null;
       if (killsWord) console.log(`quests: ${h.id} kills told: ${killsWord}`);
       const quests = killed.length ? questKillsSeen(questBookHeld(h), killed) : null;

@@ -1766,6 +1766,12 @@ cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Under `l
 pays and counts `log-quest-steps`.
 A mate's kill the game server saw the character stand beside (`beside`) is a kill of the take's too.
 
+**A quest taken late.** A new character's start quest is begun as the game starts, before the page has heard its
+home, and a save may hold a quest begun so. Such a quest has no roll and its pieces no key, so the home knows no
+such quest. Once a home is heard the machine has it taken (`questHome.js` `questAdopted`, each
+`SPINE_CHECK_TICKS`): it draws the next roll, each piece takes the home's key, and the home's mint is laid over
+them, a piece of the same print keyed too (`questMintLaid`). A quest that mints no piece draws no roll.
+
 **A kill said.** The home's log says each kill a character with a take that counts kills was told, and the take
 it counted for, the oldest that wanted its kind (`homeQuests.js` `questKillsWord`). The game server's log says
 each quest foe that fell and to whom (`foes.js`).

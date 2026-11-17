@@ -310,7 +310,7 @@ import { Clock } from './clock.js';
 import { questDataOnThisClock, shiftQuestStamps } from './questStamps.js'; // TIME3: a party member's copy, on this character's clock; QUEST-SHELF: a reclaimed quest's, by the time it was set aside
 import { BUILDING_TYPES } from '../../world/buildingNames.js'; // DISC28-I: IsActiveQuestBuilding's House1-House6
 import { adoptLinkedDungeonSize } from '../../world/smallerDungeons.js'; // AUDIT DELVE E5: the size a quest's markers were chosen on
-import { questTook, questOver } from '../questHome.js'; // a quest taken or ended, told to its character's home
+import { questTook, questOver, questAdopted } from '../questHome.js'; // a quest taken or ended, told to its character's home
 import { START_QUESTS } from '../starts/starts.js'; // START1: the starts' quests, the main quest's prologue
 
 const HOUSE1 = BUILDING_TYPES.House1,
@@ -2138,6 +2138,8 @@ export class QuestMachine {
     this.beat++; // AUDIT STAR8 S1 (questFoeStands)
     if (this.beat % SPINE_CHECK_TICKS === 0) this.keepSpine(); // MAIN-SPINE: before the invoke loop, so a start lands this tick
     if (this.beat % SPINE_CHECK_TICKS === 0) this.keepStarts();
+    // a quest its home never took is taken once a home is heard (questHome.js questAdopted)
+    if (this.beat % SPINE_CHECK_TICKS === 0) for (const q of this.quests.values()) questAdopted(q);
     // Invoke scheduled quests (QuestMachine.cs StartQuest:719-725):
     // Start, then the talk-topic registration, then the live table.
     // The questor-behaviour relink that follows in C# is scene work
