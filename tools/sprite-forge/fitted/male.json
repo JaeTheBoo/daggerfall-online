@@ -95,7 +95,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -398,6 +397,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -405,6 +405,7 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "staff_dwarven"
@@ -493,7 +494,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -812,7 +813,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1130,6 +1130,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -1219,7 +1220,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1646,7 +1646,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1988,6 +1987,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -1996,6 +1996,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "shield_tower_steel"
@@ -2094,7 +2095,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2382,6 +2382,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -2497,7 +2498,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2771,6 +2771,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_sword"
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_sword"
@@ -2785,6 +2787,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_sword"
@@ -2875,7 +2878,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3113,6 +3115,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -3203,7 +3206,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3562,6 +3564,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -3653,7 +3656,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3891,6 +3893,7 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -3898,6 +3901,7 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -3986,7 +3990,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -4330,7 +4333,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -4631,6 +4633,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -4639,6 +4642,7 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -4752,7 +4756,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -5006,6 +5009,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -5095,7 +5099,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -5496,6 +5499,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -5606,7 +5610,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -5909,6 +5912,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -5998,7 +6002,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -6471,7 +6474,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -6912,6 +6914,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -6921,6 +6924,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -7042,7 +7046,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -7526,6 +7529,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -7664,7 +7668,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -8304,7 +8307,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -8770,6 +8772,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -8821,6 +8824,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "shield_tower_steel"
@@ -8919,7 +8923,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -9291,7 +9294,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -9502,6 +9504,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ]
@@ -9591,7 +9594,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -9802,12 +9804,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_sword"
@@ -9896,7 +9900,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -10313,7 +10316,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -10524,12 +10526,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -10617,7 +10621,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -10913,7 +10916,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -11267,6 +11269,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -11400,7 +11403,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -11747,6 +11749,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -11838,7 +11841,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -12185,6 +12187,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -12276,7 +12279,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -12623,6 +12625,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -12631,6 +12634,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -12741,7 +12745,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -13157,6 +13160,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -13272,7 +13276,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -13641,7 +13644,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -13860,6 +13862,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "staff_dwarven"
@@ -13971,7 +13974,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -14380,6 +14382,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -14497,7 +14500,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -14781,6 +14783,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -14872,7 +14875,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -15091,6 +15093,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "staff_dwarven"
@@ -15140,6 +15143,7 @@
  },
  "jump": {
   "51d07517f171": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -15261,7 +15265,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -15873,7 +15876,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -16227,6 +16229,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -16235,6 +16238,7 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "shield_tower_steel"
@@ -16333,7 +16337,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -16622,6 +16625,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -16629,6 +16633,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -16636,6 +16641,7 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -16643,6 +16649,7 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -16754,7 +16761,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -17055,6 +17061,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -17063,6 +17070,7 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -17176,7 +17184,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -17471,7 +17478,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -17757,6 +17763,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -17847,7 +17854,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -18133,6 +18139,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -18140,6 +18147,7 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -18229,7 +18237,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -18588,6 +18595,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -18676,7 +18684,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19047,7 +19054,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19333,6 +19339,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -19423,7 +19430,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19633,12 +19639,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -19726,7 +19734,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19938,6 +19945,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -20025,7 +20033,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -20237,6 +20244,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ],
@@ -20324,7 +20332,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -20691,7 +20698,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -21175,6 +21181,7 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -21271,7 +21278,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -21625,6 +21631,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -21633,6 +21640,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -21640,6 +21648,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -21647,6 +21656,7 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -21654,6 +21664,7 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -21667,6 +21678,7 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "shield_tower_steel"
@@ -21765,7 +21777,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -22201,7 +22212,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -22624,6 +22634,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -22675,6 +22686,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -22785,7 +22797,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -23192,7 +23203,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -23499,6 +23509,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -23507,6 +23518,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -23514,6 +23526,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -23521,6 +23534,7 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -23528,6 +23542,7 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -23638,7 +23653,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -23927,6 +23941,7 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -24037,7 +24052,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -24326,6 +24340,7 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -24436,7 +24451,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -24725,6 +24739,7 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l"
@@ -24815,7 +24830,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -25169,6 +25183,7 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -25281,7 +25296,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -25690,6 +25704,7 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -25698,6 +25713,7 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -25813,7 +25829,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26182,7 +26197,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26401,6 +26415,7 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "staff_dwarven"
@@ -26512,7 +26527,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26813,6 +26827,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_dagger_elven_l",
@@ -26930,7 +26945,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -27140,6 +27154,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape"
   ]
@@ -27235,7 +27250,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -27565,6 +27579,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "face_brotherhood",
    "gauntlets_silver",
    "plain_robes_drape",
    "sheath_sword"

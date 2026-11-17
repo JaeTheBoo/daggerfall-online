@@ -369,7 +369,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -406,7 +405,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "attack_staff": {
@@ -696,7 +696,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -721,7 +720,8 @@
   "95fa4309c8eb": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "attack_sword": {
@@ -729,7 +729,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -1081,7 +1082,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1157,7 +1157,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1566,7 +1567,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1596,7 +1596,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -2005,7 +2006,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2391,7 +2391,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2417,7 +2416,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "shield_round_elven",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "bow": {
@@ -2425,7 +2425,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2792,7 +2793,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2822,7 +2822,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "bowrun": {
@@ -2832,7 +2833,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "bowwalk": {
@@ -2842,7 +2844,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "braceready": {
@@ -2850,7 +2853,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3156,7 +3160,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3603,7 +3606,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3632,7 +3634,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "braceshot": {
@@ -3940,7 +3943,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3966,7 +3968,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "bracewalk": {
@@ -4274,7 +4277,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -4300,7 +4302,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "breathe": {
@@ -4308,7 +4311,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4689,7 +4693,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5025,7 +5028,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5050,7 +5052,8 @@
   "938d51fc4648": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "carry": {
@@ -5107,7 +5110,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5529,7 +5533,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5979,7 +5982,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6015,7 +6017,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "climb": {
@@ -6026,7 +6029,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6446,7 +6450,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6480,7 +6483,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -7009,7 +7013,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -7570,7 +7573,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -7609,7 +7611,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "dance": {
@@ -8226,7 +8229,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8266,7 +8268,8 @@
    "sheath_pistolet_gilded",
    "shield_round_elven",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "drink": {
@@ -8884,7 +8887,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8924,7 +8926,8 @@
    "sheath_pistolet_gilded",
    "shield_round_elven",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "gesture": {
@@ -9336,7 +9339,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9362,7 +9364,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "shield_round_elven",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "gunready": {
@@ -9643,7 +9646,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9668,14 +9670,16 @@
   "8393703d9070": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9954,7 +9958,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10374,7 +10377,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10402,14 +10404,16 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "gunshot": {
   "a76691415d96": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10688,7 +10692,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10989,7 +10992,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11014,7 +11016,8 @@
   "fc84dd37a837": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "hang": {
@@ -11025,7 +11028,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11445,7 +11449,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11521,7 +11524,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11935,7 +11939,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12371,7 +12374,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12399,7 +12401,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "horsewalk": {
@@ -12409,7 +12412,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12823,7 +12827,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13336,7 +13339,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13375,7 +13377,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "hurt_bow": {
@@ -13755,7 +13758,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13782,7 +13784,8 @@
    "peasant_blouse",
    "sheath_dagger_orcish",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "hurt_staff": {
@@ -14072,7 +14075,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14097,7 +14099,8 @@
   "98aaa9dfb814": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "idle": {
@@ -14585,7 +14588,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14624,7 +14626,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "idle_bow": {
@@ -15004,7 +15007,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -15031,14 +15033,16 @@
    "peasant_blouse",
    "sheath_dagger_orcish",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15326,7 +15330,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -15403,7 +15406,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15932,7 +15936,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16067,7 +16070,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16487,7 +16491,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16874,7 +16877,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16900,7 +16902,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "shield_round_elven",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "over1h": {
@@ -16909,7 +16912,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "overhaft": {
@@ -16918,7 +16922,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "overhilt": {
@@ -16927,7 +16932,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "overpair": {
@@ -16935,7 +16941,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "parry": {
@@ -17318,7 +17325,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17354,14 +17360,16 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17665,7 +17673,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17694,7 +17701,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -18047,7 +18055,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18076,7 +18083,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18429,7 +18437,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18460,7 +18467,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18883,7 +18891,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19258,7 +19265,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19285,7 +19291,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "pistolwalk": {
@@ -19294,7 +19301,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19647,7 +19655,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19674,7 +19681,8 @@
   "211591fc0fe7": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19952,7 +19960,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19979,7 +19986,8 @@
   "8281d71ec0f5": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20257,7 +20265,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -20284,7 +20291,8 @@
   "5f8efabe94b8": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20562,7 +20570,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -20862,7 +20869,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -20887,7 +20893,8 @@
   "d26caaa3ae2e": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "pray": {
@@ -21506,7 +21513,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21546,7 +21552,8 @@
    "sheath_pistolet_gilded",
    "shield_round_elven",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "serve": {
@@ -21560,7 +21567,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21980,7 +21988,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22009,7 +22016,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "sidehaft": {
@@ -22018,7 +22026,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "sidehilt": {
@@ -22027,7 +22036,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "sidepair": {
@@ -22035,7 +22045,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "sit": {
@@ -22049,7 +22060,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "shield_round_elven",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22414,7 +22426,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22984,7 +22995,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23023,7 +23033,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "sweep": {
@@ -23452,7 +23463,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23488,7 +23498,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "thrust": {
@@ -23877,7 +23888,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23913,7 +23923,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "thrust1h": {
@@ -23922,7 +23933,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "thrusthaft": {
@@ -23931,7 +23943,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "thrusthilt": {
@@ -23940,7 +23953,8 @@
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "thrustpair": {
@@ -23948,7 +23962,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "twinguard": {
@@ -23956,7 +23971,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24333,7 +24349,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -24361,7 +24376,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24738,7 +24754,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25137,7 +25152,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25163,7 +25177,8 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "vault": {
@@ -25174,7 +25189,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25594,7 +25610,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26102,7 +26117,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26141,7 +26155,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "walk_bow": {
@@ -26150,7 +26165,8 @@
    "peasant_blouse",
    "sheath_dagger_orcish",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26528,7 +26544,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26555,7 +26570,8 @@
   "196824d3de6d": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26843,7 +26859,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -27246,7 +27261,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -27282,14 +27296,16 @@
    "anticlere_surcoat_plated",
    "peasant_blouse",
    "scabbard_dagger_daedric_l",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
    "anticlere_surcoat_plated",
    "peasant_blouse",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27593,7 +27609,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -28017,7 +28032,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -28045,7 +28059,8 @@
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded",
    "slung_shield_tower_steel",
-   "strapless_dress"
+   "strapless_dress",
+   "under_adamantium"
   ]
  }
 }
