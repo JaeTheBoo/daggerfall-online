@@ -54,6 +54,19 @@
       ]
      }
     },
+    "boots_adamantium": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       98
+      ]
+     }
+    },
     "boots_elven": {
      "roll": {
       "cell": [
@@ -493,6 +506,19 @@
       "root": [
        72,
        98
+      ]
+     }
+    },
+    "helm_adamantium": {
+     "roll": {
+      "cell": [
+       145,
+       109
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       101
       ]
      }
     },
@@ -993,6 +1019,9 @@
     "boots": [
      "roll"
     ],
+    "boots_adamantium": [
+     "roll"
+    ],
     "boots_chain": [
      "roll"
     ],
@@ -1089,6 +1118,9 @@
     "cuffed_boots": [
      "roll"
     ],
+    "cuirass_adamantium": [
+     "roll"
+    ],
     "cuirass_chain": [
      "roll"
     ],
@@ -1150,6 +1182,9 @@
      "roll"
     ],
     "face": [
+     "roll"
+    ],
+    "face_adamantium": [
      "roll"
     ],
     "face_chain": [
@@ -1227,6 +1262,9 @@
     "formal_tunic_plated": [
      "roll"
     ],
+    "gauntlets_adamantium": [
+     "roll"
+    ],
     "gauntlets_chain": [
      "roll"
     ],
@@ -1249,6 +1287,9 @@
      "roll"
     ],
     "gauntlets_steel": [
+     "roll"
+    ],
+    "greaves_adamantium": [
      "roll"
     ],
     "greaves_chain": [
@@ -1276,6 +1317,9 @@
      "roll"
     ],
     "helm": [
+     "roll"
+    ],
+    "helm_adamantium": [
      "roll"
     ],
     "helm_chain": [
@@ -1393,6 +1437,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_adamantium": [
      "roll"
     ],
     "pauldrons_dwarven": [
@@ -1549,6 +1596,9 @@
      "roll"
     ],
     "top": [
+     "roll"
+    ],
+    "under_adamantium": [
      "roll"
     ],
     "under_chain": [
