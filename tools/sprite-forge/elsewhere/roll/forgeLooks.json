@@ -678,6 +678,19 @@
       ]
      }
     },
+    "helm_knights": {
+     "roll": {
+      "cell": [
+       145,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       110
+      ]
+     }
+    },
     "helm_leather": {
      "roll": {
       "cell": [
@@ -1202,6 +1215,9 @@
     "boots_iron": [
      "roll"
     ],
+    "boots_knights": [
+     "roll"
+    ],
     "boots_laced": [
      "roll"
     ],
@@ -1322,6 +1338,9 @@
     "cuirass_iron": [
      "roll"
     ],
+    "cuirass_knights": [
+     "roll"
+    ],
     "cuirass_leather": [
      "roll"
     ],
@@ -1410,6 +1429,9 @@
      "roll"
     ],
     "face_iron": [
+     "roll"
+    ],
+    "face_knights": [
      "roll"
     ],
     "face_leather": [
@@ -1508,6 +1530,9 @@
     "gauntlets_iron": [
      "roll"
     ],
+    "gauntlets_knights": [
+     "roll"
+    ],
     "gauntlets_leather": [
      "roll"
     ],
@@ -1554,6 +1579,9 @@
      "roll"
     ],
     "greaves_iron": [
+     "roll"
+    ],
+    "greaves_knights": [
      "roll"
     ],
     "greaves_leather": [
@@ -1608,6 +1636,9 @@
      "roll"
     ],
     "helm_iron": [
+     "roll"
+    ],
+    "helm_knights": [
      "roll"
     ],
     "helm_leather": [
@@ -1743,6 +1774,9 @@
      "roll"
     ],
     "pauldrons_iron": [
+     "roll"
+    ],
+    "pauldrons_knights": [
      "roll"
     ],
     "pauldrons_leather": [
@@ -1926,6 +1960,9 @@
      "roll"
     ],
     "under_iron": [
+     "roll"
+    ],
+    "under_knights": [
      "roll"
     ],
     "under_leather": [
