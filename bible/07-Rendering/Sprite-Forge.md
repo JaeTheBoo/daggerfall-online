@@ -645,8 +645,7 @@ Which move shows is one law for my sprite and the others' (`eotbMoves.js` `sprit
 move's clock: a mantle and a vault their own, a lower the mantle played backward, a catch the hang, a corner one round
 of the shimmy, a leap the jump in thirds, a wall run the climb. Hanging, the hang, or the shimmy while the last step
 moved the body along the lip; on a face or the classic climb, the climb, its first frame while the body is still.
-The shimmy and the climb loop once a second (`MOVE_LOOP_S`). A dodge roll under way (the motion bag's `rollAt`, its
-share done) shows the roll over any other move but swimming or levitating. Nothing in the game starts one yet.
+The shimmy and the climb loop once a second (`MOVE_LOOP_S`).
 
 In the air off the wall, the jump: rising over 1.5 m/s up, falling past 1.5 m/s down, else at the top
 (`JUMP_TOP_SPEED`). Crouched, the crouch, walking while it moves. Running and moving, the run; a crouch keeps its own
@@ -1448,8 +1447,8 @@ game's own.
 
 ### Drawing the body's moves
 
-The player runs, crouches, jumps, rolls and climbs, and the forge draws each on both bodies
-(`tools/sprite-forge/agility.py` `MOVES`), five views each. Daggerfall draws none of them. How a look plays them is under The body's moves (above).
+The player runs, crouches, jumps and climbs, and the forge draws each on both bodies (`tools/sprite-forge/agility.py`
+`MOVES`), five views each. Daggerfall draws none of them. How a look plays them is under The body's moves (above).
 
 - **Run** (4 frames, `Sprint_Loop`): a foot down, the other knee through, the other foot down, the first knee
   through; leaning in, the arms pumping. The weapon is raised in the pumping fist, its blade up and a little ahead,
@@ -1460,14 +1459,16 @@ The player runs, crouches, jumps, rolls and climbs, and the forge draws each on 
 - **Jump** (3, `Jump_Start`): rising with the knees drawn up, at the top, coming down with a leg reaching for the
   ground. The arms are out for balance, let down at the shoulder to at most 60 degrees from the side
   (`JUMP_SPREAD`): raised higher, the armpit's skin sheets out. The weapon rides up along the forearm.
-- **Dodge roll** (6, `Roll`, Quaternius's Universal Animation Library, CC0): crouched, a dive with the arms reaching,
-  over on the shoulders, the legs over, sat up, rising. The hands come down on the ground, so it is drawn with the
-  weapon put away alone, the hands open (`BARE`), as the climb is. A held blade would jut from the arm into the ground.
 - **Hang** (1) and **shimmy** (4): plumb under both fists on the lip, the head back to it. The shimmy goes toward
   the body's left: the left hand reaches, the body shifts, the right is brought in. Played backward it goes right.
 - **Climb** (4): up a face, hand over hand, a hand high and the other knee up, then the other side.
 - **Mantle** (4): pulled up to the lip, then pushed up on straight arms, a knee onto the top, risen.
 - **Vault** (4): the hands planted, the legs tucked over them, landed, stepped off.
+
+The forge also draws a dodge roll for use outside the game, never played in it (`agility.py` `ELSEWHERE`, 6 frames,
+`Roll`, Quaternius's Universal Animation Library, CC0): crouched, a dive with the arms reaching, over on the shoulders,
+the legs over, sat up, rising, the hands open and nothing held. A run draws it only when it names it
+(`--anims roll`), and its strips go to their own folder, never the studio's.
 
 The mantle and the vault play Quaternius's climb onto a box (`ClimbUp_1m`, Universal Animation Library 2). The hang,
 the shimmy, the climb and the mantle's pull are keyed in `agility.py`, each fist laid on the lip or a hold by the

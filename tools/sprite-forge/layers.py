@@ -155,7 +155,7 @@ def class_records(archive):
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **blows.BLOWS, **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **driving.DRIVE, **people.PEOPLE, **gunplay.GUNPLAY,
-         **agility.MOVES, **casting.CAST, **bowhold.ANIMS}
+         **agility.MOVES, **casting.CAST, **bowhold.ANIMS, **agility.ELSEWHERE}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
@@ -254,6 +254,7 @@ def weapon_anims(weapon):
             and a not in driving.DRIVE   # and a driver's
             and a not in agility.BARE   # a climber's hands are on the wall
             and a not in casting.CAST   # a player casts with the weapon put away
+            and a not in agility.ELSEWHERE   # drawn for outside the game, the hands empty
             and (a not in blows.BLOWS or a in blows.blows_of(weapon))]   # each its own holds' blows
 
 
@@ -1365,9 +1366,10 @@ def main():
         if os.path.exists(riding.HORSE_GRADE):   # the horse's coat and mane onto Daggerfall's town horse
             forge.GRADE.update(json.load(open(riding.HORSE_GRADE)))
     # the one-handed animations (onehand.py) and the guns' (gunplay.py) only when named: a run of every animation
-    # draws them for no layer yet
+    # draws them for no layer yet; and what is drawn for outside the game (agility.py `ELSEWHERE`)
     want_anims = (args.anims.split(',') if args.anims else
-                  [a for a in ANIMS if a not in onehand.ONEHAND and a not in gunplay.GUNPLAY])
+                  [a for a in ANIMS if a not in onehand.ONEHAND and a not in gunplay.GUNPLAY
+                   and a not in agility.ELSEWHERE])
     if body_name in CHILDREN and not args.anims:   # a child draws only the poses the placed children take
         want_anims = [a for a in ANIMS if a in PEOPLE_WORN.get(body_name, {}).get('anims', ())]
     out = os.path.join(args.out, body_name)

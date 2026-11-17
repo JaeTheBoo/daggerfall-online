@@ -60,16 +60,6 @@ test('EBM2: in the air off the wall the jump - rising, at the top, falling - its
   assert.equal(spriteMoveOf({ grounded: false, crouching: true, velY: 0 }).anim, 'jump', 'a crouched jump is a jump');
 });
 
-test('EBM2b: a dodge roll under way shows the roll at its share, on the ground or in the air, crouched or running; never swimming', () => {
-  assert.ok(BODY_MOVES.includes('roll'));
-  for (const s of [{}, { grounded: false, velY: 3 }, { crouching: true, moving: true }, { running: true, moving: true }]) {
-    assert.deepEqual(spriteMoveOf({ ...s, rollAt: 0.4 }), { anim: 'roll', at: 0.4 }, JSON.stringify(s));
-  }
-  assert.deepEqual(spriteMoveOf({ rollAt: 1.7 }), { anim: 'roll', at: 1 }, 'its share held to the move');
-  assert.equal(spriteMoveOf({ rollAt: null }), null, 'no roll: none');
-  assert.equal(spriteMoveOf({ swimming: true, rollAt: 0.4 }), null);
-});
-
 test('EBM3: on the wall - a hang, the shimmy while it moves along the lip, the climb looped while it moves on a face, held still on its first frame', () => {
   const at = (s) => spriteMoveOf(s);
   assert.deepEqual(at({ climbing: true, hanging: true }), { anim: 'hang', at: 0 });

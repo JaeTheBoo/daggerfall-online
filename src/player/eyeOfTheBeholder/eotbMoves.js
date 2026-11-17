@@ -12,8 +12,7 @@ import { FRAME_TIME_ON_FOOT, speedMod } from './eotbBillboard.js';
 /** What the body's moves read: the motion bag's fields (motor.js motionBagOf), or a peer's as their pose says them.
  *  @typedef {{ swimming?: boolean, levitating?: boolean, grounded?: boolean, crouching?: boolean, moving?: boolean,
  *    running?: boolean, velY?: number, air?: number | null, climbing?: boolean, hanging?: boolean,
- *    climbKind?: string | null, climbAt?: number | null, wallMoving?: boolean, clock?: number,
- *    rollAt?: number | null }} BodyState */
+ *    climbKind?: string | null, climbAt?: number | null, wallMoving?: boolean, clock?: number }} BodyState */
 
 /** Metres a second either side of nought that a body in the air shows the jump's top: a third of the jump's takeoff
  *  speed (motor.js JUMP_SPEED), so the rise, the top and the fall each hold a third of a standing jump. */
@@ -67,16 +66,15 @@ function climbMoveOf(kind, progress, clock) {
 }
 
 /**
- * The body move a sprite shows, `{ anim, at }` (`at` its share; none plays it as the table plays its frames), or null.
- * Swimming or levitating, none. A dodge roll under way (`rollAt`, its share done), the roll. A climb in flight shows its
- * kind (climbMoveOf); a hang the hang, or the shimmy's loop while moving along the lip; a face or the classic climb, the
- * climb's loop while it moves, else its first frame. In the air off the wall the jump by `velY`, or by `air` (a peer's
- * frame). Crouched, the crouch, walking or still. Running and moving, the run, on its own clock (strideAt).
- * @param {BodyState} state @returns {{ anim: string, at?: number } | null}
+ * The body move a sprite shows, `{ anim, at }` (`at` a share of the move; none plays it as the table plays its own
+ * frames), or null for none. Swimming or levitating, none. A climb in flight shows its kind (climbMoveOf); a hang the
+ * hang, or the shimmy's loop while the body moves along the lip; a face, or the classic climb, the climb's loop while
+ * it moves, else its first frame. In the air off the wall the jump by `velY`, or by `air` (the frame a peer's pose
+ * names). Crouched, the crouch: walking while it moves, else still. Running and moving, the run. A stride keeps its own
+ * clock (strideAt). @param {BodyState} state @returns {{ anim: string, at?: number } | null}
  */
 export function spriteMoveOf(state = {}) {
   if (state.swimming || state.levitating) return null;
-  if (Number.isFinite(state.rollAt)) return { anim: 'roll', at: clamp01(/** @type {number} */ (state.rollAt)) };
   if (state.climbKind) return climbMoveOf(state.climbKind, clamp01(state.climbAt), state.clock);
   if (state.hanging) return { anim: state.wallMoving ? 'shimmy' : 'hang', at: state.wallMoving ? loopAt(state.clock) : 0 };
   if (state.climbing) return { anim: 'climb', at: state.wallMoving ? loopAt(state.clock) : 0 };

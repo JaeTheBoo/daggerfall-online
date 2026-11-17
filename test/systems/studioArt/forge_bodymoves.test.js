@@ -15,8 +15,7 @@ import { FORGE_MOVES } from '../../../src/systems/studioArt/forgeMoves.js';
 
 const HELD = ['run', 'crouch_idle', 'crouch_walk', 'jump'];
 const CLIMB = ['hang', 'shimmy', 'climb', 'mantle', 'vault'];
-const WORN = [...CLIMB, 'roll'];   // the hands on the wall or the ground: worn alone
-const FRAMES = { run: 4, crouch_idle: 1, crouch_walk: 4, jump: 3, hang: 1, shimmy: 4, climb: 4, mantle: 4, vault: 4, roll: 6 };
+const FRAMES = { run: 4, crouch_idle: 1, crouch_walk: 4, jump: 3, hang: 1, shimmy: 4, climb: 4, mantle: 4, vault: 4 };
 const cell = (frames) => ({ frames, cell: [2, 1], root: [0, 0] });
 const IDLE = { anim: 'idle', view: 0, frames: 1, canvas: [2, 1], place: [0, 0] };
 
@@ -37,8 +36,8 @@ const PERSON = Object.freeze({ base: 482, body: 'male', person: true, gear: ['sh
 const listedOf = (looks, drop = []) => new Set(forgeLayerPaths(looks).filter((path) => !drop.includes(path)));
 const plays = (entries) => [...new Set(entries.map((rec) => `${rec.anim}${rec.worn ? ':worn' : ''}`))].sort();
 
-test('BM1: the body\'s ten moves; the run, the crouch and the jump are drawn held too, the climb and the roll worn alone', () => {
-  assert.deepEqual([...BODY_MOVES], [...HELD, ...WORN]);
+test('BM1: the body\'s nine moves; the run, the crouch and the jump are drawn held too, the climb worn alone', () => {
+  assert.deepEqual([...BODY_MOVES], [...HELD, ...CLIMB]);
   assert.deepEqual(BODY_MOVES.filter(bodyMoveHeld), HELD);
   assert.ok(BODY_MOVES.every(isBodyMove));
   for (const anim of ['idle', 'walk', 'crouch', 'death', 'breathe', null, undefined]) assert.equal(isBodyMove(anim), false, String(anim));
@@ -47,7 +46,7 @@ test('BM1: the body\'s ten moves; the run, the crouch and the jump are drawn hel
 test('BM2: a look drawn whole in every move plays each, held and worn where drawn so, five views of the index\'s frames', () => {
   const looks = tiny();
   const entries = bodyMoveEntries(PERSON, listedOf(looks), looks);
-  assert.deepEqual(plays(entries), [...HELD, ...HELD.map((a) => `${a}:worn`), ...WORN.map((a) => `${a}:worn`)].sort());
+  assert.deepEqual(plays(entries), [...HELD, ...HELD.map((a) => `${a}:worn`), ...CLIMB.map((a) => `${a}:worn`)].sort());
   for (const anim of BODY_MOVES) {
     for (const worn of bodyMoveHeld(anim) ? [false, true] : [true]) {
       const views = entries.filter((rec) => rec.anim === anim && !!rec.worn === worn);
@@ -99,7 +98,7 @@ test('BM5: a move plays only with both its strips listed, the colour and the dep
 test('BM6: a bow has no twin at rest here, so it plays worn alone; a rider plays none; hair and a beast\'s own body count', () => {
   const looks = tiny();
   const listed = listedOf(looks);
-  assert.deepEqual(plays(bodyMoveEntries({ ...PERSON, bow: 'bow' }, listed, looks)), [...HELD.map((a) => `${a}:worn`), ...WORN.map((a) => `${a}:worn`)].sort());
+  assert.deepEqual(plays(bodyMoveEntries({ ...PERSON, bow: 'bow' }, listed, looks)), [...HELD.map((a) => `${a}:worn`), ...CLIMB.map((a) => `${a}:worn`)].sort());
   assert.deepEqual(bodyMoveEntries({ ...PERSON, mounted: true }, listed, looks), []);
   const haired = { ...PERSON, hair: { layer: 'hair_short', colour: 0 } };
   assert.equal(bodyMovePlays(haired, 'jump', false, listed, looks), true);
