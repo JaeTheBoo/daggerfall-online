@@ -4,7 +4,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -162,7 +161,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -197,7 +195,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -404,6 +401,9 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel",
    "warhammer_steel"
@@ -414,7 +414,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -551,7 +550,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -586,7 +584,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -721,10 +718,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ],
@@ -732,7 +736,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -879,7 +882,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -914,7 +916,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -1150,6 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ],
@@ -1157,7 +1161,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -1294,7 +1297,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -1329,7 +1331,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -1589,6 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ],
@@ -1596,7 +1600,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -1733,7 +1736,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -1768,7 +1770,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -2031,7 +2032,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -2178,7 +2178,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2213,7 +2212,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -2414,19 +2412,24 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "shield_tower_ebony"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "slung_shield_kite_steel"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -2590,7 +2593,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2625,7 +2627,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -2815,24 +2816,36 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet"
   ],
@@ -2840,7 +2853,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -2977,7 +2989,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3012,7 +3023,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -3170,7 +3180,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -3307,7 +3316,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3342,7 +3350,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -3615,6 +3622,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "sheath_staff_mithril",
@@ -3626,7 +3636,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -3763,7 +3772,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3798,7 +3806,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -3951,6 +3958,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet"
   ]
@@ -3960,7 +3970,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -4097,7 +4106,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -4132,7 +4140,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -4285,12 +4292,18 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "warhammer_steel"
@@ -4299,7 +4312,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -4467,7 +4479,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -4502,7 +4513,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -4713,7 +4723,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -4876,7 +4885,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -4911,7 +4919,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -5036,7 +5043,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,6 +5096,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -5093,7 +5107,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -5230,7 +5243,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -5265,7 +5277,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -5587,7 +5598,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -5755,7 +5765,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -5790,7 +5799,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -5996,6 +6004,9 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "warhammer_steel"
@@ -6003,6 +6014,9 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -6011,7 +6025,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -6148,7 +6161,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -6183,7 +6195,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -6457,6 +6468,9 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
@@ -6467,7 +6481,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -6645,7 +6658,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -6680,7 +6692,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -7030,7 +7041,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -7208,7 +7218,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -7243,7 +7252,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -7588,6 +7596,9 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
@@ -7644,7 +7655,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -7838,7 +7848,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -7873,7 +7882,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -8242,6 +8250,9 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
@@ -8301,7 +8312,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -8495,7 +8505,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -8530,7 +8539,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -8899,6 +8907,9 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
@@ -8957,7 +8968,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -9104,7 +9114,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9139,7 +9148,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -9341,6 +9349,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "shield_tower_ebony"
   ]
@@ -9350,7 +9361,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -9487,7 +9497,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9522,7 +9531,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -9648,15 +9656,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -9793,7 +9808,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9828,7 +9842,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -9960,7 +9973,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -10097,7 +10109,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -10132,7 +10143,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -10379,17 +10389,23 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -10526,7 +10542,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -10561,7 +10576,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -10693,7 +10707,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -10830,7 +10843,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -10865,7 +10877,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -10991,10 +11002,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -11003,7 +11021,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -11140,7 +11157,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -11175,7 +11191,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -11491,6 +11506,9 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ],
@@ -11498,7 +11516,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -11635,7 +11652,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -11670,7 +11686,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -11938,7 +11953,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -12075,7 +12089,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -12110,7 +12123,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -12373,12 +12385,18 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
   ],
@@ -12386,7 +12404,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -12523,7 +12540,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -12558,7 +12574,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -12826,7 +12841,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -12994,7 +13008,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -13029,7 +13042,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -13345,6 +13357,9 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
@@ -13358,7 +13373,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -13521,7 +13535,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -13556,7 +13569,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -13757,6 +13769,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "slung_shield_kite_steel"
   ]
  },
@@ -13765,7 +13780,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -13902,7 +13916,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -13937,7 +13950,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -14072,14 +14084,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -14247,7 +14262,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -14282,7 +14296,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -14593,6 +14606,9 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
@@ -14606,7 +14622,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -14769,7 +14784,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -14804,7 +14818,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -15005,16 +15018,22 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "slung_shield_kite_steel"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -15151,7 +15170,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15186,7 +15204,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -15369,6 +15386,9 @@
  },
  "jump": {
   "049aefe03809": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
@@ -15379,7 +15399,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -15557,7 +15576,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15592,7 +15610,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -16031,6 +16048,9 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -16039,7 +16059,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -16176,7 +16195,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -16211,7 +16229,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -16485,7 +16502,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -16632,7 +16648,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -16667,7 +16682,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -16869,12 +16883,18 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "shield_tower_ebony"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
@@ -16882,6 +16902,9 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel",
    "warhammer_steel"
@@ -16889,12 +16912,18 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ]
@@ -16904,7 +16933,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -17072,7 +17100,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17107,7 +17134,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -17313,18 +17339,24 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "warhammer_steel"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -17487,7 +17519,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17522,7 +17553,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -17650,6 +17680,9 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "slung_shield_kite_steel"
@@ -17658,7 +17691,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -17795,7 +17827,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17830,7 +17861,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -18032,6 +18062,9 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "slung_shield_kite_steel"
@@ -18040,7 +18073,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -18177,7 +18209,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18212,7 +18243,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -18414,6 +18444,9 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "sheath_staff_mithril",
@@ -18423,7 +18456,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -18560,7 +18592,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18595,7 +18626,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -18871,7 +18901,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -19008,7 +19037,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19043,7 +19071,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -19243,6 +19270,9 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "slung_shield_kite_steel"
@@ -19250,6 +19280,9 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "scabbard_pistolet",
    "slung_shield_kite_steel"
@@ -19258,7 +19291,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -19395,7 +19427,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19430,7 +19461,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -19631,12 +19661,15 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -19774,7 +19807,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19809,7 +19841,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -19935,12 +19966,15 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -20077,7 +20111,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -20112,7 +20145,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -20239,12 +20271,15 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -20381,7 +20416,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -20416,7 +20450,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -20547,7 +20580,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -20684,7 +20716,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -20719,7 +20750,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -20844,7 +20874,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20895,7 +20929,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -21073,7 +21106,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -21108,7 +21140,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -21496,6 +21527,9 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
@@ -21509,6 +21543,9 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -21517,7 +21554,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -21654,7 +21690,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -21689,7 +21724,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -21960,6 +21994,9 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
@@ -21967,6 +22004,9 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel",
    "warhammer_steel"
@@ -21974,12 +22014,18 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ]
@@ -21992,6 +22038,9 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "shield_tower_ebony"
   ],
@@ -21999,7 +22048,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -22146,7 +22194,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -22181,7 +22228,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -22434,7 +22480,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -22602,7 +22647,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -22637,7 +22681,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -22964,6 +23007,9 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
@@ -23021,7 +23067,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -23189,7 +23234,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -23224,7 +23268,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -23430,6 +23473,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "warhammer_steel"
@@ -23440,7 +23486,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -23608,7 +23653,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -23643,7 +23687,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -23855,6 +23898,9 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "warhammer_steel"
@@ -23862,6 +23908,9 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
@@ -23869,6 +23918,9 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel",
    "warhammer_steel"
@@ -23876,18 +23928,27 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "slung_shield_kite_steel"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ],
@@ -23895,7 +23956,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -24052,7 +24112,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24087,7 +24146,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -24293,6 +24351,9 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ],
@@ -24300,7 +24361,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -24457,7 +24517,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24492,7 +24551,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -24701,7 +24759,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -24858,7 +24915,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24893,7 +24949,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -25097,12 +25152,18 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "mace_steel",
    "scabbard_dagger_elven_l"
   ]
  },
  "vault": {
   "739646c18831": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
    "scabbard_dagger_elven_l",
    "sheath_staff_mithril",
    "slung_shield_kite_steel"
@@ -25111,7 +25172,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -25248,7 +25308,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25283,7 +25342,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -25557,7 +25615,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -25725,7 +25782,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25760,7 +25816,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -25799,7 +25854,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -25855,7 +25909,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -25867,7 +25920,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -25953,7 +26005,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -25996,7 +26047,6 @@
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
-   "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -26072,19 +26122,32 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
+   "mace_steel",
+   "scabbard_dagger_elven_l",
+   "scabbard_pistolet",
+   "sheath_staff_mithril",
+   "slung_shield_kite_steel",
+   "warhammer_steel"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
+   "slung_shield_kite_steel"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -26247,7 +26310,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26282,7 +26344,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -26424,7 +26485,6 @@
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
-   "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -26485,12 +26545,15 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -26627,7 +26690,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26662,7 +26724,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -26803,7 +26864,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -26971,7 +27031,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -27006,7 +27065,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -27045,7 +27103,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -27102,7 +27159,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -27210,19 +27266,28 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
+   "mace_steel",
+   "scabbard_dagger_elven_l",
+   "warhammer_steel"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -27385,7 +27450,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -27420,7 +27484,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -27551,7 +27614,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -27694,7 +27756,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -27729,7 +27790,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -27875,7 +27935,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -27917,7 +27976,6 @@
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
-   "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -27975,6 +28033,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "armbands",
+   "greaves_elven",
+   "helm_fighters",
+   "sheath_staff_mithril",
+   "slung_shield_kite_steel"
+  ]
  }
 }
