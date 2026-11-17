@@ -1270,12 +1270,6 @@
    "why": "SNOWFALL1: the snowpack and the refill - a meter of the world's time, the depth built and melted, the tracks filled back, by the world's own hours"
   },
   {
-   "file": "src/scenes/worldModes.js",
-   "has": "day: Math.floor(worldMinutes() / 1440)",
-   "clock": "event",
-   "why": "STEED1: the Stable's horses of the day - stood by the world's day, so every client in the town that day sees the same three"
-  },
-  {
    "file": "src/scenes/world.js",
    "has": "noteMinutes: () => skyMinutes(),",
    "clock": "sky",
@@ -1310,6 +1304,12 @@
    "has": "const lines = lampLines(Math.floor(worldMinutes() / MINUTES_PER_DAY));",
    "clock": "event",
    "why": "the lamp's words for the day (LAMP-KEEPER II)"
+  },
+  {
+   "file": "src/scenes/worldModes.js",
+   "has": "mapId, day: Math.floor(skyMinutes() / 1440), online: isOnlinePage(), priced: !!horseCareRules(),",
+   "clock": "sky",
+   "why": "a yard's stock by its day: the day the game server's stock rolls the yard on"
   },
   {
    "file": "src/scenes/witchesHost.js",
