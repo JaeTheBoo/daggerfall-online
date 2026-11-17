@@ -69552,6 +69552,17 @@
        32,
        136
       ]
+     },
+     "side1h": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       49,
+       109
+      ]
      }
     },
     "plain_robes_drape": {
@@ -118823,6 +118834,12 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -124979,6 +124996,12 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -244870,6 +244893,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -250552,6 +250579,9 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "overhaft",
+     "overhilt",
      "horseidle",
      "horsewalk",
      "horsegallop",
