@@ -6,7 +6,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -335,7 +334,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -400,7 +398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "axe",
+   "slung_shield_round_daedric"
+  ]
  },
  "attack_staff": {
   "7a45956a35c4": [],
@@ -711,7 +712,9 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "scabbard_dagger_ebony"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -985,7 +988,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -1125,7 +1127,10 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1386,7 +1391,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -1500,7 +1504,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -1817,7 +1820,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -1931,7 +1933,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -1986,10 +1987,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "scabbard_dagger_ebony"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2259,7 +2265,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -2374,7 +2379,9 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "slung_shield_round_daedric"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2705,7 +2712,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -2762,13 +2768,22 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -3375,7 +3390,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -3489,7 +3503,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -3544,7 +3557,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -4207,7 +4223,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -4496,7 +4511,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -4610,7 +4624,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ]
  },
  "breathe_bow": {
   "372cea5be1e4": [],
@@ -4978,7 +4995,10 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5251,7 +5271,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -5365,7 +5384,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -5466,14 +5484,16 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -5762,7 +5782,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -5878,7 +5897,10 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6151,7 +6173,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6265,7 +6286,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -6331,7 +6351,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -6639,7 +6658,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -6670,7 +6688,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6784,7 +6801,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -6843,7 +6859,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -6885,17 +6900,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric",
+   "sword_silver_l"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric",
+   "sword_silver_l"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -7203,7 +7229,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -7234,7 +7259,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -7348,7 +7372,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -7407,7 +7430,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -7491,14 +7513,18 @@
   "c7fd81233672": []
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -7814,7 +7840,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -7846,7 +7871,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -8004,7 +8028,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -8143,7 +8166,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -8459,7 +8481,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -8491,7 +8512,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -8649,7 +8669,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -8739,7 +8758,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8782,7 +8806,9 @@
   "59043767680a": []
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "scabbard_dagger_ebony"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9052,7 +9078,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -9766,7 +9791,10 @@
   "b89ee698a604": []
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10027,7 +10055,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -10128,7 +10155,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -11057,7 +11083,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11171,7 +11196,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -11226,7 +11250,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11535,7 +11562,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11649,7 +11675,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -11704,7 +11729,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11972,7 +12000,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -12086,7 +12113,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -12141,7 +12167,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12409,7 +12438,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -12523,7 +12551,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -12578,17 +12605,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -12878,7 +12912,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -12910,7 +12943,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -13024,7 +13056,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -13106,7 +13137,9 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "slung_shield_round_daedric"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13448,7 +13481,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -13820,7 +13852,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -14108,7 +14139,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -14140,7 +14170,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -14254,7 +14283,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -14331,7 +14359,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14675,7 +14708,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -14731,7 +14763,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "slung_shield_round_daedric"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -15083,14 +15117,19 @@
   "e6f2675a247e": []
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric",
+   "sword_silver_l"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -15398,7 +15437,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -15429,7 +15467,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -15543,7 +15580,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -15602,7 +15638,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -15686,7 +15721,9 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "prop_cane"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15713,7 +15750,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_cane",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -16002,7 +16038,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -16116,7 +16151,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -16171,10 +16205,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "scabbard_dagger_ebony"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16444,7 +16483,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -16560,16 +16598,30 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "parry": {
   "2de141161334": [
@@ -16578,7 +16630,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -16867,7 +16918,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -16981,7 +17031,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ]
  },
  "parry_bow": {
   "816343cac209": [],
@@ -17625,7 +17678,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -17680,7 +17732,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "slung_shield_round_daedric"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -18000,7 +18054,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -18055,10 +18108,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "slung_shield_round_daedric"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18334,7 +18392,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -18448,7 +18505,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -18505,7 +18561,9 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "slung_shield_round_daedric"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18823,7 +18881,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -19197,7 +19254,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -19252,7 +19308,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "slung_shield_round_daedric"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -20493,7 +20551,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -20801,7 +20858,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -20832,7 +20888,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -20990,7 +21045,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -21049,7 +21103,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -21091,7 +21144,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric",
+   "sword_silver_l"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21369,7 +21428,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -21483,7 +21541,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -21538,19 +21595,36 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21559,7 +21633,9 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "scabbard_dagger_ebony"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21829,7 +21905,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -21993,7 +22068,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -22283,7 +22357,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -22314,7 +22387,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -22428,7 +22500,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -22519,7 +22590,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22563,14 +22639,16 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -22859,7 +22937,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -22981,7 +23058,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -23270,7 +23346,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -23390,19 +23465,36 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "scabbard_dagger_ebony",
+   "slung_shield_round_daedric"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23697,7 +23789,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -23769,7 +23860,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -23800,7 +23890,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24095,7 +24188,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -24167,7 +24259,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -24198,7 +24289,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24493,7 +24587,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -24565,7 +24658,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -24596,7 +24688,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "scabbard_dagger_ebony",
+   "sword_silver_l"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24871,7 +24966,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -24985,7 +25079,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -25040,7 +25133,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25049,7 +25145,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -25337,7 +25432,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -25369,7 +25463,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -25483,7 +25576,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -25560,10 +25652,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "axe",
+   "scabbard_dagger_ebony",
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "slung_shield_round_daedric"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25905,7 +26004,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -26277,7 +26375,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -26566,7 +26663,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -26680,7 +26776,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "axe",
+   "scabbard_dagger_ebony"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -27273,7 +27372,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -27374,7 +27472,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -27429,6 +27526,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "sheath_bow_short_dwarven",
+   "slung_shield_round_daedric"
+  ]
  }
 }
