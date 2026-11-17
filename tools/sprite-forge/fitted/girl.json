@@ -7,7 +7,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_bowl",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -22,6 +21,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -33,7 +33,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_yoke",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -48,6 +47,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -63,6 +63,7 @@
    "long_skirt_drape",
    "peasant_blouse",
    "prop_snake_basket",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "f7f758153b4d": [
@@ -72,7 +73,6 @@
    "flute",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -89,6 +89,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "6a7d6c063f34": [
@@ -97,7 +98,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -114,6 +114,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "d8974a9ed18d": [
@@ -123,7 +124,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_bottle",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -136,7 +136,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -151,6 +150,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -162,7 +162,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_bowl",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -177,6 +176,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -187,7 +187,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -202,6 +201,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -216,6 +216,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "b5840a7f5769": [
@@ -224,7 +225,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -237,7 +237,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -253,6 +252,7 @@
    "long_skirt_drape",
    "peasant_blouse",
    "prop_balls",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -263,7 +263,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -278,6 +277,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -289,7 +289,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_cane",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -304,6 +303,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -318,6 +318,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "97cfd87a3208": [
@@ -327,7 +328,6 @@
    "flute",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -340,7 +340,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -356,6 +355,7 @@
    "long_skirt_drape",
    "lute",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -370,6 +370,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "ea37923ffff4": [
@@ -379,7 +380,6 @@
    "formal_eodoric",
    "long_skirt",
    "recorder",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -396,6 +396,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round",
    "tambourine"
   ],
@@ -405,7 +406,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -422,6 +422,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ],
   "c3481ed17786": [
@@ -430,7 +431,6 @@
    "casual_dress_drape",
    "formal_eodoric",
    "long_skirt",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -445,7 +445,6 @@
    "long_skirt",
    "prop_anvil",
    "prop_hammer",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -460,6 +459,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  },
@@ -471,7 +471,6 @@
    "formal_eodoric",
    "long_skirt",
    "prop_broom",
-   "shirt_long_round",
    "shoes",
    "tall_boots",
    "vest"
@@ -486,6 +485,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "shirt_long_round",
    "shirt_short_round"
   ]
  }
