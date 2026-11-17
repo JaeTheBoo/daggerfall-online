@@ -15679,12 +15679,45 @@
      "bow": {
       "cell": [
        121,
-       139
+       137
       ],
       "frames": 4,
       "root": [
        62,
-       135
+       133
+      ]
+     },
+     "bowready": {
+      "cell": [
+       90,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       53,
+       110
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       136,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       81,
+       99
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       91,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       110
       ]
      },
      "death": {
@@ -44469,6 +44502,17 @@
       "frames": 9,
       "root": [
        44,
+       112
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       93,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       46,
        112
       ]
      },
@@ -93852,6 +93896,17 @@
        113
       ]
      },
+     "overpair": {
+      "cell": [
+       133,
+       179
+      ],
+      "frames": 9,
+      "root": [
+       88,
+       175
+      ]
+     },
      "run": {
       "cell": [
        119,
@@ -93861,6 +93916,28 @@
       "root": [
        73,
        117
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       180,
+       155
+      ],
+      "frames": 9,
+      "root": [
+       105,
+       151
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       169,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       114,
+       110
       ]
      },
      "twinguard": {
@@ -103351,6 +103428,9 @@
      "bow",
      "death",
      "fallen",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -112988,6 +113068,7 @@
      "thrusthilt",
      "overpair",
      "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -123971,12 +124052,12 @@
      "run"
     ],
     "shield_kite_steel": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_round_adamantium": [
@@ -127439,6 +127520,9 @@
      "run"
     ],
     "sword_adamantium_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",

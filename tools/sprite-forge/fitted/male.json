@@ -26141,7 +26141,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -26256,7 +26255,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26375,7 +26373,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "day_gown_plated",
+   "kimono_plated"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26470,7 +26471,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -26595,7 +26595,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26787,7 +26786,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "day_gown_plated",
+   "kimono_plated"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26887,7 +26889,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -27002,7 +27003,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -27111,7 +27111,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "day_gown_plated",
+   "kimono_plated"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27191,7 +27194,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -27306,7 +27308,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -27536,6 +27537,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "day_gown_plated",
+   "kimono_plated"
+  ]
  }
 }
