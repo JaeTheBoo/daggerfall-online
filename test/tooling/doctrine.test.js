@@ -46,15 +46,13 @@ const PUBLIC_ALLOWLIST = new Map([
   // (studioArt below), not to rows here.
   ['public/art/studio/README.md', "STUDIO1: the studio's guide for the game's artists - documentation"],
   ['public/art/studio/artists.json', "STUDIO1: the studio's roster - each artist's folder, name and the word that approved them"],
-  // TI2 (2026-09-11): THE HOME-SCREEN APP. The manifest is text; the
-  // three icons are drawn by scripts/makeIcons.mjs from the enhanced
-  // skin's own colour tokens (a block-letter D over a seeded star
-  // field) - no ARENA2 pixel, no screenshot, nothing derived. Re-run
-  // the script and the same bytes come out.
+  // THE HOME-SCREEN APP. The manifest is text; scripts/makeIcons.mjs draws the three icons from the owner's monogram
+  // over the enhanced skin's own colours and a seeded star field - no ARENA2 pixel, no screenshot. Re-run the script
+  // and the same bytes come out.
   ['public/manifest.webmanifest', 'TI2: the web app manifest - text, the port\'s own'],
-  ['public/icons/icon-192.png', 'TI2: home-screen icon, drawn by scripts/makeIcons.mjs from the skin\'s tokens'],
-  ['public/icons/icon-512.png', 'TI2: home-screen icon, drawn by scripts/makeIcons.mjs from the skin\'s tokens'],
-  ['public/icons/icon-512-maskable.png', 'TI2: home-screen icon (maskable), drawn by scripts/makeIcons.mjs from the skin\'s tokens'],
+  ['public/icons/icon-192.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
+  ['public/icons/icon-512.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
+  ['public/icons/icon-512-maskable.png', 'home-screen icon (maskable): scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
   // INTRO2 (2026-09-18): restored at Mac's explicit request. The credit
   // marks and score are the identical U65 assets, not ARENA2-derived data.
   // Credit marks identify their respective projects; no new rights claimed.
@@ -62,7 +60,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ['src/assets/intro/interkarma.webp', 'U65 credit artwork identifying Interkarma / Daggerfall Unity; recovered unchanged'],
   ['src/assets/intro/nexus.webp', 'U65 credit artwork identifying Nexus Mods; recovered unchanged'],
   ['src/assets/intro/theme.mp3', 'U65 original theme recording; recovered unchanged at Mac\'s request'],
-  ['src/assets/branding/daggerfall-online.png', 'BR6: Mac\'s supplied Daggerfall Online dragon logo, 2026-10-26 (BR5\'s mark before it), his own file with alpha, cut to its painted bounds and scaled to 1232 x 1034 at his word; no ARENA2 data'],
+  ['src/assets/branding/daggerfall-online.png', 'the owner\'s supplied Daggerfall Online wordmark, his own file with alpha, cut to its painted bounds (2033 x 687); no ARENA2 data'],
+  ['src/assets/branding/daggerfall-online-mark.png', 'the owner\'s supplied D Online monogram, his own file with alpha, cut to its painted bounds; the icons are drawn from it; no ARENA2 data'],
   // THE SITE'S PICTURES (U60c) WERE RETIRED with the DA site cleanup
   // (Mac, 2026-08-31): the landing page carries no raster at all now -
   // landing.test.js pins <img> absent - so the three menu screens,

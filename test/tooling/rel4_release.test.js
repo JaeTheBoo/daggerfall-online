@@ -24,7 +24,7 @@
 // tree, and no file there may be one again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -421,6 +421,10 @@ test('BR5: a copy from before the rename still finds its download, and a copy fr
     assert.equal(alias(dir).status, 0);
     for (const old of OLD_DOWNLOAD_FILES) {
       for (const k of Object.keys(DOWNLOAD_FILES)) assert.equal(readFileSync(join(dir, old[k]), 'utf8'), `bytes of ${DOWNLOAD_FILES[k]}`);
+    }
+    // ...and they take no more disk: each older name is a hard link to its download (copies filled the runner)
+    for (const old of OLD_DOWNLOAD_FILES) {
+      for (const k of Object.keys(DOWNLOAD_FILES)) assert.equal(statSync(join(dir, old[k])).ino, statSync(join(dir, DOWNLOAD_FILES[k])).ino, `${old[k]} is a link`);
     }
     // a leg's file missing is no release: the step fails rather than publish a set with a hole the check would name late
     rmSync(join(dir, DOWNLOAD_FILES.mac));

@@ -65,6 +65,7 @@ import {
   closeSync,
   copyFileSync,
   cpSync,
+  linkSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -579,8 +580,17 @@ function main(argv) {
       console.error(`nothing to copy under its old name: ${absent.join(', ')} - nothing is published`);
       return 1;
     }
-    for (const [from, to] of ALIAS_COPIES) copyFileSync(join(a, from), join(a, to));
-    console.log(`${ALIAS_COPIES.length} downloads copied under their older names`);
+    // A hard link, not a copy: twelve installers' worth of copies ran the publish runner out of disk. The upload reads
+    // the same bytes under each name.
+    for (const [from, to] of ALIAS_COPIES) {
+      rmSync(join(a, to), { force: true });
+      try {
+        linkSync(join(a, from), join(a, to));
+      } catch {
+        copyFileSync(join(a, from), join(a, to));
+      }
+    }
+    console.log(`${ALIAS_COPIES.length} downloads linked under their older names`);
     return 0;
   }
   if (cmd === 'check') {
