@@ -149582,12 +149582,12 @@
      },
      "bracewalk": {
       "cell": [
-       92,
+       80,
        114
       ],
       "frames": 4,
       "root": [
-       46,
+       39,
        109
       ]
      },
@@ -149598,47 +149598,47 @@
       ],
       "frames": 4,
       "root": [
-       34,
+       33,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       66,
+       76,
        112
       ],
       "frames": 4,
       "root": [
-       30,
+       35,
        108
       ]
      },
      "climb": {
       "cell": [
-       79,
+       66,
        140
       ],
       "frames": 4,
       "root": [
-       39,
+       34,
        138
       ]
      },
      "crouch_walk": {
       "cell": [
        87,
-       76
+       74
       ],
       "frames": 4,
       "root": [
        43,
-       70
+       68
       ]
      },
      "death": {
       "cell": [
        225,
-       148
+       149
       ],
       "frames": 6,
       "root": [
@@ -149649,89 +149649,78 @@
      "fallen": {
       "cell": [
        225,
-       82
+       89
       ],
       "frames": 1,
       "root": [
        112,
-       34
+       36
       ]
      },
      "guard": {
       "cell": [
-       78,
+       72,
        111
       ],
       "frames": 1,
       "root": [
-       40,
+       35,
        108
       ]
      },
      "gunready": {
       "cell": [
-       70,
+       68,
        112
       ],
       "frames": 1,
       "root": [
-       35,
+       34,
        110
       ]
      },
      "gunreload": {
       "cell": [
-       72,
+       74,
        110
       ],
       "frames": 4,
       "root": [
-       36,
+       37,
        108
-      ]
-     },
-     "gunrun": {
-      "cell": [
-       91,
-       107
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       101
       ]
      },
      "gunwalk": {
       "cell": [
-       71,
+       76,
        114
       ],
       "frames": 4,
       "root": [
-       36,
+       38,
        109
       ]
      },
      "hang": {
       "cell": [
-       59,
+       58,
        140
       ],
       "frames": 1,
       "root": [
-       28,
+       29,
        138
       ]
      },
-     "horseidle": {
+     "horsewalk": {
       "cell": [
-       70,
-       104
+       71,
+       105
       ],
-      "frames": 1,
+      "frames": 8,
       "root": [
-       35,
-       155
+       36,
+       156
       ]
      },
      "idle": {
