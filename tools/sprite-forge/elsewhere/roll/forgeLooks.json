@@ -1,5 +1,25 @@
 {
  "bodies": {
+  "female": {
+   "anims": {
+    "roll": {
+     "cell": [
+      145,
+      106
+     ],
+     "frames": 6,
+     "root": [
+      72,
+      98
+     ]
+    }
+   },
+   "layers": {
+    "body": [
+     "roll"
+    ]
+   }
+  },
   "male": {
    "anims": {
     "roll": {
@@ -6834,6 +6854,770 @@
    ],
    "weapon": null
   },
+  "392": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "nord",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      53,
+      117
+     ],
+     "frames": 4,
+     "place": [
+      26,
+      117
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      116
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      116
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      61,
+      117
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      117
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      50,
+      118
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      118
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      78,
+      179
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      30,
+      179
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "393": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "nord",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      48,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      17,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      51,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      28,
+      110
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      109
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      109
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      74,
+      167
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      29,
+      167
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
   "394": {
    "body": "male",
    "gear": [],
@@ -7210,6 +7994,1534 @@
      "place": [
       36,
       166
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "395": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "redguard",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      45,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      116
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      58,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      115
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      40,
+      114
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      40,
+      116
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      45,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      116
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      68,
+      177
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      30,
+      177
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "396": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "redguard",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      21,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      58,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      21,
+      114
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      114
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      115
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      41,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      20,
+      116
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      62,
+      176
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      22,
+      176
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "397": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "redguard",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      48,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      17,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      51,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      45,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      28,
+      110
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      110
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      166
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      22,
+      166
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "398": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "redguard",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      47,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      53,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      65,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      111
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      47,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      111
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      68,
+      163
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      21,
+      163
      ],
      "view": 0
     }
@@ -7809,6 +10121,2987 @@
     }
    ],
    "weapon": "axe"
+  },
+  "451": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "nord",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      48,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      110
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      17,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      51,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      28,
+      110
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      110
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      68,
+      166
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      29,
+      166
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "452": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "nord",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      53,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      26,
+      116
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      115
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      115
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      61,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      116
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      50,
+      117
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      117
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      78,
+      178
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      30,
+      178
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "453": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "breton",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      45,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      21,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      58,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      21,
+      114
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      43,
+      114
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      115
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      45,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      116
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      66,
+      173
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      27,
+      173
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "454": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "breton",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      48,
+      106
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      106
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      107
+     ],
+     "frames": 4,
+     "place": [
+      17,
+      107
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      51,
+      106
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      106
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      106
+     ],
+     "frames": 4,
+     "place": [
+      28,
+      106
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      105
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      105
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      160
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      27,
+      160
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "455": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "breton",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      48,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      43,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      17,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      51,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      28,
+      110
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      46,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      110
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      74,
+      166
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      29,
+      166
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "456": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "race": "breton",
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      53,
+      117
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      117
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      59,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      116
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      43,
+      116
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      61,
+      117
+     ],
+     "frames": 4,
+     "place": [
+      41,
+      117
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      50,
+      118
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      118
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      77,
+      173
+     ],
+     "frames": 2,
+     "keys": [
+      0,
+      0
+     ],
+     "place": [
+      31,
+      173
+     ],
+     "view": 0
+    }
+   ],
+   "weapon": null
+  },
+  "475": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      135,
+      144
+     ],
+     "frames": 4,
+     "place": [
+      64,
+      142
+     ],
+     "view": 0
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      120,
+      139
+     ],
+     "frames": 4,
+     "place": [
+      75,
+      135
+     ],
+     "view": 1
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      128,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      91,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      116,
+      140
+     ],
+     "frames": 4,
+     "place": [
+      92,
+      136
+     ],
+     "view": 3
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      123,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      64,
+      138
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
   },
   "476": {
    "body": "male",
@@ -8428,6 +13721,639 @@
      "place": [
       71,
       137
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
+  "477": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 7,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      5
+     ],
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
      ],
      "view": 4
     }
@@ -9058,6 +14984,630 @@
    ],
    "weapon": "sword"
   },
+  "479": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
   "480": {
    "body": "male",
    "gear": [],
@@ -9676,6 +16226,630 @@
      "place": [
       24,
       128
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
+  "481": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
      ],
      "view": 4
     }
@@ -10306,6 +17480,630 @@
    ],
    "weapon": "sword"
   },
+  "483": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
   "484": {
    "body": "male",
    "gear": [],
@@ -10929,6 +18727,667 @@
     }
    ],
    "weapon": "sword"
+  },
+  "485": {
+   "body": "female",
+   "gear": [
+    "spark"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      60,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      29,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      72,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      53,
+      126
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      66,
+      124
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      120
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      51,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      27,
+      121
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      56,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      29,
+      117
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      135,
+      136
+     ],
+     "frames": 6,
+     "place": [
+      64,
+      132
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      137,
+      136
+     ],
+     "frames": 6,
+     "place": [
+      77,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      98,
+      134
+     ],
+     "frames": 6,
+     "place": [
+      71,
+      129
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      109,
+      133
+     ],
+     "frames": 6,
+     "place": [
+      68,
+      130
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      134,
+      129
+     ],
+     "frames": 6,
+     "place": [
+      71,
+      126
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      108,
+      129
+     ],
+     "frames": 1,
+     "place": [
+      67,
+      130
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      103,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      71,
+      131
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      88,
+      133
+     ],
+     "frames": 1,
+     "place": [
+      55,
+      132
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      72,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      52,
+      132
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      101,
+      137
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      48,
+      125
+     ],
+     "frames": 1,
+     "place": [
+      24,
+      122
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      59,
+      124
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      122
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      60,
+      122
+     ],
+     "frames": 1,
+     "place": [
+      34,
+      122
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      37,
+      123
+     ],
+     "frames": 1,
+     "place": [
+      18,
+      121
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      48,
+      123
+     ],
+     "frames": 1,
+     "place": [
+      26,
+      118
+     ],
+     "view": 4
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      135,
+      144
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      64,
+      142
+     ],
+     "view": 0
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      120,
+      139
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      75,
+      135
+     ],
+     "view": 1
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      128,
+      141
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      91,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      116,
+      140
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      92,
+      136
+     ],
+     "view": 3
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      123,
+      141
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      64,
+      138
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "staff"
   },
   "486": {
    "body": "male",
@@ -11556,6 +20015,630 @@
    ],
    "weapon": "staff"
   },
+  "487": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      56,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      30,
+      112
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      58,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      81,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      58,
+      108
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      62,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      50,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      106
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      115,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      70,
+      139
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      126,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      137
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      110,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      76,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      92,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      63,
+      139
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      110,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      47,
+      138
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      131
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      77,
+      131
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      130
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      51,
+      129
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      137
+     ],
+     "frames": 1,
+     "place": [
+      49,
+      134
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      139
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      50,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      28,
+      109
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      77,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      108
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      89,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      61,
+      108
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      62,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      50,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      21,
+      106
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      62,
+      139
+     ],
+     "frames": 4,
+     "place": [
+      36,
+      135
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      87,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      93,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      62,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      83,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      43,
+      127
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      124
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "axe"
+  },
   "488": {
    "body": "male",
    "gear": [],
@@ -12179,6 +21262,695 @@
     }
    ],
    "weapon": "axe"
+  },
+  "489": {
+   "body": "female",
+   "gear": [],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowover",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowside",
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "stands": "blowthrust",
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      135,
+      144
+     ],
+     "frames": 4,
+     "place": [
+      64,
+      142
+     ],
+     "view": 0
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      120,
+      139
+     ],
+     "frames": 4,
+     "place": [
+      75,
+      135
+     ],
+     "view": 1
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      128,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      91,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      116,
+      140
+     ],
+     "frames": 4,
+     "place": [
+      92,
+      136
+     ],
+     "view": 3
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      123,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      64,
+      138
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
   },
   "490": {
    "body": "male",
