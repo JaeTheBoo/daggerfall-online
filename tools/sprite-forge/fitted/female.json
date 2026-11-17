@@ -16965,7 +16965,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17017,7 +17016,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -17207,7 +17205,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -17338,10 +17335,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17393,7 +17398,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17441,7 +17445,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -17609,7 +17612,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -17671,7 +17673,11 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17703,7 +17709,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17745,7 +17750,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -17915,7 +17919,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18052,7 +18055,11 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18084,7 +18091,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -18126,7 +18132,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -18296,7 +18301,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -19952,7 +19956,11 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19984,7 +19992,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -20026,7 +20033,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -20195,7 +20201,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -20256,7 +20261,11 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20288,7 +20297,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -20330,7 +20338,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -20498,7 +20505,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -20591,7 +20597,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -20633,7 +20638,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -20801,7 +20805,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -20861,15 +20864,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "casual_cloak_hooded_drape",
+   "eodoric",
+   "priest_robes_drape"
+  ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "casual_cloak_hooded_drape"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
