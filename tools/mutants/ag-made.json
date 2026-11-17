@@ -536,7 +536,7 @@
   {
     "name": "STACKPOWER-10-the-put-downs-power-unnoted",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  if (power && n - late > 0) put.ot",
+    "old": "  if (power && saved > 0) put.ot",
     "new": "  if (false) put.ot",
     "tests": [
       "test/server/charhome_stackpower.test.js"

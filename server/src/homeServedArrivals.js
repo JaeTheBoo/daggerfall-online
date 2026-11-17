@@ -102,6 +102,15 @@ export function servedByKind(book, tag) {
   return out;
 }
 
+/** The records a checkpoint holds a stack's room to: the grants', then what the character itself handed out and took
+ *  back in the frame that told it gone, before the fold filed its records (a shaft loosed and picked up at once).
+ *  @param {any} book @returns {ServedStacks} */
+export function servedForSave(book) {
+  const out = servedByKind(book, 'g');
+  for (const [k, recs] of servedByKind(book, 'h')) out.set(k, [...(out.get(k) ?? []), ...recs]);
+  return out;
+}
+
 /** `book` with each kind's grant records cut to the room its book still gives, the newest kept: the room a save used
  *  took the oldest. @param {any} book */
 export function servedRoomed(book) {

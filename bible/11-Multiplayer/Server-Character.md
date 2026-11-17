@@ -1479,6 +1479,14 @@ them, and the stock charges a shelf's piece what the window asks at them (`src/s
 the page paid past it. The roll also names the region and a guild's hall (`rg`, `gf`), so the stock reads the
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
+**A round loosed.** A real round that leaves the pack with a shot is told to the home as a bare count gone
+(`packWatch.js` `packLoosed`), and the count the watch reads against falls with it, so a shaft picked back up before
+the next read is told as an arrival beside the shots. The home takes a bare count for as many as it can account for
+(`pieceBook.js` `offerVerdict`): a shaft loosed, picked up and loosed again inside one read is told twice and left
+once. A count sold, used or put down with its record is all or none. A checkpoint holds a stack's room to the grants'
+records and to the records of what the character handed out (`homeServedArrivals.js` `servedForSave`), so a shaft that
+came back in the frame that told it gone is kept at the save.
+
 **A yard's piece.** A town's Stable and Wagon Yard stand in its streets, which are cells of the open country, so a
 buyer there sits in no town's room. The page names the yard and its town with the piece it bought (`at` `yard:0` or
 `yard:1`, `tn` the town's map id: `stockOrigin.js` `yardCounterNow`). The home hands the town on with its ask

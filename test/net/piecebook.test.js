@@ -220,7 +220,12 @@ test('piece book: an offer is as the piece was put down, a late word still count
   const gone = { aw: [[U(7), printOf(sword())]], uk: { [K]: 8 } };
   const late = offerVerdict(offerVerdict(gone, hands, { uid: U(7) }).book, hands, { key: K, n: 25 });
   assert.deepEqual([late.ok, late.book], [true, { of: [[U(7), printOf(sword())]], uk: { [K]: 3 }, os: { [K]: 25 }, on: { [K]: 20 } }]);
-  assert.equal(offerVerdict(gone, hands, { key: K, n: 29 }).ok, false);
+  // past what the home can account for: a count sold or put down whole is refused; a bare count gone (a round loosed)
+  // is taken for what it can account for, and no more
+  assert.equal(offerVerdict(gone, hands, { key: K, n: 29, sold: 1 }).ok, false);
+  const bare = offerVerdict(gone, hands, { key: K, n: 29 });
+  assert.deepEqual([bare.ok, bare.book.os, bare.book.on, bare.book.uk ?? null], [true, { [K]: 28 }, { [K]: 20 }, null]);
+  assert.equal(offerVerdict(null, { by: new Map(), counts: new Map() }, { key: K, n: 3 }).ok, false, 'none of them the home can account for');
   assert.equal(offerVerdict(null, hands, { uid: U(7) }).ok, false);
 });
 

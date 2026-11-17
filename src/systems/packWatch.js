@@ -98,6 +98,10 @@ export function packLoosed(list, round) {
   const last = offers.at(-1);
   if (last && last.key === key && last.sold === undefined && Number.isSafeInteger(last.n)) last.n = /** @type {number} */ (last.n) + 1;
   else offers.push({ key, n: 1 });
+  // the count the watch reads against falls with the shot, so a shaft picked back up before the next read is seen
+  // as an arrival and told beside the shots: else the home counts the shots alone and cuts the quiver at the save
+  const had = watch.counts.get(key);
+  if (had !== undefined) watch.counts.set(key, Math.max(0, had - 1));
 }
 setShotLoosed(packLoosed);
 

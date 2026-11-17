@@ -61,7 +61,7 @@ import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid, servedLaid } from './homeArrivals.js';
-import { takenOf, servedStackOf, servedPiece, servedTold, handedKept, handedGiven, servedPut, servedTaken, servedByKind, servedRoomed } from './homeServedArrivals.js';
+import { takenOf, servedStackOf, servedPiece, servedTold, handedKept, handedGiven, servedPut, servedTaken, servedForSave, servedRoomed } from './homeServedArrivals.js';
 import { pieceMarked, markOf, markedCopy, leastPiece, provedKept, grantsMarked } from './homeServedArrivals.js';
 import { claimsProved, packProved, proofAtOf, proofsWaited } from './homeProofs.js';
 import { handPlaced, handPlaceRefused } from '../../src/net/realm/handPlace.js';
@@ -1600,7 +1600,7 @@ export class Character {
     const book = this._pieceBook(h);
     // a grant not yet laid is held to its records and marks, as the piece book keeps them (homeServedArrivals.js)
     const arrived = grantsMarked(paged, book, this.arrived);
-    const s = packSettled(paged, heldSave, book, { on: mode === 'on', mint: mintItemId, arrived, since, served: servedByKind(book, 'g') });
+    const s = packSettled(paged, heldSave, book, { on: mode === 'on', mint: mintItemId, arrived, since, served: servedForSave(book) });
     // a grant's records go with the room it gave: once the room is used, the save holds what it became
     this._pieceBookSet(h, servedRoomed(s.book));
     this.arrived.clear();

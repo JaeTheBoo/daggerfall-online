@@ -423,14 +423,19 @@ export function offerVerdict(book, held, o) {
   const n = /** @type {number} */ (o?.n);
   if (typeof o?.key !== 'string' || !Number.isSafeInteger(n) || n <= 0) return no();
   const have = Math.max(0, (held.counts.get(o.key) ?? 0) - (b.on?.[o.key] ?? 0));
-  const late = n - Math.min(n, have);
-  if (late > (b.uk?.[o.key] ?? 0)) return no();
-  b.os = { ...(b.os ?? {}), [o.key]: (b.os?.[o.key] ?? 0) + n };
-  b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + n - late };
+  const saved = Math.min(n, have);
+  const late = Math.min(n - saved, b.uk?.[o.key] ?? 0);
+  const told = saved + late;
+  // a bare count gone (a round loosed) is taken for as many as the home can account for: a shaft loosed, picked up
+  // and loosed again inside one read is told twice and left once. Anything sold, used or put down whole is all or none
+  const bare = Object.keys(o).every((f) => f === 'key' || f === 'n');
+  if (told <= 0 || (told < n && !bare)) return no();
+  b.os = { ...(b.os ?? {}), [o.key]: (b.os?.[o.key] ?? 0) + told };
+  b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + saved };
   // put down with its record, the count is noted by its power too, so the save gives up that power first (handedOut)
   const power = record(o.it) && stacks(o.it) && stackKeyOf(o.it) === o.key ? stackPowerOf(o.it) : null;
   const put = /** @type {any} */ (b);
-  if (power && n - late > 0) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + n - late };
+  if (power && saved > 0) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + saved };
   if (late > 0) b.uk = { ...(b.uk ?? {}), [o.key]: (b.uk?.[o.key] ?? 0) - late };
   return { book: pieceBookOf(b), ok: true };
 }
