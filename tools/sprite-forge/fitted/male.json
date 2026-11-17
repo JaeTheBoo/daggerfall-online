@@ -36,7 +36,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -398,6 +397,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -405,6 +405,7 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -433,7 +434,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -744,7 +745,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -1159,7 +1160,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -1586,7 +1586,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -1987,6 +1986,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -1995,6 +1995,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -2025,7 +2026,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -2410,7 +2411,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow",
    "bow_long_adamantium",
    "bow_long_daedric",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -2818,7 +2821,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -3116,6 +3118,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -3146,7 +3149,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -3564,6 +3566,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -3596,7 +3599,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -3894,12 +3896,14 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -3928,7 +3932,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -4263,7 +4266,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -4633,6 +4635,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -4641,6 +4644,7 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -4669,7 +4673,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -5007,6 +5010,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -5037,7 +5041,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -5496,6 +5499,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -5537,7 +5541,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -5909,6 +5912,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -5939,7 +5943,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -6392,7 +6395,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -6910,6 +6912,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -6921,6 +6924,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -6965,7 +6969,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -7525,6 +7528,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -7568,7 +7572,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -8207,7 +8210,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -8768,6 +8770,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -8818,6 +8821,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -8848,7 +8852,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -9229,7 +9232,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -9499,6 +9501,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -9529,7 +9532,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -9799,12 +9801,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -9835,7 +9839,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -10251,7 +10254,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -10521,12 +10523,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -10555,7 +10559,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -10851,7 +10854,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -11264,6 +11266,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -11337,7 +11340,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -11743,6 +11745,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -11775,7 +11778,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -12181,6 +12183,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -12213,7 +12216,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -12619,6 +12621,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -12627,6 +12630,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -12670,7 +12674,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -13153,6 +13156,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -13182,7 +13186,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -13578,7 +13581,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -13857,6 +13859,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -13898,7 +13901,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -14374,6 +14376,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -14408,7 +14411,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -14778,6 +14780,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -14809,7 +14812,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -15088,6 +15090,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -15135,6 +15138,7 @@
  },
  "jump": {
   "51d07517f171": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -15179,7 +15183,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -15807,7 +15810,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -16220,6 +16222,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -16228,6 +16231,7 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -16258,7 +16262,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -16615,6 +16618,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -16624,6 +16628,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -16631,6 +16636,7 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven",
@@ -16639,6 +16645,7 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -16683,7 +16690,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -17053,6 +17059,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -17061,6 +17068,7 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -17089,7 +17097,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -17410,7 +17417,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -17755,6 +17761,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -17786,7 +17793,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18131,6 +18137,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -18138,6 +18145,7 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -18168,7 +18176,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18586,6 +18593,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -18615,7 +18623,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18986,7 +18993,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19331,6 +19337,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -19362,7 +19369,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19631,12 +19637,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -19665,7 +19673,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19936,6 +19943,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -19964,7 +19972,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -20235,6 +20242,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ],
@@ -20263,7 +20271,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -20609,7 +20616,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -21171,6 +21177,7 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -21209,7 +21216,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -21622,6 +21628,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -21630,6 +21637,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -21639,6 +21647,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -21646,6 +21655,7 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven",
@@ -21654,6 +21664,7 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -21669,6 +21680,7 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -21699,7 +21711,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -22133,7 +22144,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -22624,6 +22634,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -22675,6 +22686,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -22716,7 +22728,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -23123,7 +23134,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -23499,6 +23509,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -23507,6 +23518,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -23516,6 +23528,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -23523,6 +23536,7 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven",
@@ -23531,6 +23545,7 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -23564,7 +23579,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -23930,6 +23944,7 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -23963,7 +23978,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -24329,6 +24343,7 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -24362,7 +24377,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -24728,6 +24742,7 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -24761,7 +24776,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25174,6 +25188,7 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",
@@ -25217,7 +25232,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25693,6 +25707,7 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -25703,6 +25718,7 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "slung_shield_tower_dwarven"
@@ -25732,7 +25748,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -26128,7 +26143,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -26407,6 +26421,7 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -26448,7 +26463,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -26818,6 +26832,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "mace_orcish",
@@ -26850,7 +26865,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
@@ -27145,6 +27159,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark"
   ]
@@ -27175,7 +27190,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -27569,6 +27583,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "boots_thieves",
    "cuirass_steel",
    "helm_dark",
    "sheath_bow_short_daedric",

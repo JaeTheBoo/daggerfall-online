@@ -237,14 +237,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_balls",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "d9745b8e512d": []
+  "d9745b8e512d": [
+   "prop_balls"
+  ]
  },
  "kneel": {
   "d1ca70b71e73": [
@@ -335,7 +336,6 @@
    "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
-   "lute",
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
@@ -343,7 +343,9 @@
    "tall_boots",
    "vest"
   ],
-  "e8e861fc4ace": []
+  "e8e861fc4ace": [
+   "lute"
+  ]
  },
  "play_recorder": {
   "a14fa4797dd8": [],
