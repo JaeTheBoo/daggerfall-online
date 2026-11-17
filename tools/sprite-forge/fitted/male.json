@@ -8822,14 +8822,18 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "59043767680a": []
+  "59043767680a": [
+   "vest"
+  ]
  },
  "guard": {
   "814695a7e189": [
-   "scabbard_sword"
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "scabbard_sword",
+   "vest"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8951,7 +8955,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -9031,7 +9034,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -9207,7 +9209,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -9325,7 +9326,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -9405,7 +9405,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -9505,13 +9504,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9624,7 +9626,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -9704,7 +9705,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -9804,18 +9804,24 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9927,7 +9933,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -10007,7 +10012,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -10227,7 +10231,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -10345,7 +10348,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -10425,7 +10427,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -10525,16 +10526,23 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10645,7 +10653,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -10725,7 +10732,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -10825,7 +10831,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -10943,7 +10948,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -11023,7 +11027,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -11266,15 +11269,17 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "hold": {
@@ -11313,10 +11318,11 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "bdbb3f0a2db8": []
+  "bdbb3f0a2db8": [
+   "vest"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [
@@ -11429,7 +11435,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -11514,7 +11519,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -11745,15 +11749,17 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "horseidle": {
@@ -11867,7 +11873,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -11952,7 +11957,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -12183,15 +12187,17 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "horsewalk": {
@@ -13670,7 +13676,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -13750,7 +13755,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -13859,13 +13863,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14009,7 +14016,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -14089,7 +14095,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -14366,7 +14371,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -14383,9 +14387,12 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "scabbard_sword",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "idle_bow": {
@@ -14524,7 +14531,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -14604,7 +14610,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -14777,7 +14782,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -14785,8 +14789,11 @@
   ],
   "e47296246b58": [
    "bow_long_mithril",
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "idle_staff": {
@@ -14900,7 +14907,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -14980,7 +14986,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -15089,13 +15094,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "vest"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15133,17 +15141,21 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "vest"
+  ]
  },
  "jump": {
   "51d07517f171": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "mace_daedric_l",
    "scabbard_sword",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15296,7 +15308,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -15376,7 +15387,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -15685,7 +15695,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -15703,7 +15712,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "vest"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15738,12 +15749,13 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "vest"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15779,8 +15791,7 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "lie": {
@@ -15897,7 +15908,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -15977,7 +15987,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -16220,20 +16229,25 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "scabbard_sword"
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
+   "scabbard_sword",
+   "vest"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16355,7 +16369,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -16435,7 +16448,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -16611,7 +16623,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -16620,23 +16631,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "scabbard_sword",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "scabbard_sword",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "formal_cloak_hooded_skirted",
+   "loincloth_long",
    "scabbard_sword",
    "sheath_crossbow_iron",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "vest"
   ]
  },
  "overpair": {
