@@ -98,7 +98,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -146,7 +145,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -403,6 +401,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -497,7 +497,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -535,7 +534,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -719,6 +717,8 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -726,6 +726,8 @@
  },
  "attack_sword": {
   "b938cc577296": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -828,7 +830,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -866,7 +867,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -1152,6 +1152,8 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -1244,7 +1246,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -1282,7 +1283,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -1591,6 +1591,8 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -1683,7 +1685,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -1721,7 +1722,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -2126,7 +2126,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2164,7 +2163,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -2414,6 +2412,8 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -2422,6 +2422,8 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -2540,7 +2542,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2578,7 +2579,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -2817,6 +2817,8 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -2825,6 +2827,8 @@
  },
  "bowrun": {
   "3aacbf19feca": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -2833,6 +2837,8 @@
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -2841,6 +2847,8 @@
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -2932,7 +2940,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2970,7 +2977,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -3261,7 +3267,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -3299,7 +3304,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -3623,6 +3627,8 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -3717,7 +3723,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -3755,7 +3760,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -3958,6 +3962,8 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -4051,7 +4057,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -4089,7 +4094,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -4292,6 +4296,8 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -4299,6 +4305,8 @@
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -4413,7 +4421,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -4461,7 +4468,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -4830,7 +4836,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -4868,7 +4873,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -5042,6 +5046,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -5095,6 +5101,8 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -5187,7 +5195,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -5225,7 +5232,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -5702,7 +5708,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -5750,7 +5755,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -6005,6 +6009,8 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -6014,6 +6020,8 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -6106,7 +6114,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -6144,7 +6151,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -6468,6 +6474,8 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -6593,7 +6601,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -6641,7 +6648,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -7155,7 +7161,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -7203,7 +7208,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -7598,6 +7602,8 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -7786,7 +7792,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -7834,7 +7839,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -8255,6 +8259,8 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -8444,7 +8450,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -8492,7 +8497,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -8913,6 +8917,8 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -9064,7 +9070,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9102,7 +9107,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -9353,6 +9357,8 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -9447,7 +9453,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9485,7 +9490,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -9660,6 +9664,8 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -9667,6 +9673,8 @@
  },
  "gunreload": {
   "e7cc1f402768": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -9758,7 +9766,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9796,7 +9803,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -10059,7 +10065,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10097,7 +10102,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -10393,6 +10397,8 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -10401,6 +10407,8 @@
  },
  "gunshot": {
   "a76691415d96": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -10492,7 +10500,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10530,7 +10537,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -10793,7 +10799,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10831,7 +10836,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -11006,6 +11010,8 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -11013,6 +11019,8 @@
  },
  "hang": {
   "93d616d1fa63": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -11105,7 +11113,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -11143,7 +11150,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -11510,6 +11516,8 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -11602,7 +11610,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -11640,7 +11647,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -12040,7 +12046,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -12078,7 +12083,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -12390,6 +12394,8 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -12398,6 +12404,8 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -12490,7 +12498,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -12528,7 +12535,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -12949,7 +12955,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -12997,7 +13002,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -13364,6 +13368,8 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -13486,7 +13492,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -13524,7 +13529,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -13774,6 +13778,8 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -13867,7 +13873,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -13905,7 +13910,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -14089,6 +14093,8 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -14203,7 +14209,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -14251,7 +14256,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -14613,6 +14617,8 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -14735,7 +14741,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -14773,7 +14778,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -15023,6 +15027,8 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -15030,6 +15036,8 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -15121,7 +15129,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -15159,7 +15166,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -15391,6 +15397,8 @@
  },
  "jump": {
   "049aefe03809": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -15516,7 +15524,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -15564,7 +15571,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -16055,6 +16061,8 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -16147,7 +16155,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -16185,7 +16192,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -16602,7 +16608,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -16640,7 +16645,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -16891,6 +16895,8 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -16899,6 +16905,8 @@
  },
  "over1h": {
   "5a92e27560e9": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -16907,6 +16915,8 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -16916,6 +16926,8 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -16924,6 +16936,8 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -17039,7 +17053,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -17087,7 +17100,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -17342,6 +17354,8 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -17351,6 +17365,8 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -17468,7 +17484,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -17506,7 +17521,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -17682,6 +17696,8 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -17773,7 +17789,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -17811,7 +17826,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -18064,6 +18078,8 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -18155,7 +18171,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -18193,7 +18208,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -18446,6 +18460,8 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -18538,7 +18554,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -18576,7 +18591,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -18986,7 +19000,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19024,7 +19037,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -19275,6 +19287,8 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -19282,6 +19296,8 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -19373,7 +19389,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19411,7 +19426,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -19664,6 +19678,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -19755,7 +19771,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19794,7 +19809,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -19969,6 +19983,8 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -20060,7 +20076,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -20098,7 +20113,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -20274,6 +20288,8 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -20365,7 +20381,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -20403,7 +20418,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -20665,7 +20679,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -20703,7 +20716,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -20877,6 +20889,8 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -21046,7 +21060,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -21094,7 +21107,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -21533,6 +21545,8 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -21546,6 +21560,8 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -21638,7 +21654,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -21676,7 +21691,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -21997,6 +22011,8 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -22005,6 +22021,8 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -22014,6 +22032,8 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -22022,6 +22042,8 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -22036,6 +22058,8 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -22138,7 +22162,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -22176,7 +22199,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -22583,7 +22605,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -22631,7 +22652,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -23008,6 +23028,8 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23171,7 +23193,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -23219,7 +23240,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -23474,6 +23494,8 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23590,7 +23612,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -23638,7 +23659,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -23899,6 +23919,8 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23908,6 +23930,8 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23916,6 +23940,8 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23925,6 +23951,8 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23933,6 +23961,8 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -23941,6 +23971,8 @@
  },
  "twinguard": {
   "418f17242985": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -24053,7 +24085,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -24091,7 +24122,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -24346,6 +24376,8 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -24458,7 +24490,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -24496,7 +24527,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -24857,7 +24887,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -24895,7 +24924,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -25148,6 +25176,8 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -25156,6 +25186,8 @@
  },
  "vault": {
   "739646c18831": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -25248,7 +25280,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -25286,7 +25317,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -25714,7 +25744,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -25762,7 +25791,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -26124,6 +26152,8 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -26134,6 +26164,8 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -26251,7 +26283,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -26289,7 +26320,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -26541,6 +26571,8 @@
  },
  "walk_staff": {
   "196824d3de6d": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -26632,7 +26664,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -26670,7 +26701,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -26963,7 +26993,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -27011,7 +27040,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -27266,6 +27294,8 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",
@@ -27275,6 +27305,8 @@
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash"
@@ -27392,7 +27424,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -27430,7 +27461,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -27698,7 +27728,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -27736,7 +27765,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -28030,6 +28058,8 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "face_elven",
+   "gauntlets_fighters",
    "long_skirt_drape",
    "plain_robes_hooded_plated",
    "sash",

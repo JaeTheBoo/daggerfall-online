@@ -435,7 +435,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_anvil",
    "prop_hammer",
    "shirt_long_round",
    "shirt_short_round",
@@ -443,7 +442,9 @@
    "tall_boots",
    "vest"
   ],
-  "e6961995d310": []
+  "e6961995d310": [
+   "prop_anvil"
+  ]
  },
  "sweep": {
   "29b8727c5238": [

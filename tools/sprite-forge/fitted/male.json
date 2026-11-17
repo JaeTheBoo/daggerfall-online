@@ -187,7 +187,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -399,6 +398,7 @@
   ],
   "cebaebe4a313": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "8475f7f25435": [
@@ -574,7 +575,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "e61effc2884e": [
@@ -893,7 +894,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -1301,7 +1302,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -1727,7 +1727,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -1987,6 +1986,7 @@
   ],
   "39ee7b401808": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "shield_tower_orcish"
   ],
@@ -2175,7 +2176,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -2383,6 +2383,7 @@
   "180ccb2e8b1c": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ],
@@ -2578,7 +2579,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -2772,6 +2772,7 @@
   "7848f70a50b7": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -2782,6 +2783,7 @@
   "7c09077ebf27": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -2792,6 +2794,7 @@
   "605b064525ef": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -2965,7 +2968,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -3123,6 +3125,7 @@
   ],
   "d08f839045e3": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -3293,7 +3296,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -3570,6 +3572,7 @@
   ],
   "6ef32ea6cb6e": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -3743,7 +3746,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -3901,12 +3903,14 @@
   ],
   "3936cfae159b": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "885aa121e547": [
@@ -4075,7 +4079,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -4430,7 +4433,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -4642,6 +4644,7 @@
   ],
   "627dd737bd49": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -4649,6 +4652,7 @@
   "372cea5be1e4": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "8489418765b8": [
@@ -4842,7 +4846,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -5014,6 +5017,7 @@
  "cast": {
   "060e3b042f4e": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -5185,7 +5189,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -5503,6 +5506,7 @@
  "chop": {
   "28982d6b37bf": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "c12ecafe74cc": [
@@ -5702,7 +5706,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -5916,6 +5919,7 @@
  "climb": {
   "c909b87777a6": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -6087,7 +6091,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -6569,7 +6572,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -6919,6 +6921,7 @@
   ],
   "7d9e47f5b0a1": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -6928,6 +6931,7 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -7140,7 +7144,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -7533,6 +7536,7 @@
   "581a5237ba55": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -7761,7 +7765,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -8399,7 +8402,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -8775,6 +8777,7 @@
   "c7b67d309693": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -8825,6 +8828,7 @@
  "guard": {
   "814695a7e189": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "shield_tower_orcish"
   ],
@@ -9004,7 +9008,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -9376,7 +9379,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -9506,6 +9508,7 @@
   ],
   "25112e2072c1": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -9676,7 +9679,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -9806,12 +9808,14 @@
   ],
   "b89ee698a604": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -9983,7 +9987,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -10398,7 +10401,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -10528,12 +10530,14 @@
   ],
   "f77836a033d4": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "582e054ad6dc": [
@@ -10702,7 +10706,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -10998,7 +11001,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -11270,6 +11272,7 @@
   ],
   "6dd7ef3f587d": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -11484,7 +11487,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -11749,6 +11751,7 @@
   ],
   "84907992f3cd": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -11922,7 +11925,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -12187,6 +12189,7 @@
   ],
   "4476c70ac7d8": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -12360,7 +12363,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -12625,6 +12627,7 @@
   ],
   "c7f9cbbce283": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -12634,6 +12637,7 @@
  "hurt": {
   "37135b01b2d3": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -12836,7 +12840,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -13161,6 +13164,7 @@
   "266baa614b42": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "slung_shield_kite_silver"
@@ -13356,7 +13360,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -13725,7 +13728,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -13864,6 +13866,7 @@
   ],
   "b93887217c0a": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -14065,7 +14068,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -14382,6 +14384,7 @@
   ],
   "bec2f92506de": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -14580,7 +14583,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -14784,6 +14786,7 @@
   "e47296246b58": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "slung_shield_kite_silver"
@@ -14956,7 +14959,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -15095,6 +15097,7 @@
   ],
   "e67ed93c4374": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -15142,6 +15145,7 @@
  "jump": {
   "51d07517f171": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -15354,7 +15358,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -15954,7 +15957,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -16226,6 +16228,7 @@
   ],
   "bfc993037a1d": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -16235,6 +16238,7 @@
  "march": {
   "5c13033b9ecd": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "shield_tower_orcish"
   ],
@@ -16414,7 +16418,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -16622,6 +16625,7 @@
  "over1h": {
   "eb7f144f99a9": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -16629,6 +16633,7 @@
  "overhaft": {
   "ba613f80093f": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -16636,6 +16641,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -16643,6 +16649,7 @@
  "overpair": {
   "51474c4a58be": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -16844,7 +16851,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -17056,6 +17062,7 @@
   ],
   "56d40d871302": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -17063,6 +17070,7 @@
   "816343cac209": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "b3c4e9347098": [
@@ -17256,7 +17264,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -17551,7 +17558,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -17756,6 +17762,7 @@
   ],
   "551848e311b8": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -17927,7 +17934,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -18132,6 +18138,7 @@
   ],
   "945202fe948b": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -18139,6 +18146,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -18310,7 +18318,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -18587,6 +18594,7 @@
  "pistolshot": {
   "038c1297251a": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ],
@@ -18756,7 +18764,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19127,7 +19134,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19332,6 +19338,7 @@
   ],
   "7570949ec933": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -19504,7 +19511,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19632,12 +19638,14 @@
   ],
   "e1bf8c687e31": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "be984b07b23c": [
@@ -19806,7 +19814,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19937,6 +19944,7 @@
  "play_recorder": {
   "33c42d861474": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "ef27fd77abbb": [
@@ -20105,7 +20113,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -20236,6 +20243,7 @@
  "play_tambourine": {
   "042303e85096": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "3e2d0a11ff54": [
@@ -20404,7 +20412,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -20780,7 +20787,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -21173,6 +21179,7 @@
   ],
   "ceaa60d5dc30": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -21350,7 +21357,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -21622,6 +21628,7 @@
   ],
   "5230e6a19d78": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -21631,6 +21638,7 @@
  "side1h": {
   "c27d47649a7a": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -21638,6 +21646,7 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -21645,6 +21654,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -21652,6 +21662,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -21664,6 +21675,7 @@
  "slash": {
   "33e034dc92b3": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "shield_tower_orcish"
   ],
@@ -21843,7 +21855,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -22288,7 +22299,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -22620,6 +22630,7 @@
   ],
   "86e2bcc28d17": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -22671,6 +22682,7 @@
  "swing2h": {
   "54f75fccfe1d": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ],
   "b2b1b74b2f6c": [
@@ -22870,7 +22882,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -23279,7 +23290,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -23497,12 +23507,14 @@
   ],
   "3b42e0b50e29": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -23510,6 +23522,7 @@
  "thrusthaft": {
   "f411c9010aff": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -23517,6 +23530,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "slung_shield_kite_silver"
   ]
@@ -23524,6 +23538,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -23714,7 +23729,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -23923,6 +23937,7 @@
   ],
   "dcb9f5276167": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -24113,7 +24128,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -24322,6 +24336,7 @@
   ],
   "9f9d8ace3028": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -24512,7 +24527,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -24721,6 +24735,7 @@
   ],
   "86cdd2db0c5e": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -24891,7 +24906,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -25163,6 +25177,7 @@
   ],
   "c8e6b63913ce": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -25367,7 +25382,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -25684,6 +25698,7 @@
   ],
   "88f38e82ab71": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
@@ -25694,6 +25709,7 @@
   "4028646877f6": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "slung_shield_kite_silver"
@@ -25889,7 +25905,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -26258,7 +26273,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -26397,6 +26411,7 @@
   ],
   "9dbd541eafd4": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -26598,7 +26613,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -26810,6 +26824,7 @@
   ],
   "d52f8d862ecc": [
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -27005,7 +27020,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -27135,6 +27149,7 @@
   "97c888080be7": [
    "bow_short_elven",
    "greaves_chain",
+   "helm_daedric",
    "hood"
   ]
  },
@@ -27311,7 +27326,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -27558,6 +27572,7 @@
   ],
   "8d7960bfed33": [
    "greaves_chain",
+   "helm_daedric",
    "hood",
    "sheath_dagger_iron",
    "sheath_staff_iron",
