@@ -231,8 +231,11 @@ A realm with no entrance is played through the shell, in three parts.
   it. Play is not heard before the sign-in.
 - **Addresses.** The shell writes the realm's account service where the game keeps it, and loads the play page told
   the realm's relay and game server.
-- **Packing.** `npx electron-builder --config ptr.builder.json` in `app/`, with no game built first.
-  `DAGGER_REALM=ptr` runs an unpacked shell as the realm's copy.
+- **Packing.** `npm run dist:ptr` in `app/`, with no game built first. It runs `node scripts/ptrShell.mjs`, which
+  stages the shell into `app/stage-ptr/` with each script and style sheet minified and each page's comments out,
+  and then `electron-builder --config ptr.builder.json`, which packs that copy and never the source. A packed
+  app's files can be read by anyone who holds the installer, so they carry no comments. `DAGGER_REALM=ptr` runs an
+  unpacked shell as the realm's copy.
 
 ## Rules
 

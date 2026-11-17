@@ -31,6 +31,7 @@ node_modules
 # The desktop shell's packaged installers (electron-builder output).
 app/release/
 app/release-ptr/
+app/stage-ptr/
 # DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
 app/game-seed.json
 app/launcher/menuPad.js

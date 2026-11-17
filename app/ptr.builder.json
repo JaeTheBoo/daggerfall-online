@@ -15,19 +15,22 @@
   ],
   "extraMetadata": {
     "dfoRealm": "ptr",
-    "version": "0.2.1"
+    "version": "0.2.2"
   },
   "files": [
-    "main.cjs",
-    "preload.cjs",
-    "launcherPreload.cjs",
-    "launcher/**",
-    "lib/**",
+    "package.json",
     {
       "from": "../src/net",
       "to": "lib",
       "filter": [
         "legalLaw.js"
+      ]
+    },
+    {
+      "from": "stage-ptr",
+      "to": ".",
+      "filter": [
+        "**/*"
       ]
     },
     "!**/node_modules/miniflare/**",
