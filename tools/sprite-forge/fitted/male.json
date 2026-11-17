@@ -26242,7 +26242,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -26398,7 +26397,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26426,13 +26424,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "9dbd541eafd4": [
-   "greaves_ebony"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "warcry": {
@@ -26580,7 +26580,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -26784,7 +26783,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26826,7 +26824,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -26844,8 +26841,11 @@
   "d52f8d862ecc": [
    "dagger_steel",
    "flail_ebony",
+   "formal_eodoric_drape",
    "greaves_ebony",
-   "scabbard_dagger_adamantium_l"
+   "scabbard_dagger_adamantium_l",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "warcry_bow": {
@@ -26990,7 +26990,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -27136,7 +27135,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -27164,13 +27162,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "97c888080be7": [
-   "greaves_ebony"
+   "formal_eodoric_drape",
+   "greaves_ebony",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  },
  "xbowrun": {
@@ -27295,7 +27295,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -27561,7 +27560,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -27589,14 +27587,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "formal_eodoric_drape",
    "greaves_ebony",
-   "sheath_crossbow_elven_tower"
+   "sheath_crossbow_elven_tower",
+   "strapless_dress_drape",
+   "waist_sash"
   ]
  }
 }
