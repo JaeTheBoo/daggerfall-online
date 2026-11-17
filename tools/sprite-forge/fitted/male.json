@@ -154,7 +154,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -375,7 +374,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -399,14 +397,18 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -541,7 +543,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -698,7 +699,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -714,8 +714,10 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -860,7 +862,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -1072,7 +1073,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1129,8 +1129,10 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1265,7 +1267,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -1546,7 +1547,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1694,7 +1694,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -1975,7 +1974,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1989,14 +1987,18 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2141,7 +2143,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -2365,7 +2366,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2381,8 +2381,10 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2544,7 +2546,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -2754,7 +2755,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2770,20 +2770,26 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "braceready": {
@@ -2920,7 +2926,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -3096,7 +3101,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -3110,8 +3114,10 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "bracerun": {
@@ -3248,7 +3254,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -3546,7 +3551,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -3560,8 +3564,10 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "braceshot": {
@@ -3698,7 +3704,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -3874,7 +3879,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -3888,14 +3892,18 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4030,7 +4038,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -4206,7 +4213,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4385,7 +4391,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -4605,7 +4610,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4629,14 +4633,18 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4797,7 +4805,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -4944,7 +4951,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -5001,8 +5007,10 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5137,7 +5145,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -5432,7 +5439,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -5490,8 +5496,10 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5657,7 +5665,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -5877,7 +5884,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -5903,8 +5909,10 @@
  },
  "climb": {
   "c909b87777a6": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6039,7 +6047,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -6332,7 +6339,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -6524,7 +6530,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -6885,7 +6890,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -6909,14 +6913,18 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7092,7 +7100,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -7453,7 +7460,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -7519,8 +7525,10 @@
  },
  "death": {
   "581a5237ba55": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7712,7 +7720,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -8099,7 +8106,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -8355,7 +8361,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -8742,7 +8747,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -8766,8 +8770,10 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "gesture": {
@@ -8812,8 +8818,10 @@
  },
  "guard": {
   "814695a7e189": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8958,7 +8966,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -9183,7 +9190,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9331,7 +9337,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -9479,7 +9484,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9493,8 +9497,10 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "gunreload": {
@@ -9631,7 +9637,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -9779,7 +9784,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9793,14 +9797,18 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9935,7 +9943,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -10205,7 +10212,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -10353,7 +10359,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -10501,7 +10506,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -10515,14 +10519,18 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10657,7 +10665,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -10805,7 +10812,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -10953,7 +10959,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -11246,7 +11251,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -11260,8 +11264,10 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "hold": {
@@ -11439,7 +11445,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -11725,7 +11730,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -11739,8 +11743,10 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "horseidle": {
@@ -11877,7 +11883,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -12163,7 +12168,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -12177,8 +12181,10 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "horsewalk": {
@@ -12315,7 +12321,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -12601,7 +12606,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -12615,14 +12619,18 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12788,7 +12796,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -13121,7 +13128,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -13147,8 +13153,10 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13309,7 +13317,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -13532,7 +13539,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -13680,7 +13686,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -13837,7 +13842,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -13851,8 +13855,10 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "idle": {
@@ -14020,7 +14026,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -14348,7 +14353,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -14372,8 +14376,10 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "idle_bow": {
@@ -14536,7 +14542,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -14759,7 +14764,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -14773,8 +14777,10 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "idle_staff": {
@@ -14911,7 +14917,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -15068,7 +15073,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -15082,8 +15086,10 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "juggle": {
@@ -15129,8 +15135,10 @@
  },
  "jump": {
   "51d07517f171": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15306,7 +15314,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -15667,7 +15674,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -15909,7 +15915,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -16202,7 +16207,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -16216,14 +16220,18 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16368,7 +16376,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -16593,7 +16600,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -16609,26 +16615,34 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "parry": {
@@ -16796,7 +16810,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -17016,7 +17029,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -17040,14 +17052,18 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17208,7 +17224,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -17355,7 +17370,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -17503,7 +17517,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -17727,7 +17740,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -17741,8 +17753,10 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "gauntlets_orcish",
    "long_skirt_slit_plated",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_leather"
   ]
  },
  "pistolreload": {
@@ -17879,7 +17893,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -17945,12 +17958,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -18105,7 +18116,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18118,10 +18128,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18255,7 +18275,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -18321,12 +18340,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -18553,7 +18570,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18568,7 +18584,12 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18702,7 +18723,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -18768,12 +18788,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -18928,7 +18946,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19076,7 +19093,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19142,12 +19158,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -19302,7 +19316,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19315,7 +19328,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19452,7 +19470,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19518,12 +19535,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -19600,7 +19615,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19613,10 +19627,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19750,7 +19774,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19816,13 +19839,11 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "lute",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -19899,7 +19920,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19914,7 +19934,12 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20048,7 +20073,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -20114,12 +20138,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -20197,7 +20219,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -20212,7 +20233,12 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20346,7 +20372,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -20412,12 +20437,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -20495,7 +20518,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -20724,7 +20746,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -20790,7 +20811,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -20815,7 +20835,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -21131,7 +21150,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -21154,7 +21172,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21293,7 +21316,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -21359,12 +21381,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -21588,7 +21608,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -21601,19 +21620,44 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21622,7 +21666,12 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21766,7 +21815,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -21832,7 +21880,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -21847,7 +21894,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -21993,7 +22039,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -22214,7 +22259,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -22280,7 +22324,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -22295,7 +22338,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -22559,7 +22601,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -22582,7 +22623,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22626,7 +22672,12 @@
   "909aa318dd4f": []
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22791,7 +22842,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -22857,7 +22907,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -22872,7 +22921,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -23013,7 +23061,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -23202,7 +23249,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -23268,7 +23314,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -23283,7 +23328,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -23430,7 +23474,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -23453,19 +23496,44 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23621,7 +23689,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -23687,7 +23754,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -23712,7 +23778,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -23850,7 +23915,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -23863,7 +23927,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24019,7 +24088,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -24085,7 +24153,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -24110,7 +24177,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -24248,7 +24314,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -24261,7 +24326,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24417,7 +24487,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -24483,7 +24552,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -24508,7 +24576,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -24646,7 +24713,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -24659,7 +24725,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24795,7 +24866,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -24861,12 +24931,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25090,7 +25158,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25103,7 +25170,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25270,7 +25342,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -25336,7 +25407,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -25351,7 +25421,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25600,7 +25669,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25623,10 +25691,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "gauntlets_orcish",
+   "long_skirt_slit_plated",
+   "mage_loincloth_plated",
+   "under_leather"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25786,7 +25864,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -25852,12 +25929,10 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26011,7 +26086,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26159,7 +26233,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -26318,7 +26391,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26331,7 +26403,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "gauntlets_orcish",
+   "under_leather"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26498,7 +26573,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -26720,7 +26794,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26743,7 +26816,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "gauntlets_orcish",
+   "under_leather"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26905,7 +26981,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -27054,7 +27129,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -27067,7 +27141,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "gauntlets_orcish",
+   "under_leather"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27209,7 +27286,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -27479,7 +27555,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -27492,6 +27567,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "gauntlets_orcish",
+   "under_leather"
+  ]
  }
 }

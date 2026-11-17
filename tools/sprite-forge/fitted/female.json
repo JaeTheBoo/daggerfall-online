@@ -57,7 +57,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -404,6 +403,7 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain",
    "warhammer_iron"
@@ -456,7 +456,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -721,10 +720,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "challenger_straps"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ],
@@ -774,7 +776,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -1150,6 +1151,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ],
@@ -1199,7 +1201,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -1589,6 +1590,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ],
@@ -1638,7 +1640,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -2073,7 +2074,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -2415,11 +2415,13 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "challenger_straps",
    "dagger_daedric"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "challenger_straps",
    "slung_shield_kite_plain"
   ],
   "eb3fa7164734": [
@@ -2489,7 +2491,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -2815,24 +2816,28 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "challenger_straps",
    "scabbard_dagger_iron_l"
   ],
   "b38f981e6d7b": [
@@ -2881,7 +2886,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3212,7 +3216,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3616,6 +3619,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -3668,7 +3672,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3952,6 +3955,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "challenger_straps",
    "scabbard_dagger_iron_l"
   ]
  },
@@ -4002,7 +4006,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -4286,11 +4289,13 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "challenger_straps",
    "scabbard_dagger_iron_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
@@ -4352,7 +4357,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -4775,7 +4779,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -5036,7 +5039,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "challenger_straps"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,6 +5090,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -5135,7 +5141,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -5640,7 +5645,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -5996,6 +6000,7 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
@@ -6003,6 +6008,7 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -6053,7 +6059,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -6457,6 +6462,7 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -6520,7 +6526,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -7083,7 +7088,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -7588,6 +7592,7 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -7717,7 +7722,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -8244,6 +8248,7 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -8374,7 +8379,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -8901,6 +8905,7 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -8999,7 +9004,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -9342,6 +9346,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "challenger_straps",
    "dagger_daedric"
   ]
  },
@@ -9392,7 +9397,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -9648,10 +9652,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "challenger_straps"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "challenger_straps"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9698,7 +9706,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -10002,7 +10009,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -10379,12 +10385,15 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "challenger_straps"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10431,7 +10440,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -10735,7 +10743,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -10991,10 +10998,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "challenger_straps"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -11045,7 +11055,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -11491,6 +11500,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "challenger_straps",
    "horse_dawnfire",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -11541,7 +11551,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -11980,7 +11989,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -12372,6 +12380,7 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "challenger_straps",
    "horse_dawnfire",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -12379,6 +12388,7 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "challenger_straps",
    "horse_dawnfire",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -12429,7 +12439,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -12879,7 +12888,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -13346,6 +13354,7 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -13420,7 +13429,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -13757,6 +13765,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "challenger_straps",
    "slung_shield_kite_plain"
   ]
  },
@@ -13807,7 +13816,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -14072,7 +14080,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "challenger_straps"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14132,7 +14142,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -14594,6 +14603,7 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -14668,7 +14678,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -15005,11 +15014,14 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "challenger_straps",
    "slung_shield_kite_plain"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "challenger_straps"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15056,7 +15068,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -15369,6 +15380,7 @@
  },
  "jump": {
   "049aefe03809": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -15432,7 +15444,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -16031,6 +16042,7 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -16081,7 +16093,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -16527,7 +16538,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -16870,11 +16880,13 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "challenger_straps",
    "dagger_daedric"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
@@ -16882,6 +16894,7 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain",
    "warhammer_iron"
@@ -16889,12 +16902,14 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ]
@@ -16957,7 +16972,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -17313,13 +17327,16 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "challenger_straps"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17386,7 +17403,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -17650,6 +17666,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ],
@@ -17699,7 +17716,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -18032,6 +18048,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ],
@@ -18081,7 +18098,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -18414,6 +18430,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -18464,7 +18481,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -18913,7 +18929,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -19244,12 +19259,14 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ],
@@ -19299,7 +19316,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -19631,7 +19647,9 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "challenger_straps"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19678,7 +19696,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -19935,7 +19952,9 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "challenger_straps"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19982,7 +20001,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -20239,7 +20257,9 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "challenger_straps"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20286,7 +20306,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -20589,7 +20608,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -20844,7 +20862,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "challenger_straps"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20948,7 +20968,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -21497,6 +21516,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -21509,6 +21529,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -21559,7 +21580,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -21960,6 +21980,7 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
@@ -21967,6 +21988,7 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain",
    "warhammer_iron"
@@ -21974,12 +21996,14 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ]
@@ -21992,6 +22016,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "challenger_straps",
    "dagger_daedric"
   ],
   "c878f94560f2": [
@@ -22040,7 +22065,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -22487,7 +22511,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -22964,6 +22987,7 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -23074,7 +23098,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -23430,6 +23453,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
@@ -23493,7 +23517,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -23855,6 +23878,7 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
@@ -23862,6 +23886,7 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
@@ -23869,6 +23894,7 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain",
    "warhammer_iron"
@@ -23876,18 +23902,21 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "slung_shield_kite_plain"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ],
@@ -23937,7 +23966,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -24293,6 +24321,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ],
@@ -24342,7 +24371,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -24743,7 +24771,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -25097,12 +25124,14 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l"
   ]
  },
  "vault": {
   "739646c18831": [
+   "challenger_straps",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
@@ -25153,7 +25182,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -25610,7 +25638,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -26072,6 +26099,7 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "sheath_staff_elven",
@@ -26081,6 +26109,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "challenger_straps",
    "slung_shield_kite_plain"
   ],
   "8ea972335550": [
@@ -26149,7 +26178,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -26487,7 +26515,9 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "challenger_straps"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26534,7 +26564,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -26858,7 +26887,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -27214,13 +27242,16 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "challenger_straps",
    "dagger_daedric",
    "scabbard_dagger_iron_l",
    "warhammer_iron"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "challenger_straps"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27287,7 +27318,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -27596,7 +27626,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -27977,6 +28006,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "challenger_straps",
    "sheath_staff_elven",
    "slung_shield_kite_plain"
   ]
