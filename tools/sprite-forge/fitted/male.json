@@ -26242,7 +26242,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -26398,7 +26397,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -26432,7 +26430,9 @@
   ],
   "9dbd541eafd4": [
    "boots_ebony",
-   "helm_leather"
+   "formal_eodoric_plated",
+   "helm_leather",
+   "strapless_dress_plated"
   ]
  },
  "warcry": {
@@ -26581,7 +26581,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -26785,7 +26784,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -26843,8 +26841,10 @@
   "d52f8d862ecc": [
    "boots_ebony",
    "dagger_iron",
+   "formal_eodoric_plated",
    "helm_leather",
    "scabbard_dagger_ebony_l",
+   "strapless_dress_plated",
    "warhammer_ebony"
   ]
  },
@@ -26990,7 +26990,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -27136,7 +27135,6 @@
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -27170,7 +27168,9 @@
   ],
   "97c888080be7": [
    "boots_ebony",
-   "helm_leather"
+   "formal_eodoric_plated",
+   "helm_leather",
+   "strapless_dress_plated"
   ]
  },
  "xbowrun": {
@@ -27295,7 +27295,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -27561,7 +27560,6 @@
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -27595,8 +27593,10 @@
   ],
   "8d7960bfed33": [
    "boots_ebony",
+   "formal_eodoric_plated",
    "helm_leather",
-   "sheath_crossbow_dwarven_tower"
+   "sheath_crossbow_dwarven_tower",
+   "strapless_dress_plated"
   ]
  }
 }
