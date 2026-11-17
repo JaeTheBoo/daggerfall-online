@@ -231,6 +231,7 @@
   ]
  },
  "juggle": {
+  "5e9d7d3879fb": [],
   "63155174ca89": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -256,6 +257,7 @@
   ]
  },
  "kneel": {
+  "3cf2df77bf8a": [],
   "acfa2b1f0d94": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -302,7 +304,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "f17597315428": []
  },
  "play_flute": {
   "3f4b5e2a6bdc": [
@@ -327,9 +330,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "cc4d7255a1c4": []
  },
  "play_lute": {
+  "3b3ff6df9772": [],
   "a44a9b3495c7": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
