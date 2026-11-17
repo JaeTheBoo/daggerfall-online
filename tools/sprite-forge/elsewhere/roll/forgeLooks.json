@@ -496,6 +496,19 @@
       ]
      }
     },
+    "helm_dwarven": {
+     "roll": {
+      "cell": [
+       145,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       104
+      ]
+     }
+    },
     "helm_elven": {
      "roll": {
       "cell": [
@@ -957,6 +970,9 @@
     "boots_chain": [
      "roll"
     ],
+    "boots_dwarven": [
+     "roll"
+    ],
     "boots_elven": [
      "roll"
     ],
@@ -1047,6 +1063,9 @@
     "cuirass_chain": [
      "roll"
     ],
+    "cuirass_dwarven": [
+     "roll"
+    ],
     "cuirass_elven": [
      "roll"
     ],
@@ -1102,6 +1121,9 @@
      "roll"
     ],
     "face_chain": [
+     "roll"
+    ],
+    "face_dwarven": [
      "roll"
     ],
     "face_elven": [
@@ -1173,6 +1195,9 @@
     "gauntlets_chain": [
      "roll"
     ],
+    "gauntlets_dwarven": [
+     "roll"
+    ],
     "gauntlets_elven": [
      "roll"
     ],
@@ -1189,6 +1214,9 @@
      "roll"
     ],
     "greaves_chain": [
+     "roll"
+    ],
+    "greaves_dwarven": [
      "roll"
     ],
     "greaves_elven": [
@@ -1210,6 +1238,9 @@
      "roll"
     ],
     "helm_chain": [
+     "roll"
+    ],
+    "helm_dwarven": [
      "roll"
     ],
     "helm_elven": [
@@ -1318,6 +1349,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_dwarven": [
      "roll"
     ],
     "pauldrons_elven": [
@@ -1471,6 +1505,9 @@
      "roll"
     ],
     "under_chain": [
+     "roll"
+    ],
+    "under_dwarven": [
      "roll"
     ],
     "under_elven": [
