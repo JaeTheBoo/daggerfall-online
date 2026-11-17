@@ -327,7 +327,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -406,7 +405,8 @@
   "772091e8c7fc": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "attack_staff": {
@@ -1154,7 +1154,9 @@
   "44e185428f88": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1419,7 +1421,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -1522,7 +1523,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -1593,7 +1593,9 @@
   "632fe5f31749": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1858,7 +1860,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -1961,7 +1962,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -2336,7 +2336,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -2417,14 +2416,16 @@
   "d35048cadfcb": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "shield_round_iron"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2748,7 +2749,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -2819,21 +2819,27 @@
   "07db07a30c64": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "braceready": {
@@ -3451,7 +3457,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -3554,7 +3559,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -3623,7 +3627,9 @@
   "8b89b14c9c90": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "braceshot": {
@@ -5094,7 +5100,9 @@
   "1bcbaf518fe0": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5371,7 +5379,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -5474,7 +5481,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -6013,7 +6019,9 @@
   "1de9f49d3ed0": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6290,7 +6298,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -6393,7 +6400,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -6467,7 +6473,10 @@
   "3bb0293d111d": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mace_daedric_l",
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6717,7 +6726,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -6817,7 +6825,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -6920,7 +6927,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -7282,7 +7288,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -7382,7 +7387,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -7485,7 +7489,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -7600,7 +7603,10 @@
   "459607b2435c": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mace_daedric_l",
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "dance": {
@@ -8006,7 +8012,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -8109,7 +8114,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -8153,7 +8157,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -8257,7 +8260,10 @@
   "fdf1e9d35e44": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "shield_round_iron",
+   "slung_shield_kite_dwarven"
   ]
  },
  "drink": {
@@ -8664,7 +8670,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -8767,7 +8772,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -8811,7 +8815,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -8915,7 +8918,10 @@
   "e87896db9fd8": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "shield_round_iron",
+   "slung_shield_kite_dwarven"
   ]
  },
  "gesture": {
@@ -9271,7 +9277,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -9353,7 +9358,8 @@
   "e8e47951b585": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "shield_round_iron"
   ]
  },
  "gunready": {
@@ -10232,7 +10238,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -10322,7 +10327,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -10393,7 +10397,9 @@
   "9c0b72d67fb4": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "gunshot": {
@@ -11012,7 +11018,9 @@
   "93d616d1fa63": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11289,7 +11297,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -11392,7 +11399,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11509,7 +11515,9 @@
   "5025aa60f34b": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11779,7 +11787,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -11882,7 +11889,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12218,7 +12224,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -12321,7 +12326,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12390,14 +12394,18 @@
   "e3c7819204b7": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12667,7 +12675,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -12770,7 +12777,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13169,7 +13175,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -13272,7 +13277,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13366,7 +13370,9 @@
   "0ec822af9ece": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "hurt_bow": {
@@ -13703,7 +13709,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13773,7 +13778,8 @@
   "ac9e55237432": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "hurt_staff": {
@@ -14421,7 +14427,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -14524,7 +14529,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -14615,7 +14619,9 @@
   "e0f4583d98f5": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "idle_bow": {
@@ -14952,7 +14958,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -15022,7 +15027,8 @@
   "f5109ce2f854": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "idle_staff": {
@@ -15390,7 +15396,10 @@
   "049aefe03809": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mace_daedric_l",
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15640,7 +15649,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -15740,7 +15748,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -15843,7 +15850,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -16054,7 +16060,9 @@
   "2f1995174a91": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16331,7 +16339,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -16434,7 +16441,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -16809,7 +16815,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -16891,34 +16896,39 @@
   "baa764027a23": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "shield_round_iron"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ]
  },
@@ -17676,7 +17686,8 @@
   "00deb1541d2e": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17987,7 +17998,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18058,7 +18068,8 @@
   "0adc3d916e73": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18369,7 +18380,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18440,7 +18450,9 @@
   "8e1e5db8dc53": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18720,7 +18732,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -18823,7 +18834,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -19200,7 +19210,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -19269,14 +19278,16 @@
   "a4bcc722a409": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19587,7 +19598,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -21168,7 +21178,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -21268,7 +21277,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -21371,7 +21379,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -21415,7 +21422,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -21530,7 +21536,11 @@
   "620ecebe4c5b": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mace_daedric_l",
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "shield_round_iron",
+   "slung_shield_kite_dwarven"
   ]
  },
  "serve": {
@@ -21540,7 +21550,9 @@
   "26f9c6a411eb": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21817,7 +21829,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -21920,7 +21931,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -21991,27 +22001,31 @@
   "5ca89efcc624": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ]
  },
@@ -22025,7 +22039,8 @@
   "3f4eab92b020": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "shield_round_iron"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22334,7 +22349,6 @@
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
-   "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
@@ -22792,7 +22806,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -22895,7 +22908,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -23000,7 +23012,9 @@
   "bab0ceb77a43": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sweep": {
@@ -23897,27 +23911,31 @@
   "ce0c57aaa06f": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ]
  },
@@ -23925,6 +23943,7 @@
   "418f17242985": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ],
   "45db4e744eaa": [
@@ -24154,7 +24173,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -24330,6 +24348,7 @@
   "6425ad663d78": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ],
   "83cc9c6daf24": [
@@ -24559,7 +24578,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -24959,7 +24977,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -25133,6 +25150,7 @@
   "6d07f52f08b6": [
    "casual_dress",
    "loincloth_drape",
+   "mace_daedric_l",
    "mage_belt"
   ]
  },
@@ -25140,7 +25158,9 @@
   "739646c18831": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25417,7 +25437,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -25520,7 +25539,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25917,7 +25935,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -26020,7 +26037,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -26111,14 +26127,17 @@
   "3bf93e1e16b1": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "slung_shield_kite_dwarven"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26453,7 +26472,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -27856,7 +27874,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -27946,7 +27963,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -28015,7 +28031,9 @@
   "8283b346749b": [
    "casual_dress",
    "loincloth_drape",
-   "mage_belt"
+   "mage_belt",
+   "sheath_bow_short_ebony",
+   "slung_shield_kite_dwarven"
   ]
  }
 }
