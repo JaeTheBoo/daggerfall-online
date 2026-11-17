@@ -1191,11 +1191,19 @@ held clock in the save. Under `on` none is added, but where `UNPROVED` says `kee
 
 **What nothing proves may be kept.** The setting `UNPROVED` (`keep`, else refused) is read by the relay's homes
 (`src/net/realm/handOverLaw.js` `unprovedKeptOf`). Under `on` it makes a home take in what its piece rules would
-refuse: an arrival no source proves, a quest's piece its take does not hold, a changed piece, risen wear, a save's
-forged or copied piece, a risen stack, and a piece known with no identification. Each is marked as under `log`, so
-nothing kept is handed on. The log names each with its rule's reason in words (`gains: <id> keep kept unproved:`
-for a pack frame, `gains: <id> keep save these:` for a save). Gold, a piece past the game's bounds and a prover's
-refusal are held as ever.
+refuse of a plain piece: an arrival no source proves, a quest's piece its take does not hold, a change, risen wear,
+a save's forged or copied piece, and a risen stack. Each is marked as under `log`, so nothing kept is handed on.
+Gear is held to the rules all the same (`pieceBook.js` `gearPiece`): a weapon that is no ammunition, armour, and any
+piece enchanted or rolled, and a gem that holds a soul. So are gold, a piece past the game's bounds, a prover's
+refusal and whether a piece is known. The log gives each kept piece its rule's reason in words (`keep kept
+unproved:`, `keep save these:`).
+
+**Every piece has a line.** In every mode the home logs one line for each piece a page tells it of
+(`server/src/homeItemLog.js`, lines that start `items: <id>`): an arrival whatever its answer (`proved` and by
+what, `kept on the word of the page`, `refused`), a change, a wear risen, a piece sold, put down or used, a grant
+of the game server, and each piece a save's rule spoke of. A line says the rule and its reason, the room, the
+piece as the page told it and the home's own copy, each at most 480 characters. One frame or save prints at most
+24 lines and then a count of the rest.
 
 **Nothing marked is handed on.** The setting `HANDOVER` (`on`, `log`, else off), read by the relay's homes and by
 the account service, gates every hand-over to another player (`src/net/realm/handOverLaw.js`). A move that hands
