@@ -60,6 +60,7 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
+   "prop_snake_basket",
    "shirt_short_round"
   ],
   "f7f758153b4d": [
@@ -71,7 +72,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "long_skirt",
-   "prop_snake_basket",
    "shirt_long_round",
    "shoes",
    "tall_boots",
@@ -394,7 +394,8 @@
    "formal_eodoric_drape",
    "long_skirt_drape",
    "peasant_blouse",
-   "shirt_short_round"
+   "shirt_short_round",
+   "tambourine"
   ],
   "f6f8b8934f0c": [
    "belt",
@@ -407,7 +408,6 @@
    "shirt_long_round",
    "shoes",
    "tall_boots",
-   "tambourine",
    "vest"
   ]
  },
