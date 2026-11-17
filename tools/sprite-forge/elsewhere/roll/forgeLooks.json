@@ -54,6 +54,19 @@
       ]
      }
     },
+    "boots_iron": {
+     "roll": {
+      "cell": [
+       149,
+       105
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       96
+      ]
+     }
+    },
     "boots_laced": {
      "roll": {
       "cell": [
@@ -509,6 +522,19 @@
       ]
      }
     },
+    "helm_iron": {
+     "roll": {
+      "cell": [
+       149,
+       106
+      ],
+      "frames": 6,
+      "root": [
+       74,
+       98
+      ]
+     }
+    },
     "helm_leather": {
      "roll": {
       "cell": [
@@ -928,6 +954,9 @@
     "boots_chain": [
      "roll"
     ],
+    "boots_iron": [
+     "roll"
+    ],
     "boots_laced": [
      "roll"
     ],
@@ -1015,6 +1044,9 @@
     "cuirass_chain": [
      "roll"
     ],
+    "cuirass_iron": [
+     "roll"
+    ],
     "cuirass_leather": [
      "roll"
     ],
@@ -1061,6 +1093,9 @@
      "roll"
     ],
     "face_hooded": [
+     "roll"
+    ],
+    "face_iron": [
      "roll"
     ],
     "face_leather": [
@@ -1117,10 +1152,16 @@
     "gauntlets_chain": [
      "roll"
     ],
+    "gauntlets_iron": [
+     "roll"
+    ],
     "gauntlets_leather": [
      "roll"
     ],
     "greaves_chain": [
+     "roll"
+    ],
+    "greaves_iron": [
      "roll"
     ],
     "greaves_leather": [
@@ -1133,6 +1174,9 @@
      "roll"
     ],
     "helm_dark": [
+     "roll"
+    ],
+    "helm_iron": [
      "roll"
     ],
     "helm_leather": [
@@ -1226,6 +1270,9 @@
      "roll"
     ],
     "pauldrons": [
+     "roll"
+    ],
+    "pauldrons_iron": [
      "roll"
     ],
     "pauldrons_leather": [
@@ -1363,6 +1410,9 @@
     "under_chain": [
      "roll"
     ],
+    "under_iron": [
+     "roll"
+    ],
     "under_leather": [
      "roll"
     ],
@@ -1386,15 +1436,21 @@
  },
  "cover": {
   "boots_chain": 0.07,
+  "boots_iron": 0.07,
   "boots_leather": 0.07,
   "cuirass_chain": 0.07,
+  "cuirass_iron": 0.07,
   "cuirass_leather": 0.07,
   "gauntlets_chain": 0.07,
+  "gauntlets_iron": 0.07,
   "gauntlets_leather": 0.07,
   "greaves_chain": 0.07,
+  "greaves_iron": 0.07,
   "greaves_leather": 0.07,
   "helm_chain": 0.07,
+  "helm_iron": 0.07,
   "helm_leather": 0.07,
+  "pauldrons_iron": 0.07,
   "pauldrons_leather": 0.07
  },
  "depth": {
@@ -1409,6 +1465,7 @@
   "belt",
   "boots",
   "boots_chain",
+  "boots_iron",
   "boots_laced",
   "boots_leather",
   "brassiere",
@@ -1432,6 +1489,7 @@
   "challenger_straps",
   "champion_straps",
   "cuirass_chain",
+  "cuirass_iron",
   "cuirass_leather",
   "day_gown",
   "day_gown_drape",
@@ -1462,10 +1520,13 @@
   "formal_tunic_drape",
   "formal_tunic_plated",
   "gauntlets_chain",
+  "gauntlets_iron",
   "gauntlets_leather",
   "greaves_chain",
+  "greaves_iron",
   "greaves_leather",
   "helm_chain",
+  "helm_iron",
   "helm_leather",
   "khajiit_suit",
   "kimono",
@@ -1493,6 +1554,7 @@
   "mage_robes_plated",
   "mage_top",
   "open_tunic",
+  "pauldrons_iron",
   "pauldrons_leather",
   "peasant_blouse",
   "plain_robes",
@@ -1538,6 +1600,7 @@
   "toga_drape",
   "toga_plated",
   "under_chain",
+  "under_iron",
   "under_leather",
   "vest",
   "waist_sash",
@@ -11785,17 +11848,24 @@
  },
  "metal": [
   "boots_chain",
+  "boots_iron",
   "boots_leather",
   "cuirass_chain",
+  "cuirass_iron",
   "cuirass_leather",
   "gauntlets_chain",
+  "gauntlets_iron",
   "gauntlets_leather",
   "greaves_chain",
+  "greaves_iron",
   "greaves_leather",
   "helm_chain",
+  "helm_iron",
   "helm_leather",
+  "pauldrons_iron",
   "pauldrons_leather",
   "under_chain",
+  "under_iron",
   "under_leather"
  ],
  "order": {
@@ -11806,6 +11876,7 @@
   "belt": 0.0075,
   "boots": 0.003,
   "boots_chain": 0.035,
+  "boots_iron": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
   "brassiere": 0.0045,
@@ -11829,6 +11900,7 @@
   "challenger_straps": 0.0075,
   "champion_straps": 0.0075,
   "cuirass_chain": 0.035,
+  "cuirass_iron": 0.035,
   "cuirass_leather": 0.035,
   "day_gown": 0.0045,
   "day_gown_drape": 0.045,
@@ -11844,6 +11916,7 @@
   "evening_gown_plated": 0.045,
   "face_chain": 0.0008,
   "face_hooded": 0.0008,
+  "face_iron": 0.0008,
   "face_leather": 0.0008,
   "fancy_armbands": 0.0075,
   "formal_brassiere": 0.0045,
@@ -11862,10 +11935,13 @@
   "formal_tunic_drape": 0.045,
   "formal_tunic_plated": 0.045,
   "gauntlets_chain": 0.035,
+  "gauntlets_iron": 0.035,
   "gauntlets_leather": 0.035,
   "greaves_chain": 0.035,
+  "greaves_iron": 0.035,
   "greaves_leather": 0.035,
   "helm_chain": 0.035,
+  "helm_iron": 0.035,
   "helm_leather": 0.035,
   "khajiit_suit": 0.0008,
   "kimono": 0.006,
@@ -11893,6 +11969,7 @@
   "mage_robes_plated": 0.045,
   "mage_top": 0.0045,
   "open_tunic": 0.006,
+  "pauldrons_iron": 0.035,
   "pauldrons_leather": 0.035,
   "peasant_blouse": 0.0045,
   "plain_robes": 0.006,
@@ -11938,6 +12015,7 @@
   "toga_drape": 0.045,
   "toga_plated": 0.045,
   "under_chain": 0.0008,
+  "under_iron": 0.0008,
   "under_leather": 0.0008,
   "vest": 0.006,
   "waist_sash": 0.0075,
