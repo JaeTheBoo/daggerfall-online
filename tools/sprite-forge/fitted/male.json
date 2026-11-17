@@ -99,7 +99,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -242,7 +241,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -397,6 +395,8 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -405,6 +405,8 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -496,7 +498,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -629,7 +630,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -715,6 +715,8 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -816,7 +818,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -959,7 +960,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1129,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -1220,7 +1222,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -1353,7 +1354,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1649,7 +1649,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -1782,7 +1781,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1989,6 +1987,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -1996,6 +1996,8 @@
  "block": {
   "504c1ea0a943": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "shield_round_ebony",
    "short_skirt_plated"
@@ -2097,7 +2099,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -2240,7 +2241,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2381,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -2499,7 +2501,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -2632,7 +2633,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2770,18 +2770,24 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -2875,7 +2881,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -3008,7 +3013,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3109,6 +3113,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -3203,7 +3209,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -3336,7 +3341,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3559,6 +3563,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -3653,7 +3659,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -3786,7 +3791,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3887,6 +3891,8 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -3894,6 +3900,8 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -3986,7 +3994,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -4119,7 +4126,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4329,7 +4335,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -4482,7 +4487,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4627,6 +4631,8 @@
   ],
   "627dd737bd49": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -4635,6 +4641,8 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -4752,7 +4760,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -4885,7 +4892,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5001,6 +5007,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -5093,7 +5101,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -5226,7 +5233,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5491,6 +5497,8 @@
  "chop": {
   "28982d6b37bf": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -5604,7 +5612,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -5757,7 +5764,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5903,6 +5909,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -5995,7 +6003,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -6128,7 +6135,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -6468,7 +6474,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -6630,7 +6635,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -6906,7 +6910,9 @@
   ],
   "7d9e47f5b0a1": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -6916,7 +6922,9 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -7040,7 +7048,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -7202,7 +7209,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -7520,6 +7526,8 @@
  "death": {
   "581a5237ba55": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "shield_round_ebony",
@@ -7660,7 +7668,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -7813,7 +7820,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8299,7 +8305,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -8452,7 +8457,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8763,6 +8767,8 @@
   ],
   "c7b67d309693": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "shield_round_ebony",
@@ -8813,6 +8819,8 @@
  "guard": {
   "814695a7e189": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "shield_round_ebony",
    "short_skirt_plated"
@@ -8914,7 +8922,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -9057,7 +9064,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9286,7 +9292,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -9419,7 +9424,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9493,6 +9497,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -9586,7 +9592,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -9719,7 +9724,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9793,12 +9797,16 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -9890,7 +9898,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -10023,7 +10030,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10308,7 +10314,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -10441,7 +10446,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10515,12 +10519,16 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -10612,7 +10620,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -10745,7 +10752,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10908,7 +10914,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -11041,7 +11046,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11259,6 +11263,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -11394,7 +11400,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -11531,7 +11536,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11738,7 +11742,9 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "face_ebony",
    "horse_automaton",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -11832,7 +11838,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -11969,7 +11974,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12176,7 +12180,9 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "face_ebony",
    "horse_automaton",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -12270,7 +12276,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -12407,7 +12412,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12614,7 +12618,9 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "face_ebony",
    "horse_automaton",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -12622,6 +12628,8 @@
  "hurt": {
   "37135b01b2d3": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -12735,7 +12743,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -12888,7 +12895,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13147,6 +13153,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -13264,7 +13272,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -13397,7 +13404,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13635,7 +13641,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -13768,7 +13773,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13851,6 +13855,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -13964,7 +13970,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -14117,7 +14122,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14370,6 +14374,8 @@
   ],
   "bec2f92506de": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -14491,7 +14497,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -14624,7 +14629,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14773,6 +14777,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -14866,7 +14872,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -14999,7 +15004,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15082,6 +15086,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
@@ -15130,7 +15136,9 @@
  "jump": {
   "51d07517f171": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -15254,7 +15262,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -15416,7 +15423,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15864,7 +15870,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -15997,7 +16002,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16215,6 +16219,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -16223,6 +16229,8 @@
  "march": {
   "5c13033b9ecd": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "shield_round_ebony",
    "short_skirt_plated"
@@ -16324,7 +16332,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -16467,7 +16474,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16610,6 +16616,8 @@
  "over1h": {
   "eb7f144f99a9": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -16617,6 +16625,8 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -16625,6 +16635,8 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -16633,7 +16645,9 @@
  "overpair": {
   "51474c4a58be": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -16748,7 +16762,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -16901,7 +16914,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17046,6 +17058,8 @@
   ],
   "56d40d871302": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -17054,6 +17068,8 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -17171,7 +17187,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -17304,7 +17319,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17466,7 +17480,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -17599,7 +17612,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17748,6 +17760,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -17842,7 +17856,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -17975,7 +17988,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18124,6 +18136,8 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -18131,6 +18145,8 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -18223,7 +18239,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -18356,7 +18371,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18579,6 +18593,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -18671,7 +18687,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -18804,7 +18819,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19042,7 +19056,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19175,7 +19188,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19324,6 +19336,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -19418,7 +19432,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19552,7 +19565,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19624,12 +19636,16 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -19721,7 +19737,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19855,7 +19870,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19929,6 +19943,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -20020,7 +20036,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -20153,7 +20168,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20228,6 +20242,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -20319,7 +20335,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -20452,7 +20467,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20684,7 +20698,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -20846,7 +20859,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21165,7 +21177,9 @@
   ],
   "ceaa60d5dc30": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "shield_round_ebony",
@@ -21265,7 +21279,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -21398,7 +21411,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21616,6 +21628,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -21624,6 +21638,8 @@
  "side1h": {
   "c27d47649a7a": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -21631,6 +21647,8 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -21639,6 +21657,8 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -21647,7 +21667,9 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -21662,6 +21684,8 @@
  "slash": {
   "33e034dc92b3": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "shield_round_ebony",
    "short_skirt_plated"
@@ -21763,7 +21787,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -21906,7 +21929,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22197,7 +22219,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -22350,7 +22371,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22618,6 +22638,8 @@
   ],
   "86e2bcc28d17": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -22668,6 +22690,8 @@
  "swing2h": {
   "54f75fccfe1d": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -22781,7 +22805,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -22934,7 +22957,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23187,7 +23209,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -23340,7 +23361,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23491,6 +23511,8 @@
   ],
   "3b42e0b50e29": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -23500,6 +23522,8 @@
  "thrust1h": {
   "f5ea4c348bce": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -23507,6 +23531,8 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -23515,6 +23541,8 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -23523,7 +23551,9 @@
  "thrustpair": {
   "8571c14d273e": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -23637,7 +23667,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -23789,7 +23818,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23922,7 +23950,9 @@
   ],
   "dcb9f5276167": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -24036,7 +24066,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -24188,7 +24217,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24321,7 +24349,9 @@
   ],
   "9f9d8ace3028": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -24435,7 +24465,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -24587,7 +24616,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24720,7 +24748,9 @@
   ],
   "86cdd2db0c5e": [
    "dagger_elven",
+   "face_ebony",
    "mace_steel_l",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -24815,7 +24845,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -24948,7 +24977,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25166,6 +25194,8 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated"
@@ -25280,7 +25310,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25433,7 +25462,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25686,6 +25714,8 @@
   ],
   "88f38e82ab71": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
@@ -25694,6 +25724,8 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "face_ebony",
+   "pauldrons_leather",
    "priestess_robes_plated",
    "short_skirt_plated"
   ],
@@ -25811,7 +25843,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25944,7 +25975,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26182,7 +26212,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -26315,7 +26344,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26399,7 +26427,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "face_ebony",
+   "pauldrons_leather"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26510,7 +26541,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -26663,7 +26693,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26810,6 +26839,8 @@
   ],
   "d52f8d862ecc": [
    "dagger_elven",
+   "face_ebony",
+   "pauldrons_leather",
    "scabbard_dagger_daedric_l",
    "warhammer_orcish"
   ]
@@ -26929,7 +26960,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -27062,7 +27092,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -27136,7 +27165,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "face_ebony",
+   "pauldrons_leather"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27233,7 +27265,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -27366,7 +27397,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -27561,6 +27591,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "face_ebony",
+   "pauldrons_leather"
+  ]
  }
 }
