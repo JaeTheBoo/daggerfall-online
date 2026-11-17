@@ -60,7 +60,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -353,7 +352,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -400,10 +398,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "collar",
+   "slung_shield_tower_plain"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "collar"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -453,7 +456,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -711,7 +713,9 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "collar"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -761,7 +765,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1125,7 +1128,12 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1175,7 +1183,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1426,7 +1433,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -1456,7 +1462,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -1518,7 +1523,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -1606,7 +1610,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1857,7 +1860,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -1887,7 +1889,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -1949,7 +1950,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -1986,10 +1986,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "collar"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2039,7 +2046,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -2374,7 +2380,12 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven",
+   "slung_shield_tower_plain"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2410,7 +2421,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -2445,8 +2455,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -2723,7 +2731,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -2762,13 +2769,31 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "bow_long_silver",
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "bow_long_silver",
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "bow_long_silver",
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2820,7 +2845,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -3001,7 +3025,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3095,7 +3118,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "collar",
+   "pistolet_gilded"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3147,7 +3173,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -3328,7 +3353,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3415,7 +3439,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -3445,7 +3468,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -3507,7 +3529,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -3544,7 +3565,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "collar",
+   "pistolet_gilded",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3596,7 +3623,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -3777,7 +3803,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3871,10 +3896,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "collar",
+   "pistolet_gilded"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "collar",
+   "pistolet_gilded"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3924,7 +3955,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -4105,7 +4135,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -4261,7 +4290,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -4472,7 +4500,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4610,10 +4637,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "collar",
+   "pistolet_gilded"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4648,7 +4682,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -4683,8 +4716,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -4978,7 +5009,12 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5028,7 +5064,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -5291,7 +5326,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -5321,7 +5355,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -5383,7 +5416,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
@@ -5466,7 +5498,10 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "collar",
+   "pistolet_gilded"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5527,7 +5562,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -5738,7 +5772,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -5878,7 +5911,12 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5928,7 +5966,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -6191,7 +6228,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -6221,7 +6257,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6283,7 +6318,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -6385,7 +6419,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -6710,7 +6743,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -6740,7 +6772,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6802,7 +6833,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -6885,10 +6915,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6949,7 +6989,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -7274,7 +7313,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -7304,7 +7342,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -7366,7 +7403,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -7491,7 +7527,15 @@
   "c7fd81233672": []
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven",
+   "pistolet_gilded",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7537,7 +7581,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -7572,8 +7615,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -7789,7 +7830,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -7886,7 +7926,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -7916,7 +7955,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -8022,7 +8060,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -8182,7 +8219,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -8217,8 +8253,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -8434,7 +8468,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -8531,7 +8564,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -8561,7 +8593,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -8667,7 +8698,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -8739,7 +8769,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven",
+   "pistolet_gilded",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
@@ -8782,7 +8820,9 @@
   "59043767680a": []
  },
  "guard": {
-  "814695a7e189": [],
+  "814695a7e189": [
+   "collar"
+  ],
   "af84c8638649": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8832,7 +8872,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -9217,7 +9256,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -9464,7 +9502,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "collar"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9516,7 +9556,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -9763,10 +9802,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "collar"
+  ]
  },
  "gunrun": {
-  "c516800b3bb6": [],
+  "c516800b3bb6": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "f60ba0107871": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9816,7 +9862,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -10066,7 +10111,6 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
@@ -10085,7 +10129,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -10146,7 +10189,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -10236,7 +10278,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -10483,10 +10524,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "collar"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "collar"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10536,7 +10581,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -10834,7 +10878,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -11097,7 +11140,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -11127,7 +11169,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -11189,7 +11230,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11226,7 +11266,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6dd7ef3f587d": []
+  "6dd7ef3f587d": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "hold": {
   "a01e5dba24d1": [
@@ -11319,7 +11364,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -11575,7 +11619,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -11605,7 +11648,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -11667,7 +11709,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11704,7 +11745,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "84907992f3cd": []
+  "84907992f3cd": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "horseidle": {
   "203178d76e23": [
@@ -11756,7 +11802,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -12012,7 +12057,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -12042,7 +12086,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -12104,7 +12147,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12141,7 +12183,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4476c70ac7d8": []
+  "4476c70ac7d8": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "horsewalk": {
   "ab1365579849": [
@@ -12193,7 +12240,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -12449,7 +12495,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -12479,7 +12524,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -12541,7 +12585,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12578,10 +12621,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "collar",
+   "pistolet_gilded",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12642,7 +12696,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -12853,7 +12906,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -12950,7 +13002,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -12980,7 +13031,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -13042,7 +13092,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -13106,7 +13155,13 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven",
+   "sheath_dagger_daedric",
+   "slung_shield_tower_plain"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13141,7 +13196,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -13176,8 +13230,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -13388,7 +13440,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -13466,7 +13517,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -13555,7 +13605,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -13811,7 +13860,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "collar"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13874,7 +13925,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -14180,7 +14230,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -14210,7 +14259,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -14272,7 +14320,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -14331,7 +14378,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14368,7 +14420,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -14403,8 +14454,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -14615,7 +14664,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -14693,7 +14741,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -14731,7 +14778,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "bow_long_silver",
+   "collar",
+   "crossbow_dwarven",
+   "sheath_dagger_daedric",
+   "slung_shield_tower_plain"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14783,7 +14836,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -15039,7 +15091,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "collar"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15083,7 +15137,12 @@
   "e6f2675a247e": []
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15144,7 +15203,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -15469,7 +15527,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -15499,7 +15556,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -15561,7 +15617,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -15779,7 +15834,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -16042,7 +16096,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -16072,7 +16125,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -16134,7 +16186,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -16171,7 +16222,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "collar",
+   "sheath_dagger_daedric",
+   "sheath_staff_orcish",
+   "slung_shield_tower_plain"
+  ]
  },
  "march": {
   "5c13033b9ecd": [],
