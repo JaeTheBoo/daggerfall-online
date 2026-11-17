@@ -241,7 +241,7 @@ test('realm sign-in: Start again lets a wait go, and Sign out forgets the sessio
 
 test('realm: the shell wires a realm in by seams that leave the main app as it was', () => {
   const main = rd('app/main.cjs');
-  assert.match(main, /const REALM = realmOf\(\{ pkg: require\('\.\/package\.json'\) \}\);\nif \(REALM\) process\.env\.DAGGER_NO_UPDATE_CHECK = '1';/, 'a realm\'s copy asks the release host nothing');
+  assert.match(main, /const REALM = realmOf\(\{ pkg: require\('\.\/package\.json'\) \}\);\n\/\/[^\n]*\nif \(REALM && !REALM\.entrance\) process\.env\.DAGGER_NO_UPDATE_CHECK = '1';/, 'a realm\'s copy asks the release host nothing');
   assert.match(main, /if \(REALM && !process\.env\.DAGGER_USER_DATA\) app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), REALM\.userData\)\);/);
   assert.match(main, /const realmGame = REALM && isSingleInstance\n/);
   assert.match(main, /\n {2}if \(realmGame\) return realmGame\.respond\(rel\)\.then\(realmAnswer\);\n {2}const store = servingStore \?\? gameStore;/, 'after the player\'s own ARENA2 folder, before any bundled game');
@@ -261,7 +261,9 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   assert.equal(pack.extraMetadata.dfoRealm, 'ptr');
   assert.notEqual(pack.appId, live.appId);
   assert.notEqual(pack.productName, live.productName);
-  assert.equal(pack.publish, null, 'it is never offered to the main app\'s updater');
+  // its updates come from a feed of its own: never the provider the main app's updater reads (ptr_site.test.js)
+  assert.deepEqual(pack.publish, [{ provider: 'generic', url: 'https://beta.daggerfalljs.dev/client' }], 'the realm\'s own web server, where no release of the main app is');
+  assert.notDeepEqual(pack.publish, live.publish);
   assert.ok(!pack.files.includes('dist/**') && !pack.files.includes('game-seed.json'));
   assert.deepEqual(pack.files.find((/** @type {any} */ f) => typeof f === 'object'), { from: '../src/net', to: 'lib', filter: ['legalLaw.js'] });
 });

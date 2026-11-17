@@ -207,6 +207,18 @@ hosts alone: any other address goes to the player's browser. The blank tab the e
 hidden, and the address it is given, Discord's, goes to the player's browser, where Discord knows them. No
 launcher is raised, and the three parts below are not used.
 
+**Its own updates.** The game is the site's and is always the newest. The app itself is an installer alone, with a
+version of its own (`app/ptr.builder.json` `extraMetadata.version`), and updates from the realm's own web server:
+the build's feed is `https://beta.daggerfalljs.dev/client`, a folder the beta's page server hands out beside the
+page (`infra/beta/beta-page.sh`), never the main app's releases. `app/lib/realmUpdate.cjs` asks the feed as the
+app starts and every half hour, downloads a newer version behind the game, asks once to restart into it, and
+installs it when the app closes either way. A new version is published by putting the installer, its block map
+and `latest.yml` in that folder.
+
+**Its renderer.** On Windows the menu's Graphics entry offers Direct3D or Vulkan (`realmSite.cjs` `menuOf`). A
+choice is saved where the launcher's Graphics option saves it and the app restarts on it, under the same guard
+(`app/lib/graphicsBackend.cjs`).
+
 A realm with no entrance is played through the shell, in three parts.
 
 - **The game** comes from the realm's own host (`app/lib/realmGame.cjs`). The shell asks the host for each file the
@@ -270,7 +282,8 @@ A realm with no entrance is played through the shell, in three parts.
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,
   `test/tooling/ptr_realm.test.js` - a test realm's copy
-- `app/lib/realmSite.cjs`, `test/tooling/ptr_site.test.js` - a realm entered through its website
+- `app/lib/realmSite.cjs`, `app/lib/realmUpdate.cjs`, `test/tooling/ptr_site.test.js` - a realm entered through its
+  website, and its own updates
 
 ## Open
 

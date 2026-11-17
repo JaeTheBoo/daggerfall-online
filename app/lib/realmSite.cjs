@@ -42,15 +42,36 @@ function navVerdict(realm, url) {
 
 /** How long after its address was handed on a hidden tab is closed, in milliseconds. */
 const TAB_CLOSE_MS = 150;
+/**
+ * The app's menu: the realm's own entries and, where a renderer can be chosen, the Graphics choice. A choice is
+ * saved and the app restarts on it: Chromium takes its renderer at launch or never.
+ * @param {any} realm @param {{ vulkan: boolean, choose: (backend: 'default'|'vulkan') => void } | null} graphics
+ */
+function menuOf(realm, graphics) {
+  const pick = (/** @type {'default'|'vulkan'} */ backend) => ({
+    label: backend === 'vulkan' ? 'Vulkan (restarts the app)' : 'Direct3D, the default (restarts the app)',
+    type: 'radio',
+    checked: (backend === 'vulkan') === !!graphics?.vulkan,
+    click: () => { if ((backend === 'vulkan') !== !!graphics?.vulkan) graphics?.choose(backend); },
+  });
+  return [
+    { label: realm.title, submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'quit' }] },
+    ...(graphics ? [{ label: 'Graphics', submenu: [pick('default'), pick('vulkan')] }] : []),
+  ];
+}
+
 /** The options of the hidden tab a sign-in opens: never seen, and no more able than the window that asked. */
 const TAB_OPTIONS = Object.freeze({ show: false, width: 480, height: 320, skipTaskbar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
 
 /**
  * The realm's site in the app. `fence(contents)` is laid on every page the app makes (main.cjs web-contents-created);
  * `open()` raises the window, or shows the one that stands.
- * @param {{ realm: any, BrowserWindow: any, shell: any, dialog: any, session: any, Menu: any, app: any, icon?: string|null }} io
+ * `graphics`, where the platform has a choice of renderer, answers `{ vulkan, choose(backend) }`: whether Vulkan is the
+ * saved choice, and the door that saves one and restarts the app (lib/graphicsBackend.cjs).
+ * @param {{ realm: any, BrowserWindow: any, shell: any, dialog: any, session: any, Menu: any, app: any, icon?: string|null,
+ *   graphics?: (() => { vulkan: boolean, choose: (backend: 'default'|'vulkan') => void } | null) | null }} io
  */
-function createRealmSite({ realm, BrowserWindow, shell, dialog, session, Menu, app, icon = null }) {
+function createRealmSite({ realm, BrowserWindow, shell, dialog, session, Menu, app, icon = null, graphics = null }) {
   /** @type {any} */
   let win = null;
   const isMain = (contents) => !!win && !win.isDestroyed() && win.webContents === contents;
@@ -106,9 +127,7 @@ function createRealmSite({ realm, BrowserWindow, shell, dialog, session, Menu, a
     const granted = (wc, url) => sitePage(realm, url || wc?.getURL?.() || '');
     session.defaultSession.setPermissionRequestHandler((wc, _permission, callback, details) => callback(granted(wc, details?.requestingUrl)));
     session.defaultSession.setPermissionCheckHandler((wc, _permission, origin) => granted(wc, origin));
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: realm.title, submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'quit' }] },
-    ]));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menuOf(realm, graphics?.() ?? null)));
     win = new BrowserWindow({
       width: 1280,
       height: 800,
@@ -145,4 +164,4 @@ function createRealmSite({ realm, BrowserWindow, shell, dialog, session, Menu, a
   return { fence, open, get window() { return win; } };
 }
 
-module.exports = { hostOf, sitePage, openVerdict, navVerdict, createRealmSite, TAB_OPTIONS, TAB_CLOSE_MS };
+module.exports = { hostOf, sitePage, openVerdict, navVerdict, menuOf, createRealmSite, TAB_OPTIONS, TAB_CLOSE_MS };

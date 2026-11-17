@@ -7,9 +7,15 @@
   "directories": {
     "output": "release-ptr"
   },
-  "publish": null,
+  "publish": [
+    {
+      "provider": "generic",
+      "url": "https://beta.daggerfalljs.dev/client"
+    }
+  ],
   "extraMetadata": {
-    "dfoRealm": "ptr"
+    "dfoRealm": "ptr",
+    "version": "0.2.0"
   },
   "files": [
     "main.cjs",
@@ -20,7 +26,9 @@
     {
       "from": "../src/net",
       "to": "lib",
-      "filter": ["legalLaw.js"]
+      "filter": [
+        "legalLaw.js"
+      ]
     },
     "!**/node_modules/miniflare/**",
     "!**/node_modules/workerd/**",
@@ -29,11 +37,15 @@
     "!**/node_modules/sharp/**"
   ],
   "linux": {
-    "target": ["AppImage"],
+    "target": [
+      "AppImage"
+    ],
     "category": "Game"
   },
   "win": {
-    "target": ["nsis", "portable"]
+    "target": [
+      "nsis"
+    ]
   },
   "nsis": {
     "artifactName": "DFO-Online-PTR-win-${arch}-setup.${ext}",
@@ -41,11 +53,10 @@
     "allowToChangeInstallationDirectory": true,
     "perMachine": false
   },
-  "portable": {
-    "artifactName": "DFO-Online-PTR-win-${arch}-portable.${ext}"
-  },
   "mac": {
-    "target": ["dmg"],
+    "target": [
+      "dmg"
+    ],
     "category": "public.app-category.games"
   }
 }

@@ -44,13 +44,25 @@ if [ "$NEW" != "$WWW" ]; then
   rm -rf "$WWW.old"
 fi
 
+# The desktop app's own files (its installer and the update word its copies read, app/ptr.builder.json) are kept
+# beside the page, in a folder no new build replaces. The update word is never served stale.
+CLIENT=/var/www/dfo-beta-client
+mkdir -p "$CLIENT"
+
 # Each part of the VPS writes its own site; the Caddyfile only gathers them.
 mkdir -p /etc/caddy/sites
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
-	root * $WWW
-	encode zstd gzip
-	file_server
+	handle_path /client/* {
+		root * $CLIENT
+		header /latest.yml Cache-Control no-cache
+		file_server
+	}
+	handle {
+		root * $WWW
+		encode zstd gzip
+		file_server
+	}
 }
 EOF
 grep -qx 'import sites/\*.caddy' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*.caddy' > /etc/caddy/Caddyfile

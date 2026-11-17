@@ -28,5 +28,35 @@
    "test/tooling/ptr_site.test.js"
   ],
   "why": "Discord's page loads inside the hidden tab as well as in the player's browser"
+ },
+ {
+  "name": "PTRUPDATE-a-portable-copy-asks",
+  "file": "app/lib/realmUpdate.cjs",
+  "old": "  if (portable) return 'portable';\n",
+  "new": "",
+  "tests": [
+   "test/tooling/ptr_site.test.js"
+  ],
+  "why": "a copy that cannot install an update downloads one at every start"
+ },
+ {
+  "name": "PTRUPDATE-asked-at-every-download",
+  "file": "app/lib/realmUpdate.cjs",
+  "old": "      if (asked) return;\n",
+  "new": "",
+  "tests": [
+   "test/tooling/ptr_site.test.js"
+  ],
+  "why": "the restart box is raised again each time the updater says the same version is ready"
+ },
+ {
+  "name": "PTRSITE-the-running-renderer-restarts",
+  "file": "app/lib/realmSite.cjs",
+  "old": "    click: () => { if ((backend === 'vulkan') !== !!graphics?.vulkan) graphics?.choose(backend); },",
+  "new": "    click: () => { graphics?.choose(backend); },",
+  "tests": [
+   "test/tooling/ptr_site.test.js"
+  ],
+  "why": "a press on the renderer already chosen restarts the app for nothing"
  }
 ]

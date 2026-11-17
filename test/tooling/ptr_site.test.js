@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const R = require('../../app/lib/realm.cjs');
 const S = require('../../app/lib/realmSite.cjs');
+const U = require('../../app/lib/realmUpdate.cjs');
 const rd = (/** @type {string} */ f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const PTR = R.realmOf({ env: { DAGGER_REALM: 'ptr' } });
 const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -124,12 +125,86 @@ test('realm site: the blank tab a sign-in opens stays hidden, and the address it
   assert.equal(browser.length, 2);
 });
 
+test('realm site: the menu offers the renderer where there is a choice, marks the saved one, and a choice of the other is the only one heard', () => {
+  assert.deepEqual(S.menuOf(PTR, null).map((m) => m.label), [PTR.title], 'no Graphics entry where the platform has no choice');
+  /** @type {string[]} */
+  const chosen = [];
+  const menu = (/** @type {boolean} */ vulkan) => S.menuOf(PTR, { vulkan, choose: (b) => void chosen.push(b) }).find((m) => m.label === 'Graphics')?.submenu ?? [];
+  const [d3d, vulkan] = menu(false);
+  assert.deepEqual([d3d.checked, vulkan.checked, d3d.type, /Vulkan/.test(vulkan.label)], [true, false, 'radio', true]);
+  d3d.click();
+  assert.deepEqual(chosen, [], 'the one already running restarts nothing');
+  vulkan.click();
+  assert.deepEqual(chosen, ['vulkan']);
+  const [d3d2, vulkan2] = menu(true);
+  assert.deepEqual([d3d2.checked, vulkan2.checked], [false, true]);
+  vulkan2.click();
+  d3d2.click();
+  assert.deepEqual(chosen, ['vulkan', 'default']);
+});
+
+test('realm update: an installed copy asks its own feed at the start and again later, a newer version is offered once and installed on a yes; a copy that cannot update asks nothing (mutants: a portable copy asks; asked at every download)', async () => {
+  const INSTALLED = { packaged: true, feed: true, portable: false, off: false };
+  assert.deepEqual([U.updateOff(INSTALLED), U.updateOff({ ...INSTALLED, packaged: false }), U.updateOff({ ...INSTALLED, portable: true }), U.updateOff({ ...INSTALLED, feed: false }), U.updateOff({ ...INSTALLED, off: true })],
+    [null, 'not packed', 'portable', 'no feed', 'switched off']);
+  const rig = (/** @type {any} */ at, /** @type {number} */ answer = 1) => {
+    const updater = /** @type {any} */ (new EventEmitter());
+    const seen = { checks: 0, installs: /** @type {any[]} */ ([]), boxes: /** @type {any[]} */ ([]), loaded: 0, timers: /** @type {any[]} */ ([]) };
+    updater.checkForUpdates = async () => void (seen.checks += 1);
+    updater.quitAndInstall = (/** @type {any[]} */ ...a) => seen.installs.push(a);
+    const up = U.createRealmUpdate({
+      updaterOf: () => { seen.loaded += 1; return updater; },
+      dialog: { showMessageBox: async (/** @type {any[]} */ ...a) => { seen.boxes.push(a.at(-1)); return { response: answer }; } },
+      product: PTR.product,
+      window: () => null,
+      at,
+      every: (fn, ms) => seen.timers.push([fn, ms]),
+    });
+    return { up, updater, seen };
+  };
+  // a copy that cannot take an update loads no updater and asks nothing
+  for (const at of [{ ...INSTALLED, packaged: false }, { ...INSTALLED, portable: true }, { ...INSTALLED, feed: false }, { ...INSTALLED, off: true }]) {
+    const { up, seen } = rig(at);
+    assert.equal(typeof up.start(), 'string');
+    assert.deepEqual([seen.loaded, seen.checks, seen.timers.length], [0, 0, 0], JSON.stringify(at));
+  }
+  // an installed one: downloads by itself, installs on quit, never a prerelease or a downgrade
+  const { up, updater, seen } = rig(INSTALLED, 1);
+  assert.equal(up.start(), null);
+  await wait(5);
+  assert.deepEqual([updater.autoDownload, updater.autoInstallOnAppQuit, updater.allowPrerelease, updater.allowDowngrade], [true, true, false, false]);
+  assert.deepEqual([seen.checks, seen.timers.map((t) => t[1])], [1, [U.RECHECK_MS]]);
+  seen.timers[0][0]();
+  await wait(5);
+  assert.equal(seen.checks, 2, 'and again later');
+  updater.emit('error', new Error('offline'));
+  updater.emit('update-downloaded', { version: '0.2.1' });
+  updater.emit('update-downloaded', { version: '0.2.1' });
+  await wait(5);
+  assert.equal(seen.boxes.length, 1, 'asked once');
+  assert.deepEqual([seen.boxes[0].message, seen.boxes[0].buttons], [`${PTR.product} 0.2.1 is ready`, ['Restart now', 'Later']]);
+  assert.deepEqual(seen.installs, [], 'Later installs nothing now: the quit does');
+  const yes = rig(INSTALLED, 0);
+  yes.up.start();
+  yes.updater.emit('update-downloaded', { version: '0.2.1' });
+  await wait(5);
+  assert.deepEqual(yes.seen.installs, [[true, true]], 'Restart now installs and starts the app again');
+});
+
 test('realm site: the shell raises the site in place of the launcher, by seams that leave the main app as it was', () => {
   const main = rd('app/main.cjs');
-  assert.ok(main.includes("const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app }) : null;"));
+  assert.ok(main.includes("const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app, graphics: () => realmGraphics() }) : null;"));
   assert.match(main, /app\.on\('web-contents-created', \(_e, contents\) => \{\n\s*\/\/[^\n]*\n\s*if \(realmSite\) \{ realmSite\.fence\(contents\); return; \}/, 'its fences come before the main app\'s own');
-  assert.match(main, /if \(!isSingleInstance\) return;[^\n]*\n\s*\/\/[^\n]*\n\s*if \(realmSite\) \{\n\s*realmSite\.open\(\);\n[^\n]*\n\s*return;\n\s*\}\n\s*protocol\.handle\('dagger', handleDagger\);/, 'and no launcher is raised');
-  // the module asks Electron for nothing itself: every door is handed to it
-  assert.equal(/require\(/.test(rd('app/lib/realmSite.cjs')), false);
+  assert.match(main, /if \(!isSingleInstance\) return;[^\n]*\n\s*\/\/[^\n]*\n\s*if \(realmSite\) \{\n\s*realmSite\.open\(\);\n[\s\S]{0,900}?\n\s*return;\n\s*\}\n\s*protocol\.handle\('dagger', handleDagger\);/, 'and no launcher is raised');
+  // the modules ask Electron for nothing themselves: every door is handed to them
+  assert.equal(/require\(/.test(rd('app/lib/realmSite.cjs')) || /require\(/.test(rd('app/lib/realmUpdate.cjs')), false);
+  // the realm's own updater is started with the window, on the word the probes switch checks off with
+  assert.ok(main.includes("if (REALM && !REALM.entrance) process.env.DAGGER_NO_UPDATE_CHECK = '1';"));
+  assert.match(main, /realmSite\.open\(\);\n\s*\/\/[^\n]*\n\s*createRealmUpdate\(\{\n\s*updaterOf: \(\) => require\('electron-updater'\)\.autoUpdater,/);
+  assert.ok(main.includes("off: !!process.env.DAGGER_NO_UPDATE_CHECK },"));
+  // and the renderer's choice is the launcher's own door, with the launcher's own restart
+  assert.match(main, /vulkan: backendOption\(root, BACKEND_LAUNCH\)\.chosen === 'vulkan',\n\s*choose: \(backend\) => \{\n\s*if \(!chooseBackend\(root, backend, \{ loadConfig, saveConfig \}\)\) return;\n\s*app\.relaunch\(\{ args: restartArgs\(process\.argv\) \}\);/);
+  const pack = JSON.parse(rd('app/ptr.builder.json'));
+  assert.deepEqual([pack.win.target, 'portable' in pack, /^\d+\.\d+\.\d+$/.test(pack.extraMetadata.version)], [['nsis'], false, true], 'an installer alone, which can update itself, with a version of its own');
   assert.ok(rd('app/ptr.builder.json').includes('"lib/**"'), 'packed with the PTR\'s copy');
 });

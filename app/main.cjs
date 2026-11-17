@@ -40,13 +40,28 @@ const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VS
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 const { createRealmSite } = require('./lib/realmSite.cjs');
+const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
 const REALM = realmOf({ pkg: require('./package.json') });
-if (REALM) process.env.DAGGER_NO_UPDATE_CHECK = '1';
+// (a realm entered through its website keeps the word free: its own updater reads it, lib/realmUpdate.cjs)
+if (REALM && !REALM.entrance) process.env.DAGGER_NO_UPDATE_CHECK = '1';
 // A realm entered through its website: the one window is the site's, with no bridge and no launcher (lib/realmSite.cjs)
-const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app }) : null;
+const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app, graphics: () => realmGraphics() }) : null;
+/** The realm's Graphics choice, on Windows: whether Vulkan is saved, and the door that saves a choice and restarts. */
+function realmGraphics() {
+  if (process.platform !== 'win32') return null;
+  const root = app.getPath('userData');
+  return {
+    vulkan: backendOption(root, BACKEND_LAUNCH).chosen === 'vulkan',
+    choose: (backend) => {
+      if (!chooseBackend(root, backend, { loadConfig, saveConfig })) return;
+      app.relaunch({ args: restartArgs(process.argv) });
+      app.quit();
+    },
+  };
+}
 
 // DAGGER_USER_DATA points saves/config somewhere else - the probe's
 // door (tools/appShellProbe.mjs writes into a temp dir it can read
@@ -2233,6 +2248,15 @@ app.whenReady().then(() => {
   // a realm entered through its website shows the site's entrance at once: no launcher, no bundled page
   if (realmSite) {
     realmSite.open();
+    // the app's own updates, from the realm's own feed; its game is the site's and needs none
+    createRealmUpdate({
+      updaterOf: () => require('electron-updater').autoUpdater,
+      dialog,
+      product: REALM.product,
+      window: () => realmSite.window,
+      at: { packaged: app.isPackaged, feed: fs.existsSync(path.join(process.resourcesPath, 'app-update.yml')), portable: !!process.env.PORTABLE_EXECUTABLE_DIR, off: !!process.env.DAGGER_NO_UPDATE_CHECK },
+      log: (line) => console.log(line),
+    }).start();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) realmSite.open(); });
     return;
   }
