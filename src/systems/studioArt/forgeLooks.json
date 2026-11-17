@@ -154741,6 +154741,39 @@
        110
       ]
      },
+     "bowready": {
+      "cell": [
+       77,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       109
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       108,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       97
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       95,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       109
+      ]
+     },
      "braceready": {
       "cell": [
        66,
@@ -154776,23 +154809,23 @@
      },
      "breathe": {
       "cell": [
-       67,
+       68,
        112
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       67,
+       68,
        112
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        108
       ]
      },
@@ -185848,23 +185881,23 @@
      "attack_sword": {
       "cell": [
        89,
-       117
+       120
       ],
       "frames": 6,
       "root": [
        44,
-       113
+       116
       ]
      },
      "bow": {
       "cell": [
        119,
-       116
+       115
       ],
       "frames": 4,
       "root": [
        59,
-       112
+       111
       ]
      },
      "climb": {
@@ -231522,6 +231555,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -231547,14 +231582,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "day_gown_plated": [
      "walk",
@@ -239704,6 +239740,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -239729,14 +239767,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "kimono_plated": [
      "walk",
