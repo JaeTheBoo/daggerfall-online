@@ -220,7 +220,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -235,7 +234,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -264,7 +262,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -406,7 +403,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -608,7 +609,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -623,7 +623,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -652,7 +651,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -720,10 +718,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -933,7 +939,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -958,7 +963,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -987,7 +991,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -1132,7 +1135,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_bowl",
    "sandals",
@@ -1144,10 +1146,16 @@
    "tights",
    "vest"
   ],
-  "f367a724ba11": []
+  "f367a724ba11": [
+   "priestess_robes"
+  ]
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1347,7 +1355,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -1362,7 +1369,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -1391,7 +1397,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -1585,7 +1590,11 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1785,7 +1794,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -1800,7 +1808,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -1829,7 +1836,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -2232,7 +2238,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -2257,7 +2262,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -2286,7 +2290,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -2411,10 +2414,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2641,7 +2652,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -2656,7 +2666,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -2685,7 +2694,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -2808,16 +2816,32 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3017,7 +3041,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -3032,7 +3055,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -3065,7 +3087,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -3349,7 +3370,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -3364,7 +3384,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -3397,7 +3416,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -3602,7 +3620,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3804,7 +3826,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -3819,7 +3840,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -3852,7 +3872,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -3935,7 +3954,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -4137,7 +4160,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -4152,7 +4174,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -4185,7 +4206,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -4268,10 +4288,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4502,7 +4530,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -4527,7 +4554,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -4558,7 +4584,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -4914,7 +4939,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -4929,7 +4953,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -4958,7 +4981,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -5016,7 +5038,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5049,7 +5075,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_yoke",
    "sandals",
@@ -5061,10 +5086,16 @@
    "tights",
    "vest"
   ],
-  "8a249a0d20fc": []
+  "8a249a0d20fc": [
+   "priestess_robes"
+  ]
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5264,7 +5295,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -5279,7 +5309,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -5308,7 +5337,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -5547,7 +5575,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_snake_basket",
    "sandals",
@@ -5559,7 +5586,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "priestess_robes"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -5792,7 +5821,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -5817,7 +5845,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -5848,7 +5875,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -5977,10 +6003,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6180,7 +6214,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -6195,7 +6228,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -6224,7 +6256,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -6433,7 +6464,11 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6674,7 +6709,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -6709,7 +6743,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -6738,7 +6771,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -7242,7 +7274,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -7277,7 +7308,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -7306,7 +7336,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -7568,7 +7597,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7601,7 +7634,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -7612,7 +7644,9 @@
    "tights",
    "vest"
   ],
-  "fd62dc5cd138": []
+  "fd62dc5cd138": [
+   "priestess_robes"
+  ]
  },
  "death": {
   "7cdf9297250c": [
@@ -7871,7 +7905,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -7896,7 +7929,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -7927,7 +7959,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -8223,10 +8254,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "drink": {
-  "a1691dd18460": [],
+  "a1691dd18460": [
+   "priestess_robes"
+  ],
   "feb46d2def1d": [
    "belt",
    "boots",
@@ -8257,7 +8294,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_bottle",
    "sandals",
@@ -8527,7 +8563,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -8552,7 +8587,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -8583,7 +8617,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -8879,10 +8912,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "gesture": {
-  "00fcc9acba54": [],
+  "00fcc9acba54": [
+   "priestess_robes"
+  ],
   "4bdab0fdc910": [
    "belt",
    "boots",
@@ -8913,7 +8952,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -9135,7 +9173,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -9160,7 +9197,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -9189,7 +9225,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -9315,7 +9350,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9517,7 +9556,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -9532,7 +9570,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -9561,7 +9598,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -9620,10 +9656,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9823,7 +9867,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -9838,7 +9881,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -9867,7 +9909,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -10127,7 +10168,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -10142,7 +10182,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -10171,7 +10210,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -10352,10 +10390,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10555,7 +10601,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -10570,7 +10615,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -10599,7 +10643,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -10859,7 +10902,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -10874,7 +10916,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -10903,7 +10944,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -10962,10 +11002,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "hang": {
-  "93d616d1fa63": [],
+  "93d616d1fa63": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11165,7 +11213,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -11180,7 +11227,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -11209,7 +11255,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -11445,7 +11490,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_bowl",
    "sandals",
@@ -11457,10 +11501,16 @@
    "tights",
    "vest"
   ],
-  "4301d5ab1b22": []
+  "4301d5ab1b22": [
+   "priestess_robes"
+  ]
  },
  "horsegallop": {
-  "5025aa60f34b": [],
+  "5025aa60f34b": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11665,7 +11715,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -11680,7 +11729,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -11709,7 +11757,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -12107,7 +12154,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -12122,7 +12168,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -12151,7 +12196,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -12343,10 +12387,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3c7819204b7": []
+  "e3c7819204b7": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "horsewalk": {
-  "0940a21c63ad": [],
+  "0940a21c63ad": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12551,7 +12603,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -12566,7 +12617,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -12595,7 +12645,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -13019,7 +13068,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -13044,7 +13092,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -13075,7 +13122,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -13317,7 +13363,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "0ec822af9ece": []
+  "0ec822af9ece": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "hurt_bow": {
   "85eb371c089e": [
@@ -13545,7 +13595,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -13560,7 +13609,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -13589,7 +13637,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -13723,7 +13770,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ac9e55237432": []
+  "ac9e55237432": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "hurt_staff": {
   "429553b6fa92": [
@@ -13925,7 +13976,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -13940,7 +13990,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -13969,7 +14018,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -14037,7 +14085,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14270,7 +14322,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -14295,7 +14346,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -14324,7 +14374,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -14563,7 +14612,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e0f4583d98f5": []
+  "e0f4583d98f5": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "idle_bow": {
   "c01c9c3a1ccd": [
@@ -14791,7 +14844,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -14806,7 +14858,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -14835,7 +14886,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -14969,10 +15019,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f5109ce2f854": []
+  "f5109ce2f854": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15172,7 +15230,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -15187,7 +15244,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -15216,7 +15272,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -15316,7 +15371,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_balls",
    "sandals",
@@ -15328,10 +15382,16 @@
    "tights",
    "vest"
   ],
-  "630f424719f3": []
+  "630f424719f3": [
+   "priestess_robes"
+  ]
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15572,7 +15632,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -15607,7 +15666,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -15636,7 +15694,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -15900,7 +15957,9 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "priestess_robes"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
@@ -15931,7 +15990,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -15974,7 +16032,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_cane",
    "sandals",
@@ -15986,13 +16043,19 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "priestess_robes"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16192,7 +16255,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -16207,7 +16269,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -16236,7 +16297,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -16651,7 +16711,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -16676,7 +16735,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -16705,7 +16763,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -16831,19 +16888,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -17076,7 +17153,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -17101,7 +17177,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -17132,7 +17207,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -17261,10 +17335,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17490,7 +17572,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -17505,7 +17586,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -17534,7 +17614,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -17594,7 +17673,11 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17794,7 +17877,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -17809,7 +17891,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -17840,7 +17921,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -17975,7 +18055,11 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18175,7 +18259,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -18190,7 +18273,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -18221,7 +18303,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -18356,7 +18437,11 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18556,7 +18641,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -18571,7 +18655,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -18602,7 +18685,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -19008,7 +19090,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -19023,7 +19104,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -19054,7 +19134,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19187,10 +19266,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19390,7 +19477,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -19405,7 +19491,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -19436,7 +19521,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19571,7 +19655,11 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19772,7 +19860,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -19787,7 +19874,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -19816,7 +19902,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19875,7 +19960,11 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20075,7 +20164,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -20091,7 +20179,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -20120,7 +20207,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -20179,7 +20265,11 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20379,7 +20469,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -20394,7 +20483,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -20423,7 +20511,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "recorder",
@@ -20682,7 +20769,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -20697,7 +20783,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -20726,7 +20811,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -20784,10 +20868,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "priestess_robes"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20818,7 +20908,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
@@ -21071,7 +21160,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -21106,7 +21194,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -21135,7 +21222,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -21441,13 +21527,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21647,7 +21741,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -21662,7 +21755,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -21691,7 +21783,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -21897,16 +21988,32 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "sidehaft": {
-  "4e226b5880a9": []
+  "4e226b5880a9": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -21915,7 +22022,11 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22125,7 +22236,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -22150,7 +22260,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -22179,7 +22288,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -22337,7 +22445,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_anvil",
    "prop_hammer",
@@ -22350,7 +22457,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "priestess_robes"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22583,7 +22692,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -22608,7 +22716,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -22639,7 +22746,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -22891,10 +22997,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "priestess_robes"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -22925,7 +23037,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "priestess_robes",
    "priestess_robes_drape",
    "prop_broom",
    "sandals",
@@ -23169,7 +23280,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -23194,7 +23304,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -23225,7 +23334,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23354,7 +23462,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23587,7 +23699,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -23612,7 +23723,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -23643,7 +23753,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23778,19 +23887,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "loincloth_plated",
+   "mage_top",
+   "priestess_robes"
+  ]
  },
  "twinguard": {
   "418f17242985": [],

@@ -177,7 +177,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -400,10 +399,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "hair_shoulder_cloaked"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -560,7 +563,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -711,7 +713,9 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "hair_shoulder_cloaked"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -878,7 +882,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -1084,7 +1087,9 @@
   ]
  },
  "beg": {
-  "2946882798a0": [],
+  "2946882798a0": [
+   "hair_shoulder_cloaked"
+  ],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1102,7 +1107,6 @@
    "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
@@ -1125,7 +1129,9 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "hair_shoulder_cloaked"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1282,7 +1288,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -1713,7 +1718,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -1986,10 +1990,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "hair_shoulder_cloaked"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2156,7 +2164,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -2374,7 +2381,9 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "hair_shoulder_cloaked"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2558,7 +2567,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -2762,13 +2770,19 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2927,7 +2941,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -3095,7 +3108,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3254,7 +3269,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -3544,7 +3558,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3703,7 +3719,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -3871,10 +3886,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "hair_shoulder_cloaked"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4031,7 +4050,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -4388,7 +4406,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -4610,10 +4627,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "hair_shoulder_cloaked"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4796,7 +4817,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -4937,7 +4957,9 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "hair_shoulder_cloaked"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4955,7 +4977,6 @@
    "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
@@ -4978,7 +4999,9 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "hair_shoulder_cloaked"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5135,7 +5158,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -5424,7 +5446,9 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "hair_shoulder_cloaked"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5443,7 +5467,6 @@
    "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
@@ -5466,7 +5489,9 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "hair_shoulder_cloaked"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5654,7 +5679,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -5878,7 +5902,9 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "hair_shoulder_cloaked"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6035,7 +6061,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -6522,7 +6547,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -6885,10 +6909,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "hair_shoulder_cloaked"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7086,7 +7114,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -7468,7 +7495,6 @@
    "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
@@ -7488,10 +7514,14 @@
    "tall_boots",
    "vest"
   ],
-  "c7fd81233672": []
+  "c7fd81233672": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "hair_shoulder_cloaked"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7705,7 +7735,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -8113,7 +8142,6 @@
    "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
@@ -8134,7 +8162,9 @@
    "tall_boots",
    "vest"
   ],
-  "4fefb00b2fc1": []
+  "4fefb00b2fc1": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [
@@ -8350,7 +8380,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -8739,7 +8768,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
