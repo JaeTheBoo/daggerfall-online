@@ -665,6 +665,214 @@
       ]
      }
     },
+    "hair_braid": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_braid_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_braid_plated": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_braid_plated_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_long": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_long_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_long_plated": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_long_plated_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_short": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_short_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_short_plated": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_short_plated_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_tails": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_tails_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_tails_plated": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
+    "hair_tails_plated_cloaked": {
+     "roll": {
+      "cell": [
+       145,
+       107
+      ],
+      "frames": 6,
+      "root": [
+       72,
+       99
+      ]
+     }
+    },
     "helm_adamantium": {
      "roll": {
       "cell": [
@@ -1731,6 +1939,54 @@
      "roll"
     ],
     "greaves_thieves": [
+     "roll"
+    ],
+    "hair_braid": [
+     "roll"
+    ],
+    "hair_braid_cloaked": [
+     "roll"
+    ],
+    "hair_braid_plated": [
+     "roll"
+    ],
+    "hair_braid_plated_cloaked": [
+     "roll"
+    ],
+    "hair_long": [
+     "roll"
+    ],
+    "hair_long_cloaked": [
+     "roll"
+    ],
+    "hair_long_plated": [
+     "roll"
+    ],
+    "hair_long_plated_cloaked": [
+     "roll"
+    ],
+    "hair_short": [
+     "roll"
+    ],
+    "hair_short_cloaked": [
+     "roll"
+    ],
+    "hair_short_plated": [
+     "roll"
+    ],
+    "hair_short_plated_cloaked": [
+     "roll"
+    ],
+    "hair_tails": [
+     "roll"
+    ],
+    "hair_tails_cloaked": [
+     "roll"
+    ],
+    "hair_tails_plated": [
+     "roll"
+    ],
+    "hair_tails_plated_cloaked": [
      "roll"
     ],
     "helm": [
@@ -25016,11 +25272,27 @@
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
   "greaves_thieves": 0.035,
+  "hair_braid": 0.07,
+  "hair_braid_cloaked": 0.07,
+  "hair_braid_plated": 0.07,
+  "hair_braid_plated_cloaked": 0.07,
   "hair_crop": 0.07,
+  "hair_long": 0.07,
+  "hair_long_cloaked": 0.07,
+  "hair_long_plated": 0.07,
+  "hair_long_plated_cloaked": 0.07,
+  "hair_short": 0.07,
+  "hair_short_cloaked": 0.07,
+  "hair_short_plated": 0.07,
+  "hair_short_plated_cloaked": 0.07,
   "hair_shoulder": 0.07,
   "hair_shoulder_cloaked": 0.07,
   "hair_shoulder_plated": 0.07,
   "hair_shoulder_plated_cloaked": 0.07,
+  "hair_tails": 0.07,
+  "hair_tails_cloaked": 0.07,
+  "hair_tails_plated": 0.07,
+  "hair_tails_plated_cloaked": 0.07,
   "hair_tied": 0.07,
   "hair_tied_cloaked": 0.07,
   "hair_tied_plated": 0.07,
@@ -25150,11 +25422,27 @@
   "wrap_plated": 0.045
  },
  "under": {
+  "hair_braid": 0.03,
+  "hair_braid_cloaked": 0.03,
+  "hair_braid_plated": 0.03,
+  "hair_braid_plated_cloaked": 0.03,
   "hair_crop": 0.03,
+  "hair_long": 0.03,
+  "hair_long_cloaked": 0.03,
+  "hair_long_plated": 0.03,
+  "hair_long_plated_cloaked": 0.03,
+  "hair_short": 0.03,
+  "hair_short_cloaked": 0.03,
+  "hair_short_plated": 0.03,
+  "hair_short_plated_cloaked": 0.03,
   "hair_shoulder": 0.03,
   "hair_shoulder_cloaked": 0.03,
   "hair_shoulder_plated": 0.03,
   "hair_shoulder_plated_cloaked": 0.03,
+  "hair_tails": 0.03,
+  "hair_tails_cloaked": 0.03,
+  "hair_tails_plated": 0.03,
+  "hair_tails_plated_cloaked": 0.03,
   "hair_tied": 0.03,
   "hair_tied_cloaked": 0.03,
   "hair_tied_plated": 0.03,
