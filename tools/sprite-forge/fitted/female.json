@@ -23936,13 +23936,19 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "brassiere",
+   "reversible_tunic_plated",
    "scabbard_dagger_ebony_l",
+   "shirt_long_deep",
    "slung_shield_tower_plain"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
-   "scabbard_dagger_ebony_l"
+   "brassiere",
+   "reversible_tunic_plated",
+   "scabbard_dagger_ebony_l",
+   "shirt_long_deep"
   ]
  },
  "twinguard": {
