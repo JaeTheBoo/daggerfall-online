@@ -50,7 +50,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -83,7 +82,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -363,7 +361,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -400,10 +397,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cebaebe4a313": []
+  "cebaebe4a313": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -443,7 +448,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -476,7 +480,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -682,7 +685,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -711,7 +713,11 @@
   ]
  },
  "attack_sword": {
-  "0daf15c0f55d": [],
+  "0daf15c0f55d": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "e61effc2884e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -751,7 +757,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -794,7 +799,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -1055,7 +1059,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -1084,7 +1087,9 @@
   ]
  },
  "beg": {
-  "2946882798a0": [],
+  "2946882798a0": [
+   "dwynnen_surcoat"
+  ],
   "8ff50b7fa01e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1094,7 +1099,6 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
@@ -1125,7 +1129,11 @@
   ]
  },
  "benchdrive": {
-  "49a322c501a2": [],
+  "49a322c501a2": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "d878784bea18": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1165,7 +1173,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -1198,7 +1205,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -1528,7 +1534,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -1596,7 +1601,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -1629,7 +1633,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -1959,7 +1962,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -1986,10 +1988,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "39ee7b401808": []
+  "39ee7b401808": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "block": {
-  "504c1ea0a943": [],
+  "504c1ea0a943": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2029,7 +2039,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -2072,7 +2081,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -2345,7 +2353,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -2374,7 +2381,11 @@
   ]
  },
  "bow": {
-  "180ccb2e8b1c": [],
+  "180ccb2e8b1c": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "4b0e95192224": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2435,7 +2446,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -2474,7 +2484,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -2733,7 +2742,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -2762,13 +2770,25 @@
   ]
  },
  "bowready": {
-  "7848f70a50b7": []
+  "7848f70a50b7": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "bowrun": {
-  "7c09077ebf27": []
+  "7c09077ebf27": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "bowwalk": {
-  "605b064525ef": []
+  "605b064525ef": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "braceready": {
   "45b69af8335c": [
@@ -2810,7 +2830,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -2843,7 +2862,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3068,7 +3086,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -3095,7 +3112,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3137,7 +3158,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -3170,7 +3190,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3517,7 +3536,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -3544,7 +3562,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6ef32ea6cb6e": []
+  "6ef32ea6cb6e": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "braceshot": {
   "09ac727a4bf1": [
@@ -3586,7 +3608,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -3619,7 +3640,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3844,7 +3864,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -3871,10 +3890,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3914,7 +3941,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -3947,7 +3973,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -4172,7 +4197,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -4251,7 +4275,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -4294,7 +4317,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -4573,7 +4595,6 @@
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -4610,10 +4631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "627dd737bd49": []
+  "627dd737bd49": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4673,7 +4702,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -4712,7 +4740,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -4908,7 +4935,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -4937,7 +4963,9 @@
   ]
  },
  "carry": {
-  "28a08d62b75c": [],
+  "28a08d62b75c": [
+   "dwynnen_surcoat"
+  ],
   "4466782b9d0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4947,7 +4975,6 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
@@ -4978,7 +5005,11 @@
   ]
  },
  "cast": {
-  "060e3b042f4e": [],
+  "060e3b042f4e": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "29446f8315d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5018,7 +5049,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -5051,7 +5081,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -5394,7 +5423,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -5424,7 +5452,9 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "dwynnen_surcoat"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5434,7 +5464,6 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
    "flute",
@@ -5466,7 +5495,11 @@
   ]
  },
  "chop": {
-  "28982d6b37bf": [],
+  "28982d6b37bf": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5517,7 +5550,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -5560,7 +5592,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -5839,7 +5870,6 @@
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -5878,7 +5908,11 @@
   ]
  },
  "climb": {
-  "c909b87777a6": [],
+  "c909b87777a6": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "d11249bc916c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5918,7 +5952,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -5951,7 +5984,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -6293,7 +6325,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -6375,7 +6406,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -6428,7 +6458,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -6847,7 +6876,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -6885,10 +6913,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7d9e47f5b0a1": []
+  "7d9e47f5b0a1": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "crouch_walk": {
-  "5325e87aa0e9": [],
+  "5325e87aa0e9": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "904ebb38b668": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6939,7 +6975,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -6992,7 +7027,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -7411,7 +7445,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -7460,7 +7493,6 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
@@ -7488,10 +7520,16 @@
    "tall_boots",
    "vest"
   ],
-  "c7fd81233672": []
+  "c7fd81233672": [
+   "dwynnen_surcoat"
+  ]
  },
  "death": {
-  "581a5237ba55": [],
+  "581a5237ba55": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7562,7 +7600,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -7611,7 +7648,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -8057,7 +8093,6 @@
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -8105,7 +8140,6 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
@@ -8134,7 +8168,9 @@
    "tall_boots",
    "vest"
   ],
-  "4fefb00b2fc1": []
+  "4fefb00b2fc1": [
+   "dwynnen_surcoat"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [
@@ -8207,7 +8243,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -8256,7 +8291,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -8702,7 +8736,6 @@
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -8739,7 +8772,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7b67d309693": []
+  "c7b67d309693": [
+   "casual_cloak_short_skirted",
+   "dwynnen_surcoat",
+   "tights"
+  ]
  },
  "gesture": {
   "2a1fa555c906": [
