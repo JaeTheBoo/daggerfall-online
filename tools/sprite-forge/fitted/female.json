@@ -379,7 +379,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -406,7 +405,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "attack_staff": {
@@ -704,7 +704,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -721,7 +720,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "attack_sword": {
@@ -729,7 +729,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -1090,7 +1091,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1155,7 +1155,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1430,7 +1432,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -1575,7 +1576,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1594,7 +1594,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1869,7 +1871,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -2014,7 +2015,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2400,7 +2400,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2417,15 +2416,18 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2474,7 +2476,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -2801,7 +2802,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2817,26 +2817,35 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "braceready": {
@@ -2844,7 +2853,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3159,7 +3169,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3464,7 +3473,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -3609,7 +3617,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3626,7 +3633,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "braceshot": {
@@ -3943,7 +3952,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3960,7 +3968,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "bracewalk": {
@@ -4277,7 +4286,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4294,7 +4302,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "breathe": {
@@ -4302,7 +4311,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4692,7 +4702,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4763,7 +4772,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -5027,7 +5035,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5041,10 +5048,12 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "carry": {
@@ -5098,7 +5107,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5385,7 +5396,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -5532,7 +5542,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5982,7 +5991,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6009,7 +6017,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "climb": {
@@ -6017,7 +6026,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6304,7 +6315,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -6449,7 +6459,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6468,10 +6477,13 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6556,7 +6568,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -6831,7 +6842,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -7012,7 +7022,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -7120,7 +7129,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -7395,7 +7403,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -7576,7 +7583,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -7600,10 +7606,13 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "dance": {
@@ -7709,7 +7718,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -8019,7 +8027,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -8233,7 +8240,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8257,10 +8263,13 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "drink": {
@@ -8367,7 +8376,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -8677,7 +8685,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -8891,7 +8898,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8915,10 +8921,13 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "gesture": {
@@ -9339,7 +9348,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9356,7 +9364,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "gunready": {
@@ -9645,7 +9654,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9662,7 +9670,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "gunreload": {
@@ -9670,7 +9679,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9957,7 +9967,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10245,7 +10254,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -10379,7 +10387,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10396,7 +10403,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "gunshot": {
@@ -10404,7 +10413,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10691,7 +10701,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10991,7 +11000,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11008,7 +11016,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "hang": {
@@ -11016,7 +11025,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11303,7 +11314,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11448,7 +11458,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11513,7 +11522,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11793,7 +11804,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11938,7 +11948,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12231,7 +12240,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -12376,7 +12384,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12393,7 +12400,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "horsewalk": {
@@ -12401,7 +12410,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12681,7 +12692,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -12826,7 +12836,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13182,7 +13191,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -13342,7 +13350,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13369,7 +13376,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "hurt_bow": {
@@ -13419,7 +13428,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -13759,7 +13767,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13773,10 +13780,12 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "hurt_staff": {
@@ -14074,7 +14083,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14091,7 +14099,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "idle": {
@@ -14434,7 +14443,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -14591,7 +14599,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14618,7 +14625,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "idle_bow": {
@@ -14668,7 +14677,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -15008,7 +15016,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -15022,10 +15029,12 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "idle_staff": {
@@ -15033,7 +15042,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15329,7 +15339,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -15375,7 +15384,6 @@
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
-   "prop_balls",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -15386,15 +15394,19 @@
    "vest"
   ],
   "630f424719f3": [
-   "hair_short"
+   "hair_short",
+   "prop_balls"
   ]
  },
  "jump": {
   "049aefe03809": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15479,7 +15491,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -15754,7 +15765,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -15935,7 +15945,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16058,7 +16067,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16345,7 +16356,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -16490,7 +16500,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16877,7 +16886,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16894,7 +16902,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "over1h": {
@@ -16902,7 +16911,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "overhaft": {
@@ -16910,7 +16920,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "overhilt": {
@@ -16918,15 +16929,18 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "parry": {
@@ -17318,7 +17332,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17345,15 +17358,18 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17401,7 +17417,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -17665,7 +17680,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17684,7 +17698,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -18047,7 +18062,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18066,7 +18080,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18429,7 +18444,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18448,7 +18462,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18738,7 +18754,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -18883,7 +18898,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19259,7 +19273,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19276,7 +19289,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "pistolwalk": {
@@ -19284,7 +19298,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19647,7 +19662,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19666,7 +19680,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19952,7 +19967,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19971,7 +19985,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20257,7 +20272,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20276,7 +20290,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20562,7 +20577,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20861,7 +20875,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20878,7 +20891,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "pray": {
@@ -21010,7 +21024,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -21285,7 +21298,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -21510,7 +21522,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21534,10 +21545,13 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "serve": {
@@ -21548,7 +21562,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21835,7 +21851,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -21980,7 +21995,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21999,7 +22013,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "sidehaft": {
@@ -22007,7 +22022,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "sidehilt": {
@@ -22015,15 +22031,18 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "sit": {
@@ -22037,7 +22056,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22411,7 +22431,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22813,7 +22832,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -22984,7 +23002,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23011,7 +23028,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "sweep": {
@@ -23449,7 +23468,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23476,7 +23494,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "thrust": {
@@ -23874,7 +23893,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23901,7 +23919,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "thrust1h": {
@@ -23909,7 +23928,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "thrusthaft": {
@@ -23917,7 +23937,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "thrusthilt": {
@@ -23925,23 +23946,28 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24015,7 +24041,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -24327,7 +24352,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24343,10 +24367,12 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24420,7 +24446,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -24732,7 +24757,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24819,7 +24843,6 @@
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
-   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
@@ -25131,7 +25154,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25145,10 +25167,12 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "dagger_dwarven_l",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "vault": {
@@ -25156,7 +25180,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25443,7 +25469,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -25588,7 +25613,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25942,7 +25966,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -26099,7 +26122,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26126,15 +26148,19 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26182,7 +26208,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -26522,7 +26547,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26541,7 +26565,8 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26837,7 +26862,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -27240,7 +27264,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -27267,15 +27290,18 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "bow_short_steel",
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "toga",
+   "under_knights"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27323,7 +27349,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -27587,7 +27612,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -27881,7 +27905,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -28013,7 +28036,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -28030,7 +28052,9 @@
    "hair_short",
    "mage_loincloth_drape",
    "pauldrons_mithril",
-   "toga"
+   "sheath_crossbow_dwarven_round",
+   "toga",
+   "under_knights"
   ]
  }
 }
