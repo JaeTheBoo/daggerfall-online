@@ -387,7 +387,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -400,7 +399,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "attack_staff": {
@@ -409,7 +409,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -674,7 +675,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -1134,6 +1134,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ],
   "d878784bea18": [
@@ -1423,7 +1424,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -1849,7 +1849,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -1991,6 +1990,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -2000,6 +2000,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "shield_tower_silver",
    "short_tunic"
   ],
   "a5001c3ffbd0": [
@@ -2318,7 +2319,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -2775,6 +2775,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -2784,6 +2785,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -2793,6 +2795,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -3429,7 +3432,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -3571,6 +3573,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -4574,7 +4577,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -4627,7 +4629,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -4640,7 +4641,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "breathe_bow": {
@@ -5016,6 +5019,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ],
   "29446f8315d4": [
@@ -5317,7 +5321,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -5506,7 +5509,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5851,7 +5856,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -5904,7 +5908,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -5919,6 +5922,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ],
   "d11249bc916c": [
@@ -6220,7 +6224,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -6734,7 +6737,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -6845,7 +6847,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -6909,7 +6910,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -6922,7 +6922,10 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "crouch_walk": {
@@ -6931,7 +6934,10 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7305,7 +7311,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -7416,7 +7421,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -7480,7 +7484,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -7536,7 +7539,11 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "shield_tower_silver",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7919,7 +7926,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -8007,7 +8013,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -8074,7 +8079,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -8127,7 +8131,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -8560,7 +8563,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -8648,7 +8650,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -8715,7 +8716,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -8768,7 +8768,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -8781,7 +8780,11 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "shield_tower_silver",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "gesture": {
@@ -8831,6 +8834,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "shield_tower_silver",
    "short_tunic"
   ],
   "af84c8638649": [
@@ -9149,7 +9153,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -9818,6 +9821,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ],
   "f60ba0107871": [
@@ -10107,7 +10111,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -11134,7 +11137,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -11276,6 +11278,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -11614,7 +11617,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -11756,6 +11758,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -12052,7 +12055,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -12194,6 +12196,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -12490,7 +12493,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -12632,6 +12634,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -12641,7 +12644,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "warhammer_iron"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12998,7 +13003,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -13152,7 +13156,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -13826,7 +13829,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -13868,7 +13870,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish"
   ]
  },
  "idle": {
@@ -14225,7 +14228,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -14376,7 +14378,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -14389,7 +14390,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "idle_bow": {
@@ -15057,7 +15060,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -15099,7 +15101,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish"
   ]
  },
  "juggle": {
@@ -15150,7 +15153,10 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15524,7 +15530,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -15635,7 +15640,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -15699,7 +15703,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -16094,7 +16097,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -16236,6 +16238,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -16245,6 +16248,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "shield_tower_silver",
    "short_tunic"
   ],
   "a6cc1b050d80": [
@@ -16563,7 +16567,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -16641,7 +16644,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "overhilt": {
@@ -17006,7 +17010,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -17059,7 +17062,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -17072,7 +17074,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "parry_bow": {
@@ -18158,6 +18162,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ],
   "c20c7171abef": [
@@ -18462,7 +18467,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -20962,7 +20966,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -21050,7 +21053,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -21117,7 +21119,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -21181,7 +21182,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -21194,7 +21194,11 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "shield_tower_silver",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "serve": {
@@ -21500,7 +21504,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -21642,6 +21645,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -21660,7 +21664,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "sidehilt": {
@@ -21693,6 +21698,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "shield_tower_silver",
    "short_tunic"
   ],
   "512c5cf1719b": [
@@ -22011,7 +22017,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -22472,7 +22477,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -22584,7 +22588,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -22637,7 +22640,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -22650,7 +22652,10 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "sweep": {
@@ -22701,7 +22706,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23046,7 +23053,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -23099,7 +23105,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -23458,7 +23463,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -23511,7 +23515,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -23524,7 +23527,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "thrust1h": {
@@ -23542,7 +23547,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "thrusthilt": {
@@ -25060,7 +25066,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -25202,6 +25207,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  },
@@ -25559,7 +25565,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -25710,7 +25715,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -25723,7 +25727,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "sheath_crossbow_silver_round",
+   "short_tunic",
+   "warhammer_iron"
   ]
  },
  "walk_bow": {
@@ -26391,7 +26397,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -26433,7 +26438,8 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish"
   ]
  },
  "warcry": {
@@ -26780,7 +26786,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -26833,7 +26838,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -26846,7 +26850,9 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
-   "short_tunic"
+   "short_tunic",
+   "staff_orcish",
+   "warhammer_iron"
   ]
  },
  "warcry_bow": {
@@ -27468,7 +27474,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
-   "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
@@ -27597,6 +27602,7 @@
    "face_fighters",
    "gauntlets_dwarven",
    "long_skirt",
+   "sheath_crossbow_silver_round",
    "short_tunic"
   ]
  }
