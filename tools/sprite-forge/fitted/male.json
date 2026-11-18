@@ -191,7 +191,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -397,6 +396,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -405,6 +405,7 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -578,7 +579,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -898,7 +899,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -1304,7 +1305,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -1731,7 +1731,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -1987,6 +1986,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -1995,6 +1995,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "shield_buckler_mithril"
@@ -2179,7 +2180,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
@@ -2582,7 +2583,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -2963,7 +2966,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -3115,6 +3117,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -3291,7 +3294,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -3563,6 +3565,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -3741,7 +3744,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -3893,6 +3895,7 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -3900,6 +3903,7 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -4074,7 +4078,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -4428,7 +4431,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -4634,6 +4636,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -4641,6 +4644,7 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -4840,7 +4844,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -5007,6 +5010,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -5183,7 +5187,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -5496,6 +5499,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -5701,7 +5705,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -5909,6 +5912,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -6085,7 +6089,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -6567,7 +6570,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -6912,6 +6914,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -6921,6 +6924,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -7138,7 +7142,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -7525,6 +7528,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -7759,7 +7763,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -8398,7 +8401,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -8768,6 +8770,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -8818,6 +8821,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "shield_buckler_mithril"
@@ -9002,7 +9006,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -9374,7 +9377,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -9499,6 +9501,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
@@ -9674,7 +9677,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -9799,12 +9801,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -9980,7 +9984,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -10396,7 +10399,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -10521,12 +10523,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -10700,7 +10704,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -10996,7 +10999,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -11263,6 +11265,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -11482,7 +11485,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -11743,6 +11745,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -11920,7 +11923,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -12181,6 +12183,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -12358,7 +12361,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -12619,6 +12621,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
@@ -12627,6 +12630,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -12834,7 +12838,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -13153,6 +13156,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
@@ -13353,7 +13357,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -13723,7 +13726,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -13857,6 +13859,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
@@ -14063,7 +14066,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -14375,6 +14377,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -14579,7 +14582,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -14778,6 +14780,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
@@ -14954,7 +14957,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -15088,6 +15090,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
@@ -15135,6 +15138,7 @@
  },
  "jump": {
   "51d07517f171": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -15352,7 +15356,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -15952,7 +15955,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -16219,6 +16221,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -16228,6 +16231,7 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "shield_buckler_mithril"
@@ -16412,7 +16416,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -16615,6 +16618,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -16623,6 +16627,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -16631,6 +16636,7 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -16639,6 +16645,7 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -16846,7 +16853,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -17052,6 +17058,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -17059,6 +17066,7 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -17258,7 +17266,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -17553,7 +17560,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -17752,6 +17758,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -17929,7 +17936,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -18128,6 +18134,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -18136,6 +18143,7 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -18312,7 +18320,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -18584,6 +18591,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -18759,7 +18767,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -19129,7 +19136,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -19328,6 +19334,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -19506,7 +19513,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -19629,12 +19635,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -19808,7 +19816,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -19934,6 +19941,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -20107,7 +20115,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -20233,6 +20240,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ],
@@ -20406,7 +20414,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -20782,7 +20789,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -21170,6 +21176,7 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -21352,7 +21359,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -21619,6 +21625,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -21628,6 +21635,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -21636,6 +21644,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -21644,6 +21653,7 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -21652,6 +21662,7 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -21665,6 +21676,7 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "shield_buckler_mithril"
@@ -21849,7 +21861,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -22294,7 +22305,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -22621,6 +22631,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -22671,6 +22682,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -22876,7 +22888,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -23284,7 +23295,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -23496,6 +23506,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -23503,6 +23514,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -23511,6 +23523,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -23519,6 +23532,7 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -23527,6 +23541,7 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -23723,7 +23738,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -23926,6 +23940,7 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -24122,7 +24137,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -24325,6 +24339,7 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -24521,7 +24536,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -24724,6 +24738,7 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -24900,7 +24915,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -25167,6 +25181,7 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -25376,7 +25391,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -25688,6 +25702,7 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
@@ -25697,6 +25712,7 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
@@ -25897,7 +25913,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -26267,7 +26282,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -26401,6 +26415,7 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
@@ -26607,7 +26622,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -26813,6 +26827,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
@@ -27015,7 +27030,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -27139,6 +27153,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated"
   ]
@@ -27320,7 +27335,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -27563,6 +27577,7 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "helm_ebony",
    "mage_gloves",
    "plain_robes_hooded_plated",
    "sheath_bow_short_iron",

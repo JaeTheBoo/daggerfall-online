@@ -110,7 +110,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -138,7 +137,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -404,7 +402,9 @@
   ],
   "772091e8c7fc": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -509,7 +509,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -527,7 +526,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -719,7 +717,9 @@
   ],
   "95fa4309c8eb": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -727,7 +727,9 @@
  "attack_sword": {
   "b938cc577296": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "ce048660c825": [
@@ -839,7 +841,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -857,7 +858,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1153,7 +1153,9 @@
  "benchdrive": {
   "44e185428f88": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -1258,7 +1260,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -1276,7 +1277,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1592,7 +1592,9 @@
  "benchidle": {
   "632fe5f31749": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -1697,7 +1699,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -1715,7 +1716,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2138,7 +2138,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -2156,7 +2155,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2415,7 +2413,9 @@
   ],
   "d35048cadfcb": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "shield_kite_adamantium"
   ]
@@ -2423,7 +2423,9 @@
  "bow": {
   "d3ade2750b1f": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ],
@@ -2553,7 +2555,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -2571,7 +2572,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2818,7 +2818,9 @@
  "bowready": {
   "07db07a30c64": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -2828,7 +2830,9 @@
  "bowrun": {
   "3aacbf19feca": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -2838,7 +2842,9 @@
  "bowwalk": {
   "7a31f275bae1": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -2848,7 +2854,9 @@
  "braceready": {
   "88d6ae4d0a55": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "b38f981e6d7b": [
@@ -2950,7 +2958,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -2968,7 +2975,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3279,7 +3285,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -3297,7 +3302,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3628,7 +3632,9 @@
   ],
   "8b89b14c9c90": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -3735,7 +3741,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -3753,7 +3758,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3965,7 +3969,9 @@
   ],
   "89d2002b49f5": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
@@ -4069,7 +4075,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -4087,7 +4092,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4299,14 +4303,18 @@
   ],
   "dec83d7d4d7a": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ],
@@ -4430,7 +4438,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -4458,7 +4465,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4848,7 +4854,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -4866,7 +4871,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5049,7 +5053,9 @@
   ],
   "938d51fc4648": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
@@ -5102,7 +5108,9 @@
  "cast": {
   "1bcbaf518fe0": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -5207,7 +5215,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -5225,7 +5232,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5720,7 +5726,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -5748,7 +5753,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6013,7 +6017,9 @@
   ],
   "a7825c614674": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -6021,7 +6027,9 @@
  "climb": {
   "1de9f49d3ed0": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -6126,7 +6134,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -6144,7 +6151,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6475,7 +6481,9 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -6612,7 +6620,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -6640,7 +6647,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -7173,7 +7179,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -7201,7 +7206,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -7604,7 +7608,9 @@
   ],
   "459607b2435c": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -7804,7 +7810,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -7832,7 +7837,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8260,7 +8264,9 @@
   ],
   "fdf1e9d35e44": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -8462,7 +8468,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -8490,7 +8495,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8918,7 +8922,9 @@
   ],
   "e87896db9fd8": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -9082,7 +9088,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9100,7 +9105,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9360,7 +9364,9 @@
   ],
   "e8e47951b585": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "shield_kite_adamantium"
   ]
@@ -9465,7 +9471,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9483,7 +9488,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9667,14 +9671,18 @@
   ],
   "8393703d9070": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "f96851dd4525": [
@@ -9776,7 +9784,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9794,7 +9801,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10077,7 +10083,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -10095,7 +10100,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10398,7 +10402,9 @@
   ],
   "9c0b72d67fb4": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -10408,7 +10414,9 @@
  "gunshot": {
   "a76691415d96": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "d135c4e71513": [
@@ -10510,7 +10518,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -10528,7 +10535,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10811,7 +10817,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -10829,7 +10834,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11013,14 +11017,18 @@
   ],
   "fc84dd37a837": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
  "hang": {
   "93d616d1fa63": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -11125,7 +11133,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -11143,7 +11150,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11517,7 +11523,9 @@
  "horsegallop": {
   "5025aa60f34b": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -11622,7 +11630,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -11640,7 +11647,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12058,7 +12064,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -12076,7 +12081,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12395,7 +12399,9 @@
   ],
   "e3c7819204b7": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -12405,7 +12411,9 @@
  "horsewalk": {
   "0940a21c63ad": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -12510,7 +12518,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -12528,7 +12535,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12967,7 +12973,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -12995,7 +13000,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13371,7 +13375,9 @@
   ],
   "0ec822af9ece": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -13504,7 +13510,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -13522,7 +13527,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13779,7 +13783,9 @@
   ],
   "ac9e55237432": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_dagger_dwarven",
    "slung_shield_tower_adamantium"
@@ -13885,7 +13891,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -13903,7 +13908,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14095,7 +14099,9 @@
   ],
   "98aaa9dfb814": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -14221,7 +14227,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -14249,7 +14254,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14620,7 +14624,9 @@
   ],
   "e0f4583d98f5": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -14753,7 +14759,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -14771,7 +14776,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15028,7 +15032,9 @@
   ],
   "f5109ce2f854": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_dagger_dwarven",
    "slung_shield_tower_adamantium"
@@ -15037,7 +15043,9 @@
  "idle_staff": {
   "0ae2d99e1509": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ],
@@ -15140,7 +15148,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -15158,7 +15165,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15398,7 +15404,9 @@
  "jump": {
   "049aefe03809": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -15535,7 +15543,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -15563,7 +15570,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16062,7 +16068,9 @@
  "mantle": {
   "2f1995174a91": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -16167,7 +16175,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -16185,7 +16192,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16620,7 +16626,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -16638,7 +16643,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16898,7 +16902,9 @@
   ],
   "baa764027a23": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "shield_kite_adamantium"
   ]
@@ -16906,7 +16912,9 @@
  "over1h": {
   "5a92e27560e9": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -16914,7 +16922,9 @@
  "overhaft": {
   "6ed93e85a443": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -16922,7 +16932,9 @@
  "overhilt": {
   "ab75e977bfd0": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -16930,7 +16942,9 @@
  "overpair": {
   "846d5dc1fb1d": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
@@ -17055,7 +17069,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -17083,7 +17096,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17348,7 +17360,9 @@
   ],
   "b1616d17b971": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -17356,7 +17370,9 @@
  "parry_bow": {
   "382e42ebe462": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "d6099b4fa14d": [
@@ -17484,7 +17500,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -17502,7 +17517,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17687,7 +17701,9 @@
  "pistolready": {
   "00deb1541d2e": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ],
@@ -17790,7 +17806,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -17808,7 +17823,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18069,7 +18083,9 @@
  "pistolreload": {
   "0adc3d916e73": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ],
@@ -18172,7 +18188,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18190,7 +18205,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18451,7 +18465,9 @@
  "pistolrun": {
   "8e1e5db8dc53": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -18556,7 +18572,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18574,7 +18589,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19002,7 +19016,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19020,7 +19033,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19279,7 +19291,9 @@
   ],
   "a4bcc722a409": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -19287,7 +19301,9 @@
  "pistolwalk": {
   "0ead43c310d6": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ],
@@ -19390,7 +19406,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19408,7 +19423,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19669,7 +19683,9 @@
  "play_flute": {
   "211591fc0fe7": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "82bacea9e49f": [
@@ -19771,7 +19787,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flute",
@@ -19790,7 +19805,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19974,7 +19988,9 @@
  "play_lute": {
   "8281d71ec0f5": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "854dbae85253": [
@@ -20076,7 +20092,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -20094,7 +20109,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20279,7 +20293,9 @@
  "play_recorder": {
   "5f8efabe94b8": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "8af45ce16197": [
@@ -20381,7 +20397,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -20399,7 +20414,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20681,7 +20695,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -20699,7 +20712,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20882,7 +20894,9 @@
   ],
   "d26caaa3ae2e": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
@@ -21062,7 +21076,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -21090,7 +21103,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -21536,7 +21548,9 @@
   ],
   "620ecebe4c5b": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -21551,7 +21565,9 @@
  "shimmy": {
   "26f9c6a411eb": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -21656,7 +21672,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -21674,7 +21689,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22002,7 +22016,9 @@
  "side1h": {
   "5ca89efcc624": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -22010,7 +22026,9 @@
  "sidehaft": {
   "4e226b5880a9": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -22018,7 +22036,9 @@
  "sidehilt": {
   "4dcc8a5189fc": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -22026,7 +22046,9 @@
  "sidepair": {
   "3ecba43b0310": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
@@ -22039,7 +22061,9 @@
  "slash": {
   "3f4eab92b020": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "shield_kite_adamantium"
   ],
@@ -22152,7 +22176,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -22170,7 +22193,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22597,7 +22619,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -22625,7 +22646,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23010,7 +23030,9 @@
   ],
   "bab0ceb77a43": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -23185,7 +23207,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -23213,7 +23234,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23478,7 +23498,9 @@
   ],
   "549765b2d88d": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -23604,7 +23626,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -23632,7 +23653,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23903,7 +23923,9 @@
   ],
   "c59842075497": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -23911,7 +23933,9 @@
  "thrust1h": {
   "ce0c57aaa06f": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -23919,7 +23943,9 @@
  "thrusthaft": {
   "946d3d094614": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -23927,7 +23953,9 @@
  "thrusthilt": {
   "148c78b8c301": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "slung_shield_tower_adamantium"
   ]
@@ -23935,14 +23963,18 @@
  "thrustpair": {
   "ba269b067388": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
  "twinguard": {
   "418f17242985": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "45db4e744eaa": [
@@ -24064,7 +24096,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -24082,7 +24113,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24347,7 +24377,9 @@
  "twinmarch": {
   "6425ad663d78": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "83cc9c6daf24": [
@@ -24469,7 +24501,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -24487,7 +24518,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24869,7 +24899,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -24887,7 +24916,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25150,14 +25178,18 @@
   ],
   "6d07f52f08b6": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ]
  },
  "vault": {
   "739646c18831": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -25262,7 +25294,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25280,7 +25311,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25726,7 +25756,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -25754,7 +25783,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26125,7 +26153,9 @@
   ],
   "3bf93e1e16b1": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
@@ -26135,7 +26165,9 @@
  "walk_bow": {
   "82a4c0de74ed": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_dagger_dwarven",
    "slung_shield_tower_adamantium"
@@ -26265,7 +26297,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -26283,7 +26314,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26542,7 +26572,9 @@
  "walk_staff": {
   "196824d3de6d": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ],
@@ -26645,7 +26677,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -26663,7 +26694,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26975,7 +27005,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -27003,7 +27032,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -27268,7 +27296,9 @@
   ],
   "b8929402b311": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "staff_adamantium"
   ]
@@ -27276,7 +27306,9 @@
  "warcry_bow": {
   "275d53bba4e3": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals"
   ],
   "8ed1402ae793": [
@@ -27404,7 +27436,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -27422,7 +27453,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -27710,7 +27740,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -27728,7 +27757,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -28029,7 +28057,9 @@
   ],
   "8283b346749b": [
    "bracers",
+   "face_steel",
    "formal_cloak_hooded_plated_skirted",
+   "gauntlets_brotherhood",
    "sandals",
    "sheath_crossbow_elven_buckler",
    "sheath_dagger_dwarven",
