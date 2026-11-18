@@ -19556,7 +19556,7 @@
       ],
       "frames": 4,
       "root": [
-       31,
+       32,
        111
       ]
      },
@@ -19567,29 +19567,29 @@
       ],
       "frames": 4,
       "root": [
-       36,
+       37,
        110
       ]
      },
      "play_flute": {
       "cell": [
-       74,
+       72,
        114
       ],
       "frames": 4,
       "root": [
-       38,
+       36,
        112
       ]
      },
      "play_recorder": {
       "cell": [
-       67,
+       70,
        114
       ],
       "frames": 4,
       "root": [
-       32,
+       35,
        112
       ]
      },
@@ -19615,9 +19615,53 @@
        109
       ]
      },
+     "thrust1h": {
+      "cell": [
+       98,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       90,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       99,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       110
+      ]
+     },
      "twinguard": {
       "cell": [
-       72,
+       69,
        111
       ],
       "frames": 1,
@@ -19628,12 +19672,12 @@
      },
      "twinmarch": {
       "cell": [
-       73,
+       74,
        115
       ],
       "frames": 4,
       "root": [
-       35,
+       36,
        110
       ]
      },
@@ -104071,9 +104115,16 @@
      "swing2h",
      "over1h",
      "side1h",
+     "thrust1h",
      "overhaft",
      "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
