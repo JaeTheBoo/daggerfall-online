@@ -157,7 +157,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -404,6 +403,7 @@
   ],
   "772091e8c7fc": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -547,7 +547,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -720,12 +719,14 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "greaves_chain",
    "staff",
    "wrap_drape"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -877,7 +878,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1151,6 +1151,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -1292,7 +1293,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1590,6 +1590,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -1731,7 +1732,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2175,7 +2175,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2414,6 +2413,7 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "greaves_chain",
    "shield_tower_dwarven",
    "sword_mithril",
    "wrap_drape"
@@ -2421,6 +2421,7 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -2589,7 +2590,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2816,24 +2816,28 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "greaves_chain",
    "slung_shield_buckler_orcish",
    "wrap_drape"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "greaves_chain",
    "slung_shield_buckler_orcish",
    "wrap_drape"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "greaves_chain",
    "slung_shield_buckler_orcish",
    "wrap_drape"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "wrap_drape"
   ],
@@ -2974,7 +2978,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3304,7 +3307,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3617,6 +3619,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -3760,7 +3763,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3952,6 +3954,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "wrap_drape"
   ]
@@ -4094,7 +4097,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4286,6 +4288,7 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "wrap_drape"
   ]
@@ -4293,6 +4296,7 @@
  "breathe": {
   "b4e7b62a26c9": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -4465,7 +4469,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4873,7 +4876,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -5037,6 +5039,7 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "greaves_chain",
    "wrap_drape"
   ]
  },
@@ -5087,6 +5090,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -5228,7 +5232,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -5752,7 +5755,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -5997,6 +5999,7 @@
   ],
   "a7825c614674": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -6005,6 +6008,7 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -6146,7 +6150,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -6460,6 +6463,7 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "staff",
@@ -6643,7 +6647,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -7205,7 +7208,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -7590,6 +7592,7 @@
   ],
   "459607b2435c": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "staff",
@@ -7835,7 +7838,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -8245,6 +8247,7 @@
   ],
   "fdf1e9d35e44": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "shield_tower_dwarven",
    "slung_shield_buckler_orcish",
@@ -8492,7 +8495,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -8902,6 +8904,7 @@
   ],
   "e87896db9fd8": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "shield_tower_dwarven",
    "slung_shield_buckler_orcish",
@@ -9102,7 +9105,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -9342,6 +9344,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "greaves_chain",
    "shield_tower_dwarven",
    "sword_mithril",
    "wrap_drape"
@@ -9485,7 +9488,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -9650,11 +9652,13 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "greaves_chain",
    "wrap_drape"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "f96851dd4525": [
@@ -9794,7 +9798,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -10097,7 +10100,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -10383,12 +10385,14 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "greaves_chain",
    "slung_shield_buckler_orcish",
    "wrap_drape"
   ]
  },
  "gunshot": {
   "a76691415d96": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "d135c4e71513": [
@@ -10528,7 +10532,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -10831,7 +10834,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -10996,11 +10998,13 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "greaves_chain",
    "wrap_drape"
   ]
  },
  "hang": {
   "93d616d1fa63": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -11142,7 +11146,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -11497,6 +11500,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -11638,7 +11642,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -12077,7 +12080,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -12378,6 +12380,7 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -12385,6 +12388,7 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -12526,7 +12530,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -12995,7 +12998,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -13353,6 +13355,7 @@
   ],
   "0ec822af9ece": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -13523,7 +13526,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -13761,6 +13763,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -13904,7 +13907,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -14077,6 +14079,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "greaves_chain",
    "staff",
    "wrap_drape"
   ]
@@ -14249,7 +14252,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -14602,6 +14604,7 @@
   ],
   "e0f4583d98f5": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -14772,7 +14775,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -15010,6 +15012,7 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -15017,6 +15020,7 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "greaves_chain",
    "staff",
    "wrap_drape"
   ],
@@ -15157,7 +15161,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -15378,6 +15381,7 @@
  "jump": {
   "049aefe03809": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "staff",
@@ -15561,7 +15565,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -16039,6 +16042,7 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -16180,7 +16184,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -16636,7 +16639,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -16876,6 +16878,7 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "greaves_chain",
    "shield_tower_dwarven",
    "sword_mithril",
    "wrap_drape"
@@ -16884,6 +16887,7 @@
  "over1h": {
   "5a92e27560e9": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -16893,6 +16897,7 @@
  "overhaft": {
   "6ed93e85a443": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -16900,6 +16905,7 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -16908,6 +16914,7 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -17081,7 +17088,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -17326,6 +17332,7 @@
   ],
   "b1616d17b971": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -17334,6 +17341,7 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "d6099b4fa14d": [
@@ -17499,7 +17507,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -17665,6 +17672,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -17806,7 +17814,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -18047,6 +18054,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -18188,7 +18196,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -18429,6 +18436,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -18570,7 +18578,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -19019,7 +19026,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -19258,6 +19264,7 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -19265,6 +19272,7 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -19406,7 +19414,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -19647,6 +19654,7 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "82bacea9e49f": [
@@ -19787,7 +19795,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -19952,6 +19959,7 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "854dbae85253": [
@@ -20091,7 +20099,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -20257,6 +20264,7 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "8af45ce16197": [
@@ -20396,7 +20404,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -20698,7 +20705,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -20862,6 +20868,7 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "greaves_chain",
    "wrap_drape"
   ]
  },
@@ -21087,7 +21094,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -21515,6 +21521,7 @@
   ],
   "620ecebe4c5b": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "shield_tower_dwarven",
    "slung_shield_buckler_orcish",
@@ -21528,6 +21535,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -21669,7 +21677,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -21980,6 +21987,7 @@
  "side1h": {
   "5ca89efcc624": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -21989,6 +21997,7 @@
  "sidehaft": {
   "4e226b5880a9": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -21996,6 +22005,7 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -22004,6 +22014,7 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -22017,6 +22028,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "greaves_chain",
    "shield_tower_dwarven",
    "sword_mithril",
    "wrap_drape"
@@ -22168,7 +22180,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -22622,7 +22633,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -22989,6 +22999,7 @@
   ],
   "bab0ceb77a43": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "staff",
@@ -23209,7 +23220,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -23454,6 +23464,7 @@
   ],
   "549765b2d88d": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -23628,7 +23639,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -23879,6 +23889,7 @@
   ],
   "c59842075497": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -23888,6 +23899,7 @@
  "thrust1h": {
   "ce0c57aaa06f": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -23897,6 +23909,7 @@
  "thrusthaft": {
   "946d3d094614": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -23904,6 +23917,7 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -23912,6 +23926,7 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -23919,6 +23934,7 @@
  },
  "twinguard": {
   "418f17242985": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -24080,7 +24096,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -24324,6 +24339,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -24485,7 +24501,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -24885,7 +24900,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -25127,6 +25141,7 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "sword_mithril",
    "wrap_drape"
@@ -25134,6 +25149,7 @@
  },
  "vault": {
   "739646c18831": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -25275,7 +25291,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -25751,7 +25766,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -26104,6 +26118,7 @@
   ],
   "3bf93e1e16b1": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "sword_mithril",
@@ -26112,6 +26127,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_orcish",
    "wrap_drape"
@@ -26279,7 +26295,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -26519,6 +26534,7 @@
  },
  "walk_staff": {
   "196824d3de6d": [
+   "greaves_chain",
    "staff",
    "wrap_drape"
   ],
@@ -26659,7 +26675,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -27000,7 +27015,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -27245,6 +27259,7 @@
   ],
   "b8929402b311": [
    "axe_silver",
+   "greaves_chain",
    "sheath_dagger_orcish_l",
    "staff",
    "sword_mithril",
@@ -27253,6 +27268,7 @@
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "greaves_chain",
    "wrap_drape"
   ],
   "8ed1402ae793": [
@@ -27418,7 +27434,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -27726,7 +27741,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -28010,6 +28024,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "greaves_chain",
    "slung_shield_buckler_orcish",
    "wrap_drape"
   ]
