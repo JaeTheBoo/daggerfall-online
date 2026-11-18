@@ -3629,6 +3629,9 @@
    "wrap_plated"
   ]
  },
+ "bowshotwalk": {
+  "dae28cf5dd2e": []
+ },
  "bowwalk": {
   "605b064525ef": [
    "anticlere_surcoat",
@@ -5166,6 +5169,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "braceshotwalk": {
+  "2b346eca7c09": []
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6711,6 +6717,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "castwalk": {
+  "ceccdf27ef08": []
  },
  "charm": {
   "0dc585cb5746": [
@@ -11041,6 +11050,9 @@
    "wrap_plated"
   ]
  },
+ "gunreloadwalk": {
+  "0ea8583135b0": []
+ },
  "gunrun": {
   "c516800b3bb6": [
    "anticlere_surcoat",
@@ -11758,6 +11770,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "gunshotwalk": {
+  "b4ab389b4439": []
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17816,6 +17831,7 @@
   ]
  },
  "over1h": {
+  "e1ebcbcd4ca0": [],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18241,7 +18257,11 @@
    "wrap_plated"
   ]
  },
+ "over1hwalk": {
+  "0fe657f1f248": []
+ },
  "overhaft": {
+  "07214498c4bf": [],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18655,7 +18675,11 @@
    "wrap_plated"
   ]
  },
+ "overhaftwalk": {
+  "6cebad3fe133": []
+ },
  "overhilt": {
+  "4e7924254ee5": [],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19048,6 +19072,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "overhiltwalk": {
+  "5b0c80b84f7d": []
  },
  "overpair": {
   "51474c4a58be": [
@@ -19450,7 +19477,17 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "a82e72645480": []
+ },
+ "overpairwalk": {
+  "8a4217c812c2": []
+ },
+ "overstaff": {
+  "f4d144340e8e": []
+ },
+ "overstaffwalk": {
+  "9839a9be8b66": []
  },
  "parry": {
   "56d40d871302": [
@@ -20934,6 +20971,9 @@
    "wrap_plated"
   ]
  },
+ "pistolreloadwalk": {
+  "d790aac13a24": []
+ },
  "pistolrun": {
   "29118d2e8c35": [
    "anticlere_surcoat",
@@ -21753,6 +21793,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "pistolshotwalk": {
+  "ece6ff40aedc": []
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24408,6 +24451,7 @@
   ]
  },
  "side1h": {
+  "5bef58707b14": [],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24833,7 +24877,11 @@
    "wrap_plated"
   ]
  },
+ "side1hwalk": {
+  "635695872b6d": []
+ },
  "sidehaft": {
+  "172d6134b0b5": [],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25247,7 +25295,11 @@
    "wrap_plated"
   ]
  },
+ "sidehaftwalk": {
+  "aa0d078921c3": []
+ },
  "sidehilt": {
+  "bb678d9f62a5": [],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25641,7 +25693,11 @@
    "wrap_plated"
   ]
  },
+ "sidehiltwalk": {
+  "21d8efeac32a": []
+ },
  "sidepair": {
+  "54d889cf31c9": [],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26043,6 +26099,15 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "sidepairwalk": {
+  "64cefebab717": []
+ },
+ "sidestaff": {
+  "fdba4ec52165": []
+ },
+ "sidestaffwalk": {
+  "c5940ce61f1d": []
  },
  "sit": {
   "58afd03eed32": []
@@ -28302,9 +28367,14 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "f604f3d84f54": []
+ },
+ "thrust1hwalk": {
+  "8a4c48404967": []
  },
  "thrusthaft": {
+  "673a0ee670a5": [],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28718,7 +28788,11 @@
    "wrap_plated"
   ]
  },
+ "thrusthaftwalk": {
+  "566368949064": []
+ },
  "thrusthilt": {
+  "1813c97ca08e": [],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29112,7 +29186,11 @@
    "wrap_plated"
   ]
  },
+ "thrusthiltwalk": {
+  "174f6097cbf0": []
+ },
  "thrustpair": {
+  "54c82f857786": [],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29514,6 +29592,15 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "thrustpairwalk": {
+  "6c2bf6a33c88": []
+ },
+ "thruststaff": {
+  "6d24887e70bc": []
+ },
+ "thruststaffwalk": {
+  "da60e14705ca": []
  },
  "twinguard": {
   "dcb9f5276167": [
