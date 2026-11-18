@@ -19673,6 +19673,17 @@
        27,
        112
       ]
+     },
+     "thrust1h": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
      }
     },
     "casual_cloak_short_plated_skirted": {
@@ -104349,9 +104360,16 @@
      "chop",
      "swing2h",
      "over1h",
+     "side1h",
+     "thrust1h",
      "overhaft",
+     "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -228732,6 +228750,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -228757,14 +228777,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "breeches": [
      "walk",
@@ -244794,6 +244815,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -244819,14 +244842,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "sandals": [
      "walk",

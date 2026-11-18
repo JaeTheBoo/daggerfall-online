@@ -20598,7 +20598,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -20861,7 +20860,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "casual_cloak_short_plated"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20957,7 +20958,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -21513,6 +21513,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_bow_long_elven",
    "sheath_crossbow_iron",
@@ -21526,6 +21527,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "casual_cloak_short_plated",
    "sheath_bow_long_elven",
    "sheath_crossbow_iron"
   ],
@@ -21567,7 +21569,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -21977,23 +21978,27 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_crossbow_iron"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "casual_cloak_short_plated",
    "sheath_crossbow_iron",
    "warhammer_mithril"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "casual_cloak_short_plated",
    "sheath_crossbow_iron"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_crossbow_iron",
    "sword_dwarven_l"
@@ -22007,6 +22012,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "shield_tower_plain"
   ],
@@ -22048,7 +22054,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -22494,7 +22499,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -22980,6 +22984,7 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_bow_long_elven",
    "sheath_crossbow_iron",
@@ -23081,7 +23086,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -23446,6 +23450,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "warhammer_mithril"
   ]
@@ -23500,7 +23505,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -23870,6 +23874,7 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_crossbow_iron",
    "warhammer_mithril"
@@ -23877,18 +23882,21 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "casual_cloak_short_plated",
    "mace_daedric",
    "sheath_crossbow_iron"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "casual_cloak_short_plated",
    "sheath_crossbow_iron",
    "warhammer_mithril"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "casual_cloak_short_plated",
    "sheath_crossbow_iron"
   ]
  },
