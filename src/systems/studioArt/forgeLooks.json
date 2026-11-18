@@ -133763,53 +133763,6 @@
      "thrust",
      "chop",
      "swing2h",
-     "play_lute",
-     "play_flute",
-     "play_recorder",
-     "play_tambourine",
-     "guard",
-     "march",
-     "slash",
-     "block",
-     "twinguard",
-     "twinmarch",
-     "twinslash",
-     "gunready",
-     "gunwalk",
-     "gunshot",
-     "gunreload",
-     "pistolready",
-     "pistolwalk",
-     "pistolshot",
-     "pistolreload",
-     "braceready",
-     "bracewalk",
-     "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "warcry_bow",
-     "crouch_idle",
-     "crouch_walk",
-     "jump",
-     "hang",
-     "shimmy",
-     "climb",
-     "mantle",
-     "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
      "over1h",
      "side1h",
      "thrust1h",
@@ -133822,9 +133775,56 @@
      "overpair",
      "sidepair",
      "thrustpair",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "benchidle",
+     "benchdrive",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
+     "crouch_idle",
+     "crouch_walk",
+     "jump",
+     "hang",
+     "shimmy",
+     "climb",
+     "mantle",
+     "vault",
+     "cast",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -291150,15 +291150,15 @@
      "bow",
      "death",
      "fallen",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "bowready",
-     "bowwalk",
-     "bowrun"
+     "breathe_bow"
     ],
     "bow_long_daedric": [
      "bow",
@@ -313864,9 +313864,23 @@
      "death",
      "fallen",
      "thrust",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolready",
      "pistolwalk",
@@ -313885,26 +313899,12 @@
      "mantle",
      "vault",
      "cast",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_crossbow_steel_buckler": [
      "walk",
@@ -338980,93 +338980,78 @@
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 4
     },
     {
@@ -342885,93 +342870,78 @@
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "over1h",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "side1h",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrust1h",
+     "frames": 9,
      "view": 4
     },
     {
@@ -345555,93 +345525,78 @@
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overhaft",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overhaft",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overhaft",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overhaft",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overhaft",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidehaft",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidehaft",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidehaft",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidehaft",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidehaft",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrusthaft",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrusthaft",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrusthaft",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrusthaft",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thrusthaft",
+     "frames": 9,
      "view": 4
     },
     {
