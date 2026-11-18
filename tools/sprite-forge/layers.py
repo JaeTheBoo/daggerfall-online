@@ -249,8 +249,8 @@ def held_anims(weapon):
         return ['bow']
     if weapon == 'spark':   # and in the player's own cast (casting.py)
         return ['spell', *casting.CAST]
-    if weapon == 'staff' or weapon in STAFF_LAYERS:
-        return [*STAFF_ANIMS, *poses.OWN, *agility.HELD]
+    if weapon == 'staff' or weapon in STAFF_LAYERS:   # and its own blows, in both hands
+        return [*STAFF_ANIMS, *poses.OWN, *agility.HELD, *blows.blows_of(weapon)]
     held = held_as(weapon)
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"

@@ -1,6 +1,6 @@
 // The blows in the forge (tools/sprite-forge/blows.py), read by Blender's Python:
 //
-//   BL1  twelve moves, three strokes for each hold, nine frames each: each stroke Quaternius's captured clip in every
+//   BL1  fifteen moves, three strokes for each hold, nine frames each: each stroke Quaternius's captured clip in every
 //        hold, the whole body in it - the hips drop into the blow, a lunge's travel comes home by the last frame
 //   BL2  a held layer is drawn in its own holds' blows alone, a pair's left in the pair's; a stroke not drawn stands in
 //   BL3  the captured edge leads the overhead and the side cut at the hit; the thrust's point drives straight ahead
@@ -26,9 +26,9 @@ function blows(expr, prelude = '') {
 /** Alike to Blender's single precision. */
 const close = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-6);
 
-test('BL1: twelve blows, three strokes a hold, nine frames each, the hit on the fifth; each stroke Quaternius\'s clip in every hold, the whole body in it', { skip }, () => {
+test('BL1: fifteen blows, three strokes a hold, nine frames each, the hit on the fifth; each stroke Quaternius\'s clip in every hold, the whole body in it', { skip }, () => {
   const got = blows("{n: len(blows.poses.moves()[blows.CAPTURED[n]]['keys']) for n in blows.BLOWS}");
-  assert.deepEqual(Object.keys(got).sort(), ['over', 'side', 'thrust'].flatMap((s) => ['1h', 'haft', 'hilt', 'pair'].map((h) => `${s}${h}`)).sort());
+  assert.deepEqual(Object.keys(got).sort(), ['over', 'side', 'thrust'].flatMap((s) => ['1h', 'haft', 'hilt', 'pair', 'staff'].map((h) => `${s}${h}`)).sort());
   assert.ok(Object.values(got).every((n) => n === 9), JSON.stringify(got));
   assert.deepEqual(blows('[blows.FRAMES, blows.AT]'), [9, 4]);
   assert.deepEqual(blows('sorted(set(blows.CAPTURED.values()))'), ['over1h', 'side1h', 'thrust1h'], 'a stroke plays its clip in every hold');
@@ -36,7 +36,7 @@ test('BL1: twelve blows, three strokes a hold, nine frames each, the hit on the 
   const caught = blows("[[blows.poses.moves()[k]['clip'], blows.poses.moves()[k]['source'], all(f'{w}_{s}' in f for f in blows.poses.moves()[k]['keys'] for w in ('blade', 'edge') for s in 'LR')] for k in ('over1h', 'side1h', 'thrust1h')]");
   assert.deepEqual(caught.map((c) => c[0]), ['Sword_Attack', 'Sword_Regular_A+Sword_Regular_A_Rec', 'Sword_Dash_RM']);
   assert.ok(caught.every((c) => /Quaternius.*CC0/.test(c[1]) && c[2]), JSON.stringify(caught));
-  assert.deepEqual(blows('blows.TWO_HANDS'), { haft: [0.28, 0.28], hilt: [0.0, 0.1] }, 'the haft slid up through the right fist, the hilt held just under it');
+  assert.deepEqual(blows('blows.TWO_HANDS'), { haft: [0.28, 0.28], hilt: [0.0, 0.1], staff: [0.0, 0.5] }, 'the haft slid up through the right fist, the hilt held just under it, a staff\'s fists half a metre apart');
   // the whole body: the hips drop into the blow; a lunge's travel kept ahead at the hit and home by the last frame
   const hips = blows("{k: [blows.poses.captured(k, f, 0).world()['pelvis'].translation.z for f in (0, blows.AT)] for k in ('over1h', 'side1h', 'thrust1h')}");
   for (const [k, [guard, hit]] of Object.entries(hips)) assert.ok(hit < guard - 0.1, `${k}: the hips drop into the blow (${guard} to ${hit})`);
@@ -52,7 +52,7 @@ test('BL2: a held layer is drawn in its own holds\' blows alone, a pair\'s left 
   const holds = blows(`{l: blows.holds_of(l) for l in ${JSON.stringify(layers)}}`);
   assert.deepEqual(holds, {
     sword_steel: ['1h', 'hilt', 'pair'], sword_steel_short: ['1h', 'pair'], dagger_iron: ['1h', 'pair'], mace_iron: ['1h', 'pair'],
-    axe_iron: ['1h', 'haft'], flail_iron: ['haft'], warhammer_iron: ['haft'], sword_steel_l: ['pair'], staff_iron: [], sword: ['1h', 'hilt', 'pair'], axe: ['1h', 'haft'],
+    axe_iron: ['1h', 'haft'], flail_iron: ['haft'], warhammer_iron: ['haft'], sword_steel_l: ['pair'], staff_iron: ['staff'], sword: ['1h', 'hilt', 'pair'], axe: ['1h', 'haft'],
   });
   assert.deepEqual(blows("blows.blows_of('flail_iron')"), ['overhaft', 'sidehaft', 'thrusthaft']);
   const recs = blows("blows.blow_records('1h', lambda a: a != 'side1h')");

@@ -22,8 +22,8 @@ export const ownMovesOf = (archive, monster = () => false) => (!isDressedArchive
 /** The owner's blows (tools/sprite-forge/blows.py): a stroke for each way a weapon is held, nine frames each, the weapon
  *  landing on the fifth. The stroke is the swing's: down the overhead, up the thrust, any other the side cut. */
 export const BLOW_STROKES = Object.freeze(['over', 'side', 'thrust']);
-/** The holds: one hand, both on a haft, both on a long sword's hilt as a claymore, and a pair. */
-export const BLOW_HOLDS = Object.freeze(['1h', 'haft', 'hilt', 'pair']);
+/** The holds: one hand, both on a haft, both on a long sword's hilt as a claymore, a pair, and a staff in both hands. */
+export const BLOW_HOLDS = Object.freeze(['1h', 'haft', 'hilt', 'pair', 'staff']);
 export const FORGE_BLOW = Object.freeze({ frames: 9, at: 4 });
 /** A blow's move, as the forge names it: its stroke and its hold (`side1h`). @param {string} stroke @param {string} hold */
 export const blowMove = (stroke, hold) => `${stroke}${hold}`;
@@ -35,12 +35,13 @@ const STRIKE_STATES = new Set(['StrikeDown', 'StrikeDownLeft', 'StrikeLeft', 'St
  *  cut. Null for no swing. @param {string | null | undefined} state */
 export const strokeOfState = (state) => (state === 'StrikeDown' ? 'over' : state === 'StrikeUp' ? 'thrust' : STRIKE_STATES.has(state ?? '') ? 'side' : null);
 /** The hold each melee weapon strikes in, by its template (DFU ItemTemplates, equipRules.js WEAPON_HANDS): a one-handed
- *  weapon in one hand; a claymore or a dai-katana on its hilt; a flail, a warhammer or a war axe on its haft. A staff
- *  and a bow none. */
-export const HOLD_OF_TEMPLATE = Object.freeze({ 113: '1h', 114: '1h', 116: '1h', 117: '1h', 118: '1h', 119: '1h', 120: '1h',
-  121: '1h', 122: 'hilt', 123: 'hilt', 124: '1h', 125: 'haft', 126: 'haft', 127: '1h', 128: 'haft' });
-/** The hold a class look's records strike in (blows.py CLASS_HOLD): the long sword in one hand, the war axe on its haft. */
-export const CLASS_HOLD = Object.freeze({ sword: '1h', axe: 'haft' });
+ *  weapon in one hand; a claymore or a dai-katana on its hilt; a flail, a warhammer or a war axe on its haft; a staff in
+ *  both hands. A bow none. */
+export const HOLD_OF_TEMPLATE = Object.freeze({ 113: '1h', 114: '1h', 115: 'staff', 116: '1h', 117: '1h', 118: '1h',
+  119: '1h', 120: '1h', 121: '1h', 122: 'hilt', 123: 'hilt', 124: '1h', 125: 'haft', 126: 'haft', 127: '1h', 128: 'haft' });
+/** The hold a class look's records strike in (blows.py CLASS_HOLD): the long sword in one hand, the war axe on its haft,
+ *  the staff in both hands. */
+export const CLASS_HOLD = Object.freeze({ sword: '1h', axe: 'haft', staff: 'staff' });
 /** The hold `item` strikes in, or null. @param {any} item */
 export const holdOf = (item) => HOLD_OF_TEMPLATE[/** @type {keyof typeof HOLD_OF_TEMPLATE} */ (item?.templateIndex)] ?? null;
 /** Whether `look`'s own records hold stroke `stroke`'s blow in its hold, not the thrust standing in for it.

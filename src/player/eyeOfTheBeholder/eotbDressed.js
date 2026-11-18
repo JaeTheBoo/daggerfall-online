@@ -16,6 +16,8 @@ import { FORGE_DEATH_FPS, blowDrawn, blowMove, dressedLookArchive } from '../../
 import { blowShare } from './eotbStrike.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
 import { mirrorTwinOf } from '../../systems/studioArt/forgeMirror.js';
+import { onTheMove } from '../../systems/studioArt/forgeOnTheMove.js';
+import { CAST_MOVE } from '../../systems/studioArt/forgeLayers.js';
 import { castLightRamp, castLightRgb } from '../../combat/castLight.js';
 import { dfLook } from '../../world/dfLook.js';
 
@@ -47,11 +49,11 @@ export function dressedRecord(table, view, base) {
 }
 
 /** What the dress shows of the body, as personRecord and dressedSprite read it; `cast` the element of the cast its
- *  hands throw (fpsSpellCasting.js ELEMENT_TYPES); `benchAt` the share of the bench's rolling move; `swing` how far a
- *  blow's swing has run, in the weapon's frames, and `stroke` its stroke (eotbStrike.js, forgeMoves.js strokeOfState).
+ *  hands throw (fpsSpellCasting.js ELEMENT_TYPES); `benchAt` the bench's share; `swing` how far a blow's swing has run,
+ *  in the weapon's frames, `stroke` its stroke (eotbStrike.js), `moving` whether the body walks (forgeOnTheMove.js).
  *  @typedef {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null, move?: string | null,
  *    moveAt?: number | null, cast?: number | null, benchAt?: number | null, swing?: number | null,
- *    stroke?: string | null }} DressState */
+ *    stroke?: string | null, moving?: boolean }} DressState */
 /** The tables a person's weapon worn plays: the idle and the walk while it is put away (a low ready stance plays them
  *  drawn too, so the state decides), a spell readied, and the cast. */
 const WORN_TABLES = Object.freeze({ Idle: 'idle', Move: 'walk' });
@@ -63,12 +65,12 @@ const RELOAD_TABLES = new Set(['IdleMelee', 'MoveMelee', 'IdleRanged', 'MoveRang
 const IDLE_MOVE = new Set(['Idle', 'Move', 'IdleMelee', 'MoveMelee', 'IdleRanged', 'MoveRanged', 'IdleSpell', 'MoveSpell']);
 
 /**
- * A person's own move a table plays (forgePersonLook.js) from `view`: `{ record, frames, at, anim }` in the look's own
- * archive, `at` a share of it (null: the table's frame, spread). `state`: the death (`dead`, `deadFor`; alive the Death
- * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js), the bench's at `benchAt`, a
- * blow's `swing` and `stroke`. The death first, the saddle and the bench, the climb over any table (the hands are on the wall), a
- * blow's stroke on its own clock, then the run, the crouch and the jump over the idle and the walk, held or worn as
- * the weapon is. A move the look does not draw leaves the table to the rest; null where the class records play it.
+ * A person's own move a table plays (forgePersonLook.js) from `view`: `{ record, frames, at, anim }` in its own archive,
+ * `at` a share of it (null: the table's frame, spread). `state` (DressState): the death (alive, the Death table is a
+ * flinch), a reload's share, the body's `move`, the bench's, a blow's `swing` and `stroke`, and `moving`. In order: the
+ * death, the saddle and the bench, the climb, a blow on its own clock, a reload, a shot, then the run, the crouch and
+ * the jump over the idle and the walk. Moving, an action plays its own on the move where drawn. A move not drawn leaves
+ * the table to the rest; null where the class records play it.
  * @param {any} look @param {string} table @param {number} view @param {DressState} state */
 export function personRecord(look, table, view, state = {}) {
   if (!look?.person) return null;
@@ -76,6 +78,8 @@ export function personRecord(look, table, view, state = {}) {
     const record = personMove(look, anim, view, worn);
     return record < 0 ? null : { record, frames: look.own[record].frames, at: share, anim };
   };
+  /** An action's own on the move, while the body walks and the look draws it. */
+  const walking = (/** @type {string} */ act, worn = false, share = /** @type {number | null} */ (null)) => (state.moving ? at(onTheMove(act), worn, share) : null);
   if (table === 'Death' && state.dead) {   // the forge's death at its own pace, however short the table's clip, to the body lying still
     const death = at('death', !!state.sheathed) ?? at('death');
     return death && { ...death, at: Math.min(1, ((state.deadFor ?? Infinity) * FORGE_DEATH_FPS) / death.frames) };
@@ -92,14 +96,18 @@ export function personRecord(look, table, view, state = {}) {
     return state.sheathed ? at('hurt', true) : null;   // drawn, the class hurt
   }
   const blow = table === 'AttackMelee' && state.swing != null && blowDrawn(look, state.stroke) ? blowMove(/** @type {string} */ (state.stroke), look.hold) : null;
-  const struck = blow ? at(blow, false, blowShare(/** @type {number} */ (state.swing))) : null;   // its own frames, where drawn
+  const struck = blow ? walking(blow, false, blowShare(/** @type {number} */ (state.swing))) ?? at(blow, false, blowShare(/** @type {number} */ (state.swing))) : null;   // its own frames, where drawn
   if (struck) return struck;
   const reload = look.gun && GUN_MOVES[/** @type {'rifle'} */ (look.gun)]?.reload;
-  if (reload && state.reload != null && RELOAD_TABLES.has(table)) return at(reload, false, state.reload);
+  if (reload && state.reload != null && RELOAD_TABLES.has(table)) return walking(reload, false, state.reload) ?? at(reload, false, state.reload);
+  // a shot on the move, a gun's (its swing) or a bow's: standing, the class record plays it
+  const shot = table === 'AttackMelee' && look.gun ? GUN_MOVES[/** @type {'rifle'} */ (look.gun)]?.attack : table === 'AttackRanged' && look.bow ? 'bow' : null;
+  const fired = shot ? walking(shot) : null;
+  if (fired) return fired;
   const free = HANDS_FREE[/** @type {keyof typeof HANDS_FREE} */ (table)];
   const body = move && bodyMoveHeld(move) && IDLE_MOVE.has(table) ? at(move, !!state.sheathed || !!free, state.moveAt ?? null) : null;
   if (body) return body;
-  if (free) return at(free, true);
+  if (free) return (table === 'AttackSpell' ? walking(CAST_MOVE, true) : null) ?? at(free, true);
   const worn = state.sheathed ? WORN_TABLES[/** @type {keyof typeof WORN_TABLES} */ (table)] : null;
   return worn ? at(worn, true) : null;
 }

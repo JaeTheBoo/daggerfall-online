@@ -19,6 +19,7 @@ import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
 import { bodyMoveEntries } from './forgeBodyMoves.js';
+import { onTheMoveEntries } from './forgeOnTheMove.js';
 import { withMirrorTwins } from './forgeMirror.js';
 
 /** The views a move is drawn from, front to back. */
@@ -203,7 +204,8 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   extra.push(...viewsOf(cast, framesOf(look, cast, looks), { worn: 'sheath', ...(cast === CAST_MOVE ? { as: 'spell' } : {}) }));
   for (const anim of ['death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
-  out.own = [...out.own, ...extra, ...bodyMoveEntries(out, listed, looks)];   // the body's moves last: the others keep their records
+  // the body's moves and the actions on the move last: the others keep their records
+  out.own = [...out.own, ...extra, ...bodyMoveEntries(out, listed, looks), ...onTheMoveEntries(out, listed, looks)];
   return twinned(out, looks);
 }
 

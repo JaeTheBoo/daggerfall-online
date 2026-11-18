@@ -545,11 +545,11 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  first person (the bench's own view, benchView.js), or with none. */
   const benchLook = () => (last.bench && !FP && !died && !last.died ? lookShown(benchDress?.shown(), { transformed: !!last.transformed }) : null);
   /** What the dress shows of the body (eotbSprite.js reads them flat): the weapon put away, the death and how long it
-   *  has run, a gun's reload, the body's move and its share, the cast's element. */
+   *  has run, a gun's reload, the body's move and its share, the cast's element, a blow's swing and whether it walks. */
   const dressFields = () => {
     const dressNow = dressState.state(last);
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
-      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast, dressSwing: swingOf(isAnimating), dressStroke: isAnimating?.stroke ?? null };
+      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast, dressSwing: swingOf(isAnimating), dressStroke: isAnimating?.stroke ?? null, dressMoving: !last.stopped };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin with the art on). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && flinches(inDress(), classSkinOf(cfg.onFoot) != null));

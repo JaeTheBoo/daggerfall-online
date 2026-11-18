@@ -164,7 +164,7 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false, 
   const dressed = dressedSprite(bench ? look.dressBench : table, st.record - STATE_TABLES[table].base, frame, bench ? 1 : frameCount(table), dressedAs, base, mirror !== !!stringFlip,
     { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
       move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null, cast: look.dressCast ?? null, benchAt: look.dressBenchAt ?? null,
-      swing: look.dressSwing ?? null, stroke: look.dressStroke ?? null });
+      swing: look.dressSwing ?? null, stroke: look.dressStroke ?? null, moving: !!look.dressMoving });
   return dressed ?? own;
 }
 

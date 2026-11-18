@@ -667,6 +667,21 @@ crouch and the air as their own sprite chose them (`ca`), the climb off `cl` and
 (`PeerClimbTrack`), and a shimmy or a climb when the feet moved along the wall since the frame before. It stands where
 mine does (`peerRiders.js` `figureLayer`). The class-sprite peers draw none of them.
 
+### Actions on the move
+
+Each blow, the bow's shot, a gun's shot and reload and the cast is drawn again on the move (`onthemove.py`): the
+walk's hips and legs under the action's chest, arms and head, the spine turned so the chest keeps the action's turn,
+and what is held carried with it. One stride runs over the action's frames, so a blow is struck from the stride at the
+walk's height. The legs walk as the weapon walks: the bow's shot in the bow's own walk, a gun's in its walk at the
+ready. A layer is drawn on the move wherever it is drawn in the action (`layers.py` `weapon_anims`). Each is named for
+its action and `walk` (`over1hwalk`, `gunreloadwalk`, `castwalk`); the bow's shot is `bowshotwalk`.
+
+A person's look gains each action on the move its art draws whole, five views each, after the body's moves
+(`forgeOnTheMove.js` `onTheMoveEntries`, `playsOnTheMove`): its blows' strokes (never one the thrust stands in for),
+its gun's shot and reload, its bow's or crossbow's shot, and the cast with the weapon worn. The dress plays one while
+the body walks (`personRecord`, `moving`: my body's `!last.stopped`, a walker's `peerMoving`). Standing, or where it
+is not drawn, the action plays as it stands. A foe stops to strike and plays its own.
+
 ### Memory
 
 Every picture the forge composes is registered `readOnly`, as DFU imports a mobile's pictures
@@ -1384,11 +1399,12 @@ turned. The clips are Quaternius's Universal Animation Library 1 and 2 (CC0).
   in both fists, wound back over the right shoulder and swept down round through the front, past the middle at the
   blow. Neither points straight at the front view's eye, where no weapon would show. Each edge leads its stroke.
 - **The blows** (9 frames each, `blows.py`): three strokes for each way a weapon is held, each running guard, wind-up,
-  hit (frame 4), follow-through and back. Every stroke is captured from Quaternius's sword clips (CC0) and plays in
-  every hold, so the legs step and bend and the body turns into the blow. The weapon runs along the hand bone's own
-  axes as he held it, its edge leading the cut (`captured_blade`). On a haft (a war axe, a flail, a warhammer) or a
-  claymore's hilt both fists close on the weapon (`TWO_HANDS`, `both`). In a pair the left blade lies along the left
-  hand.
+hit (frame 4), follow-through and back. Every stroke is captured from Quaternius's sword clips (CC0) and plays in
+every hold, so the legs step and bend and the body turns into the blow. The weapon runs along the hand bone's own axes
+as he held it, its edge leading the cut (`captured_blade`). On a haft (a war axe, a flail, a warhammer), a claymore's
+hilt or a staff (both fists half a metre apart, struck with its head), the right fist is drawn in before the chest
+until the left reaches the weapon, and both close on it (`TWO_HANDS`, `drawn_in`, `both`). In a pair the left blade is
+held at guard before the chest while the right strikes (`guard_left`).
 - **The strokes.** The overhead is his `Sword_Attack`: the blade raised back over the right shoulder, cut down across
   the front, the hips dropped into a crouch. The side cut is `Sword_Regular_A` and its recovery, a low lunge sweeping
   the blade up across the front. The thrust is `Sword_Dash_RM`'s crouched charge, the sword arm driven straight ahead
