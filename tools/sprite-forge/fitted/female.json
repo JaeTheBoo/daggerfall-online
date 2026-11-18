@@ -249,7 +249,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -386,7 +385,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -406,7 +404,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "attack_staff": {
@@ -638,7 +638,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -712,7 +711,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -721,7 +719,9 @@
   "95fa4309c8eb": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "attack_sword": {
@@ -729,7 +729,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -979,7 +981,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -1097,7 +1098,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -1155,8 +1155,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1386,7 +1388,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -1582,7 +1583,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -1594,8 +1594,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1825,7 +1827,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -2021,7 +2022,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -2277,7 +2277,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -2408,7 +2407,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -2417,7 +2415,9 @@
   "d35048cadfcb": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "bow": {
@@ -2426,7 +2426,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2682,7 +2684,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -2808,7 +2809,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -2821,8 +2821,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "bowrun": {
@@ -2831,8 +2833,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "bowwalk": {
@@ -2841,15 +2845,19 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3079,7 +3087,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -3172,7 +3179,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -3408,7 +3414,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -3621,7 +3626,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -3631,8 +3635,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "braceshot": {
@@ -3864,7 +3870,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -3957,7 +3962,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -3966,7 +3970,9 @@
   "89d2002b49f5": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "bracewalk": {
@@ -4198,7 +4204,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -4291,7 +4296,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -4300,14 +4304,18 @@
   "dec83d7d4d7a": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4578,7 +4586,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -4705,7 +4712,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -4976,7 +4982,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -5040,7 +5045,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -5050,7 +5054,9 @@
    "bow_long_daedric",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "carry": {
@@ -5104,8 +5110,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5335,7 +5343,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -5545,7 +5552,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -5869,7 +5875,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -5996,7 +6001,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -6015,7 +6019,9 @@
   "a7825c614674": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "climb": {
@@ -6023,8 +6029,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6254,7 +6262,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -6462,7 +6469,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -6478,8 +6484,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6769,7 +6777,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -7025,7 +7032,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -7331,7 +7337,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -7587,7 +7592,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -7608,8 +7612,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "dance": {
@@ -7952,7 +7958,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -8244,7 +8249,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -8265,8 +8269,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "drink": {
@@ -8610,7 +8616,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -8902,7 +8907,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -8923,8 +8927,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "gesture": {
@@ -9221,7 +9227,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -9353,7 +9358,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -9362,7 +9366,9 @@
   "e8e47951b585": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "gunready": {
@@ -9594,7 +9600,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -9659,7 +9664,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -9668,14 +9672,18 @@
   "8393703d9070": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9905,7 +9913,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -9970,7 +9977,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -10206,7 +10212,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -10391,7 +10396,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -10401,15 +10405,19 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "gunshot": {
   "a76691415d96": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10639,7 +10647,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -10704,7 +10711,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -10940,7 +10946,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -11005,7 +11010,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11014,7 +11018,9 @@
   "fc84dd37a837": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "hang": {
@@ -11022,8 +11028,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11253,7 +11261,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -11461,7 +11468,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11519,8 +11525,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11755,7 +11763,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -11951,7 +11958,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -12192,7 +12198,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -12388,7 +12393,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -12398,8 +12402,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "horsewalk": {
@@ -12407,8 +12413,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12643,7 +12651,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -12839,7 +12846,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -13116,7 +13122,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -13354,7 +13359,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -13374,8 +13378,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "hurt_bow": {
@@ -13632,7 +13638,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -13771,7 +13776,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -13782,7 +13786,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "hurt_staff": {
@@ -14014,7 +14020,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -14088,7 +14093,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -14097,7 +14101,9 @@
   "98aaa9dfb814": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "idle": {
@@ -14370,7 +14376,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -14603,7 +14608,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -14623,8 +14627,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "idle_bow": {
@@ -14881,7 +14887,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -15020,7 +15025,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -15031,14 +15035,18 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15268,7 +15276,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -15342,7 +15349,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -15401,8 +15407,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15692,7 +15700,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -15948,7 +15955,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -16064,8 +16070,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16295,7 +16303,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -16503,7 +16510,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -16759,7 +16765,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -16891,7 +16896,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -16900,7 +16904,9 @@
   "baa764027a23": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "over1h": {
@@ -16908,7 +16914,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "overhaft": {
@@ -16916,7 +16924,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "overhilt": {
@@ -16924,7 +16934,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "overpair": {
@@ -16933,7 +16945,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "parry": {
@@ -17206,7 +17220,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -17333,7 +17346,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -17352,7 +17364,9 @@
   "b1616d17b971": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "parry_bow": {
@@ -17360,7 +17374,9 @@
    "bow_long_daedric",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17615,7 +17631,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -17679,7 +17694,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -17691,7 +17705,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17921,7 +17937,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -18061,7 +18076,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -18073,7 +18087,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18303,7 +18319,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -18443,7 +18458,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -18455,8 +18469,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18686,7 +18702,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -18897,7 +18912,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19133,7 +19147,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -19273,7 +19286,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19283,7 +19295,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "pistolwalk": {
@@ -19291,7 +19305,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19521,7 +19537,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -19661,7 +19676,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19672,7 +19686,9 @@
   "211591fc0fe7": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19903,7 +19919,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19966,7 +19981,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19977,7 +19991,9 @@
   "8281d71ec0f5": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20208,7 +20224,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -20271,7 +20286,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -20282,7 +20296,9 @@
   "5f8efabe94b8": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20512,7 +20528,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -20576,7 +20591,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -20812,7 +20826,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -20876,7 +20889,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -20885,7 +20897,9 @@
   "d26caaa3ae2e": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "pray": {
@@ -21222,7 +21236,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -21522,7 +21535,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -21543,8 +21555,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "serve": {
@@ -21555,8 +21569,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21786,7 +21802,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -21994,7 +22009,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -22006,7 +22020,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "sidehaft": {
@@ -22014,7 +22030,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "sidehilt": {
@@ -22022,7 +22040,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "sidepair": {
@@ -22031,7 +22051,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "sit": {
@@ -22044,7 +22066,9 @@
   "3f4eab92b020": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22294,7 +22318,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -22426,7 +22449,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -22750,7 +22772,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -22998,7 +23019,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -23018,8 +23038,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "sweep": {
@@ -23338,7 +23360,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -23465,7 +23486,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -23484,7 +23504,9 @@
   "549765b2d88d": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "thrust": {
@@ -23757,7 +23779,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -23889,7 +23910,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -23909,7 +23929,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "thrust1h": {
@@ -23917,7 +23939,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "thrusthaft": {
@@ -23925,7 +23949,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "thrusthilt": {
@@ -23933,7 +23959,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "thrustpair": {
@@ -23942,7 +23970,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ]
  },
  "twinguard": {
@@ -23950,7 +23980,9 @@
    "dagger_silver_l",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24219,7 +24251,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -24343,7 +24374,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -24355,7 +24385,9 @@
    "dagger_silver_l",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24624,7 +24656,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -24748,7 +24779,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25023,7 +25053,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25147,7 +25176,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25157,7 +25185,9 @@
    "dagger_silver_l",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "vault": {
@@ -25165,8 +25195,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25396,7 +25428,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25604,7 +25635,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25881,7 +25911,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26114,7 +26143,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -26134,8 +26162,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  },
  "walk_bow": {
@@ -26144,7 +26174,9 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
-   "sheath_crossbow_dwarven"
+   "pauldrons_steel",
+   "sheath_crossbow_dwarven",
+   "under_thieves"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26399,7 +26431,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26538,7 +26569,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -26549,7 +26579,9 @@
   "196824d3de6d": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26779,7 +26811,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26853,7 +26884,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -27130,7 +27160,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -27257,7 +27286,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -27276,7 +27304,9 @@
   "b8929402b311": [
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ]
  },
  "warcry_bow": {
@@ -27284,7 +27314,9 @@
    "bow_long_daedric",
    "formal_cloak_plated",
    "formal_eodoric",
-   "hood"
+   "hood",
+   "pauldrons_steel",
+   "under_thieves"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27539,7 +27571,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -27603,7 +27634,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -27845,7 +27875,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -28028,7 +28057,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -28038,8 +28066,10 @@
    "formal_cloak_plated",
    "formal_eodoric",
    "hood",
+   "pauldrons_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_silver_round"
+   "sheath_crossbow_silver_round",
+   "under_thieves"
   ]
  }
 }

@@ -50,7 +50,9 @@
   "8797496f46e0": []
  },
  "charm": {
-  "b410d89c1317": [],
+  "b410d89c1317": [
+   "flute"
+  ],
   "f7f758153b4d": [
    "belt",
    "boots",
@@ -60,7 +62,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "flute",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -296,7 +297,9 @@
   "9a77f8545618": []
  },
  "play_flute": {
-  "3079dff2217e": [],
+  "3079dff2217e": [
+   "flute"
+  ],
   "97cfd87a3208": [
    "belt",
    "boots",
@@ -306,7 +309,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "flute",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
