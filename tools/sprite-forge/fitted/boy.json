@@ -451,7 +451,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
-   "prop_hammer",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -461,7 +460,9 @@
    "tall_boots",
    "vest"
   ],
-  "7b3c6312dca1": []
+  "7b3c6312dca1": [
+   "prop_hammer"
+  ]
  },
  "sweep": {
   "22f1d6973475": [],
