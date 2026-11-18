@@ -456,7 +456,6 @@
  "smith": {
   "5324727179ce": [
    "belt",
-   "prop_anvil",
    "prop_hammer",
    "shirt_long_round",
    "shirt_short_round"
@@ -473,6 +472,7 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
+   "prop_anvil",
    "shirt_long_v",
    "shoes",
    "short_tunic",
