@@ -16203,6 +16203,72 @@
        42,
        112
       ]
+     },
+     "side1h": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       106,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       61,
+       110
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       111,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       62,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       101,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       53,
+       110
+      ]
      }
     },
     "casual_cloak_drape": {
@@ -36953,7 +37019,7 @@
      },
      "twinguard": {
       "cell": [
-       73,
+       80,
        116
       ],
       "frames": 1,
@@ -36964,23 +37030,23 @@
      },
      "twinmarch": {
       "cell": [
-       72,
+       71,
        119
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        114
       ]
      },
      "twinslash": {
       "cell": [
-       77,
+       80,
        117
       ],
       "frames": 6,
       "root": [
-       38,
+       36,
        113
       ]
      },
@@ -36997,7 +37063,7 @@
      },
      "walk": {
       "cell": [
-       78,
+       77,
        117
       ],
       "frames": 4,
@@ -37008,12 +37074,12 @@
      },
      "walk_bow": {
       "cell": [
-       78,
+       81,
        117
       ],
       "frames": 4,
       "root": [
-       38,
+       41,
        114
       ]
      },
@@ -103677,6 +103743,18 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -126592,6 +126670,15 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "horseidle",
      "horsewalk",
      "horsegallop",
