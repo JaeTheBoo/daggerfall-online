@@ -1,10 +1,8 @@
 {
  "beg": {
-  "5812304518e0": [
-   "boots"
-  ],
   "6743da4ee222": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -26,11 +24,9 @@
   ]
  },
  "carry": {
-  "2895cbfc5eb8": [
-   "boots"
-  ],
   "8797496f46e0": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -54,6 +50,7 @@
  "charm": {
   "b410d89c1317": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -73,14 +70,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "f7f758153b4d": [
-   "boots"
   ]
  },
  "dance": {
   "24fa2128580c": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -98,14 +93,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "6a7d6c063f34": [
-   "boots"
   ]
  },
  "drink": {
   "04dc5c648313": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -124,17 +117,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "d8974a9ed18d": [
-   "boots"
   ]
  },
  "gesture": {
-  "0b5e785ec06e": [
-   "boots"
-  ],
   "4333bd2314da": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -155,11 +143,9 @@
   ]
  },
  "hold": {
-  "7e98457dc3e2": [
-   "boots"
-  ],
   "89ee4630a498": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -181,11 +167,9 @@
   ]
  },
  "horseidle": {
-  "33f06b1d6b87": [
-   "boots"
-  ],
   "f1c33cbc7976": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -208,6 +192,7 @@
  "idle": {
   "85cfbe5bfb25": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -225,17 +210,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "b5840a7f5769": [
-   "boots"
   ]
  },
  "juggle": {
-  "6d0459318771": [
-   "boots"
-  ],
   "d9745b8e512d": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -257,11 +237,9 @@
   ]
  },
  "kneel": {
-  "d1ca70b71e73": [
-   "boots"
-  ],
   "ef0331cc3dda": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -282,11 +260,9 @@
   ]
  },
  "lean_cane": {
-  "20adeb7c9862": [
-   "boots"
-  ],
   "9a77f8545618": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -310,6 +286,7 @@
  "play_flute": {
   "3079dff2217e": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -328,17 +305,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "97cfd87a3208": [
-   "boots"
   ]
  },
  "play_lute": {
-  "4394cbfbf1eb": [
-   "boots"
-  ],
   "e8e861fc4ace": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -362,6 +334,7 @@
  "play_recorder": {
   "a14fa4797dd8": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -380,14 +353,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "ea37923ffff4": [
-   "boots"
   ]
  },
  "play_tambourine": {
   "02f2b98447dc": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -406,14 +377,12 @@
    "tall_boots",
    "tambourine",
    "vest"
-  ],
-  "f6f8b8934f0c": [
-   "boots"
   ]
  },
  "pray": {
   "86eb0b4918f1": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -431,17 +400,12 @@
    "shoes",
    "tall_boots",
    "vest"
-  ],
-  "c3481ed17786": [
-   "boots"
   ]
  },
  "smith": {
-  "11ccb656b93d": [
-   "boots"
-  ],
   "e6961995d310": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -464,11 +428,9 @@
   ]
  },
  "sweep": {
-  "29b8727c5238": [
-   "boots"
-  ],
   "b5213e949d2c": [
    "belt",
+   "boots",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
