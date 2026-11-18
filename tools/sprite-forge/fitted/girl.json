@@ -4,8 +4,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "6743da4ee222": [
    "belt",
@@ -22,7 +21,8 @@
    "peasant_blouse",
    "prop_bowl",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "carry": {
@@ -31,8 +31,7 @@
    "formal_eodoric",
    "prop_yoke",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "8797496f46e0": [
    "belt",
@@ -48,7 +47,8 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "charm": {
@@ -67,15 +67,15 @@
    "peasant_blouse",
    "prop_snake_basket",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "f7f758153b4d": [
    "boots",
    "flute",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "dance": {
@@ -93,14 +93,14 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "6a7d6c063f34": [
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "drink": {
@@ -118,15 +118,15 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "d8974a9ed18d": [
    "boots",
    "formal_eodoric",
    "prop_bottle",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "gesture": {
@@ -134,8 +134,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "4333bd2314da": [
    "belt",
@@ -151,7 +150,8 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "hold": {
@@ -159,8 +159,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "89ee4630a498": [
    "belt",
@@ -177,7 +176,8 @@
    "peasant_blouse",
    "prop_bowl",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "horseidle": {
@@ -185,8 +185,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "f1c33cbc7976": [
    "belt",
@@ -202,7 +201,8 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "idle": {
@@ -220,14 +220,14 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "b5840a7f5769": [
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "juggle": {
@@ -235,8 +235,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "d9745b8e512d": [
    "belt",
@@ -253,7 +252,8 @@
    "peasant_blouse",
    "prop_balls",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "kneel": {
@@ -261,8 +261,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "ef0331cc3dda": [
    "belt",
@@ -278,7 +277,8 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "lean_cane": {
@@ -287,8 +287,7 @@
    "formal_eodoric",
    "prop_cane",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "9a77f8545618": [
    "belt",
@@ -304,7 +303,8 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "play_flute": {
@@ -322,15 +322,15 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "97cfd87a3208": [
    "boots",
    "flute",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "play_lute": {
@@ -338,8 +338,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "e8e861fc4ace": [
    "belt",
@@ -356,7 +355,8 @@
    "lute",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "play_recorder": {
@@ -375,14 +375,14 @@
    "peasant_blouse",
    "recorder",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "ea37923ffff4": [
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "play_tambourine": {
@@ -401,14 +401,14 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "tambourine"
+   "tambourine",
+   "vest"
   ],
   "f6f8b8934f0c": [
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "pray": {
@@ -426,14 +426,14 @@
    "long_skirt_drape",
    "peasant_blouse",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ],
   "c3481ed17786": [
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ]
  },
  "smith": {
@@ -441,8 +441,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "e6961995d310": [
    "belt",
@@ -460,7 +459,8 @@
    "prop_anvil",
    "prop_hammer",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  },
  "sweep": {
@@ -468,8 +468,7 @@
    "boots",
    "formal_eodoric",
    "shoes",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
   "b5213e949d2c": [
    "belt",
@@ -486,7 +485,8 @@
    "peasant_blouse",
    "prop_broom",
    "shirt_long_round",
-   "shirt_short_round"
+   "shirt_short_round",
+   "vest"
   ]
  }
 }
