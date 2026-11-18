@@ -156,7 +156,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -399,6 +398,7 @@
   "cebaebe4a313": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "8475f7f25435": [
@@ -544,7 +545,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -864,7 +865,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -1270,7 +1271,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1697,7 +1697,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1988,6 +1987,7 @@
   ],
   "39ee7b401808": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -2145,7 +2146,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ],
@@ -2548,7 +2549,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -2771,6 +2771,7 @@
  "bowready": {
   "7848f70a50b7": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -2779,6 +2780,7 @@
  "bowrun": {
   "7c09077ebf27": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -2787,6 +2789,7 @@
  "bowwalk": {
   "605b064525ef": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -2929,7 +2932,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3117,6 +3119,7 @@
   ],
   "d08f839045e3": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -3257,7 +3260,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3565,6 +3567,7 @@
   ],
   "6ef32ea6cb6e": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -3707,7 +3710,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3895,12 +3897,14 @@
   ],
   "3936cfae159b": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "885aa121e547": [
@@ -4039,7 +4043,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -4393,7 +4396,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -4635,6 +4637,7 @@
   "627dd737bd49": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -4642,6 +4645,7 @@
  "breathe_bow": {
   "372cea5be1e4": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "8489418765b8": [
@@ -4806,7 +4810,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -5008,6 +5011,7 @@
  "cast": {
   "060e3b042f4e": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -5148,7 +5152,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -5498,6 +5501,7 @@
   "28982d6b37bf": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -5667,7 +5671,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -5910,6 +5913,7 @@
  "climb": {
   "c909b87777a6": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -6050,7 +6054,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -6532,7 +6535,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -6912,6 +6914,7 @@
   "7d9e47f5b0a1": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -6923,6 +6926,7 @@
   "5325e87aa0e9": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -7105,7 +7109,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -7527,6 +7530,7 @@
   "581a5237ba55": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -7724,7 +7728,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -8363,7 +8366,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -8770,6 +8772,7 @@
   "c7b67d309693": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -8819,6 +8822,7 @@
  "guard": {
   "814695a7e189": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -8968,7 +8972,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -9340,7 +9343,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -9500,6 +9502,7 @@
   ],
   "25112e2072c1": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -9640,7 +9643,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -9800,12 +9802,14 @@
   ],
   "b89ee698a604": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -9946,7 +9950,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -10362,7 +10365,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -10522,12 +10524,14 @@
   ],
   "f77836a033d4": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "582e054ad6dc": [
@@ -10666,7 +10670,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -10962,7 +10965,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -11265,6 +11267,7 @@
   ],
   "6dd7ef3f587d": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -11448,7 +11451,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -11744,6 +11746,7 @@
   ],
   "84907992f3cd": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -11886,7 +11889,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -12182,6 +12184,7 @@
   ],
   "4476c70ac7d8": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -12324,7 +12327,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -12620,6 +12622,7 @@
   ],
   "c7f9cbbce283": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -12629,6 +12632,7 @@
   "37135b01b2d3": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -12800,7 +12804,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -13154,6 +13157,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ],
@@ -13319,7 +13323,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -13689,7 +13692,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -13858,6 +13860,7 @@
   ],
   "b93887217c0a": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -14028,7 +14031,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -14376,6 +14378,7 @@
   "bec2f92506de": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -14545,7 +14548,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -14779,6 +14781,7 @@
   ],
   "e47296246b58": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ]
@@ -14920,7 +14923,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -15089,6 +15091,7 @@
   ],
   "e67ed93c4374": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -15138,6 +15141,7 @@
   "51d07517f171": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -15320,7 +15324,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -15919,7 +15922,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -16222,6 +16224,7 @@
   ],
   "bfc993037a1d": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -16230,6 +16233,7 @@
  "march": {
   "5c13033b9ecd": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -16379,7 +16383,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -16618,6 +16621,7 @@
   "eb7f144f99a9": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -16627,6 +16631,7 @@
   "ba613f80093f": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -16635,6 +16640,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -16643,6 +16649,7 @@
  "overpair": {
   "51474c4a58be": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -16815,7 +16822,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -17057,6 +17063,7 @@
   "56d40d871302": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -17064,6 +17071,7 @@
  "parry_bow": {
   "816343cac209": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "b3c4e9347098": [
@@ -17228,7 +17236,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -17523,7 +17530,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -17758,6 +17764,7 @@
   ],
   "551848e311b8": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ]
@@ -17899,7 +17906,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18134,6 +18140,7 @@
   ],
   "945202fe948b": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ]
@@ -18141,6 +18148,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -18281,7 +18289,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18589,6 +18596,7 @@
  "pistolshot": {
   "038c1297251a": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ],
@@ -18728,7 +18736,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19099,7 +19106,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19334,6 +19340,7 @@
   ],
   "7570949ec933": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ]
@@ -19476,7 +19483,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19634,12 +19640,14 @@
   ],
   "e1bf8c687e31": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "be984b07b23c": [
@@ -19778,7 +19786,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19939,6 +19946,7 @@
  "play_recorder": {
   "33c42d861474": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "ef27fd77abbb": [
@@ -20077,7 +20085,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -20238,6 +20245,7 @@
  "play_tambourine": {
   "042303e85096": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ],
   "3e2d0a11ff54": [
@@ -20376,7 +20384,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -20751,7 +20758,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -21175,6 +21181,7 @@
   "ceaa60d5dc30": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -21322,7 +21329,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -21625,6 +21631,7 @@
   ],
   "5230e6a19d78": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -21634,6 +21641,7 @@
   "c27d47649a7a": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -21643,6 +21651,7 @@
   "d02d7ad1c8f4": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -21651,6 +21660,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -21659,6 +21669,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -21673,6 +21684,7 @@
  "slash": {
   "33e034dc92b3": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -21822,7 +21834,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -22266,7 +22277,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -22629,6 +22639,7 @@
   "86e2bcc28d17": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -22680,6 +22691,7 @@
   "54f75fccfe1d": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -22849,7 +22861,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -23256,7 +23267,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -23504,6 +23514,7 @@
   "3b42e0b50e29": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -23512,6 +23523,7 @@
   "f5ea4c348bce": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -23521,6 +23533,7 @@
   "f411c9010aff": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -23529,6 +23542,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "slung_shield_kite_iron"
@@ -23537,6 +23551,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -23699,7 +23714,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -23936,6 +23950,7 @@
   ],
   "dcb9f5276167": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -24098,7 +24113,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -24335,6 +24349,7 @@
   ],
   "9f9d8ace3028": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -24497,7 +24512,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -24734,6 +24748,7 @@
   ],
   "86cdd2db0c5e": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sword_dwarven_l"
@@ -24876,7 +24891,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -25179,6 +25193,7 @@
   ],
   "c8e6b63913ce": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
@@ -25351,7 +25366,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -25699,6 +25713,7 @@
   "88f38e82ab71": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric",
    "sheath_bow_short_adamantium",
@@ -25708,6 +25723,7 @@
  "walk_bow": {
   "4028646877f6": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "slung_shield_kite_iron"
   ],
@@ -25873,7 +25889,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -26243,7 +26258,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -26412,6 +26426,7 @@
   ],
   "9dbd541eafd4": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -26582,7 +26597,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -26824,6 +26838,7 @@
   "d52f8d862ecc": [
    "axe_steel",
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -26991,7 +27006,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -27150,6 +27164,7 @@
   ],
   "97c888080be7": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated"
   ]
  },
@@ -27296,7 +27311,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -27574,6 +27588,7 @@
   ],
   "8d7960bfed33": [
    "casual_dress",
+   "greaves_adamantium",
    "loincloth_plated",
    "sheath_bow_short_adamantium",
    "slung_shield_kite_iron"
