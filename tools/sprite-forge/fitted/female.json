@@ -71,7 +71,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -378,7 +377,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -406,7 +404,9 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "attack_staff": {
@@ -470,7 +470,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -703,7 +702,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -721,12 +719,16 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -788,7 +790,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1086,7 +1087,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1151,7 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1213,7 +1215,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1570,7 +1571,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1590,7 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1652,7 +1654,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2009,7 +2010,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2088,7 +2088,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2398,7 +2397,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2416,12 +2414,16 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2510,7 +2512,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2796,7 +2797,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2816,22 +2816,30 @@
  },
  "bowready": {
   "07db07a30c64": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -2893,7 +2901,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3145,7 +3152,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3224,7 +3230,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3598,7 +3603,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3616,7 +3620,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "braceshot": {
@@ -3680,7 +3686,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3932,7 +3937,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -3950,7 +3954,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "bracewalk": {
@@ -4014,7 +4020,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4266,7 +4271,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -4284,12 +4288,16 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4362,7 +4370,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4678,7 +4685,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -4793,7 +4799,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -5016,7 +5021,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5034,7 +5038,9 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "carry": {
@@ -5084,7 +5090,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5146,7 +5154,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -5517,7 +5524,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5653,7 +5659,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -5969,7 +5974,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -5997,12 +6001,16 @@
    "wrap_plated"
   ],
   "a7825c614674": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6064,7 +6072,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -6433,7 +6440,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -6456,7 +6462,9 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6529,7 +6537,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -6996,7 +7003,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -7096,7 +7102,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -7563,7 +7568,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -7591,7 +7595,9 @@
    "wrap_plated"
   ],
   "459607b2435c": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "dance": {
@@ -7736,7 +7742,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -8219,7 +8224,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -8247,7 +8251,9 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "drink": {
@@ -8393,7 +8399,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -8876,7 +8881,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -8904,7 +8908,9 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "gesture": {
@@ -9012,7 +9018,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9323,7 +9328,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -9341,7 +9345,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "gunready": {
@@ -9405,7 +9411,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9629,7 +9634,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -9647,12 +9651,16 @@
    "wrap_plated"
   ],
   "8393703d9070": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9714,7 +9722,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -9938,7 +9945,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10017,7 +10023,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10363,7 +10368,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10381,12 +10385,16 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "gunshot": {
   "a76691415d96": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10448,7 +10456,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10672,7 +10679,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10751,7 +10757,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -10975,7 +10980,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -10993,12 +10997,16 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ]
  },
  "hang": {
   "93d616d1fa63": [
-   "kimono_drape"
+   "cuirass_leather",
+   "kimono_drape",
+   "under_ebony"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11060,7 +11068,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -11429,7 +11436,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -11494,6 +11500,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "cuirass_leather",
    "kimono_drape"
   ],
   "97c1e5ce5f44": [
@@ -11556,7 +11563,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -11997,7 +12003,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -12377,11 +12382,13 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "cuirass_leather",
    "kimono_drape"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "cuirass_leather",
    "kimono_drape"
   ],
   "ff8cff5ec1c6": [
@@ -12444,7 +12451,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -12896,7 +12902,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -13353,6 +13358,7 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "cuirass_leather",
    "kimono_drape"
   ]
  },
@@ -13443,7 +13449,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -13760,6 +13765,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "cuirass_leather",
    "kimono_drape"
   ]
  },
@@ -13824,7 +13830,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -14075,6 +14080,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "cuirass_leather",
    "kimono_drape"
   ]
  },
