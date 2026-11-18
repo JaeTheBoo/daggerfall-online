@@ -19665,7 +19665,7 @@
      },
      "play_recorder": {
       "cell": [
-       58,
+       54,
        114
       ],
       "frames": 4,
@@ -104350,6 +104350,8 @@
      "swing2h",
      "over1h",
      "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
