@@ -19375,46 +19375,46 @@
      },
      "breathe": {
       "cell": [
-       65,
+       72,
        114
       ],
       "frames": 4,
       "root": [
-       32,
+       35,
        110
       ]
      },
      "breathe_bow": {
       "cell": [
-       68,
+       72,
        114
       ],
       "frames": 4,
       "root": [
-       32,
+       35,
        110
       ]
      },
      "climb": {
       "cell": [
-       69,
+       65,
        138
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        136
       ]
      },
      "crouch_walk": {
       "cell": [
        85,
-       78
+       76
       ],
       "frames": 4,
       "root": [
        42,
-       72
+       70
       ]
      },
      "death": {
@@ -19431,12 +19431,12 @@
      "fallen": {
       "cell": [
        219,
-       86
+       88
       ],
       "frames": 1,
       "root": [
        109,
-       34
+       35
       ]
      },
      "guard": {
@@ -19452,56 +19452,56 @@
      },
      "gunready": {
       "cell": [
-       68,
+       62,
        113
       ],
       "frames": 1,
       "root": [
-       35,
+       29,
        111
       ]
      },
      "gunreload": {
       "cell": [
-       70,
+       78,
        112
       ],
       "frames": 4,
       "root": [
-       34,
+       40,
+       110
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       75,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       35,
        110
       ]
      },
      "hang": {
       "cell": [
-       63,
+       60,
        138
       ],
       "frames": 1,
       "root": [
-       32,
+       30,
        136
-      ]
-     },
-     "horsegallop": {
-      "cell": [
-       72,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       37,
-       156
       ]
      },
      "idle": {
       "cell": [
-       68,
+       66,
        112
       ],
       "frames": 1,
       "root": [
-       36,
+       33,
        109
       ]
      },
@@ -19512,8 +19512,19 @@
       ],
       "frames": 1,
       "root": [
-       34,
+       33,
        109
+      ]
+     },
+     "march": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       110
       ]
      },
      "pistolready": {
