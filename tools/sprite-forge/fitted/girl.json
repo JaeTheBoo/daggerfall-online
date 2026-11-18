@@ -14,7 +14,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_bowl",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -22,7 +21,8 @@
    "vest"
   ],
   "6743da4ee222": [
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "prop_bowl"
   ]
  },
  "carry": {
@@ -169,7 +169,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_bowl",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -177,7 +176,8 @@
    "vest"
   ],
   "89ee4630a498": [
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "prop_bowl"
   ]
  },
  "horseidle": {
