@@ -191198,6 +191198,19 @@
       ]
      }
     },
+    "mage_robes": {
+     "attack_sword": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       114
+      ]
+     }
+    },
     "mage_robes_drape": {
      "attack_staff": {
       "cell": [
@@ -195471,6 +195484,17 @@
      }
     },
     "plain_robes_plated": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
      "benchdrive": {
       "cell": [
        84,
@@ -195504,15 +195528,15 @@
        107
       ]
      },
-     "bow": {
+     "bowrun": {
       "cell": [
-       119,
-       116
+       102,
+       103
       ],
       "frames": 4,
       "root": [
-       59,
-       112
+       47,
+       97
       ]
      },
      "braceready": {
@@ -241744,6 +241768,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -241769,14 +241795,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "mage_robes_drape": [
      "walk",
@@ -243822,6 +243849,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -243847,14 +243876,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "priest_robes": [
      "walk",
