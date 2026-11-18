@@ -29240,10 +29240,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "eodoric_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "eodoric_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29340,7 +29344,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -29647,13 +29650,19 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "eodoric_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "eodoric_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "eodoric_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
