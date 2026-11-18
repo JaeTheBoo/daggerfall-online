@@ -20766,7 +20766,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -20862,7 +20861,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "long_skirt_slit_plated"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -21154,7 +21155,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -21516,6 +21516,7 @@
   ],
   "620ecebe4c5b": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "shield_kite_dwarven",
    "slung_shield_buckler_ebony",
@@ -21527,6 +21528,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony"
   ],
@@ -21735,7 +21737,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -21979,6 +21980,7 @@
  "side1h": {
   "5ca89efcc624": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -21987,12 +21989,14 @@
  "sidehaft": {
   "4e226b5880a9": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -22000,6 +22004,7 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
@@ -22012,6 +22017,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "long_skirt_slit_plated",
    "shield_kite_dwarven",
    "sword_dwarven"
   ],
@@ -22230,7 +22236,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -22685,7 +22690,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -22986,6 +22990,7 @@
   ],
   "bab0ceb77a43": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -23272,7 +23277,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -23451,6 +23455,7 @@
   ],
   "549765b2d88d": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
@@ -23691,7 +23696,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -23876,6 +23880,7 @@
   ],
   "c59842075497": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
@@ -23883,6 +23888,7 @@
  "thrust1h": {
   "ce0c57aaa06f": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -23891,12 +23897,14 @@
  "thrusthaft": {
   "946d3d094614": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -23904,12 +23912,14 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ],
@@ -24138,7 +24148,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -24315,6 +24324,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ],
@@ -24543,7 +24553,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -24944,7 +24953,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -25119,12 +25127,14 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
  },
  "vault": {
   "739646c18831": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony"
   ],
@@ -25333,7 +25343,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -25810,7 +25819,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -26096,6 +26104,7 @@
   ],
   "3bf93e1e16b1": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony",
    "sword_dwarven"
@@ -26103,6 +26112,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "slung_shield_buckler_ebony"
   ],
@@ -26337,7 +26347,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -26509,7 +26518,9 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "long_skirt_slit_plated"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26715,7 +26726,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -27058,7 +27068,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -27237,12 +27246,15 @@
   ],
   "b8929402b311": [
    "axe_steel",
+   "long_skirt_slit_plated",
    "sheath_dagger_ebony_l",
    "sword_dwarven"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "long_skirt_slit_plated"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27474,7 +27486,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -27783,7 +27794,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -28000,6 +28010,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "long_skirt_slit_plated",
    "slung_shield_buckler_ebony"
   ]
  }

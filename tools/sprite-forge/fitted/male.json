@@ -160,7 +160,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -193,7 +192,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -400,6 +398,8 @@
   "cebaebe4a313": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -407,6 +407,8 @@
   "7a45956a35c4": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "8475f7f25435": [
@@ -548,7 +550,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -581,7 +582,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -716,6 +716,8 @@
   "0daf15c0f55d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "e61effc2884e": [
@@ -867,7 +869,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -900,7 +901,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1132,6 +1132,8 @@
   "49a322c501a2": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "d878784bea18": [
@@ -1273,7 +1275,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -1306,7 +1307,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1701,7 +1701,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -1734,7 +1733,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1991,6 +1989,8 @@
   "39ee7b401808": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -1998,6 +1998,8 @@
   "504c1ea0a943": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "a5001c3ffbd0": [
@@ -2149,7 +2151,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -2182,7 +2183,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2384,6 +2384,8 @@
   "180ccb2e8b1c": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "4b0e95192224": [
@@ -2552,7 +2554,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -2585,7 +2586,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2773,6 +2773,8 @@
   "7848f70a50b7": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -2780,6 +2782,8 @@
   "7c09077ebf27": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -2787,6 +2791,8 @@
   "605b064525ef": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -2930,7 +2936,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -2963,7 +2968,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3115,6 +3119,8 @@
   "d08f839045e3": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -3258,7 +3264,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -3291,7 +3296,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3565,6 +3569,8 @@
   "6ef32ea6cb6e": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -3708,7 +3714,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -3741,7 +3746,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3893,6 +3897,8 @@
   "3936cfae159b": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -3900,6 +3906,8 @@
   "7b4e31823f1d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "885aa121e547": [
@@ -4041,7 +4049,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -4074,7 +4081,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -4395,7 +4401,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -4428,7 +4433,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -4634,6 +4638,8 @@
   "627dd737bd49": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -4641,6 +4647,8 @@
   "372cea5be1e4": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "8489418765b8": [
@@ -4808,7 +4816,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -4841,7 +4848,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -5008,6 +5014,8 @@
   "060e3b042f4e": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "29446f8315d4": [
@@ -5149,7 +5157,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -5182,7 +5189,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -5498,6 +5504,8 @@
   "28982d6b37bf": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "c12ecafe74cc": [
@@ -5670,7 +5678,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -5703,7 +5710,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -5911,6 +5917,8 @@
   "c909b87777a6": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "d11249bc916c": [
@@ -6052,7 +6060,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -6085,7 +6092,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -6536,7 +6542,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -6569,7 +6574,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -6916,6 +6920,8 @@
   "7d9e47f5b0a1": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -6923,6 +6929,8 @@
   "5325e87aa0e9": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "904ebb38b668": [
@@ -7105,7 +7113,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -7138,7 +7145,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -7528,6 +7534,8 @@
   "581a5237ba55": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "cf86871f0b4a": [
@@ -7726,7 +7734,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -7759,7 +7766,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -8369,7 +8375,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -8402,7 +8407,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -8775,6 +8779,8 @@
   "c7b67d309693": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -8823,6 +8829,8 @@
   "814695a7e189": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "af84c8638649": [
@@ -8974,7 +8982,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9007,7 +9014,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9346,7 +9352,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9379,7 +9384,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9503,6 +9507,8 @@
   "25112e2072c1": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -9646,7 +9652,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9679,7 +9684,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9803,6 +9807,8 @@
   "b89ee698a604": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -9810,6 +9816,8 @@
   "c516800b3bb6": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "f60ba0107871": [
@@ -9951,7 +9959,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9984,7 +9991,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -10368,7 +10374,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -10401,7 +10406,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -10525,6 +10529,8 @@
   "f77836a033d4": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -10532,6 +10538,8 @@
   "477ee98c72aa": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "582e054ad6dc": [
@@ -10673,7 +10681,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -10706,7 +10713,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -10968,7 +10974,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -11001,7 +11006,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -11270,6 +11274,8 @@
   "6dd7ef3f587d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -11455,7 +11461,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -11488,7 +11493,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -11750,6 +11754,8 @@
   "84907992f3cd": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -11893,7 +11899,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -11926,7 +11931,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -12188,6 +12192,8 @@
   "4476c70ac7d8": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -12331,7 +12337,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -12364,7 +12369,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -12626,6 +12630,8 @@
   "c7f9cbbce283": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -12633,6 +12639,8 @@
   "37135b01b2d3": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "980b5b2ee452": [
@@ -12805,7 +12813,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -12838,7 +12845,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -13159,6 +13165,8 @@
   "266baa614b42": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "2b3ab81cf6d4": [
@@ -13326,7 +13334,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -13359,7 +13366,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -13696,7 +13702,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -13729,7 +13734,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -13862,6 +13866,8 @@
   "b93887217c0a": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -14036,7 +14042,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -14069,7 +14074,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -14383,6 +14387,8 @@
   "bec2f92506de": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -14552,7 +14558,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -14585,7 +14590,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -14784,6 +14788,8 @@
   "e47296246b58": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -14927,7 +14933,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -14960,7 +14965,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -15093,6 +15097,8 @@
   "e67ed93c4374": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -15142,6 +15148,8 @@
   "51d07517f171": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "d5223caf139a": [
@@ -15324,7 +15332,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -15357,7 +15364,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -15928,7 +15934,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -15961,7 +15966,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16230,6 +16234,8 @@
   "bfc993037a1d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -16237,6 +16243,8 @@
   "5c13033b9ecd": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "a6cc1b050d80": [
@@ -16388,7 +16396,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -16421,7 +16428,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16624,6 +16630,8 @@
   "eb7f144f99a9": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -16631,6 +16639,8 @@
   "ba613f80093f": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -16638,6 +16648,8 @@
   "c6ad72205bf1": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -16645,6 +16657,8 @@
   "51474c4a58be": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -16819,7 +16833,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -16852,7 +16865,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17058,6 +17070,8 @@
   "56d40d871302": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -17065,6 +17079,8 @@
   "816343cac209": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "b3c4e9347098": [
@@ -17232,7 +17248,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -17265,7 +17280,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17526,7 +17540,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -17559,7 +17572,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17759,6 +17771,8 @@
   "551848e311b8": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -17902,7 +17916,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -17935,7 +17948,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18135,6 +18147,8 @@
   "945202fe948b": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -18142,6 +18156,8 @@
   "29118d2e8c35": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "c20c7171abef": [
@@ -18283,7 +18299,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -18316,7 +18331,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18590,6 +18604,8 @@
   "038c1297251a": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "76f53b9b1836": [
@@ -18731,7 +18747,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -18764,7 +18779,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19102,7 +19116,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -19135,7 +19148,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19335,6 +19347,8 @@
   "7570949ec933": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -19479,7 +19493,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -19512,7 +19525,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19634,6 +19646,8 @@
   "e1bf8c687e31": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -19641,6 +19655,8 @@
   "58c6bb4e368d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "be984b07b23c": [
@@ -19782,7 +19798,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -19815,7 +19830,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19940,6 +19954,8 @@
   "33c42d861474": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "ef27fd77abbb": [
@@ -20081,7 +20097,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -20114,7 +20129,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -20239,6 +20253,8 @@
   "042303e85096": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "3e2d0a11ff54": [
@@ -20380,7 +20396,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -20413,7 +20428,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -20756,7 +20770,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -20789,7 +20802,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -21180,6 +21192,8 @@
   "ceaa60d5dc30": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21326,7 +21340,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -21359,7 +21372,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -21628,6 +21640,8 @@
   "5230e6a19d78": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21635,6 +21649,8 @@
   "c27d47649a7a": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21642,6 +21658,8 @@
   "d02d7ad1c8f4": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21649,6 +21667,8 @@
   "e414f8b9b042": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21656,6 +21676,8 @@
   "d5540f8c3f8c": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -21669,6 +21691,8 @@
   "33e034dc92b3": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "512c5cf1719b": [
@@ -21820,7 +21844,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -21853,7 +21876,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -22266,7 +22288,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -22299,7 +22320,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -22628,6 +22648,8 @@
   "86e2bcc28d17": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -22677,6 +22699,8 @@
   "54f75fccfe1d": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ],
   "b2b1b74b2f6c": [
@@ -22849,7 +22873,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -22882,7 +22905,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -23257,7 +23279,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -23290,7 +23311,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -23502,6 +23522,8 @@
   "3b42e0b50e29": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -23509,6 +23531,8 @@
   "f5ea4c348bce": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -23516,6 +23540,8 @@
   "f411c9010aff": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -23523,6 +23549,8 @@
   "7724d3fa8ddc": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -23530,6 +23558,8 @@
   "8571c14d273e": [
    "formal_cloak_plated",
    "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
    "long_skirt_slit"
   ]
  },
@@ -23665,13 +23695,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -23695,7 +23723,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -23728,7 +23755,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -23751,7 +23777,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -23929,7 +23954,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -24063,13 +24094,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -24093,7 +24122,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -24126,7 +24154,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24149,7 +24176,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -24327,7 +24353,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24461,13 +24493,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -24491,7 +24521,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -24524,7 +24553,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24547,7 +24575,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -24725,7 +24752,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24839,13 +24872,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -24869,7 +24900,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -24902,7 +24932,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24925,7 +24954,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -25169,7 +25197,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25314,13 +25348,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -25344,7 +25376,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -25377,7 +25408,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25400,7 +25430,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -25689,10 +25718,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25830,13 +25871,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -25860,7 +25899,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -25893,7 +25931,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25916,7 +25953,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -26203,13 +26239,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -26233,7 +26267,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -26266,7 +26299,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26289,7 +26321,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -26397,7 +26428,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26542,13 +26579,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -26572,7 +26607,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -26605,7 +26639,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26628,7 +26661,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -26809,7 +26841,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26949,13 +26987,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -26979,7 +27015,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -27012,7 +27047,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -27035,7 +27069,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -27133,7 +27166,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27253,13 +27292,11 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -27283,7 +27320,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -27316,7 +27352,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -27339,7 +27374,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -27558,6 +27592,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "formal_cloak_plated",
+   "formal_tunic",
+   "greaves_dwarven",
+   "helm_knights",
+   "long_skirt_slit"
+  ]
  }
 }
