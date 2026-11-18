@@ -23527,7 +23527,11 @@
   ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "anticlere_surcoat",
+   "formal_cloak_skirted",
+   "khajiit_suit"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
