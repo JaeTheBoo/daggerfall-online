@@ -13,7 +13,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -398,6 +397,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
    "fancy_armbands"
@@ -716,7 +716,8 @@
   "0daf15c0f55d": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1053,7 +1054,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -1132,7 +1132,8 @@
   "49a322c501a2": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1420,7 +1421,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -1848,7 +1848,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -1991,14 +1990,16 @@
   "39ee7b401808": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2347,7 +2348,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -2773,21 +2773,24 @@
   "7848f70a50b7": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "braceready": {
@@ -3422,7 +3425,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -3565,7 +3567,8 @@
   "6ef32ea6cb6e": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "braceshot": {
@@ -4238,7 +4241,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -4587,7 +4589,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -4632,9 +4633,11 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "breathe_bow": {
@@ -5008,7 +5011,9 @@
   "060e3b042f4e": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "torch_l"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5308,7 +5313,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -5426,7 +5430,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -5496,9 +5499,11 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5513,7 +5518,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -5862,7 +5866,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -5911,7 +5914,8 @@
   "c909b87777a6": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6211,7 +6215,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -6369,7 +6372,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -6443,7 +6445,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -6727,7 +6728,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -6866,7 +6866,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -6879,7 +6878,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -6914,16 +6912,26 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish",
+   "torch_l"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish",
+   "torch_l"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -6938,7 +6946,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -7012,7 +7019,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -7296,7 +7302,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -7435,7 +7440,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -7448,7 +7452,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -7526,9 +7529,12 @@
  },
  "death": {
   "581a5237ba55": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7543,7 +7549,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -7910,7 +7915,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -8085,7 +8089,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -8186,7 +8189,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -8553,7 +8555,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -8728,7 +8729,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -8773,9 +8773,12 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish"
   ]
  },
  "gesture": {
@@ -8823,7 +8826,9 @@
   "814695a7e189": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish",
+   "torch_l"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9172,7 +9177,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -9181,7 +9185,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -9810,7 +9813,8 @@
   "c516800b3bb6": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10098,7 +10102,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11127,7 +11130,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11270,7 +11272,8 @@
   "6dd7ef3f587d": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "hold": {
@@ -11607,7 +11610,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11750,7 +11752,8 @@
   "84907992f3cd": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "horseidle": {
@@ -12045,7 +12048,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -12188,7 +12190,8 @@
   "4476c70ac7d8": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "horsewalk": {
@@ -12483,7 +12486,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -12626,14 +12628,19 @@
   "c7f9cbbce283": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish",
+   "torch_l"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12648,7 +12655,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -12989,7 +12995,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -13109,7 +13114,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -13120,7 +13124,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -13159,7 +13162,8 @@
   "266baa614b42": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "torch_l"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13531,7 +13535,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -13879,7 +13882,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -14218,7 +14220,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -14338,7 +14339,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -14381,9 +14381,12 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish"
   ]
  },
  "idle_bow": {
@@ -14757,7 +14760,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -14784,7 +14786,8 @@
   "e47296246b58": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "torch_l"
   ]
  },
  "idle_staff": {
@@ -15140,9 +15143,14 @@
  },
  "jump": {
   "51d07517f171": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish",
+   "torch_l"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15157,7 +15165,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -15231,7 +15238,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -15515,7 +15521,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -15654,7 +15659,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -15667,7 +15671,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -16087,7 +16090,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -16230,14 +16232,17 @@
   "bfc993037a1d": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish",
+   "torch_l"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16586,7 +16591,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -16595,7 +16599,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -16622,13 +16625,16 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
    "fancy_armbands"
@@ -16638,14 +16644,17 @@
   "c6ad72205bf1": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "parry": {
@@ -16662,7 +16671,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -17011,7 +17019,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -17056,9 +17063,11 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "parry_bow": {
@@ -18142,7 +18151,8 @@
   "29118d2e8c35": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18445,7 +18455,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -20589,12 +20598,10 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -20618,7 +20625,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -20665,7 +20671,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -20711,7 +20716,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -20950,7 +20954,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -21133,7 +21136,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -21146,7 +21148,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -21180,7 +21181,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish",
+   "torch_l"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21193,7 +21203,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -21217,7 +21226,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -21290,7 +21298,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21487,7 +21494,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -21627,17 +21633,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
+  ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
    "fancy_armbands"
@@ -21647,14 +21661,17 @@
   "e414f8b9b042": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
   ]
  },
  "sit": {
@@ -21667,7 +21684,9 @@
   "33e034dc92b3": [
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sword_orcish",
+   "torch_l"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -22016,7 +22035,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -22025,7 +22043,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -22107,7 +22124,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -22447,7 +22463,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -22579,7 +22594,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -22624,9 +22638,12 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "axe_mithril",
    "boots",
    "casual_cloak_hooded_plated",
-   "fancy_armbands"
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish"
   ]
  },
  "sweep": {
@@ -22672,7 +22689,13 @@
   ]
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sword_orcish"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22686,12 +22709,10 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -22715,7 +22736,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -22798,7 +22818,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -23038,7 +23057,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -23097,12 +23115,10 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23126,7 +23142,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -23209,7 +23224,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -23455,7 +23469,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -23499,19 +23512,47 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
@@ -23521,7 +23562,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23545,7 +23585,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -23592,7 +23631,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -23638,7 +23676,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -23873,7 +23910,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -23909,7 +23945,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23919,7 +23961,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23943,7 +23984,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -23990,7 +24030,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -24036,7 +24075,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -24271,7 +24309,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -24307,7 +24344,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24317,7 +24360,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24341,7 +24383,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -24388,7 +24429,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -24434,7 +24474,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -24669,7 +24708,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -24705,7 +24743,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "dagger_elven_l",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24715,7 +24759,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24739,7 +24782,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -24812,7 +24854,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25009,7 +25050,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -25149,7 +25189,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25165,12 +25210,10 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -25194,7 +25237,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -25277,7 +25319,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -25507,7 +25548,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -25627,7 +25667,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -25669,10 +25708,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler",
+   "sword_orcish"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "torch_l"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25680,7 +25731,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -25724,7 +25774,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -25803,7 +25852,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26046,7 +26094,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -26079,7 +26126,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26103,7 +26149,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -26176,7 +26221,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26377,7 +26421,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26393,12 +26441,10 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26422,7 +26468,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -26505,7 +26550,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -26745,7 +26789,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -26789,7 +26832,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "axe_mithril",
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sword_orcish"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26799,7 +26848,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26843,7 +26891,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -26922,7 +26969,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -27113,7 +27159,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27123,7 +27173,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -27147,7 +27196,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -27226,7 +27274,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -27411,7 +27458,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -27538,6 +27584,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "boots",
+   "casual_cloak_hooded_plated",
+   "fancy_armbands",
+   "sheath_crossbow_silver_buckler"
+  ]
  }
 }

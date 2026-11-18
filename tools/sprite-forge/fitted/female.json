@@ -85,7 +85,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -405,6 +404,7 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -484,7 +484,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -721,10 +720,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "eodoric_drape"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ],
   "ce048660c825": [
@@ -811,7 +813,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -1150,6 +1151,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -1228,7 +1230,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -1589,6 +1590,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -1667,7 +1669,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2111,7 +2112,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2415,11 +2415,13 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "eodoric_drape",
    "shield_tower_daedric"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -2524,7 +2526,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2815,24 +2816,28 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ],
   "b38f981e6d7b": [
@@ -2909,7 +2914,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -3240,7 +3244,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -3616,6 +3619,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -3696,7 +3700,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -3952,6 +3955,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
@@ -4030,7 +4034,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -4286,11 +4289,13 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ],
   "b8a335ffad66": [
@@ -4388,7 +4393,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -4809,7 +4813,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -5036,7 +5039,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "eodoric_drape"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5085,6 +5090,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -5163,7 +5169,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -5678,7 +5683,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -5998,11 +6002,13 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -6081,7 +6087,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -6457,6 +6462,7 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -6567,7 +6573,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -7131,7 +7136,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -7589,6 +7593,7 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -7761,7 +7766,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -8245,6 +8249,7 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "shield_tower_daedric",
@@ -8418,7 +8423,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -8902,6 +8906,7 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "shield_tower_daedric",
@@ -9037,7 +9042,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -9342,6 +9346,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "eodoric_drape",
    "shield_tower_daedric"
   ]
  },
@@ -9420,7 +9425,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -9648,10 +9652,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "eodoric_drape"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "eodoric_drape"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9726,7 +9734,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -10030,7 +10037,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -10379,12 +10385,15 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "eodoric_drape"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10459,7 +10468,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -10763,7 +10771,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -10991,10 +10998,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "eodoric_drape"
+  ]
  },
  "hang": {
   "93d616d1fa63": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -11073,7 +11083,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -11491,6 +11500,7 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -11569,7 +11579,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -12008,7 +12017,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -12372,6 +12380,7 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -12379,6 +12388,7 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -12457,7 +12467,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -12917,7 +12926,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -13348,6 +13356,7 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -13454,7 +13463,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -13756,6 +13764,7 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -13835,7 +13844,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -14072,7 +14080,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "eodoric_drape"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14170,7 +14180,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -14596,6 +14605,7 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -14702,7 +14712,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -15004,12 +15013,15 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "eodoric_drape"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15084,7 +15096,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -15369,6 +15380,7 @@
  },
  "jump": {
   "049aefe03809": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -15479,7 +15491,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -16031,6 +16042,7 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -16109,7 +16121,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -16565,7 +16576,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -16870,29 +16880,34 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "eodoric_drape",
    "shield_tower_daedric"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -16993,7 +17008,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -17313,11 +17327,14 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "eodoric_drape"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17418,7 +17435,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -17648,6 +17664,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -17725,7 +17742,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -18030,6 +18046,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -18107,7 +18124,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -18412,6 +18428,7 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -18490,7 +18507,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -18939,7 +18955,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -19242,12 +19257,14 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -19325,7 +19342,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -19629,7 +19645,9 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "eodoric_drape"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19704,7 +19722,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -19933,7 +19950,9 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "eodoric_drape"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20008,7 +20027,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -20237,7 +20255,9 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "eodoric_drape"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20312,7 +20332,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -20615,7 +20634,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -20842,7 +20860,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "eodoric_drape"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20994,7 +21014,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -21495,6 +21514,7 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -21507,6 +21527,7 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -21585,7 +21606,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -21958,24 +21978,28 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -21988,6 +22012,7 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "eodoric_drape",
    "shield_tower_daedric"
   ],
   "c878f94560f2": [
@@ -22074,7 +22099,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -22521,7 +22545,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -22962,6 +22985,7 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -23108,7 +23132,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -23428,6 +23451,7 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
@@ -23527,7 +23551,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -23853,35 +23876,41 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "thrustpair": {
   "ba269b067388": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
  },
  "twinguard": {
   "418f17242985": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ],
@@ -23979,7 +24008,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -24287,6 +24315,7 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ],
@@ -24384,7 +24413,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -24785,7 +24813,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25091,12 +25118,14 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "eodoric_drape",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
  },
  "vault": {
   "739646c18831": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -25175,7 +25204,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25642,7 +25670,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26068,6 +26095,7 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -26075,6 +26103,7 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "eodoric_drape",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -26178,7 +26207,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26481,7 +26509,9 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "eodoric_drape"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26556,7 +26586,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26890,7 +26919,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -27210,11 +27238,14 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "eodoric_drape",
    "sheath_dagger_steel_l"
   ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "eodoric_drape"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27315,7 +27346,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -27624,7 +27654,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -27971,6 +28000,7 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "eodoric_drape",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
