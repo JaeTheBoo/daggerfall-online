@@ -107,7 +107,9 @@ export const dragonFistFile = (pose, side, set = null) =>
   `${RIDE_FORGE_DIR}DRAGONFIST_${pose}_${side}${set ? `_${set}` : ''}.png`;
 /** Every dragon fist: the leather glove's, then each set's the running hands wear, each pose of each hand. */
 export const dragonFistFiles = () =>
-  [null, ...RUN_SETS].flatMap((set) => RIDE_SIDES.flatMap((side) => DRAGON_FIST_POSES.map((pose) => dragonFistFile(pose, side, set))));
+  [null, ...RUN_SETS].flatMap((set) =>
+    RIDE_SIDES.flatMap((side) => DRAGON_FIST_POSES.map((pose) => dragonFistFile(pose, side, set))),
+  );
 /** The dragon fists' one canvas (fpreins.py `dragon_out`) in the ride eye's texels, 400 across the screen and 200 down:
  *  its size, and its left texel and top row. Centred on the screen's middle, so a right fist turned back is the left. */
 export const DRAGON_FISTS_CANVAS = Object.freeze({ width: 222, height: 33, x: 89, y: 167 });
