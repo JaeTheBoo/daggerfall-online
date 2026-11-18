@@ -363,7 +363,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -400,13 +399,15 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -688,7 +689,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -716,7 +716,8 @@
   "0daf15c0f55d": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1062,7 +1063,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1132,7 +1132,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1536,7 +1537,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1963,7 +1963,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1990,14 +1989,16 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "loincloth_long_plated",
    "priestess_robes",
-   "shield_kite_dwarven"
+   "shield_kite_dwarven",
+   "under_adamantium"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2355,7 +2356,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2383,7 +2383,8 @@
   "180ccb2e8b1c": [
    "loincloth_long_plated",
    "priestess_robes",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2744,7 +2745,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2773,7 +2773,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "bowrun": {
@@ -2781,7 +2782,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "bowwalk": {
@@ -2789,7 +2791,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "braceready": {
@@ -3091,7 +3094,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3117,7 +3119,8 @@
   "d08f839045e3": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "bracerun": {
@@ -3539,7 +3542,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3567,7 +3569,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "braceshot": {
@@ -3869,7 +3872,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3895,14 +3897,16 @@
   "3936cfae159b": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4202,7 +4206,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -4600,7 +4603,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -4636,13 +4638,15 @@
   "627dd737bd49": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4940,7 +4944,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5011,7 +5014,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5428,7 +5432,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5498,7 +5501,8 @@
   "28982d6b37bf": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5873,7 +5877,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5913,7 +5916,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6328,7 +6332,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6878,7 +6881,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6916,7 +6918,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "crouch_walk": {
@@ -6925,7 +6928,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7449,7 +7453,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -7530,7 +7533,8 @@
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "shield_kite_dwarven",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -8095,7 +8099,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8734,7 +8737,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8773,7 +8775,8 @@
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "shield_kite_dwarven",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "gesture": {
@@ -8820,7 +8823,8 @@
   "814695a7e189": [
    "loincloth_long_plated",
    "priestess_robes",
-   "shield_kite_dwarven"
+   "shield_kite_dwarven",
+   "under_adamantium"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9179,7 +9183,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9475,7 +9478,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9500,7 +9502,8 @@
   ],
   "25112e2072c1": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "gunreload": {
@@ -9775,7 +9778,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9800,7 +9802,8 @@
   ],
   "b89ee698a604": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "gunrun": {
@@ -9808,7 +9811,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10201,7 +10205,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10497,7 +10500,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10522,13 +10524,15 @@
   ],
   "f77836a033d4": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10801,7 +10805,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11239,7 +11242,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11267,7 +11269,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "hold": {
@@ -11719,7 +11722,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11746,7 +11748,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "horseidle": {
@@ -12157,7 +12160,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12184,7 +12186,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "horsewalk": {
@@ -12595,7 +12598,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12622,7 +12624,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "hurt": {
@@ -12631,7 +12634,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -13117,7 +13121,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13155,7 +13158,8 @@
   "266baa614b42": [
    "loincloth_long_plated",
    "priestess_robes",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13528,7 +13532,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13833,7 +13836,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13858,7 +13860,8 @@
   ],
   "b93887217c0a": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "idle": {
@@ -14341,7 +14344,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14379,7 +14381,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "idle_bow": {
@@ -14754,7 +14757,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14780,7 +14782,8 @@
   "e47296246b58": [
    "loincloth_long_plated",
    "priestess_robes",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "idle_staff": {
@@ -15064,7 +15067,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -15089,7 +15091,8 @@
   ],
   "e67ed93c4374": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "juggle": {
@@ -15139,7 +15142,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15663,7 +15667,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16195,7 +16198,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16223,14 +16225,16 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "loincloth_long_plated",
    "priestess_robes",
-   "shield_kite_dwarven"
+   "shield_kite_dwarven",
+   "under_adamantium"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16589,7 +16593,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16618,7 +16621,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "overhaft": {
@@ -16626,7 +16630,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "overhilt": {
@@ -16634,14 +16639,16 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "parry": {
@@ -17018,7 +17025,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17054,13 +17060,15 @@
   "56d40d871302": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17358,7 +17366,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17728,7 +17735,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17755,7 +17761,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "pistolreload": {
@@ -18104,7 +18111,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18131,7 +18137,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "pistolrun": {
@@ -18140,7 +18147,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18558,7 +18566,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18587,7 +18594,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18934,7 +18942,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19304,7 +19311,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19331,7 +19337,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "play_flute": {
@@ -19605,7 +19612,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19630,13 +19636,15 @@
   ],
   "e1bf8c687e31": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19908,7 +19916,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19935,7 +19942,8 @@
  "play_recorder": {
   "33c42d861474": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20207,7 +20215,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -20234,7 +20241,8 @@
  "play_tambourine": {
   "042303e85096": [
    "loincloth_long_plated",
-   "priestess_robes"
+   "priestess_robes",
+   "under_adamantium"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20506,7 +20514,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21136,7 +21143,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21175,7 +21181,8 @@
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "shield_kite_dwarven",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "serve": {
@@ -21595,7 +21602,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21623,7 +21629,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "side1h": {
@@ -21631,7 +21638,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "sidehaft": {
@@ -21639,7 +21647,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "sidehilt": {
@@ -21647,14 +21656,16 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "sit": {
@@ -21667,7 +21678,8 @@
   "33e034dc92b3": [
    "loincloth_long_plated",
    "priestess_robes",
-   "shield_kite_dwarven"
+   "shield_kite_dwarven",
+   "under_adamantium"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -22026,7 +22038,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22587,7 +22598,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22625,7 +22635,8 @@
    "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "sweep": {
@@ -22673,7 +22684,8 @@
   "54f75fccfe1d": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23048,7 +23060,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23462,7 +23473,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23498,7 +23508,8 @@
   "3b42e0b50e29": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "thrust1h": {
@@ -23506,7 +23517,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "thrusthaft": {
@@ -23514,7 +23526,8 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "thrusthilt": {
@@ -23522,14 +23535,16 @@
    "loincloth_long_plated",
    "priestess_robes",
    "scabbard_dagger_steel_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "twinguard": {
@@ -23902,7 +23917,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23928,7 +23942,8 @@
   "dcb9f5276167": [
    "loincloth_long_plated",
    "priestess_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "twinmarch": {
@@ -24144,7 +24159,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -24210,7 +24224,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -24303,7 +24316,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -24327,7 +24339,10 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
-   "scabbard_dagger_steel_l"
+   "loincloth_long_plated",
+   "priestess_robes",
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "twinslash": {
@@ -24543,7 +24558,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -24609,7 +24623,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -24702,7 +24715,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -24726,7 +24738,10 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
-   "scabbard_dagger_steel_l"
+   "loincloth_long_plated",
+   "priestess_robes",
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "vault": {
@@ -24922,7 +24937,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -24968,7 +24982,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -25145,7 +25158,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25169,9 +25181,12 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "walk": {
@@ -25398,7 +25413,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25454,7 +25468,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -25656,7 +25669,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25690,14 +25702,20 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
-   "slung_shield_buckler_mithril"
+   "loincloth_long_plated",
+   "priestess_robes",
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25917,7 +25935,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25963,7 +25980,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -26072,7 +26088,6 @@
    "toga_drape",
    "toga_plated",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26289,7 +26304,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26335,7 +26349,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -26379,7 +26392,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26402,7 +26414,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "loincloth_long_plated",
+   "priestess_robes",
+   "under_adamantium"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26628,7 +26644,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26686,7 +26701,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -26780,7 +26794,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26814,7 +26827,10 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
-   "scabbard_dagger_steel_l"
+   "loincloth_long_plated",
+   "priestess_robes",
+   "scabbard_dagger_steel_l",
+   "under_adamantium"
   ]
  },
  "warcry_bow": {
@@ -27036,7 +27052,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -27082,7 +27097,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -27116,7 +27130,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -27139,7 +27152,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "loincloth_long_plated",
+   "priestess_robes",
+   "under_adamantium"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27340,7 +27357,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -27386,7 +27402,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -27539,7 +27554,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -27563,8 +27577,11 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "sheath_bow_long_orcish",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "under_adamantium"
   ]
  }
 }
