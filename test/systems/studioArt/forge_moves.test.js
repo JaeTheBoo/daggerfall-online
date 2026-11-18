@@ -269,8 +269,8 @@ test('FM11: a look\'s strokes hold its hold\'s blows, the thrust standing in for
   assert.ok(blowRecords(own, null).slice(FORGE_MOVES.blowover, FORGE_MOVES.run).every((rec) => rec.stands), 'no hold: every stroke stood in for');
   assert.deepEqual(blowRecords(own.slice(0, 40), '1h'), own.slice(0, 40), 'a list without the strokes as it was');
   assert.deepEqual([113, 116, 120, 122, 123, 124, 125, 126, 127, 128, 115, 129].map((templateIndex) => holdOf({ templateIndex })),
-    ['1h', '1h', '1h', 'hilt', 'hilt', '1h', 'haft', 'haft', '1h', 'haft', null, null],
-    'a dagger, a sword, a mace and a battle axe in one hand; a claymore and a dai-katana on the hilt; a flail, a warhammer and a war axe on the haft; a staff and a bow none');
+    ['1h', '1h', '1h', 'hilt', 'hilt', '1h', 'haft', 'haft', '1h', 'haft', 'staff', null],
+    'a dagger, a sword, a mace and a battle axe in one hand; a claymore and a dai-katana on the hilt; a flail, a warhammer and a war axe on the haft; a staff in both hands; a bow none');
   for (const [t, hands] of Object.entries(WEAPON_HANDS)) {   // the hold follows the hands the game holds a weapon in
     const hold = holdOf({ templateIndex: Number(t) });
     if (hold) assert.equal(hold !== '1h', hands === 'Both', `template ${t} (${hands}) strikes in ${hold}`);
