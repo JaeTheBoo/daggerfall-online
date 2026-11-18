@@ -124,7 +124,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -396,6 +395,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -1134,6 +1134,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "d878784bea18": [
@@ -1418,7 +1419,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -1844,7 +1844,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -1991,6 +1990,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -2000,6 +2000,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "shield_kite_elven",
    "under_dwarven"
   ],
   "a5001c3ffbd0": [
@@ -2291,7 +2292,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -2775,6 +2775,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -2784,6 +2785,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -2793,6 +2795,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -3424,7 +3427,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -3571,6 +3573,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -4365,7 +4368,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4636,6 +4638,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -5016,6 +5019,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "29446f8315d4": [
@@ -5312,7 +5316,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -5502,6 +5505,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -5642,7 +5646,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5919,6 +5922,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "d11249bc916c": [
@@ -6215,7 +6219,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -6506,7 +6509,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -6729,7 +6731,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -6918,19 +6919,23 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "904ebb38b668": [
@@ -7077,7 +7082,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -7300,7 +7304,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -7532,10 +7535,13 @@
  },
  "death": {
   "581a5237ba55": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
+   "shield_kite_elven",
    "under_dwarven"
   ],
   "cf86871f0b4a": [
@@ -7698,7 +7704,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -7914,7 +7919,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -7980,7 +7984,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -8339,7 +8342,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -8555,7 +8557,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -8621,7 +8622,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -8777,10 +8777,13 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
+   "shield_kite_elven",
    "under_dwarven"
   ]
  },
@@ -8831,6 +8834,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "shield_kite_elven",
    "under_dwarven"
   ],
   "af84c8638649": [
@@ -9122,7 +9126,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -9818,6 +9821,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "f60ba0107871": [
@@ -10102,7 +10106,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -11129,7 +11132,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -11276,6 +11278,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -11609,7 +11612,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -11756,6 +11758,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -12047,7 +12050,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -12194,6 +12196,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -12485,7 +12488,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -12632,15 +12634,18 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "980b5b2ee452": [
@@ -12777,7 +12782,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12993,7 +12997,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -14006,7 +14009,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14220,7 +14222,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -14385,10 +14386,12 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -15146,10 +15149,12 @@
  },
  "jump": {
   "51d07517f171": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "d5223caf139a": [
@@ -15296,7 +15301,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -15519,7 +15523,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -16089,7 +16092,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -16236,6 +16238,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -16245,6 +16248,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "shield_kite_elven",
    "under_dwarven"
   ],
   "a6cc1b050d80": [
@@ -16536,7 +16540,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -16637,6 +16640,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -16797,7 +16801,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17068,6 +17071,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -18158,6 +18162,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ],
   "c20c7171abef": [
@@ -18457,7 +18462,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -20734,7 +20738,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -20957,7 +20960,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -21023,7 +21025,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -21190,10 +21191,13 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
+   "shield_kite_elven",
    "under_dwarven"
   ]
  },
@@ -21495,7 +21499,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -21642,6 +21645,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -21656,6 +21660,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -21693,6 +21698,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "shield_kite_elven",
    "under_dwarven"
   ],
   "512c5cf1719b": [
@@ -21984,7 +21990,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -22252,7 +22257,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -22467,7 +22471,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -22646,10 +22649,12 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -22697,6 +22702,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -22837,7 +22843,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -23243,7 +23248,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -23520,6 +23524,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -23538,6 +23543,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -25055,7 +25061,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -25202,6 +25207,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -25340,7 +25346,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25554,7 +25559,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -25719,10 +25723,12 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  },
@@ -26571,7 +26577,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26842,6 +26847,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "flail_silver",
    "formal_cloak_plated_skirted",
    "pauldrons_knights",
    "plain_robes",
@@ -27463,7 +27469,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
-   "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
@@ -27597,6 +27602,7 @@
    "pauldrons_knights",
    "plain_robes",
    "reversible_tunic",
+   "sheath_crossbow_mithril_round",
    "under_dwarven"
   ]
  }
