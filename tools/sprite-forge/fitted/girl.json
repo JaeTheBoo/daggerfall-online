@@ -40,14 +40,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_yoke",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "8797496f46e0": []
+  "8797496f46e0": [
+   "prop_yoke"
+  ]
  },
  "charm": {
   "b410d89c1317": [],
