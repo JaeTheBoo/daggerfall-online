@@ -163431,23 +163431,23 @@
      },
      "idle": {
       "cell": [
-       69,
+       67,
        116
       ],
       "frames": 1,
       "root": [
-       34,
+       31,
        113
       ]
      },
      "idle_bow": {
       "cell": [
-       71,
+       72,
        116
       ],
       "frames": 1,
       "root": [
-       33,
+       38,
        113
       ]
      },
@@ -163465,7 +163465,7 @@
      "jump": {
       "cell": [
        115,
-       127
+       129
       ],
       "frames": 3,
       "root": [
@@ -163486,13 +163486,35 @@
      },
      "march": {
       "cell": [
-       76,
+       77,
        118
       ],
       "frames": 4,
       "root": [
-       36,
+       38,
        113
+      ]
+     },
+     "over1h": {
+      "cell": [
+       87,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       119
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       88,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       119
       ]
      },
      "parry": {
@@ -163519,23 +163541,23 @@
      },
      "pistolready": {
       "cell": [
-       71,
+       72,
        116
       ],
       "frames": 1,
       "root": [
-       35,
+       37,
        114
       ]
      },
      "pistolreload": {
       "cell": [
-       70,
+       71,
        117
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        115
       ]
      },
@@ -163563,23 +163585,23 @@
      },
      "pistolwalk": {
       "cell": [
-       84,
+       77,
        118
       ],
       "frames": 4,
       "root": [
-       42,
+       39,
        113
       ]
      },
      "play_flute": {
       "cell": [
-       71,
+       72,
        117
       ],
       "frames": 4,
       "root": [
-       35,
+       36,
        115
       ]
      },
@@ -163596,23 +163618,23 @@
      },
      "play_recorder": {
       "cell": [
-       73,
-       118
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       116
-      ]
-     },
-     "play_tambourine": {
-      "cell": [
-       70,
+       69,
        118
       ],
       "frames": 4,
       "root": [
        33,
+       116
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       76,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       35,
        116
       ]
      },
@@ -195551,6 +195573,17 @@
       "root": [
        30,
        114
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
       ]
      }
     },
@@ -234406,6 +234439,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -239965,6 +240002,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -243623,6 +243664,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
