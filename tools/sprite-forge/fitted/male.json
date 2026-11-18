@@ -25751,7 +25751,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25783,7 +25782,8 @@
    "sheath_pistolet_l",
    "sheath_thunderlock_gilded",
    "slung_shield_tower_orcish",
-   "sword_mithril"
+   "sword_mithril",
+   "under_mages"
   ]
  },
  "walk_bow": {
@@ -25794,7 +25794,8 @@
    "hair_tied_plated_cloaked",
    "pauldrons_elven",
    "sheath_pistolet_l",
-   "slung_shield_tower_orcish"
+   "slung_shield_tower_orcish",
+   "under_mages"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -26174,7 +26175,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26476,7 +26476,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26493,7 +26492,8 @@
    "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "under_mages"
   ]
  },
  "warcry": {
@@ -26876,7 +26876,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26906,7 +26905,8 @@
    "hair_tied_plated_cloaked",
    "pauldrons_elven",
    "sheath_pistolet_l",
-   "sword_mithril"
+   "sword_mithril",
+   "under_mages"
   ]
  },
  "warcry_bow": {
@@ -27214,7 +27214,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -27231,7 +27230,8 @@
    "challenger_straps",
    "face_hooded",
    "hair_tied_plated_cloaked",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "under_mages"
   ]
  },
  "xbowrun": {
@@ -27638,7 +27638,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -27657,7 +27656,8 @@
    "hair_tied_plated_cloaked",
    "pauldrons_elven",
    "sheath_thunderlock_gilded",
-   "slung_shield_tower_orcish"
+   "slung_shield_tower_orcish",
+   "under_mages"
   ]
  }
 }

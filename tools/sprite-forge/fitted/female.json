@@ -25,7 +25,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -406,6 +405,7 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
@@ -424,7 +424,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -721,11 +720,13 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "boots_ebony",
    "helm_leather"
   ],
   "ce048660c825": [
@@ -742,7 +743,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -1151,7 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1167,7 +1169,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -1427,7 +1428,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -1590,7 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1606,7 +1608,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -1866,7 +1867,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -2042,7 +2042,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -2416,11 +2415,14 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "boots_ebony",
+   "bow_short_ebony",
    "helm_leather"
   ],
   "eb3fa7164734": [
@@ -2437,7 +2439,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -2464,7 +2465,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -2816,21 +2816,31 @@
  },
  "bowready": {
   "07db07a30c64": [
-   "helm_leather"
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
-   "helm_leather"
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
-   "helm_leather"
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "boots_ebony",
    "helm_leather"
   ],
   "b38f981e6d7b": [
@@ -2847,7 +2857,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -3178,7 +3187,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -3455,7 +3463,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -3616,7 +3623,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "braceshot": {
@@ -3634,7 +3643,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -3950,6 +3958,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
@@ -3968,7 +3977,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -4284,11 +4292,13 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "boots_ebony",
    "helm_leather"
   ],
   "b8a335ffad66": [
@@ -4316,7 +4326,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -4721,7 +4730,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -4747,7 +4755,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -5034,6 +5041,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "boots_ebony",
+   "bow_short_ebony",
    "helm_leather"
   ]
  },
@@ -5084,7 +5093,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5100,7 +5111,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -5372,7 +5382,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -5607,7 +5616,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -5997,12 +6005,15 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6018,7 +6029,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -6290,7 +6300,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -6456,7 +6465,10 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l",
+   "sheath_crossbow_dwarven_kite"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6483,7 +6495,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -6715,7 +6726,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -6817,7 +6827,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -7050,7 +7059,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -7282,7 +7290,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -7384,7 +7391,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -7591,7 +7597,10 @@
    "wrap_plated"
   ],
   "459607b2435c": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "dance": {
@@ -7664,7 +7673,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -7690,7 +7698,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -8007,7 +8014,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -8247,7 +8253,10 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
-   "helm_leather"
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "drink": {
@@ -8321,7 +8330,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -8347,7 +8355,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -8664,7 +8671,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -8904,7 +8910,10 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
-   "helm_leather"
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "gesture": {
@@ -8966,7 +8975,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -9341,6 +9349,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
@@ -9359,7 +9368,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -9647,11 +9655,13 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
+   "boots_ebony",
    "helm_leather"
   ],
   "f96851dd4525": [
@@ -9668,7 +9678,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -9971,7 +9980,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -10231,7 +10239,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -10381,11 +10388,14 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "gunshot": {
   "a76691415d96": [
+   "boots_ebony",
    "helm_leather"
   ],
   "d135c4e71513": [
@@ -10402,7 +10412,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -10705,7 +10714,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -10993,12 +11001,15 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "hang": {
   "93d616d1fa63": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11014,7 +11025,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -11286,7 +11296,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -11494,7 +11503,9 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11510,7 +11521,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -11775,7 +11785,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -11951,7 +11960,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -12216,7 +12224,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -12377,12 +12384,16 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12398,7 +12409,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -12663,7 +12673,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -12850,7 +12859,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -13167,7 +13175,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -13353,7 +13360,9 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "hurt_bow": {
@@ -13371,7 +13380,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -13397,7 +13405,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -13760,6 +13767,8 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "boots_ebony",
+   "bow_short_ebony",
    "helm_leather"
   ]
  },
@@ -13778,7 +13787,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -14075,6 +14083,7 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
@@ -14104,7 +14113,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -14419,7 +14427,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -14602,7 +14609,9 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ]
  },
  "idle_bow": {
@@ -14620,7 +14629,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -14646,7 +14654,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -15009,11 +15016,14 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "boots_ebony",
+   "bow_short_ebony",
    "helm_leather"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "boots_ebony",
    "helm_leather"
   ],
   "41709a769c75": [
@@ -15030,7 +15040,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -15374,7 +15383,10 @@
  },
  "jump": {
   "049aefe03809": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l",
+   "sheath_crossbow_dwarven_kite"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15401,7 +15413,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -15633,7 +15644,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -15735,7 +15745,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -16036,7 +16045,9 @@
  },
  "mantle": {
   "2f1995174a91": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16052,7 +16063,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -16324,7 +16334,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -16500,7 +16509,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -16875,27 +16883,33 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
   ]
  },
  "parry": {
@@ -16924,7 +16938,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -17314,11 +17327,14 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
+   "boots_ebony",
+   "bow_short_ebony",
    "helm_leather"
   ],
   "d6099b4fa14d": [
@@ -17335,7 +17351,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -17361,7 +17376,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -17650,6 +17664,7 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "boots_ebony",
    "helm_leather"
   ],
   "db96b8c4c5e6": [
@@ -17666,7 +17681,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -18032,6 +18046,7 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "boots_ebony",
    "helm_leather"
   ],
   "2547201fd6fe": [
@@ -18048,7 +18063,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -18414,7 +18428,9 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
-   "helm_leather"
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18430,7 +18446,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -18705,7 +18720,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -18881,7 +18895,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19245,11 +19258,13 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "boots_ebony",
    "helm_leather"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "boots_ebony",
    "helm_leather"
   ],
   "0f358cb759be": [
@@ -19266,7 +19281,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19631,7 +19645,10 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "boots_ebony",
+   "helm_leather"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19646,7 +19663,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19813,7 +19829,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -19935,7 +19950,10 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "boots_ebony",
+   "helm_leather"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19950,7 +19968,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -20116,7 +20133,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -20239,7 +20255,10 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "boots_ebony",
+   "helm_leather"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20254,7 +20273,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -20420,7 +20438,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -20557,7 +20574,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -20723,7 +20739,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -20844,7 +20859,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "pray": {
   "158e40949829": [],
@@ -20916,7 +20934,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -21112,7 +21129,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -21149,7 +21165,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -21251,7 +21266,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -21501,13 +21515,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l",
+   "sheath_crossbow_dwarven_kite"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21522,7 +21545,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -21688,7 +21710,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -21795,7 +21816,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -21957,16 +21977,29 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "sidehaft": {
-  "4e226b5880a9": []
+  "4e226b5880a9": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -21975,7 +22008,10 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "boots_ebony",
+   "helm_leather"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21990,7 +22026,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -22166,7 +22201,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -22438,7 +22472,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -22624,7 +22657,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -22755,7 +22787,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -22951,7 +22982,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
+  ]
  },
  "sweep": {
   "253bf29edd19": [],
@@ -23024,7 +23059,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -23210,7 +23244,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -23414,7 +23447,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23442,7 +23478,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -23628,7 +23663,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -23838,22 +23872,42 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
+  ]
  },
  "twinguard": {
-  "418f17242985": [],
+  "418f17242985": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
+  ],
   "45db4e744eaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23868,7 +23922,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -24054,7 +24107,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -24091,7 +24143,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -24257,7 +24308,11 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24272,7 +24327,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -24458,7 +24512,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -24495,7 +24548,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -24675,7 +24727,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -24861,7 +24912,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -24898,7 +24948,6 @@
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
-   "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
@@ -25062,10 +25111,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "boots_ebony",
+   "helm_leather",
+   "mace_iron_l"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25080,7 +25137,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25246,7 +25302,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -25353,7 +25408,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -25540,7 +25594,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25726,7 +25779,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -25856,7 +25908,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -26038,10 +26089,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26056,7 +26115,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -26082,7 +26140,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -26248,7 +26305,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -26447,7 +26503,10 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "boots_ebony",
+   "helm_leather"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26462,7 +26521,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -26628,7 +26686,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -26786,7 +26843,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -26972,7 +27028,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -27176,10 +27231,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "boots_ebony",
+   "helm_leather"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "boots_ebony",
+   "bow_short_ebony",
+   "helm_leather"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27194,7 +27256,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -27220,7 +27281,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -27386,7 +27446,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -27523,7 +27582,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -27695,7 +27753,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -27790,7 +27847,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -27937,6 +27993,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "boots_ebony",
+   "helm_leather",
+   "sheath_crossbow_dwarven_kite"
+  ]
  }
 }
