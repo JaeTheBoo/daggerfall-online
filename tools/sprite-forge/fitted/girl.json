@@ -1,7 +1,6 @@
 {
  "beg": {
   "5812304518e0": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -10,6 +9,7 @@
    "vest"
   ],
   "6743da4ee222": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -27,7 +27,6 @@
  },
  "carry": {
   "2895cbfc5eb8": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -37,6 +36,7 @@
    "vest"
   ],
   "8797496f46e0": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -53,6 +53,7 @@
  },
  "charm": {
   "b410d89c1317": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -68,7 +69,6 @@
    "shirt_short_round"
   ],
   "f7f758153b4d": [
-   "belt",
    "boots",
    "flute",
    "formal_eodoric",
@@ -80,6 +80,7 @@
  },
  "dance": {
   "24fa2128580c": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -94,7 +95,6 @@
    "shirt_short_round"
   ],
   "6a7d6c063f34": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -105,6 +105,7 @@
  },
  "drink": {
   "04dc5c648313": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -119,7 +120,6 @@
    "shirt_short_round"
   ],
   "d8974a9ed18d": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -131,7 +131,6 @@
  },
  "gesture": {
   "0b5e785ec06e": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -140,6 +139,7 @@
    "vest"
   ],
   "4333bd2314da": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -156,7 +156,6 @@
  },
  "hold": {
   "7e98457dc3e2": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -165,6 +164,7 @@
    "vest"
   ],
   "89ee4630a498": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -182,7 +182,6 @@
  },
  "horseidle": {
   "33f06b1d6b87": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -191,6 +190,7 @@
    "vest"
   ],
   "f1c33cbc7976": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -207,6 +207,7 @@
  },
  "idle": {
   "85cfbe5bfb25": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -221,7 +222,6 @@
    "shirt_short_round"
   ],
   "b5840a7f5769": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -232,7 +232,6 @@
  },
  "juggle": {
   "6d0459318771": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -241,6 +240,7 @@
    "vest"
   ],
   "d9745b8e512d": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -258,7 +258,6 @@
  },
  "kneel": {
   "d1ca70b71e73": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -267,6 +266,7 @@
    "vest"
   ],
   "ef0331cc3dda": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -283,7 +283,6 @@
  },
  "lean_cane": {
   "20adeb7c9862": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -293,6 +292,7 @@
    "vest"
   ],
   "9a77f8545618": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -309,6 +309,7 @@
  },
  "play_flute": {
   "3079dff2217e": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -323,7 +324,6 @@
    "shirt_short_round"
   ],
   "97cfd87a3208": [
-   "belt",
    "boots",
    "flute",
    "formal_eodoric",
@@ -335,7 +335,6 @@
  },
  "play_lute": {
   "4394cbfbf1eb": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -344,6 +343,7 @@
    "vest"
   ],
   "e8e861fc4ace": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -361,6 +361,7 @@
  },
  "play_recorder": {
   "a14fa4797dd8": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -376,7 +377,6 @@
    "shirt_short_round"
   ],
   "ea37923ffff4": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -387,6 +387,7 @@
  },
  "play_tambourine": {
   "02f2b98447dc": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -402,7 +403,6 @@
    "tambourine"
   ],
   "f6f8b8934f0c": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -413,6 +413,7 @@
  },
  "pray": {
   "86eb0b4918f1": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -427,7 +428,6 @@
    "shirt_short_round"
   ],
   "c3481ed17786": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -438,7 +438,6 @@
  },
  "smith": {
   "11ccb656b93d": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -447,6 +446,7 @@
    "vest"
   ],
   "e6961995d310": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -465,7 +465,6 @@
  },
  "sweep": {
   "29b8727c5238": [
-   "belt",
    "boots",
    "formal_eodoric",
    "long_skirt",
@@ -474,6 +473,7 @@
    "vest"
   ],
   "b5213e949d2c": [
+   "belt",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
