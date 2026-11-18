@@ -110,7 +110,6 @@
  "drink": {
   "47b6b2fbb84b": [
    "belt",
-   "prop_bottle",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -128,6 +127,7 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
+   "prop_bottle",
    "shoes",
    "short_tunic",
    "short_tunic_drape",
@@ -406,7 +406,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
-   "tambourine",
    "vest"
   ],
   "bfca25cdd47c": [
@@ -424,7 +423,8 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots"
+   "tall_boots",
+   "tambourine"
   ]
  },
  "pray": {
