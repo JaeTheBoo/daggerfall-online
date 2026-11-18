@@ -161724,6 +161724,17 @@
        111
       ]
      },
+     "overhaft": {
+      "cell": [
+       96,
+       144
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       140
+      ]
+     },
      "run": {
       "cell": [
        116,
@@ -161733,6 +161744,17 @@
       "root": [
        69,
        97
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       104,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       55,
+       108
       ]
      },
      "spell": {
@@ -161765,6 +161787,17 @@
       "frames": 6,
       "root": [
        75,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       117,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       69,
        109
       ]
      },
@@ -206382,6 +206415,17 @@
      }
     },
     "sheath_crossbow_steel_kite": {
+     "bowrun": {
+      "cell": [
+       95,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       100
+      ]
+     },
      "crouch_idle": {
       "cell": [
        87,
@@ -235018,10 +235062,13 @@
      "thrust",
      "chop",
      "swing2h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "flail_iron": [
      "walk",
@@ -247634,6 +247681,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolrun",
      "bracerun",
@@ -247648,8 +247697,9 @@
      "mantle",
      "vault",
      "cast",
-     "benchidle",
-     "benchdrive"
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "sheath_crossbow_steel_round": [
      "walk",
@@ -249073,12 +249123,12 @@
      "run"
     ],
     "shield_buckler_dwarven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_buckler_ebony": [

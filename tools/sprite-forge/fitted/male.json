@@ -120,7 +120,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -396,6 +395,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -1134,7 +1134,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1426,7 +1427,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -1852,7 +1852,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -1991,7 +1990,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "block": {
@@ -2000,7 +2000,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "shield_buckler_dwarven"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2277,7 +2278,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -2775,7 +2775,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "bowrun": {
@@ -2784,7 +2785,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "bowwalk": {
@@ -2793,7 +2795,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "braceready": {
@@ -3432,7 +3435,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -3571,7 +3573,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "braceshot": {
@@ -4361,7 +4364,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -4636,6 +4638,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -5016,7 +5019,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5320,7 +5324,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -5502,6 +5505,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -5638,7 +5642,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -5919,7 +5922,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6223,7 +6227,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -6502,7 +6505,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -6737,7 +6739,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -6918,20 +6919,24 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7073,7 +7078,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -7308,7 +7312,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -7532,11 +7535,14 @@
  },
  "death": {
   "581a5237ba55": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite",
+   "shield_buckler_dwarven"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7694,7 +7700,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -7922,7 +7927,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -7966,7 +7970,6 @@
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -8335,7 +8338,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -8563,7 +8565,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -8607,7 +8608,6 @@
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -8777,11 +8777,14 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite",
+   "shield_buckler_dwarven"
   ]
  },
  "gesture": {
@@ -8831,7 +8834,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "shield_buckler_dwarven"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9108,7 +9112,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -9818,7 +9821,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10110,7 +10114,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11137,7 +11140,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11276,7 +11278,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "hold": {
@@ -11617,7 +11620,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11756,7 +11758,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "horseidle": {
@@ -12055,7 +12058,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -12194,7 +12196,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "horsewalk": {
@@ -12493,7 +12496,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -12632,16 +12634,19 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12773,7 +12778,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -13001,7 +13005,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -14002,7 +14005,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -14228,7 +14230,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -14385,11 +14386,13 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "idle_bow": {
@@ -15146,11 +15149,13 @@
  },
  "jump": {
   "51d07517f171": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15292,7 +15297,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -15527,7 +15531,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -16097,7 +16100,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -16236,7 +16238,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "march": {
@@ -16245,7 +16248,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "shield_buckler_dwarven"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16522,7 +16526,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -16637,6 +16640,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -16793,7 +16797,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -17068,6 +17071,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -18158,7 +18162,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18465,7 +18470,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -20730,7 +20734,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -20965,7 +20968,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -21009,7 +21011,6 @@
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -21190,11 +21191,14 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite",
+   "shield_buckler_dwarven"
   ]
  },
  "serve": {
@@ -21503,7 +21507,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -21642,7 +21645,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "side1h": {
@@ -21656,6 +21660,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -21693,7 +21698,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "shield_buckler_dwarven"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21970,7 +21976,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -22248,7 +22253,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -22475,7 +22479,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -22646,11 +22649,13 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "sweep": {
@@ -22697,6 +22702,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -22833,7 +22839,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -23239,7 +23244,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -23520,6 +23524,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -23538,6 +23543,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -25063,7 +25069,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -25202,7 +25207,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "walk": {
@@ -25336,7 +25342,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -25562,7 +25567,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -25719,11 +25723,13 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  },
  "walk_bow": {
@@ -26567,7 +26573,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -26842,6 +26847,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "flail_elven",
    "formal_cloak_hooded_plated",
    "greaves_knights",
    "helm_mithril",
@@ -27471,7 +27477,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -27597,7 +27602,8 @@
    "greaves_knights",
    "helm_mithril",
    "loincloth",
-   "priest_robes"
+   "priest_robes",
+   "sheath_crossbow_steel_kite"
   ]
  }
 }
