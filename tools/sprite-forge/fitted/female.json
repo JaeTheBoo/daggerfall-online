@@ -31,7 +31,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -249,7 +248,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -404,7 +402,9 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
@@ -430,7 +430,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -638,7 +637,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -721,12 +719,16 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ],
@@ -750,7 +752,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -978,7 +979,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -1151,7 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -1176,7 +1178,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1384,7 +1385,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -1590,7 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -1615,7 +1617,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1823,7 +1824,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2048,7 +2048,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2276,7 +2275,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2414,14 +2412,18 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "shield_buckler_orcish",
    "sword"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ],
@@ -2445,7 +2447,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2680,7 +2681,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2816,28 +2816,36 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "slung_shield_buckler_silver"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "slung_shield_buckler_silver"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "slung_shield_buckler_silver"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l"
   ],
   "b38f981e6d7b": [
@@ -2860,7 +2868,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3068,7 +3075,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3190,7 +3196,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3398,7 +3403,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3619,7 +3623,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -3646,7 +3652,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3854,7 +3859,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3955,7 +3959,9 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l"
   ]
  },
@@ -3980,7 +3986,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4188,7 +4193,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -4289,13 +4293,17 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ],
@@ -4330,7 +4338,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4568,7 +4575,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -4733,7 +4739,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4967,7 +4972,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -5040,7 +5044,9 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "carry": {
@@ -5090,7 +5096,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -5115,7 +5123,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5323,7 +5330,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -5619,7 +5625,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5857,7 +5862,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -6001,14 +6005,18 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -6033,7 +6041,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6241,7 +6248,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -6462,8 +6468,10 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -6500,7 +6508,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6757,7 +6764,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -7062,7 +7068,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -7319,7 +7324,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -7592,8 +7596,10 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -7676,7 +7682,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -7940,7 +7945,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -8248,7 +8252,9 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "shield_buckler_orcish",
@@ -8333,7 +8339,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8597,7 +8602,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -8905,7 +8909,9 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "shield_buckler_orcish",
@@ -8978,7 +8984,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9206,7 +9211,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9345,7 +9349,9 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "shield_buckler_orcish",
    "sword"
   ]
@@ -9371,7 +9377,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9579,7 +9584,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9653,12 +9657,16 @@
    "wrap_plated"
   ],
   "8393703d9070": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9680,7 +9688,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9888,7 +9895,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -9983,7 +9989,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10191,7 +10196,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10385,14 +10389,18 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "slung_shield_buckler_silver"
   ]
  },
  "gunshot": {
   "a76691415d96": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10414,7 +10422,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10622,7 +10629,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10717,7 +10723,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10925,7 +10930,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -10999,12 +11003,16 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "hang": {
   "93d616d1fa63": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -11029,7 +11037,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11237,7 +11244,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -11500,7 +11506,9 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -11525,7 +11533,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11738,7 +11745,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -11963,7 +11969,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12176,7 +12181,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -12380,7 +12384,9 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -12388,7 +12394,9 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -12413,7 +12421,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12626,7 +12633,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -12862,7 +12868,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13100,7 +13105,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -13355,7 +13359,9 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -13383,7 +13389,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13617,7 +13622,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -13764,7 +13768,9 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
@@ -13790,7 +13796,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13998,7 +14003,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -14081,7 +14085,9 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "idle": {
@@ -14116,7 +14122,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14354,7 +14359,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -14604,7 +14608,9 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -14632,7 +14638,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14866,7 +14871,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -15013,14 +15017,18 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15042,7 +15050,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15250,7 +15257,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -15380,8 +15386,10 @@
  },
  "jump": {
   "049aefe03809": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -15418,7 +15426,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15675,7 +15682,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -16042,7 +16048,9 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -16067,7 +16075,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16275,7 +16282,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -16512,7 +16518,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16740,7 +16745,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -16879,14 +16883,18 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "shield_buckler_orcish",
    "sword"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -16894,14 +16902,18 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -16909,8 +16921,10 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
@@ -16947,7 +16961,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17185,7 +17198,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -17329,14 +17341,18 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17358,7 +17374,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17592,7 +17607,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -17667,7 +17681,9 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ],
@@ -17691,7 +17707,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17899,7 +17914,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18049,7 +18063,9 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ],
@@ -18073,7 +18089,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18281,7 +18296,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18431,7 +18445,9 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -18456,7 +18472,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18664,7 +18679,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18904,7 +18918,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19112,7 +19125,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19260,14 +19272,18 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ],
@@ -19291,7 +19307,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19499,7 +19514,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19649,7 +19663,9 @@
  },
  "play_flute": {
   "211591fc0fe7": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19671,7 +19687,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19880,7 +19895,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19954,7 +19968,9 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -19976,7 +19992,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20185,7 +20200,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -20259,7 +20273,9 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20281,7 +20297,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20489,7 +20504,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -20583,7 +20597,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20791,7 +20804,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -20864,7 +20876,9 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ]
  },
  "pray": {
@@ -20943,7 +20957,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21200,7 +21213,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -21516,8 +21528,10 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "shield_buckler_orcish",
@@ -21530,7 +21544,9 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
@@ -21555,7 +21571,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21763,7 +21778,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -21981,7 +21995,9 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -21989,14 +22005,18 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -22004,8 +22024,10 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "boots_leather",
    "formal_eodoric_plated",
    "mace_mithril_l",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
@@ -22018,7 +22040,9 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "shield_buckler_orcish",
    "sword"
   ],
@@ -22042,7 +22066,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22270,7 +22293,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -22487,7 +22509,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22725,7 +22746,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -22990,7 +23010,9 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_crossbow_elven_tower",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
@@ -23074,7 +23096,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23312,7 +23333,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -23456,7 +23476,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
@@ -23493,7 +23515,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23731,7 +23752,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -23881,14 +23901,18 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "sword"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -23896,14 +23920,18 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "boots_leather",
    "formal_eodoric_plated",
+   "pauldrons_orcish",
    "sheath_dagger_silver_l",
    "slung_shield_buckler_silver",
    "sword"
@@ -23911,12 +23939,22 @@
  },
  "thrustpair": {
   "ba269b067388": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "mace_mithril_l",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "sword"
   ]
  },
  "twinguard": {
   "418f17242985": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "mace_mithril_l",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "sword"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -23938,7 +23976,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24156,7 +24193,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -24186,7 +24222,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -24240,7 +24275,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -24265,7 +24299,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -24321,7 +24354,12 @@
  },
  "twinmarch": {
   "6425ad663d78": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "mace_mithril_l",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "sword"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24343,7 +24381,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24561,7 +24598,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -24591,7 +24627,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -24645,7 +24680,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -24670,7 +24704,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -24745,7 +24778,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24963,7 +24995,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -24993,7 +25024,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25047,7 +25077,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -25072,7 +25101,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -25126,12 +25154,22 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "mace_mithril_l",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "sword"
   ]
  },
  "vault": {
   "739646c18831": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_dagger_silver_l",
+   "slung_shield_buckler_silver"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25153,7 +25191,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25361,7 +25398,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25426,7 +25462,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -25464,7 +25499,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -25509,7 +25543,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -25612,7 +25645,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25850,7 +25882,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25928,7 +25959,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -25966,7 +25996,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -26011,7 +26040,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -26052,7 +26080,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -26104,12 +26131,22 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_dagger_silver_l",
+   "slung_shield_buckler_silver",
+   "sword"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "slung_shield_buckler_silver"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26131,7 +26168,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26365,7 +26401,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26411,7 +26446,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -26442,7 +26476,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -26516,7 +26549,9 @@
  },
  "walk_staff": {
   "196824d3de6d": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26538,7 +26573,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26746,7 +26780,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26861,7 +26894,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -27099,7 +27131,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -27155,7 +27186,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -27191,7 +27221,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -27245,12 +27274,18 @@
    "wrap_plated"
   ],
   "b8929402b311": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish",
+   "sheath_dagger_silver_l",
+   "sword"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27272,7 +27307,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -27506,7 +27540,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -27600,7 +27633,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -27814,7 +27846,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -27867,7 +27898,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -27937,7 +27967,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -28008,7 +28037,11 @@
    "wrap_plated"
   ],
   "8283b346749b": [
-   "formal_eodoric_plated"
+   "boots_leather",
+   "formal_eodoric_plated",
+   "pauldrons_orcish",
+   "sheath_crossbow_elven_tower",
+   "slung_shield_buckler_silver"
   ]
  }
 }
