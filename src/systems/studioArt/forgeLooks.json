@@ -19318,24 +19318,35 @@
      },
      "play_tambourine": {
       "cell": [
-       71,
+       77,
        114
       ],
       "frames": 4,
       "root": [
-       34,
+       39,
        112
       ]
      },
-     "run": {
+     "side1h": {
       "cell": [
-       91,
-       107
+       93,
+       113
       ],
-      "frames": 4,
+      "frames": 9,
       "root": [
-       45,
-       101
+       43,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       96,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       110
       ]
      },
      "slash": {
@@ -19351,46 +19362,46 @@
      },
      "swing2h": {
       "cell": [
-       77,
+       76,
        113
       ],
       "frames": 6,
       "root": [
-       37,
+       38,
        109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       105,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       100,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       110
       ]
      },
      "twinmarch": {
       "cell": [
-       71,
+       74,
        115
       ],
       "frames": 4,
       "root": [
        35,
        110
-      ]
-     },
-     "twinslash": {
-      "cell": [
-       75,
-       113
-      ],
-      "frames": 6,
-      "root": [
-       37,
-       109
-      ]
-     },
-     "vault": {
-      "cell": [
-       106,
-       108
-      ],
-      "frames": 4,
-      "root": [
-       53,
-       102
       ]
      }
     },
@@ -104002,9 +104013,15 @@
      "chop",
      "swing2h",
      "over1h",
+     "side1h",
+     "thrust1h",
      "overhaft",
+     "sidehaft",
      "overhilt",
+     "sidehilt",
      "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
