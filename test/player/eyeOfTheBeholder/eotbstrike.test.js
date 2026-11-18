@@ -32,6 +32,15 @@ const drawnLooks = () => {
   }
   return looks;
 };
+/** The index with no blow drawn: each body's blows left out of its animations and its layers. */
+const undrawnLooks = () => {
+  const looks = structuredClone(LOOKS);
+  for (const body of Object.values(looks.bodies)) {
+    for (const move of BLOWS) delete body.anims[move];
+    for (const [layer, anims] of Object.entries(body.layers)) body.layers[layer] = anims.filter((/** @type {string} */ a) => !BLOWS.includes(a));
+  }
+  return looks;
+};
 
 test('STRIKE1: a melee clip\'s blow runs over the weapon\'s five frames, whatever its stroke\'s length; any other clip none', () => {
   const clip = { table: 'AttackMelee', frames: [3, 4, 5], i: 0, timer: 0, interval: 1 / 3 };
@@ -73,8 +82,9 @@ test('STRIKE3: a dressed blow plays the swing\'s stroke in the weapon\'s hold wh
   assert.equal(personRecord(sword, 'AttackMelee', 2, { stroke: 'over' }), null, 'no blow running: the swing\'s record');
   const shielded = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }), { looks });
   assert.equal(anim(shielded, 'side'), null, 'a shield keeps its cut');
-  const undrawn = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
-  assert.equal(undrawn.own[FORGE_MOVES.blowover].stands, 'blowover', 'the studio as it stands: the thrust stands in');
+  assert.equal(anim(personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword })), 'over'), 'over1h', 'the studio as it stands draws them');
+  const undrawn = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { looks: undrawnLooks() });
+  assert.equal(undrawn.own[FORGE_MOVES.blowover].stands, 'blowover', 'no blow drawn: the thrust stands in');
   assert.equal(anim(undrawn, 'over'), null, 'so the swing\'s record plays, as before');
 });
 
