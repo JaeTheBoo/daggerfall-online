@@ -118,6 +118,7 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
+   "prop_bottle",
    "shirt_long_round",
    "shirt_short_round",
    "tall_boots",
@@ -125,7 +126,6 @@
   ],
   "d8974a9ed18d": [
    "boots",
-   "prop_bottle",
    "shoes"
   ]
  },
