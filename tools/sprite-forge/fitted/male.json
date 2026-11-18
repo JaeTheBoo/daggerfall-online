@@ -24143,7 +24143,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -24268,7 +24267,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -24327,7 +24325,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
-   "scabbard_sword_l"
+   "loincloth_long_drape",
+   "scabbard_sword_l",
+   "strapless_dress"
   ]
  },
  "twinslash": {
@@ -24542,7 +24542,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -24667,7 +24666,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -24726,7 +24724,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
-   "scabbard_sword_l"
+   "loincloth_long_drape",
+   "scabbard_sword_l",
+   "strapless_dress"
   ]
  },
  "vault": {
@@ -24921,7 +24921,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -25134,7 +25133,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -25169,9 +25167,11 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "loincloth_long_drape",
    "scabbard_sword_l",
    "sheath_bow_long_ebony",
-   "slung_shield_buckler_dwarven"
+   "slung_shield_buckler_dwarven",
+   "strapless_dress"
   ]
  },
  "walk": {
@@ -25397,7 +25397,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -25633,7 +25632,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -25690,14 +25688,18 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "loincloth_long_drape",
    "scabbard_sword_l",
    "sheath_bow_long_ebony",
-   "slung_shield_buckler_dwarven"
+   "slung_shield_buckler_dwarven",
+   "strapless_dress"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
-   "slung_shield_buckler_dwarven"
+   "loincloth_long_drape",
+   "slung_shield_buckler_dwarven",
+   "strapless_dress"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25916,7 +25918,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -26060,7 +26061,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -26288,7 +26288,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -26368,7 +26367,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -26402,7 +26400,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "loincloth_long_drape",
+   "strapless_dress"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26627,7 +26628,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -26755,7 +26755,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -26814,7 +26813,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
-   "scabbard_sword_l"
+   "loincloth_long_drape",
+   "scabbard_sword_l",
+   "strapless_dress"
   ]
  },
  "warcry_bow": {
@@ -27035,7 +27036,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -27105,7 +27105,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -27139,7 +27138,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "loincloth_long_drape",
+   "strapless_dress"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27339,7 +27341,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -27528,7 +27529,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -27563,8 +27563,10 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "loincloth_long_drape",
    "sheath_bow_long_ebony",
-   "slung_shield_buckler_dwarven"
+   "slung_shield_buckler_dwarven",
+   "strapless_dress"
   ]
  }
 }
