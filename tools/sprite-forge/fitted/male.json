@@ -13589,7 +13589,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -13801,8 +13800,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -13862,7 +13859,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13908,7 +13909,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -14151,8 +14151,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -14382,7 +14380,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bec2f92506de": []
+  "bec2f92506de": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "idle_bow": {
   "ce2e2d8384a1": [
@@ -14437,7 +14439,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -14656,8 +14657,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -14782,7 +14781,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e47296246b58": []
+  "e47296246b58": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "idle_staff": {
   "8579bc792d24": [
@@ -14817,7 +14820,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -15029,8 +15031,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -15090,7 +15090,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15120,7 +15124,6 @@
    "priest_robes",
    "priest_robes_drape",
    "prop_balls",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -15131,10 +15134,16 @@
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "sandals"
+  ]
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15178,7 +15187,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -15441,8 +15449,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -15697,7 +15703,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "sandals"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15724,7 +15732,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -15737,7 +15744,9 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "sandals"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15765,7 +15774,6 @@
    "priest_robes",
    "priest_robes_drape",
    "prop_cane",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -15813,7 +15821,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -16026,8 +16033,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -16222,10 +16227,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16258,7 +16271,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -16490,8 +16502,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
@@ -16611,16 +16621,32 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "parry": {
   "2de141161334": [
@@ -16666,7 +16692,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -16910,8 +16935,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -17032,10 +17055,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17088,7 +17119,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -17307,8 +17337,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -17391,7 +17419,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -17605,8 +17632,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -17731,7 +17756,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -17766,7 +17795,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -17980,8 +18008,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -18106,10 +18132,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18142,7 +18176,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -18357,8 +18390,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -18556,7 +18587,11 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18589,7 +18624,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -18803,8 +18837,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -18963,7 +18995,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -19177,8 +19208,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -19303,7 +19332,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19338,7 +19371,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -19551,8 +19583,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -19601,10 +19631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19637,7 +19675,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -19850,8 +19887,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -19902,7 +19937,11 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19935,7 +19974,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -20148,8 +20186,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -20200,7 +20236,11 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20233,7 +20273,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -20445,8 +20484,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -20498,7 +20535,9 @@
   ]
  },
  "pray": {
-  "2e550719b1cd": [],
+  "2e550719b1cd": [
+   "sandals"
+  ],
   "a458491efa02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20525,7 +20564,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -20581,7 +20619,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -20844,8 +20881,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -21142,7 +21177,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21180,7 +21219,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -21393,8 +21431,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -21589,13 +21625,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "side1h": {
-  "c27d47649a7a": []
+  "c27d47649a7a": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "sidehaft": {
-  "d02d7ad1c8f4": []
+  "d02d7ad1c8f4": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "sidehilt": {
   "e414f8b9b042": []
