@@ -17376,7 +17376,7 @@
      },
      "gunwalk": {
       "cell": [
-       69,
+       72,
        119
       ],
       "frames": 4,
@@ -17387,45 +17387,45 @@
      },
      "hang": {
       "cell": [
-       62,
+       59,
        138
       ],
       "frames": 1,
       "root": [
-       31,
+       27,
        136
       ]
      },
      "horsegallop": {
       "cell": [
-       76,
+       73,
        117
       ],
       "frames": 8,
       "root": [
-       38,
+       37,
        160
       ]
      },
      "horseidle": {
       "cell": [
-       69,
+       70,
        108
       ],
       "frames": 1,
       "root": [
-       34,
+       35,
        159
       ]
      },
      "horsewalk": {
       "cell": [
-       69,
+       71,
        110
       ],
       "frames": 8,
       "root": [
-       34,
+       36,
        160
       ]
      },
@@ -17442,23 +17442,23 @@
      },
      "idle": {
       "cell": [
-       65,
+       70,
        118
       ],
       "frames": 1,
       "root": [
-       32,
+       35,
        115
       ]
      },
      "idle_bow": {
       "cell": [
-       68,
+       66,
        118
       ],
       "frames": 1,
       "root": [
-       32,
+       33,
        115
       ]
      },
@@ -17497,13 +17497,35 @@
      },
      "march": {
       "cell": [
-       70,
+       73,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       35,
        114
+      ]
+     },
+     "over1h": {
+      "cell": [
+       85,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       120
+      ]
+     },
+     "overpair": {
+      "cell": [
+       80,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       117
       ]
      },
      "parry": {
@@ -17541,12 +17563,12 @@
      },
      "pistolreload": {
       "cell": [
-       75,
+       68,
        119
       ],
       "frames": 4,
       "root": [
-       40,
+       35,
        117
       ]
      },
@@ -17579,18 +17601,18 @@
       ],
       "frames": 4,
       "root": [
-       39,
+       38,
        114
       ]
      },
      "play_flute": {
       "cell": [
-       71,
+       74,
        119
       ],
       "frames": 4,
       "root": [
-       35,
+       37,
        117
       ]
      },
@@ -17607,12 +17629,12 @@
      },
      "play_recorder": {
       "cell": [
-       71,
+       64,
        119
       ],
       "frames": 4,
       "root": [
-       35,
+       32,
        117
       ]
      },
@@ -103786,6 +103808,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
