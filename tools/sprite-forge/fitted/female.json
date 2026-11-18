@@ -3687,6 +3687,9 @@
    "wrap_plated"
   ]
  },
+ "bowshotwalk": {
+  "c59c772f4648": []
+ },
  "bowwalk": {
   "7a31f275bae1": [
    "anticlere_surcoat",
@@ -5248,6 +5251,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "braceshotwalk": {
+  "031e3dc6e007": []
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6821,6 +6827,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "castwalk": {
+  "c9f212f442d5": []
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11221,6 +11230,9 @@
    "wrap_plated"
   ]
  },
+ "gunreloadwalk": {
+  "75d71d2fed2d": []
+ },
  "gunrun": {
   "9c0b72d67fb4": [
    "anticlere_surcoat",
@@ -11950,6 +11962,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "gunshotwalk": {
+  "ad493a83522c": []
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18537,9 +18552,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "8f6c7e0819a5": []
+ },
+ "over1hwalk": {
+  "ded6ce8f83d5": []
  },
  "overhaft": {
+  "04341cc1f228": [],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18959,6 +18979,9 @@
    "wrap_plated"
   ]
  },
+ "overhaftwalk": {
+  "4e77f2607e51": []
+ },
  "overhilt": {
   "ab75e977bfd0": [
    "anticlere_surcoat",
@@ -19357,9 +19380,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "ef2ff904038b": []
+ },
+ "overhiltwalk": {
+  "3faccb6dd5ad": []
  },
  "overpair": {
+  "02fa662b0db9": [],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19767,6 +19795,15 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "overpairwalk": {
+  "47a95202ce3c": []
+ },
+ "overstaff": {
+  "f6051122d146": []
+ },
+ "overstaffwalk": {
+  "64547b93c5d2": []
  },
  "parry": {
   "b1616d17b971": [
@@ -21274,6 +21311,9 @@
    "wrap_plated"
   ]
  },
+ "pistolreloadwalk": {
+  "d7cdf8761ba2": []
+ },
  "pistolrun": {
   "8e1e5db8dc53": [
    "anticlere_surcoat",
@@ -22105,6 +22145,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "pistolshotwalk": {
+  "d2a4dbf644be": []
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25235,7 +25278,11 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "9efcd7cca05c": []
+ },
+ "side1hwalk": {
+  "258d3a70837a": []
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25655,7 +25702,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "d3b504723ad2": []
+ },
+ "sidehaftwalk": {
+  "64b73d1d41d0": []
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -26055,9 +26106,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "e3f176735051": []
+ },
+ "sidehiltwalk": {
+  "75470b4f0e86": []
  },
  "sidepair": {
+  "34a7991f1a95": [],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26465,6 +26521,15 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "sidepairwalk": {
+  "9453161c6ca7": []
+ },
+ "sidestaff": {
+  "a2400fa2c5f5": []
+ },
+ "sidestaffwalk": {
+  "b0e20a91d88e": []
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28333,6 +28398,7 @@
   ]
  },
  "thrust1h": {
+  "a9125fbf208c": [],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28764,7 +28830,11 @@
    "wrap_plated"
   ]
  },
+ "thrust1hwalk": {
+  "dc4429f43781": []
+ },
  "thrusthaft": {
+  "3f9e28a9dfbc": [],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29184,6 +29254,9 @@
    "wrap_plated"
   ]
  },
+ "thrusthaftwalk": {
+  "9edd5e2f12fb": []
+ },
  "thrusthilt": {
   "148c78b8c301": [
    "anticlere_surcoat",
@@ -29582,9 +29655,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "b91cf0bd36cd": []
+ },
+ "thrusthiltwalk": {
+  "28ceeb9a1c99": []
  },
  "thrustpair": {
+  "39919256afd2": [],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29992,6 +30070,15 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "thrustpairwalk": {
+  "40e071e19711": []
+ },
+ "thruststaff": {
+  "a3520abe6ef8": []
+ },
+ "thruststaffwalk": {
+  "dbdc37e5f6f1": []
  },
  "twinguard": {
   "418f17242985": [
