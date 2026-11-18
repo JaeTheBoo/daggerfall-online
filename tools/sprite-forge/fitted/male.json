@@ -145,7 +145,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -398,6 +397,7 @@
   ],
   "cebaebe4a313": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "8475f7f25435": [
@@ -532,7 +533,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ],
@@ -852,7 +853,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -1258,7 +1259,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -1685,7 +1685,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -1988,6 +1987,7 @@
   ],
   "39ee7b401808": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "shield_tower_mithril"
   ],
@@ -2133,7 +2134,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "slung_shield_round_plain"
   ],
@@ -2536,7 +2537,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -2771,6 +2771,7 @@
  "bowready": {
   "7848f70a50b7": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -2779,6 +2780,7 @@
  "bowrun": {
   "7c09077ebf27": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -2787,6 +2789,7 @@
  "bowwalk": {
   "605b064525ef": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -2917,7 +2920,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -3116,6 +3118,7 @@
   ],
   "d08f839045e3": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -3245,7 +3248,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -3564,6 +3566,7 @@
   ],
   "6ef32ea6cb6e": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -3695,7 +3698,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -3894,6 +3896,7 @@
   ],
   "3936cfae159b": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -3901,6 +3904,7 @@
  "bracewalk": {
   "7b4e31823f1d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ],
@@ -4028,7 +4032,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -4382,7 +4385,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -4635,6 +4637,7 @@
   ],
   "627dd737bd49": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -4642,6 +4645,7 @@
  "breathe_bow": {
   "372cea5be1e4": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "8489418765b8": [
@@ -4794,7 +4798,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -5008,6 +5011,7 @@
  "cast": {
   "060e3b042f4e": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -5137,7 +5141,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -5497,6 +5500,7 @@
  "chop": {
   "28982d6b37bf": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ],
@@ -5655,7 +5659,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -5910,6 +5913,7 @@
  "climb": {
   "c909b87777a6": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -6039,7 +6043,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -6521,7 +6524,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -6913,6 +6915,7 @@
   ],
   "7d9e47f5b0a1": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -6922,6 +6925,7 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -7092,7 +7096,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -7526,6 +7529,7 @@
  "death": {
   "581a5237ba55": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -7713,7 +7717,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -8352,7 +8355,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -8769,6 +8771,7 @@
   ],
   "c7b67d309693": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -8819,6 +8822,7 @@
  "guard": {
   "814695a7e189": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "shield_tower_mithril"
   ],
@@ -8956,7 +8960,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -9328,7 +9331,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -9500,6 +9502,7 @@
   ],
   "25112e2072c1": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
@@ -9628,7 +9631,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -9800,12 +9802,14 @@
   ],
   "b89ee698a604": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -9934,7 +9938,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -10350,7 +10353,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -10522,12 +10524,14 @@
   ],
   "f77836a033d4": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "582e054ad6dc": [
@@ -10654,7 +10658,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -10950,7 +10953,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -11264,6 +11266,7 @@
   ],
   "6dd7ef3f587d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -11436,7 +11439,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -11744,6 +11746,7 @@
   ],
   "84907992f3cd": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -11874,7 +11877,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -12182,6 +12184,7 @@
   ],
   "4476c70ac7d8": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -12312,7 +12315,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -12620,6 +12622,7 @@
   ],
   "c7f9cbbce283": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -12628,6 +12631,7 @@
  "hurt": {
   "37135b01b2d3": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -12788,7 +12792,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -13154,6 +13157,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "slung_shield_round_plain"
   ],
@@ -13307,7 +13311,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -13677,7 +13680,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -13858,6 +13860,7 @@
   ],
   "b93887217c0a": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
@@ -14017,7 +14020,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -14376,6 +14378,7 @@
   ],
   "bec2f92506de": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -14533,7 +14536,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -14779,6 +14781,7 @@
   ],
   "e47296246b58": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "slung_shield_round_plain"
   ]
@@ -14908,7 +14911,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -15089,6 +15091,7 @@
   ],
   "e67ed93c4374": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
@@ -15136,6 +15139,7 @@
  "jump": {
   "51d07517f171": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -15306,7 +15310,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -15906,7 +15909,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -16220,6 +16222,7 @@
   ],
   "bfc993037a1d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -16229,6 +16232,7 @@
  "march": {
   "5c13033b9ecd": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "shield_tower_mithril"
   ],
@@ -16366,7 +16370,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -16616,6 +16619,7 @@
  "over1h": {
   "eb7f144f99a9": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -16624,6 +16628,7 @@
  "overhaft": {
   "ba613f80093f": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -16632,6 +16637,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -16640,6 +16646,7 @@
  "overpair": {
   "51474c4a58be": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -16800,7 +16807,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -17053,6 +17059,7 @@
   ],
   "56d40d871302": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -17060,6 +17067,7 @@
  "parry_bow": {
   "816343cac209": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "b3c4e9347098": [
@@ -17212,7 +17220,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -17507,7 +17514,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -17753,6 +17759,7 @@
   ],
   "551848e311b8": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -17883,7 +17890,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -18129,6 +18135,7 @@
   ],
   "945202fe948b": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -18137,6 +18144,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -18266,7 +18274,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -18585,6 +18592,7 @@
  "pistolshot": {
   "038c1297251a": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -18713,7 +18721,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19083,7 +19090,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19329,6 +19335,7 @@
   ],
   "7570949ec933": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -19460,7 +19467,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19630,12 +19636,14 @@
   ],
   "e1bf8c687e31": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "be984b07b23c": [
@@ -19762,7 +19770,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19935,6 +19942,7 @@
  "play_recorder": {
   "33c42d861474": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "ef27fd77abbb": [
@@ -20061,7 +20069,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -20234,6 +20241,7 @@
  "play_tambourine": {
   "042303e85096": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth"
   ],
   "3e2d0a11ff54": [
@@ -20360,7 +20368,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -20736,7 +20743,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -21171,6 +21177,7 @@
   ],
   "ceaa60d5dc30": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -21306,7 +21313,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -21620,6 +21626,7 @@
   ],
   "5230e6a19d78": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -21629,6 +21636,7 @@
  "side1h": {
   "c27d47649a7a": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -21637,6 +21645,7 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -21645,6 +21654,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -21653,6 +21663,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -21666,6 +21677,7 @@
  "slash": {
   "33e034dc92b3": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "shield_tower_mithril"
   ],
@@ -21803,7 +21815,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -22248,7 +22259,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -22622,6 +22632,7 @@
   ],
   "86e2bcc28d17": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
@@ -22672,6 +22683,7 @@
  "swing2h": {
   "54f75fccfe1d": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ],
@@ -22830,7 +22842,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -23238,7 +23249,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -23497,6 +23507,7 @@
   ],
   "3b42e0b50e29": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -23504,6 +23515,7 @@
  "thrust1h": {
   "f5ea4c348bce": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -23512,6 +23524,7 @@
  "thrusthaft": {
   "f411c9010aff": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -23520,6 +23533,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "slung_shield_round_plain"
@@ -23528,6 +23542,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -23677,7 +23692,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -23927,6 +23941,7 @@
   ],
   "dcb9f5276167": [
    "evening_gown_plated",
+   "gauntlets_ebony",
    "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
@@ -24032,7 +24047,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -24077,7 +24091,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -24174,7 +24187,6 @@
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -24327,6 +24339,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
  },
@@ -24431,7 +24446,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -24476,7 +24490,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -24573,7 +24586,6 @@
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -24726,6 +24738,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
  },
@@ -24810,7 +24825,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -24855,7 +24869,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -24932,7 +24945,6 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -25169,6 +25181,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -25276,7 +25291,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -25331,7 +25345,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25418,7 +25431,6 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -25690,6 +25702,9 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
@@ -25697,6 +25712,9 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "slung_shield_round_plain"
   ],
   "97c4a0193922": [
@@ -25805,7 +25823,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -25850,7 +25867,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25927,7 +25943,6 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26177,7 +26192,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -26222,7 +26236,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -26299,7 +26312,6 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26402,7 +26414,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26506,7 +26522,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -26561,7 +26576,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -26648,7 +26662,6 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26814,6 +26827,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "scabbard_dagger_mithril_l"
   ]
  },
@@ -26924,7 +26940,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -26969,7 +26984,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -27046,7 +27060,6 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -27139,7 +27152,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27228,7 +27245,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -27273,7 +27289,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -27350,7 +27365,6 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -27563,6 +27577,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "evening_gown_plated",
+   "gauntlets_ebony",
+   "mage_loincloth",
    "sheath_bow_short_elven",
    "slung_shield_round_plain"
   ]
