@@ -235,7 +235,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -399,6 +398,7 @@
   "cebaebe4a313": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -406,7 +406,8 @@
  "attack_staff": {
   "7a45956a35c4": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -622,7 +623,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -716,6 +716,7 @@
   "0daf15c0f55d": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ],
   "e61effc2884e": [
@@ -952,7 +953,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -1131,6 +1131,7 @@
   "49a322c501a2": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ],
@@ -1348,7 +1349,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -1775,7 +1775,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -1989,6 +1988,7 @@
   "39ee7b401808": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -1997,6 +1997,7 @@
   "504c1ea0a943": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "shield_kite_mithril"
   ],
   "a5001c3ffbd0": [
@@ -2233,7 +2234,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -2383,6 +2383,7 @@
   "180ccb2e8b1c": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "slung_shield_buckler_daedric"
   ],
   "4b0e95192224": [
@@ -2626,7 +2627,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -2772,6 +2772,7 @@
   "7848f70a50b7": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -2780,6 +2781,7 @@
   "7c09077ebf27": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -2788,6 +2790,7 @@
   "605b064525ef": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -3007,7 +3010,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3117,6 +3119,7 @@
   "d08f839045e3": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -3335,7 +3338,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3565,6 +3567,7 @@
   "6ef32ea6cb6e": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -3785,7 +3788,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3895,6 +3897,7 @@
   "3936cfae159b": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -3902,6 +3905,7 @@
   "7b4e31823f1d": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ],
   "885aa121e547": [
@@ -4118,7 +4122,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -4482,7 +4485,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -4636,13 +4638,15 @@
   "627dd737bd49": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4884,7 +4888,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -5009,6 +5012,7 @@
   "060e3b042f4e": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -5227,7 +5231,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -5498,6 +5501,7 @@
   "28982d6b37bf": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ],
   "c12ecafe74cc": [
@@ -5755,7 +5759,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -5911,6 +5914,7 @@
   "c909b87777a6": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -6129,7 +6133,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -6631,7 +6634,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -6914,6 +6916,7 @@
   "7d9e47f5b0a1": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -6923,6 +6926,7 @@
   "5325e87aa0e9": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -7202,7 +7206,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -7527,6 +7530,7 @@
   "581a5237ba55": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "shield_kite_mithril",
@@ -7813,7 +7817,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -8452,7 +8455,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -8770,6 +8772,7 @@
   "c7b67d309693": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "shield_kite_mithril",
@@ -8820,6 +8823,7 @@
   "814695a7e189": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "shield_kite_mithril"
   ],
   "af84c8638649": [
@@ -9056,7 +9060,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9418,7 +9421,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9500,7 +9502,8 @@
   ],
   "25112e2072c1": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "gunreload": {
@@ -9718,7 +9721,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9800,13 +9802,15 @@
   ],
   "b89ee698a604": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ],
@@ -10024,7 +10028,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -10440,7 +10443,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -10522,13 +10524,15 @@
   ],
   "f77836a033d4": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10744,7 +10748,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -11040,7 +11043,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -11265,6 +11267,7 @@
   "6dd7ef3f587d": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -11531,7 +11534,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -11745,6 +11747,7 @@
   "84907992f3cd": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -11969,7 +11972,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -12183,6 +12185,7 @@
   "4476c70ac7d8": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -12407,7 +12410,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -12621,6 +12623,7 @@
   "c7f9cbbce283": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
@@ -12629,6 +12632,7 @@
   "37135b01b2d3": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -12888,7 +12892,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -13155,6 +13158,7 @@
   "266baa614b42": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "slung_shield_buckler_daedric"
   ],
   "2b3ab81cf6d4": [
@@ -13397,7 +13401,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -13767,7 +13770,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -13858,7 +13860,8 @@
   ],
   "b93887217c0a": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "idle": {
@@ -14117,7 +14120,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -14377,6 +14379,7 @@
   "bec2f92506de": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -14623,7 +14626,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -14780,6 +14782,7 @@
   "e47296246b58": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "slung_shield_buckler_daedric"
   ]
  },
@@ -14998,7 +15001,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -15089,7 +15091,8 @@
   ],
   "e67ed93c4374": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "juggle": {
@@ -15137,6 +15140,7 @@
   "51d07517f171": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -15416,7 +15420,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -15996,7 +15999,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -16221,6 +16223,7 @@
   "bfc993037a1d": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -16230,6 +16233,7 @@
   "5c13033b9ecd": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "shield_kite_mithril"
   ],
   "a6cc1b050d80": [
@@ -16466,7 +16470,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -16617,6 +16620,7 @@
   "eb7f144f99a9": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -16625,6 +16629,7 @@
   "ba613f80093f": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -16633,6 +16638,7 @@
   "c6ad72205bf1": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -16641,6 +16647,7 @@
   "51474c4a58be": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -16900,7 +16907,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -17054,13 +17060,15 @@
   "56d40d871302": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17302,7 +17310,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -17597,7 +17604,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -17754,6 +17760,7 @@
   "551848e311b8": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -17973,7 +17980,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18130,6 +18136,7 @@
   "945202fe948b": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -18138,6 +18145,7 @@
   "29118d2e8c35": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -18356,7 +18364,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18586,6 +18593,7 @@
   "038c1297251a": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ],
@@ -18803,7 +18811,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19173,7 +19180,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19330,6 +19336,7 @@
   "7570949ec933": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -19550,7 +19557,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19630,13 +19636,15 @@
   ],
   "e1bf8c687e31": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19853,7 +19861,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19935,7 +19942,8 @@
  "play_recorder": {
   "33c42d861474": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20151,7 +20159,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -20234,7 +20241,8 @@
  "play_tambourine": {
   "042303e85096": [
    "evening_gown_drape",
-   "mage_top"
+   "mage_top",
+   "pauldrons_ebony"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20450,7 +20458,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -20846,7 +20853,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -21172,6 +21178,7 @@
   "ceaa60d5dc30": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "shield_kite_mithril",
@@ -21396,7 +21403,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -21621,6 +21627,7 @@
   "5230e6a19d78": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -21630,6 +21637,7 @@
   "c27d47649a7a": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -21638,6 +21646,7 @@
   "d02d7ad1c8f4": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -21646,6 +21655,7 @@
   "e414f8b9b042": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -21654,6 +21664,7 @@
   "d5540f8c3f8c": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -21667,6 +21678,7 @@
   "33e034dc92b3": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "shield_kite_mithril"
   ],
   "512c5cf1719b": [
@@ -21903,7 +21915,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -22348,7 +22359,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -22623,6 +22633,7 @@
   "86e2bcc28d17": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -22673,6 +22684,7 @@
   "54f75fccfe1d": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ],
   "b2b1b74b2f6c": [
@@ -22930,7 +22942,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -23338,7 +23349,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -23498,6 +23508,7 @@
   "3b42e0b50e29": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -23505,6 +23516,7 @@
   "f5ea4c348bce": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -23513,6 +23525,7 @@
   "f411c9010aff": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -23521,6 +23534,7 @@
   "7724d3fa8ddc": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "slung_shield_buckler_daedric"
   ]
@@ -23529,6 +23543,7 @@
   "8571c14d273e": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -23787,7 +23802,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -23928,6 +23942,7 @@
   "dcb9f5276167": [
    "evening_gown_drape",
    "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -24031,7 +24046,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -24180,7 +24194,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -24188,7 +24201,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -24327,6 +24339,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -24430,7 +24445,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -24579,7 +24593,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -24587,7 +24600,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -24726,6 +24738,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -24809,7 +24824,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -24938,7 +24952,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -24946,7 +24959,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25169,6 +25181,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -25275,7 +25290,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -25424,7 +25438,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -25432,7 +25445,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25690,6 +25702,9 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
@@ -25697,6 +25712,9 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "slung_shield_buckler_daedric"
   ],
   "97c4a0193922": [
@@ -25804,7 +25822,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -25933,7 +25950,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -25941,7 +25957,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26176,7 +26191,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -26305,7 +26319,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -26313,7 +26326,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26402,7 +26414,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26505,7 +26521,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -26654,7 +26669,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -26662,7 +26676,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26814,6 +26827,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "scabbard_dagger_dwarven_l"
   ]
  },
@@ -26923,7 +26939,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -27052,7 +27067,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -27060,7 +27074,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -27139,7 +27152,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27227,7 +27244,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -27356,7 +27372,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -27364,7 +27379,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -27563,6 +27577,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "evening_gown_drape",
+   "mage_top",
+   "pauldrons_ebony",
    "sheath_bow_short_silver",
    "slung_shield_buckler_daedric"
   ]
