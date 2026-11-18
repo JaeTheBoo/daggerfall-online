@@ -455,7 +455,6 @@
  },
  "smith": {
   "5324727179ce": [
-   "prop_hammer",
    "shirt_short_round"
   ],
   "7b3c6312dca1": [
@@ -472,6 +471,7 @@
    "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
+   "prop_hammer",
    "shirt_long_round",
    "shirt_long_v",
    "shoes",
