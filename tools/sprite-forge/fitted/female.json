@@ -106,7 +106,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -169,7 +168,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -404,6 +402,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -505,7 +505,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -558,7 +557,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -721,11 +719,15 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -835,7 +837,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -888,7 +889,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -1151,6 +1151,8 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -1251,7 +1253,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -1304,7 +1305,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -1590,6 +1590,8 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -1690,7 +1692,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -1743,7 +1744,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2133,7 +2133,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -2186,7 +2185,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2414,6 +2412,8 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "face_leather",
+   "greaves_orcish",
    "shield_kite_orcish",
    "short_skirt_plated",
    "sword_steel"
@@ -2421,6 +2421,8 @@
  },
  "bow": {
   "d3ade2750b1f": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -2547,7 +2549,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -2600,7 +2601,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2816,6 +2816,8 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -2823,6 +2825,8 @@
  },
  "bowrun": {
   "3aacbf19feca": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -2830,6 +2834,8 @@
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -2837,6 +2843,8 @@
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated"
   ],
@@ -2935,7 +2943,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -2988,7 +2995,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3265,7 +3271,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -3318,7 +3323,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3619,6 +3623,8 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -3721,7 +3727,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -3774,7 +3779,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3955,6 +3959,8 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated"
   ]
@@ -4055,7 +4061,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -4108,7 +4113,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -4289,12 +4293,16 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -4415,7 +4423,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -4478,7 +4485,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -4834,7 +4840,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -4887,7 +4892,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -5040,6 +5044,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
@@ -5090,6 +5096,8 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -5190,7 +5198,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -5243,7 +5250,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -5704,7 +5710,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -5767,7 +5772,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -6001,6 +6005,8 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -6008,6 +6014,8 @@
  },
  "climb": {
   "1de9f49d3ed0": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -6108,7 +6116,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -6161,7 +6168,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -6462,6 +6468,8 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
@@ -6595,7 +6603,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -6658,7 +6665,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -7157,7 +7163,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -7220,7 +7225,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -7592,6 +7596,8 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
@@ -7787,7 +7793,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -7850,7 +7855,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -8248,6 +8252,8 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "shield_kite_orcish",
@@ -8444,7 +8450,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -8507,7 +8512,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -8905,6 +8909,8 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "shield_kite_orcish",
@@ -9063,7 +9069,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -9116,7 +9121,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -9345,6 +9349,8 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "face_leather",
+   "greaves_orcish",
    "shield_kite_orcish",
    "short_skirt_plated",
    "sword_steel"
@@ -9446,7 +9452,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -9499,7 +9504,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -9653,11 +9657,15 @@
    "wrap_plated"
   ],
   "8393703d9070": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "f96851dd4525": [
@@ -9755,7 +9763,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -9808,7 +9815,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10058,7 +10064,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -10111,7 +10116,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10385,6 +10389,8 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -10392,6 +10398,8 @@
  },
  "gunshot": {
   "a76691415d96": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "d135c4e71513": [
@@ -10489,7 +10497,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -10542,7 +10549,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10792,7 +10798,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -10845,7 +10850,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10999,11 +11003,15 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
  "hang": {
   "93d616d1fa63": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -11104,7 +11112,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -11157,7 +11164,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -11500,6 +11506,8 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -11600,7 +11608,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -11653,7 +11660,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -12038,7 +12044,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -12091,7 +12096,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -12380,6 +12384,8 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -12388,6 +12394,8 @@
  },
  "horsewalk": {
   "0940a21c63ad": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -12488,7 +12496,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -12541,7 +12548,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -12947,7 +12953,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -13010,7 +13015,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -13355,6 +13359,8 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -13484,7 +13490,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -13537,7 +13542,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -13764,6 +13768,8 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -13865,7 +13871,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -13918,7 +13923,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -14081,6 +14085,8 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
@@ -14201,7 +14207,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -14264,7 +14269,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -14604,6 +14608,8 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -14733,7 +14739,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -14786,7 +14791,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -15013,6 +15017,8 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -15020,6 +15026,8 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "41709a769c75": [
@@ -15117,7 +15125,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -15170,7 +15177,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -15380,6 +15386,8 @@
  },
  "jump": {
   "049aefe03809": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
@@ -15513,7 +15521,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -15576,7 +15583,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16042,6 +16048,8 @@
  },
  "mantle": {
   "2f1995174a91": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -16142,7 +16150,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -16195,7 +16202,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16597,7 +16603,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -16650,7 +16655,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16879,6 +16883,8 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "face_leather",
+   "greaves_orcish",
    "shield_kite_orcish",
    "short_skirt_plated",
    "sword_steel"
@@ -16886,6 +16892,8 @@
  },
  "over1h": {
   "5a92e27560e9": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -16894,6 +16902,8 @@
  },
  "overhaft": {
   "6ed93e85a443": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -16901,6 +16911,8 @@
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -16909,6 +16921,8 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -17032,7 +17046,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -17095,7 +17108,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -17329,6 +17341,8 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -17336,6 +17350,8 @@
  },
  "parry_bow": {
   "382e42ebe462": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "d6099b4fa14d": [
@@ -17459,7 +17475,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -17512,7 +17527,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -17667,6 +17681,8 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -17766,7 +17782,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -17819,7 +17834,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18049,6 +18063,8 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -18148,7 +18164,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -18201,7 +18216,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18431,6 +18445,8 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -18531,7 +18547,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -18584,7 +18599,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18979,7 +18993,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19032,7 +19045,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19260,6 +19272,8 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -19267,6 +19281,8 @@
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -19366,7 +19382,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19419,7 +19434,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19649,6 +19663,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "82bacea9e49f": [
@@ -19746,7 +19762,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19800,7 +19815,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19954,6 +19968,8 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "854dbae85253": [
@@ -20051,7 +20067,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -20104,7 +20119,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -20259,6 +20273,8 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "8af45ce16197": [
@@ -20356,7 +20372,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -20409,7 +20424,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -20658,7 +20672,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -20711,7 +20724,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -20864,6 +20876,8 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ]
  },
@@ -21038,7 +21052,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -21101,7 +21114,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -21516,6 +21528,8 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
@@ -21530,6 +21544,8 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -21630,7 +21646,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -21683,7 +21698,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -21981,6 +21995,8 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -21989,6 +22005,8 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -21996,6 +22014,8 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -22004,6 +22024,8 @@
  },
  "sidepair": {
   "3ecba43b0310": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -22018,6 +22040,8 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "face_leather",
+   "greaves_orcish",
    "shield_kite_orcish",
    "short_skirt_plated",
    "sword_steel"
@@ -22127,7 +22151,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -22180,7 +22203,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -22572,7 +22594,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -22635,7 +22656,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -22990,6 +23010,8 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -23159,7 +23181,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -23222,7 +23243,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -23456,6 +23476,8 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -23578,7 +23600,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -23641,7 +23662,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -23881,6 +23901,8 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -23888,6 +23910,8 @@
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -23896,6 +23920,8 @@
  },
  "thrusthaft": {
   "946d3d094614": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -23903,6 +23929,8 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
@@ -23911,6 +23939,8 @@
  },
  "thrustpair": {
   "ba269b067388": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -23919,6 +23949,8 @@
  },
  "twinguard": {
   "418f17242985": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -24039,7 +24071,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -24092,7 +24123,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -24324,6 +24354,8 @@
  },
  "twinmarch": {
   "6425ad663d78": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -24444,7 +24476,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -24497,7 +24528,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -24843,7 +24873,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -24896,7 +24925,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25126,6 +25154,8 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
+   "face_leather",
+   "greaves_orcish",
    "mace_ebony_l",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -25134,6 +25164,8 @@
  },
  "vault": {
   "739646c18831": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -25234,7 +25266,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -25287,7 +25318,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25700,7 +25730,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -25763,7 +25792,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -26103,6 +26131,8 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
@@ -26112,6 +26142,8 @@
  },
  "walk_bow": {
   "82a4c0de74ed": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
@@ -26237,7 +26269,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -26290,7 +26321,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -26519,6 +26549,8 @@
  },
  "walk_staff": {
   "196824d3de6d": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "be2d68bcf79a": [
@@ -26616,7 +26648,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -26669,7 +26700,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -26949,7 +26979,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -27012,7 +27041,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -27246,6 +27274,8 @@
    "wrap_plated"
   ],
   "b8929402b311": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_dagger_dwarven_l",
    "short_skirt_plated",
    "sword_steel"
@@ -27253,6 +27283,8 @@
  },
  "warcry_bow": {
   "275d53bba4e3": [
+   "face_leather",
+   "greaves_orcish",
    "short_skirt_plated"
   ],
   "8ed1402ae793": [
@@ -27376,7 +27408,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -27429,7 +27460,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -27684,7 +27714,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -27737,7 +27766,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -28009,6 +28037,8 @@
    "wrap_plated"
   ],
   "8283b346749b": [
+   "face_leather",
+   "greaves_orcish",
    "sheath_crossbow_mithril_tower",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven"
