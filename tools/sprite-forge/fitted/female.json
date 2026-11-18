@@ -201,7 +201,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -406,7 +405,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "helm_leather"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -589,7 +590,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -720,10 +720,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "helm_leather"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "helm_leather"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -914,7 +918,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -1147,7 +1150,9 @@
   "f367a724ba11": []
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "helm_leather"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1328,7 +1333,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -1585,7 +1589,9 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "helm_leather"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1766,7 +1772,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2213,7 +2218,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2411,10 +2415,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "helm_leather"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "helm_leather"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2622,7 +2630,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2808,16 +2815,24 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "helm_leather"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "helm_leather"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "helm_leather"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "helm_leather"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2998,7 +3013,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -3330,7 +3344,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -3602,7 +3615,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "helm_leather"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3785,7 +3800,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -3935,7 +3949,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "helm_leather"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -4118,7 +4134,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -4268,10 +4283,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "helm_leather"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "helm_leather"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4483,7 +4502,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -4895,7 +4913,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -5016,7 +5033,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "helm_leather"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5064,7 +5083,9 @@
   "8a249a0d20fc": []
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "helm_leather"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5245,7 +5266,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -5773,7 +5793,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -5977,10 +5996,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "helm_leather"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "helm_leather"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6161,7 +6184,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -6433,7 +6455,9 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "helm_leather"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6655,7 +6679,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -7223,7 +7246,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -7568,7 +7590,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "helm_leather"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7852,7 +7876,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -8223,7 +8246,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "helm_leather"
+  ]
  },
  "drink": {
   "a1691dd18460": [],
@@ -8508,7 +8533,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -8879,7 +8903,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "helm_leather"
+  ]
  },
  "gesture": {
   "00fcc9acba54": [],
@@ -9116,7 +9142,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -9315,7 +9340,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "helm_leather"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9498,7 +9525,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -9620,10 +9646,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "helm_leather"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "helm_leather"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9804,7 +9834,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -10108,7 +10137,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -10352,10 +10380,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "helm_leather"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "helm_leather"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10536,7 +10568,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -10840,7 +10871,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -10962,10 +10992,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fc84dd37a837": []
+  "fc84dd37a837": [
+   "helm_leather"
+  ]
  },
  "hang": {
-  "93d616d1fa63": [],
+  "93d616d1fa63": [
+   "helm_leather"
+  ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11146,7 +11180,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -11460,7 +11493,9 @@
   "4301d5ab1b22": []
  },
  "horsegallop": {
-  "5025aa60f34b": [],
+  "5025aa60f34b": [
+   "helm_leather"
+  ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11641,7 +11676,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -12083,7 +12117,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -12343,10 +12376,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3c7819204b7": []
+  "e3c7819204b7": [
+   "helm_leather"
+  ]
  },
  "horsewalk": {
-  "0940a21c63ad": [],
+  "0940a21c63ad": [
+   "helm_leather"
+  ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12527,7 +12564,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -13000,7 +13036,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -13317,7 +13352,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "0ec822af9ece": []
+  "0ec822af9ece": [
+   "helm_leather"
+  ]
  },
  "hurt_bow": {
   "85eb371c089e": [
@@ -13526,7 +13563,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -13723,7 +13759,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ac9e55237432": []
+  "ac9e55237432": [
+   "helm_leather"
+  ]
  },
  "hurt_staff": {
   "429553b6fa92": [
@@ -13906,7 +13944,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -14037,7 +14074,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "98aaa9dfb814": []
+  "98aaa9dfb814": [
+   "helm_leather"
+  ]
  },
  "idle": {
   "84dc26c715ee": [
@@ -14251,7 +14290,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -14563,7 +14601,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e0f4583d98f5": []
+  "e0f4583d98f5": [
+   "helm_leather"
+  ]
  },
  "idle_bow": {
   "c01c9c3a1ccd": [
@@ -14772,7 +14812,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -14969,10 +15008,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f5109ce2f854": []
+  "f5109ce2f854": [
+   "helm_leather"
+  ]
  },
  "idle_staff": {
-  "0ae2d99e1509": [],
+  "0ae2d99e1509": [
+   "helm_leather"
+  ],
   "41709a769c75": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15153,7 +15196,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -15331,7 +15373,9 @@
   "630f424719f3": []
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "helm_leather"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15553,7 +15597,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -15992,7 +16035,9 @@
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "helm_leather"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16173,7 +16218,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -16632,7 +16676,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -16831,19 +16874,29 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "helm_leather"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "helm_leather"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "helm_leather"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "helm_leather"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "helm_leather"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -17057,7 +17110,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -17261,10 +17313,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "helm_leather"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "helm_leather"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17471,7 +17527,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -17594,7 +17649,9 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "helm_leather"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17775,7 +17832,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -17975,7 +18031,9 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "helm_leather"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18156,7 +18214,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -18356,7 +18413,9 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "helm_leather"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18537,7 +18596,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -18989,7 +19047,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -19187,10 +19244,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "helm_leather"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "helm_leather"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19371,7 +19432,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
