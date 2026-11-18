@@ -19663,17 +19663,6 @@
        35
       ]
      },
-     "hang": {
-      "cell": [
-       54,
-       138
-      ],
-      "frames": 1,
-      "root": [
-       27,
-       136
-      ]
-     },
      "play_recorder": {
       "cell": [
        58,
@@ -104359,6 +104348,8 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
      "play_lute",
      "play_flute",
      "play_recorder",
