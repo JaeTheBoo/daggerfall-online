@@ -12169,6 +12169,39 @@
        110
       ]
      },
+     "bowready": {
+      "cell": [
+       73,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       110
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       93,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       99
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       75,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       110
+      ]
+     },
      "bracerun": {
       "cell": [
        91,
@@ -12279,6 +12312,17 @@
        69
       ]
      },
+     "guard": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
      "gunrun": {
       "cell": [
        91,
@@ -12288,17 +12332,6 @@
       "root": [
        45,
        99
-      ]
-     },
-     "gunshot": {
-      "cell": [
-       93,
-       114
-      ],
-      "frames": 6,
-      "root": [
-       46,
-       110
       ]
      },
      "gunwalk": {
@@ -12444,6 +12477,50 @@
        110
       ]
      },
+     "over1h": {
+      "cell": [
+       85,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       113
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       81,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       81,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overpair": {
+      "cell": [
+       79,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       117
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -12565,6 +12642,50 @@
        139
       ]
      },
+     "side1h": {
+      "cell": [
+       87,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       109
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       89,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       110
+      ]
+     },
      "slash": {
       "cell": [
        75,
@@ -12607,6 +12728,50 @@
       "root": [
        43,
        109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       95,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       90,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       90,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       93,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       110
       ]
      },
      "twinmarch": {
@@ -17781,12 +17946,45 @@
      "bow": {
       "cell": [
        117,
-       128
+       127
       ],
       "frames": 4,
       "root": [
        58,
-       124
+       123
+      ]
+     },
+     "bowready": {
+      "cell": [
+       90,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       53,
+       110
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       117,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       99
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       91,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       110
       ]
      },
      "death": {
@@ -67812,6 +68010,39 @@
        112
       ]
      },
+     "bowready": {
+      "cell": [
+       73,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       111
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       93,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       100
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       75,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       112
+      ]
+     },
      "braceready": {
       "cell": [
        61,
@@ -68098,6 +68329,17 @@
        111
       ]
      },
+     "over1h": {
+      "cell": [
+       85,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       117
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -68230,6 +68472,50 @@
        100
       ]
      },
+     "side1h": {
+      "cell": [
+       87,
+       120
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       116
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       110
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       110
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       114
+      ]
+     },
      "swing2h": {
       "cell": [
        75,
@@ -68250,6 +68536,50 @@
       "root": [
        43,
        111
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       95,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       117
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       113
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       113
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       93,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       113
       ]
      },
      "twinguard": {
@@ -76255,6 +76585,17 @@
        113
       ]
      },
+     "overpair": {
+      "cell": [
+       107,
+       154
+      ],
+      "frames": 9,
+      "root": [
+       67,
+       150
+      ]
+     },
      "run": {
       "cell": [
        106,
@@ -76264,6 +76605,28 @@
       "root": [
        60,
        99
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       143,
+       130
+      ],
+      "frames": 9,
+      "root": [
+       83,
+       126
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       146,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       91,
+       110
       ]
      },
      "twinguard": {
@@ -93874,6 +94237,17 @@
      }
     },
     "sheath_crossbow_dwarven_kite": {
+     "bowrun": {
+      "cell": [
+       93,
+       110
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       104
+      ]
+     },
      "bracerun": {
       "cell": [
        89,
@@ -119691,7 +120065,22 @@
      "bracerun",
      "xbowrun",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "boots_elven": [
      "walk",
@@ -120791,7 +121180,10 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "bow_short_elven": [
      "bow",
@@ -133593,7 +133985,22 @@
      "bracerun",
      "xbowrun",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "helm_mages": [
      "walk",
@@ -135761,7 +136168,10 @@
      "run",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "overpair",
+     "sidepair",
+     "thrustpair"
     ],
     "mace_mithril": [
      "walk",
@@ -141492,7 +141902,10 @@
      "bracerun",
      "xbowrun",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "sheath_crossbow_dwarven_round": [
      "walk",
@@ -156075,6 +156488,28 @@
        111
       ]
      },
+     "over1h": {
+      "cell": [
+       132,
+       144
+      ],
+      "frames": 9,
+      "root": [
+       80,
+       140
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       106,
+       150
+      ],
+      "frames": 9,
+      "root": [
+       64,
+       146
+      ]
+     },
      "run": {
       "cell": [
        119,
@@ -156084,6 +156519,28 @@
       "root": [
        72,
        106
+      ]
+     },
+     "side1h": {
+      "cell": [
+       201,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       101,
+       108
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       115,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       108
       ]
      },
      "spell": {
@@ -156116,6 +156573,28 @@
       "frames": 6,
       "root": [
        80,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       160,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       111,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       127,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       78,
        109
       ]
      },
@@ -171416,21 +171895,10 @@
      }
     },
     "casual_cloak_plated": {
-     "attack_axe": {
-      "cell": [
-       94,
-       126
-      ],
-      "frames": 6,
-      "root": [
-       47,
-       123
-      ]
-     },
      "benchdrive": {
       "cell": [
        79,
-       92
+       91
       ],
       "frames": 4,
       "root": [
@@ -171438,15 +171906,15 @@
        85
       ]
      },
-     "benchidle": {
+     "block": {
       "cell": [
-       79,
-       90
+       82,
+       111
       ],
       "frames": 1,
       "root": [
-       39,
-       84
+       43,
+       107
       ]
      },
      "braceready": {
@@ -171456,7 +171924,7 @@
       ],
       "frames": 1,
       "root": [
-       34,
+       35,
        110
       ]
      },
@@ -171467,47 +171935,36 @@
       ],
       "frames": 4,
       "root": [
-       41,
+       37,
        109
       ]
      },
      "breathe": {
       "cell": [
-       65,
+       71,
        112
       ],
       "frames": 4,
       "root": [
-       27,
+       32,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       66,
+       72,
        112
       ],
       "frames": 4,
       "root": [
-       31,
+       36,
        108
-      ]
-     },
-     "climb": {
-      "cell": [
-       69,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       33,
-       138
       ]
      },
      "death": {
       "cell": [
        225,
-       157
+       155
       ],
       "frames": 6,
       "root": [
@@ -171518,88 +171975,110 @@
      "fallen": {
       "cell": [
        225,
-       82
+       87
       ],
       "frames": 1,
       "root": [
        112,
-       34
+       36
       ]
      },
      "gunready": {
       "cell": [
-       67,
+       62,
        112
       ],
       "frames": 1,
       "root": [
-       33,
+       30,
        110
       ]
      },
      "gunreload": {
       "cell": [
-       73,
+       76,
        110
       ],
       "frames": 4,
       "root": [
-       38,
+       37,
        108
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       73,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
       ]
      },
      "hang": {
       "cell": [
-       62,
+       63,
        140
       ],
       "frames": 1,
       "root": [
-       32,
+       27,
        138
       ]
      },
      "horsegallop": {
       "cell": [
-       77,
+       76,
        113
       ],
       "frames": 8,
       "root": [
-       38,
+       37,
        156
       ]
      },
-     "horseidle": {
+     "horsewalk": {
       "cell": [
        70,
-       104
+       105
       ],
-      "frames": 1,
+      "frames": 8,
       "root": [
-       35,
-       155
+       34,
+       156
       ]
      },
      "idle": {
       "cell": [
-       67,
+       64,
        111
       ],
       "frames": 1,
       "root": [
-       31,
+       32,
+       108
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       69,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       33,
        108
       ]
      },
      "march": {
       "cell": [
-       81,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       37,
+       35,
        109
       ]
      },
@@ -171616,51 +172095,40 @@
      },
      "pistolreload": {
       "cell": [
-       71,
+       68,
        112
       ],
       "frames": 4,
       "root": [
-       32,
+       34,
        110
-      ]
-     },
-     "pistolwalk": {
-      "cell": [
-       77,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       39,
-       109
       ]
      },
      "play_flute": {
       "cell": [
-       72,
+       77,
        113
       ],
       "frames": 4,
       "root": [
-       36,
+       40,
        111
       ]
      },
      "play_recorder": {
       "cell": [
-       69,
+       68,
        114
       ],
       "frames": 4,
       "root": [
-       33,
+       32,
        112
       ]
      },
      "play_tambourine": {
       "cell": [
-       71,
+       72,
        114
       ],
       "frames": 4,
@@ -171669,42 +172137,86 @@
        112
       ]
      },
-     "slash": {
+     "sidepair": {
       "cell": [
-       85,
-       116
+       98,
+       113
       ],
-      "frames": 6,
+      "frames": 9,
       "root": [
-       41,
-       112
+       52,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       107,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       97,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       93,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       107,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       69,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       108
       ]
      },
      "twinmarch": {
       "cell": [
-       80,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       40,
+       35,
        109
-      ]
-     },
-     "twinslash": {
-      "cell": [
-       76,
-       114
-      ],
-      "frames": 6,
-      "root": [
-       38,
-       110
       ]
      },
      "walk": {
       "cell": [
-       79,
+       78,
        115
       ],
       "frames": 4,
@@ -178339,6 +178851,17 @@
        111
       ]
      },
+     "overpair": {
+      "cell": [
+       95,
+       141
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       137
+      ]
+     },
      "run": {
       "cell": [
        98,
@@ -178348,6 +178871,28 @@
       "root": [
        51,
        97
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       116,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       113
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       125,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       73,
+       109
       ]
      },
      "twinguard": {
@@ -182368,6 +182913,83 @@
      }
     },
     "face_hooded": {
+     "over1h": {
+      "cell": [
+       87,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       115
+      ]
+     },
+     "side1h": {
+      "cell": [
+       91,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       114
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       91,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       112
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       97,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       115
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       91,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       110
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       91,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       110
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       95,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       111
+      ]
+     },
      "twinguard": {
       "cell": [
        67,
@@ -201066,6 +201688,28 @@
      }
     },
     "hair_tied_plated_cloaked": {
+     "bowrun": {
+      "cell": [
+       95,
+       104
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       98
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       110
+      ]
+     },
      "braceready": {
       "cell": [
        63,
@@ -201220,6 +201864,17 @@
        110
       ]
      },
+     "over1h": {
+      "cell": [
+       87,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       115
+      ]
+     },
      "pistolready": {
       "cell": [
        63,
@@ -201284,6 +201939,94 @@
       "root": [
        46,
        98
+      ]
+     },
+     "side1h": {
+      "cell": [
+       91,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       114
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       81,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       81,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       91,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       112
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       97,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       115
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       91,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       111
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       91,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       111
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       95,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       111
       ]
      },
      "twinguard": {
@@ -241337,6 +242080,28 @@
      }
     },
     "sheath_thunderlock_gilded": {
+     "bowrun": {
+      "cell": [
+       95,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       103
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       110
+      ]
+     },
      "crouch_idle": {
       "cell": [
        87,
@@ -247147,6 +247912,17 @@
      }
     },
     "slung_shield_tower_orcish": {
+     "bowrun": {
+      "cell": [
+       95,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       100
+      ]
+     },
      "crouch_idle": {
       "cell": [
        87,
@@ -247222,6 +247998,39 @@
       "root": [
        46,
        100
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       98,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       110
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
       ]
      },
      "vault": {
@@ -254262,6 +255071,39 @@
        109
       ]
      },
+     "over1h": {
+      "cell": [
+       147,
+       153
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       149
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       134,
+       176
+      ],
+      "frames": 9,
+      "root": [
+       92,
+       172
+      ]
+     },
+     "overpair": {
+      "cell": [
+       129,
+       179
+      ],
+      "frames": 9,
+      "root": [
+       86,
+       175
+      ]
+     },
      "parry": {
       "cell": [
        95,
@@ -254282,6 +255124,39 @@
       "root": [
        70,
        117
+      ]
+     },
+     "side1h": {
+      "cell": [
+       216,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       107,
+       112
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       165,
+       131
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       127
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       204,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       116,
+       110
       ]
      },
      "slash": {
@@ -254326,6 +255201,39 @@
       "root": [
        87,
        119
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       174,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       121,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       153,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       107,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       167,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       107,
+       109
       ]
      },
      "twinguard": {
@@ -257900,6 +258808,96 @@
       ]
      }
     },
+    "under_mages": {
+     "attack_sword": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       114
+      ]
+     },
+     "climb": {
+      "cell": [
+       62,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       138
+      ]
+     },
+     "side1h": {
+      "cell": [
+       101,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       108
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       108,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       62,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       114,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       93,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       93,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       102,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       109
+      ]
+     }
+    },
     "under_orcish": {
      "attack_sword": {
       "cell": [
@@ -260879,7 +261877,13 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "run"
+     "run",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft"
     ],
     "axe_steel": [
      "walk",
@@ -263806,7 +264810,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "casual_cloak_plated_skirted": [
      "walk",
@@ -264597,7 +265616,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "champion_straps": [
      "walk",
@@ -266889,7 +267923,10 @@
      "run",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "overpair",
+     "sidepair",
+     "thrustpair"
     ],
     "day_gown": [
      "walk",
@@ -268642,7 +269679,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "face_hooded_argonian": [
      "walk",
@@ -274353,7 +275405,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "helm": [
      "walk",
@@ -278993,7 +280060,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "pauldrons_fighters": [
      "walk",
@@ -284739,7 +285821,19 @@
      "idle_bow",
      "hurt_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair"
     ],
     "sheath_staff_adamantium": [
      "walk",
@@ -285188,7 +286282,10 @@
      "vault",
      "cast",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "shield_buckler_adamantium": [
      "guard",
@@ -288388,7 +289485,19 @@
      "idle_bow",
      "hurt_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "slung_shield_tower_plain": [
      "walk",
@@ -289547,7 +290656,16 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "run"
+     "run",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair"
     ],
     "sword_mithril_l": [
      "twinguard",
@@ -291039,7 +292157,22 @@
      "warcry_bow",
      "breathe_bow",
      "benchidle",
-     "benchdrive"
+     "benchdrive",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "under_mithril": [
      "walk",
