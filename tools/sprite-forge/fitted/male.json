@@ -125,7 +125,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -396,6 +395,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
@@ -409,7 +409,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -668,7 +669,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -1134,7 +1134,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1407,7 +1408,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -1833,7 +1833,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -1991,7 +1990,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "block": {
@@ -2000,7 +2000,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "shield_buckler_elven"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2279,7 +2280,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -2775,7 +2775,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "bowrun": {
@@ -2784,7 +2785,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "bowwalk": {
@@ -2793,7 +2795,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "braceready": {
@@ -3413,7 +3416,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -3571,7 +3573,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "braceshot": {
@@ -4366,7 +4369,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -4568,7 +4570,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -4636,11 +4637,13 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "breathe_bow": {
@@ -5016,7 +5019,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5301,7 +5305,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -5502,11 +5505,13 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5643,7 +5648,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -5845,7 +5849,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -5919,7 +5922,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6204,7 +6208,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -6507,7 +6510,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -6718,7 +6720,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -6839,7 +6840,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -6918,20 +6918,26 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "staff_daedric"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "staff_daedric"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7078,7 +7084,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7289,7 +7294,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -7410,7 +7414,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -7532,11 +7535,15 @@
  },
  "death": {
   "581a5237ba55": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "shield_buckler_elven",
+   "staff_daedric"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7699,7 +7706,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7903,7 +7909,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -7968,7 +7973,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -8068,7 +8072,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -8340,7 +8343,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -8544,7 +8546,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -8609,7 +8610,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -8709,7 +8709,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -8777,11 +8776,15 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "shield_buckler_elven",
+   "staff_daedric"
   ]
  },
  "gesture": {
@@ -8831,7 +8834,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "shield_buckler_elven"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9110,7 +9114,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -9818,7 +9821,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10091,7 +10095,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -11118,7 +11121,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -11276,7 +11278,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "hold": {
@@ -11598,7 +11601,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -11756,7 +11758,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "horseidle": {
@@ -12036,7 +12039,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -12194,7 +12196,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "horsewalk": {
@@ -12474,7 +12477,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -12632,16 +12634,19 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12778,7 +12783,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -12982,7 +12986,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -13820,7 +13823,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -13868,7 +13870,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "idle": {
@@ -14007,7 +14010,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -14209,7 +14211,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -14385,11 +14386,13 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "idle_bow": {
@@ -15051,7 +15054,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -15099,7 +15101,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "juggle": {
@@ -15146,11 +15149,14 @@
  },
  "jump": {
   "51d07517f171": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "staff_daedric"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15297,7 +15303,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -15508,7 +15513,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -15629,7 +15633,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -16078,7 +16081,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -16236,7 +16238,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "march": {
@@ -16245,7 +16248,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "shield_buckler_elven"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16524,7 +16528,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -16637,6 +16640,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
@@ -16798,7 +16802,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -17000,7 +17003,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -17068,11 +17070,13 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "parry_bow": {
@@ -18158,7 +18162,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18446,7 +18451,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -20735,7 +20739,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -20946,7 +20949,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -21011,7 +21013,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -21111,7 +21112,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -21190,11 +21190,15 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "shield_buckler_elven",
+   "staff_daedric"
   ]
  },
  "serve": {
@@ -21484,7 +21488,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -21642,7 +21645,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "side1h": {
@@ -21656,6 +21660,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
@@ -21693,7 +21698,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "shield_buckler_elven"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21972,7 +21978,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -22253,7 +22258,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -22456,7 +22460,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -22578,7 +22581,6 @@
    "spark",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -22646,11 +22648,14 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round",
+   "staff_daedric"
   ]
  },
  "sweep": {
@@ -22697,11 +22702,13 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22838,7 +22845,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -23040,7 +23046,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -23244,7 +23249,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -23452,7 +23456,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -23520,11 +23523,13 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "thrust1h": {
@@ -23538,6 +23543,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
@@ -25044,7 +25050,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -25202,7 +25207,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "walk": {
@@ -25341,7 +25347,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25543,7 +25548,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -25719,11 +25723,13 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  },
  "walk_bow": {
@@ -26385,7 +26391,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -26433,7 +26438,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "warcry": {
@@ -26572,7 +26578,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26774,7 +26779,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -26842,11 +26846,13 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "flail_steel",
    "formal_cloak_plated",
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "staff_daedric"
   ]
  },
  "warcry_bow": {
@@ -27452,7 +27458,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -27597,7 +27602,8 @@
    "formal_tunic",
    "greaves_dwarven",
    "helm_knights",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_elven_round"
   ]
  }
 }
