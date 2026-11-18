@@ -231,7 +231,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -399,6 +398,7 @@
   "cebaebe4a313": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "8475f7f25435": [
@@ -619,7 +620,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -949,7 +950,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -1345,7 +1346,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1772,7 +1772,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1988,6 +1987,7 @@
   ],
   "39ee7b401808": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -2230,7 +2231,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ],
@@ -2623,7 +2624,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2771,6 +2771,7 @@
  "bowready": {
   "7848f70a50b7": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -2779,6 +2780,7 @@
  "bowrun": {
   "7c09077ebf27": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -2787,6 +2789,7 @@
  "bowwalk": {
   "605b064525ef": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -3004,7 +3007,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3117,6 +3119,7 @@
   ],
   "d08f839045e3": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
@@ -3332,7 +3335,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3565,6 +3567,7 @@
   ],
   "6ef32ea6cb6e": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -3782,7 +3785,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3895,12 +3897,14 @@
   ],
   "3936cfae159b": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "885aa121e547": [
@@ -4114,7 +4118,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -4478,7 +4481,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -4635,6 +4637,7 @@
   "627dd737bd49": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ]
@@ -4642,6 +4645,7 @@
  "breathe_bow": {
   "372cea5be1e4": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "8489418765b8": [
@@ -4881,7 +4885,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5008,6 +5011,7 @@
  "cast": {
   "060e3b042f4e": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -5223,7 +5227,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5498,6 +5501,7 @@
   "28982d6b37bf": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -5752,7 +5756,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5910,6 +5913,7 @@
  "climb": {
   "c909b87777a6": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -6125,7 +6129,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -6627,7 +6630,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -6912,6 +6914,7 @@
   "7d9e47f5b0a1": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -6923,6 +6926,7 @@
   "5325e87aa0e9": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -7200,7 +7204,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -7527,6 +7530,7 @@
   "581a5237ba55": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -7809,7 +7813,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -8448,7 +8451,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -8770,6 +8772,7 @@
   "c7b67d309693": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -8819,6 +8822,7 @@
  "guard": {
   "814695a7e189": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -9053,7 +9057,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9415,7 +9418,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9500,6 +9502,7 @@
   ],
   "25112e2072c1": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
@@ -9715,7 +9718,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9800,12 +9802,14 @@
   ],
   "b89ee698a604": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -10021,7 +10025,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -10437,7 +10440,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -10522,12 +10524,14 @@
   ],
   "f77836a033d4": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "582e054ad6dc": [
@@ -10741,7 +10745,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -11037,7 +11040,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -11265,6 +11267,7 @@
   ],
   "6dd7ef3f587d": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -11528,7 +11531,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -11744,6 +11746,7 @@
   ],
   "84907992f3cd": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -11966,7 +11969,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -12182,6 +12184,7 @@
   ],
   "4476c70ac7d8": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -12404,7 +12407,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -12620,6 +12622,7 @@
   ],
   "c7f9cbbce283": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -12629,6 +12632,7 @@
   "37135b01b2d3": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -12885,7 +12889,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -13154,6 +13157,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ],
@@ -13394,7 +13398,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -13764,7 +13767,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -13858,6 +13860,7 @@
   ],
   "b93887217c0a": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
@@ -14113,7 +14116,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -14376,6 +14378,7 @@
   "bec2f92506de": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -14620,7 +14623,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -14779,6 +14781,7 @@
   ],
   "e47296246b58": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ]
@@ -14995,7 +14998,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -15089,6 +15091,7 @@
   ],
   "e67ed93c4374": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
@@ -15137,6 +15140,7 @@
   "51d07517f171": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -15414,7 +15418,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -15994,7 +15997,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -16222,6 +16224,7 @@
   ],
   "bfc993037a1d": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -16230,6 +16233,7 @@
  "march": {
   "5c13033b9ecd": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -16464,7 +16468,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -16618,6 +16621,7 @@
   "eb7f144f99a9": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -16627,6 +16631,7 @@
   "ba613f80093f": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -16635,6 +16640,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -16643,6 +16649,7 @@
  "overpair": {
   "51474c4a58be": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sword_silver_l",
    "toga_plated"
@@ -16900,7 +16907,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17057,6 +17063,7 @@
   "56d40d871302": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ]
@@ -17064,6 +17071,7 @@
  "parry_bow": {
   "816343cac209": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "b3c4e9347098": [
@@ -17303,7 +17311,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17598,7 +17605,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17758,6 +17764,7 @@
   ],
   "551848e311b8": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ]
@@ -17974,7 +17981,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -18134,6 +18140,7 @@
   ],
   "945202fe948b": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ]
@@ -18141,6 +18148,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -18356,7 +18364,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -18589,6 +18596,7 @@
  "pistolshot": {
   "038c1297251a": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ],
@@ -18803,7 +18811,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19174,7 +19181,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19334,6 +19340,7 @@
   ],
   "7570949ec933": [
    "evening_gown",
+   "pauldrons_adamantium",
    "slung_shield_round_daedric",
    "toga_plated"
   ]
@@ -19551,7 +19558,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19634,12 +19640,14 @@
   ],
   "e1bf8c687e31": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "be984b07b23c": [
@@ -19854,7 +19862,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19939,6 +19946,7 @@
  "play_recorder": {
   "33c42d861474": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "ef27fd77abbb": [
@@ -20152,7 +20160,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -20238,6 +20245,7 @@
  "play_tambourine": {
   "042303e85096": [
    "evening_gown",
+   "pauldrons_adamantium",
    "toga_plated"
   ],
   "3e2d0a11ff54": [
@@ -20451,7 +20459,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -20846,7 +20853,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -21175,6 +21181,7 @@
   "ceaa60d5dc30": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -21397,7 +21404,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -21625,6 +21631,7 @@
   ],
   "5230e6a19d78": [
    "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -21634,6 +21641,7 @@
   "c27d47649a7a": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -21643,6 +21651,7 @@
   "d02d7ad1c8f4": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -21651,6 +21660,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -21659,6 +21669,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sword_silver_l",
    "toga_plated"
@@ -21673,6 +21684,7 @@
  "slash": {
   "33e034dc92b3": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -21907,7 +21919,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -22351,7 +22362,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -22629,6 +22639,7 @@
   "86e2bcc28d17": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
    "slung_shield_round_daedric",
@@ -22680,6 +22691,7 @@
   "54f75fccfe1d": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ],
@@ -22934,7 +22946,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -23341,7 +23352,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -23504,6 +23514,7 @@
   "3b42e0b50e29": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "toga_plated"
   ]
@@ -23512,6 +23523,7 @@
   "f5ea4c348bce": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -23521,6 +23533,7 @@
   "f411c9010aff": [
    "axe",
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -23529,6 +23542,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "slung_shield_round_daedric",
    "toga_plated"
@@ -23537,6 +23551,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sword_silver_l",
    "toga_plated"
@@ -23794,7 +23809,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -23936,6 +23950,7 @@
   ],
   "dcb9f5276167": [
    "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sword_silver_l",
    "toga_plated"
@@ -24040,7 +24055,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -24194,7 +24208,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -24311,7 +24324,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -24336,8 +24348,11 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
-   "sword_silver_l"
+   "sword_silver_l",
+   "toga_plated"
   ]
  },
  "twinslash": {
@@ -24439,7 +24454,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -24593,7 +24607,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -24710,7 +24723,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -24735,8 +24747,11 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
-   "sword_silver_l"
+   "sword_silver_l",
+   "toga_plated"
   ]
  },
  "vault": {
@@ -24818,7 +24833,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -24952,7 +24966,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -25155,7 +25168,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -25180,8 +25192,11 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "toga_plated"
   ]
  },
  "walk": {
@@ -25283,7 +25298,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25437,7 +25451,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -25664,7 +25677,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -25700,14 +25712,20 @@
   ],
   "88f38e82ab71": [
    "axe",
+   "evening_gown",
+   "pauldrons_adamantium",
    "scabbard_dagger_ebony",
    "sheath_bow_short_dwarven",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "toga_plated"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
-   "slung_shield_round_daedric"
+   "evening_gown",
+   "pauldrons_adamantium",
+   "slung_shield_round_daedric",
+   "toga_plated"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25813,7 +25831,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25947,7 +25964,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26080,7 +26096,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
@@ -26185,7 +26200,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -26319,7 +26333,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26388,7 +26401,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -26412,7 +26424,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "evening_gown",
+   "pauldrons_adamantium",
+   "toga_plated"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26513,7 +26529,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -26667,7 +26682,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26788,7 +26802,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -26824,7 +26837,10 @@
   ],
   "d52f8d862ecc": [
    "axe",
-   "scabbard_dagger_ebony"
+   "evening_gown",
+   "pauldrons_adamantium",
+   "scabbard_dagger_ebony",
+   "toga_plated"
   ]
  },
  "warcry_bow": {
@@ -26932,7 +26948,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -27066,7 +27081,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -27125,7 +27139,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -27149,7 +27162,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "evening_gown",
+   "pauldrons_adamantium",
+   "toga_plated"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27236,7 +27253,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -27370,7 +27386,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -27548,7 +27563,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -27573,8 +27587,11 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "evening_gown",
+   "pauldrons_adamantium",
    "sheath_bow_short_dwarven",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "toga_plated"
   ]
  }
 }
