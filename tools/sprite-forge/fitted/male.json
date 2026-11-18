@@ -222,7 +222,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -254,7 +253,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -399,12 +397,17 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -606,7 +609,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -638,7 +640,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -713,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ],
   "e61effc2884e": [
@@ -936,7 +939,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -968,7 +970,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -1128,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ],
@@ -1332,7 +1335,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -1364,7 +1366,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -1761,7 +1762,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -1793,7 +1793,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -1988,12 +1987,16 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "shield_buckler_mithril"
   ],
   "a5001c3ffbd0": [
@@ -2217,7 +2220,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -2249,7 +2251,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -2380,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
   ],
   "4b0e95192224": [
@@ -2610,7 +2613,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -2642,7 +2644,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -2769,18 +2770,24 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
@@ -2987,7 +2994,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3023,7 +3029,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -3110,6 +3115,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
@@ -3315,7 +3322,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3351,7 +3357,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -3558,6 +3563,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -3765,7 +3772,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -3801,7 +3807,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -3888,11 +3893,15 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ],
   "885aa121e547": [
@@ -4096,7 +4105,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4132,7 +4140,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -4462,7 +4469,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4496,7 +4502,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -4629,11 +4634,16 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4861,7 +4871,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4893,7 +4902,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -4999,6 +5007,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -5204,7 +5214,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -5236,7 +5245,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -5488,6 +5496,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ],
   "c12ecafe74cc": [
@@ -5732,7 +5742,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -5766,7 +5775,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -5901,6 +5909,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -6106,7 +6116,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -6138,7 +6147,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -6610,7 +6618,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -6642,7 +6649,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -6906,6 +6912,8 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -6913,6 +6921,8 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -7179,7 +7189,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -7211,7 +7220,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -7517,6 +7525,8 @@
  },
  "death": {
   "581a5237ba55": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "shield_buckler_mithril",
@@ -7790,7 +7800,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -7824,7 +7833,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -8431,7 +8439,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -8465,7 +8472,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -8762,6 +8768,8 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "shield_buckler_mithril",
@@ -8810,6 +8818,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "shield_buckler_mithril"
   ],
   "af84c8638649": [
@@ -9033,7 +9043,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9065,7 +9074,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -9397,7 +9405,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9429,7 +9436,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -9492,7 +9498,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9696,7 +9705,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -9728,7 +9736,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -9791,10 +9798,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ],
@@ -9999,7 +10011,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10031,7 +10042,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -10417,7 +10427,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10449,7 +10458,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -10512,10 +10520,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10717,7 +10731,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10749,7 +10762,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -11015,7 +11027,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11047,7 +11058,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -11253,6 +11263,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -11506,7 +11518,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11538,7 +11549,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -11733,6 +11743,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
@@ -11944,7 +11956,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11976,7 +11987,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -12171,6 +12181,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
@@ -12382,7 +12394,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -12414,7 +12425,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -12609,12 +12619,16 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -12861,7 +12875,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -12895,7 +12908,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -13141,6 +13153,8 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
   ],
   "2b3ab81cf6d4": [
@@ -13370,7 +13384,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -13402,7 +13415,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -13742,7 +13754,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -13774,7 +13785,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -13846,7 +13856,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14091,7 +14104,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -14123,7 +14135,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -14364,6 +14375,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -14597,7 +14610,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -14629,7 +14641,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -14767,6 +14778,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "slung_shield_buckler_ebony"
   ]
  },
@@ -14972,7 +14985,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -15004,7 +15016,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -15076,7 +15087,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15121,6 +15135,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -15387,7 +15403,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -15419,7 +15434,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -15969,7 +15983,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -16001,7 +16014,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -16207,6 +16219,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -16214,6 +16228,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "shield_buckler_mithril"
   ],
   "a6cc1b050d80": [
@@ -16437,7 +16453,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -16469,7 +16484,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -16601,24 +16615,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
@@ -16865,7 +16887,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -16899,7 +16920,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -17032,11 +17052,16 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17264,7 +17289,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17296,7 +17320,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -17561,7 +17584,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17595,7 +17617,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -17731,6 +17752,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
@@ -17937,7 +17960,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -17971,7 +17993,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -18107,12 +18128,16 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -18318,7 +18343,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18352,7 +18376,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -18561,6 +18584,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ],
@@ -18765,7 +18790,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18799,7 +18823,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -19137,7 +19160,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19171,7 +19193,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -19307,6 +19328,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
@@ -19514,7 +19537,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19546,7 +19568,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -19607,10 +19628,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19813,7 +19840,6 @@
    "long_skirt_slit_plated",
    "lute",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -19845,7 +19871,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -19908,7 +19933,10 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20110,7 +20138,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20142,7 +20169,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -20206,7 +20232,10 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "mage_gloves",
+   "plain_robes_hooded_plated"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20408,7 +20437,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20440,7 +20468,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -20806,7 +20833,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -20838,7 +20864,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -21145,6 +21170,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "shield_buckler_mithril",
@@ -21356,7 +21383,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -21388,7 +21414,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -21594,6 +21619,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -21601,24 +21628,32 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
@@ -21630,6 +21665,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "shield_buckler_mithril"
   ],
   "512c5cf1719b": [
@@ -21853,7 +21890,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -21885,7 +21921,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -22300,7 +22335,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -22334,7 +22368,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -22588,6 +22621,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "sheath_bow_short_iron",
    "slung_shield_buckler_ebony"
@@ -22636,6 +22671,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ],
   "b2b1b74b2f6c": [
@@ -22880,7 +22917,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -22914,7 +22950,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -23290,7 +23325,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -23324,7 +23358,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -23463,29 +23496,39 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l",
    "slung_shield_buckler_ebony"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
@@ -23731,7 +23774,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -23763,7 +23805,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -23885,6 +23926,8 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "mage_gloves",
+   "plain_robes_hooded_plated",
    "scabbard_dagger_silver_l"
   ]
  },
