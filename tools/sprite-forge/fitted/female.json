@@ -3688,7 +3688,14 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "bow_short_steel",
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5260,12 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6841,14 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "sheath_bow_short_ebony",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11250,12 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11988,12 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18286,7 +18315,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18384,7 +18412,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18472,7 +18499,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -18511,7 +18537,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -18550,16 +18575,34 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "warhammer_steel",
+   "wrap_drape"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18723,7 +18766,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18811,7 +18853,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18899,7 +18940,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -18938,7 +18978,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -18974,13 +19013,18 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "warhammer_steel",
+   "wrap_drape"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19125,7 +19169,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19213,7 +19256,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19301,7 +19343,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -19340,7 +19381,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -19378,16 +19418,32 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19550,7 +19606,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19658,7 +19713,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19741,7 +19795,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -19792,18 +19845,34 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21381,13 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22222,13 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25012,7 +25093,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25110,7 +25190,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25237,7 +25316,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -25276,13 +25354,22 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25448,7 +25535,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25536,7 +25622,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25663,7 +25748,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -25700,13 +25784,22 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25851,7 +25944,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25939,7 +26031,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26066,7 +26157,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -26104,16 +26194,30 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26276,7 +26380,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -26384,7 +26487,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26467,7 +26569,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -26518,18 +26619,32 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28513,12 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28562,7 +28682,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -28660,7 +28779,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -28787,7 +28905,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -28826,15 +28943,24 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "greaves_fighters",
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28998,7 +29124,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -29086,7 +29211,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -29213,7 +29337,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -29250,12 +29373,15 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29488,7 +29614,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -29615,7 +29740,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -29653,16 +29777,27 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29933,7 +30068,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -30016,7 +30150,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -30067,18 +30200,25 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "pauldrons_silver",
+   "straps_disc",
+   "wrap_drape"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "pauldrons_silver"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "pauldrons_silver"
+  ]
  },
  "twinguard": {
   "418f17242985": [
