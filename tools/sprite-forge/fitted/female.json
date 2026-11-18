@@ -60,7 +60,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -352,7 +351,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -405,7 +403,9 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
@@ -459,7 +459,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -678,7 +677,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -720,12 +718,15 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "staff_ebony",
    "tights"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -778,7 +779,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -1152,7 +1152,11 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "e1945da0c5b9": [
@@ -1204,7 +1208,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -1428,7 +1431,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -1469,7 +1471,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -1546,7 +1547,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -1591,7 +1591,11 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "c6c488f993e4": [
@@ -1643,7 +1647,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -1867,7 +1870,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -1908,7 +1910,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -1985,7 +1986,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -2078,7 +2078,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -2344,7 +2343,6 @@
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
-   "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
@@ -2416,13 +2414,17 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "shield_tower_adamantium",
    "tights"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "eb3fa7164734": [
@@ -2501,7 +2503,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -2772,7 +2773,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -2817,24 +2817,37 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -2887,7 +2900,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -3217,7 +3229,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -3458,7 +3469,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -3499,7 +3509,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -3576,7 +3585,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -3619,7 +3627,11 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
@@ -3673,7 +3685,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -3953,6 +3964,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ]
@@ -4007,7 +4019,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -4287,13 +4298,16 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "staff_ebony",
    "tights"
   ],
   "b8a335ffad66": [
@@ -4356,7 +4370,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -4644,7 +4657,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -4786,7 +4798,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -5037,6 +5048,7 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ]
@@ -5089,7 +5101,11 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "42b26d60a0e5": [
@@ -5141,7 +5157,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -5377,7 +5392,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -5418,7 +5432,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -5495,7 +5508,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -5648,7 +5660,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -5936,7 +5947,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -6002,13 +6012,19 @@
    "wrap_plated"
   ],
   "a7825c614674": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "staff_ebony",
    "tights"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "7397fba61d07": [
@@ -6060,7 +6076,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -6296,7 +6311,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6337,7 +6351,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -6414,7 +6427,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -6462,7 +6474,12 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
+   "staff_ebony",
    "tights"
   ],
   "5edfdbfdf6cc": [
@@ -6525,7 +6542,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -6823,7 +6839,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6864,7 +6879,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -6941,7 +6955,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -6953,7 +6966,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -7091,7 +7103,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -7389,7 +7400,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -7430,7 +7440,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -7507,7 +7516,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -7519,7 +7527,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -7596,7 +7603,12 @@
    "wrap_plated"
   ],
   "459607b2435c": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
+   "staff_ebony",
    "tights"
   ]
  },
@@ -16548,7 +16560,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -16814,7 +16825,6 @@
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
-   "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
@@ -16887,30 +16897,39 @@
    "wrap_plated"
   ],
   "baa764027a23": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "shield_tower_adamantium",
    "tights"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ]
@@ -16976,7 +16995,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -17264,7 +17282,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -17330,12 +17347,15 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "staff_ebony",
    "tights"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -17414,7 +17434,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -17667,7 +17686,9 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "db96b8c4c5e6": [
@@ -17719,7 +17740,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18004,7 +18024,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18049,7 +18068,9 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "2547201fd6fe": [
@@ -18101,7 +18122,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18386,7 +18406,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18431,7 +18450,11 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_mithril",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "f90aecfcff49": [
@@ -18483,7 +18506,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18722,7 +18744,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -18763,7 +18784,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
@@ -18840,7 +18860,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -18933,7 +18952,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19218,7 +19236,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -19261,13 +19278,17 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "slung_shield_tower_ebony",
    "tights"
   ],
   "0f358cb759be": [
@@ -19319,7 +19340,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19604,7 +19624,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -19649,6 +19668,7 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -19701,7 +19721,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19954,6 +19973,7 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -20006,7 +20026,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -20259,6 +20278,7 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ],
@@ -20311,7 +20331,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -20612,7 +20631,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -20863,6 +20881,7 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "cuffed_boots",
    "dwynnen_surcoat_drape",
    "tights"
   ]
