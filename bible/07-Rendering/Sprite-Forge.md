@@ -672,8 +672,8 @@ mine does (`peerRiders.js` `figureLayer`). The class-sprite peers draw none of t
 Each blow, the bow's shot, a gun's shot and reload and the cast is drawn again on the move (`onthemove.py`): the walk's
 hips and legs under the action's chest, arms and head, the spine turned so the chest keeps the action's turn and half
 its lean (`LEAN`; a lunge's full lean bows the body over straight legs), and what is held carried with it. The hips go
-the walk's way, and the action keeps its own fit, so the bow's shot matches its standing frames. A thrust's arm is
-laid off the upright shoulder again (`blows.struck`), so its point still drives level.
+the walk's way, and the action keeps its own fit, so the bow's shot matches its standing frames. Keyed arms (a thrust's,
+both hands') are laid again on the walking body (`blows.struck`), so a thrust's point still drives level.
 
 One stride runs over the action's frames, so a blow is struck from the stride at the walk's height. The legs walk as the
 weapon walks: the bow's shot in the bow's own walk, a gun's in its walk at the ready. A layer is drawn on the move
@@ -1408,8 +1408,9 @@ every hold, so the legs step and bend and the body turns into the blow. The weap
 as he held it, its edge leading the cut (`captured_blade`).
 - **Both hands.** On a haft (a war axe, a flail, a warhammer), a claymore's hilt or a staff (fists a forearm apart,
   struck with its head), both arms are keyed (`TWO`), since a one-handed clip swings its arm wide of any left hand. The
-  overhead and the side cut key the right fist and the weapon in the chest's turn, so the body's twist and crouch drive
-  the swing; the thrust keys them off the shoulders. The left fist closes on the weapon below the right (`TWO_HANDS`,
+  overhead keys the right fist and the weapon in the chest's turn, so the body's twist and crouch drive the swing. The
+  side cut keys them off the shoulders, level and turned as the chest is, so the sweep stays flat however far the body
+  leans; the thrust keys them off the shoulders. The left fist closes on the weapon below the right (`TWO_HANDS`,
   `both`), and the edge faces the way the stroke swings (`SWING`). In a pair the left blade is held at guard before the
   chest while the right strikes (`guard_left`).
 - **The strokes.** The overhead is his `Sword_Attack`: the blade raised back over the right shoulder, cut down across

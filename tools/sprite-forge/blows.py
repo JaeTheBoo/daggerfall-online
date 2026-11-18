@@ -17,6 +17,8 @@ and crouch drive the swing, and off the shoulders for the thrust; the left fist 
 (`both`). A pair's left blade is held at guard before the chest while the right strikes (`guard_left`).
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
+import math
+
 from mathutils import Matrix, Vector
 
 import poses
@@ -43,26 +45,26 @@ THRUST = {1: ((0.02, 0.16, -0.34), (0.0, -0.95, 0.30)), 2: ((0.0, 0.22, -0.30), 
           5: ((0.09, -0.56, -0.08), (0.0, -1.0, 0.0)), 6: ((0.04, -0.34, -0.24), (0.0, -0.96, 0.28))}
 THRUST_EDGE = (0.0, 0.0, 1.0)   # its edges up and down
 THRUST_ELBOW = (-0.6, 0.2, -1.0)   # the right elbow down and out
-# both hands' strokes by frame: the right fist and the weapon's way, in the chest's turn (its joint the origin, the
-# shoulders 0.17 above it) for the overhead and the side cut, off the shoulders' middle (body space) for the thrust.
-# The overhead: raised over the brow, the head back over the crown, brought over and down before the chest, through
-# low. The side cut: drawn back past the right shoulder, swung flat across the front, carried round to the left. The
-# thrust: drawn to the right hip, driven out ahead at the hips' height, held and drawn back
+# both hands' strokes by frame: the right fist and the weapon's way. The overhead's in the chest's turn (its joint the
+# origin, the shoulders 0.17 above it): raised over the brow, brought over and down before the chest, through low. The
+# side cut's off the shoulders' middle, level and turned as the chest is: drawn back past the right shoulder, swung
+# flat across the front, carried round to the left. The thrust's off the shoulders' middle (body space): drawn to the
+# right hip, driven out ahead at the hips' height, held and drawn back
 GUARD_2H = ((-0.10, -0.34, -0.06), (-0.25, -0.45, 0.86))
+GUARD_LOW = ((-0.10, -0.34, -0.23), GUARD_2H[1])   # the same guard off the shoulders
 TWO = {
     'over': [GUARD_2H, ((-0.12, -0.20, 0.36), (-0.10, 0.30, 0.95)), ((-0.08, -0.12, 0.48), (-0.05, 0.80, 0.60)),
              ((-0.05, -0.42, 0.32), (0.0, -0.75, 0.66)), ((-0.04, -0.50, 0.02), (0.05, -0.85, -0.52)),
              ((0.0, -0.35, -0.15), (0.12, -0.55, -0.83)), ((0.02, -0.33, -0.16), (0.12, -0.50, -0.86)),
              ((-0.06, -0.34, -0.10), (-0.15, -0.65, 0.74)), GUARD_2H],
-    'side': [GUARD_2H, ((-0.30, -0.22, -0.02), (-0.80, 0.40, 0.45)), ((-0.36, -0.10, 0.0), (-0.65, 0.70, 0.30)),
-             ((-0.22, -0.42, -0.04), (-0.90, -0.40, 0.15)), ((-0.02, -0.50, -0.06), (-0.20, -0.98, 0.05)),
-             ((0.10, -0.38, -0.06), (0.70, -0.70, 0.0)), ((0.16, -0.30, -0.08), (0.92, -0.35, -0.10)),
-             ((0.0, -0.36, -0.08), (0.20, -0.60, 0.77)), GUARD_2H],
-    'thrust': [((-0.10, -0.34, -0.23), (-0.25, -0.45, 0.86)), ((-0.14, -0.22, -0.42), (0.05, -0.95, 0.30)),
+    'side': [GUARD_LOW, ((-0.30, -0.22, -0.19), (-0.80, 0.40, 0.45)), ((-0.36, -0.10, -0.17), (-0.65, 0.70, 0.30)),
+             ((-0.22, -0.42, -0.21), (-0.90, -0.40, 0.15)), ((-0.02, -0.50, -0.23), (-0.20, -0.98, 0.05)),
+             ((0.10, -0.38, -0.23), (0.70, -0.70, 0.0)), ((0.16, -0.30, -0.25), (0.92, -0.35, -0.10)),
+             ((0.0, -0.36, -0.25), (0.20, -0.60, 0.77)), GUARD_LOW],
+    'thrust': [GUARD_LOW, ((-0.14, -0.22, -0.42), (0.05, -0.95, 0.30)),
                ((-0.12, -0.16, -0.40), (0.05, -0.93, 0.36)), ((-0.08, -0.34, -0.32), (0.02, -0.99, 0.12)),
                ((-0.06, -0.52, -0.20), (0.0, -1.0, 0.02)), ((-0.06, -0.50, -0.22), (0.0, -1.0, 0.0)),
-               ((-0.08, -0.36, -0.32), (0.0, -0.96, 0.28)), ((-0.10, -0.34, -0.28), (-0.15, -0.65, 0.74)),
-               ((-0.10, -0.34, -0.23), (-0.25, -0.45, 0.86))],
+               ((-0.08, -0.36, -0.32), (0.0, -0.96, 0.28)), ((-0.10, -0.34, -0.28), (-0.15, -0.65, 0.74)), GUARD_LOW],
 }
 # the axis each stroke swings about (in its keys' frame): the edge faces the way the head goes round it
 SWING = {'over': (1.0, 0.0, 0.0), 'side': (0.0, 0.0, 1.0), 'thrust': (1.0, 0.0, 0.0)}
@@ -114,10 +116,13 @@ def two_hands(p, hold, stroke, frame):
     fist, way = (Vector(v) for v in TWO[stroke][frame])
     W = p.world()
     R = poses.root_matrix(p).inverted()
-    if stroke == 'thrust':
-        F = Matrix.Translation(R @ ((W['uarm_L'].translation + W['uarm_R'].translation) / 2))
-    else:
+    if stroke == 'over':
         F = R @ W['chest']
+    else:
+        F = Matrix.Translation(R @ ((W['uarm_L'].translation + W['uarm_R'].translation) / 2))
+    if stroke == 'side':   # level, so the sweep stays flat however far the body leans into it
+        ahead = (R @ W['chest']).to_3x3() @ Vector((0.0, -1.0, 0.0))
+        F = F @ Matrix.Rotation(math.atan2(ahead.x, -ahead.y), 4, 'Z')
     turn = F.to_3x3()
     edge = Vector(SWING[stroke]).cross(way.normalized())
     M = poses.axe_at(p, tuple(F @ fist), tuple(turn @ way.normalized()), tuple(turn @ edge.normalized()),
@@ -142,8 +147,9 @@ def struck(p, name, frame):
 
 
 def aimed(name, frame):
-    """Whether blow `name`'s arm at `frame` is laid off the shoulder (`THRUST`), not the capture's."""
-    return name.startswith('thrust') and frame in THRUST
+    """Whether blow `name`'s arms at `frame` are keyed (`THRUST`, `TWO`), not the capture's."""
+    stroke = next(s for s in STROKES if name.startswith(s))
+    return name[len(stroke):] in TWO_HANDS or stroke == 'thrust' and frame in THRUST
 
 
 def blow(name):
