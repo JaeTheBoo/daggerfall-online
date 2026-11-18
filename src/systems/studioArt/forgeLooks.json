@@ -18157,6 +18157,17 @@
        114
       ]
      },
+     "over1h": {
+      "cell": [
+       89,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       120
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -18197,7 +18208,7 @@
       ],
       "frames": 4,
       "root": [
-       31,
+       32,
        117
       ]
      },
@@ -18230,18 +18241,18 @@
       ],
       "frames": 4,
       "root": [
-       36,
+       37,
        114
       ]
      },
      "play_flute": {
       "cell": [
-       74,
+       72,
        119
       ],
       "frames": 4,
       "root": [
-       38,
+       36,
        117
       ]
      },
@@ -18258,23 +18269,23 @@
      },
      "play_recorder": {
       "cell": [
-       67,
+       70,
        119
       ],
       "frames": 4,
       "root": [
-       32,
+       35,
        117
       ]
      },
      "play_tambourine": {
       "cell": [
-       71,
+       72,
        118
       ],
       "frames": 4,
       "root": [
-       37,
+       36,
        116
       ]
      },
@@ -18287,6 +18298,50 @@
       "root": [
        45,
        105
+      ]
+     },
+     "side1h": {
+      "cell": [
+       96,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       119
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       79,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       113
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       79,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       113
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       89,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       117
       ]
      },
      "slash": {
@@ -18320,6 +18375,39 @@
       "root": [
        43,
        113
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       98,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       119
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       96,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       117
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       90,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       117
       ]
      },
      "twinguard": {
@@ -103843,6 +103931,17 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
