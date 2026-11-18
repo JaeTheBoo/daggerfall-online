@@ -391,7 +391,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -400,7 +399,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "attack_staff": {
@@ -1134,7 +1134,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ],
   "d878784bea18": [
    "anticlere_surcoat_drape",
@@ -1402,7 +1403,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -1828,7 +1828,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -1991,7 +1990,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "block": {
@@ -2000,7 +2000,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "shield_round_elven"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat_drape",
@@ -2301,7 +2302,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -2775,7 +2775,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "bowrun": {
@@ -2784,7 +2785,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "bowwalk": {
@@ -2793,7 +2795,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "braceready": {
@@ -3408,7 +3411,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -3571,7 +3573,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "braceshot": {
@@ -4631,7 +4634,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -4640,7 +4642,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "breathe_bow": {
@@ -5016,7 +5019,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ],
   "29446f8315d4": [
    "anticlere_surcoat_drape",
@@ -5296,7 +5300,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -5506,7 +5509,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat_drape",
@@ -5908,7 +5912,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -5919,7 +5922,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ],
   "d11249bc916c": [
    "anticlere_surcoat_drape",
@@ -6199,7 +6203,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -6713,7 +6716,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -6913,7 +6915,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -6922,7 +6923,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ]
  },
  "crouch_walk": {
@@ -6931,7 +6934,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ],
   "904ebb38b668": [
    "anticlere_surcoat_drape",
@@ -7284,7 +7289,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -7484,7 +7488,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -7536,7 +7539,10 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "shield_round_elven",
+   "warhammer_steel"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat_drape",
@@ -7898,7 +7904,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -7990,7 +7995,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -8131,7 +8135,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -8539,7 +8542,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -8631,7 +8633,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -8772,7 +8773,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -8781,7 +8781,10 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "shield_round_elven",
+   "warhammer_steel"
   ]
  },
  "gesture": {
@@ -8831,7 +8834,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "shield_round_elven"
   ],
   "af84c8638649": [
    "anticlere_surcoat_drape",
@@ -9132,7 +9136,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -9818,7 +9821,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ],
   "f60ba0107871": [
    "anticlere_surcoat_drape",
@@ -10086,7 +10090,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11113,7 +11116,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11276,7 +11278,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "hold": {
@@ -11593,7 +11596,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11756,7 +11758,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "horseidle": {
@@ -12031,7 +12034,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -12194,7 +12196,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "horsewalk": {
@@ -12469,7 +12472,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -12632,7 +12634,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "hurt": {
@@ -12641,7 +12644,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat_drape",
@@ -12977,7 +12982,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -13156,7 +13160,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -14204,7 +14207,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -14380,7 +14382,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -14389,7 +14390,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ]
  },
  "idle_bow": {
@@ -15150,7 +15153,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ],
   "d5223caf139a": [
    "anticlere_surcoat_drape",
@@ -15503,7 +15508,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -15703,7 +15707,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -16073,7 +16076,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -16236,7 +16238,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "march": {
@@ -16245,7 +16248,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "shield_round_elven"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat_drape",
@@ -16546,7 +16550,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -16641,7 +16644,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "overhilt": {
@@ -17063,7 +17067,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -17072,7 +17075,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "parry_bow": {
@@ -18158,7 +18162,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ],
   "c20c7171abef": [
    "anticlere_surcoat_drape",
@@ -18441,7 +18446,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -20941,7 +20945,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -21033,7 +21036,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -21185,7 +21187,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -21194,7 +21195,10 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "shield_round_elven",
+   "warhammer_steel"
   ]
  },
  "serve": {
@@ -21479,7 +21483,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -21642,7 +21645,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "side1h": {
@@ -21660,7 +21664,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "sidehilt": {
@@ -21693,7 +21698,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "shield_round_elven"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat_drape",
@@ -21994,7 +22000,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -22451,7 +22456,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -22641,7 +22645,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -22650,7 +22653,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ]
  },
  "sweep": {
@@ -22701,7 +22706,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat_drape",
@@ -23103,7 +23109,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -23515,7 +23520,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -23524,7 +23528,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "thrust1h": {
@@ -23542,7 +23547,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "thrusthilt": {
@@ -25039,7 +25045,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -25202,7 +25207,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  },
  "walk": {
@@ -25538,7 +25544,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -25714,7 +25719,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -25723,7 +25727,9 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round",
+   "warhammer_steel"
   ]
  },
  "walk_bow": {
@@ -26837,7 +26843,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -26846,7 +26851,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "warhammer_steel"
   ]
  },
  "warcry_bow": {
@@ -27447,7 +27453,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -27597,7 +27602,8 @@
    "boots_dwarven",
    "cuirass_knights",
    "formal_cloak_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_dwarven_round"
   ]
  }
 }
