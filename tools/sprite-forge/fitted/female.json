@@ -160,7 +160,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -191,7 +190,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -406,6 +404,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -550,7 +550,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -581,7 +580,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -721,6 +719,8 @@
   "95fa4309c8eb": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -728,6 +728,8 @@
   "b938cc577296": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ],
@@ -881,7 +883,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -912,7 +913,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -1154,6 +1154,8 @@
   "44e185428f88": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -1297,7 +1299,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -1328,7 +1329,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -1593,6 +1593,8 @@
   "632fe5f31749": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -1736,7 +1738,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -1767,7 +1768,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -2179,7 +2179,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2210,7 +2209,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -2416,6 +2414,8 @@
   "d35048cadfcb": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -2425,6 +2425,8 @@
    "bow",
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "eb3fa7164734": [
@@ -2593,7 +2595,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2624,7 +2625,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -2819,6 +2819,8 @@
   "07db07a30c64": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -2827,6 +2829,8 @@
   "3aacbf19feca": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -2835,6 +2839,8 @@
   "7a31f275bae1": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -2843,6 +2849,8 @@
   "88d6ae4d0a55": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "b38f981e6d7b": [
@@ -2985,7 +2993,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3016,7 +3023,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3314,7 +3320,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3345,7 +3350,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3625,6 +3629,8 @@
   "8b89b14c9c90": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -3770,7 +3776,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3801,7 +3806,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3960,6 +3964,8 @@
   "89d2002b49f5": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -4104,7 +4110,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4135,7 +4140,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -4294,6 +4298,8 @@
   "dec83d7d4d7a": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -4302,6 +4308,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ],
@@ -4475,7 +4483,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4506,7 +4513,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -4883,7 +4889,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4914,7 +4919,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -5044,6 +5048,8 @@
   "938d51fc4648": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -5097,6 +5103,8 @@
   "1bcbaf518fe0": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -5240,7 +5248,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -5271,7 +5278,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -5764,7 +5770,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -5795,7 +5800,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -6008,6 +6012,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -6016,6 +6022,8 @@
   "1de9f49d3ed0": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -6159,7 +6167,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -6190,7 +6197,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -6471,6 +6477,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -6655,7 +6663,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -6686,7 +6693,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -7217,7 +7223,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -7248,7 +7253,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -7601,6 +7605,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -7848,7 +7854,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -7879,7 +7884,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -8258,6 +8262,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -8506,7 +8512,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -8537,7 +8542,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -8916,6 +8920,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -9117,7 +9123,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9148,7 +9153,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -9355,6 +9359,8 @@
   "e8e47951b585": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -9500,7 +9506,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9531,7 +9536,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -9662,6 +9666,8 @@
   "8393703d9070": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -9669,6 +9675,8 @@
   "e7cc1f402768": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "f96851dd4525": [
@@ -9811,7 +9819,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9842,7 +9849,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10112,7 +10118,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10143,7 +10148,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10395,6 +10399,8 @@
   "9c0b72d67fb4": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -10403,6 +10409,8 @@
   "a76691415d96": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "d135c4e71513": [
@@ -10545,7 +10553,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10576,7 +10583,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10846,7 +10852,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10877,7 +10882,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -11008,6 +11012,8 @@
   "fc84dd37a837": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -11015,6 +11021,8 @@
   "93d616d1fa63": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -11158,7 +11166,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -11189,7 +11196,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -11512,6 +11518,8 @@
   "5025aa60f34b": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -11655,7 +11663,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -11686,7 +11693,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -12093,7 +12099,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -12124,7 +12129,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -12392,6 +12396,8 @@
   "e3c7819204b7": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
@@ -12400,6 +12406,8 @@
   "0940a21c63ad": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -12543,7 +12551,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -12574,7 +12581,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13011,7 +13017,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -13042,7 +13047,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13367,6 +13371,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -13539,7 +13545,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -13570,7 +13575,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13776,6 +13780,8 @@
   "ac9e55237432": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -13920,7 +13926,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -13951,7 +13956,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -14091,6 +14095,8 @@
   "98aaa9dfb814": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -14265,7 +14271,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -14296,7 +14301,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -14616,6 +14620,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -14788,7 +14794,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -14819,7 +14824,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -15025,6 +15029,8 @@
   "f5109ce2f854": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -15032,6 +15038,8 @@
   "0ae2d99e1509": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "41709a769c75": [
@@ -15174,7 +15182,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -15205,7 +15212,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -15394,6 +15400,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -15578,7 +15586,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -15609,7 +15616,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -16057,6 +16063,8 @@
   "2f1995174a91": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -16200,7 +16208,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -16231,7 +16238,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -16655,7 +16661,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -16686,7 +16691,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -16893,6 +16897,8 @@
   "baa764027a23": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -16901,6 +16907,8 @@
   "5a92e27560e9": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -16910,6 +16918,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -16918,6 +16928,8 @@
   "ab75e977bfd0": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -16926,6 +16938,8 @@
   "846d5dc1fb1d": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -17101,7 +17115,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17132,7 +17145,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -17345,6 +17357,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -17353,6 +17367,8 @@
   "382e42ebe462": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "d6099b4fa14d": [
@@ -17521,7 +17537,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17552,7 +17567,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -17684,6 +17698,8 @@
   "00deb1541d2e": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "db96b8c4c5e6": [
@@ -17826,7 +17842,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17857,7 +17872,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18066,6 +18080,8 @@
   "0adc3d916e73": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "2547201fd6fe": [
@@ -18208,7 +18224,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18239,7 +18254,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18448,6 +18462,8 @@
   "8e1e5db8dc53": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -18591,7 +18607,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18622,7 +18637,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19039,7 +19053,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19070,7 +19083,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19277,6 +19289,8 @@
   "a4bcc722a409": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -19284,6 +19298,8 @@
   "0ead43c310d6": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "0f358cb759be": [
@@ -19426,7 +19442,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19457,7 +19472,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19666,6 +19680,8 @@
   "211591fc0fe7": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "82bacea9e49f": [
@@ -19809,7 +19825,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19840,7 +19855,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19971,6 +19985,8 @@
   "8281d71ec0f5": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "854dbae85253": [
@@ -20113,7 +20129,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20144,7 +20159,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -20276,6 +20290,8 @@
   "5f8efabe94b8": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "8af45ce16197": [
@@ -20418,7 +20434,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20449,7 +20464,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -20718,7 +20732,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20749,7 +20762,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -20879,6 +20891,8 @@
   "d26caaa3ae2e": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ]
  },
@@ -21108,7 +21122,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -21139,7 +21152,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -21536,6 +21548,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -21548,6 +21562,8 @@
   "26f9c6a411eb": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -21691,7 +21707,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -21722,7 +21737,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -21999,6 +22013,8 @@
   "5ca89efcc624": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -22008,6 +22024,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -22016,6 +22034,8 @@
   "4dcc8a5189fc": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -22024,6 +22044,8 @@
   "3ecba43b0310": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -22038,6 +22060,8 @@
   "3f4eab92b020": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ],
@@ -22191,7 +22215,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -22222,7 +22245,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -22645,7 +22667,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -22676,7 +22697,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23011,6 +23031,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -23233,7 +23255,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -23264,7 +23285,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23477,6 +23497,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23652,7 +23674,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -23683,7 +23704,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23902,6 +23922,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23910,6 +23932,8 @@
   "ce0c57aaa06f": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23919,6 +23943,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23927,6 +23953,8 @@
   "148c78b8c301": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23935,6 +23963,8 @@
   "ba269b067388": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -23943,6 +23973,8 @@
   "418f17242985": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ],
@@ -24106,7 +24138,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24137,7 +24168,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -24348,6 +24378,8 @@
   "6425ad663d78": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ],
@@ -24511,7 +24543,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24542,7 +24573,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -24910,7 +24940,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24941,7 +24970,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25150,6 +25178,8 @@
   "6d07f52f08b6": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -25158,6 +25188,8 @@
   "739646c18831": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ],
@@ -25301,7 +25333,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25332,7 +25363,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25776,7 +25806,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25807,7 +25836,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26127,6 +26155,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel",
    "sheath_bow_long_adamantium"
@@ -26136,6 +26166,8 @@
   "82a4c0de74ed": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "8ea972335550": [
@@ -26304,7 +26336,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -26335,7 +26366,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26543,6 +26573,8 @@
   "196824d3de6d": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "be2d68bcf79a": [
@@ -26685,7 +26717,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -26716,7 +26747,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -27025,7 +27055,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -27056,7 +27085,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -27269,6 +27297,8 @@
    "casual_cloak_hooded_drape",
    "eodoric",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "scabbard_dagger_steel"
   ]
@@ -27277,6 +27307,8 @@
   "275d53bba4e3": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape"
   ],
   "8ed1402ae793": [
@@ -27445,7 +27477,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -27476,7 +27507,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -27751,7 +27781,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -27782,7 +27811,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -28032,6 +28060,8 @@
   "8283b346749b": [
    "casual_cloak_hooded_drape",
    "eodoric",
+   "greaves_fighters",
+   "helm_dwarven",
    "priest_robes_drape",
    "sheath_bow_long_adamantium"
   ]
