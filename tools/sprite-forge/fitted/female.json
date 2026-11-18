@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18153,7 +18168,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18173,7 +18187,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18553,13 +18566,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18590,7 +18612,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18610,7 +18631,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18980,7 +19000,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19002,7 +19025,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19022,7 +19044,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -19381,13 +19402,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19407,7 +19437,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19427,7 +19456,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -19797,13 +19825,19 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "overstaff": {
   "f6051122d146": []
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21346,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "boots_laced",
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
