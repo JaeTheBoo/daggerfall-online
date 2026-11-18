@@ -104287,9 +104287,16 @@
      "chop",
      "swing2h",
      "over1h",
+     "side1h",
+     "thrust1h",
      "overhaft",
+     "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -133368,6 +133375,17 @@
      }
     },
     "anticlere_surcoat_plated": {
+     "bowrun": {
+      "cell": [
+       101,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       97
+      ]
+     },
      "breathe": {
       "cell": [
        59,
@@ -133414,12 +133432,12 @@
      },
      "horsegallop": {
       "cell": [
-       74,
+       75,
        113
       ],
       "frames": 8,
       "root": [
-       38,
+       39,
        156
       ]
      },
@@ -226024,6 +226042,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -226038,6 +226060,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -226063,14 +226087,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "arm_plate": [
      "walk",
@@ -234557,6 +234582,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -234571,6 +234600,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -234596,14 +234627,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "formal_cloak_drape": [
      "walk",
