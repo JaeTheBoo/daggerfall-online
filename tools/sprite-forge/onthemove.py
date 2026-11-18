@@ -2,8 +2,9 @@
 hips of the walk that action's weapon walks in, one stride over the action's frames.
 
 The upper body keeps the turn the action gives it in the world, and half its lean: on straight walking legs a lunge's
-full lean bows the body over. The walk's hips are laid under it and the spine is turned against them. What the action
-holds (a weapon, a bow's nock, a spell's spark, a muzzle's flash) moves with the chest. A blow's crouch and lunge are a
+full lean bows the body over. The walk's hips are laid under it, going the walk's way, and the spine is turned against
+them. The action keeps its own fit (the bow's shot's matches Daggerfall's) and its stance's turn. What the action holds
+(a weapon, a bow's nock, a spell's spark, a muzzle's flash) moves with the chest. A blow's crouch and lunge are a
 standing body's: on the move the legs walk, so the blow is struck from the stride, at the walk's height.
 
 Each moving animation is its action's name and `walk`: the blows (`over1hwalk`), the bow's shot (`bowshotwalk`, its
@@ -63,10 +64,12 @@ def moving(name):
     frames = MOVES[name]
 
     def frame_of(frame, view, yaw):
+        poses._adj = poses.FIT.get(f'{act}:{view}:{frame}', {})   # the action's own fit (the bow's shot's)
         p, gear = poses.ANIMS[act](frame, view, yaw)
+        poses._adj = {}   # the walk unfitted, as a carried walk is
         w, _ = poses.ANIMS[walk](frame * STRIDE // frames, view, yaw)
         before = p.world()
-        p.root_loc = w.root_loc.copy()
+        p.root_loc, p.yaw = w.root_loc.copy(), w.yaw   # the hips go the walk's way, whatever turn the action stands in
         for j in ('pelvis', *LEGS):
             p.quat[j] = _turn(w, j)
         chest = _upright(before['spine'].to_quaternion(), w.world()['spine'].to_quaternion())
