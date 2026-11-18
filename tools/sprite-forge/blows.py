@@ -6,15 +6,15 @@ right fist up it and the left on its foot; both on a long sword's hilt as a clay
 a pair, a blade in each fist; and a staff in both fists a forearm apart, struck with its head. Each stroke runs
 the guard, the wind-up, the hit (frame 4), the follow-through and the way back.
 
-Every stroke is captured whole from Quaternius's sword clips (`CAPTURED`, specs/moves.json), the body's turn, lean,
-step and crouch as the clip moves them, in every hold: the overhead, his Sword_Attack; the side cut, Sword_Regular_A
-and its recovery, a lunge; the thrust, Sword_Dash_RM's crouched charge with the sword arm driven straight ahead
-(`THRUST`). A lunge's travel is kept in part and drawn home by the last frame (mocap.py `homed`). His rig has no
-weapon slot: the weapon runs along the hand bone's +Z and its edge faces its +Y, as he held it (mocap.py `--blade`).
-Both hands' holds lay both arms by keys of their own (`TWO`), as a one-handed clip swings its arm wide of any left
-hand: the right fist and the weapon's way in the chest's turn for the overhead and the side cut, so the body's twist
-and crouch drive the swing, and off the shoulders for the thrust; the left fist closes on the weapon below the right
-(`both`). A pair's left blade is held at guard before the chest while the right strikes (`guard_left`).
+Every stroke is captured whole from Quaternius's sword clips (`CAPTURED`, specs/moves.json), the body's turn, lean, step
+and crouch as the clip moves them, in every hold: the overhead, his Sword_Attack; the side cut, Sword_Regular_A and its
+recovery, a lunge; the thrust, Sword_Dash_RM's crouched charge with the sword arm driven straight ahead (`THRUST`). A
+lunge's travel is kept in part and drawn home by the last frame (mocap.py `homed`). His rig has no weapon slot: the
+weapon runs along the hand bone's +Z and its edge faces its +Y, as he held it (mocap.py `--blade`). Both hands' holds
+lay both arms by keys of their own (`TWO`), as a one-handed clip swings its arm wide of any left hand: the right fist
+off the shoulders and the weapon's way, level and turned with the chest for the overhead and the side cut, so the body's
+twist drives the swing; the left fist closes on the weapon below the right (`both`). A pair's left blade is held at
+guard before the chest while the right strikes (`guard_left`).
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
 import math
@@ -45,18 +45,17 @@ THRUST = {1: ((0.02, 0.16, -0.34), (0.0, -0.95, 0.30)), 2: ((0.0, 0.22, -0.30), 
           5: ((0.09, -0.56, -0.08), (0.0, -1.0, 0.0)), 6: ((0.04, -0.34, -0.24), (0.0, -0.96, 0.28))}
 THRUST_EDGE = (0.0, 0.0, 1.0)   # its edges up and down
 THRUST_ELBOW = (-0.6, 0.2, -1.0)   # the right elbow down and out
-# both hands' strokes by frame: the right fist and the weapon's way. The overhead's in the chest's turn (its joint the
-# origin, the shoulders 0.17 above it): raised over the brow, brought over and down before the chest, through low. The
-# side cut's off the shoulders' middle, level and turned as the chest is: drawn back past the right shoulder, swung
-# flat across the front, carried round to the left. The thrust's off the shoulders' middle (body space): drawn to the
-# right hip, driven out ahead at the hips' height, held and drawn back
-GUARD_2H = ((-0.10, -0.34, -0.06), (-0.25, -0.45, 0.86))
-GUARD_LOW = ((-0.10, -0.34, -0.23), GUARD_2H[1])   # the same guard off the shoulders
+# both hands' strokes by frame: the right fist off the shoulders' middle and the weapon's way. The overhead's and the
+# side cut's are level and turned as the chest is, so a crouch or a lean never tips the swing into the floor; the
+# thrust's are in the body's own turn. The overhead: raised over the brow, brought over and down before the chest,
+# through low. The side cut: drawn back past the right shoulder, swung flat across the front, carried round to the
+# left. The thrust: drawn to the right hip, driven out ahead at the hips' height, held and drawn back
+GUARD_LOW = ((-0.10, -0.34, -0.23), (-0.25, -0.45, 0.86))
 TWO = {
-    'over': [GUARD_2H, ((-0.12, -0.20, 0.36), (-0.10, 0.30, 0.95)), ((-0.08, -0.12, 0.48), (-0.05, 0.80, 0.60)),
-             ((-0.05, -0.42, 0.32), (0.0, -0.75, 0.66)), ((-0.04, -0.50, 0.02), (0.05, -0.90, -0.42)),
-             ((0.0, -0.36, -0.12), (0.12, -0.78, -0.62)), ((0.02, -0.34, -0.13), (0.12, -0.76, -0.64)),
-             ((-0.06, -0.34, -0.10), (-0.15, -0.65, 0.74)), GUARD_2H],
+    'over': [GUARD_LOW, ((-0.12, -0.20, 0.19), (-0.10, 0.30, 0.95)), ((-0.08, -0.12, 0.31), (-0.05, 0.80, 0.60)),
+             ((-0.05, -0.42, 0.15), (0.0, -0.75, 0.66)), ((-0.04, -0.50, -0.15), (0.05, -0.90, -0.42)),
+             ((0.0, -0.36, -0.29), (0.12, -0.78, -0.62)), ((0.02, -0.34, -0.30), (0.12, -0.76, -0.64)),
+             ((-0.06, -0.34, -0.27), (-0.15, -0.65, 0.74)), GUARD_LOW],
     'side': [GUARD_LOW, ((-0.30, -0.22, -0.19), (-0.80, 0.40, 0.45)), ((-0.36, -0.10, -0.17), (-0.65, 0.70, 0.30)),
              ((-0.22, -0.42, -0.21), (-0.90, -0.40, 0.15)), ((-0.02, -0.50, -0.23), (-0.20, -0.98, 0.05)),
              ((0.10, -0.38, -0.23), (0.70, -0.70, 0.0)), ((0.16, -0.30, -0.25), (0.92, -0.35, -0.10)),
@@ -119,11 +118,8 @@ def two_hands(p, hold, stroke, frame):
     fist, way = (Vector(v) for v in TWO[stroke][frame])
     W = p.world()
     R = poses.root_matrix(p).inverted()
-    if stroke == 'over':
-        F = R @ W['chest']
-    else:
-        F = Matrix.Translation(R @ ((W['uarm_L'].translation + W['uarm_R'].translation) / 2))
-    if stroke == 'side':   # level, so the sweep stays flat however far the body leans into it
+    F = Matrix.Translation(R @ ((W['uarm_L'].translation + W['uarm_R'].translation) / 2))
+    if stroke != 'thrust':   # level, turned as the chest is
         fwd = (R @ W['chest']).to_3x3() @ Vector((0.0, -1.0, 0.0))
         F = F @ Matrix.Rotation(math.atan2(fwd.x, -fwd.y), 4, 'Z')
     turn = F.to_3x3()

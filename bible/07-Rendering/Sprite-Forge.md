@@ -1408,11 +1408,11 @@ every hold, so the legs step and bend and the body turns into the blow. The weap
 as he held it, its edge leading the cut (`captured_blade`).
 - **Both hands.** On a haft (a war axe, a flail, a warhammer), a claymore's hilt or a staff (fists a forearm apart,
   struck with its head), both arms are keyed (`TWO`), since a one-handed clip swings its arm wide of any left hand. The
-  overhead keys the right fist and the weapon in the chest's turn, so the body's twist and crouch drive the swing. The
-  side cut keys them off the shoulders, level and turned as the chest is, so the sweep stays flat however far the body
-  leans; the thrust keys them off the shoulders. The left fist closes on the weapon below the right (`TWO_HANDS`,
-  `both`), and the edge faces the way the stroke swings (`SWING`). In a pair the left blade is held at guard before the
-  chest while the right strikes (`guard_left`).
+  right fist is keyed off the shoulders with the weapon's way. The overhead and the side cut are level and turned as the
+  chest is, so the body's twist drives the swing and a crouch or lean never tips it into the floor; the thrust is in the
+  body's own turn. The left fist closes on the weapon below the right (`TWO_HANDS`, `both`), the edge faces the way the
+  stroke swings (`SWING`), and both ends stay off the floor (`ENDS`). In a pair the left blade is held at guard before
+  the chest while the right strikes (`guard_left`).
 - **The strokes.** The overhead is his `Sword_Attack`: the blade raised back over the right shoulder, cut down across
   the front, the hips dropped into a crouch. The side cut is `Sword_Regular_A` and its recovery, a low lunge sweeping
   the blade up across the front. The thrust is `Sword_Dash_RM`'s crouched charge, the sword arm driven straight ahead
