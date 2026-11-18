@@ -1371,7 +1371,7 @@ Khajiit faces show hair, so a Khajiit wears it over its own head, its ears stand
 
 Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
 motion capture (`poses.py` `OWN`, `MOVES`), the same keys on either body. Each serves the five views, the body only
-turned. The clips are Quaternius's Universal Animation Library and KayKit's Character Animations (both CC0).
+turned. The clips are Quaternius's Universal Animation Library 1 and 2 (CC0).
 
 - **Death** (6 frames, `Death01`): struck, the knees going, down hard and over onto the back, the legs kicking up,
   then still. The fist lets the weapon go as the body goes over, and it lies flat by the right hand.
@@ -1383,23 +1383,27 @@ turned. The clips are Quaternius's Universal Animation Library and KayKit's Char
   out on a lunge, rising across the body; the weapon raised high over the head and brought straight down; a haft held
   in both fists, wound back over the right shoulder and swept down round through the front, past the middle at the
   blow. Neither points straight at the front view's eye, where no weapon would show. Each edge leads its stroke.
-- **The blows** (9 frames each, `blows.py`): three strokes for each way a weapon is held. Each stroke runs guard,
-  wind-up, hit (frame 4), follow-through and back. In one hand, the left fist empty: the overhead chop, the side cut
-  and the thrust, captured from KayKit's one-handed chop, horizontal slice and stab (Kay Lousberg, CC0). The weapon
-  lies as the clip held it (`captured_blade`), its edge leading the cut, so an axe chops with its bit. On a haft (a
-  war axe, a flail, a warhammer) or a claymore's hilt, both fists on the weapon (`TWO_HANDS`), the head-first drive
-  is KayKit's two-handed stab, the left fist set on the weapon by the hold (`both`). In a pair, a blade in each fist:
-  right then left and the double thrust, KayKit's dual-wield chop and stab.
-- **The keyed blows**, the owner's, keyed by hand in body space with an in-between after each key. Both hands': the
-  overhead chop and the wide side sweep. A pair's: both blades down crossing. Each overhead is raised with the fists
-  over the brow. KayKit's two-handed chop and slice never lift the hands above the shoulders, and its dual-wield slice
-  pitches the whole body forward.
+- **The blows** (9 frames each, `blows.py`): three strokes for each way a weapon is held, each running guard, wind-up,
+  hit (frame 4), follow-through and back. Every stroke is captured from Quaternius's sword clips (CC0) and plays in
+  every hold, so the legs step and bend and the body turns into the blow. The weapon runs along the hand bone's own
+  axes as he held it, its edge leading the cut (`captured_blade`). On a haft (a war axe, a flail, a warhammer) or a
+  claymore's hilt both fists close on the weapon (`TWO_HANDS`, `both`). In a pair the left blade lies along the left
+  hand.
+- **The strokes.** The overhead is his `Sword_Attack`: the blade raised back over the right shoulder, cut down across
+  the front, the hips dropped into a crouch. The side cut is `Sword_Regular_A` and its recovery, a low lunge sweeping
+  the blade up across the front. The thrust is `Sword_Dash_RM`'s crouched charge, the sword arm driven straight ahead
+  by the forge's IK (`THRUST`).
 
 `mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
 frame with a fraction (`9.3`) reads the clip between its keys. A clip that holds a sword lays the weapon in the captured fist (`in_hand`). A rig with weapon slots also keeps each
 blade's way and edge in body space, so the weapon lies as the clip held it (`captured_blade`). A hand captured empty holds it on a line the
 animation sets, the arm solved again to the same fist (`held`), and a point aimed at the floor is raised to clear it.
+
+`--clip A+B` plays two clips back to back, the second moved to start where the first ended. A rig with no weapon slot
+names the hand bone's axes its weapon runs along and its edge faces (`--blade Z,Y`). `--travel` keeps a share of a
+clip's travel over the ground, and `--home` draws it back by the last frame, so a sprite that lunges ends where it
+stood.
 
 A body down or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the body on its
 lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on the ground (`dropped_by`).

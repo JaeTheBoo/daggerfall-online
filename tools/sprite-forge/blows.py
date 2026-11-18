@@ -10,8 +10,8 @@ Every stroke is captured whole from Quaternius's sword clips (`CAPTURED`, specs/
 step and crouch as the clip moves them, in every hold: the overhead, his Sword_Attack; the side cut, Sword_Regular_A
 and its recovery, a lunge; the thrust, Sword_Dash_RM's crouched charge with the sword arm driven straight ahead
 (`THRUST`). A lunge's travel is kept in part and drawn home by the last frame (mocap.py `homed`). His rig has no
-weapon slot, so the weapon lies along the captured fist, out past the thumb (`fist_blade`). Both hands' holds close
-the left fist on the weapon (`both`); a pair's left blade lies along the left fist as captured.
+weapon slot: the weapon runs along the hand bone's +Z and its edge faces its +Y, as he held it (mocap.py `--blade`).
+Both hands' holds close the left fist on the weapon (`both`); a pair's left blade lies along the left hand as captured.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
 from mathutils import Vector
@@ -39,14 +39,6 @@ THRUST = {1: ((0.02, 0.16, -0.34), (0.0, -0.95, 0.30)), 2: ((0.0, 0.22, -0.30), 
           5: ((0.09, -0.56, -0.08), (0.0, -1.0, 0.0)), 6: ((0.04, -0.34, -0.24), (0.0, -0.96, 0.28))}
 THRUST_EDGE = (0.0, 0.0, 1.0)   # its edges up and down
 THRUST_ELBOW = (-0.6, 0.2, -1.0)   # the right elbow down and out
-
-
-def fist_blade(p, side):
-    """The way a weapon runs from a captured fist and the way its edge faces (body space): out past the thumb, its
-    edge along the knuckles (poses.py `in_hand`)."""
-    M = poses.in_hand(p, side)
-    R = poses.root_matrix(p).to_3x3().inverted()
-    return tuple(R @ Vector(M.col[2][:3])), tuple(R @ Vector(M.col[0][:3]))
 
 
 def thrust_arm(p, frame):
@@ -89,12 +81,11 @@ def blow(name):
         clip = CAPTURED[name]
         p = poses.captured(clip, frame, yaw)
         pole_l = elbow_way(p, 'L')
-        held_r = poses.captured_blade(clip, frame) or fist_blade(p, 'R')
-        blade, edge = (thrust_arm(p, frame) if stroke == 'thrust' else None) or held_r
+        blade, edge = (thrust_arm(p, frame) if stroke == 'thrust' else None) or poses.captured_blade(clip, frame)
         M = poses.held(p, blade, 'R', blades=edge)
         gear = {'axe': both(p, hold, M, pole_l) if hold in TWO_HANDS else M, 'fist': dict(FISTS)}
         if hold == 'pair':
-            blade, edge = poses.captured_blade(clip, frame, 'L') or fist_blade(p, 'L')
+            blade, edge = poses.captured_blade(clip, frame, 'L')
             gear['off'] = poses.held(p, blade, 'L', blades=edge)
         return p, gear
     return frame_of

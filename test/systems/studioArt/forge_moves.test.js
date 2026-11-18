@@ -8,7 +8,7 @@
 //   - the size: the forge's own pictures stand by the class records' scale, through the texture door
 //   - the drive: MobileUnit stamps when it was last drawn alive
 //   - the keys: each animation's captured frames, every joint turned, from a clip free to pass on
-//   - the blows: three strokes a hold, nine frames each, on the swing's own clock, the captured ones KayKit's; a look's
+//   - the blows: three strokes a hold, nine frames each, on the swing's own clock, each stroke Quaternius's captured clip; a look's
 //     own hold's, the thrust standing in until drawn
 //   - (ARENA2) every forged class archive's records carry that scale
 //
@@ -232,11 +232,12 @@ test('FM9: the blows, three strokes for each hold, nine frames each landing on t
   assert.equal(blowMove('side', 'pair'), 'sidepair', 'a blow\'s move is its stroke and its hold, as the forge names it');
   assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 55], 'the run last: a look\'s records before it keep their places');
   const moves = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/moves.json'), 'utf8'));
-  const caught = pyNames('CAPTURED');
-  assert.ok(Object.keys(caught).length > 0, 'blows.py CAPTURED');
-  for (const [blow, key] of Object.entries(caught)) {
-    assert.equal(moves[key]?.keys.length, FORGE_BLOW.frames, `${blow}: its captured keys, a frame each`);
-    assert.match(moves[key].source, /KayKit.*CC0/, `${blow}: KayKit's, CC0`);
+  assert.match(BLOWS_PY, /^CAPTURED = \{f'\{stroke\}\{hold\}': f'\{stroke\}1h' for stroke in STROKES for hold in HOLDS\}/m,
+    'blows.py CAPTURED: each stroke\'s clip in every hold');
+  for (const stroke of BLOW_STROKES) {
+    const key = `${stroke}1h`;
+    assert.equal(moves[key]?.keys.length, FORGE_BLOW.frames, `${stroke}: its captured keys, a frame each`);
+    assert.match(moves[key].source, /Quaternius.*CC0/, `${stroke}: Quaternius's, CC0`);
   }
 });
 
