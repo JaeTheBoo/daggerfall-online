@@ -14085,7 +14085,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -14141,7 +14140,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -14377,6 +14375,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -14601,7 +14601,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -14647,7 +14646,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -14780,6 +14778,8 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "slung_shield_buckler_mithril"
   ]
  },
@@ -14976,7 +14976,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -15022,7 +15021,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -15089,7 +15087,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15134,6 +15135,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -15371,7 +15374,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -15437,7 +15439,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -15973,7 +15974,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -16019,7 +16019,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -16220,6 +16219,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -16227,6 +16228,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "shield_kite_dwarven"
   ],
   "a6cc1b050d80": [
@@ -16431,7 +16434,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -16487,7 +16489,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -16614,24 +16615,32 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
@@ -16859,7 +16868,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -16917,7 +16925,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -17045,11 +17052,16 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17268,7 +17280,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -17314,7 +17325,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -17565,7 +17575,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -17613,7 +17622,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -17744,6 +17752,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
@@ -17941,7 +17951,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -17989,7 +17998,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -18120,12 +18128,16 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -18322,7 +18334,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18370,7 +18381,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -18574,6 +18584,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ],
@@ -18769,7 +18781,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18817,7 +18828,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19141,7 +19151,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -19189,7 +19198,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19320,6 +19328,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
@@ -19518,7 +19528,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -19564,7 +19573,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19620,10 +19628,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19816,7 +19830,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -19863,7 +19876,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -19921,7 +19933,10 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20114,7 +20129,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -20160,7 +20174,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "recorder",
@@ -20219,7 +20232,10 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "loincloth_long_plated",
+   "priestess_robes"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20412,7 +20428,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -20458,7 +20473,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -20790,7 +20804,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -20856,7 +20869,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -21158,6 +21170,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "shield_kite_dwarven",
@@ -21360,7 +21374,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -21406,7 +21419,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -21607,6 +21619,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -21614,24 +21628,32 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
@@ -21643,6 +21665,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "shield_kite_dwarven"
   ],
   "512c5cf1719b": [
@@ -21847,7 +21871,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -21903,7 +21926,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -22294,7 +22316,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -22352,7 +22373,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -22601,6 +22621,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_orcish",
    "slung_shield_buckler_mithril"
@@ -22649,6 +22671,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ],
   "b2b1b74b2f6c": [
@@ -22874,7 +22898,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -22932,7 +22955,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23284,7 +23306,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -23342,7 +23363,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23476,29 +23496,39 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l",
    "slung_shield_buckler_mithril"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
@@ -23715,7 +23745,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -23781,7 +23810,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23898,6 +23926,8 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "loincloth_long_plated",
+   "priestess_robes",
    "scabbard_dagger_steel_l"
   ]
  },
