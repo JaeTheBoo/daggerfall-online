@@ -48,7 +48,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -406,7 +405,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "772091e8c7fc": []
+  "772091e8c7fc": [
+   "casual_cloak_short_drape"
+  ]
  },
  "attack_staff": {
   "70d851ea66ed": [
@@ -446,7 +447,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -720,10 +720,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "casual_cloak_short_drape"
+  ]
  },
  "attack_sword": {
-  "b938cc577296": [],
+  "b938cc577296": [
+   "casual_cloak_short_drape"
+  ],
   "ce048660c825": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -761,7 +765,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -1147,7 +1150,9 @@
   "f367a724ba11": []
  },
  "benchdrive": {
-  "44e185428f88": [],
+  "44e185428f88": [
+   "casual_cloak_short_drape"
+  ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1185,7 +1190,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -1585,7 +1589,9 @@
   ]
  },
  "benchidle": {
-  "632fe5f31749": [],
+  "632fe5f31749": [
+   "casual_cloak_short_drape"
+  ],
   "c6c488f993e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1623,7 +1629,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2060,7 +2065,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2411,10 +2415,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d35048cadfcb": []
+  "d35048cadfcb": [
+   "casual_cloak_short_drape"
+  ]
  },
  "bow": {
-  "d3ade2750b1f": [],
+  "d3ade2750b1f": [
+   "casual_cloak_short_drape"
+  ],
   "eb3fa7164734": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2473,7 +2481,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2808,16 +2815,24 @@
   ]
  },
  "bowready": {
-  "07db07a30c64": []
+  "07db07a30c64": [
+   "casual_cloak_short_drape"
+  ]
  },
  "bowrun": {
-  "3aacbf19feca": []
+  "3aacbf19feca": [
+   "casual_cloak_short_drape"
+  ]
  },
  "bowwalk": {
-  "7a31f275bae1": []
+  "7a31f275bae1": [
+   "casual_cloak_short_drape"
+  ]
  },
  "braceready": {
-  "88d6ae4d0a55": [],
+  "88d6ae4d0a55": [
+   "casual_cloak_short_drape"
+  ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2855,7 +2870,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -3187,7 +3201,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -3602,7 +3615,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8b89b14c9c90": []
+  "8b89b14c9c90": [
+   "casual_cloak_short_drape"
+  ]
  },
  "braceshot": {
   "6ce11c331319": [
@@ -3642,7 +3657,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -3935,7 +3949,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "89d2002b49f5": []
+  "89d2002b49f5": [
+   "casual_cloak_short_drape"
+  ]
  },
  "bracewalk": {
   "051d3df8b27a": [
@@ -3975,7 +3991,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -4268,10 +4283,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dec83d7d4d7a": []
+  "dec83d7d4d7a": [
+   "casual_cloak_short_drape"
+  ]
  },
  "breathe": {
-  "b4e7b62a26c9": [],
+  "b4e7b62a26c9": [
+   "casual_cloak_short_drape"
+  ],
   "b8a335ffad66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4320,7 +4339,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -4746,7 +4764,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -5016,7 +5033,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "casual_cloak_short_drape"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5064,7 +5083,9 @@
   "8a249a0d20fc": []
  },
  "cast": {
-  "1bcbaf518fe0": [],
+  "1bcbaf518fe0": [
+   "casual_cloak_short_drape"
+  ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5102,7 +5123,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -5610,7 +5630,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -5977,10 +5996,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a7825c614674": []
+  "a7825c614674": [
+   "casual_cloak_short_drape"
+  ]
  },
  "climb": {
-  "1de9f49d3ed0": [],
+  "1de9f49d3ed0": [
+   "casual_cloak_short_drape"
+  ],
   "7397fba61d07": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6018,7 +6041,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -6433,7 +6455,9 @@
   "c6625cc47647": []
  },
  "crouch_idle": {
-  "3bb0293d111d": [],
+  "3bb0293d111d": [
+   "casual_cloak_short_drape"
+  ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6482,7 +6506,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -7050,7 +7073,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -7568,7 +7590,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "459607b2435c": []
+  "459607b2435c": [
+   "casual_cloak_short_drape"
+  ]
  },
  "dance": {
   "78877d010758": [
@@ -7683,7 +7707,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -8223,7 +8246,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fdf1e9d35e44": []
+  "fdf1e9d35e44": [
+   "casual_cloak_short_drape"
+  ]
  },
  "drink": {
   "a1691dd18460": [],
@@ -8339,7 +8364,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -8879,7 +8903,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87896db9fd8": []
+  "e87896db9fd8": [
+   "casual_cloak_short_drape"
+  ]
  },
  "gesture": {
   "00fcc9acba54": [],
@@ -8963,7 +8989,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -9315,7 +9340,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e8e47951b585": []
+  "e8e47951b585": [
+   "casual_cloak_short_drape"
+  ]
  },
  "gunready": {
   "0de277798d3c": [
@@ -9355,7 +9382,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -9620,10 +9646,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "casual_cloak_short_drape"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "casual_cloak_short_drape"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9661,7 +9691,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -9965,7 +9994,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -10352,10 +10380,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c0b72d67fb4": []
+  "9c0b72d67fb4": [
+   "casual_cloak_short_drape"
+  ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "casual_cloak_short_drape"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10393,7 +10425,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
