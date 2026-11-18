@@ -139,7 +139,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -399,6 +398,7 @@
   "cebaebe4a313": [
    "axe_iron",
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "slung_shield_kite_plain"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape"
   ],
   "8475f7f25435": [
@@ -527,7 +528,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
@@ -847,7 +848,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -1253,7 +1254,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1680,7 +1680,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1988,6 +1987,7 @@
   ],
   "39ee7b401808": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
@@ -2128,7 +2129,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -2382,6 +2382,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "slung_shield_kite_plain"
   ],
@@ -2531,7 +2532,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -2771,6 +2771,7 @@
  "bowready": {
   "7848f70a50b7": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -2779,6 +2780,7 @@
  "bowrun": {
   "7c09077ebf27": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -2787,6 +2789,7 @@
  "bowwalk": {
   "605b064525ef": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -2912,7 +2915,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3117,6 +3119,7 @@
   ],
   "d08f839045e3": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape"
   ]
  },
@@ -3240,7 +3243,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3565,6 +3567,7 @@
   ],
   "6ef32ea6cb6e": [
    "day_gown",
+   "gauntlets_adamantium",
    "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -3640,7 +3643,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3691,7 +3693,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3760,7 +3761,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3895,10 +3895,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3936cfae159b": []
+  "3936cfae159b": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "bracewalk": {
-  "7b4e31823f1d": [],
+  "7b4e31823f1d": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "885aa121e547": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3968,7 +3976,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4019,7 +4026,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -4088,7 +4094,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -4314,7 +4319,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4375,7 +4379,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -4444,7 +4447,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -4634,11 +4636,18 @@
   ],
   "627dd737bd49": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ]
  },
  "breathe_bow": {
-  "372cea5be1e4": [],
+  "372cea5be1e4": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "8489418765b8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4734,7 +4743,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -4785,7 +4793,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -4854,7 +4861,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -5004,6 +5010,9 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ],
@@ -5076,7 +5085,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -5127,7 +5135,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -5196,7 +5203,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -5494,6 +5500,9 @@
  "chop": {
   "28982d6b37bf": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "c12ecafe74cc": [
@@ -5585,7 +5594,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -5646,7 +5654,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -5715,7 +5722,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -5906,6 +5912,9 @@
  },
  "climb": {
   "c909b87777a6": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ],
@@ -5978,7 +5987,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -6029,7 +6037,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -6098,7 +6105,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -6452,7 +6458,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -6513,7 +6518,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -6582,7 +6586,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -6910,6 +6913,9 @@
   ],
   "7d9e47f5b0a1": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain",
@@ -6919,6 +6925,9 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain",
@@ -7023,7 +7032,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -7084,7 +7092,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -7153,7 +7160,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -7523,6 +7529,9 @@
  "death": {
   "581a5237ba55": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -7642,7 +7651,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -7703,7 +7711,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -7772,7 +7779,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -8283,7 +8289,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -8344,7 +8349,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -8413,7 +8417,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -8768,6 +8771,9 @@
   ],
   "c7b67d309693": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -8815,6 +8821,9 @@
  },
  "guard": {
   "814695a7e189": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "af84c8638649": [
@@ -8896,7 +8905,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -8947,7 +8955,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9016,7 +9023,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9270,7 +9276,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9321,7 +9326,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9390,7 +9394,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9497,7 +9500,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "25112e2072c1": []
+  "25112e2072c1": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "gunreload": {
   "20c6b6b4d6f8": [
@@ -9569,7 +9576,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9620,7 +9626,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9689,7 +9694,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -9796,10 +9800,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b89ee698a604": []
+  "b89ee698a604": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ],
@@ -9872,7 +9883,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -9923,7 +9933,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9992,7 +10001,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10290,7 +10298,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10341,7 +10348,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -10410,7 +10416,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10517,10 +10522,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f77836a033d4": []
+  "f77836a033d4": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "gunwalk": {
-  "477ee98c72aa": [],
+  "477ee98c72aa": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "582e054ad6dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10590,7 +10603,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10641,7 +10653,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -10710,7 +10721,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -10888,7 +10898,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -10939,7 +10948,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -11008,7 +11016,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -11259,6 +11266,9 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -11374,7 +11384,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -11425,7 +11434,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -11499,7 +11507,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -11738,6 +11745,9 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -11812,7 +11822,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -11863,7 +11872,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -11937,7 +11945,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -12176,6 +12183,9 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -12250,7 +12260,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -12301,7 +12310,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -12375,7 +12383,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -12614,6 +12621,9 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -12621,6 +12631,9 @@
  "hurt": {
   "37135b01b2d3": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -12714,7 +12727,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -12775,7 +12787,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -12844,7 +12855,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13146,6 +13156,9 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ],
   "2b3ab81cf6d4": [
@@ -13243,7 +13256,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -13294,7 +13306,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -13363,7 +13374,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13615,7 +13625,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -13666,7 +13675,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -13735,7 +13743,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -13851,7 +13858,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -13943,7 +13954,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14004,7 +14014,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -14073,7 +14082,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -14369,6 +14377,9 @@
   ],
   "bec2f92506de": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -14470,7 +14481,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14521,7 +14531,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -14590,7 +14599,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -14772,6 +14780,9 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ]
  },
@@ -14845,7 +14856,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14896,7 +14906,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -14965,7 +14974,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -15081,7 +15089,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15127,6 +15139,9 @@
  "jump": {
   "51d07517f171": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain",
@@ -15231,7 +15246,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15292,7 +15306,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -15361,7 +15374,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -15842,7 +15854,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15893,7 +15904,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -15962,7 +15972,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -16213,12 +16222,18 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "a6cc1b050d80": [
@@ -16300,7 +16315,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16351,7 +16365,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -16420,7 +16433,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -16607,6 +16619,9 @@
  "over1h": {
   "eb7f144f99a9": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
@@ -16614,18 +16629,27 @@
  "overhaft": {
   "ba613f80093f": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -16720,7 +16744,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16781,7 +16804,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -16850,7 +16872,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17040,11 +17061,18 @@
   ],
   "56d40d871302": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17140,7 +17168,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17191,7 +17218,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17260,7 +17286,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17437,7 +17462,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17488,7 +17512,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17557,7 +17580,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -17740,6 +17762,9 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ]
  },
@@ -17813,7 +17838,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17864,7 +17888,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17933,7 +17956,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18116,11 +18138,17 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ],
@@ -18193,7 +18221,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18244,7 +18271,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18313,7 +18339,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18569,6 +18594,9 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ],
   "76f53b9b1836": [
@@ -18640,7 +18668,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18691,7 +18718,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18760,7 +18786,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19013,7 +19038,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19064,7 +19088,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19133,7 +19156,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19316,6 +19338,9 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ]
  },
@@ -19389,7 +19414,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19441,7 +19465,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19510,7 +19533,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19615,10 +19637,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19688,7 +19718,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19739,7 +19768,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19808,7 +19836,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19916,7 +19943,11 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19986,7 +20017,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20037,7 +20067,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -20106,7 +20135,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -20214,7 +20242,11 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20284,7 +20316,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20335,7 +20366,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -20404,7 +20434,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -20651,7 +20680,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20712,7 +20740,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -20781,7 +20808,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -21153,6 +21179,9 @@
   ],
   "ceaa60d5dc30": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain",
@@ -21232,7 +21261,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21283,7 +21311,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -21352,7 +21379,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -21603,6 +21629,9 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -21610,6 +21639,9 @@
  "side1h": {
   "c27d47649a7a": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
@@ -21617,18 +21649,27 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -21641,6 +21682,9 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "512c5cf1719b": [
@@ -21722,7 +21766,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21773,7 +21816,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -21842,7 +21884,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -22158,7 +22199,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22219,7 +22259,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -22288,7 +22327,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -22599,6 +22637,9 @@
   ],
   "86e2bcc28d17": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -22648,6 +22689,9 @@
  "swing2h": {
   "54f75fccfe1d": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "b2b1b74b2f6c": [
@@ -22739,7 +22783,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22800,7 +22843,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -22869,7 +22911,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -23148,7 +23189,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23209,7 +23249,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -23278,7 +23317,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -23474,12 +23512,18 @@
   ],
   "3b42e0b50e29": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
@@ -23487,18 +23531,27 @@
  "thrusthaft": {
   "f411c9010aff": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "slung_shield_kite_plain"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -23593,7 +23646,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23644,7 +23696,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -23713,7 +23764,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -23898,6 +23948,9 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -23992,7 +24045,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -24043,7 +24095,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -24112,7 +24163,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -24297,6 +24347,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -24391,7 +24444,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -24442,7 +24494,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -24511,7 +24562,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -24696,6 +24746,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sword_elven_l"
   ]
@@ -24770,7 +24823,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -24821,7 +24873,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -24890,7 +24941,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25141,6 +25191,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -25235,7 +25288,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -25296,7 +25348,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25365,7 +25416,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25661,6 +25711,9 @@
   ],
   "88f38e82ab71": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
@@ -25668,6 +25721,9 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ],
   "97c4a0193922": [
@@ -25765,7 +25821,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -25816,7 +25871,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25885,7 +25939,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26137,7 +26190,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -26188,7 +26240,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26257,7 +26308,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26373,7 +26423,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26465,7 +26519,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -26526,7 +26579,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26595,7 +26647,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26785,6 +26836,9 @@
   ],
   "d52f8d862ecc": [
    "axe_iron",
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ]
  },
@@ -26884,7 +26938,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -26935,7 +26988,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -27004,7 +27056,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -27110,7 +27161,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27188,7 +27243,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -27239,7 +27293,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -27308,7 +27361,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -27534,6 +27586,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "day_gown",
+   "gauntlets_adamantium",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
