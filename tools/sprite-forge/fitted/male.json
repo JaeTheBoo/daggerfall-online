@@ -32,7 +32,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -106,7 +105,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -396,6 +394,8 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -405,6 +405,8 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -430,7 +432,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -504,7 +505,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -714,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -741,7 +743,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -825,7 +826,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -1130,6 +1130,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -1157,7 +1159,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1231,7 +1232,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -1583,7 +1583,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1657,7 +1656,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -1987,6 +1985,8 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -1996,6 +1996,8 @@
  },
  "block": {
   "504c1ea0a943": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -2022,7 +2024,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2106,7 +2107,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -2382,7 +2382,9 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -2410,7 +2412,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2510,7 +2511,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -2771,7 +2771,9 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -2781,7 +2783,9 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -2791,7 +2795,9 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -2821,7 +2827,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2895,7 +2900,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -3122,6 +3126,8 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -3149,7 +3155,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3223,7 +3228,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -3570,6 +3574,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -3599,7 +3605,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3673,7 +3678,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -3900,6 +3904,8 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -3907,6 +3913,8 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -3932,7 +3940,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -4006,7 +4013,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -4266,7 +4272,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -4350,7 +4355,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -4640,6 +4644,8 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -4648,7 +4654,9 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -4674,7 +4682,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -4773,7 +4780,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -5015,6 +5021,8 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -5042,7 +5050,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -5116,7 +5123,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -5505,6 +5511,8 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -5542,7 +5550,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -5626,7 +5633,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -5918,6 +5924,8 @@
  },
  "climb": {
   "c909b87777a6": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -5945,7 +5953,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -6019,7 +6026,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -6397,7 +6403,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -6491,7 +6496,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -6920,6 +6924,8 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -6930,6 +6936,8 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -6969,7 +6977,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -7063,7 +7070,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -7535,7 +7541,9 @@
  },
  "death": {
   "581a5237ba55": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -7575,7 +7583,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -7684,7 +7691,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -8214,7 +8220,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -8323,7 +8328,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -8778,7 +8782,9 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -8830,6 +8836,8 @@
  },
  "guard": {
   "814695a7e189": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -8856,7 +8864,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -8940,7 +8947,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -9237,7 +9243,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -9311,7 +9316,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -9510,6 +9514,8 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -9537,7 +9543,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -9611,7 +9616,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -9810,6 +9814,8 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -9817,6 +9823,8 @@
  },
  "gunrun": {
   "c516800b3bb6": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -9844,7 +9852,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -9918,7 +9925,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -10259,7 +10265,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -10333,7 +10338,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -10532,6 +10536,8 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -10539,6 +10545,8 @@
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -10564,7 +10572,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -10638,7 +10645,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -10859,7 +10865,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -10933,7 +10938,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -11275,6 +11279,8 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -11346,7 +11352,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -11420,7 +11425,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -11755,6 +11759,8 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -11784,7 +11790,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -11858,7 +11863,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -12193,6 +12197,8 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -12222,7 +12228,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -12296,7 +12301,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -12631,6 +12635,8 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -12640,6 +12646,8 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -12679,7 +12687,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -12763,7 +12770,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -13166,7 +13172,9 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -13194,7 +13202,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -13293,7 +13300,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -13587,7 +13593,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -13661,7 +13666,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -13869,6 +13873,8 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -13907,7 +13913,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -13991,7 +13996,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -14387,6 +14391,8 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -14417,7 +14423,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -14516,7 +14521,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -14788,7 +14792,9 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -14818,7 +14824,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -14892,7 +14897,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -15100,6 +15104,8 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -15149,6 +15155,8 @@
  },
  "jump": {
   "51d07517f171": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -15188,7 +15196,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -15282,7 +15289,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -15819,7 +15825,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -15893,7 +15898,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -16235,6 +16239,8 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -16244,6 +16250,8 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -16270,7 +16278,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -16354,7 +16361,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -16631,6 +16637,8 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -16641,6 +16649,8 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -16651,6 +16661,8 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -16661,6 +16673,8 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -16701,7 +16715,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -16785,7 +16798,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17075,6 +17087,8 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -17083,7 +17097,9 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -17109,7 +17125,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -17208,7 +17223,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17428,7 +17442,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -17502,7 +17515,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17775,6 +17787,8 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -17804,7 +17818,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -17878,7 +17891,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18151,6 +18163,8 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -18160,6 +18174,8 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -18187,7 +18203,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -18261,7 +18276,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18608,6 +18622,8 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -18635,7 +18651,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -18709,7 +18724,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19004,7 +19018,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19078,7 +19091,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19351,6 +19363,8 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -19380,7 +19394,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19454,7 +19467,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19652,6 +19664,8 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -19659,6 +19673,8 @@
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -19684,7 +19700,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19758,7 +19773,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19958,6 +19972,8 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -19983,7 +19999,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -20057,7 +20072,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -20257,6 +20271,8 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "shirt_long_deep",
    "shirt_short_long_hem"
@@ -20282,7 +20298,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -20356,7 +20371,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -20628,7 +20642,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -20722,7 +20735,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -21195,6 +21207,8 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -21228,7 +21242,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -21302,7 +21315,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -21644,6 +21656,8 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "sheath_crossbow_dwarven",
    "shirt_long_deep",
@@ -21653,6 +21667,8 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -21663,6 +21679,8 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -21673,6 +21691,8 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -21683,6 +21703,8 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -21698,6 +21720,8 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -21724,7 +21748,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -21808,7 +21831,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -22159,7 +22181,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -22243,7 +22264,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -22654,6 +22674,8 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -22706,6 +22728,8 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "shirt_long_deep",
@@ -22743,7 +22767,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -22827,7 +22850,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -23150,7 +23172,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -23234,7 +23255,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -23529,6 +23549,8 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -23538,6 +23560,8 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -23548,6 +23572,8 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -23558,6 +23584,8 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -23568,6 +23596,8 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "boots_mithril",
+   "face_khajiit",
    "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
@@ -23597,7 +23627,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -23691,7 +23720,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -23715,7 +23743,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -23898,12 +23925,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -23971,7 +23996,12 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
-   "scabbard_dagger_silver"
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "twinmarch": {
@@ -23996,7 +24026,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -24090,7 +24119,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24114,7 +24142,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -24297,12 +24324,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -24370,7 +24395,12 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
-   "scabbard_dagger_silver"
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "twinslash": {
@@ -24395,7 +24425,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -24489,7 +24518,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24513,7 +24541,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -24696,12 +24723,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -24769,7 +24794,12 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
-   "scabbard_dagger_silver"
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "vault": {
@@ -24794,7 +24824,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -24868,7 +24897,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24892,7 +24920,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -25121,12 +25148,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -25213,7 +25238,12 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -25250,7 +25280,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -25334,7 +25363,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25368,7 +25396,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -25619,12 +25646,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -25733,15 +25758,25 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
+   "boots_mithril",
    "bow_long_daedric",
+   "face_khajiit",
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ],
   "97c4a0193922": [
@@ -25765,7 +25800,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -25864,7 +25898,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25888,7 +25921,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -26046,12 +26078,10 @@
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -26161,7 +26191,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -26235,7 +26264,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26259,7 +26287,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -26386,12 +26413,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -26445,7 +26470,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26480,7 +26511,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -26564,7 +26594,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26598,7 +26627,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -26773,12 +26801,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -26857,7 +26883,12 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
-   "scabbard_dagger_silver"
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "warcry_bow": {
@@ -26882,7 +26913,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -26981,7 +27011,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -27005,7 +27034,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -27133,12 +27161,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -27182,7 +27208,12 @@
    "wrap_plated"
   ],
   "97c888080be7": [
-   "bow_long_daedric"
+   "boots_mithril",
+   "bow_long_daedric",
+   "face_khajiit",
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "xbowrun": {
@@ -27207,7 +27238,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -27287,7 +27317,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -27311,7 +27340,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -27515,12 +27543,10 @@
    "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -27607,7 +27633,12 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "boots_mithril",
+   "face_khajiit",
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  }
