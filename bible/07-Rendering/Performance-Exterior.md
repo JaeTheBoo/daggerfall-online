@@ -112,6 +112,32 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   sphere asks only the buckets under its own box; moving and oversized buckets are asked by every query. One visited set
   is cleared per bucket, and the marks' stamp starts a new epoch on wrap (`src/player/collider.js`).
 
+### Parts at their own rate
+
+- A part of the frame that need not run every frame asks a rate whether it is due (`src/systems/frameRates.js`
+  `createRate`). A rate is in real time: a part runs as often at 60 frames a second as at 144, never twice in a frame,
+  and its average holds over uneven frames. The page turns the rates on at its start (`src/main.js`); `?rates=off`
+  keeps every part at once a frame, to compare. A tool or a test that never turns them on reads each part every call.
+- The hover is on a rate of 30 a second (`RATE_HZ.hover`). A host's race for what stands under the crosshair is run at
+  that rate and its last hit stands between (`src/ui/worldPlaque.js` `hoverTake`). The plaque is still resolved, folded
+  and drawn every frame, so the wheel and the anchor answer at once. The press runs its own race at the press. The
+  plaque can name the thing before for one turn of the rate after the crosshair leaves it.
+- The rain's shelters are on a rate of 5 a second (`RATE_HZ.shelters`). The streaming host hands the rain a way to make
+  its buildings' list, not the list (`src/render/precipitation.js` `setShelters`, `sheltersDue`). The boxes are the
+  world's own, so the pack stands while the eye walks; an eye that moved `SHELTER_JUMP_M` in a frame (a new origin, a
+  teleport) is packed again at once. A host that hands a list it keeps is packed every frame.
+- The lanterns' static signatures are on a rate of 20 a second (`RATE_HZ.lanternSigs`). The walk that folds them is made
+  at that rate while the ranked lanterns, their places and their reach are the last walk's own, and at once on a frame
+  they differ (`src/render/shadowPass.js` `_sigsStand`). A static thing that came or went within a lantern's reach is
+  seen at the next walk, so its cached shadow can be one turn late. A room's own lamps are walked every frame.
+- A grass field that found nothing missing at its last whole look is calm (`src/render/labGrass.js` `update`). While the
+  eye is within `GRASS_CALM_CELLS` of a cell of where that look stood and the same cells stand, it looks again 4 times a
+  second (`RATE_HZ.grassLook`). A step past that reach, a cell let go or a new origin looks at once. A field with a
+  cell missing or in progress works every frame, as before. The rim is past the fade, so a cell found late is not seen.
+- The HUD's status tiles, hand plaques and advance tiles are made 10, 15 and 5 times a second (`RATE_HZ.hudStatus`,
+  `hudHands`, `hudAdvance`; `src/ui/enhanced/enhancedHud.js`, `src/ui/hud/hudAdvance.js`). The page keeps what they
+  last wrote. The compass, the bars and the hotbar are written every frame.
+
 ## Rules
 
 - Picture-neutral: every mechanism here draws the same pixels.
@@ -124,6 +150,7 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - `src/render/shadowPass.js`, `src/render/bounds.js` - the shadow walks
 - `src/render/labGrass.js` - the grass field
 - `src/player/collider.js` - broad phase and rays
+- `src/systems/frameRates.js` - the rates; `test/systems/framerates.test.js` - a rate's turns, and the hover on its rate
 - `test/render/perfexta.test.js`, `test/render/perfextb.test.js`, `test/render/perfextd.test.js` - the shadow, flat and
   shader slices
 - `test/render/perfarena.test.js`, `test/render/perfvol.test.js`, `test/render/perfalloc1.test.js` - arenas and walks

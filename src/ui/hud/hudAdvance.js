@@ -22,6 +22,7 @@
 import { skillsImprovable } from '../levelUp/levelNotice.js';
 import { firmamentBook } from '../../net/firmament/firmamentBook.js';
 import { pointsLeft } from '../../net/firmament/firmamentLaw.js';
+import { createRate, RATE_HZ } from '../../systems/frameRates.js';
 import { hudRenown } from './hudRenown.js';
 import { bindHudTips, hideHudTip, hudTipShowing } from './hudTip.js';
 import { hudArranging } from './hudLayout.js';
@@ -188,6 +189,14 @@ function placeTiles(parts, row) {
  */
 export function drawAdvanceTiles(parts, { hidden = false, now = Date.now(), row = null } = {}) {
   if (!parts) return { skills: 0, stars: 0 };
+  if (advKept && advKept.parts === parts && advKept.hidden === hidden && !advRate.due()) return advKept.answer;
+  return (advKept = { parts, hidden, answer: advanceTilesNow(parts, hidden, now, row) }).answer;
+}
+// The tiles' counts are asked RATE_HZ.hudAdvance times a second of the same tiles in the same state, and stand between.
+const advRate = createRate(RATE_HZ.hudAdvance);
+let advKept = null;
+
+function advanceTilesNow(parts, hidden, now, row) {
   if (!hidden) placeTiles(parts, row); // CLEAR-HOTBAR
   let skills = 0;
   let stars = null;

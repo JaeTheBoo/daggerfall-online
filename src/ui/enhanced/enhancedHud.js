@@ -67,6 +67,7 @@ import { liveBundles, canEndBundle, endBundle, endedSpellText } from '../../syst
 import { hudText } from '../../systems/notify.js';   // BUFF-END: the ended spell's one line
 import { cursorActive } from '../../player/pointerLock.js';   // BUFF-END: the freed mouse ends a spell
 import { overlayOpen } from './enhancedOverlays.js';
+import { createRate, RATE_HZ } from '../../systems/frameRates.js';
 import { getPref } from '../../systems/uiPrefs.js';   // PX30c: the port's own prefs, not DFU's settings
 import { hudRenown } from '../hud/hudRenown.js';   // RENOWN4: my own Renown, under the vitals
 import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5: the needs (UI3: tiles in the status widget)
@@ -1453,6 +1454,10 @@ const STAT_DEFAULT_ROOM = 5 * STAT_TILE + 4 * STAT_GAP;
  *  its foot near the screen's, and the band folded under it while it never stood over the widget at all. */
 const STAT_ABOVE = '.dfchat, .dfsocial[data-open="1"]:not([data-mode="guild"]), .wb-boss-bar, .travelpanel-bar, .hudstatus, .dftouch-btn';
 
+// What the status tiles and the hand plaques say is made at their own rates, and stands on the page between: the
+// lists they are built from change by the second, and a frame's own words (whose entity, whose doors) are still taken.
+const statusRate = createRate(RATE_HZ.hudStatus), handsRate = createRate(RATE_HZ.hudHands);
+
 /**
  * UI3 - ONE FRAME OF THE STATUS WIDGET (ui/hud/hudStatus.js). What it says is rebuilt only when it changes - a countdown
  * that ticks every round would otherwise rebuild it every frame - and its band now and then: the grid's rows are the
@@ -1462,6 +1467,7 @@ const STAT_ABOVE = '.dfchat, .dfsocial[data-open="1"]:not([data-mode="guild"]), 
  */
 function drawStatus(vitals, opts, live = null) {
   last.statEntity = vitals;   // BUFF-END: the entity a right-click ends a spell on is the one this frame drew
+  if (!statusRate.due()) return;
   // BUFF-END: the freed mouse (Enter, or FreeMouse) with no window up and no pad in hand - the hotbar's own mouse mode -
   // lets a spell the player may end take the pointer; the rest of the HUD stays pointer-transparent
   const ending = cursorActive() && !overlayOpen() && !controllerLook();
@@ -1677,6 +1683,7 @@ function measureStatBand(opts) {
 function drawQuickslots(vitals, opts) {
   liveOpts = opts;
   liveEntity = vitals ?? null;
+  if (!handsRate.due()) return;
   const view = quickslotView(vitals, { weapon: opts.weapon ?? null, sheathed: opts.weaponSheathed ?? false,
     readiedIndex: opts.readied?.index ?? null });   // QS6: the chip lights for the spell actually in hand
   offKind = view.off.kind;

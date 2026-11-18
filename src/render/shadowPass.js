@@ -63,6 +63,7 @@ import { aabbOutside } from './frustum.js';   // SHADOW-REACH: a host's box agai
 import { getPref } from '../systems/uiPrefs.js';
 import { AIR_TUNING } from './airPass.js';   // FLICKER-FIX: the calmer eye
 import { pageParam } from '../systems/pageQuery.js';   // PERF-URL: the page's query, parsed once a search
+import { createRate, RATE_HZ } from '../systems/frameRates.js';
 import { BAYER_GLSL, DISSOLVE_GLSL } from './orderedDither.js';   // AUDIT BAY A12: a fading ship's shadow dissolves with her
 import { windfallLawOn, swayShare, windfallLeanMax, windfallAnchorAfterShift } from './windfallSway.js';   // WINDFALL1: the flora's lean while Windfall's law stands
 import { SKIN_PALETTE_UNIT } from './skinPalette.js';   // MWNPC16: a skinned body's palette, read where the lit draw reads it
@@ -2318,6 +2319,7 @@ export class ShadowPass {
    *  rebuilds for a flat that draws nothing into it, as the base did. A cache compares only its own last answer, so
    *  the question changing at a door is one rebuild, on the frame every cache rebuilds for the room's new records. */
   _staticSignatures(cp, nC, out, quads, anim = false) {
+    if (out === this._sigOut && this._sigsStand(cp, nC, quads)) return;
     for (let k = 0; k < nC; k++) { out[k * 2] = 0; out[k * 2 + 1] = 0; }
     // The box about every caster's sphere: an item wholly past it touches none of them, so it is asked of none - most
     // of a frame's flats stand pixels away from every lantern. A far below zero bounds by its size (spheresTouch squares).
@@ -2362,6 +2364,19 @@ export class ShadowPass {
         out[k * 2] = foldSignature(foldSignature(out[k * 2], id), at); out[k * 2 + 1]++;
       }
     }
+  }
+  // Do the ranked lanterns' signatures of the last walk still stand? The walk is made RATE_HZ.lanternSigs times a second
+  // while the lanterns, their places and their reach are the last walk's own; a frame they differ on walks at once. A
+  // static thing that came or went within a lantern's reach is seen at the next walk: its cached shadow is that much late.
+  _sigsStand(cp, nC, quads) {
+    if (!this._sigKept) { this._sigKept = new Float64Array(this._sigCasters.length + 2); this._sigRate = createRate(RATE_HZ.lanternSigs); }
+    const kept = this._sigKept, n = nC * 4;
+    let same = kept[0] === nC && kept[1] === (quads ? 1 : 0);
+    for (let i = 0; same && i < n; i++) same = Object.is(kept[2 + i], cp[i]);   // an asleep lantern's reach is NaN on both
+    if (!this._sigRate.due(!same)) return true;
+    kept[0] = nC; kept[1] = quads ? 1 : 0;
+    for (let i = 0; i < n; i++) kept[2 + i] = cp[i];
+    return false;
   }
   /** The lo tier's signatures, (hash, count) into `out` for each of the `count` lamps in `lamps` (x, y, z, far):
    *  _staticSignatures' walk by the sphere alone, because the lo tier runs only in a room drawn whole. */

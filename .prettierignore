@@ -1321,6 +1321,7 @@
 !/src/systems/foraging/*.mjs
 !/src/systems/frameCap.js
 !/src/systems/frameClock.js
+!/src/systems/frameRates.js
 !/src/systems/frontWords.js
 !/src/systems/gambit/
 /src/systems/gambit/*
