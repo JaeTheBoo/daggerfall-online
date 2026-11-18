@@ -16934,6 +16934,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -16943,6 +16944,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -17145,7 +17147,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -17361,6 +17362,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -17370,6 +17372,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "d6099b4fa14d": [
@@ -17565,7 +17568,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -17701,6 +17703,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -17871,7 +17874,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -18083,6 +18085,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -18253,7 +18256,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -18465,6 +18467,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -18637,7 +18640,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -19082,7 +19084,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -19292,6 +19293,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -19301,6 +19303,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -19471,7 +19474,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -19683,6 +19685,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "82bacea9e49f": [
@@ -19853,7 +19856,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -19988,6 +19990,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "854dbae85253": [
@@ -20157,7 +20160,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -20293,6 +20295,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "8af45ce16197": [
@@ -20462,7 +20465,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -20761,7 +20763,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -20895,6 +20896,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -21152,7 +21154,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -21549,6 +21550,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "shield_tower_mithril",
@@ -21565,6 +21567,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -21737,7 +21740,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -22016,6 +22018,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22025,6 +22028,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22034,6 +22038,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22043,6 +22048,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -22057,6 +22063,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "shield_tower_mithril",
    "tall_boots"
   ],
@@ -22237,7 +22244,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -22691,7 +22697,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -23027,6 +23032,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -23279,7 +23285,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -23495,6 +23500,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -23698,7 +23704,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -23920,6 +23925,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -23929,6 +23935,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23938,6 +23945,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23947,6 +23955,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23956,6 +23965,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -23964,6 +23974,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "45db4e744eaa": [
@@ -24153,7 +24164,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -24369,6 +24379,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "83cc9c6daf24": [
@@ -24558,7 +24569,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -24957,7 +24967,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -25171,6 +25180,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -25179,6 +25189,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -25351,7 +25362,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -25824,7 +25834,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -26146,6 +26155,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -26157,6 +26167,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
    "tall_boots"
@@ -26354,7 +26365,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -26564,6 +26574,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ],
@@ -26734,7 +26745,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -27073,7 +27083,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -27289,6 +27298,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -27298,6 +27308,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "8ed1402ae793": [
@@ -27493,7 +27504,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -27798,7 +27808,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -28050,6 +28059,7 @@
    "coif_neck",
    "formal_cloak_hooded_drape",
    "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
