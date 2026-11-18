@@ -137,8 +137,11 @@ def vault(frame, view, yaw):
     return captured('climbup', VAULT_KEYS[frame], yaw), {'fist': {'L': False, 'R': False}}
 
 
-# the right fist's weapon in each held move but the run (`pumping`): its line and its edge's way (body space), the
-# crouch's low and ahead
+# the sprint's right thumb, and so its weapon, up and a little ahead, squared to the forearm (`pumping`; the left's
+# mirrored)
+PUMP = (-0.0999, -0.5496, 0.8294)
+# the right fist's weapon in each held move but the run: its line and its edge's way (body space), the crouch's low
+# and ahead
 HAFTS = {'crouch_idle': ((-0.10, -0.85, -0.50), (0.0, -0.5, 0.86)),
          'crouch_walk': ((-0.10, -0.85, -0.50), (0.0, -0.5, 0.86))}
 JUMP_BLADES = (-0.7, 0.1, 0.7)   # poses.py `held`'s own
@@ -146,14 +149,15 @@ JUMP_BLADES = (-0.7, 0.1, 0.7)   # poses.py `held`'s own
 
 def pumping(p, side):
     """`side`'s fist laid again where the sprint has it, as a sprinter pumps it: the wrist straight along the forearm
-    and the thumb up (the clip's hands come palm down). Gives the thumb's way and the forearm's (body space)."""
+    and the thumb up and a little ahead (`PUMP`; the clip's hands come palm down). Gives the thumb's way and the
+    forearm's (body space)."""
     W = p.world()
     R = root_matrix(p).inverted()
     H = W[f'hand_{side}']
     fist = R @ (H.translation + H.to_3x3() @ Vector((0.0, 0.0, -poses.FIST)))
     shoulder, elbow, wrist = (R @ W[f'{b}_{side}'].translation for b in ('uarm', 'farm', 'hand'))
     fore = (wrist - elbow).normalized()
-    up = Vector((0.0, 0.0, 1.0))
+    up = Vector(PUMP if side == 'R' else _mirrored(PUMP))
     thumb = (up - up.project(fore)).normalized()
     line = (fist - shoulder).normalized()
     pole = (elbow - shoulder) - (elbow - shoulder).project(line)
