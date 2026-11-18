@@ -181,7 +181,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -400,6 +399,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "slung_shield_round_ebony"
   ]
  },
@@ -407,7 +407,8 @@
   "7a45956a35c4": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -570,7 +571,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -717,6 +717,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril"
   ],
@@ -891,7 +892,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1132,6 +1132,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -1297,7 +1298,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1722,7 +1722,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1988,6 +1987,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -1998,6 +1998,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "a5001c3ffbd0": [
@@ -2171,7 +2172,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2384,6 +2384,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "slung_shield_round_ebony"
   ],
@@ -2575,7 +2576,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2773,6 +2773,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -2783,6 +2784,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -2793,6 +2795,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -2960,7 +2963,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3123,7 +3125,8 @@
   "d08f839045e3": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "bracerun": {
@@ -3288,7 +3291,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3571,6 +3573,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -3738,7 +3741,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3901,14 +3903,16 @@
   "3936cfae159b": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4071,7 +4075,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4424,7 +4427,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4642,6 +4644,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ]
  },
@@ -4650,6 +4653,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver"
   ],
   "8489418765b8": [
@@ -4839,7 +4843,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5017,6 +5020,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -5182,7 +5186,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5507,6 +5510,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "c12ecafe74cc": [
@@ -5700,7 +5704,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5919,6 +5922,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -6084,7 +6088,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6564,7 +6567,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6919,6 +6921,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -6932,6 +6935,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -7139,7 +7143,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -7536,6 +7539,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -7758,7 +7762,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8395,7 +8398,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8777,6 +8779,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -8828,6 +8831,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "af84c8638649": [
@@ -9001,7 +9005,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9372,7 +9375,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9507,7 +9509,8 @@
   "25112e2072c1": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "gunreload": {
@@ -9672,7 +9675,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9807,7 +9809,8 @@
   "b89ee698a604": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "gunrun": {
@@ -9815,6 +9818,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -9980,7 +9984,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10394,7 +10397,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10529,14 +10531,16 @@
   "f77836a033d4": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10699,7 +10703,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10994,7 +10997,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11272,6 +11274,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -11480,7 +11483,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11751,6 +11753,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -11918,7 +11921,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12189,6 +12191,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -12356,7 +12359,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12627,6 +12629,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -12638,6 +12641,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -12834,7 +12838,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13163,6 +13166,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "slung_shield_round_ebony"
   ],
@@ -13353,7 +13357,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13721,7 +13724,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13865,7 +13867,8 @@
   "b93887217c0a": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "idle": {
@@ -14060,7 +14063,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14383,6 +14385,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -14577,7 +14580,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14786,6 +14788,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "slung_shield_round_ebony"
   ]
@@ -14952,7 +14955,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15096,7 +15098,8 @@
   "e67ed93c4374": [
    "anticlere_surcoat_plated",
    "face_argonian",
-   "formal_brassiere"
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "juggle": {
@@ -15146,6 +15149,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -15353,7 +15357,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15950,7 +15953,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16228,6 +16230,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -16238,6 +16241,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "a6cc1b050d80": [
@@ -16411,7 +16415,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16625,6 +16628,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
@@ -16635,6 +16639,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
@@ -16644,6 +16649,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
@@ -16653,6 +16659,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -16849,7 +16856,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17067,6 +17073,7 @@
    "face_argonian",
    "flail_adamantium",
    "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ]
  },
@@ -17075,6 +17082,7 @@
    "anticlere_surcoat_plated",
    "face_argonian",
    "formal_brassiere",
+   "helm_adamantium",
    "quiver"
   ],
   "b3c4e9347098": [
@@ -17264,7 +17272,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17399,7 +17406,6 @@
   "1d545656b352": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -17500,7 +17506,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17559,7 +17564,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17767,7 +17771,10 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "slung_shield_round_ebony"
   ]
  },
@@ -17775,7 +17782,6 @@
   "6d0472c32d03": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -17876,7 +17882,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17935,7 +17940,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18143,13 +18147,19 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "slung_shield_round_ebony"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -18157,7 +18167,6 @@
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -18258,7 +18267,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18317,7 +18325,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18597,13 +18604,15 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "slung_shield_round_ebony"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -18704,7 +18713,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18763,7 +18771,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18975,7 +18982,6 @@
   "35fb4c6f8696": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -19076,7 +19082,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19135,7 +19140,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19343,7 +19347,10 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "slung_shield_round_ebony"
   ]
  },
@@ -19351,7 +19358,6 @@
   "038105065a7c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -19453,7 +19459,6 @@
    "face_thieves",
    "fancy_armbands",
    "flute",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19512,7 +19517,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19643,17 +19647,22 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
-   "face_argonian"
+   "anticlere_surcoat_plated",
+   "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
-   "face_argonian"
+   "anticlere_surcoat_plated",
+   "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -19754,7 +19763,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19813,7 +19821,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19947,12 +19954,14 @@
  },
  "play_recorder": {
   "33c42d861474": [
-   "face_argonian"
+   "anticlere_surcoat_plated",
+   "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -20053,7 +20062,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20112,7 +20120,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20246,12 +20253,14 @@
  },
  "play_tambourine": {
   "042303e85096": [
-   "face_argonian"
+   "anticlere_surcoat_plated",
+   "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -20352,7 +20361,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20411,7 +20419,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20587,7 +20594,6 @@
   "07013f443d5b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -20728,7 +20734,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20787,7 +20792,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -21182,8 +21186,11 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -21198,7 +21205,6 @@
   "0bafa15f4991": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -21299,7 +21305,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -21358,7 +21363,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -21633,7 +21637,10 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -21641,29 +21648,41 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -21676,13 +21695,15 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -21793,7 +21814,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -21852,7 +21872,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22107,7 +22126,6 @@
   "1867048308a6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -22238,7 +22256,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -22297,7 +22314,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22631,8 +22647,11 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -22682,14 +22701,16 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -22820,7 +22841,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -22879,7 +22899,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23097,7 +23116,6 @@
   "03e069677465": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -23228,7 +23246,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -23287,7 +23304,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23507,36 +23523,51 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "slung_shield_round_ebony"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -23545,7 +23576,6 @@
   "30ab7fc7e02f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -23666,7 +23696,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -23725,7 +23754,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23935,7 +23963,10 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -23944,7 +23975,6 @@
   "9c1a47e70cef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -24065,7 +24095,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24124,7 +24153,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24334,7 +24362,10 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -24343,7 +24374,6 @@
   "59f753b76891": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -24464,7 +24494,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24523,7 +24552,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24733,7 +24761,10 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril",
    "sword_iron_l"
   ]
@@ -24742,7 +24773,6 @@
   "8800d5ea5ce4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -24843,7 +24873,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24902,7 +24931,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25177,7 +25205,10 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
@@ -25187,7 +25218,6 @@
   "785088d1c03e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -25318,7 +25348,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25377,7 +25406,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25696,8 +25724,11 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "scabbard_dagger_mithril",
    "sheath_crossbow_steel_tower",
@@ -25706,14 +25737,16 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "slung_shield_round_ebony"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -25840,7 +25873,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25899,7 +25931,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26109,7 +26140,6 @@
   "09e492c987f5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -26210,7 +26240,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26269,7 +26298,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26411,14 +26439,16 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
-   "face_argonian"
+   "anticlere_surcoat_plated",
+   "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium"
   ]
  },
  "warcry": {
   "3d64f3d7abd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -26549,7 +26579,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26608,7 +26637,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26822,8 +26850,11 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "anticlere_surcoat_plated",
    "face_argonian",
    "flail_adamantium",
+   "formal_brassiere",
+   "helm_adamantium",
    "scabbard_dagger_mithril"
   ]
  },
@@ -26831,7 +26862,6 @@
   "7786d2786b39": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -26958,7 +26988,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -27017,7 +27046,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27148,7 +27176,10 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver"
   ]
  },
@@ -27156,7 +27187,6 @@
   "84df4d6479dd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -27263,7 +27293,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -27322,7 +27351,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27572,7 +27600,10 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "anticlere_surcoat_plated",
    "face_argonian",
+   "formal_brassiere",
+   "helm_adamantium",
    "quiver",
    "sheath_crossbow_steel_tower",
    "slung_shield_round_ebony"
