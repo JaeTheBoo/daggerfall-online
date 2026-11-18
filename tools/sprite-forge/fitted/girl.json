@@ -100,7 +100,9 @@
   ]
  },
  "drink": {
-  "04dc5c648313": [],
+  "04dc5c648313": [
+   "prop_bottle"
+  ],
   "d8974a9ed18d": [
    "belt",
    "boots",
@@ -116,7 +118,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_bottle",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",

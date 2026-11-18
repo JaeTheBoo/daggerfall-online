@@ -102,7 +102,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -396,6 +395,7 @@
   ],
   "cebaebe4a313": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -501,7 +502,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -821,7 +822,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1131,6 +1131,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -1228,7 +1229,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1653,7 +1653,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1987,6 +1986,7 @@
   ],
   "39ee7b401808": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -1997,6 +1997,7 @@
  "block": {
   "504c1ea0a943": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -2103,7 +2104,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -2383,6 +2383,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -2506,7 +2507,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -2772,6 +2772,7 @@
  "bowready": {
   "7848f70a50b7": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -2782,6 +2783,7 @@
  "bowrun": {
   "7c09077ebf27": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -2792,6 +2794,7 @@
  "bowwalk": {
   "605b064525ef": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -2891,7 +2894,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3122,6 +3124,7 @@
   ],
   "d08f839045e3": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -3219,7 +3222,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3570,6 +3572,7 @@
   ],
   "6ef32ea6cb6e": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -3669,7 +3672,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3900,6 +3902,7 @@
   ],
   "3936cfae159b": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -3908,6 +3911,7 @@
  "bracewalk": {
   "7b4e31823f1d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -4003,7 +4007,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -4346,7 +4349,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -4639,6 +4641,7 @@
   ],
   "627dd737bd49": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -4649,6 +4652,7 @@
  "breathe_bow": {
   "372cea5be1e4": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -4770,7 +4774,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -5016,6 +5019,7 @@
  "cast": {
   "060e3b042f4e": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -5113,7 +5117,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -5506,6 +5509,7 @@
  "chop": {
   "28982d6b37bf": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -5624,7 +5628,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -5919,6 +5922,7 @@
  "climb": {
   "c909b87777a6": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -6016,7 +6020,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -6487,7 +6490,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -6918,6 +6920,7 @@
   ],
   "7d9e47f5b0a1": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -6931,6 +6934,7 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -7062,7 +7066,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -7536,6 +7539,7 @@
  "death": {
   "581a5237ba55": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -7682,7 +7686,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -8320,7 +8323,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -8778,6 +8780,7 @@
   ],
   "c7b67d309693": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -8831,6 +8834,7 @@
  "guard": {
   "814695a7e189": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -8937,7 +8941,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9307,7 +9310,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9510,6 +9512,7 @@
   ],
   "25112e2072c1": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -9607,7 +9610,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9810,6 +9812,7 @@
   ],
   "b89ee698a604": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -9818,6 +9821,7 @@
  "gunrun": {
   "c516800b3bb6": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -9915,7 +9919,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -10329,7 +10332,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -10532,6 +10534,7 @@
   ],
   "f77836a033d4": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -10540,6 +10543,7 @@
  "gunwalk": {
   "477ee98c72aa": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -10635,7 +10639,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -10929,7 +10932,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -11275,6 +11277,7 @@
   ],
   "6dd7ef3f587d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -11416,7 +11419,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -11755,6 +11757,7 @@
   ],
   "84907992f3cd": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -11854,7 +11857,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -12193,6 +12195,7 @@
   ],
   "4476c70ac7d8": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -12292,7 +12295,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -12631,6 +12633,7 @@
   ],
   "c7f9cbbce283": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -12641,6 +12644,7 @@
  "hurt": {
   "37135b01b2d3": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -12761,7 +12765,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -13167,6 +13170,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -13289,7 +13293,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -13657,7 +13660,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -13869,6 +13871,7 @@
   ],
   "b93887217c0a": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -13987,7 +13990,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -14386,6 +14388,7 @@
   ],
   "bec2f92506de": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -14513,7 +14516,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -14790,6 +14792,7 @@
   ],
   "e47296246b58": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -14888,7 +14891,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -15100,6 +15102,7 @@
   ],
   "e67ed93c4374": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -15150,6 +15153,7 @@
  "jump": {
   "51d07517f171": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -15281,7 +15285,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -15889,7 +15892,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -16235,6 +16237,7 @@
   ],
   "bfc993037a1d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -16245,6 +16248,7 @@
  "march": {
   "5c13033b9ecd": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -16351,7 +16355,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -16632,6 +16635,7 @@
  "over1h": {
   "eb7f144f99a9": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -16642,6 +16646,7 @@
  "overhaft": {
   "ba613f80093f": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -16653,6 +16658,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -16663,6 +16669,7 @@
  "overpair": {
   "51474c4a58be": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -16783,7 +16790,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -17076,6 +17082,7 @@
   ],
   "56d40d871302": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -17086,6 +17093,7 @@
  "parry_bow": {
   "816343cac209": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -17207,7 +17215,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -17500,7 +17507,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -17778,6 +17784,7 @@
   ],
   "551848e311b8": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -17876,7 +17883,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18154,6 +18160,7 @@
   ],
   "945202fe948b": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -18163,6 +18170,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -18260,7 +18268,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18611,6 +18618,7 @@
  "pistolshot": {
   "038c1297251a": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -18707,7 +18715,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19076,7 +19083,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19354,6 +19360,7 @@
   ],
   "7570949ec933": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -19452,7 +19459,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19654,6 +19660,7 @@
   ],
   "e1bf8c687e31": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -19662,6 +19669,7 @@
  "play_lute": {
   "58c6bb4e368d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -19757,7 +19765,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19961,6 +19968,7 @@
  "play_recorder": {
   "33c42d861474": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -20056,7 +20064,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -20260,6 +20267,7 @@
  "play_tambourine": {
   "042303e85096": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -20355,7 +20363,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -20720,7 +20727,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -21195,6 +21201,7 @@
   ],
   "ceaa60d5dc30": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21300,7 +21307,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -21646,6 +21652,7 @@
   ],
   "5230e6a19d78": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -21656,6 +21663,7 @@
  "side1h": {
   "c27d47649a7a": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21666,6 +21674,7 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21677,6 +21686,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21687,6 +21697,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21703,6 +21714,7 @@
  "slash": {
   "33e034dc92b3": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -21809,7 +21821,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -22243,7 +22254,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -22657,6 +22667,7 @@
   ],
   "86e2bcc28d17": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -22711,6 +22722,7 @@
  "swing2h": {
   "54f75fccfe1d": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -22829,7 +22841,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -23234,7 +23245,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -23533,6 +23543,7 @@
   ],
   "3b42e0b50e29": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -23543,6 +23554,7 @@
  "thrust1h": {
   "f5ea4c348bce": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -23553,6 +23565,7 @@
  "thrusthaft": {
   "f411c9010aff": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -23564,6 +23577,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -23574,6 +23588,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -23693,7 +23708,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -23973,6 +23987,7 @@
   ],
   "dcb9f5276167": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -24092,7 +24107,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -24372,6 +24386,7 @@
   ],
   "9f9d8ace3028": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -24491,7 +24506,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -24771,6 +24785,7 @@
   ],
   "86cdd2db0c5e": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -24870,7 +24885,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25216,6 +25230,7 @@
   ],
   "c8e6b63913ce": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
@@ -25336,7 +25351,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25735,6 +25749,7 @@
   ],
   "88f38e82ab71": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -25747,6 +25762,7 @@
  "walk_bow": {
   "4028646877f6": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "slung_shield_round_orcish",
@@ -25869,7 +25885,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26237,7 +26252,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26449,6 +26463,7 @@
   ],
   "9dbd541eafd4": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -26567,7 +26582,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26860,6 +26874,7 @@
   ],
   "d52f8d862ecc": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "scabbard_dagger_adamantium",
@@ -26985,7 +27000,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -27187,6 +27201,7 @@
   ],
   "97c888080be7": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "toga_drape"
@@ -27290,7 +27305,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -27611,6 +27625,7 @@
   ],
   "8d7960bfed33": [
    "cuirass_adamantium",
+   "face_hooded_argonian",
    "hair_crop",
    "peasant_blouse",
    "sheath_crossbow_silver_tower",
