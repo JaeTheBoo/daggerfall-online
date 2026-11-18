@@ -119,7 +119,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -370,7 +369,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -399,8 +397,10 @@
   "cebaebe4a313": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "attack_staff": {
@@ -408,7 +408,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -671,7 +673,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -695,7 +696,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -717,7 +717,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1069,7 +1070,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -1133,7 +1133,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1428,7 +1430,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -1544,7 +1545,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -1855,7 +1855,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -1971,7 +1970,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -1991,7 +1989,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "block": {
@@ -1999,7 +1999,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "shield_kite_silver",
+   "tights",
+   "under_fighters"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2296,7 +2298,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -2363,7 +2364,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -2385,7 +2385,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2752,7 +2753,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -2774,7 +2774,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "bowrun": {
@@ -2782,7 +2784,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "bowwalk": {
@@ -2790,7 +2794,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "braceready": {
@@ -3098,7 +3104,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -3118,7 +3123,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "bracerun": {
@@ -3432,7 +3438,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -3548,7 +3553,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -3568,7 +3572,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "braceshot": {
@@ -3876,7 +3882,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -3896,7 +3901,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "bracewalk": {
@@ -3904,7 +3910,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4210,7 +4217,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -4357,7 +4363,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -4569,7 +4574,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -4607,7 +4611,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -4636,8 +4639,11 @@
   "627dd737bd49": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "breathe_bow": {
@@ -4645,7 +4651,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4948,7 +4955,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -5012,7 +5018,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5319,7 +5327,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -5437,7 +5444,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -5501,8 +5507,11 @@
   "28982d6b37bf": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5633,7 +5642,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -5845,7 +5853,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -5883,7 +5890,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -5915,7 +5921,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6222,7 +6230,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -6338,7 +6345,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -6498,7 +6504,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -6737,7 +6742,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -6840,7 +6844,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -6889,7 +6892,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -6918,16 +6920,24 @@
   "7d9e47f5b0a1": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7068,7 +7078,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -7307,7 +7316,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -7410,7 +7418,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -7459,7 +7466,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -7531,8 +7537,13 @@
   "581a5237ba55": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "shield_kite_silver",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7689,7 +7700,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -7921,7 +7931,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -7982,7 +7991,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -8068,7 +8076,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -8106,7 +8113,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -8331,7 +8337,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -8563,7 +8568,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -8624,7 +8628,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -8710,7 +8713,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -8748,7 +8750,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -8777,8 +8778,13 @@
   "c7b67d309693": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "shield_kite_silver",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "gesture": {
@@ -8827,7 +8833,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "shield_kite_silver",
+   "tights",
+   "under_fighters"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9124,7 +9132,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -9192,7 +9199,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -9486,7 +9492,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -9506,7 +9511,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "gunreload": {
@@ -9786,7 +9792,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -9806,7 +9811,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "gunrun": {
@@ -9814,7 +9820,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10109,7 +10117,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
@@ -10214,7 +10221,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -10508,7 +10514,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -10528,7 +10533,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "gunwalk": {
@@ -10536,7 +10542,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10814,7 +10821,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -11137,7 +11143,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -11253,7 +11258,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -11273,7 +11277,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "hold": {
@@ -11617,7 +11623,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -11733,7 +11738,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -11753,7 +11757,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "horseidle": {
@@ -12055,7 +12061,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -12171,7 +12176,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -12191,7 +12195,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "horsewalk": {
@@ -12493,7 +12499,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -12609,7 +12614,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -12629,15 +12633,20 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12768,7 +12777,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -13000,7 +13008,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -13131,7 +13138,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -13163,7 +13169,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13542,7 +13549,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -13821,7 +13827,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -13845,7 +13850,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -13865,7 +13869,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "idle": {
@@ -13998,7 +14004,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -14228,7 +14233,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -14356,7 +14360,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -14385,8 +14388,11 @@
   "bec2f92506de": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "idle_bow": {
@@ -14767,7 +14773,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -14787,7 +14792,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "idle_staff": {
@@ -15052,7 +15058,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -15076,7 +15081,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -15096,7 +15100,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "juggle": {
@@ -15145,8 +15151,12 @@
   "51d07517f171": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15287,7 +15297,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -15526,7 +15535,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -15629,7 +15637,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -15678,7 +15685,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -16097,7 +16103,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -16213,7 +16218,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -16233,7 +16237,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "march": {
@@ -16241,7 +16247,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "shield_kite_silver",
+   "tights",
+   "under_fighters"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16538,7 +16546,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -16606,7 +16613,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -16628,15 +16634,18 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "overhilt": {
@@ -16644,7 +16653,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "overpair": {
@@ -16652,7 +16662,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "parry": {
@@ -16785,7 +16796,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -16997,7 +17007,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -17035,7 +17044,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -17064,8 +17072,11 @@
   "56d40d871302": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "parry_bow": {
@@ -17073,7 +17084,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17376,7 +17388,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -17746,7 +17757,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -17766,7 +17776,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "pistolreload": {
@@ -18122,7 +18133,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18142,7 +18152,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "pistolrun": {
@@ -18150,7 +18161,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18460,7 +18473,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -18576,7 +18588,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18598,7 +18609,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18952,7 +18964,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19322,7 +19333,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19342,7 +19352,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "play_flute": {
@@ -19621,7 +19632,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19641,7 +19651,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "play_lute": {
@@ -19649,7 +19660,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19926,7 +19938,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19948,7 +19959,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20225,7 +20237,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -20247,7 +20258,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20524,7 +20536,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -20722,7 +20733,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -20961,7 +20971,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -21022,7 +21031,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -21108,7 +21116,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -21157,7 +21164,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -21186,8 +21192,13 @@
   "ceaa60d5dc30": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "shield_kite_silver",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "serve": {
@@ -21499,7 +21510,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -21615,7 +21625,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -21635,7 +21644,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "side1h": {
@@ -21643,15 +21654,18 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "sidehilt": {
@@ -21659,7 +21673,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "sidepair": {
@@ -21667,7 +21682,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "sit": {
@@ -21681,7 +21697,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "shield_kite_silver",
+   "tights",
+   "under_fighters"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21978,7 +21996,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -22046,7 +22063,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22236,7 +22252,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -22467,7 +22482,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -22571,7 +22585,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -22609,7 +22622,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22638,8 +22650,12 @@
   "86e2bcc28d17": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "sweep": {
@@ -22688,8 +22704,11 @@
   "54f75fccfe1d": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22820,7 +22839,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -23032,7 +23050,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -23070,7 +23087,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -23227,7 +23243,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -23445,7 +23460,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -23483,7 +23497,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -23512,8 +23525,11 @@
   "3b42e0b50e29": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "thrust1h": {
@@ -23521,15 +23537,18 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "thrusthilt": {
@@ -23537,7 +23556,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "thrustpair": {
@@ -23545,7 +23565,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "twinguard": {
@@ -23924,7 +23945,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -23944,7 +23964,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "twinmarch": {
@@ -24323,7 +24344,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -24343,7 +24363,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "twinslash": {
@@ -24722,7 +24743,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -24742,7 +24762,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "vault": {
@@ -25051,7 +25072,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -25167,7 +25187,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25187,7 +25206,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "walk": {
@@ -25320,7 +25341,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -25550,7 +25570,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -25678,7 +25697,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25707,8 +25725,11 @@
   "88f38e82ab71": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  },
  "walk_bow": {
@@ -25716,7 +25737,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -26095,7 +26117,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26374,7 +26395,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -26398,7 +26418,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26418,7 +26437,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "warcry": {
@@ -26551,7 +26572,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -26763,7 +26783,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -26801,7 +26820,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26830,8 +26848,11 @@
   "d52f8d862ecc": [
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
+   "flail_iron",
    "pauldrons_dwarven",
-   "tights"
+   "staff_ebony",
+   "tights",
+   "under_fighters"
   ]
  },
  "warcry_bow": {
@@ -27136,7 +27157,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -27156,7 +27176,8 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "tights",
+   "under_fighters"
   ]
  },
  "xbowrun": {
@@ -27459,7 +27480,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
@@ -27562,7 +27582,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -27582,7 +27601,9 @@
    "casual_cloak_short_skirted",
    "dwynnen_surcoat",
    "pauldrons_dwarven",
-   "tights"
+   "sheath_crossbow_steel_round",
+   "tights",
+   "under_fighters"
   ]
  }
 }
