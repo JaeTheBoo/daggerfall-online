@@ -21993,10 +21993,16 @@
   ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": []
+  "4dcc8a5189fc": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "sidepair": {
-  "3ecba43b0310": []
+  "3ecba43b0310": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -22005,7 +22011,10 @@
   "5e73fcf78a58": []
  },
  "slash": {
-  "3f4eab92b020": [],
+  "3f4eab92b020": [
+   "plain_robes",
+   "short_tunic_drape"
+  ],
   "c878f94560f2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22260,7 +22269,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22345,7 +22353,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
@@ -22423,7 +22430,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22440,7 +22446,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "plain_robes"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22720,7 +22728,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22864,7 +22871,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -22981,10 +22987,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bab0ceb77a43": []
+  "bab0ceb77a43": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "plain_robes"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23011,7 +23022,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23306,7 +23316,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23372,7 +23381,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
@@ -23444,7 +23452,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "549765b2d88d": []
+  "549765b2d88d": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "thrust": {
   "3c24a307e515": [
@@ -23724,7 +23735,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23796,7 +23806,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
@@ -23868,19 +23877,34 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c59842075497": []
+  "c59842075497": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "thrust1h": {
-  "ce0c57aaa06f": []
+  "ce0c57aaa06f": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "thrusthaft": {
-  "946d3d094614": []
+  "946d3d094614": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "thrusthilt": {
-  "148c78b8c301": []
+  "148c78b8c301": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "plain_robes",
+   "short_tunic_drape"
+  ]
  },
  "twinguard": {
   "418f17242985": [],
