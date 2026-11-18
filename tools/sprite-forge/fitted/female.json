@@ -165,7 +165,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -405,6 +404,7 @@
   ],
   "772091e8c7fc": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -554,7 +554,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -721,12 +720,14 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ],
   "ce048660c825": [
@@ -883,7 +884,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -1152,6 +1152,7 @@
  "benchdrive": {
   "44e185428f88": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -1300,7 +1301,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -1591,6 +1591,7 @@
  "benchidle": {
   "632fe5f31749": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -1739,7 +1740,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2182,7 +2182,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2416,12 +2415,14 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ],
@@ -2596,7 +2597,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2817,6 +2817,7 @@
  "bowready": {
   "07db07a30c64": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_steel"
   ]
@@ -2824,6 +2825,7 @@
  "bowrun": {
   "3aacbf19feca": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_steel"
   ]
@@ -2831,6 +2833,7 @@
  "bowwalk": {
   "7a31f275bae1": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_steel"
   ]
@@ -2838,6 +2841,7 @@
  "braceready": {
   "88d6ae4d0a55": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ],
   "b38f981e6d7b": [
@@ -2984,7 +2988,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3314,7 +3317,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3620,6 +3622,7 @@
   ],
   "8b89b14c9c90": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -3770,7 +3773,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3956,6 +3958,7 @@
   ],
   "89d2002b49f5": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
@@ -4104,7 +4107,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -4290,12 +4292,14 @@
   ],
   "dec83d7d4d7a": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ],
   "b8a335ffad66": [
@@ -4473,7 +4477,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -4883,7 +4886,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -5040,7 +5042,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "carry": {
@@ -5091,6 +5094,7 @@
  "cast": {
   "1bcbaf518fe0": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel",
@@ -5240,7 +5244,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -5763,7 +5766,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -6003,12 +6005,14 @@
   ],
   "a7825c614674": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -6157,7 +6161,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -6463,6 +6466,7 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
@@ -6654,7 +6658,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -7216,7 +7219,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -7593,6 +7595,7 @@
   ],
   "459607b2435c": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
@@ -7846,7 +7849,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -8251,6 +8253,7 @@
   ],
   "fdf1e9d35e44": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -8503,7 +8506,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -8908,6 +8910,7 @@
   ],
   "e87896db9fd8": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -9112,7 +9115,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -9347,6 +9349,7 @@
   ],
   "e8e47951b585": [
    "eodoric_plated",
+   "greaves_leather",
    "torch_l"
   ]
  },
@@ -9495,7 +9498,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -9653,12 +9655,14 @@
    "wrap_plated"
   ],
   "8393703d9070": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9804,7 +9808,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10107,7 +10110,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10386,13 +10388,15 @@
   ],
   "9c0b72d67fb4": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_steel"
   ]
  },
  "gunshot": {
   "a76691415d96": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10538,7 +10542,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10841,7 +10844,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -10999,12 +11001,14 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "hang": {
   "93d616d1fa63": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -11153,7 +11157,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -11501,6 +11504,7 @@
  "horsegallop": {
   "5025aa60f34b": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -11649,7 +11653,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -12087,7 +12090,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -12381,6 +12383,7 @@
   ],
   "e3c7819204b7": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -12389,6 +12392,7 @@
  "horsewalk": {
   "0940a21c63ad": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -12537,7 +12541,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13006,7 +13009,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13356,6 +13358,7 @@
   ],
   "0ec822af9ece": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel",
@@ -13533,7 +13536,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -13764,6 +13766,7 @@
   ],
   "ac9e55237432": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel",
    "torch_l"
@@ -13914,7 +13917,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -14081,7 +14083,8 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "idle": {
@@ -14260,7 +14263,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -14606,6 +14608,7 @@
   ],
   "e0f4583d98f5": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -14782,7 +14785,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -15013,6 +15015,7 @@
   ],
   "f5109ce2f854": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel",
    "torch_l"
@@ -15020,7 +15023,8 @@
  },
  "idle_staff": {
   "0ae2d99e1509": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15166,7 +15170,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -15381,6 +15384,7 @@
  "jump": {
   "049aefe03809": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
@@ -15572,7 +15576,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -16043,6 +16046,7 @@
  "mantle": {
   "2f1995174a91": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -16191,7 +16195,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -16646,7 +16649,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -16881,12 +16883,14 @@
   ],
   "baa764027a23": [
    "eodoric_plated",
+   "greaves_leather",
    "torch_l"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -16894,6 +16898,7 @@
  "overhaft": {
   "6ed93e85a443": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -16901,6 +16906,7 @@
  "overhilt": {
   "ab75e977bfd0": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -16908,6 +16914,7 @@
  "overpair": {
   "846d5dc1fb1d": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ]
@@ -17088,7 +17095,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17328,12 +17334,14 @@
   ],
   "b1616d17b971": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17505,7 +17513,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -17665,6 +17672,7 @@
  "pistolready": {
   "00deb1541d2e": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ],
@@ -17812,7 +17820,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18047,6 +18054,7 @@
  "pistolreload": {
   "0adc3d916e73": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ],
@@ -18194,7 +18202,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18429,6 +18436,7 @@
  "pistolrun": {
   "8e1e5db8dc53": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -18577,7 +18585,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19025,7 +19032,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19258,6 +19264,7 @@
   ],
   "a4bcc722a409": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -19265,6 +19272,7 @@
  "pistolwalk": {
   "0ead43c310d6": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ],
@@ -19412,7 +19420,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19646,7 +19653,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19793,7 +19801,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19951,7 +19958,8 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20097,7 +20105,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20256,7 +20263,8 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20402,7 +20410,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20704,7 +20711,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20861,7 +20867,8 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ]
  },
  "pray": {
@@ -21094,7 +21101,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21515,6 +21521,7 @@
   ],
   "620ecebe4c5b": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
@@ -21528,6 +21535,7 @@
  "shimmy": {
   "26f9c6a411eb": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -21676,7 +21684,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21979,6 +21986,7 @@
  "side1h": {
   "5ca89efcc624": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -21986,6 +21994,7 @@
  "sidehaft": {
   "4e226b5880a9": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -21993,6 +22002,7 @@
  "sidehilt": {
   "4dcc8a5189fc": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -22000,6 +22010,7 @@
  "sidepair": {
   "3ecba43b0310": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ]
@@ -22013,6 +22024,7 @@
  "slash": {
   "3f4eab92b020": [
    "eodoric_plated",
+   "greaves_leather",
    "torch_l"
   ],
   "c878f94560f2": [
@@ -22169,7 +22181,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22625,7 +22636,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22986,6 +22996,7 @@
   ],
   "bab0ceb77a43": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -23212,7 +23223,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23452,6 +23462,7 @@
   ],
   "549765b2d88d": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
@@ -23631,7 +23642,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23877,12 +23887,14 @@
   ],
   "c59842075497": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -23890,6 +23902,7 @@
  "thrusthaft": {
   "946d3d094614": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -23897,6 +23910,7 @@
  "thrusthilt": {
   "148c78b8c301": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
   ]
@@ -23904,6 +23918,7 @@
  "thrustpair": {
   "ba269b067388": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ]
@@ -23911,6 +23926,7 @@
  "twinguard": {
   "418f17242985": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ],
@@ -24078,7 +24094,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24316,6 +24331,7 @@
  "twinmarch": {
   "6425ad663d78": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ],
@@ -24483,7 +24499,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24883,7 +24898,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25119,6 +25133,7 @@
   ],
   "6d07f52f08b6": [
    "eodoric_plated",
+   "greaves_leather",
    "mace_dwarven_l",
    "sheath_dagger_iron_l"
   ]
@@ -25126,6 +25141,7 @@
  "vault": {
   "739646c18831": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -25274,7 +25290,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25750,7 +25765,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26096,6 +26110,7 @@
   ],
   "3bf93e1e16b1": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel"
@@ -26104,6 +26119,7 @@
  "walk_bow": {
   "82a4c0de74ed": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l",
    "slung_shield_buckler_steel",
    "torch_l"
@@ -26278,7 +26294,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26510,7 +26525,8 @@
  },
  "walk_staff": {
   "196824d3de6d": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26656,7 +26672,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26999,7 +27014,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -27239,12 +27253,14 @@
   ],
   "b8929402b311": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_dagger_iron_l"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "greaves_leather"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27416,7 +27432,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -27724,7 +27739,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -28001,6 +28015,7 @@
   ],
   "8283b346749b": [
    "eodoric_plated",
+   "greaves_leather",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_steel"
   ]

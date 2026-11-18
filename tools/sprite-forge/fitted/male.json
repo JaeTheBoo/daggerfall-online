@@ -235,7 +235,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -369,7 +368,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -400,14 +398,18 @@
    "axe_adamantium",
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -624,7 +626,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -694,7 +695,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -717,7 +717,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -954,7 +956,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1068,7 +1069,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1133,7 +1133,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1350,7 +1352,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1543,7 +1544,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1777,7 +1777,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1970,7 +1969,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1991,7 +1989,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "block": {
@@ -1999,7 +1999,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2236,7 +2238,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2362,7 +2363,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -2384,7 +2384,9 @@
   "180ccb2e8b1c": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2628,7 +2630,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2751,7 +2752,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -2774,7 +2774,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "bowrun": {
@@ -2782,7 +2784,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "bowwalk": {
@@ -2790,7 +2794,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "braceready": {
@@ -3009,7 +3015,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3098,7 +3103,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3118,7 +3122,9 @@
   "d08f839045e3": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "bracerun": {
@@ -3337,7 +3343,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3547,7 +3552,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3568,7 +3572,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "braceshot": {
@@ -3787,7 +3793,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3876,7 +3881,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3896,14 +3900,18 @@
   "3936cfae159b": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4120,7 +4128,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -4209,7 +4216,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -4483,7 +4489,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -4605,7 +4610,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -4637,14 +4641,18 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4887,7 +4895,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -4947,7 +4954,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -5012,7 +5018,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5229,7 +5237,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -5436,7 +5443,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -5503,7 +5509,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5760,7 +5768,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -5882,7 +5889,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -5915,7 +5921,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6132,7 +6140,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -6337,7 +6344,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -6633,7 +6639,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -6885,7 +6890,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -6918,8 +6922,10 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "crouch_walk": {
@@ -6929,8 +6935,10 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7206,7 +7214,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -7458,7 +7465,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -7533,8 +7539,10 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7817,7 +7825,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -8105,7 +8112,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -8457,7 +8463,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -8745,7 +8750,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -8777,8 +8781,10 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "gesture": {
@@ -8827,7 +8833,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9064,7 +9072,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9191,7 +9198,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9425,7 +9431,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9486,7 +9491,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9506,7 +9510,9 @@
   "25112e2072c1": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "gunreload": {
@@ -9725,7 +9731,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9786,7 +9791,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9806,7 +9810,9 @@
   "b89ee698a604": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "gunrun": {
@@ -9814,7 +9820,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10031,7 +10039,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -10213,7 +10220,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -10447,7 +10453,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -10508,7 +10513,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -10528,14 +10532,18 @@
   "f77836a033d4": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10752,7 +10760,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -10813,7 +10820,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11047,7 +11053,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -11252,7 +11257,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11273,7 +11277,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "hold": {
@@ -11538,7 +11544,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -11731,7 +11736,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11753,7 +11757,9 @@
    "casual_cloak_hooded_skirted",
    "horse",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "horseidle": {
@@ -11976,7 +11982,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -12169,7 +12174,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -12191,7 +12195,9 @@
    "casual_cloak_hooded_skirted",
    "horse",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "horsewalk": {
@@ -12414,7 +12420,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -12607,7 +12612,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -12629,7 +12633,9 @@
    "casual_cloak_hooded_skirted",
    "horse",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "hurt": {
@@ -12638,8 +12644,10 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12896,7 +12904,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -13130,7 +13137,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -13162,7 +13168,9 @@
   "266baa614b42": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13405,7 +13413,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -13541,7 +13548,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -13775,7 +13781,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -13845,7 +13850,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -13865,7 +13869,9 @@
   "b93887217c0a": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "idle": {
@@ -14124,7 +14130,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -14353,7 +14358,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -14385,8 +14389,10 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "idle_bow": {
@@ -14631,7 +14637,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -14767,7 +14772,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -14787,7 +14791,9 @@
   "e47296246b58": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "idle_staff": {
@@ -15006,7 +15012,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -15076,7 +15081,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -15096,7 +15100,9 @@
   "e67ed93c4374": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "juggle": {
@@ -15148,8 +15154,10 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15425,7 +15433,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -15677,7 +15684,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16007,7 +16013,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -16212,7 +16217,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16233,7 +16237,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "march": {
@@ -16241,7 +16247,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16478,7 +16486,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -16605,7 +16612,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16629,7 +16635,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "overhaft": {
@@ -16637,7 +16645,9 @@
    "axe_adamantium",
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "overhilt": {
@@ -16645,7 +16655,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "overpair": {
@@ -16654,7 +16666,9 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "parry": {
@@ -16913,7 +16927,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17035,7 +17048,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17067,14 +17079,18 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17317,7 +17333,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17377,7 +17392,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17611,7 +17625,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17748,7 +17761,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17768,7 +17780,9 @@
   "551848e311b8": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "pistolreload": {
@@ -17987,7 +18001,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18124,7 +18137,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18144,7 +18156,9 @@
   "945202fe948b": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "pistolrun": {
@@ -18152,7 +18166,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18369,7 +18385,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18577,7 +18592,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18599,7 +18613,9 @@
   "038c1297251a": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18816,7 +18832,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18953,7 +18968,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19187,7 +19201,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19324,7 +19337,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19344,7 +19356,9 @@
   "7570949ec933": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "play_flute": {
@@ -19564,7 +19578,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19623,7 +19636,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19643,14 +19655,18 @@
   "e1bf8c687e31": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19868,7 +19884,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19927,7 +19942,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19949,7 +19963,9 @@
   "33c42d861474": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20166,7 +20182,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -20226,7 +20241,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -20248,7 +20262,9 @@
   "042303e85096": [
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20465,7 +20481,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -20525,7 +20540,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -20859,7 +20873,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -21155,7 +21168,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -21188,8 +21200,10 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "serve": {
@@ -21411,7 +21425,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -21616,7 +21629,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -21637,7 +21649,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sheath_crossbow_elven_buckler"
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "side1h": {
@@ -21646,7 +21660,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "sidehaft": {
@@ -21654,7 +21670,9 @@
    "axe_adamantium",
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "sidehilt": {
@@ -21662,7 +21680,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "sidepair": {
@@ -21671,7 +21691,9 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "sit": {
@@ -21685,7 +21707,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21922,7 +21946,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -22049,7 +22072,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -22366,7 +22388,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -22610,7 +22631,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -22642,8 +22662,10 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "sweep": {
@@ -22694,7 +22716,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22951,7 +22975,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -23073,7 +23096,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -23357,7 +23379,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -23485,7 +23506,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -23517,7 +23537,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "thrust1h": {
@@ -23526,7 +23548,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "thrusthaft": {
@@ -23534,7 +23558,9 @@
    "axe_adamantium",
    "boots_laced",
    "casual_cloak_hooded_skirted",
-   "kimono"
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
   ]
  },
  "thrusthilt": {
@@ -23542,7 +23568,9 @@
    "boots_laced",
    "casual_cloak_hooded_skirted",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "thrustpair": {
@@ -23551,7 +23579,9 @@
    "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
    "kimono",
-   "sword_daedric"
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "twinguard": {
@@ -23573,7 +23603,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23588,7 +23617,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -23758,7 +23786,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -23812,7 +23839,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -23931,7 +23957,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -23949,8 +23974,13 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
-   "sword_daedric"
+   "kimono",
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "twinmarch": {
@@ -23972,7 +24002,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23987,7 +24016,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -24157,7 +24185,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -24211,7 +24238,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -24330,7 +24356,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -24348,8 +24373,13 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
-   "sword_daedric"
+   "kimono",
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "twinslash": {
@@ -24371,7 +24401,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24386,7 +24415,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -24556,7 +24584,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -24610,7 +24637,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -24729,7 +24755,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -24747,8 +24772,13 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
    "dagger_dwarven_l",
-   "sword_daedric"
+   "kimono",
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "vault": {
@@ -24770,7 +24800,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24785,7 +24814,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -24936,7 +24964,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -24970,7 +24997,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25175,7 +25201,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25193,7 +25218,12 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
-   "sheath_crossbow_elven_buckler"
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  },
  "walk": {
@@ -25225,7 +25255,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25240,7 +25269,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -25411,7 +25439,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -25455,7 +25482,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25684,7 +25710,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25713,12 +25738,23 @@
   ],
   "88f38e82ab71": [
    "axe_adamantium",
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
    "sheath_crossbow_elven_buckler",
-   "sword_daedric"
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25737,7 +25773,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25772,7 +25807,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -25929,7 +25963,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -25963,7 +25996,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26099,7 +26131,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26136,7 +26167,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26151,7 +26181,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -26302,7 +26331,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -26336,7 +26364,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26406,7 +26433,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26423,7 +26449,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26454,7 +26486,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26469,7 +26500,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -26640,7 +26670,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -26684,7 +26713,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26806,7 +26834,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26835,7 +26862,12 @@
   ],
   "d52f8d862ecc": [
    "axe_adamantium",
-   "sword_daedric"
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "sword_daedric",
+   "under_elven"
   ]
  },
  "warcry_bow": {
@@ -26857,7 +26889,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26892,7 +26923,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -27049,7 +27079,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -27083,7 +27112,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -27143,7 +27171,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -27160,7 +27187,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "under_elven"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27181,7 +27214,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -27196,7 +27228,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -27353,7 +27384,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -27387,7 +27417,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -27567,7 +27596,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -27585,7 +27613,12 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
-   "sheath_crossbow_elven_buckler"
+   "boots_laced",
+   "casual_cloak_hooded_skirted",
+   "kimono",
+   "pauldrons_fighters",
+   "sheath_crossbow_elven_buckler",
+   "under_elven"
   ]
  }
 }
