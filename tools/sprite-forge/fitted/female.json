@@ -287,7 +287,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -406,7 +405,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "attack_staff": {
@@ -726,7 +726,9 @@
  },
  "attack_sword": {
   "b938cc577296": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -993,7 +995,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1027,7 +1028,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -1151,7 +1151,9 @@
  },
  "benchdrive": {
   "44e185428f88": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1398,7 +1400,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1445,7 +1446,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -1590,7 +1590,9 @@
  },
  "benchidle": {
   "632fe5f31749": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1837,7 +1839,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1884,7 +1885,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -2421,7 +2421,10 @@
  },
  "bow": {
   "d3ade2750b1f": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2454,7 +2457,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -2695,7 +2697,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2705,7 +2706,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -2816,17 +2816,26 @@
  },
  "bowready": {
   "07db07a30c64": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "braceready": {
@@ -3413,7 +3422,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3473,7 +3481,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -3616,7 +3623,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "braceshot": {
@@ -4737,7 +4746,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -4978,7 +4986,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -5034,7 +5041,9 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver"
   ]
  },
  "carry": {
@@ -5084,7 +5093,9 @@
  },
  "cast": {
   "1bcbaf518fe0": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5331,7 +5342,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -5390,7 +5400,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -5548,7 +5557,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "flute",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -5579,7 +5587,9 @@
    "tights",
    "vest"
   ],
-  "7e662d8e95cb": []
+  "7e662d8e95cb": [
+   "flute"
+  ]
  },
  "chop": {
   "9b8574c15e37": [
@@ -6002,7 +6012,9 @@
  },
  "climb": {
   "1de9f49d3ed0": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6249,7 +6261,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -6308,7 +6319,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -6456,7 +6466,10 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6554,7 +6567,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -6764,7 +6776,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -6835,7 +6846,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -7121,7 +7131,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -7331,7 +7340,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -7402,7 +7410,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -7591,7 +7598,10 @@
    "wrap_plated"
   ],
   "459607b2435c": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "dance": {
@@ -7680,7 +7690,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -7953,7 +7962,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -8025,7 +8033,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -8247,7 +8254,10 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "drink": {
@@ -8337,7 +8347,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -8610,7 +8619,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -8682,7 +8690,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -8904,7 +8911,10 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "gesture": {
@@ -10202,7 +10212,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -10249,7 +10258,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -10381,7 +10389,9 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "gunshot": {
@@ -10998,7 +11008,9 @@
  },
  "hang": {
   "93d616d1fa63": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11245,7 +11257,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -11304,7 +11315,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -11494,7 +11504,9 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11746,7 +11758,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -11793,7 +11804,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -12187,7 +12197,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -12234,7 +12243,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -12377,12 +12385,16 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12634,7 +12646,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -12681,7 +12692,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -13113,7 +13123,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -13185,7 +13194,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -13353,7 +13361,9 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "hurt_bow": {
@@ -13387,7 +13397,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -13628,7 +13637,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -13638,7 +13646,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -13760,7 +13767,10 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "hurt_staff": {
@@ -14365,7 +14375,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -14437,7 +14446,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -14602,7 +14610,9 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "idle_bow": {
@@ -14636,7 +14646,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -14877,7 +14886,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -14887,7 +14895,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -15009,7 +15016,10 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "idle_staff": {
@@ -15374,7 +15384,10 @@
  },
  "jump": {
   "049aefe03809": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15472,7 +15485,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -15682,7 +15694,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -15753,7 +15764,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -16036,7 +16046,9 @@
  },
  "mantle": {
   "2f1995174a91": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16283,7 +16295,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -16342,7 +16353,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -16880,22 +16890,27 @@
  },
  "over1h": {
   "5a92e27560e9": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "sheath_crossbow_silver"
   ]
  },
  "parry": {
@@ -17319,7 +17334,9 @@
  },
  "parry_bow": {
   "382e42ebe462": [
-   "casual_cloak_short_plated_skirted"
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17351,7 +17368,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -17592,7 +17608,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17650,7 +17665,8 @@
  },
  "pistolready": {
   "00deb1541d2e": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17921,7 +17937,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -18032,7 +18047,8 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18303,7 +18319,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -18414,7 +18429,9 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18663,7 +18680,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18723,7 +18739,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -19136,7 +19151,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -19245,12 +19259,14 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19521,7 +19537,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -19632,7 +19647,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "flute"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19736,7 +19752,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flute",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -20991,7 +21006,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -21201,7 +21215,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21272,7 +21285,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -21505,7 +21517,10 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "serve": {
@@ -21513,7 +21528,9 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21760,7 +21777,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21819,7 +21835,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -21964,22 +21979,27 @@
  },
  "side1h": {
   "5ca89efcc624": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "sheath_crossbow_silver"
   ]
  },
  "sit": {
@@ -22716,7 +22736,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -22787,7 +22806,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -22966,7 +22984,9 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
   ]
  },
  "sweep": {
@@ -23755,7 +23775,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -23855,29 +23874,40 @@
    "wrap_plated"
   ],
   "c59842075497": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "sheath_crossbow_silver"
   ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l",
+   "sheath_crossbow_silver"
+  ]
  },
  "twinguard": {
-  "418f17242985": [],
+  "418f17242985": [
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l"
+  ],
   "45db4e744eaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23917,7 +23947,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -23964,7 +23993,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -24281,7 +24309,10 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24321,7 +24352,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -24368,7 +24398,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -24724,7 +24753,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -24771,7 +24799,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -25086,10 +25113,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "casual_cloak_short_plated_skirted",
+   "dagger_steel_l"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25129,7 +25163,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -25336,7 +25369,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -25395,7 +25427,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -25589,7 +25620,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -25826,7 +25856,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -25898,7 +25927,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -26062,10 +26090,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26096,7 +26133,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -26125,7 +26161,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -26338,7 +26373,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26348,7 +26382,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -26471,7 +26504,9 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "casual_cloak_short_plated_skirted"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26511,7 +26546,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -26835,7 +26869,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -27200,10 +27233,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "casual_cloak_short_plated_skirted"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "bow_long_ebony",
+   "casual_cloak_short_plated_skirted",
+   "quiver"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27234,7 +27273,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -27263,7 +27301,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -27476,7 +27513,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -27572,7 +27608,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -27785,7 +27820,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -27832,7 +27866,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -27961,6 +27994,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "casual_cloak_short_plated_skirted",
+   "quiver",
+   "sheath_crossbow_silver"
+  ]
  }
 }
