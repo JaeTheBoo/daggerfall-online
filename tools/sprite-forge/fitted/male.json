@@ -12230,7 +12230,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -12391,7 +12390,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -12545,7 +12543,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -12626,10 +12623,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f9cbbce283": []
+  "c7f9cbbce283": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "hurt": {
-  "37135b01b2d3": [],
+  "37135b01b2d3": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "980b5b2ee452": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12679,7 +12684,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -12855,7 +12859,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -13046,7 +13049,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -13154,7 +13156,11 @@
   ]
  },
  "hurt_bow": {
-  "266baa614b42": [],
+  "266baa614b42": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13213,7 +13219,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -13375,7 +13380,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -13470,7 +13474,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -14823,7 +14826,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -14979,7 +14981,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -15042,7 +15043,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
@@ -15090,7 +15090,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15126,15 +15130,20 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "short_tunic"
+  ]
  },
  "jump": {
-  "51d07517f171": [],
+  "51d07517f171": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "d5223caf139a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15184,7 +15193,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -15370,7 +15378,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -15568,7 +15575,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -15697,7 +15703,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "short_tunic"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15730,14 +15738,15 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "short_tunic"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15771,7 +15780,6 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -15819,7 +15827,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -15975,7 +15982,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16141,7 +16147,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -16222,10 +16227,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bfc993037a1d": []
+  "bfc993037a1d": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "march": {
-  "5c13033b9ecd": [],
+  "5c13033b9ecd": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16264,7 +16277,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -16430,7 +16442,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16559,7 +16570,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -16611,16 +16621,32 @@
   ]
  },
  "over1h": {
-  "eb7f144f99a9": []
+  "eb7f144f99a9": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "overhaft": {
-  "ba613f80093f": []
+  "ba613f80093f": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "overhilt": {
-  "c6ad72205bf1": []
+  "c6ad72205bf1": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "overpair": {
-  "51474c4a58be": []
+  "51474c4a58be": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "parry": {
   "2de141161334": [
@@ -16672,7 +16698,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -16848,7 +16873,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16960,7 +16984,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
@@ -17032,10 +17055,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "56d40d871302": []
+  "56d40d871302": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "parry_bow": {
-  "816343cac209": [],
+  "816343cac209": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "b3c4e9347098": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17094,7 +17125,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -17256,7 +17286,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -17320,7 +17349,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -17397,7 +17425,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -17553,7 +17580,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -17650,7 +17676,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -17731,7 +17756,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "551848e311b8": []
+  "551848e311b8": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "pistolreload": {
   "6d0472c32d03": [
@@ -17772,7 +17801,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -17928,7 +17956,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18025,7 +18052,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -18106,10 +18132,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "945202fe948b": []
+  "945202fe948b": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "pistolrun": {
-  "29118d2e8c35": [],
+  "29118d2e8c35": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "c20c7171abef": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18148,7 +18182,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18304,7 +18337,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18473,7 +18505,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -18556,7 +18587,11 @@
   ]
  },
  "pistolshot": {
-  "038c1297251a": [],
+  "038c1297251a": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "76f53b9b1836": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18595,7 +18630,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18751,7 +18785,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18848,7 +18881,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -18969,7 +19001,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -19125,7 +19156,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -19222,7 +19252,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -19303,7 +19332,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "7570949ec933": []
+  "7570949ec933": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "play_flute": {
   "038105065a7c": [
@@ -19344,7 +19377,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -19501,7 +19533,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -19564,7 +19595,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -19601,10 +19631,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19643,7 +19681,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -19799,7 +19836,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -19863,7 +19899,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -19902,7 +19937,11 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19941,7 +19980,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -20097,7 +20135,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -20161,7 +20198,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -20200,7 +20236,11 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20239,7 +20279,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -20395,7 +20434,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -20458,7 +20496,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -20498,7 +20535,9 @@
   ]
  },
  "pray": {
-  "2e550719b1cd": [],
+  "2e550719b1cd": [
+   "short_tunic"
+  ],
   "a458491efa02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20531,7 +20570,6 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -20587,7 +20625,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -20773,7 +20810,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -21015,7 +21051,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -21142,7 +21177,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ceaa60d5dc30": []
+  "ceaa60d5dc30": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "serve": {
   "0f7bdaa8b8ef": []
@@ -21186,7 +21225,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -21342,7 +21380,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -21508,7 +21545,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -21589,7 +21625,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5230e6a19d78": []
+  "5230e6a19d78": [
+   "casual_cloak_short_plated_skirted",
+   "long_skirt",
+   "short_tunic"
+  ]
  },
  "side1h": {
   "c27d47649a7a": []

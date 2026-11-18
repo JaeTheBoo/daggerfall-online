@@ -149921,17 +149921,6 @@
        112,
        36
       ]
-     },
-     "play_recorder": {
-      "cell": [
-       64,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       33,
-       112
-      ]
      }
     },
     "casual_cloak_skirted": {
@@ -229101,6 +229090,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -240509,6 +240502,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -249397,6 +249394,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
