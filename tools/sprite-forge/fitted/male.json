@@ -717,6 +717,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "e61effc2884e": [
@@ -931,7 +932,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -1998,6 +1998,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "a5001c3ffbd0": [
@@ -2212,7 +2213,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -2418,7 +2419,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -4460,7 +4463,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -4636,11 +4638,13 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -4677,7 +4681,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -5453,7 +5456,9 @@
   ]
  },
  "charm": {
-  "0dc585cb5746": [],
+  "0dc585cb5746": [
+   "flute"
+  ],
   "485d00b8dbc1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5466,7 +5471,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
-   "flute",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -5499,6 +5503,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "c12ecafe74cc": [
@@ -5734,7 +5739,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -6604,12 +6608,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -6916,6 +6918,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -6924,6 +6928,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ],
   "904ebb38b668": [
@@ -7174,12 +7180,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -7525,9 +7529,11 @@
  },
  "death": {
   "581a5237ba55": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "cf86871f0b4a": [
@@ -7572,7 +7578,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -7789,7 +7794,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -8213,7 +8217,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -8430,7 +8433,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -8770,9 +8772,11 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -8821,6 +8825,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "af84c8638649": [
@@ -9035,7 +9040,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -12630,6 +12634,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "980b5b2ee452": [
@@ -12865,7 +12870,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -13153,6 +13157,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -13189,7 +13194,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -14095,7 +14099,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -14379,6 +14382,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -14414,7 +14418,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -14777,6 +14780,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -15138,6 +15142,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ],
   "d5223caf139a": [
@@ -15388,12 +15394,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -16231,6 +16235,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "a6cc1b050d80": [
@@ -16445,7 +16450,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -16618,6 +16622,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -16642,6 +16647,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -16879,7 +16886,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -17055,11 +17061,13 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -17096,7 +17104,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -19439,7 +19446,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flute",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -19630,6 +19636,7 @@
   "e1bf8c687e31": [
    "casual_cloak_drape",
    "cuirass_chain",
+   "flute",
    "hair_tied_plated",
    "under_orcish"
   ]
@@ -20820,12 +20827,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -21176,6 +21181,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -21632,6 +21639,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -21656,6 +21664,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -21670,6 +21680,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "512c5cf1719b": [
@@ -21884,7 +21895,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -22328,7 +22338,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -22627,6 +22636,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -22676,6 +22686,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ],
   "b2b1b74b2f6c": [
@@ -22911,7 +22922,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -23318,7 +23328,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -23500,6 +23509,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -23508,6 +23518,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -23532,6 +23543,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -23763,12 +23776,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -23931,6 +23942,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -24162,12 +24175,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -24330,6 +24341,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -24561,12 +24574,10 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -24729,6 +24740,8 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
+   "mace_orcish_l",
    "under_orcish"
   ]
  },
@@ -25411,7 +25424,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -25695,11 +25707,13 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
@@ -25736,7 +25750,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -26642,7 +26655,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -26818,6 +26830,7 @@
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
+   "mace_iron",
    "under_orcish"
   ]
  },
@@ -26853,7 +26866,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -27140,6 +27152,7 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "bow_long_iron",
    "casual_cloak_drape",
    "cuirass_chain",
    "hair_tied_plated",
