@@ -14,6 +14,7 @@ import {
 import { heldWeaponLayer } from '../../../src/systems/studioArt/forgeDressed.js';
 import { forgeCifLayerFile } from '../../../src/systems/studioArt/studioArt.js';
 import { layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
+import { BLOW_STROKES, blowMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { WEAPONS } from '../../../src/characters/weapons.js';
 import { MATERIAL_NAMES } from '../../../src/systems/item/itemInfo.js';
 import { WEAPON_TYPES, loadFpsWeaponArt } from '../../../src/combat/fpsWeapon.js';
@@ -98,11 +99,14 @@ test('FS5: every first-person frame of the sword has the short make\'s layers an
   assert.match(pythonSource('dollweapons.py'), /^SHORT_BLADES = \(116, 117\)/m);
 });
 
-test('FS6: both bodies draw each short sword in every animation they draw its metal\'s long sword in, its strips in the studio', () => {
+test('FS6: both bodies draw each short sword in every animation they draw its metal\'s long sword in but a claymore\'s blows, its strips in the studio', () => {
+  // a short sword is never held two-handed on its hilt (blows.py HOLDS_OF)
+  const hilt = new Set(BLOW_STROKES.map((stroke) => blowMove(stroke, 'hilt')));
   for (const [name, body] of Object.entries(LOOKS.bodies).filter(([n]) => n === 'male' || n === 'female')) {
     for (const metal of SHORT_SWORD_METALS) {
       const long = `sword_${metal.toLowerCase()}`, short = `${long}_short`;
-      assert.deepEqual([...(body.layers[short] ?? [])].sort(), [...(body.layers[long] ?? [])].sort(), `${name} ${short}`);
+      const longAnims = (body.layers[long] ?? []).filter((/** @type {string} */ anim) => !hilt.has(anim));
+      assert.deepEqual([...(body.layers[short] ?? [])].sort(), [...longAnims].sort(), `${name} ${short}`);
       for (const anim of body.layers[short] ?? []) {
         for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, short, anim, depth))), `${name} ${short} ${anim}`);
       }
