@@ -63,6 +63,7 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
+   "flute",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -76,7 +77,6 @@
   ],
   "aecef836c306": [
    "belt",
-   "flute",
    "shirt_long_round",
    "shirt_short_round"
   ]
@@ -322,7 +322,6 @@
  "play_flute": {
   "3f4b5e2a6bdc": [
    "belt",
-   "flute",
    "shirt_long_round",
    "shirt_short_round"
   ],
@@ -335,6 +334,7 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
+   "flute",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
