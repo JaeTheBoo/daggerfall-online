@@ -11517,8 +11517,10 @@
  "horsegallop": {
   "5025aa60f34b": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11629,7 +11631,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -11872,7 +11873,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -12068,7 +12068,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -12311,7 +12310,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -12398,15 +12396,19 @@
   ],
   "e3c7819204b7": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12517,7 +12519,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -12760,7 +12761,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -12987,7 +12987,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -13262,7 +13261,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -13374,8 +13372,10 @@
   ],
   "0ec822af9ece": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "hurt_bow": {
@@ -13513,7 +13513,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -13693,7 +13692,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -13782,7 +13780,9 @@
   "ac9e55237432": [
    "bodice",
    "bow_short_iron",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "hurt_staff": {
@@ -16062,8 +16062,10 @@
  "mantle": {
   "2f1995174a91": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16174,7 +16176,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -16424,7 +16425,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -16630,7 +16630,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -16845,7 +16844,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -16900,32 +16898,42 @@
    "wrap_plated"
   ],
   "baa764027a23": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "overhilt": {
   "ab75e977bfd0": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "overpair": {
   "846d5dc1fb1d": [
    "bodice",
    "dagger_elven_l",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "parry": {
@@ -17069,7 +17077,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -17267,7 +17274,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -17344,13 +17350,17 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
    "bodice",
-   "bow_short_iron"
+   "bow_short_iron",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17486,7 +17496,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -17636,7 +17645,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -17681,7 +17689,9 @@
  "pistolready": {
   "00deb1541d2e": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -17792,7 +17802,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -17974,7 +17983,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -18063,7 +18071,9 @@
  "pistolreload": {
   "0adc3d916e73": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18174,7 +18184,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18356,7 +18365,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -18445,8 +18453,10 @@
  "pistolrun": {
   "8e1e5db8dc53": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18557,7 +18567,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18810,7 +18819,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -19006,7 +19014,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19188,7 +19195,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -19275,13 +19281,17 @@
   ],
   "a4bcc722a409": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19392,7 +19402,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19574,7 +19583,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -19662,7 +19670,9 @@
  },
  "play_flute": {
   "211591fc0fe7": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19774,7 +19784,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19923,7 +19932,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -19967,7 +19975,9 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20078,7 +20088,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -20228,7 +20237,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -20272,7 +20280,9 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20383,7 +20393,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -20533,7 +20542,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -20685,7 +20693,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -20834,7 +20841,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -20877,11 +20883,15 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "shoes"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20918,7 +20928,6 @@
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "tights",
    "vest"
@@ -21074,7 +21083,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -21400,7 +21408,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -21534,8 +21541,10 @@
   "620ecebe4c5b": [
    "bodice",
    "dagger_elven_l",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "serve": {
@@ -21544,8 +21553,10 @@
  "shimmy": {
   "26f9c6a411eb": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21656,7 +21667,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -21906,7 +21916,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -21995,26 +22004,34 @@
  "side1h": {
   "5ca89efcc624": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "sidepair": {
   "3ecba43b0310": [
    "bodice",
    "dagger_elven_l",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "sit": {
@@ -22025,7 +22042,9 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22146,7 +22165,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -22361,7 +22379,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -22455,12 +22472,13 @@
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "shoes"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22603,7 +22621,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -22877,7 +22894,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23000,12 +23016,16 @@
   ],
   "bab0ceb77a43": [
    "bodice",
+   "formal_cloak_plated_skirted",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_mithril"
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "shoes"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23043,7 +23063,6 @@
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "tights",
    "vest"
@@ -23190,7 +23209,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -23388,7 +23406,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23465,7 +23482,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
-   "bodice"
+   "bodice",
+   "formal_cloak_plated_skirted",
+   "shoes"
   ]
  },
  "thrust": {
@@ -23609,7 +23628,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -23812,7 +23830,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23890,25 +23907,33 @@
   ],
   "c59842075497": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
    "bodice",
-   "sheath_crossbow_mithril"
+   "formal_cloak_plated_skirted",
+   "sheath_crossbow_mithril",
+   "shoes"
   ]
  },
  "thrustpair": {
