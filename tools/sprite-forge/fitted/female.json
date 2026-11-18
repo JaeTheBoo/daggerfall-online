@@ -222,7 +222,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -405,6 +404,7 @@
   ],
   "772091e8c7fc": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ]
@@ -612,7 +612,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -721,10 +720,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "95fa4309c8eb": []
+  "95fa4309c8eb": [
+   "long_skirt_plated"
+  ]
  },
  "attack_sword": {
   "b938cc577296": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "sword_silver"
   ],
@@ -940,7 +942,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -1150,6 +1151,7 @@
  },
  "benchdrive": {
   "44e185428f88": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ],
@@ -1355,7 +1357,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -1589,6 +1590,7 @@
  },
  "benchidle": {
   "632fe5f31749": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ],
@@ -1794,7 +1796,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2239,7 +2240,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2414,12 +2414,14 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
+   "long_skirt_plated",
    "shield_buckler_dwarven",
    "sword_silver"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ],
@@ -2652,7 +2654,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2815,21 +2816,25 @@
  },
  "bowready": {
   "07db07a30c64": [
+   "long_skirt_plated",
    "slung_shield_buckler_mithril"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
+   "long_skirt_plated",
    "slung_shield_buckler_mithril"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
+   "long_skirt_plated",
    "slung_shield_buckler_mithril"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l"
   ],
   "b38f981e6d7b": [
@@ -3034,7 +3039,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3365,7 +3369,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3614,6 +3617,7 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ]
@@ -3821,7 +3825,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3949,6 +3952,7 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l"
   ]
  },
@@ -4155,7 +4159,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -4283,12 +4286,14 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "sword_silver"
   ],
@@ -4524,7 +4529,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -4934,7 +4938,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5033,7 +5036,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "938d51fc4648": []
+  "938d51fc4648": [
+   "long_skirt_plated"
+  ]
  },
  "carry": {
   "756ed2133377": [
@@ -5082,6 +5087,7 @@
  },
  "cast": {
   "1bcbaf518fe0": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ],
@@ -5287,7 +5293,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5812,7 +5817,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5994,12 +5998,14 @@
   ],
   "a7825c614674": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "sword_silver"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril"
   ],
@@ -6205,7 +6211,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -6455,6 +6460,7 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril",
    "sword_silver"
@@ -6701,7 +6707,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -7265,7 +7270,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -7587,6 +7591,7 @@
   ],
   "459607b2435c": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "slung_shield_buckler_mithril",
    "sword_silver"
@@ -7895,7 +7900,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -8242,6 +8246,7 @@
   ],
   "fdf1e9d35e44": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "shield_buckler_dwarven",
    "slung_shield_buckler_mithril",
@@ -8552,7 +8557,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -8899,6 +8903,7 @@
   ],
   "e87896db9fd8": [
    "axe",
+   "long_skirt_plated",
    "sheath_dagger_mithril_l",
    "shield_buckler_dwarven",
    "slung_shield_buckler_mithril",
@@ -9162,7 +9167,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -9338,6 +9342,7 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
+   "long_skirt_plated",
    "shield_buckler_dwarven",
    "sword_silver"
   ]
@@ -9545,7 +9550,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -9645,10 +9649,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8393703d9070": []
+  "8393703d9070": [
+   "long_skirt_plated"
+  ]
  },
  "gunreload": {
-  "e7cc1f402768": [],
+  "e7cc1f402768": [
+   "long_skirt_plated"
+  ],
   "f96851dd4525": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9851,7 +9859,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10155,7 +10162,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10377,11 +10383,14 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
+   "long_skirt_plated",
    "slung_shield_buckler_mithril"
   ]
  },
  "gunshot": {
-  "a76691415d96": [],
+  "a76691415d96": [
+   "long_skirt_plated"
+  ],
   "d135c4e71513": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10584,7 +10593,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
