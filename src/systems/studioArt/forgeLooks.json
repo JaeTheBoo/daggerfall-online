@@ -103821,26 +103821,27 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "warcry_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -103849,14 +103850,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
@@ -211248,6 +211248,39 @@
        32,
        138
       ]
+     },
+     "side1h": {
+      "cell": [
+       98,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       108
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       107,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       61,
+       109
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       114
+      ]
      }
     },
     "shoes": {
@@ -235238,6 +235271,14 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
+     "sidehilt",
+     "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -248530,6 +248571,14 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
+     "sidehilt",
+     "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -248912,6 +248961,14 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
+     "sidehilt",
+     "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",

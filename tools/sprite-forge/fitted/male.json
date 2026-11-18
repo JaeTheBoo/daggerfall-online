@@ -13685,7 +13685,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -13812,12 +13811,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -13871,7 +13868,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14024,7 +14025,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -14275,12 +14275,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -14389,8 +14387,11 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -14539,7 +14540,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -14697,12 +14697,10 @@
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -14791,7 +14789,10 @@
   ],
   "e47296246b58": [
    "bow_long_daedric",
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -14915,7 +14916,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -15042,12 +15042,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -15101,7 +15099,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15132,7 +15134,6 @@
    "priest_robes_drape",
    "prop_balls",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -15142,12 +15143,17 @@
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "shirt_long_deep"
+  ]
  },
  "jump": {
   "51d07517f171": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ],
   "d5223caf139a": [
@@ -15310,7 +15316,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -15570,12 +15575,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -15709,7 +15712,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "shirt_long_deep"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15737,7 +15742,6 @@
    "priest_robes",
    "priest_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -15749,7 +15753,9 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "shirt_long_deep"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15778,7 +15784,6 @@
    "priest_robes_drape",
    "prop_cane",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -15912,7 +15917,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -16141,12 +16145,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -16233,13 +16235,19 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "scabbard_dagger_silver"
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16370,7 +16378,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -16562,12 +16569,10 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -16626,29 +16631,41 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
-   "sheath_crossbow_dwarven"
+   "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "parry": {
@@ -16802,7 +16819,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -16977,12 +16993,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17061,12 +17075,18 @@
    "wrap_plated"
   ],
   "56d40d871302": [
-   "scabbard_dagger_silver"
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "parry_bow": {
   "816343cac209": [
-   "bow_long_daedric"
+   "bow_long_daedric",
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17212,7 +17232,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -17340,12 +17359,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17509,7 +17526,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -17669,12 +17685,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17761,7 +17775,10 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -17885,7 +17902,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -18045,12 +18061,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -18137,13 +18151,19 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ],
   "c20c7171abef": [
@@ -18265,7 +18285,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -18497,12 +18516,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -18591,7 +18608,10 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ],
   "76f53b9b1836": [
@@ -18713,7 +18733,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -18873,12 +18892,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19085,7 +19102,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -19245,12 +19261,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19337,7 +19351,10 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -19462,7 +19479,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -19589,12 +19605,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19637,10 +19651,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19760,7 +19782,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -19888,12 +19909,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19938,7 +19957,11 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20058,7 +20081,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -20186,12 +20208,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -20236,7 +20256,11 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "formal_tunic_plated",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20356,7 +20380,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -20483,12 +20506,10 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -20534,7 +20555,9 @@
   ]
  },
  "pray": {
-  "2e550719b1cd": [],
+  "2e550719b1cd": [
+   "shirt_long_deep"
+  ],
   "a458491efa02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20562,7 +20585,6 @@
    "priest_robes",
    "priest_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -20734,7 +20756,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -21038,12 +21059,10 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -21176,8 +21195,11 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -21304,7 +21326,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -21533,12 +21554,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -21625,35 +21644,50 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "formal_tunic_plated",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
-   "sheath_crossbow_dwarven"
+   "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "sit": {
@@ -21664,7 +21698,10 @@
  },
  "slash": {
   "33e034dc92b3": [
-   "scabbard_dagger_silver"
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21795,7 +21832,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -21987,12 +22023,10 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -22050,7 +22084,9 @@
   ]
  },
  "smith": {
-  "5120021e4ed5": [],
+  "5120021e4ed5": [
+   "shirt_long_deep"
+  ],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22080,7 +22116,6 @@
    "prop_anvil",
    "prop_hammer",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -22242,7 +22277,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -22494,12 +22528,10 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -22622,8 +22654,11 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
@@ -22656,7 +22691,6 @@
    "priest_robes_drape",
    "prop_broom",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -22666,11 +22700,16 @@
    "tall_boots",
    "vest"
   ],
-  "909aa318dd4f": []
+  "909aa318dd4f": [
+   "shirt_long_deep"
+  ]
  },
  "swing2h": {
   "54f75fccfe1d": [
-   "scabbard_dagger_silver"
+   "formal_tunic_plated",
+   "scabbard_dagger_silver",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22822,7 +22861,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -22997,12 +23035,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
