@@ -9293,6 +9293,39 @@
        110
       ]
      },
+     "overhaft": {
+      "cell": [
+       81,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       81,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overpair": {
+      "cell": [
+       79,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       117
+      ]
+     },
      "parry": {
       "cell": [
        91,
@@ -35739,18 +35772,18 @@
      },
      "bracewalk": {
       "cell": [
-       71,
+       79,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       38,
        114
       ]
      },
      "breathe": {
       "cell": [
-       70,
+       72,
        118
       ],
       "frames": 4,
@@ -35766,7 +35799,7 @@
       ],
       "frames": 4,
       "root": [
-       32,
+       31,
        114
       ]
      },
@@ -35779,6 +35812,17 @@
       "root": [
        42,
        113
+      ]
+     },
+     "chop": {
+      "cell": [
+       80,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       121
       ]
      },
      "climb": {
@@ -35794,8 +35838,8 @@
      },
      "crouch_idle": {
       "cell": [
-       86,
-       82
+       87,
+       81
       ],
       "frames": 1,
       "root": [
@@ -35805,8 +35849,8 @@
      },
      "crouch_walk": {
       "cell": [
-       91,
-       87
+       88,
+       83
       ],
       "frames": 4,
       "root": [
@@ -35817,7 +35861,7 @@
      "death": {
       "cell": [
        219,
-       165
+       167
       ],
       "frames": 6,
       "root": [
@@ -35828,7 +35872,7 @@
      "fallen": {
       "cell": [
        219,
-       94
+       93
       ],
       "frames": 1,
       "root": [
@@ -35838,12 +35882,12 @@
      },
      "guard": {
       "cell": [
-       70,
+       74,
        115
       ],
       "frames": 1,
       "root": [
-       33,
+       36,
        112
       ]
      },
@@ -35854,18 +35898,18 @@
       ],
       "frames": 1,
       "root": [
-       31,
+       30,
        115
       ]
      },
      "gunreload": {
       "cell": [
-       72,
+       76,
        119
       ],
       "frames": 4,
       "root": [
-       36,
+       40,
        117
       ]
      },
@@ -35893,18 +35937,18 @@
      },
      "gunwalk": {
       "cell": [
-       69,
+       72,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       35,
        114
       ]
      },
      "hang": {
       "cell": [
-       59,
+       60,
        138
       ],
       "frames": 1,
@@ -35915,23 +35959,23 @@
      },
      "horsegallop": {
       "cell": [
-       69,
+       73,
        117
       ],
       "frames": 8,
       "root": [
-       34,
+       38,
        160
       ]
      },
      "horseidle": {
       "cell": [
-       69,
+       72,
        108
       ],
       "frames": 1,
       "root": [
-       34,
+       37,
        159
       ]
      },
@@ -35959,18 +36003,18 @@
      },
      "idle": {
       "cell": [
-       65,
+       68,
        118
       ],
       "frames": 1,
       "root": [
-       31,
+       32,
        115
       ]
      },
      "idle_bow": {
       "cell": [
-       73,
+       69,
        118
       ],
       "frames": 1,
@@ -35993,7 +36037,7 @@
      "jump": {
       "cell": [
        113,
-       131
+       130
       ],
       "frames": 3,
       "root": [
@@ -36004,7 +36048,7 @@
      "mantle": {
       "cell": [
        101,
-       127
+       126
       ],
       "frames": 4,
       "root": [
@@ -36014,13 +36058,24 @@
      },
      "march": {
       "cell": [
-       69,
+       81,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       43,
        114
+      ]
+     },
+     "over1h": {
+      "cell": [
+       85,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       120
       ]
      },
      "parry": {
@@ -101914,6 +101969,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -109550,6 +109609,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
