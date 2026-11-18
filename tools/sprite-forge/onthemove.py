@@ -1,15 +1,15 @@
 """On the move: an action played while walking. The action's chest, arms, head and what it holds, over the legs and
 hips of the walk that action's weapon walks in, one stride over the action's frames.
 
-The upper body keeps the turn the action gives it in the world: the walk's hips are laid under it and the spine is
-turned against them. What the action holds (a weapon, a bow's nock, a crossbow's aim, a spell's spark) moves with the
-chest. A blow's crouch and lunge are a standing body's: on the move the legs walk, so the blow is struck from the
-stride, at the walk's height, where the body stands.
+The upper body keeps the turn the action gives it in the world, and half its lean: on straight walking legs a lunge's
+full lean bows the body over. The walk's hips are laid under it and the spine is turned against them. What the action
+holds (a weapon, a bow's nock, a spell's spark, a muzzle's flash) moves with the chest. A blow's crouch and lunge are a
+standing body's: on the move the legs walk, so the blow is struck from the stride, at the walk's height.
 
 Each moving animation is its action's name and `walk`: the blows (`over1hwalk`), the bow's shot (`bowshotwalk`, its
 legs the bow's own walk), the rifle's, the pistol's and the braced pistols' shots and the reloads (`gunshotwalk`),
 and the cast (`castwalk`)."""
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 import blows
 import bowhold  # noqa: F401  the bow's walk, registered in poses
@@ -27,6 +27,7 @@ WALKS = {**{f'{b}walk': (b, 'walk') for b in blows.BLOWS},
 FRAMES_OF = {**blows.BLOWS, 'bow': 4, **casting.CAST, **gunplay.RIFLE, **gunplay.PISTOL, **gunplay.BRACE}
 MOVES = {name: FRAMES_OF[act] for name, (act, _) in WALKS.items()}
 STRIDE = 4   # a walk's frames: one stride over the action
+LEAN = 0.5   # the share of the action's lean the walking chest keeps
 LEGS = tuple(f'{j}_{s}' for s in 'LR' for j in ('thigh', 'shin', 'foot'))
 
 
@@ -40,17 +41,20 @@ def _turn(p, j):
     return p.quat[j].copy() if j in p.quat else p.local(j).to_quaternion()
 
 
+def _upright(act, walk):
+    """The action's chest turn `act` over the walk's `walk`: all its turn about the vertical, LEAN of its tilt."""
+    d = act @ walk.inverted()
+    twist = Quaternion((d.w, 0.0, 0.0, d.z)).normalized()
+    return Quaternion().slerp(d @ twist.inverted(), LEAN) @ twist @ walk
+
+
 def _carried(T, key, v):
-    """What an action holds, moved with the chest by `T`: a matrix or a point whole, a way turned."""
-    R = T.to_3x3()
+    """What an action holds, moved with the chest by `T`: a matrix or a point whole, a spark's or a flash's place."""
     if isinstance(v, (Matrix, Vector)):
         return T @ v
-    if key == 'xbow':   # its stock's place, its aim and its lift, and how it is held
-        at, aim, lift, hold = v
-        return T @ at, R @ aim, R @ lift, hold
-    if key == 'spark':
-        M, spark = v
-        return T @ M, spark
+    if key in ('spark', 'flash'):
+        M, what = v
+        return T @ M, what
     return v
 
 
@@ -65,7 +69,8 @@ def moving(name):
         p.root_loc = w.root_loc.copy()
         for j in ('pelvis', *LEGS):
             p.quat[j] = _turn(w, j)
-        p.quat['spine'] = p.world()['pelvis'].to_quaternion().inverted() @ before['spine'].to_quaternion()
+        chest = _upright(before['spine'].to_quaternion(), w.world()['spine'].to_quaternion())
+        p.quat['spine'] = p.world()['pelvis'].to_quaternion().inverted() @ chest
         T = p.world()['spine'] @ before['spine'].inverted()
         return p, {k: _carried(T, k, v) for k, v in gear.items()}
     return frame_of

@@ -670,8 +670,8 @@ mine does (`peerRiders.js` `figureLayer`). The class-sprite peers draw none of t
 ### Actions on the move
 
 Each blow, the bow's shot, a gun's shot and reload and the cast is drawn again on the move (`onthemove.py`): the
-walk's hips and legs under the action's chest, arms and head, the spine turned so the chest keeps the action's turn,
-and what is held carried with it. One stride runs over the action's frames, so a blow is struck from the stride at the
+walk's hips and legs under the action's chest, arms and head, the spine turned so the chest keeps the action's turn
+and half its lean (`LEAN`; a lunge's full lean bows the body over straight legs), and what is held carried with it. One stride runs over the action's frames, so a blow is struck from the stride at the
 walk's height. The legs walk as the weapon walks: the bow's shot in the bow's own walk, a gun's in its walk at the
 ready. A layer is drawn on the move wherever it is drawn in the action (`layers.py` `weapon_anims`). Each is named for
 its action and `walk` (`over1hwalk`, `gunreloadwalk`, `castwalk`); the bow's shot is `bowshotwalk`.
