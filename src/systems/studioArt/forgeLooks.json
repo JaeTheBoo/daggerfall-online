@@ -145100,12 +145100,45 @@
      "bow": {
       "cell": [
        124,
-       137
+       135
       ],
       "frames": 4,
       "root": [
        64,
-       133
+       131
+      ]
+     },
+     "bowready": {
+      "cell": [
+       91,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       53,
+       109
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       133,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       80,
+       97
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       92,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       109
       ]
      },
      "death": {
@@ -202623,6 +202656,17 @@
      }
     },
     "sheath_crossbow_dwarven": {
+     "bowrun": {
+      "cell": [
+       95,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       100
+      ]
+     },
      "crouch_idle": {
       "cell": [
        87,
@@ -202698,6 +202742,50 @@
       "root": [
        46,
        100
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       104,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       93,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       93,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
       ]
      },
      "vault": {
@@ -211138,6 +211226,30 @@
       ]
      }
     },
+    "shirt_long_deep": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
+     "climb": {
+      "cell": [
+       64,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       138
+      ]
+     }
+    },
     "shoes": {
      "attack_axe": {
       "cell": [
@@ -213206,6 +213318,17 @@
       "root": [
        112,
        34
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       109
       ]
      }
     },
@@ -227830,6 +227953,9 @@
      "bow",
      "death",
      "fallen",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -235126,6 +235252,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -235151,14 +235279,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "gauntlets_adamantium": [
      "walk",
@@ -244897,8 +245026,8 @@
     "scabbard_dagger_silver": [
      "walk",
      "attack_sword",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
@@ -244908,6 +245037,18 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "guard",
      "march",
      "slash",
@@ -244915,10 +245056,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "scabbard_dagger_silver_l": [
      "walk",
@@ -245744,9 +245885,23 @@
      "death",
      "fallen",
      "thrust",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolready",
      "pistolwalk",
@@ -245765,11 +245920,12 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
-     "hurt_bow",
-     "benchidle",
-     "benchdrive"
+     "hurt_bow"
     ],
     "sheath_crossbow_dwarven_buckler": [
      "walk",
@@ -248388,6 +248544,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -248426,14 +248584,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -248767,6 +248926,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -248792,14 +248953,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "shirt_short_round": [
      "walk",
@@ -250270,9 +250432,20 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolready",
      "pistolwalk",
@@ -250291,11 +250464,12 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
-     "hurt_bow",
-     "benchidle",
-     "benchdrive"
+     "hurt_bow"
     ],
     "slung_shield_round_ebony": [
      "walk",
