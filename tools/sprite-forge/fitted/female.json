@@ -169,7 +169,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -189,7 +188,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -405,6 +403,8 @@
   "772091e8c7fc": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -558,7 +558,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -578,7 +577,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -720,6 +718,8 @@
   "95fa4309c8eb": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -728,6 +728,8 @@
   "b938cc577296": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "ce048660c825": [
@@ -888,7 +890,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -908,7 +909,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -1154,6 +1154,8 @@
   "44e185428f88": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -1307,7 +1309,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -1327,7 +1328,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -1593,6 +1593,8 @@
   "632fe5f31749": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -1746,7 +1748,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -1766,7 +1767,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2187,7 +2187,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -2207,7 +2206,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2416,6 +2414,8 @@
   "d35048cadfcb": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "shield_tower_mithril",
    "tall_boots"
   ]
@@ -2424,6 +2424,8 @@
   "d3ade2750b1f": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -2602,7 +2604,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -2622,7 +2623,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2819,6 +2819,8 @@
   "07db07a30c64": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -2829,6 +2831,8 @@
   "3aacbf19feca": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -2839,6 +2843,8 @@
   "7a31f275bae1": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -2849,6 +2855,8 @@
   "88d6ae4d0a55": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "b38f981e6d7b": [
@@ -2999,7 +3007,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -3019,7 +3026,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -3328,7 +3334,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -3348,7 +3353,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -3629,6 +3633,8 @@
   "8b89b14c9c90": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -3784,7 +3790,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -3804,7 +3809,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -3966,6 +3970,8 @@
   "89d2002b49f5": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -4118,7 +4124,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -4138,7 +4143,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -4300,6 +4304,8 @@
   "dec83d7d4d7a": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -4307,6 +4313,8 @@
   "b4e7b62a26c9": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ],
@@ -4489,7 +4497,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -4509,7 +4516,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -4897,7 +4903,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -4917,7 +4922,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -5050,6 +5054,8 @@
   "938d51fc4648": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -5103,6 +5109,8 @@
   "1bcbaf518fe0": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -5256,7 +5264,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -5276,7 +5283,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -5779,7 +5785,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -5799,7 +5804,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -6014,6 +6018,8 @@
   "a7825c614674": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -6022,6 +6028,8 @@
   "1de9f49d3ed0": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -6175,7 +6183,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -6195,7 +6202,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -6476,6 +6482,8 @@
   "3bb0293d111d": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -6671,7 +6679,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -6691,7 +6698,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -7232,7 +7238,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -7252,7 +7257,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -7605,6 +7609,8 @@
   "459607b2435c": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -7863,7 +7869,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -7883,7 +7888,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -8261,6 +8265,8 @@
   "fdf1e9d35e44": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "shield_tower_mithril",
@@ -8521,7 +8527,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -8541,7 +8546,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -8919,6 +8923,8 @@
   "e87896db9fd8": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "shield_tower_mithril",
@@ -9131,7 +9137,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -9151,7 +9156,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -9361,6 +9365,8 @@
   "e8e47951b585": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "shield_tower_mithril",
    "tall_boots"
   ]
@@ -9514,7 +9520,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -9534,7 +9539,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -9668,6 +9672,8 @@
   "8393703d9070": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -9675,6 +9681,8 @@
   "e7cc1f402768": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "f96851dd4525": [
@@ -9825,7 +9833,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -9845,7 +9852,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -10126,7 +10132,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -10146,7 +10151,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -10399,6 +10403,8 @@
   "9c0b72d67fb4": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -10409,6 +10415,8 @@
   "a76691415d96": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ],
   "d135c4e71513": [
@@ -10559,7 +10567,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -10579,7 +10586,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -10860,7 +10866,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -10880,7 +10885,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -11014,6 +11018,8 @@
   "fc84dd37a837": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "tall_boots"
   ]
  },
@@ -11021,6 +11027,8 @@
   "93d616d1fa63": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -11174,7 +11182,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -11194,7 +11201,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -11518,6 +11524,8 @@
   "5025aa60f34b": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -11671,7 +11679,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -11691,7 +11698,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -12107,7 +12113,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -12127,7 +12132,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -12396,6 +12400,8 @@
   "e3c7819204b7": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -12406,6 +12412,8 @@
   "0940a21c63ad": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -12559,7 +12567,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -12579,7 +12586,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -13026,7 +13032,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -13046,7 +13051,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -13372,6 +13376,8 @@
   "0ec822af9ece": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -13553,7 +13559,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -13573,7 +13578,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -13780,6 +13784,8 @@
   "ac9e55237432": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
    "tall_boots"
@@ -13934,7 +13940,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -13954,7 +13959,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -14096,6 +14100,8 @@
   "98aaa9dfb814": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ]
@@ -14280,7 +14286,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -14300,7 +14305,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -14621,6 +14625,8 @@
   "e0f4583d98f5": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -14802,7 +14808,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -14822,7 +14827,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -15029,6 +15033,8 @@
   "f5109ce2f854": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
    "tall_boots"
@@ -15038,6 +15044,8 @@
   "0ae2d99e1509": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "staff_elven",
    "tall_boots"
   ],
@@ -15189,7 +15197,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -15209,7 +15216,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -15399,6 +15405,8 @@
   "049aefe03809": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -15594,7 +15602,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -15614,7 +15621,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -16063,6 +16069,8 @@
   "2f1995174a91": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -16216,7 +16224,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -16236,7 +16243,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -16669,7 +16675,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -16689,7 +16694,6 @@
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -16899,6 +16903,8 @@
   "baa764027a23": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "shield_tower_mithril",
    "tall_boots"
   ]
@@ -16907,6 +16913,8 @@
   "5a92e27560e9": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -16915,6 +16923,8 @@
   "6ed93e85a443": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
+   "helm_brotherhood",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -16923,6 +16933,7 @@
   "ab75e977bfd0": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -16931,6 +16942,7 @@
   "846d5dc1fb1d": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ]
  },
@@ -17114,7 +17126,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -17349,6 +17360,7 @@
   "b1616d17b971": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "staff_elven",
    "tall_boots"
   ]
@@ -17357,6 +17369,7 @@
   "382e42ebe462": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "d6099b4fa14d": [
@@ -17533,7 +17546,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -17688,6 +17700,7 @@
   "00deb1541d2e": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -17839,7 +17852,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -18070,6 +18082,7 @@
   "0adc3d916e73": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -18221,7 +18234,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -18452,6 +18464,7 @@
   "8e1e5db8dc53": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -18605,7 +18618,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19051,7 +19063,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19280,6 +19291,7 @@
   "a4bcc722a409": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -19288,6 +19300,7 @@
   "0ead43c310d6": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ],
@@ -19439,7 +19452,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19670,6 +19682,7 @@
   "211591fc0fe7": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "82bacea9e49f": [
@@ -19821,7 +19834,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19975,6 +19987,7 @@
   "8281d71ec0f5": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "854dbae85253": [
@@ -20125,7 +20138,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -20280,6 +20292,7 @@
   "5f8efabe94b8": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "8af45ce16197": [
@@ -20430,7 +20443,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -20730,7 +20742,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -20883,6 +20894,7 @@
   "d26caaa3ae2e": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ]
  },
@@ -21121,7 +21133,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -21537,6 +21548,7 @@
   "620ecebe4c5b": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "shield_tower_mithril",
@@ -21552,6 +21564,7 @@
   "26f9c6a411eb": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -21705,7 +21718,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -22003,6 +22015,7 @@
   "5ca89efcc624": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22011,6 +22024,7 @@
   "4e226b5880a9": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22019,6 +22033,7 @@
   "4dcc8a5189fc": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -22027,6 +22042,7 @@
   "3ecba43b0310": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ]
  },
@@ -22040,6 +22056,7 @@
   "3f4eab92b020": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "shield_tower_mithril",
    "tall_boots"
   ],
@@ -22201,7 +22218,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -22656,7 +22672,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -23011,6 +23026,7 @@
   "bab0ceb77a43": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -23244,7 +23260,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -23479,6 +23494,7 @@
   "549765b2d88d": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "staff_elven",
    "tall_boots"
   ]
@@ -23663,7 +23679,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -23904,6 +23919,7 @@
   "c59842075497": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "staff_elven",
    "tall_boots"
   ]
@@ -23912,6 +23928,7 @@
   "ce0c57aaa06f": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23920,6 +23937,7 @@
   "946d3d094614": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23928,6 +23946,7 @@
   "148c78b8c301": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "slung_shield_tower_elven",
    "tall_boots"
   ]
@@ -23936,6 +23955,7 @@
   "ba269b067388": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ]
  },
@@ -23943,6 +23963,7 @@
   "418f17242985": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "45db4e744eaa": [
@@ -24113,7 +24134,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -24348,6 +24368,7 @@
   "6425ad663d78": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "83cc9c6daf24": [
@@ -24518,7 +24539,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -24918,7 +24938,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -25151,6 +25170,7 @@
   "6d07f52f08b6": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ]
  },
@@ -25158,6 +25178,7 @@
   "739646c18831": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -25311,7 +25332,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -25785,7 +25805,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -26126,6 +26145,7 @@
   "3bf93e1e16b1": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
@@ -26136,6 +26156,7 @@
   "82a4c0de74ed": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
    "tall_boots"
@@ -26314,7 +26335,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -26543,6 +26563,7 @@
   "196824d3de6d": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "staff_elven",
    "tall_boots"
   ],
@@ -26694,7 +26715,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -27034,7 +27054,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -27269,6 +27288,7 @@
   "b8929402b311": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "staff_elven",
    "tall_boots"
   ]
@@ -27277,6 +27297,7 @@
   "275d53bba4e3": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "tall_boots"
   ],
   "8ed1402ae793": [
@@ -27453,7 +27474,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -27759,7 +27779,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -28030,6 +28049,7 @@
   "8283b346749b": [
    "coif_neck",
    "formal_cloak_hooded_drape",
+   "greaves_steel",
    "sheath_crossbow_iron_buckler",
    "sheath_dagger_iron",
    "slung_shield_tower_elven",
