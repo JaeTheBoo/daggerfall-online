@@ -286,14 +286,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_cane",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "9a77f8545618": []
+  "9a77f8545618": [
+   "prop_cane"
+  ]
  },
  "play_flute": {
   "3079dff2217e": [],
