@@ -241,7 +241,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -371,7 +370,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -399,15 +397,19 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -629,7 +631,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -697,7 +698,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -717,8 +717,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
-   "sheath_crossbow_steel"
+   "sheath_crossbow_steel",
+   "under_knights"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -960,7 +962,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1071,7 +1072,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1133,8 +1133,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1356,7 +1358,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1546,7 +1547,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1782,7 +1782,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1972,7 +1971,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1990,8 +1988,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "block": {
@@ -1999,7 +1999,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2241,7 +2243,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -2365,7 +2366,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2386,8 +2386,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2635,7 +2637,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -2754,7 +2755,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2775,8 +2775,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "bowrun": {
@@ -2785,8 +2787,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "bowwalk": {
@@ -2795,8 +2799,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "braceready": {
@@ -3020,7 +3026,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3106,7 +3111,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3124,7 +3128,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "pistolet_l"
+   "pauldrons_mithril",
+   "pistolet_l",
+   "under_knights"
   ]
  },
  "bracerun": {
@@ -3348,7 +3354,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3554,7 +3559,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3572,9 +3576,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "pistolet_l",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "braceshot": {
@@ -3798,7 +3804,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3884,7 +3889,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3902,7 +3906,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "pistolet_l"
+   "pauldrons_mithril",
+   "pistolet_l",
+   "under_knights"
   ]
  },
  "bracewalk": {
@@ -3910,7 +3916,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "pistolet_l"
+   "pauldrons_mithril",
+   "pistolet_l",
+   "under_knights"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4132,7 +4140,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -4218,7 +4225,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4495,7 +4501,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -4615,7 +4620,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4643,7 +4647,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "breathe_bow": {
@@ -4651,7 +4657,9 @@
    "belt",
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4898,7 +4906,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -4956,7 +4963,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5018,8 +5024,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5241,7 +5249,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -5445,7 +5452,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5508,7 +5514,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5771,7 +5779,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -5891,7 +5898,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5921,8 +5927,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6144,7 +6152,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -6346,7 +6353,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6646,7 +6652,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -6895,7 +6900,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6923,9 +6927,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "crouch_walk": {
@@ -6933,9 +6939,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7218,7 +7226,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -7467,7 +7474,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -7539,9 +7545,11 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7829,7 +7837,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -8114,7 +8121,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8468,7 +8474,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -8753,7 +8758,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8782,9 +8786,11 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "gesture": {
@@ -8833,7 +8839,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9075,7 +9083,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -9200,7 +9207,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9436,7 +9442,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -9495,7 +9500,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9512,7 +9516,9 @@
   "25112e2072c1": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "gunreload": {
@@ -9736,7 +9742,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -9795,7 +9800,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9812,7 +9816,9 @@
   "b89ee698a604": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "gunrun": {
@@ -9820,8 +9826,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10043,7 +10051,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -10222,7 +10229,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10458,7 +10464,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -10517,7 +10522,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10534,14 +10538,18 @@
   "f77836a033d4": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10763,7 +10771,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -10822,7 +10829,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11058,7 +11064,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -11260,7 +11265,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11278,8 +11282,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "hold": {
@@ -11550,7 +11556,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -11740,7 +11745,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11758,8 +11762,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "horseidle": {
@@ -11988,7 +11994,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -12178,7 +12183,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12196,8 +12200,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "horsewalk": {
@@ -12426,7 +12432,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -12616,7 +12621,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12634,8 +12638,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "hurt": {
@@ -12643,9 +12649,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12908,7 +12916,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -13139,7 +13146,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13170,8 +13176,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13418,7 +13426,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -13550,7 +13557,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13786,7 +13792,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -13854,7 +13859,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13871,7 +13875,9 @@
   "b93887217c0a": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "idle": {
@@ -14136,7 +14142,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -14362,7 +14367,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14390,9 +14394,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "idle_bow": {
@@ -14641,7 +14647,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -14773,7 +14778,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14792,8 +14796,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "idle_staff": {
@@ -15017,7 +15023,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -15085,7 +15090,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -15102,7 +15106,9 @@
   "e67ed93c4374": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "juggle": {
@@ -15152,9 +15158,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15437,7 +15445,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -15686,7 +15693,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16018,7 +16024,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -16220,7 +16225,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16238,8 +16242,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "march": {
@@ -16247,7 +16253,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16489,7 +16497,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -16614,7 +16621,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16634,9 +16640,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "overhaft": {
@@ -16644,9 +16652,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "overhilt": {
@@ -16654,9 +16664,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "overpair": {
@@ -16664,8 +16676,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
-   "sheath_crossbow_steel"
+   "sheath_crossbow_steel",
+   "under_knights"
   ]
  },
  "parry": {
@@ -16930,7 +16944,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -17050,7 +17063,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17078,7 +17090,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "parry_bow": {
@@ -17086,7 +17100,9 @@
    "belt",
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17333,7 +17349,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -17391,7 +17406,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17627,7 +17641,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -17760,7 +17773,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17778,8 +17790,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "pistolreload": {
@@ -18003,7 +18017,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -18136,7 +18149,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18154,8 +18166,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "pistolrun": {
@@ -18163,8 +18177,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18386,7 +18402,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -18591,7 +18606,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18611,8 +18625,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18834,7 +18850,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -18967,7 +18982,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19203,7 +19217,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -19336,7 +19349,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19354,8 +19366,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "play_flute": {
@@ -19580,7 +19594,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -19637,7 +19650,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19654,14 +19666,18 @@
   "e1bf8c687e31": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19884,7 +19900,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -19941,7 +19956,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19960,7 +19974,9 @@
   "33c42d861474": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20182,7 +20198,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -20240,7 +20255,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20259,7 +20273,9 @@
   "042303e85096": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20481,7 +20497,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -20539,7 +20554,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20877,7 +20891,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -21170,7 +21183,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21198,9 +21210,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "serve": {
@@ -21427,7 +21441,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -21629,7 +21642,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21647,8 +21659,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "side1h": {
@@ -21656,9 +21670,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "sidehaft": {
@@ -21666,9 +21682,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "sidehilt": {
@@ -21676,9 +21694,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "sidepair": {
@@ -21686,8 +21706,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
-   "sheath_crossbow_steel"
+   "sheath_crossbow_steel",
+   "under_knights"
   ]
  },
  "sit": {
@@ -21701,7 +21723,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21943,7 +21967,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -22068,7 +22091,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22388,7 +22410,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -22629,7 +22650,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22657,9 +22677,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "sweep": {
@@ -22709,7 +22731,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22972,7 +22996,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -23092,7 +23115,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23379,7 +23401,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -23504,7 +23525,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23532,8 +23552,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
-   "sheath_crossbow_steel"
+   "sheath_crossbow_steel",
+   "under_knights"
   ]
  },
  "thrust1h": {
@@ -23541,9 +23563,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "thrusthaft": {
@@ -23551,9 +23575,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "thrusthilt": {
@@ -23561,9 +23587,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "thrustpair": {
@@ -23571,8 +23599,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
-   "sheath_crossbow_steel"
+   "sheath_crossbow_steel",
+   "under_knights"
   ]
  },
  "twinguard": {
@@ -23836,7 +23866,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -23953,7 +23982,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23971,7 +23999,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "twinmarch": {
@@ -24235,7 +24265,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -24352,7 +24381,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24370,7 +24398,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "twinslash": {
@@ -24634,7 +24664,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -24751,7 +24780,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24769,7 +24797,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "vault": {
@@ -24993,7 +25023,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -25195,7 +25224,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25213,8 +25241,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "walk": {
@@ -25479,7 +25509,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -25705,7 +25734,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25733,9 +25761,11 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  },
  "walk_bow": {
@@ -25744,8 +25774,10 @@
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -25992,7 +26024,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -26124,7 +26155,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26360,7 +26390,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -26428,7 +26457,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26445,7 +26473,9 @@
   "9dbd541eafd4": [
    "belt",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "warcry": {
@@ -26710,7 +26740,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -26830,7 +26859,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26858,7 +26886,9 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
-   "scabbard_greatsword"
+   "pauldrons_mithril",
+   "scabbard_greatsword",
+   "under_knights"
   ]
  },
  "warcry_bow": {
@@ -27107,7 +27137,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -27165,7 +27194,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -27183,7 +27211,9 @@
    "belt",
    "bow_long_adamantium",
    "formal_cloak_hooded_plated_skirted",
-   "open_tunic"
+   "open_tunic",
+   "pauldrons_mithril",
+   "under_knights"
   ]
  },
  "xbowrun": {
@@ -27413,7 +27443,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -27590,7 +27619,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -27608,8 +27636,10 @@
    "belt",
    "formal_cloak_hooded_plated_skirted",
    "open_tunic",
+   "pauldrons_mithril",
    "sheath_crossbow_steel",
-   "slung_shield_round_steel"
+   "slung_shield_round_steel",
+   "under_knights"
   ]
  }
 }
