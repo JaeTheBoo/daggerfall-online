@@ -36,7 +36,7 @@ test('BL1: fifteen blows, three strokes a hold, nine frames each, the hit on the
   const caught = blows("[[blows.poses.moves()[k]['clip'], blows.poses.moves()[k]['source'], all(f'{w}_{s}' in f for f in blows.poses.moves()[k]['keys'] for w in ('blade', 'edge') for s in 'LR')] for k in ('over1h', 'side1h', 'thrust1h')]");
   assert.deepEqual(caught.map((c) => c[0]), ['Sword_Attack', 'Sword_Regular_A+Sword_Regular_A_Rec', 'Sword_Dash_RM']);
   assert.ok(caught.every((c) => /Quaternius.*CC0/.test(c[1]) && c[2]), JSON.stringify(caught));
-  assert.deepEqual(blows('blows.TWO_HANDS'), { haft: [0.28, 0.28], hilt: [0.0, 0.1], staff: [0.0, 0.5] }, 'the haft slid up through the right fist, the hilt held just under it, a staff\'s fists half a metre apart');
+  assert.deepEqual(blows('blows.TWO_HANDS'), { haft: [0.28, 0.28], hilt: [0.0, 0.1], staff: [0.0, 0.42] }, 'the haft slid up through the right fist, the hilt held just under it, a staff\'s fists a forearm apart');
   // the whole body: the hips drop into the blow; a lunge's travel kept ahead at the hit and home by the last frame
   const hips = blows("{k: [blows.poses.captured(k, f, 0).world()['pelvis'].translation.z for f in (0, blows.AT)] for k in ('over1h', 'side1h', 'thrust1h')}");
   for (const [k, [guard, hit]] of Object.entries(hips)) assert.ok(hit < guard - 0.1, `${k}: the hips drop into the blow (${guard} to ${hit})`);

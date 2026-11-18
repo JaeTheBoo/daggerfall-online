@@ -1405,10 +1405,13 @@ turned. The clips are Quaternius's Universal Animation Library 1 and 2 (CC0).
 - **The blows** (9 frames each, `blows.py`): three strokes for each way a weapon is held, each running guard, wind-up,
 hit (frame 4), follow-through and back. Every stroke is captured from Quaternius's sword clips (CC0) and plays in
 every hold, so the legs step and bend and the body turns into the blow. The weapon runs along the hand bone's own axes
-as he held it, its edge leading the cut (`captured_blade`). On a haft (a war axe, a flail, a warhammer), a claymore's
-hilt or a staff (both fists half a metre apart, struck with its head), the right fist is drawn in before the chest
-until the left reaches the weapon, and both close on it (`TWO_HANDS`, `drawn_in`, `both`). In a pair the left blade is
-held at guard before the chest while the right strikes (`guard_left`).
+as he held it, its edge leading the cut (`captured_blade`).
+- **Both hands.** On a haft (a war axe, a flail, a warhammer), a claymore's hilt or a staff (fists a forearm apart,
+  struck with its head), both arms are keyed (`TWO`), since a one-handed clip swings its arm wide of any left hand. The
+  overhead and the side cut key the right fist and the weapon in the chest's turn, so the body's twist and crouch drive
+  the swing; the thrust keys them off the shoulders. The left fist closes on the weapon below the right (`TWO_HANDS`,
+  `both`), and the edge faces the way the stroke swings (`SWING`). In a pair the left blade is held at guard before the
+  chest while the right strikes (`guard_left`).
 - **The strokes.** The overhead is his `Sword_Attack`: the blade raised back over the right shoulder, cut down across
   the front, the hips dropped into a crouch. The side cut is `Sword_Regular_A` and its recovery, a low lunge sweeping
   the blade up across the front. The thrust is `Sword_Dash_RM`'s crouched charge, the sword arm driven straight ahead
