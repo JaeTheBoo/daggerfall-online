@@ -19527,6 +19527,17 @@
        110
       ]
      },
+     "over1h": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       113
+      ]
+     },
      "pistolready": {
       "cell": [
        68,
@@ -19584,13 +19595,24 @@
      },
      "play_tambourine": {
       "cell": [
-       71,
+       72,
        114
       ],
       "frames": 4,
       "root": [
-       37,
+       36,
        112
+      ]
+     },
+     "side1h": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       109
       ]
      },
      "twinguard": {
@@ -104047,6 +104069,11 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "overhaft",
+     "sidehaft",
+     "overhilt",
      "play_lute",
      "play_flute",
      "play_recorder",
