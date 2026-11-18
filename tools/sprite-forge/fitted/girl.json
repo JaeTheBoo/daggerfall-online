@@ -346,7 +346,9 @@
   "e8e861fc4ace": []
  },
  "play_recorder": {
-  "a14fa4797dd8": [],
+  "a14fa4797dd8": [
+   "recorder"
+  ],
   "ea37923ffff4": [
    "belt",
    "boots",
@@ -362,7 +364,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "recorder",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
