@@ -21646,10 +21646,18 @@
   ]
  },
  "sidehilt": {
-  "e414f8b9b042": []
+  "e414f8b9b042": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "sidepair": {
-  "d5540f8c3f8c": []
+  "d5540f8c3f8c": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -21658,7 +21666,11 @@
   "58fc3a56164a": []
  },
  "slash": {
-  "33e034dc92b3": [],
+  "33e034dc92b3": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "512c5cf1719b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21691,7 +21703,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -21923,8 +21934,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
@@ -22044,7 +22053,9 @@
   ]
  },
  "smith": {
-  "5120021e4ed5": [],
+  "5120021e4ed5": [
+   "sandals"
+  ],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22073,7 +22084,6 @@
    "priest_robes_drape",
    "prop_anvil",
    "prop_hammer",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -22129,7 +22139,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -22374,8 +22383,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -22618,7 +22625,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86e2bcc28d17": []
+  "86e2bcc28d17": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "sweep": {
   "7dbd7001be59": [
@@ -22648,7 +22659,6 @@
    "priest_robes",
    "priest_robes_drape",
    "prop_broom",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -22659,10 +22669,16 @@
    "tall_boots",
    "vest"
   ],
-  "909aa318dd4f": []
+  "909aa318dd4f": [
+   "sandals"
+  ]
  },
  "swing2h": {
-  "54f75fccfe1d": [],
+  "54f75fccfe1d": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22706,7 +22722,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -22950,8 +22965,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -23117,7 +23130,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -23361,8 +23373,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -23489,19 +23499,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3b42e0b50e29": []
+  "3b42e0b50e29": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "thrust1h": {
-  "f5ea4c348bce": []
+  "f5ea4c348bce": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "thrusthaft": {
-  "f411c9010aff": []
+  "f411c9010aff": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "thrusthilt": {
-  "7724d3fa8ddc": []
+  "7724d3fa8ddc": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "thrustpair": {
-  "8571c14d273e": []
+  "8571c14d273e": [
+   "casual_cloak_hooded_plated_skirted",
+   "sandals",
+   "sash"
+  ]
  },
  "twinguard": {
   "30ab7fc7e02f": [
