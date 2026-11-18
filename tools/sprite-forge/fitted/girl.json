@@ -60,6 +60,7 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
+   "flute",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -74,8 +75,7 @@
    "vest"
   ],
   "f7f758153b4d": [
-   "boots",
-   "flute"
+   "boots"
   ]
  },
  "dance": {
@@ -316,6 +316,7 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
+   "flute",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -329,8 +330,7 @@
    "vest"
   ],
   "97cfd87a3208": [
-   "boots",
-   "flute"
+   "boots"
   ]
  },
  "play_lute": {
