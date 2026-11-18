@@ -68,7 +68,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -397,6 +396,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -405,6 +405,7 @@
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -465,7 +466,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -775,7 +776,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -1129,6 +1129,7 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -1191,7 +1192,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -1618,7 +1618,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -1987,6 +1986,7 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -1995,6 +1995,7 @@
  },
  "block": {
   "504c1ea0a943": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "shield_round_mithril"
@@ -2056,7 +2057,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -2381,6 +2381,7 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "slung_shield_buckler_orcish"
@@ -2469,7 +2470,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -2770,6 +2770,7 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -2778,6 +2779,7 @@
  },
  "bowrun": {
   "7c09077ebf27": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -2786,6 +2788,7 @@
  },
  "bowwalk": {
   "605b064525ef": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -2850,7 +2853,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -3115,6 +3117,7 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -3178,7 +3181,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -3563,6 +3565,7 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -3628,7 +3631,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -3893,6 +3895,7 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -3900,6 +3903,7 @@
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -3961,7 +3965,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -4295,7 +4298,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -4634,6 +4636,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -4641,6 +4644,7 @@
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -4727,7 +4731,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -5007,6 +5010,7 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -5070,7 +5074,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -5496,6 +5499,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -5568,7 +5572,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -5909,6 +5912,7 @@
  },
  "climb": {
   "c909b87777a6": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -5972,7 +5976,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -6424,7 +6427,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -6912,6 +6914,7 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -6921,6 +6924,7 @@
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -6995,7 +6999,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -7525,6 +7528,7 @@
  },
  "death": {
   "581a5237ba55": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -7626,7 +7630,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -8265,7 +8268,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -8768,6 +8770,7 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -8818,6 +8821,7 @@
  },
  "guard": {
   "814695a7e189": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "shield_round_mithril"
@@ -8879,7 +8883,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -9261,7 +9264,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -9499,6 +9501,7 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
@@ -9561,7 +9564,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -9799,12 +9801,14 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -9867,7 +9871,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -10283,7 +10286,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -10521,12 +10523,14 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -10587,7 +10591,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -10883,7 +10886,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -11263,6 +11265,7 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -11369,7 +11372,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -11743,6 +11745,7 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -11807,7 +11810,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -12181,6 +12183,7 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -12245,7 +12248,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -12619,6 +12621,7 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "sheath_bow_short_steel",
@@ -12627,6 +12630,7 @@
  },
  "hurt": {
   "37135b01b2d3": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -12701,7 +12705,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -13153,6 +13156,7 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "slung_shield_buckler_orcish"
@@ -13240,7 +13244,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -13610,7 +13613,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -13857,6 +13859,7 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
@@ -13930,7 +13933,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -14375,6 +14377,7 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -14466,7 +14469,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -14778,6 +14780,7 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "slung_shield_buckler_orcish"
@@ -14841,7 +14844,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -15088,6 +15090,7 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
@@ -15135,6 +15138,7 @@
  },
  "jump": {
   "51d07517f171": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -15209,7 +15213,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -15839,7 +15842,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -16219,6 +16221,7 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -16228,6 +16231,7 @@
  },
  "march": {
   "5c13033b9ecd": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "shield_round_mithril"
@@ -16289,7 +16293,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -16615,6 +16618,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -16623,6 +16627,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -16631,6 +16636,7 @@
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -16639,6 +16645,7 @@
  },
  "overpair": {
   "51474c4a58be": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -16713,7 +16720,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -17052,6 +17058,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -17059,6 +17066,7 @@
  },
  "parry_bow": {
   "816343cac209": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -17145,7 +17153,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -17440,7 +17447,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -17752,6 +17758,7 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -17816,7 +17823,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -18128,6 +18134,7 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -18136,6 +18143,7 @@
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -18199,7 +18207,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -18584,6 +18591,7 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -18646,7 +18654,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19016,7 +19023,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19328,6 +19334,7 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -19392,7 +19399,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19629,12 +19635,14 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -19695,7 +19703,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19934,6 +19941,7 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -19994,7 +20002,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -20233,6 +20240,7 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated"
   ],
@@ -20293,7 +20301,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -20639,7 +20646,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -21170,6 +21176,7 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -21239,7 +21246,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -21619,6 +21625,7 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -21628,6 +21635,7 @@
  },
  "side1h": {
   "c27d47649a7a": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -21636,6 +21644,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -21644,6 +21653,7 @@
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -21652,6 +21662,7 @@
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -21665,6 +21676,7 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "shield_round_mithril"
@@ -21726,7 +21738,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -22161,7 +22172,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -22621,6 +22631,7 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -22671,6 +22682,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -22743,7 +22755,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -23151,7 +23162,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -23496,6 +23506,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -23503,6 +23514,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -23511,6 +23523,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -23519,6 +23532,7 @@
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l",
@@ -23527,6 +23541,7 @@
  },
  "thrustpair": {
   "8571c14d273e": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -23590,7 +23605,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -23926,6 +23940,7 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "cuirass_ebony",
    "mage_belt",
    "priest_robes_plated",
    "scabbard_dagger_elven_l"
@@ -23989,7 +24004,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -24172,7 +24186,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -24209,7 +24222,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -24327,6 +24339,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -24388,7 +24403,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -24571,7 +24585,6 @@
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -24608,7 +24621,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -24726,6 +24738,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -24787,7 +24802,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -24930,7 +24944,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -24967,7 +24980,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -25169,6 +25181,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "scabbard_dagger_elven_l",
    "sheath_bow_short_steel",
    "slung_shield_buckler_orcish"
@@ -25243,7 +25258,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25416,7 +25430,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -25453,7 +25466,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -25690,6 +25702,9 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "scabbard_dagger_elven_l",
    "sheath_bow_short_steel",
    "slung_shield_buckler_orcish"
@@ -25697,6 +25712,9 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "slung_shield_buckler_orcish"
   ],
   "97c4a0193922": [
@@ -25782,7 +25800,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25925,7 +25942,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -25962,7 +25978,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -26154,7 +26169,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26297,7 +26311,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -26334,7 +26347,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -26402,7 +26414,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26473,7 +26489,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26646,7 +26661,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -26685,7 +26699,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -26814,6 +26827,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -26901,7 +26917,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -27044,7 +27059,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -27081,7 +27095,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -27139,7 +27152,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27205,7 +27222,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -27348,7 +27364,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -27385,7 +27400,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -27563,6 +27577,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "cuirass_ebony",
+   "mage_belt",
+   "priest_robes_plated",
    "sheath_bow_short_steel",
    "slung_shield_buckler_orcish"
   ]
