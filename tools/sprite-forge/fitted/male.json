@@ -23268,7 +23268,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -23448,12 +23447,10 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -23532,35 +23529,50 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
-   "sheath_crossbow_dwarven"
+   "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
    "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem",
    "slung_shield_round_dwarven"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "formal_tunic_plated",
    "scabbard_dagger_silver",
-   "sheath_crossbow_dwarven"
+   "sheath_crossbow_dwarven",
+   "shirt_long_deep",
+   "shirt_short_long_hem"
   ]
  },
  "twinguard": {
