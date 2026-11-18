@@ -54,8 +54,8 @@ GUARD_2H = ((-0.10, -0.34, -0.06), (-0.25, -0.45, 0.86))
 GUARD_LOW = ((-0.10, -0.34, -0.23), GUARD_2H[1])   # the same guard off the shoulders
 TWO = {
     'over': [GUARD_2H, ((-0.12, -0.20, 0.36), (-0.10, 0.30, 0.95)), ((-0.08, -0.12, 0.48), (-0.05, 0.80, 0.60)),
-             ((-0.05, -0.42, 0.32), (0.0, -0.75, 0.66)), ((-0.04, -0.50, 0.02), (0.05, -0.85, -0.52)),
-             ((0.0, -0.35, -0.15), (0.12, -0.55, -0.83)), ((0.02, -0.33, -0.16), (0.12, -0.50, -0.86)),
+             ((-0.05, -0.42, 0.32), (0.0, -0.75, 0.66)), ((-0.04, -0.50, 0.02), (0.05, -0.90, -0.42)),
+             ((0.0, -0.36, -0.12), (0.12, -0.78, -0.62)), ((0.02, -0.34, -0.13), (0.12, -0.76, -0.64)),
              ((-0.06, -0.34, -0.10), (-0.15, -0.65, 0.74)), GUARD_2H],
     'side': [GUARD_LOW, ((-0.30, -0.22, -0.19), (-0.80, 0.40, 0.45)), ((-0.36, -0.10, -0.17), (-0.65, 0.70, 0.30)),
              ((-0.22, -0.42, -0.21), (-0.90, -0.40, 0.15)), ((-0.02, -0.50, -0.23), (-0.20, -0.98, 0.05)),
@@ -69,6 +69,9 @@ TWO = {
 # the axis each stroke swings about (in its keys' frame): the edge faces the way the head goes round it
 SWING = {'over': (1.0, 0.0, 0.0), 'side': (0.0, 0.0, 1.0), 'thrust': (1.0, 0.0, 0.0)}
 POLE_R, POLE_L = (-1.0, 0.3, -0.6), (1.0, 0.3, -0.6)   # the elbows down and out
+# how far each hold's weapon runs past the right fist, ahead to its head and behind to its foot, metres
+ENDS = {'haft': (poses.AXE_REACH, 0.30), 'hilt': (poses.SWORD_TIP, 0.15),
+        'staff': (poses.STAFF_TOP, poses.STAFF_POLE - poses.STAFF_TOP)}
 # a pair's left blade at guard before the chest while the right strikes, in the chest's turn: the fist off the left
 # shoulder, the blade's way (up and out ahead) and its edge's, and the elbow's way
 GUARD_L = ((-0.06, -0.34, -0.22), (0.20, -0.45, 0.87), (0.0, -1.0, 0.0))
@@ -121,13 +124,26 @@ def two_hands(p, hold, stroke, frame):
     else:
         F = Matrix.Translation(R @ ((W['uarm_L'].translation + W['uarm_R'].translation) / 2))
     if stroke == 'side':   # level, so the sweep stays flat however far the body leans into it
-        ahead = (R @ W['chest']).to_3x3() @ Vector((0.0, -1.0, 0.0))
-        F = F @ Matrix.Rotation(math.atan2(ahead.x, -ahead.y), 4, 'Z')
+        fwd = (R @ W['chest']).to_3x3() @ Vector((0.0, -1.0, 0.0))
+        F = F @ Matrix.Rotation(math.atan2(fwd.x, -fwd.y), 4, 'Z')
     turn = F.to_3x3()
-    edge = Vector(SWING[stroke]).cross(way.normalized())
-    M = poses.axe_at(p, tuple(F @ fist), tuple(turn @ way.normalized()), tuple(turn @ edge.normalized()),
+    at, edge = F @ fist, turn @ Vector(SWING[stroke]).cross(way.normalized())
+    ahead, behind = ENDS[hold]
+    up = at - Vector((0.0, 0.0, -p.root_loc.z))   # the fist over the floor: a crouch lowers the root under the body
+    way = _clear(up, (turn @ way).normalized(), ahead)
+    way = -_clear(up, -way, behind)
+    M = poses.axe_at(p, tuple(at), tuple(way), tuple((edge - edge.project(way)).normalized()),
                      pole_r=tuple(turn @ Vector(POLE_R)))
     return both(p, hold, M, tuple(turn @ Vector(POLE_L)))
+
+
+def _clear(at, way, reach):
+    """Way `way` from `at` (over the floor) raised, its heading kept, till the end `reach` along it clears the floor."""
+    if not reach or at.z + way.z * reach >= 0.03 or at.z < 0.03:
+        return way
+    z = (0.03 - at.z) / reach
+    flat = Vector((way.x, way.y, 0.0)).normalized() * math.sqrt(max(0.0, 1 - z * z))
+    return Vector((flat.x, flat.y, z))
 
 
 def struck(p, name, frame):
