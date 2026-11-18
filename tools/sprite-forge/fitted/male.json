@@ -21675,14 +21675,20 @@
   "e414f8b9b042": [
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric",
+   "sword_adamantium"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "dagger_iron_l",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
   ]
  },
  "sit": {
@@ -21695,7 +21701,8 @@
   "33e034dc92b3": [
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "shoes",
+   "sword_adamantium"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -22037,7 +22044,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22133,7 +22139,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -22466,7 +22471,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -22508,7 +22512,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -22571,7 +22574,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -22600,7 +22602,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22652,9 +22653,14 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "axe_elven",
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_crossbow_iron_buckler",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric",
+   "sword_adamantium"
   ]
  },
  "sweep": {
@@ -22701,9 +22707,12 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "axe_elven",
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22716,7 +22725,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -23026,7 +23034,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23060,7 +23067,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -23124,7 +23130,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -23440,7 +23445,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23474,7 +23478,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -23526,37 +23529,53 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "axe_elven",
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "axe_elven",
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric",
+   "sword_adamantium"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "axe_elven",
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric",
+   "sword_adamantium"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "casual_cloak_skirted",
    "champion_straps",
-   "shoes"
+   "dagger_iron_l",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
   ]
  },
  "twinguard": {
@@ -23600,13 +23619,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -23640,7 +23657,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -23880,7 +23896,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23891,7 +23906,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23904,7 +23918,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -23955,7 +23968,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "dagger_iron_l",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23998,13 +24018,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -24038,7 +24056,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -24278,7 +24295,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -24289,7 +24305,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -24302,7 +24317,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -24353,7 +24367,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "dagger_iron_l",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24396,13 +24417,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -24436,7 +24455,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -24676,7 +24694,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -24687,7 +24704,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -24700,7 +24716,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -24751,7 +24766,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "dagger_iron_l",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24794,13 +24816,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -25045,7 +25065,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -25087,7 +25106,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -25111,7 +25129,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -25151,7 +25168,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -25195,7 +25211,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "sheath_crossbow_iron_buckler",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25209,7 +25232,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -25249,13 +25271,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -25543,7 +25563,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -25585,7 +25604,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -25609,7 +25627,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -25649,7 +25666,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -25666,7 +25682,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -25715,10 +25730,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "axe_elven",
+   "casual_cloak_skirted",
+   "champion_straps",
+   "sheath_crossbow_iron_buckler",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric",
+   "sword_adamantium"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "slung_shield_tower_daedric"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25779,13 +25809,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -26019,7 +26047,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
@@ -26031,7 +26058,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26071,7 +26097,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -26158,13 +26183,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -26372,7 +26395,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26423,7 +26445,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "shoes"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26437,7 +26463,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -26477,13 +26502,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -26749,7 +26772,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -26760,7 +26782,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26784,7 +26805,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -26835,7 +26855,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "axe_elven",
+   "casual_cloak_skirted",
+   "champion_straps",
+   "sheath_pistolet_gilded_l",
+   "shoes",
+   "sword_adamantium"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26898,13 +26925,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -27119,7 +27144,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -27159,7 +27183,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "shoes"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27202,13 +27230,11 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -27447,7 +27473,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -27500,7 +27525,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -27540,7 +27564,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -27584,6 +27607,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "casual_cloak_skirted",
+   "champion_straps",
+   "sheath_crossbow_iron_buckler",
+   "shoes",
+   "slung_shield_tower_daedric"
+  ]
  }
 }

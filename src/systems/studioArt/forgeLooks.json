@@ -61795,6 +61795,28 @@
        48,
        109
       ]
+     },
+     "thrustpair": {
+      "cell": [
+       101,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       110
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       109
+      ]
      }
     },
     "kimono_plated": {
@@ -115449,6 +115471,7 @@
      "thrusthilt",
      "overpair",
      "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -134641,6 +134664,28 @@
        112
       ]
      },
+     "thrust1h": {
+      "cell": [
+       163,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       113,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       130,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       80,
+       109
+      ]
+     },
      "walk": {
       "cell": [
        101,
@@ -150152,25 +150197,14 @@
        109
       ]
      },
-     "twinguard": {
-      "cell": [
-       71,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       34,
-       108
-      ]
-     },
      "twinmarch": {
       "cell": [
-       70,
+       74,
        114
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        109
       ]
      }
@@ -153745,6 +153779,28 @@
       "root": [
        51,
        97
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       117,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       113
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       127,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       75,
+       109
       ]
      },
      "twinguard": {
@@ -214177,6 +214233,39 @@
        112
       ]
      },
+     "thrust1h": {
+      "cell": [
+       100,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       113
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       109
+      ]
+     },
      "vault": {
       "cell": [
        109,
@@ -218924,6 +219013,28 @@
        113
       ]
      },
+     "sidehilt": {
+      "cell": [
+       165,
+       132
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       128
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       205,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       117,
+       110
+      ]
+     },
      "slash": {
       "cell": [
        138,
@@ -218966,6 +219077,39 @@
       "root": [
        87,
        119
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       174,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       122,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       153,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       107,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       166,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       108,
+       109
       ]
      },
      "twinguard": {
@@ -226370,8 +226514,10 @@
      "swing2h",
      "over1h",
      "side1h",
+     "thrust1h",
      "overhaft",
      "sidehaft",
+     "thrusthaft",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -231761,6 +231907,8 @@
     ],
     "dagger_iron_l": [
      "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -247973,10 +248121,16 @@
      "swing2h",
      "over1h",
      "side1h",
+     "thrust1h",
      "overhaft",
      "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -251145,9 +251299,13 @@
      "fallen",
      "over1h",
      "side1h",
+     "thrust1h",
      "overhaft",
      "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -252165,8 +252323,13 @@
      "swing2h",
      "over1h",
      "side1h",
+     "thrust1h",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
+     "thrustpair",
      "guard",
      "march",
      "slash",
