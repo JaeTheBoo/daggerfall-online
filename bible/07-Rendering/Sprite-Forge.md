@@ -1479,7 +1479,8 @@ The forge also draws a dodge roll for use outside the game, never played in it (
 `Roll`, Quaternius's Universal Animation Library, CC0): crouched, a dive with the arms reaching, over on the shoulders,
 the legs over, sat up, rising, the hands open and nothing held. A run draws it only when it names it
 (`--anims roll`), and its strips go to their own folder, never the studio's: `tools/sprite-forge/elsewhere/roll`, with
-its own index (`FORGE_LOOKS`) and keys beside them. The game never reads that folder.
+its own index (`FORGE_LOOKS`) and keys beside them. The game never reads that folder, and git does not track it: a
+picture outside the studio is not kept in the repository.
 
 The mantle and the vault play Quaternius's climb onto a box (`ClimbUp_1m`, Universal Animation Library 2). The hang,
 the shimmy, the climb and the mantle's pull are keyed in `agility.py`, each fist laid on the lip or a hold by the

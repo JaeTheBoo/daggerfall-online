@@ -131,3 +131,6 @@ app/private/
 *.json.done
 # and the keys' locks a render holds while it writes them
 tools/sprite-forge/keys/*.lock
+
+# The forge's strips for use outside the game: no picture outside the studio is tracked
+tools/sprite-forge/elsewhere/
