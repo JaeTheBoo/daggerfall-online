@@ -52,7 +52,9 @@
   "6d62bfd1d69e": []
  },
  "charm": {
-  "983600b07066": [],
+  "983600b07066": [
+   "flute"
+  ],
   "aecef836c306": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -63,7 +65,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "flute",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -318,7 +319,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "flute",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -331,7 +331,9 @@
    "tall_boots",
    "vest"
   ],
-  "cc4d7255a1c4": []
+  "cc4d7255a1c4": [
+   "flute"
+  ]
  },
  "play_lute": {
   "3b3ff6df9772": [],
