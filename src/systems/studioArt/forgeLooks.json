@@ -4009,6 +4009,28 @@
        113
       ]
      },
+     "over1h": {
+      "cell": [
+       127,
+       142
+      ],
+      "frames": 9,
+      "root": [
+       76,
+       138
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       101,
+       149
+      ],
+      "frames": 9,
+      "root": [
+       60,
+       145
+      ]
+     },
      "run": {
       "cell": [
        118,
@@ -4018,6 +4040,28 @@
       "root": [
        72,
        101
+      ]
+     },
+     "side1h": {
+      "cell": [
+       198,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       100,
+       109
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       115,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       62,
+       109
       ]
      },
      "spell": {
@@ -4050,6 +4094,28 @@
       "frames": 6,
       "root": [
        80,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       158,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       109,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       124,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       76,
        109
       ]
      },
@@ -89191,6 +89257,17 @@
        109,
        29
       ]
+     },
+     "thrust1h": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
      }
     },
     "slung_shield_round_silver": {
@@ -94676,6 +94753,39 @@
        110
       ]
      },
+     "over1h": {
+      "cell": [
+       148,
+       155
+      ],
+      "frames": 9,
+      "root": [
+       91,
+       151
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       134,
+       176
+      ],
+      "frames": 9,
+      "root": [
+       92,
+       172
+      ]
+     },
+     "overpair": {
+      "cell": [
+       135,
+       178
+      ],
+      "frames": 9,
+      "root": [
+       89,
+       174
+      ]
+     },
      "parry": {
       "cell": [
        93,
@@ -94696,6 +94806,39 @@
       "root": [
        72,
        115
+      ]
+     },
+     "side1h": {
+      "cell": [
+       215,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       105,
+       110
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       168,
+       130
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       126
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       204,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       116,
+       110
       ]
      },
      "slash": {
@@ -94740,6 +94883,39 @@
       "root": [
        87,
        119
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       172,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       120,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       150,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       105,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       164,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       106,
+       110
       ]
      },
      "twinguard": {
@@ -101118,6 +101294,12 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -123295,6 +123477,18 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -126216,6 +126410,15 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -127480,6 +127683,15 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "guard",
      "march",
      "slash",
@@ -163172,23 +163384,23 @@
      },
      "twinmarch": {
       "cell": [
-       75,
+       74,
        118
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        113
       ]
      },
      "twinslash": {
       "cell": [
-       82,
+       77,
        117
       ],
       "frames": 6,
       "root": [
-       42,
+       37,
        113
       ]
      },
