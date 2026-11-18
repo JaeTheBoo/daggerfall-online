@@ -26,7 +26,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -65,7 +64,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -398,15 +396,19 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "8475f7f25435": [
@@ -424,7 +426,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -463,7 +464,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -714,8 +714,10 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "e61effc2884e": [
@@ -733,7 +735,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -772,7 +773,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1130,8 +1130,10 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "d878784bea18": [
@@ -1149,7 +1151,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -1188,7 +1189,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1577,7 +1577,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -1616,7 +1615,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1989,15 +1987,19 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "a5001c3ffbd0": [
@@ -2015,7 +2017,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2054,7 +2055,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -2382,8 +2382,10 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "4b0e95192224": [
@@ -2401,7 +2403,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2467,7 +2468,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -2771,22 +2771,28 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -2806,7 +2812,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2845,7 +2850,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3113,8 +3117,10 @@
    "wrap_plated"
   ],
   "d08f839045e3": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -3134,7 +3140,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3173,7 +3178,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3563,8 +3567,10 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -3584,7 +3590,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3623,7 +3628,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3891,15 +3895,19 @@
    "wrap_plated"
   ],
   "3936cfae159b": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "885aa121e547": [
@@ -3917,7 +3925,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3956,7 +3963,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -4251,7 +4257,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -4290,7 +4295,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -4632,15 +4636,19 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "8489418765b8": [
@@ -4658,7 +4666,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -4723,7 +4730,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -5006,8 +5012,10 @@
  },
  "cast": {
   "060e3b042f4e": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "29446f8315d4": [
@@ -5025,7 +5033,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -5064,7 +5071,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -5496,8 +5502,10 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "c12ecafe74cc": [
@@ -5526,7 +5534,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -5565,7 +5572,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -5909,8 +5915,10 @@
  },
  "climb": {
   "c909b87777a6": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "d11249bc916c": [
@@ -5928,7 +5936,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -5967,7 +5974,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -6382,7 +6388,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -6421,7 +6426,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -6914,15 +6918,19 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "904ebb38b668": [
@@ -6951,7 +6959,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -6990,7 +6997,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -7526,8 +7532,10 @@
  },
  "death": {
   "581a5237ba55": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "cf86871f0b4a": [
@@ -7556,7 +7564,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -7621,7 +7628,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -8199,7 +8205,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -8264,7 +8269,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -8773,8 +8777,10 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -8821,8 +8827,10 @@
  },
  "guard": {
   "814695a7e189": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "af84c8638649": [
@@ -8840,7 +8848,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -8879,7 +8886,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9222,7 +9228,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -9261,7 +9266,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9501,8 +9505,10 @@
    "wrap_plated"
   ],
   "25112e2072c1": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -9522,7 +9528,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -9561,7 +9566,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9801,15 +9805,19 @@
    "wrap_plated"
   ],
   "b89ee698a604": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "f60ba0107871": [
@@ -9827,7 +9835,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -9866,7 +9873,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -10244,7 +10250,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -10283,7 +10288,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -10523,15 +10527,19 @@
    "wrap_plated"
   ],
   "f77836a033d4": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "582e054ad6dc": [
@@ -10549,7 +10557,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -10588,7 +10595,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -10844,7 +10850,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -10883,7 +10888,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -11268,8 +11272,10 @@
    "wrap_plated"
   ],
   "6dd7ef3f587d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -11331,7 +11337,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -11370,7 +11375,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -11748,8 +11752,10 @@
    "wrap_plated"
   ],
   "84907992f3cd": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -11769,7 +11775,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -11808,7 +11813,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -12186,8 +12190,10 @@
    "wrap_plated"
   ],
   "4476c70ac7d8": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -12207,7 +12213,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -12246,7 +12251,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -12624,15 +12628,19 @@
    "wrap_plated"
   ],
   "c7f9cbbce283": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "980b5b2ee452": [
@@ -12661,7 +12669,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -12700,7 +12707,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -13157,8 +13163,10 @@
  },
  "hurt_bow": {
   "266baa614b42": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "2b3ab81cf6d4": [
@@ -13176,7 +13184,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -13241,7 +13248,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -13572,7 +13578,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -13611,7 +13616,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -13860,8 +13864,10 @@
    "wrap_plated"
   ],
   "b93887217c0a": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -13892,7 +13898,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -13931,7 +13936,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -14381,8 +14385,10 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -14402,7 +14408,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -14467,7 +14472,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -14782,8 +14786,10 @@
    "wrap_plated"
   ],
   "e47296246b58": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -14803,7 +14809,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -14842,7 +14847,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -15091,8 +15095,10 @@
    "wrap_plated"
   ],
   "e67ed93c4374": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -15140,8 +15146,10 @@
  },
  "jump": {
   "51d07517f171": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "d5223caf139a": [
@@ -15170,7 +15178,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -15209,7 +15216,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -15804,7 +15810,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -15843,7 +15848,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -16228,15 +16232,19 @@
    "wrap_plated"
   ],
   "bfc993037a1d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "march": {
   "5c13033b9ecd": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "a6cc1b050d80": [
@@ -16254,7 +16262,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -16293,7 +16300,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -16622,29 +16628,37 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "overpair": {
   "51474c4a58be": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -16675,7 +16689,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -16714,7 +16727,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17056,15 +17068,19 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "parry_bow": {
   "816343cac209": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "b3c4e9347098": [
@@ -17082,7 +17098,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -17147,7 +17162,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17402,7 +17416,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -17441,7 +17454,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17757,8 +17769,10 @@
    "wrap_plated"
   ],
   "551848e311b8": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -17778,7 +17792,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -17817,7 +17830,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18133,15 +18145,19 @@
    "wrap_plated"
   ],
   "945202fe948b": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "c20c7171abef": [
@@ -18159,7 +18175,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18198,7 +18213,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18588,8 +18602,10 @@
  },
  "pistolshot": {
   "038c1297251a": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "76f53b9b1836": [
@@ -18607,7 +18623,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18646,7 +18661,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18978,7 +18992,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19017,7 +19030,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19333,8 +19345,10 @@
    "wrap_plated"
   ],
   "7570949ec933": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -19354,7 +19368,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19393,7 +19406,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19632,15 +19644,19 @@
    "wrap_plated"
   ],
   "e1bf8c687e31": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "be984b07b23c": [
@@ -19658,7 +19674,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19697,7 +19712,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19938,8 +19952,10 @@
  },
  "play_recorder": {
   "33c42d861474": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "ef27fd77abbb": [
@@ -19957,7 +19973,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19996,7 +20011,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -20237,8 +20251,10 @@
  },
  "play_tambourine": {
   "042303e85096": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "3e2d0a11ff54": [
@@ -20256,7 +20272,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -20295,7 +20310,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -20602,7 +20616,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -20641,7 +20654,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -21178,8 +21190,10 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -21202,7 +21216,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -21241,7 +21254,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -21626,36 +21638,46 @@
    "wrap_plated"
   ],
   "5230e6a19d78": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -21667,8 +21689,10 @@
  },
  "slash": {
   "33e034dc92b3": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "512c5cf1719b": [
@@ -21686,7 +21710,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -21725,7 +21748,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -22122,7 +22144,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -22161,7 +22182,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -22626,8 +22646,10 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -22675,8 +22697,10 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "b2b1b74b2f6c": [
@@ -22705,7 +22729,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -22744,7 +22767,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -23113,7 +23135,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -23152,7 +23173,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -23500,36 +23520,46 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -23549,7 +23579,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -23588,7 +23617,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -23927,8 +23955,10 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -23948,7 +23978,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -23987,7 +24016,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -24326,8 +24354,10 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -24347,7 +24377,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -24386,7 +24415,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -24725,8 +24753,10 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -24746,7 +24776,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -24785,7 +24814,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25170,8 +25198,10 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -25202,7 +25232,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25241,7 +25270,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25691,15 +25719,19 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ],
   "97c4a0193922": [
@@ -25717,7 +25749,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25782,7 +25813,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26113,7 +26143,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26152,7 +26181,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26401,8 +26429,10 @@
    "wrap_plated"
   ],
   "9dbd541eafd4": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -26433,7 +26463,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26472,7 +26501,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26814,8 +26842,10 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -26835,7 +26865,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26900,7 +26929,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -27139,8 +27167,10 @@
    "wrap_plated"
   ],
   "97c888080be7": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  },
@@ -27160,7 +27190,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -27205,7 +27234,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -27565,8 +27593,10 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "boots_fighters",
    "breeches",
    "casual_cloak_short_plated",
+   "cuirass_dwarven",
    "formal_eodoric"
   ]
  }
