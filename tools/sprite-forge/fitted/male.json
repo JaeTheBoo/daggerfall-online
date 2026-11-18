@@ -109,7 +109,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -399,6 +398,7 @@
   ],
   "cebaebe4a313": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -406,6 +406,7 @@
  "attack_staff": {
   "7a45956a35c4": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "8475f7f25435": [
@@ -506,7 +507,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -715,6 +715,7 @@
  "attack_sword": {
   "0daf15c0f55d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ],
@@ -826,7 +827,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1130,6 +1130,7 @@
  "benchdrive": {
   "49a322c501a2": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -1231,7 +1232,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1659,7 +1659,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1989,6 +1988,7 @@
   ],
   "39ee7b401808": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -1996,6 +1996,7 @@
  "block": {
   "504c1ea0a943": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain"
@@ -2108,7 +2109,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2383,6 +2383,7 @@
   "180ccb2e8b1c": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -2510,7 +2511,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2772,6 +2772,7 @@
   "7848f70a50b7": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -2780,6 +2781,7 @@
   "7c09077ebf27": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -2788,6 +2790,7 @@
   "605b064525ef": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -2891,7 +2894,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3117,6 +3119,7 @@
   ],
   "d08f839045e3": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
@@ -3219,7 +3222,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3566,6 +3568,7 @@
   ],
   "6ef32ea6cb6e": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -3669,7 +3672,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3895,12 +3897,14 @@
   ],
   "3936cfae159b": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "885aa121e547": [
@@ -4001,7 +4005,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -4346,7 +4349,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -4635,6 +4637,7 @@
   ],
   "627dd737bd49": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -4643,6 +4646,7 @@
   "372cea5be1e4": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "8489418765b8": [
@@ -4768,7 +4772,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -5008,6 +5011,7 @@
  "cast": {
   "060e3b042f4e": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -5109,7 +5113,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -5497,6 +5500,7 @@
  "chop": {
   "28982d6b37bf": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ],
@@ -5619,7 +5623,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -5910,6 +5913,7 @@
  "climb": {
   "c909b87777a6": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -6011,7 +6015,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -6485,7 +6488,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -6914,6 +6916,7 @@
   ],
   "7d9e47f5b0a1": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -6922,6 +6925,7 @@
  "crouch_walk": {
   "5325e87aa0e9": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -7055,7 +7059,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -7527,6 +7530,7 @@
   "581a5237ba55": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain",
@@ -7676,7 +7680,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -8315,7 +8318,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -8770,6 +8772,7 @@
   "c7b67d309693": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain",
@@ -8819,6 +8822,7 @@
  "guard": {
   "814695a7e189": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain"
@@ -8931,7 +8935,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -9302,7 +9305,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -9500,6 +9502,7 @@
   ],
   "25112e2072c1": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
@@ -9602,7 +9605,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -9800,12 +9802,14 @@
   ],
   "b89ee698a604": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -9907,7 +9911,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -10324,7 +10327,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -10522,12 +10524,14 @@
   ],
   "f77836a033d4": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "582e054ad6dc": [
@@ -10628,7 +10632,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -10924,7 +10927,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -11266,6 +11268,7 @@
   ],
   "6dd7ef3f587d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -11410,7 +11413,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -11745,6 +11747,7 @@
   ],
   "84907992f3cd": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -11848,7 +11851,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -12183,6 +12185,7 @@
   ],
   "4476c70ac7d8": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -12286,7 +12289,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -12621,6 +12623,7 @@
   ],
   "c7f9cbbce283": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -12628,6 +12631,7 @@
  "hurt": {
   "37135b01b2d3": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -12751,7 +12755,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -13155,6 +13158,7 @@
   "266baa614b42": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -13281,7 +13285,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -13651,7 +13654,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -13858,6 +13860,7 @@
   ],
   "b93887217c0a": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
@@ -13981,7 +13984,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -14377,6 +14379,7 @@
   ],
   "bec2f92506de": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -14506,7 +14509,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -14779,6 +14781,7 @@
   "e47296246b58": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -14882,7 +14885,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -15089,6 +15091,7 @@
   ],
   "e67ed93c4374": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
@@ -15136,6 +15139,7 @@
  "jump": {
   "51d07517f171": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -15269,7 +15273,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -15880,7 +15883,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -16222,6 +16224,7 @@
   ],
   "bfc993037a1d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -16229,6 +16232,7 @@
  "march": {
   "5c13033b9ecd": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain"
@@ -16341,7 +16345,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -16616,6 +16619,7 @@
  "over1h": {
   "eb7f144f99a9": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -16624,6 +16628,7 @@
  "overhaft": {
   "ba613f80093f": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -16632,6 +16637,7 @@
  "overhilt": {
   "c6ad72205bf1": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -16640,6 +16646,7 @@
  "overpair": {
   "51474c4a58be": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -16764,7 +16771,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -17053,6 +17059,7 @@
   ],
   "56d40d871302": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -17061,6 +17068,7 @@
   "816343cac209": [
    "bow_short_steel",
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "b3c4e9347098": [
@@ -17186,7 +17194,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -17481,7 +17488,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -17754,6 +17760,7 @@
   ],
   "551848e311b8": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -17857,7 +17864,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -18130,6 +18136,7 @@
   ],
   "945202fe948b": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -18137,6 +18144,7 @@
  "pistolrun": {
   "29118d2e8c35": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -18238,7 +18246,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -18585,6 +18592,7 @@
  "pistolshot": {
   "038c1297251a": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
@@ -18686,7 +18694,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -19057,7 +19064,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -19330,6 +19336,7 @@
   ],
   "7570949ec933": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -19433,7 +19440,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -19630,12 +19636,14 @@
   ],
   "e1bf8c687e31": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "be984b07b23c": [
@@ -19736,7 +19744,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -19935,6 +19942,7 @@
  "play_recorder": {
   "33c42d861474": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "ef27fd77abbb": [
@@ -20035,7 +20043,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -20234,6 +20241,7 @@
  "play_tambourine": {
   "042303e85096": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated"
   ],
   "3e2d0a11ff54": [
@@ -20334,7 +20342,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -20700,7 +20707,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -21172,6 +21178,7 @@
   ],
   "ceaa60d5dc30": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain",
@@ -21280,7 +21287,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -21622,6 +21628,7 @@
   ],
   "5230e6a19d78": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
@@ -21629,6 +21636,7 @@
  "side1h": {
   "c27d47649a7a": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -21637,6 +21645,7 @@
  "sidehaft": {
   "d02d7ad1c8f4": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -21645,6 +21654,7 @@
  "sidehilt": {
   "e414f8b9b042": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -21653,6 +21663,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -21666,6 +21677,7 @@
  "slash": {
   "33e034dc92b3": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "shield_round_plain"
@@ -21778,7 +21790,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -22212,7 +22223,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -22623,6 +22633,7 @@
   ],
   "86e2bcc28d17": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -22672,6 +22683,7 @@
  "swing2h": {
   "54f75fccfe1d": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ],
@@ -22794,7 +22806,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -23202,7 +23213,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -23497,6 +23507,7 @@
   ],
   "3b42e0b50e29": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -23504,6 +23515,7 @@
  "thrust1h": {
   "f5ea4c348bce": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -23512,6 +23524,7 @@
  "thrusthaft": {
   "f411c9010aff": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -23520,6 +23533,7 @@
  "thrusthilt": {
   "7724d3fa8ddc": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
@@ -23528,6 +23542,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -23651,7 +23666,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -23927,6 +23941,7 @@
   ],
   "dcb9f5276167": [
    "brassiere",
+   "face_mithril",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
@@ -23959,7 +23974,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -24051,7 +24065,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -24215,7 +24228,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -24327,6 +24339,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -24358,7 +24373,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -24450,7 +24464,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -24614,7 +24627,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -24726,6 +24738,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -24757,7 +24772,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -24829,7 +24843,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -24974,7 +24987,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -25171,6 +25183,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
  },
@@ -25213,7 +25228,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -25295,7 +25309,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -25460,7 +25473,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -25691,6 +25703,9 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
    "slung_shield_round_adamantium"
   ]
@@ -25698,6 +25713,9 @@
  "walk_bow": {
   "4028646877f6": [
    "bow_short_steel",
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ],
   "97c4a0193922": [
@@ -25746,7 +25764,6 @@
    "bow_short_orcish",
    "bow_short_silver",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -25824,7 +25841,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -25969,7 +25985,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
@@ -26124,7 +26139,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -26196,7 +26210,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -26340,7 +26353,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -26402,7 +26414,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26443,7 +26459,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -26525,7 +26540,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -26691,7 +26705,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -26814,6 +26827,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -26864,7 +26880,6 @@
    "bow_short_orcish",
    "bow_short_silver",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -26942,7 +26957,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -27087,7 +27101,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -27139,7 +27152,10 @@
    "wrap_plated"
   ],
   "97c888080be7": [
-   "bow_short_steel"
+   "bow_short_steel",
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated"
   ]
  },
  "xbowrun": {
@@ -27170,7 +27186,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -27248,7 +27263,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -27393,7 +27407,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
@@ -27565,6 +27578,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "brassiere",
+   "face_mithril",
+   "reversible_tunic_plated",
    "slung_shield_round_adamantium"
   ]
  }
