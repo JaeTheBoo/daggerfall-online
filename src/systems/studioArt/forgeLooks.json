@@ -62393,6 +62393,17 @@
        155
       ]
      },
+     "horsewalk": {
+      "cell": [
+       73,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     },
      "idle": {
       "cell": [
        64,
@@ -62459,6 +62470,17 @@
        109
       ]
      },
+     "thrustpair": {
+      "cell": [
+       96,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       110
+      ]
+     },
      "twinmarch": {
       "cell": [
        70,
@@ -62479,17 +62501,6 @@
       "root": [
        36,
        109
-      ]
-     },
-     "vault": {
-      "cell": [
-       106,
-       108
-      ],
-      "frames": 4,
-      "root": [
-       52,
-       102
       ]
      },
      "xbowrun": {
@@ -116396,6 +116407,18 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -193093,17 +193116,6 @@
      }
     },
     "pauldrons_dwarven": {
-     "crouch_walk": {
-      "cell": [
-       87,
-       74
-      ],
-      "frames": 4,
-      "root": [
-       43,
-       68
-      ]
-     },
      "death": {
       "cell": [
        225,
@@ -242377,6 +242389,18 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -242391,6 +242415,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -242416,14 +242442,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "pauldrons_ebony": [
      "walk",
