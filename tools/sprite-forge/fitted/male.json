@@ -23582,7 +23582,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -23705,7 +23704,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -23826,7 +23824,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -23971,6 +23968,9 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "scabbard_greatsword"
   ]
  },
@@ -23981,7 +23981,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24104,7 +24103,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -24225,7 +24223,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -24370,6 +24367,9 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "scabbard_greatsword"
   ]
  },
@@ -24380,7 +24380,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24503,7 +24502,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -24624,7 +24622,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -24769,6 +24766,9 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "scabbard_greatsword"
   ]
  },
@@ -24779,7 +24779,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24882,7 +24881,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -24983,7 +24981,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -25213,6 +25210,9 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "sheath_crossbow_steel",
    "slung_shield_round_steel"
   ]
@@ -25235,7 +25235,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -25358,7 +25357,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -25469,7 +25467,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -25733,6 +25730,9 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "scabbard_greatsword",
    "sheath_crossbow_steel",
    "slung_shield_round_steel"
@@ -25740,7 +25740,10 @@
  },
  "walk_bow": {
   "4028646877f6": [
+   "belt",
    "bow_long_adamantium",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "sheath_crossbow_steel",
    "slung_shield_round_steel"
   ],
@@ -25750,7 +25753,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -25878,7 +25880,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -25979,7 +25980,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -26146,7 +26146,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26249,7 +26248,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -26350,7 +26348,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -26445,7 +26442,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26465,7 +26466,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26588,7 +26588,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -26699,7 +26698,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -26857,6 +26855,9 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "scabbard_greatsword"
   ]
  },
@@ -26867,7 +26868,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26995,7 +26995,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -27096,7 +27095,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -27182,7 +27180,10 @@
    "wrap_plated"
   ],
   "97c888080be7": [
-   "bow_long_adamantium"
+   "belt",
+   "bow_long_adamantium",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic"
   ]
  },
  "xbowrun": {
@@ -27192,7 +27193,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -27301,7 +27301,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -27402,7 +27401,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -27607,6 +27605,9 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "belt",
+   "formal_cloak_hooded_plated_skirted",
+   "open_tunic",
    "sheath_crossbow_steel",
    "slung_shield_round_steel"
   ]

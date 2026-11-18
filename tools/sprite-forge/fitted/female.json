@@ -117,7 +117,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -406,7 +405,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven"
   ]
  },
  "attack_staff": {
@@ -726,7 +726,8 @@
  },
  "attack_sword": {
   "b938cc577296": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -945,7 +946,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -1151,7 +1151,8 @@
  },
  "benchdrive": {
   "44e185428f88": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1487,7 +1488,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -1590,7 +1590,8 @@
  },
  "benchidle": {
   "632fe5f31749": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1926,7 +1927,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -2245,7 +2245,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -2416,12 +2415,14 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2496,7 +2497,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -2816,17 +2816,20 @@
  },
  "bowready": {
   "07db07a30c64": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "braceready": {
@@ -3515,7 +3518,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -3616,7 +3618,8 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "braceshot": {
@@ -4289,7 +4292,9 @@
  },
  "breathe": {
   "b4e7b62a26c9": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4418,7 +4423,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -4529,7 +4533,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -4779,7 +4782,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -5034,7 +5036,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ]
  },
  "carry": {
@@ -5084,7 +5087,8 @@
  },
  "cast": {
   "1bcbaf518fe0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5432,7 +5436,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -5709,7 +5712,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -5820,7 +5822,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -5997,12 +5998,15 @@
    "wrap_plated"
   ],
   "a7825c614674": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6350,7 +6354,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6456,7 +6459,11 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish",
+   "sword_l"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6595,7 +6602,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -6708,7 +6714,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -6877,7 +6882,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6972,7 +6976,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -7162,7 +7165,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -7275,7 +7277,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -7444,7 +7445,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -7539,7 +7539,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -7591,7 +7590,11 @@
    "wrap_plated"
   ],
   "459607b2435c": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish",
+   "sword_l"
   ]
  },
  "dance": {
@@ -7722,7 +7725,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -7792,7 +7794,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -7903,7 +7904,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -8067,7 +8067,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -8247,7 +8246,11 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "drink": {
@@ -8379,7 +8382,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -8449,7 +8451,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -8560,7 +8561,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -8724,7 +8724,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -8904,7 +8903,11 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "gesture": {
@@ -9169,7 +9172,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -9341,7 +9343,8 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "gunready": {
@@ -10279,7 +10282,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -10381,7 +10383,8 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "gunshot": {
@@ -10998,7 +11001,8 @@
  },
  "hang": {
   "93d616d1fa63": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11346,7 +11350,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -11494,7 +11497,8 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11835,7 +11839,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -12276,7 +12279,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -12377,12 +12379,14 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12723,7 +12727,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -12952,7 +12955,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -13063,7 +13065,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -13227,7 +13228,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -13353,7 +13353,10 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "hurt_bow": {
@@ -13429,7 +13432,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -13760,7 +13762,8 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ]
  },
  "hurt_staff": {
@@ -14206,7 +14209,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -14317,7 +14319,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -14479,7 +14480,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -14602,7 +14602,10 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "idle_bow": {
@@ -14678,7 +14681,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -15009,7 +15011,8 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ]
  },
  "idle_staff": {
@@ -15374,7 +15377,11 @@
  },
  "jump": {
   "049aefe03809": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish",
+   "sword_l"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15513,7 +15520,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -15626,7 +15632,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -15795,7 +15800,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -15890,7 +15894,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -16036,7 +16039,8 @@
  },
  "mantle": {
   "2f1995174a91": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16384,7 +16388,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -16703,7 +16706,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -16875,17 +16877,20 @@
    "wrap_plated"
   ],
   "baa764027a23": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven"
   ]
  },
  "overhilt": {
@@ -16895,7 +16900,9 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ]
  },
  "parry": {
@@ -17026,7 +17033,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -17137,7 +17143,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -17314,12 +17319,15 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17393,7 +17401,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -18414,7 +18421,8 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18765,7 +18773,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -21032,7 +21039,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -21145,7 +21151,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -21314,7 +21319,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -21453,7 +21457,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -21505,7 +21508,11 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish",
+   "sword_l"
   ]
  },
  "serve": {
@@ -21513,7 +21520,8 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21861,7 +21869,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -21964,12 +21971,14 @@
  },
  "side1h": {
   "5ca89efcc624": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven"
   ]
  },
  "sidehilt": {
@@ -21979,7 +21988,9 @@
  },
  "sidepair": {
   "3ecba43b0310": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ]
  },
  "sit": {
@@ -21990,7 +22001,8 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22209,7 +22221,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -22555,7 +22566,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -22666,7 +22676,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -22829,7 +22838,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -22966,7 +22974,10 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "sweep": {
@@ -23142,7 +23153,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -23253,7 +23263,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -23430,7 +23439,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ]
  },
  "thrust": {
@@ -23561,7 +23572,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -23672,7 +23682,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -23855,17 +23864,21 @@
    "wrap_plated"
   ],
   "c59842075497": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven"
   ]
  },
  "thrusthilt": {
@@ -23875,12 +23888,16 @@
  },
  "thrustpair": {
   "ba269b067388": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ]
  },
  "twinguard": {
   "418f17242985": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24111,7 +24128,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -24242,7 +24258,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -24285,7 +24300,9 @@
  },
  "twinmarch": {
   "6425ad663d78": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24516,7 +24533,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -24647,7 +24663,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -24918,7 +24933,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -25049,7 +25063,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -25090,12 +25103,15 @@
    "wrap_plated"
   ],
   "6d07f52f08b6": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "mace_dwarven",
+   "sword_l"
   ]
  },
  "vault": {
   "739646c18831": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "sheath_staff_orcish"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25443,7 +25459,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -25672,7 +25687,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -25783,7 +25797,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -25945,7 +25958,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -26068,12 +26080,16 @@
    "wrap_plated"
   ],
   "3bf93e1e16b1": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven",
+   "sheath_staff_orcish"
   ]
  },
  "walk_bow": {
   "82a4c0de74ed": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26147,7 +26163,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -26921,7 +26936,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -27032,7 +27046,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -27209,12 +27222,15 @@
    "wrap_plated"
   ],
   "b8929402b311": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "flail_elven",
+   "mace_dwarven"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27288,7 +27304,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -27596,7 +27611,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -27872,7 +27886,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -27972,7 +27985,9 @@
    "wrap_plated"
   ],
   "8283b346749b": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "crossbow_silver",
+   "sheath_staff_orcish"
   ]
  }
 }

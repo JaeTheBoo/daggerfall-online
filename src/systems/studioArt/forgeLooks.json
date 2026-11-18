@@ -33904,6 +33904,17 @@
        113
       ]
      },
+     "overhaft": {
+      "cell": [
+       94,
+       143
+      ],
+      "frames": 9,
+      "root": [
+       53,
+       139
+      ]
+     },
      "run": {
       "cell": [
        115,
@@ -33913,6 +33924,17 @@
       "root": [
        69,
        99
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       104,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       55,
+       109
       ]
      },
      "spell": {
@@ -33945,6 +33967,17 @@
       "frames": 6,
       "root": [
        74,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       117,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       69,
        109
       ]
      },
@@ -63826,6 +63859,28 @@
        110
       ]
      },
+     "over1h": {
+      "cell": [
+       120,
+       131
+      ],
+      "frames": 9,
+      "root": [
+       71,
+       127
+      ]
+     },
+     "overpair": {
+      "cell": [
+       107,
+       154
+      ],
+      "frames": 9,
+      "root": [
+       67,
+       150
+      ]
+     },
      "parry": {
       "cell": [
        92,
@@ -63846,6 +63901,28 @@
       "root": [
        58,
        99
+      ]
+     },
+     "side1h": {
+      "cell": [
+       172,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       86,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       159,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       93,
+       110
       ]
      },
      "slash": {
@@ -63890,6 +63967,28 @@
       "root": [
        69,
        109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       150,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       98,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       141,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       84,
+       110
       ]
      },
      "twinguard": {
@@ -83500,6 +83599,39 @@
        94
       ]
      },
+     "bowready": {
+      "cell": [
+       106,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       53,
+       118
+      ]
+     },
+     "bowrun": {
+      "cell": [
+       124,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       110
+      ]
+     },
+     "bowwalk": {
+      "cell": [
+       106,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       120
+      ]
+     },
      "bracerun": {
       "cell": [
        124,
@@ -95656,6 +95788,17 @@
        113
       ]
      },
+     "overpair": {
+      "cell": [
+       135,
+       181
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       177
+      ]
+     },
      "run": {
       "cell": [
        119,
@@ -95665,6 +95808,28 @@
       "root": [
        73,
        115
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       182,
+       156
+      ],
+      "frames": 9,
+      "root": [
+       105,
+       152
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       174,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       117,
+       110
       ]
      },
      "twinguard": {
@@ -105070,13 +105235,13 @@
      "bow",
      "death",
      "fallen",
+     "xbowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "xbowrun"
+     "breathe_bow"
     ],
     "crossbow_steel": [
      "bow",
@@ -109267,10 +109432,13 @@
      "thrust",
      "chop",
      "swing2h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "flail_iron": [
      "walk",
@@ -116656,6 +116824,12 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "guard",
      "march",
      "slash",
@@ -116663,10 +116837,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "mace_dwarven_l": [
      "twinguard",
@@ -123572,14 +123746,21 @@
     ],
     "sheath_staff_orcish": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -123588,14 +123769,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive"
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "sheath_staff_silver": [
      "walk",
@@ -127624,6 +127801,9 @@
      "jump"
     ],
     "sword_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -164581,41 +164761,41 @@
      },
      "twinguard": {
       "cell": [
-       67,
+       70,
        116
       ],
       "frames": 1,
       "root": [
-       33,
+       34,
        113
       ]
      },
      "twinmarch": {
       "cell": [
-       79,
+       83,
        118
       ],
       "frames": 4,
       "root": [
-       35,
+       42,
        113
       ]
      },
      "twinslash": {
       "cell": [
-       78,
+       84,
        117
       ],
       "frames": 6,
       "root": [
-       37,
+       43,
        113
       ]
      },
      "vault": {
       "cell": [
        109,
-       118
+       114
       ],
       "frames": 4,
       "root": [
@@ -164625,23 +164805,23 @@
      },
      "walk": {
       "cell": [
-       79,
+       80,
        117
       ],
       "frames": 4,
       "root": [
-       38,
+       39,
        113
       ]
      },
      "walk_bow": {
       "cell": [
-       81,
+       77,
        117
       ],
       "frames": 4,
       "root": [
-       42,
+       38,
        113
       ]
      },
