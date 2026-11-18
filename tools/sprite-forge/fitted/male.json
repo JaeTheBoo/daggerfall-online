@@ -162,7 +162,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -187,7 +186,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -400,14 +398,18 @@
   "cebaebe4a313": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -550,7 +552,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -575,7 +576,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -716,7 +716,9 @@
   "0daf15c0f55d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -869,7 +871,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -894,7 +895,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -1132,7 +1132,9 @@
   "49a322c501a2": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1275,7 +1277,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -1300,7 +1301,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -1703,7 +1703,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -1728,7 +1727,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -1991,14 +1989,18 @@
   "39ee7b401808": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "block": {
   "504c1ea0a943": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2151,7 +2153,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2176,7 +2177,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -2384,7 +2384,9 @@
   "180ccb2e8b1c": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2554,7 +2556,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2579,7 +2580,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -2773,21 +2773,27 @@
   "7848f70a50b7": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "braceready": {
@@ -2932,7 +2938,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2957,7 +2962,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3115,7 +3119,9 @@
   "d08f839045e3": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "bracerun": {
@@ -3260,7 +3266,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3285,7 +3290,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3565,7 +3569,9 @@
   "6ef32ea6cb6e": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "braceshot": {
@@ -3710,7 +3716,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3735,7 +3740,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -3893,14 +3897,18 @@
   "3936cfae159b": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4043,7 +4051,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4068,7 +4075,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -4397,7 +4403,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4422,7 +4427,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -4634,14 +4638,18 @@
   "627dd737bd49": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "breathe_bow": {
   "372cea5be1e4": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4810,7 +4818,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -4835,7 +4842,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -5008,7 +5014,9 @@
   "060e3b042f4e": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5151,7 +5159,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -5176,7 +5183,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -5498,7 +5504,9 @@
   "28982d6b37bf": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5672,7 +5680,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -5697,7 +5704,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -5911,7 +5917,9 @@
   "c909b87777a6": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6054,7 +6062,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -6079,7 +6086,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -6538,7 +6544,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -6563,7 +6568,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -6916,14 +6920,18 @@
   "7d9e47f5b0a1": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7107,7 +7115,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -7132,7 +7139,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -7528,7 +7534,9 @@
   "581a5237ba55": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7728,7 +7736,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -7753,7 +7760,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -8371,7 +8377,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -8396,7 +8401,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -8775,7 +8779,9 @@
   "c7b67d309693": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "gesture": {
@@ -8823,7 +8829,9 @@
   "814695a7e189": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -8976,7 +8984,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9001,7 +9008,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -9348,7 +9354,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9373,7 +9378,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -9503,7 +9507,9 @@
   "25112e2072c1": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "gunreload": {
@@ -9648,7 +9654,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9673,7 +9678,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -9803,14 +9807,18 @@
   "b89ee698a604": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "gunrun": {
   "c516800b3bb6": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -9953,7 +9961,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -9978,7 +9985,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10370,7 +10376,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10395,7 +10400,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10525,14 +10529,18 @@
   "f77836a033d4": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10675,7 +10683,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10700,7 +10707,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -10970,7 +10976,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -10995,7 +11000,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -11270,7 +11274,9 @@
   "6dd7ef3f587d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "hold": {
@@ -11457,7 +11463,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -11482,7 +11487,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -11750,7 +11754,9 @@
   "84907992f3cd": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "horseidle": {
@@ -11895,7 +11901,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -11920,7 +11925,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -12188,7 +12192,9 @@
   "4476c70ac7d8": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "horsewalk": {
@@ -12333,7 +12339,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -12358,7 +12363,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -12626,14 +12630,18 @@
   "c7f9cbbce283": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12807,7 +12815,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -12832,7 +12839,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13159,7 +13165,9 @@
   "266baa614b42": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13328,7 +13336,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -13353,7 +13360,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13698,7 +13704,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -13723,7 +13728,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -13862,7 +13866,9 @@
   "b93887217c0a": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "idle": {
@@ -14038,7 +14044,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -14063,7 +14068,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -14383,7 +14387,9 @@
   "bec2f92506de": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "idle_bow": {
@@ -14554,7 +14560,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -14579,7 +14584,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -14784,7 +14788,9 @@
   "e47296246b58": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "idle_staff": {
@@ -14929,7 +14935,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -14954,7 +14959,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -15093,7 +15097,9 @@
   "e67ed93c4374": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "juggle": {
@@ -15142,7 +15148,9 @@
   "51d07517f171": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15326,7 +15334,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -15351,7 +15358,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -15930,7 +15936,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -15955,7 +15960,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -16230,14 +16234,18 @@
   "bfc993037a1d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "march": {
   "5c13033b9ecd": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16390,7 +16398,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -16415,7 +16422,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -16624,28 +16630,36 @@
   "eb7f144f99a9": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "overhaft": {
   "ba613f80093f": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "overhilt": {
   "c6ad72205bf1": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "parry": {
@@ -16821,7 +16835,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -16846,7 +16859,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -17058,14 +17070,18 @@
   "56d40d871302": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "parry_bow": {
   "816343cac209": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17234,7 +17250,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17259,7 +17274,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -17528,7 +17542,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17553,7 +17566,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -17759,7 +17771,9 @@
   "551848e311b8": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "pistolreload": {
@@ -17904,7 +17918,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -17929,7 +17942,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18135,14 +18147,18 @@
   "945202fe948b": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18285,7 +18301,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18310,7 +18325,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18590,7 +18604,9 @@
   "038c1297251a": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18733,7 +18749,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -18758,7 +18773,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19104,7 +19118,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19129,7 +19142,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19335,7 +19347,9 @@
   "7570949ec933": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "play_flute": {
@@ -19481,7 +19495,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19506,7 +19519,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19634,14 +19646,18 @@
   "e1bf8c687e31": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19784,7 +19800,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -19809,7 +19824,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19940,7 +19954,9 @@
   "33c42d861474": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20083,7 +20099,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20108,7 +20123,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -20239,7 +20253,9 @@
   "042303e85096": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20382,7 +20398,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20407,7 +20422,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -20758,7 +20772,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20783,7 +20796,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -21180,7 +21192,9 @@
   "ceaa60d5dc30": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "serve": {
@@ -21328,7 +21342,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -21353,7 +21366,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -21628,35 +21640,45 @@
   "5230e6a19d78": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "sidehilt": {
   "e414f8b9b042": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "sit": {
@@ -21669,7 +21691,9 @@
   "33e034dc92b3": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21822,7 +21846,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -21847,7 +21870,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -22268,7 +22290,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -22293,7 +22314,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -22628,7 +22648,9 @@
   "86e2bcc28d17": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "sweep": {
@@ -22677,7 +22699,9 @@
   "54f75fccfe1d": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -22851,7 +22875,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -22876,7 +22899,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23259,7 +23281,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -23284,7 +23305,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23502,35 +23522,45 @@
   "3b42e0b50e29": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "thrusthaft": {
   "f411c9010aff": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "thrusthilt": {
   "7724d3fa8ddc": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "casual_cloak_short_drape",
    "casual_pants",
-   "eodoric"
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
   ]
  },
  "twinguard": {
@@ -23570,7 +23600,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -23578,7 +23607,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -23629,7 +23657,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -23698,7 +23725,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -23723,7 +23749,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -23929,7 +23954,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dcb9f5276167": []
+  "dcb9f5276167": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "twinmarch": {
   "9c1a47e70cef": [
@@ -23968,7 +23999,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -23976,7 +24006,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -24027,7 +24056,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -24096,7 +24124,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24121,7 +24148,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -24327,7 +24353,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9f9d8ace3028": []
+  "9f9d8ace3028": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "twinslash": {
   "59f753b76891": [
@@ -24366,7 +24398,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -24374,7 +24405,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -24425,7 +24455,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -24494,7 +24523,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24519,7 +24547,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -24725,7 +24752,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "86cdd2db0c5e": []
+  "86cdd2db0c5e": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "vault": {
   "8800d5ea5ce4": [
@@ -24764,7 +24797,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -24772,7 +24804,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -24803,7 +24834,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -24872,7 +24902,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -24897,7 +24926,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25169,7 +25197,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8e6b63913ce": []
+  "c8e6b63913ce": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "walk": {
   "785088d1c03e": [
@@ -25219,7 +25253,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -25227,7 +25260,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -25268,7 +25300,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -25347,7 +25378,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25372,7 +25402,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25689,10 +25718,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "88f38e82ab71": []
+  "88f38e82ab71": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "walk_bow": {
-  "4028646877f6": [],
+  "4028646877f6": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ],
   "97c4a0193922": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25749,7 +25790,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -25757,7 +25797,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -25794,7 +25833,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -25863,7 +25901,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -25888,7 +25925,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26128,7 +26164,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -26136,7 +26171,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -26167,7 +26201,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -26236,7 +26269,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -26261,7 +26293,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26397,7 +26428,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26447,7 +26484,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -26455,7 +26491,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -26496,7 +26531,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -26575,7 +26609,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -26600,7 +26633,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26809,7 +26841,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d52f8d862ecc": []
+  "d52f8d862ecc": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "warcry_bow": {
   "7786d2786b39": [
@@ -26868,7 +26906,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -26876,7 +26913,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -26913,7 +26949,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -26982,7 +27017,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -27007,7 +27041,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -27133,7 +27166,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "97c888080be7": []
+  "97c888080be7": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  },
  "xbowrun": {
   "84df4d6479dd": [
@@ -27172,7 +27211,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -27180,7 +27218,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -27217,7 +27254,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -27286,7 +27322,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -27311,7 +27346,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -27558,6 +27592,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8d7960bfed33": []
+  "8d7960bfed33": [
+   "casual_cloak_short_drape",
+   "casual_pants",
+   "eodoric",
+   "greaves_fighters",
+   "helm_dwarven"
+  ]
  }
 }
