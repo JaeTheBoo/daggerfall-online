@@ -13815,8 +13815,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -13825,7 +13823,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -13871,7 +13868,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b93887217c0a": []
+  "b93887217c0a": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ]
  },
  "idle": {
   "87e1f6bba91c": [
@@ -14278,8 +14279,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -14288,7 +14287,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -14391,6 +14389,9 @@
   "bec2f92506de": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -14700,8 +14701,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -14710,7 +14709,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -14792,6 +14790,9 @@
   "e47296246b58": [
    "bow_long_orcish",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -15045,8 +15046,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -15055,7 +15054,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -15101,7 +15099,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e67ed93c4374": []
+  "e67ed93c4374": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ]
  },
  "juggle": {
   "7f57338682b3": [
@@ -15134,7 +15136,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -15142,12 +15143,17 @@
    "tall_boots",
    "vest"
   ],
-  "e6f2675a247e": []
+  "e6f2675a247e": [
+   "shirt_long_v"
+  ]
  },
  "jump": {
   "51d07517f171": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ],
   "d5223caf139a": [
@@ -15573,8 +15579,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -15583,7 +15587,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -15709,7 +15712,9 @@
   ]
  },
  "kneel": {
-  "d8ee72a02ce2": [],
+  "d8ee72a02ce2": [
+   "shirt_long_v"
+  ],
   "e02e21c88558": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15739,7 +15744,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -15749,7 +15753,9 @@
   ]
  },
  "lean_cane": {
-  "183932c8251b": [],
+  "183932c8251b": [
+   "shirt_long_v"
+  ],
   "92ffdc9dbdb5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15780,7 +15786,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -16144,8 +16149,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -16154,7 +16157,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -16234,12 +16236,18 @@
   ],
   "bfc993037a1d": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
  "march": {
   "5c13033b9ecd": [
-   "scabbard_dagger_iron"
+   "scabbard_dagger_iron",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16565,8 +16573,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -16575,7 +16581,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -16628,6 +16633,9 @@
   "eb7f144f99a9": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -16635,6 +16643,9 @@
   "ba613f80093f": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -16642,13 +16653,19 @@
   "c6ad72205bf1": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
  "overpair": {
   "51474c4a58be": [
    "scabbard_dagger_iron",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ]
  },
  "parry": {
@@ -16980,8 +16997,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -16990,7 +17005,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -17061,12 +17075,18 @@
    "wrap_plated"
   ],
   "56d40d871302": [
-   "scabbard_dagger_iron"
+   "scabbard_dagger_iron",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ]
  },
  "parry_bow": {
   "816343cac209": [
-   "bow_long_orcish"
+   "bow_long_orcish",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17343,8 +17363,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -17353,7 +17371,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -17672,8 +17689,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -17682,7 +17697,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -17762,6 +17776,9 @@
   ],
   "551848e311b8": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -18048,8 +18065,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -18058,7 +18073,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -18138,12 +18152,18 @@
   ],
   "945202fe948b": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
  "pistolrun": {
   "29118d2e8c35": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ],
   "c20c7171abef": [
@@ -18500,8 +18520,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -18510,7 +18528,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -18592,6 +18609,9 @@
  "pistolshot": {
   "038c1297251a": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ],
   "76f53b9b1836": [
@@ -18876,8 +18896,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -18886,7 +18904,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -19248,8 +19265,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -19258,7 +19273,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -19338,6 +19352,9 @@
   ],
   "7570949ec933": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -19592,8 +19609,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -19602,7 +19617,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -19637,10 +19651,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e1bf8c687e31": []
+  "e1bf8c687e31": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ]
  },
  "play_lute": {
-  "58c6bb4e368d": [],
+  "58c6bb4e368d": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ],
   "be984b07b23c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19891,8 +19913,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -19901,7 +19921,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -19938,7 +19957,11 @@
   ]
  },
  "play_recorder": {
-  "33c42d861474": [],
+  "33c42d861474": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20189,8 +20212,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -20199,7 +20220,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -20236,7 +20256,11 @@
   ]
  },
  "play_tambourine": {
-  "042303e85096": [],
+  "042303e85096": [
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
+  ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20486,8 +20510,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -20496,7 +20518,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -20534,7 +20555,9 @@
   ]
  },
  "pray": {
-  "2e550719b1cd": [],
+  "2e550719b1cd": [
+   "shirt_long_v"
+  ],
   "a458491efa02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20564,7 +20587,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -21041,8 +21063,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -21051,7 +21071,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -21178,6 +21197,9 @@
   "ceaa60d5dc30": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -21536,8 +21558,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -21546,7 +21566,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -21626,6 +21645,9 @@
   ],
   "5230e6a19d78": [
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -21633,6 +21655,9 @@
   "c27d47649a7a": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -21640,6 +21665,9 @@
   "d02d7ad1c8f4": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -21647,13 +21675,19 @@
   "e414f8b9b042": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
  "sidepair": {
   "d5540f8c3f8c": [
    "scabbard_dagger_iron",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ]
  },
  "sit": {
@@ -21664,7 +21698,10 @@
  },
  "slash": {
   "33e034dc92b3": [
-   "scabbard_dagger_iron"
+   "scabbard_dagger_iron",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -21990,8 +22027,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -22000,7 +22035,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -22050,7 +22084,9 @@
   ]
  },
  "smith": {
-  "5120021e4ed5": [],
+  "5120021e4ed5": [
+   "shirt_long_v"
+  ],
   "bae63880bd3f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22082,7 +22118,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -22497,8 +22532,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -22507,7 +22540,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -22624,6 +22656,9 @@
   "86e2bcc28d17": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -22658,7 +22693,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic",
@@ -22666,11 +22700,16 @@
    "tall_boots",
    "vest"
   ],
-  "909aa318dd4f": []
+  "909aa318dd4f": [
+   "shirt_long_v"
+  ]
  },
  "swing2h": {
   "54f75fccfe1d": [
-   "scabbard_dagger_iron"
+   "scabbard_dagger_iron",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23000,8 +23039,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -23010,7 +23047,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -23415,8 +23451,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -23425,7 +23459,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -23497,13 +23530,19 @@
   ],
   "3b42e0b50e29": [
    "scabbard_dagger_iron",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ]
  },
  "thrust1h": {
   "f5ea4c348bce": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -23511,6 +23550,9 @@
   "f411c9010aff": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
@@ -23518,13 +23560,19 @@
   "7724d3fa8ddc": [
    "scabbard_dagger_iron",
    "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated",
    "slung_shield_round_elven"
   ]
  },
  "thrustpair": {
   "8571c14d273e": [
    "scabbard_dagger_iron",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "shirt_long_v",
+   "shirt_short_deep",
+   "short_tunic_plated"
   ]
  },
  "twinguard": {
