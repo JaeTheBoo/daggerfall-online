@@ -17077,10 +17077,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -17352,12 +17350,16 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
    "bow_long_daedric",
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ],
   "d6099b4fa14d": [
@@ -17494,10 +17496,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -17688,6 +17688,8 @@
  },
  "pistolready": {
   "00deb1541d2e": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ],
@@ -17800,10 +17802,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -18070,6 +18070,8 @@
  },
  "pistolreload": {
   "0adc3d916e73": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ],
@@ -18182,10 +18184,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -18452,6 +18452,8 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_silver_round"
@@ -18565,10 +18567,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19014,10 +19014,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19282,12 +19280,16 @@
    "wrap_plated"
   ],
   "a4bcc722a409": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ],
@@ -19400,10 +19402,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19670,6 +19670,8 @@
  },
  "play_flute": {
   "211591fc0fe7": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ],
   "82bacea9e49f": [
@@ -19782,10 +19784,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19975,6 +19975,8 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ],
   "854dbae85253": [
@@ -20086,10 +20088,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -20280,6 +20280,8 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ],
   "8af45ce16197": [
@@ -20391,10 +20393,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -20693,10 +20693,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -20885,11 +20883,15 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "formal_eodoric"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20903,7 +20905,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -21082,10 +21083,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -21541,6 +21540,8 @@
   ],
   "620ecebe4c5b": [
    "dagger_silver_l",
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_silver_round"
@@ -21551,6 +21552,8 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_silver_round"
@@ -21664,10 +21667,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -22002,18 +22003,24 @@
  },
  "side1h": {
   "5ca89efcc624": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
@@ -22021,6 +22028,8 @@
  "sidepair": {
   "3ecba43b0310": [
    "dagger_silver_l",
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
@@ -22033,6 +22042,8 @@
  },
  "slash": {
   "3f4eab92b020": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ],
   "c878f94560f2": [
@@ -22154,10 +22165,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -22438,7 +22447,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -22468,7 +22476,9 @@
    "tights",
    "vest"
   ],
-  "9a30c6216ca2": []
+  "9a30c6216ca2": [
+   "formal_eodoric"
+  ]
  },
  "spell": {
   "9d329873975d": [
@@ -22611,10 +22621,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23007,13 +23015,17 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_silver_round"
   ]
  },
  "sweep": {
-  "253bf29edd19": [],
+  "253bf29edd19": [
+   "formal_eodoric"
+  ],
   "720e3a7b3aae": [
    "belt",
    "boots",
@@ -23027,7 +23039,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -23198,10 +23209,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23473,6 +23482,8 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood"
   ]
  },
@@ -23617,10 +23628,8 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23897,24 +23906,32 @@
    "wrap_plated"
   ],
   "c59842075497": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
  },
  "thrusthilt": {
   "148c78b8c301": [
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]
@@ -23922,6 +23939,8 @@
  "thrustpair": {
   "ba269b067388": [
    "dagger_silver_l",
+   "formal_cloak_plated",
+   "formal_eodoric",
    "hood",
    "sheath_crossbow_dwarven"
   ]

@@ -79,7 +79,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -209,7 +208,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -400,11 +398,16 @@
   ],
   "cebaebe4a313": [
    "axe_iron",
+   "day_gown",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ]
  },
  "attack_staff": {
-  "7a45956a35c4": [],
+  "7a45956a35c4": [
+   "day_gown",
+   "loincloth_drape"
+  ],
   "8475f7f25435": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -474,7 +477,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -594,7 +596,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -713,6 +714,8 @@
  },
  "attack_sword": {
   "0daf15c0f55d": [
+   "day_gown",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "e61effc2884e": [
@@ -794,7 +797,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -914,7 +916,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1128,6 +1129,8 @@
  },
  "benchdrive": {
   "49a322c501a2": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ],
@@ -1200,7 +1203,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1320,7 +1322,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1629,7 +1630,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1749,7 +1749,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1988,12 +1987,16 @@
    "wrap_plated"
   ],
   "39ee7b401808": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
  },
  "block": {
   "504c1ea0a943": [
+   "day_gown",
+   "loincloth_drape",
    "scabbard_dagger_orcish"
   ],
   "a5001c3ffbd0": [
@@ -2075,7 +2078,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2195,7 +2197,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -2380,6 +2381,8 @@
  },
  "bow": {
   "180ccb2e8b1c": [
+   "day_gown",
+   "loincloth_drape",
    "slung_shield_kite_plain"
   ],
   "4b0e95192224": [
@@ -2478,7 +2481,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2598,7 +2600,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -2769,18 +2770,24 @@
  },
  "bowready": {
   "7848f70a50b7": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
  },
  "bowrun": {
   "7c09077ebf27": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
  },
  "bowwalk": {
   "605b064525ef": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]
@@ -2855,7 +2862,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2975,7 +2981,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3110,7 +3115,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d08f839045e3": []
+  "d08f839045e3": [
+   "day_gown",
+   "loincloth_drape"
+  ]
  },
  "bracerun": {
   "2f458674a744": [
@@ -3182,7 +3190,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3302,7 +3309,6 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3558,6 +3564,8 @@
    "wrap_plated"
   ],
   "6ef32ea6cb6e": [
+   "day_gown",
+   "loincloth_drape",
    "sheath_bow_short_mithril",
    "slung_shield_kite_plain"
   ]

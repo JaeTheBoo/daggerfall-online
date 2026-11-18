@@ -37899,17 +37899,6 @@
        110
       ]
      },
-     "pistolready": {
-      "cell": [
-       66,
-       113
-      ],
-      "frames": 1,
-      "root": [
-       33,
-       111
-      ]
-     },
      "pistolreload": {
       "cell": [
        70,
@@ -37921,48 +37910,114 @@
        111
       ]
      },
-     "pistolwalk": {
-      "cell": [
-       77,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       110
-      ]
-     },
      "play_recorder": {
       "cell": [
-       67,
+       64,
        114
       ],
       "frames": 4,
       "root": [
-       36,
+       33,
        112
       ]
      },
      "play_tambourine": {
       "cell": [
-       77,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       39,
+       33,
        112
       ]
      },
-     "slash": {
+     "shimmy": {
       "cell": [
-       81,
-       115
+       76,
+       141
+      ],
+      "frames": 4,
+      "root": [
+       39,
+       139
+      ]
+     },
+     "side1h": {
+      "cell": [
+       94,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       95,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       110
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       76,
+       113
       ],
       "frames": 6,
       "root": [
-       41,
-       111
+       37,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       104,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       101,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       99,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       110
       ]
      },
      "twinguard": {
@@ -109956,9 +110011,17 @@
      "chop",
      "swing2h",
      "over1h",
+     "side1h",
+     "thrust1h",
      "overhaft",
+     "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -110180,9 +110243,17 @@
      "chop",
      "swing2h",
      "over1h",
+     "side1h",
+     "thrust1h",
      "overhaft",
+     "sidehaft",
+     "thrusthaft",
      "overhilt",
+     "sidehilt",
+     "thrusthilt",
      "overpair",
+     "sidepair",
+     "thrustpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -155043,6 +155114,19 @@
       "root": [
        52,
        124
+      ]
+     }
+    },
+    "day_gown": {
+     "attack_sword": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
       ]
      }
     },
@@ -231909,6 +231993,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -231934,14 +232020,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "day_gown_drape": [
      "walk",
@@ -240431,6 +240518,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -240456,14 +240545,15 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive"
+     "breathe_bow"
     ],
     "loincloth_long": [
      "walk",
