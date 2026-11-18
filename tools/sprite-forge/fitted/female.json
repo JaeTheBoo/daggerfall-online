@@ -148,7 +148,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -203,7 +202,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -405,6 +403,8 @@
   ],
   "772091e8c7fc": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -537,7 +537,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -592,7 +591,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -721,12 +719,16 @@
    "wrap_plated"
   ],
   "95fa4309c8eb": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ],
   "ce048660c825": [
@@ -866,7 +868,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -921,7 +922,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -1152,6 +1152,8 @@
  "benchdrive": {
   "44e185428f88": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -1283,7 +1285,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -1338,7 +1339,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -1591,6 +1591,8 @@
  "benchidle": {
   "632fe5f31749": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -1722,7 +1724,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -1777,7 +1778,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2165,7 +2165,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -2220,7 +2219,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2416,12 +2414,16 @@
   ],
   "d35048cadfcb": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "shield_tower_daedric"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -2579,7 +2581,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -2634,7 +2635,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2817,6 +2817,8 @@
  "bowready": {
   "07db07a30c64": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
@@ -2824,6 +2826,8 @@
  "bowrun": {
   "3aacbf19feca": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
@@ -2831,6 +2835,8 @@
  "bowwalk": {
   "7a31f275bae1": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
@@ -2838,6 +2844,8 @@
  "braceready": {
   "88d6ae4d0a55": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ],
   "b38f981e6d7b": [
@@ -2967,7 +2975,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -3022,7 +3029,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3297,7 +3303,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -3352,7 +3357,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3620,6 +3624,8 @@
   ],
   "8b89b14c9c90": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -3753,7 +3759,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -3808,7 +3813,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3956,6 +3960,8 @@
   ],
   "89d2002b49f5": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
@@ -4087,7 +4093,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -4142,7 +4147,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -4290,12 +4294,16 @@
   ],
   "dec83d7d4d7a": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ],
   "b8a335ffad66": [
@@ -4456,7 +4464,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -4511,7 +4518,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -4866,7 +4872,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -4921,7 +4926,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -5040,7 +5044,9 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "carry": {
@@ -5091,6 +5097,8 @@
  "cast": {
   "1bcbaf518fe0": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -5222,7 +5230,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -5277,7 +5284,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -5746,7 +5752,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -5801,7 +5806,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -6003,12 +6007,16 @@
   ],
   "a7825c614674": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -6140,7 +6148,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -6195,7 +6202,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -6463,6 +6469,8 @@
  "crouch_idle": {
   "3bb0293d111d": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -6636,7 +6644,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -6691,7 +6698,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -7199,7 +7205,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -7254,7 +7259,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -7594,6 +7598,8 @@
   ],
   "459607b2435c": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -7829,7 +7835,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -7884,7 +7889,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -8250,6 +8254,8 @@
   ],
   "fdf1e9d35e44": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "shield_tower_daedric",
@@ -8486,7 +8492,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -8541,7 +8546,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -8907,6 +8911,8 @@
   ],
   "e87896db9fd8": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "shield_tower_daedric",
@@ -9095,7 +9101,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -9150,7 +9155,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9347,6 +9351,8 @@
   ],
   "e8e47951b585": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "shield_tower_daedric"
   ]
  },
@@ -9478,7 +9484,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -9533,7 +9538,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9653,12 +9657,16 @@
    "wrap_plated"
   ],
   "8393703d9070": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "gunreload": {
   "e7cc1f402768": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9787,7 +9795,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -9842,7 +9849,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -10090,7 +10096,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -10145,7 +10150,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -10386,13 +10390,17 @@
   ],
   "9c0b72d67fb4": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
  },
  "gunshot": {
   "a76691415d96": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10521,7 +10529,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -10576,7 +10583,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -10824,7 +10830,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -10879,7 +10884,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -10999,12 +11003,16 @@
    "wrap_plated"
   ],
   "fc84dd37a837": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "hang": {
   "93d616d1fa63": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -11136,7 +11144,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -11191,7 +11198,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -11501,6 +11507,8 @@
  "horsegallop": {
   "5025aa60f34b": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -11632,7 +11640,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -11687,7 +11694,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12070,7 +12076,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -12125,7 +12130,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12381,6 +12385,8 @@
   ],
   "e3c7819204b7": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -12389,6 +12395,8 @@
  "horsewalk": {
   "0940a21c63ad": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -12520,7 +12528,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -12575,7 +12582,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12989,7 +12995,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -13044,7 +13049,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -13357,6 +13361,8 @@
   ],
   "0ec822af9ece": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -13516,7 +13522,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -13571,7 +13576,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -13765,6 +13769,8 @@
   ],
   "ac9e55237432": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -13897,7 +13903,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -13952,7 +13957,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -14081,7 +14085,9 @@
    "wrap_plated"
   ],
   "98aaa9dfb814": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "idle": {
@@ -14243,7 +14249,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -14298,7 +14303,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -14606,6 +14610,8 @@
   ],
   "e0f4583d98f5": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -14765,7 +14771,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -14820,7 +14825,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -15014,13 +15018,17 @@
   ],
   "f5109ce2f854": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
  },
  "idle_staff": {
   "0ae2d99e1509": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15149,7 +15157,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -15204,7 +15211,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -15381,6 +15387,8 @@
  "jump": {
   "049aefe03809": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -15554,7 +15562,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -15609,7 +15616,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16043,6 +16049,8 @@
  "mantle": {
   "2f1995174a91": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -16174,7 +16182,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -16229,7 +16236,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16629,7 +16635,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -16684,7 +16689,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16881,12 +16885,16 @@
   ],
   "baa764027a23": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "shield_tower_daedric"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -16894,6 +16902,8 @@
  "overhaft": {
   "6ed93e85a443": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -16901,6 +16911,8 @@
  "overhilt": {
   "ab75e977bfd0": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -16908,6 +16920,8 @@
  "overpair": {
   "846d5dc1fb1d": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -17071,7 +17085,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -17126,7 +17139,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -17328,12 +17340,16 @@
   ],
   "b1616d17b971": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17488,7 +17504,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -17543,7 +17558,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -17665,6 +17679,8 @@
  "pistolready": {
   "00deb1541d2e": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -17795,7 +17811,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -17850,7 +17865,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18047,6 +18061,8 @@
  "pistolreload": {
   "0adc3d916e73": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -18177,7 +18193,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -18232,7 +18247,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18429,6 +18443,8 @@
  "pistolrun": {
   "8e1e5db8dc53": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -18560,7 +18576,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -18615,7 +18630,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19008,7 +19022,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -19063,7 +19076,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19258,6 +19270,8 @@
   ],
   "a4bcc722a409": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -19265,6 +19279,8 @@
  "pistolwalk": {
   "0ead43c310d6": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -19395,7 +19411,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -19450,7 +19465,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19646,7 +19660,9 @@
  },
  "play_flute": {
   "211591fc0fe7": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19776,7 +19792,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -19831,7 +19846,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19951,7 +19965,9 @@
  },
  "play_lute": {
   "8281d71ec0f5": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20080,7 +20096,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -20135,7 +20150,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -20256,7 +20270,9 @@
  },
  "play_recorder": {
   "5f8efabe94b8": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20385,7 +20401,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -20440,7 +20455,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -20687,7 +20701,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -20742,7 +20755,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -20861,7 +20873,9 @@
    "wrap_plated"
   ],
   "d26caaa3ae2e": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ]
  },
  "pray": {
@@ -21077,7 +21091,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -21132,7 +21145,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -21515,6 +21527,8 @@
   ],
   "620ecebe4c5b": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
@@ -21528,6 +21542,8 @@
  "shimmy": {
   "26f9c6a411eb": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -21659,7 +21675,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -21714,7 +21729,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -21979,6 +21993,8 @@
  "side1h": {
   "5ca89efcc624": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -21986,6 +22002,8 @@
  "sidehaft": {
   "4e226b5880a9": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -21993,6 +22011,8 @@
  "sidehilt": {
   "4dcc8a5189fc": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -22000,6 +22020,8 @@
  "sidepair": {
   "3ecba43b0310": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -22013,6 +22035,8 @@
  "slash": {
   "3f4eab92b020": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "shield_tower_daedric"
   ],
   "c878f94560f2": [
@@ -22152,7 +22176,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -22207,7 +22230,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -22608,7 +22630,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -22663,7 +22684,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -22986,6 +23006,8 @@
   ],
   "bab0ceb77a43": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -23195,7 +23217,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -23250,7 +23271,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -23452,6 +23472,8 @@
   ],
   "549765b2d88d": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
@@ -23614,7 +23636,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -23669,7 +23690,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -23877,12 +23897,16 @@
   ],
   "c59842075497": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -23890,6 +23914,8 @@
  "thrusthaft": {
   "946d3d094614": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -23897,6 +23923,8 @@
  "thrusthilt": {
   "148c78b8c301": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ]
@@ -23904,6 +23932,8 @@
  "thrustpair": {
   "ba269b067388": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -23911,6 +23941,8 @@
  "twinguard": {
   "418f17242985": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ],
@@ -24061,7 +24093,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -24116,7 +24147,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -24316,6 +24346,8 @@
  "twinmarch": {
   "6425ad663d78": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ],
@@ -24466,7 +24498,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -24521,7 +24552,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -24866,7 +24896,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -24921,7 +24950,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25119,6 +25147,8 @@
   ],
   "6d07f52f08b6": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "mace_elven_l",
    "sheath_dagger_steel_l"
   ]
@@ -25126,6 +25156,8 @@
  "vault": {
   "739646c18831": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -25257,7 +25289,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -25312,7 +25343,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25733,7 +25763,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -25788,7 +25817,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26096,6 +26124,8 @@
   ],
   "3bf93e1e16b1": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
@@ -26104,6 +26134,8 @@
  "walk_bow": {
   "82a4c0de74ed": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l",
    "slung_shield_buckler_iron"
   ],
@@ -26260,7 +26292,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -26315,7 +26346,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26510,7 +26540,9 @@
  },
  "walk_staff": {
   "196824d3de6d": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26639,7 +26671,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -26694,7 +26725,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26982,7 +27012,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -27037,7 +27066,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -27239,12 +27267,16 @@
   ],
   "b8929402b311": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_dagger_steel_l"
   ]
  },
  "warcry_bow": {
   "275d53bba4e3": [
-   "eodoric_drape"
+   "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27399,7 +27431,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -27454,7 +27485,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -27707,7 +27737,6 @@
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
-   "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
@@ -27762,7 +27791,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -28001,6 +28029,8 @@
   ],
   "8283b346749b": [
    "eodoric_drape",
+   "gauntlets_leather",
+   "helm_orcish",
    "sheath_crossbow_steel_tower",
    "slung_shield_buckler_iron"
   ]
