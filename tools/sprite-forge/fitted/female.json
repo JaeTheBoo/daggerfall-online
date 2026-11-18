@@ -123,7 +123,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -406,6 +405,7 @@
   "772091e8c7fc": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven"
   ]
  },
@@ -512,7 +512,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -721,13 +720,15 @@
   ],
   "95fa4309c8eb": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ]
  },
  "attack_sword": {
   "b938cc577296": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven"
   ],
   "ce048660c825": [
@@ -842,7 +843,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -1154,6 +1154,7 @@
   "44e185428f88": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ],
@@ -1259,7 +1260,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -1593,6 +1593,7 @@
   "632fe5f31749": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ],
@@ -1698,7 +1699,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -2141,7 +2141,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -2417,7 +2416,8 @@
   ],
   "d35048cadfcb": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ]
  },
  "bow": {
@@ -2425,6 +2425,7 @@
    "bow_long_orcish",
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven"
   ],
   "eb3fa7164734": [
@@ -2555,7 +2556,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -2820,6 +2820,7 @@
    "bow_long_orcish",
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ]
@@ -2829,6 +2830,7 @@
    "bow_long_orcish",
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ]
@@ -2838,6 +2840,7 @@
    "bow_long_orcish",
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ]
@@ -2845,7 +2848,8 @@
  "braceready": {
   "88d6ae4d0a55": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -2949,7 +2953,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -3279,7 +3282,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -3628,6 +3630,7 @@
   "8b89b14c9c90": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ]
@@ -3735,7 +3738,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -3963,7 +3965,8 @@
   ],
   "89d2002b49f5": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ]
  },
  "bracewalk": {
@@ -4069,7 +4072,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -4297,13 +4299,15 @@
   ],
   "dec83d7d4d7a": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4438,7 +4442,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -4847,7 +4850,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -5047,7 +5049,8 @@
   "938d51fc4648": [
    "bow_long_orcish",
    "face",
-   "face_hooded"
+   "face_hooded",
+   "formal_cloak_drape"
   ]
  },
  "carry": {
@@ -5100,6 +5103,7 @@
   "1bcbaf518fe0": [
    "face",
    "face_hooded",
+   "formal_cloak_drape",
    "sheath_crossbow_elven",
    "sheath_crossbow_steel_round"
   ],
@@ -5205,7 +5209,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -15393,7 +15396,13 @@
   ]
  },
  "jump": {
-  "049aefe03809": [],
+  "049aefe03809": [
+   "dagger_iron_l",
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_steel_round"
+  ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15483,7 +15492,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -15504,7 +15512,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -15514,7 +15521,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -15757,7 +15763,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -15780,7 +15785,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -15962,7 +15966,9 @@
   ]
  },
  "kneel": {
-  "4d1782cb5b83": [],
+  "4d1782cb5b83": [
+   "face_hooded"
+  ],
   "9f8e6eedafe1": [
    "belt",
    "boots",
@@ -15974,7 +15980,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -16017,7 +16022,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -16048,13 +16052,20 @@
    "tights",
    "vest"
   ],
-  "6dc5113da510": []
+  "6dc5113da510": [
+   "face_hooded"
+  ]
  },
  "lie": {
   "66fa817eb1ed": []
  },
  "mantle": {
-  "2f1995174a91": [],
+  "2f1995174a91": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_steel_round"
+  ],
   "83ce7cd43749": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16134,7 +16145,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -16144,7 +16154,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -16345,7 +16354,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -16368,7 +16376,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -16593,7 +16600,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -16603,7 +16609,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -16893,19 +16898,39 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "baa764027a23": []
+  "baa764027a23": [
+   "face",
+   "face_hooded"
+  ]
  },
  "over1h": {
-  "5a92e27560e9": []
+  "5a92e27560e9": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "overhaft": {
-  "6ed93e85a443": []
+  "6ed93e85a443": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "overhilt": {
-  "ab75e977bfd0": []
+  "ab75e977bfd0": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "overpair": {
-  "846d5dc1fb1d": []
+  "846d5dc1fb1d": [
+   "dagger_iron_l",
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "parry": {
   "730880fe79dc": [
@@ -17008,7 +17033,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17018,7 +17042,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -17323,10 +17346,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b1616d17b971": []
+  "b1616d17b971": [
+   "face",
+   "face_hooded"
+  ]
  },
  "parry_bow": {
-  "382e42ebe462": [],
+  "382e42ebe462": [
+   "bow_long_orcish",
+   "face",
+   "face_hooded"
+  ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17361,7 +17391,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -17432,7 +17461,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17442,7 +17470,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -17656,7 +17683,11 @@
   ]
  },
  "pistolready": {
-  "00deb1541d2e": [],
+  "00deb1541d2e": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17736,7 +17767,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17746,7 +17776,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -17924,7 +17953,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -18037,7 +18065,11 @@
   ]
  },
  "pistolreload": {
-  "0adc3d916e73": [],
+  "0adc3d916e73": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ],
   "2547201fd6fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18117,7 +18149,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -18127,7 +18158,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -18305,7 +18335,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -18418,7 +18447,12 @@
   ]
  },
  "pistolrun": {
-  "8e1e5db8dc53": [],
+  "8e1e5db8dc53": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_steel_round"
+  ],
   "f90aecfcff49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18498,7 +18532,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -18508,7 +18541,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -18712,7 +18744,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -18735,7 +18766,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -18950,7 +18980,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -18960,7 +18989,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -19138,7 +19166,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -19249,10 +19276,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a4bcc722a409": []
+  "a4bcc722a409": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "pistolwalk": {
-  "0ead43c310d6": [],
+  "0ead43c310d6": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ],
   "0f358cb759be": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19332,7 +19367,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19342,7 +19376,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -19520,7 +19553,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -19633,7 +19665,10 @@
   ]
  },
  "play_flute": {
-  "211591fc0fe7": [],
+  "211591fc0fe7": [
+   "face",
+   "face_hooded"
+  ],
   "82bacea9e49f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19713,7 +19748,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19723,7 +19757,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -19937,7 +19970,10 @@
   ]
  },
  "play_lute": {
-  "8281d71ec0f5": [],
+  "8281d71ec0f5": [
+   "face",
+   "face_hooded"
+  ],
   "854dbae85253": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20017,7 +20053,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -20027,7 +20062,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -20241,7 +20275,10 @@
   ]
  },
  "play_recorder": {
-  "5f8efabe94b8": [],
+  "5f8efabe94b8": [
+   "face",
+   "face_hooded"
+  ],
   "8af45ce16197": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20321,7 +20358,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -20331,7 +20367,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -20624,7 +20659,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -20634,7 +20668,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -20846,10 +20879,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d26caaa3ae2e": []
+  "d26caaa3ae2e": [
+   "face",
+   "face_hooded"
+  ]
  },
  "pray": {
-  "158e40949829": [],
+  "158e40949829": [
+   "face_hooded"
+  ],
   "7c8df6956bde": [
    "belt",
    "boots",
@@ -20861,7 +20899,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -20982,7 +21019,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -21003,7 +21039,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -21013,7 +21048,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -21256,7 +21290,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -21279,7 +21312,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -21503,13 +21535,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "620ecebe4c5b": []
+  "620ecebe4c5b": [
+   "dagger_iron_l",
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_steel_round"
+  ]
  },
  "serve": {
   "5ea3d647c409": []
  },
  "shimmy": {
-  "26f9c6a411eb": [],
+  "26f9c6a411eb": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_steel_round"
+  ],
   "af045519f92f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21589,7 +21632,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -21599,7 +21641,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -21800,7 +21841,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -21823,7 +21863,6 @@
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
-   "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -21959,7 +21998,11 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": []
+  "5ca89efcc624": [
+   "face",
+   "face_hooded",
+   "sheath_crossbow_elven"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": []
