@@ -117,7 +117,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_bottle",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -127,7 +126,9 @@
    "tall_boots",
    "vest"
   ],
-  "6163289c7b4a": []
+  "6163289c7b4a": [
+   "prop_bottle"
+  ]
  },
  "gesture": {
   "729b9a78dfff": [
@@ -406,10 +407,11 @@
    "short_tunic",
    "short_tunic_drape",
    "tall_boots",
-   "tambourine",
    "vest"
   ],
-  "bfca25cdd47c": []
+  "bfca25cdd47c": [
+   "tambourine"
+  ]
  },
  "pray": {
   "eaf963158c12": [
