@@ -121,23 +121,32 @@ def elbow_way(p, side):
     return tuple(poses.root_matrix(p).to_3x3().inverted() @ ((el - sh) - (el - sh).project(line)))
 
 
-def blow(name):
+def struck(p, name, frame):
+    """Blow `name`'s weapons at `frame` in the hands of body `p`: the thrust's arm laid, both hands' grip drawn in, a
+    pair's left at guard."""
     stroke = next(s for s in STROKES if name.startswith(s))
-    hold = name[len(stroke):]
+    hold, clip = name[len(stroke):], CAPTURED[name]
+    pole_l = elbow_way(p, 'L')
+    blade, edge = (thrust_arm(p, frame) if stroke == 'thrust' else None) or poses.captured_blade(clip, frame)
+    if hold in TWO_HANDS:
+        drawn_in(p, hold, blade)
+    M = poses.held(p, blade, 'R', blades=edge, upright=False)
+    gear = {'axe': both(p, hold, M, pole_l) if hold in TWO_HANDS else M, 'fist': dict(FISTS)}
+    if hold == 'pair':
+        blade, edge = guard_left(p)
+        gear['off'] = poses.held(p, blade, 'L', blades=edge, upright=False)
+    return gear
 
+
+def aimed(name, frame):
+    """Whether blow `name`'s arm at `frame` is laid off the shoulder (`THRUST`), not the capture's."""
+    return name.startswith('thrust') and frame in THRUST
+
+
+def blow(name):
     def frame_of(frame, view, yaw):
-        clip = CAPTURED[name]
-        p = poses.captured(clip, frame, yaw)
-        pole_l = elbow_way(p, 'L')
-        blade, edge = (thrust_arm(p, frame) if stroke == 'thrust' else None) or poses.captured_blade(clip, frame)
-        if hold in TWO_HANDS:
-            drawn_in(p, hold, blade)
-        M = poses.held(p, blade, 'R', blades=edge, upright=False)
-        gear = {'axe': both(p, hold, M, pole_l) if hold in TWO_HANDS else M, 'fist': dict(FISTS)}
-        if hold == 'pair':
-            blade, edge = guard_left(p)
-            gear['off'] = poses.held(p, blade, 'L', blades=edge, upright=False)
-        return p, gear
+        p = poses.captured(CAPTURED[name], frame, yaw)
+        return p, struck(p, name, frame)
     return frame_of
 
 

@@ -71,6 +71,8 @@ def moving(name):
             p.quat[j] = _turn(w, j)
         chest = _upright(before['spine'].to_quaternion(), w.world()['spine'].to_quaternion())
         p.quat['spine'] = p.world()['pelvis'].to_quaternion().inverted() @ chest
+        if act in blows.BLOWS and blows.aimed(act, frame):   # a thrust drives level from the upright chest too
+            return p, blows.struck(p, act, frame)
         T = p.world()['spine'] @ before['spine'].inverted()
         return p, {k: _carried(T, k, v) for k, v in gear.items()}
     return frame_of
