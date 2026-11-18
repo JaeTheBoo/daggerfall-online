@@ -374,7 +374,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -400,14 +399,16 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "attack_staff": {
   "7a45956a35c4": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "8475f7f25435": [
    "anticlere_surcoat",
@@ -700,7 +701,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -718,7 +718,8 @@
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "e61effc2884e": [
    "anticlere_surcoat",
@@ -1074,7 +1075,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1134,7 +1134,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1549,7 +1550,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1975,7 +1975,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1991,7 +1990,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "block": {
@@ -2000,7 +2000,8 @@
    "scabbard_dagger_elven",
    "shield_buckler_plain",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "a5001c3ffbd0": [
    "anticlere_surcoat",
@@ -2368,7 +2369,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2387,7 +2387,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "4b0e95192224": [
    "anticlere_surcoat",
@@ -2757,7 +2758,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2776,7 +2776,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "bowrun": {
@@ -2786,7 +2787,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "bowwalk": {
@@ -2796,7 +2798,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "braceready": {
@@ -3110,7 +3113,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3124,7 +3126,8 @@
   "d08f839045e3": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "bracerun": {
@@ -3558,7 +3561,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3574,7 +3576,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "braceshot": {
@@ -3888,7 +3891,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3902,14 +3904,16 @@
   "3936cfae159b": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "885aa121e547": [
    "anticlere_surcoat",
@@ -4221,7 +4225,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -4618,7 +4621,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -4643,7 +4645,8 @@
    "reversible_tunic_drape",
    "scabbard_dagger_elven",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "breathe_bow": {
@@ -4651,7 +4654,8 @@
    "bow_short_iron",
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "8489418765b8": [
    "anticlere_surcoat",
@@ -4959,7 +4963,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -5019,7 +5022,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5448,7 +5452,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -5508,7 +5511,8 @@
    "reversible_tunic_drape",
    "scabbard_dagger_elven",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5894,7 +5898,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -5922,7 +5925,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6349,7 +6353,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -6898,7 +6901,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -6925,7 +6927,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "crouch_walk": {
@@ -6935,7 +6938,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7470,7 +7474,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -7542,7 +7545,8 @@
    "shield_buckler_plain",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -8117,7 +8121,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -8755,7 +8758,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -8784,7 +8786,8 @@
    "shield_buckler_plain",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "gesture": {
@@ -8834,7 +8837,8 @@
    "scabbard_dagger_elven",
    "shield_buckler_plain",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "af84c8638649": [
    "anticlere_surcoat",
@@ -9203,7 +9207,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9498,7 +9501,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9512,7 +9514,8 @@
   "25112e2072c1": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "gunreload": {
@@ -9798,7 +9801,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9812,7 +9814,8 @@
   "b89ee698a604": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "gunrun": {
@@ -9821,7 +9824,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10225,7 +10229,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -10520,7 +10523,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -10534,14 +10536,16 @@
   "f77836a033d4": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "gunwalk": {
   "477ee98c72aa": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "582e054ad6dc": [
    "anticlere_surcoat",
@@ -10825,7 +10829,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11263,7 +11266,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11279,7 +11281,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "hold": {
@@ -11743,7 +11746,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11759,7 +11761,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "horseidle": {
@@ -12181,7 +12184,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -12197,7 +12199,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "horsewalk": {
@@ -12619,7 +12622,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -12635,7 +12637,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "hurt": {
@@ -12645,7 +12648,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -13142,7 +13146,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -13171,7 +13174,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "2b3ab81cf6d4": [
    "anticlere_surcoat",
@@ -13553,7 +13557,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -13857,7 +13860,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -13871,7 +13873,8 @@
   "b93887217c0a": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "idle": {
@@ -14365,7 +14368,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -14392,7 +14394,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "idle_bow": {
@@ -14776,7 +14779,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -14793,7 +14795,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "idle_staff": {
@@ -15088,7 +15091,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -15102,7 +15104,8 @@
   "e67ed93c4374": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "juggle": {
@@ -15154,7 +15157,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15689,7 +15693,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16223,7 +16226,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16239,7 +16241,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "march": {
@@ -16248,7 +16251,8 @@
    "scabbard_dagger_elven",
    "shield_buckler_plain",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "a6cc1b050d80": [
    "anticlere_surcoat",
@@ -16617,7 +16621,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16636,7 +16639,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "overhaft": {
@@ -16646,7 +16650,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "overhilt": {
@@ -16656,7 +16661,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "overpair": {
@@ -16665,7 +16671,8 @@
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "parry": {
@@ -17053,7 +17060,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17078,7 +17084,8 @@
    "reversible_tunic_drape",
    "scabbard_dagger_elven",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "parry_bow": {
@@ -17086,7 +17093,8 @@
    "bow_short_iron",
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "b3c4e9347098": [
    "anticlere_surcoat",
@@ -17394,7 +17402,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17763,7 +17770,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17779,7 +17785,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "pistolreload": {
@@ -18139,7 +18146,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18155,7 +18161,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "pistolrun": {
@@ -18164,7 +18171,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18594,7 +18602,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18612,7 +18619,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "76f53b9b1836": [
    "anticlere_surcoat",
@@ -18970,7 +18978,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19339,7 +19346,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19355,7 +19361,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "play_flute": {
@@ -19640,7 +19647,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19654,14 +19660,16 @@
   "e1bf8c687e31": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "play_lute": {
   "58c6bb4e368d": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "be984b07b23c": [
    "anticlere_surcoat",
@@ -19944,7 +19952,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19960,7 +19967,8 @@
   "33c42d861474": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "ef27fd77abbb": [
    "anticlere_surcoat",
@@ -20243,7 +20251,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -20259,7 +20266,8 @@
   "042303e85096": [
    "reversible_tunic_drape",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "3e2d0a11ff54": [
    "anticlere_surcoat",
@@ -20542,7 +20550,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21172,7 +21179,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21200,7 +21206,8 @@
    "shield_buckler_plain",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "serve": {
@@ -21632,7 +21639,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21648,7 +21654,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "side1h": {
@@ -21658,7 +21665,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "sidehaft": {
@@ -21668,7 +21676,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "sidehilt": {
@@ -21678,7 +21687,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "sidepair": {
@@ -21687,7 +21697,8 @@
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "sit": {
@@ -21702,7 +21713,8 @@
    "scabbard_dagger_elven",
    "shield_buckler_plain",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "512c5cf1719b": [
    "anticlere_surcoat",
@@ -22071,7 +22083,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22632,7 +22643,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22659,7 +22669,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "sweep": {
@@ -22709,7 +22720,8 @@
    "reversible_tunic_drape",
    "scabbard_dagger_elven",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23095,7 +23107,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23507,7 +23518,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23533,7 +23543,8 @@
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "thrust1h": {
@@ -23543,7 +23554,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "thrusthaft": {
@@ -23553,7 +23565,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "thrusthilt": {
@@ -23563,7 +23576,8 @@
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "thrustpair": {
@@ -23572,7 +23586,8 @@
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
    "shirt_long_long_hem",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "twinguard": {
@@ -23858,7 +23873,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -23899,8 +23913,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -23959,7 +23971,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23971,7 +23982,11 @@
    "wrap_plated"
   ],
   "dcb9f5276167": [
-   "scabbard_dagger_elven"
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "twinmarch": {
@@ -24257,7 +24272,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -24298,8 +24312,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24358,7 +24370,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24370,7 +24381,11 @@
    "wrap_plated"
   ],
   "9f9d8ace3028": [
-   "scabbard_dagger_elven"
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "twinslash": {
@@ -24656,7 +24671,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -24697,8 +24711,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24757,7 +24769,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24769,7 +24780,11 @@
    "wrap_plated"
   ],
   "86cdd2db0c5e": [
-   "scabbard_dagger_elven"
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "vault": {
@@ -25016,7 +25031,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -25122,8 +25136,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25201,7 +25213,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25213,8 +25224,12 @@
    "wrap_plated"
   ],
   "c8e6b63913ce": [
+   "reversible_tunic_drape",
    "sheath_crossbow_mithril",
-   "slung_shield_round_mithril"
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "walk": {
@@ -25502,7 +25517,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -25620,8 +25634,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25711,7 +25723,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25733,16 +25744,24 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "reversible_tunic_drape",
    "scabbard_dagger_elven",
    "sheath_crossbow_mithril",
-   "slung_shield_round_mithril"
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
    "bow_short_iron",
+   "reversible_tunic_drape",
    "sheath_crossbow_mithril",
-   "slung_shield_round_mithril"
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "slung_shield_round_mithril",
+   "under_mithril"
   ],
   "97c4a0193922": [
    "anticlere_surcoat",
@@ -26012,7 +26031,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -26047,8 +26065,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26127,7 +26143,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26382,13 +26397,10 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26434,7 +26446,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26445,7 +26456,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9dbd541eafd4": []
+  "9dbd541eafd4": [
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
+  ]
  },
  "warcry": {
   "3d64f3d7abd5": [
@@ -26733,7 +26749,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -26774,8 +26789,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26835,7 +26848,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26857,7 +26869,11 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
-   "scabbard_dagger_elven"
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "warcry_bow": {
@@ -27129,13 +27145,10 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -27170,7 +27183,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -27182,7 +27194,11 @@
    "wrap_plated"
   ],
   "97c888080be7": [
-   "bow_short_iron"
+   "bow_short_iron",
+   "reversible_tunic_drape",
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "under_mithril"
   ]
  },
  "xbowrun": {
@@ -27435,7 +27451,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -27516,8 +27531,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
-   "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -27595,7 +27608,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -27607,8 +27619,12 @@
    "wrap_plated"
   ],
   "8d7960bfed33": [
+   "reversible_tunic_drape",
    "sheath_crossbow_mithril",
-   "slung_shield_round_mithril"
+   "shirt_long_long_hem",
+   "shirt_long_round",
+   "slung_shield_round_mithril",
+   "under_mithril"
   ]
  }
 }
