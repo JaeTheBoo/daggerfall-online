@@ -19770,7 +19770,7 @@
      },
      "breathe_bow": {
       "cell": [
-       64,
+       65,
        114
       ],
       "frames": 4,
@@ -19781,19 +19781,19 @@
      },
      "climb": {
       "cell": [
-       63,
+       62,
        138
       ],
       "frames": 4,
       "root": [
-       31,
+       30,
        136
       ]
      },
      "death": {
       "cell": [
        219,
-       151
+       152
       ],
       "frames": 6,
       "root": [
@@ -19804,7 +19804,7 @@
      "fallen": {
       "cell": [
        219,
-       79
+       84
       ],
       "frames": 1,
       "root": [
@@ -19814,12 +19814,12 @@
      },
      "gunready": {
       "cell": [
-       61,
+       65,
        113
       ],
       "frames": 1,
       "root": [
-       29,
+       32,
        111
       ]
      },
@@ -19841,57 +19841,35 @@
       ],
       "frames": 1,
       "root": [
-       26,
+       28,
        136
       ]
      },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
-      ]
-     },
-     "idle_bow": {
-      "cell": [
-       67,
-       112
-      ],
-      "frames": 1,
-      "root": [
-       32,
-       109
-      ]
-     },
-     "march": {
-      "cell": [
-       71,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       34,
-       110
       ]
      },
      "pistolreload": {
       "cell": [
-       71,
+       65,
        113
       ],
       "frames": 4,
       "root": [
-       36,
+       31,
        111
       ]
      },
      "play_recorder": {
       "cell": [
-       59,
+       58,
        114
       ],
       "frames": 4,
@@ -19902,13 +19880,57 @@
      },
      "play_tambourine": {
       "cell": [
-       70,
+       71,
        114
       ],
       "frames": 4,
       "root": [
-       37,
+       32,
        112
+      ]
+     },
+     "side1h": {
+      "cell": [
+       88,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       95,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       109
       ]
      },
      "twinmarch": {
@@ -104365,6 +104387,17 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
      "play_lute",
      "play_flute",
      "play_recorder",
