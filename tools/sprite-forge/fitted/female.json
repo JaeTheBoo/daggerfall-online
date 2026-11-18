@@ -370,7 +370,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -406,7 +405,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "attack_staff": {
@@ -695,7 +695,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -721,7 +720,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "attack_sword": {
@@ -729,7 +729,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -1082,7 +1083,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1158,7 +1158,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1567,7 +1568,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1597,7 +1597,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -2006,7 +2007,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2391,7 +2391,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2417,7 +2416,8 @@
    "pauldrons_silver",
    "plain_robes",
    "shield_round_ebony",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "bow": {
@@ -2426,7 +2426,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2793,7 +2794,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2823,7 +2823,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "bowrun": {
@@ -2834,7 +2835,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "bowwalk": {
@@ -2845,7 +2847,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "braceready": {
@@ -2853,7 +2856,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3160,7 +3164,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3607,7 +3610,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3635,7 +3637,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "braceshot": {
@@ -3944,7 +3947,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3969,7 +3971,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "bracewalk": {
@@ -4278,7 +4281,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -4303,7 +4305,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "breathe": {
@@ -4312,7 +4315,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4693,7 +4697,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5028,7 +5031,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5053,7 +5055,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "carry": {
@@ -5110,7 +5113,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5533,7 +5537,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -5982,7 +5985,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -6018,7 +6020,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "climb": {
@@ -6029,7 +6032,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6450,7 +6454,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -6484,7 +6487,8 @@
    "sheath_dagger_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -7013,7 +7017,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -7573,7 +7576,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -7612,7 +7614,8 @@
    "sheath_dagger_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "dance": {
@@ -8229,7 +8232,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -8269,7 +8271,8 @@
    "shield_round_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "drink": {
@@ -8887,7 +8890,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -8927,7 +8929,8 @@
    "shield_round_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "gesture": {
@@ -9339,7 +9342,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -9365,7 +9367,8 @@
    "pauldrons_silver",
    "plain_robes",
    "shield_round_ebony",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "gunready": {
@@ -9646,7 +9649,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -9671,7 +9673,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "gunreload": {
@@ -9679,7 +9682,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "f96851dd4525": [
    "anticlere_surcoat",
@@ -9958,7 +9962,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -10377,7 +10380,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -10405,7 +10407,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "gunshot": {
@@ -10413,7 +10416,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "d135c4e71513": [
    "anticlere_surcoat",
@@ -10692,7 +10696,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -10992,7 +10995,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -11017,7 +11019,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "hang": {
@@ -11028,7 +11031,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11449,7 +11453,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -11525,7 +11528,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11939,7 +11943,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -12374,7 +12377,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -12402,7 +12404,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "horsewalk": {
@@ -12413,7 +12416,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12827,7 +12831,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13340,7 +13343,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13378,7 +13380,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "hurt_bow": {
@@ -13758,7 +13761,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -13785,7 +13787,8 @@
    "plain_robes",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "hurt_staff": {
@@ -14074,7 +14077,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -14100,7 +14102,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "idle": {
@@ -14589,7 +14592,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -14627,7 +14629,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "idle_bow": {
@@ -15007,7 +15010,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -15034,7 +15036,8 @@
    "plain_robes",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "idle_staff": {
@@ -15043,7 +15046,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ],
   "41709a769c75": [
    "anticlere_surcoat",
@@ -15330,7 +15334,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -15407,7 +15410,8 @@
    "sheath_dagger_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15936,7 +15940,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16070,7 +16073,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16491,7 +16495,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16877,7 +16880,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -16903,7 +16905,8 @@
    "pauldrons_silver",
    "plain_robes",
    "shield_round_ebony",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "over1h": {
@@ -16912,7 +16915,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "overhaft": {
@@ -16921,7 +16925,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "overhilt": {
@@ -16930,7 +16935,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "overpair": {
@@ -16938,7 +16944,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "parry": {
@@ -17321,7 +17328,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -17357,7 +17363,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "parry_bow": {
@@ -17365,7 +17372,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17669,7 +17677,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -17697,7 +17704,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "db96b8c4c5e6": [
    "anticlere_surcoat",
@@ -18051,7 +18059,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18079,7 +18086,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "2547201fd6fe": [
    "anticlere_surcoat",
@@ -18433,7 +18441,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18463,7 +18470,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18887,7 +18895,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19262,7 +19269,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19288,7 +19294,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "pistolwalk": {
@@ -19297,7 +19304,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "0f358cb759be": [
    "anticlere_surcoat",
@@ -19651,7 +19659,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19678,7 +19685,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "82bacea9e49f": [
    "anticlere_surcoat",
@@ -19956,7 +19964,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19983,7 +19990,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "854dbae85253": [
    "anticlere_surcoat",
@@ -20261,7 +20269,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20288,7 +20295,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "8af45ce16197": [
    "anticlere_surcoat",
@@ -20566,7 +20574,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20865,7 +20872,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20890,7 +20896,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "pray": {
@@ -21509,7 +21516,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -21549,7 +21555,8 @@
    "shield_round_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "serve": {
@@ -21563,7 +21570,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21984,7 +21992,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22012,7 +22019,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "sidehaft": {
@@ -22021,7 +22029,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "sidehilt": {
@@ -22030,7 +22039,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "sidepair": {
@@ -22038,7 +22048,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "sit": {
@@ -22053,7 +22064,8 @@
    "pauldrons_silver",
    "plain_robes",
    "shield_round_ebony",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22418,7 +22430,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22987,7 +22998,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23026,7 +23036,8 @@
    "sheath_dagger_ebony",
    "short_tunic_drape",
    "slung_shield_tower_daedric",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "sweep": {
@@ -23455,7 +23466,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23491,7 +23501,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "thrust": {
@@ -23880,7 +23891,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23916,7 +23926,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "thrust1h": {
@@ -23925,7 +23936,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "thrusthaft": {
@@ -23934,7 +23946,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "thrusthilt": {
@@ -23943,7 +23956,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "thrustpair": {
@@ -23951,7 +23965,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "twinguard": {
@@ -23959,7 +23974,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "45db4e744eaa": [
    "anticlere_surcoat",
@@ -24337,7 +24353,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24364,7 +24379,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
@@ -24742,7 +24758,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25141,7 +25156,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25166,7 +25180,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ]
  },
  "vault": {
@@ -25177,7 +25192,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "84a24b9ef826": [
    "anticlere_surcoat",
@@ -25598,7 +25614,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26106,7 +26121,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26144,7 +26158,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  },
  "walk_bow": {
@@ -26154,7 +26169,8 @@
    "plain_robes",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ],
   "8ea972335550": [
    "anticlere_surcoat",
@@ -26532,7 +26548,6 @@
    "top",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26560,7 +26575,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
@@ -26847,7 +26863,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -27249,7 +27264,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -27285,7 +27299,8 @@
    "pauldrons_silver",
    "plain_robes",
    "short_tunic_drape",
-   "staff_daedric"
+   "staff_daedric",
+   "under_brotherhood"
   ]
  },
  "warcry_bow": {
@@ -27293,7 +27308,8 @@
    "pauldrons",
    "pauldrons_silver",
    "plain_robes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_brotherhood"
   ],
   "8ed1402ae793": [
    "anticlere_surcoat",
@@ -27597,7 +27613,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -28020,7 +28035,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -28048,7 +28062,8 @@
    "sheath_crossbow_iron_round",
    "sheath_dagger_ebony",
    "short_tunic_drape",
-   "slung_shield_tower_daedric"
+   "slung_shield_tower_daedric",
+   "under_brotherhood"
   ]
  }
 }
