@@ -155,7 +155,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -404,6 +403,7 @@
   "772091e8c7fc": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -544,7 +544,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -719,6 +718,7 @@
   "95fa4309c8eb": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -728,6 +728,7 @@
   "b938cc577296": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -875,7 +876,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -1154,6 +1154,7 @@
   "44e185428f88": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -1294,7 +1295,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -1593,6 +1593,7 @@
   "632fe5f31749": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -1733,7 +1734,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -2173,7 +2173,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -2415,6 +2414,7 @@
   "d35048cadfcb": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "shield_tower_adamantium",
    "tights"
@@ -2424,6 +2424,7 @@
   "d3ade2750b1f": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -2589,7 +2590,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -2819,6 +2819,7 @@
   "07db07a30c64": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -2830,6 +2831,7 @@
   "3aacbf19feca": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -2841,6 +2843,7 @@
   "7a31f275bae1": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -2852,6 +2855,7 @@
   "88d6ae4d0a55": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -2989,7 +2993,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -3317,7 +3320,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -3631,6 +3633,7 @@
   "8b89b14c9c90": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -3773,7 +3776,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -3968,6 +3970,7 @@
   "89d2002b49f5": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -4107,7 +4110,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -4302,6 +4304,7 @@
   "dec83d7d4d7a": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -4310,6 +4313,7 @@
   "b4e7b62a26c9": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -4479,7 +4483,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -4886,7 +4889,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -5052,6 +5054,7 @@
   "938d51fc4648": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -5106,6 +5109,7 @@
   "1bcbaf518fe0": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -5246,7 +5250,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -5768,7 +5771,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -6016,6 +6018,7 @@
   "a7825c614674": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -6025,6 +6028,7 @@
   "1de9f49d3ed0": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -6165,7 +6169,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -6479,6 +6482,7 @@
   "3bb0293d111d": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -6661,7 +6665,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -7221,7 +7224,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -7607,6 +7609,7 @@
   "459607b2435c": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -7852,7 +7855,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -8263,6 +8265,7 @@
   "fdf1e9d35e44": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -8510,7 +8513,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -8921,6 +8923,7 @@
   "e87896db9fd8": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -9120,7 +9123,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -9363,6 +9365,7 @@
   "e8e47951b585": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "shield_tower_adamantium",
    "tights"
@@ -9503,7 +9506,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -9670,6 +9672,7 @@
   "8393703d9070": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -9678,6 +9681,7 @@
   "e7cc1f402768": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -9815,7 +9819,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -10115,7 +10118,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -10401,6 +10403,7 @@
   "9c0b72d67fb4": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -10412,6 +10415,7 @@
   "a76691415d96": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -10549,7 +10553,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -10849,7 +10852,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -11016,6 +11018,7 @@
   "fc84dd37a837": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -11024,6 +11027,7 @@
   "93d616d1fa63": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -11164,7 +11168,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -11521,6 +11524,7 @@
   "5025aa60f34b": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -11661,7 +11665,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -12096,7 +12099,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -12398,6 +12400,7 @@
   "e3c7819204b7": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -12409,6 +12412,7 @@
   "0940a21c63ad": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -12549,7 +12553,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -13015,7 +13018,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -13374,6 +13376,7 @@
   "0ec822af9ece": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -13542,7 +13545,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -13782,6 +13784,7 @@
   "ac9e55237432": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_dagger_mithril",
    "slung_shield_tower_ebony",
@@ -13923,7 +13926,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -14098,6 +14100,7 @@
   "98aaa9dfb814": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -14269,7 +14272,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -14623,6 +14625,7 @@
   "e0f4583d98f5": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -14791,7 +14794,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -15031,6 +15033,7 @@
   "f5109ce2f854": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_dagger_mithril",
    "slung_shield_tower_ebony",
@@ -15041,6 +15044,7 @@
   "0ae2d99e1509": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -15179,7 +15183,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -15402,6 +15405,7 @@
   "049aefe03809": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -15584,7 +15588,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -16066,6 +16069,7 @@
   "2f1995174a91": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -16206,7 +16210,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -16658,7 +16661,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -16901,6 +16903,7 @@
   "baa764027a23": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "shield_tower_adamantium",
    "tights"
@@ -16910,6 +16913,7 @@
   "5a92e27560e9": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -16919,6 +16923,7 @@
   "6ed93e85a443": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -16928,6 +16933,7 @@
   "ab75e977bfd0": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -16937,6 +16943,7 @@
   "846d5dc1fb1d": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -17107,7 +17114,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -17355,6 +17361,7 @@
   "b1616d17b971": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -17364,6 +17371,7 @@
   "382e42ebe462": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -17527,7 +17535,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -17695,6 +17702,7 @@
   "00deb1541d2e": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -17833,7 +17841,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -18077,6 +18084,7 @@
   "0adc3d916e73": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -18215,7 +18223,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -18459,6 +18466,7 @@
   "8e1e5db8dc53": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -18599,7 +18607,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19044,7 +19051,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19286,6 +19292,7 @@
   "a4bcc722a409": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -19295,6 +19302,7 @@
   "0ead43c310d6": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -19433,7 +19441,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19677,6 +19684,7 @@
   "211591fc0fe7": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -19815,7 +19823,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19982,6 +19989,7 @@
   "8281d71ec0f5": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -20119,7 +20127,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -20287,6 +20294,7 @@
   "5f8efabe94b8": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -20424,7 +20432,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -20723,7 +20730,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -20889,6 +20895,7 @@
   "d26caaa3ae2e": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -21114,7 +21121,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -21543,6 +21549,7 @@
   "620ecebe4c5b": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -21559,6 +21566,7 @@
   "26f9c6a411eb": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -21699,7 +21707,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -22010,6 +22017,7 @@
   "5ca89efcc624": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -22019,6 +22027,7 @@
   "4e226b5880a9": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -22028,6 +22037,7 @@
   "4dcc8a5189fc": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -22037,6 +22047,7 @@
   "3ecba43b0310": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -22051,6 +22062,7 @@
   "3f4eab92b020": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "shield_tower_adamantium",
    "tights"
@@ -22199,7 +22211,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -22653,7 +22664,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -23021,6 +23031,7 @@
   "bab0ceb77a43": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -23241,7 +23252,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -23489,6 +23499,7 @@
   "549765b2d88d": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -23660,7 +23671,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -23914,6 +23924,7 @@
   "c59842075497": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -23923,6 +23934,7 @@
   "ce0c57aaa06f": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -23932,6 +23944,7 @@
   "946d3d094614": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -23941,6 +23954,7 @@
   "148c78b8c301": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "slung_shield_tower_ebony",
    "tights"
@@ -23950,6 +23964,7 @@
   "ba269b067388": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -23958,6 +23973,7 @@
   "418f17242985": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -24115,7 +24131,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -24363,6 +24378,7 @@
   "6425ad663d78": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -24520,7 +24536,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -24919,7 +24934,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -25165,6 +25179,7 @@
   "6d07f52f08b6": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ]
@@ -25173,6 +25188,7 @@
   "739646c18831": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -25313,7 +25329,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -25786,7 +25801,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -26140,6 +26154,7 @@
   "3bf93e1e16b1": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
@@ -26151,6 +26166,7 @@
   "82a4c0de74ed": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_dagger_mithril",
    "slung_shield_tower_ebony",
@@ -26316,7 +26332,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -26558,6 +26573,7 @@
   "196824d3de6d": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -26696,7 +26712,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -27035,7 +27050,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -27283,6 +27297,7 @@
   "b8929402b311": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "staff_ebony",
    "tights"
@@ -27292,6 +27307,7 @@
   "275d53bba4e3": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "tights"
   ],
@@ -27455,7 +27471,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -27760,7 +27775,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -28044,6 +28058,7 @@
   "8283b346749b": [
    "cuffed_boots",
    "dwynnen_surcoat_drape",
+   "greaves_brotherhood",
    "helm_silver",
    "sheath_crossbow_dwarven_buckler",
    "sheath_dagger_mithril",
