@@ -149725,73 +149725,62 @@
      },
      "idle": {
       "cell": [
-       69,
+       75,
        111
       ],
       "frames": 1,
       "root": [
-       35,
+       38,
        108
       ]
      },
      "idle_bow": {
       "cell": [
-       73,
+       69,
        111
       ],
       "frames": 1,
       "root": [
-       35,
+       33,
        108
       ]
      },
      "march": {
       "cell": [
-       73,
+       79,
        114
       ],
       "frames": 4,
       "root": [
-       35,
+       41,
        109
       ]
      },
      "pistolready": {
       "cell": [
-       70,
+       76,
        112
       ],
       "frames": 1,
       "root": [
-       34,
+       40,
        110
       ]
      },
      "pistolreload": {
       "cell": [
-       68,
+       74,
        112
       ],
       "frames": 4,
       "root": [
-       32,
+       38,
        110
-      ]
-     },
-     "pistolwalk": {
-      "cell": [
-       77,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       39,
-       109
       ]
      },
      "play_recorder": {
       "cell": [
-       74,
+       72,
        114
       ],
       "frames": 4,
@@ -149802,12 +149791,12 @@
      },
      "play_tambourine": {
       "cell": [
-       69,
+       72,
        114
       ],
       "frames": 4,
       "root": [
-       33,
+       35,
        112
       ]
      },
@@ -222960,6 +222949,39 @@
        109
       ]
      },
+     "overhaft": {
+      "cell": [
+       83,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       41,
+       119
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       83,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       41,
+       119
+      ]
+     },
+     "overpair": {
+      "cell": [
+       81,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       119
+      ]
+     },
      "parry": {
       "cell": [
        93,
@@ -226065,6 +226087,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -229004,6 +229030,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -252356,6 +252386,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
