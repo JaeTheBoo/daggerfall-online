@@ -69,13 +69,13 @@ export function blowRecords(own, hold, drawn = () => true) {
  *  to the guard, quicker than the wind-up. */
 export const STRIKE_RECOVER = 0.75;
 /**
- * The frame of a blow `t` into a swing that lands at `hit`: its frames before the landing one spread up to the hit,
- * the landing frame as it lands, the rest over `recover` after it, the last held. Any unit of time.
- * @param {number} t @param {number} hit @param {number} [recover]
+ * The frame of a blow `elapsed` into a swing that lands at `hit`: its frames before the landing one spread up to the
+ * hit, the landing frame as it lands, the rest over `recover` after it, the last held. Any unit of time.
+ * @param {number} elapsed @param {number} hit @param {number} [recover]
  */
-export function blowFrameAt(t, hit, recover = hit * STRIKE_RECOVER) {
+export function blowFrameAt(elapsed, hit, recover = hit * STRIKE_RECOVER) {
   const { frames, at } = FORGE_BLOW;
-  const now = Math.max(0, Number(t) || 0);
+  const now = Math.max(0, Number(elapsed) || 0);
   if (hit > 0 && now < hit) return Math.min(at - 1, Math.floor((now / hit) * at));
   if (!(recover > 0)) return frames - 1;
   return Math.min(frames - 1, at + Math.floor(((now - Math.max(0, hit)) / recover) * (frames - at)));

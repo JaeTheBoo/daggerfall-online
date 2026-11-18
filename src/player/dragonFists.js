@@ -28,14 +28,14 @@ const EYE = Object.freeze({ width: 400, height: 200 });
  * @param {{ x: number, y: number, w: number, h: number }} rect @param {{ height: number }} saddle
  */
 export function dragonFistsRect(rect, saddle) {
-  const sx = rect.w / EYE.width,
-    sy = rect.h / saddle.height;
+  const scaleX = rect.w / EYE.width,
+    scaleY = rect.h / saddle.height;
   const top = DRAGON_FISTS_CANVAS.y - (EYE.height - saddle.height);
   return {
-    x: rect.x + DRAGON_FISTS_CANVAS.x * sx,
-    y: rect.y + top * sy,
-    w: DRAGON_FISTS_CANVAS.width * sx,
-    h: DRAGON_FISTS_CANVAS.height * sy,
+    x: rect.x + DRAGON_FISTS_CANVAS.x * scaleX,
+    y: rect.y + top * scaleY,
+    w: DRAGON_FISTS_CANVAS.width * scaleX,
+    h: DRAGON_FISTS_CANVAS.height * scaleY,
   };
 }
 

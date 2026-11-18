@@ -34,7 +34,7 @@ Traces and reins are Verlet ropes (`src/systems/wagon/wagonRopes.js`). A summone
 the player under it. Under the Overworld a driven rig is drawn at a fixed readable length, not grown like the
 traveller.
 
-**The driver's sprite** (`src/player/eyeOfTheBeholder/eotbBench.js`). In third person, with the DFO Online art on and
+**The driver's sprite** (`src/player/eyeOfTheBeholder/eotbBench.js`). In third person, with the Daggerfall Online art on and
 the player in the forge's dress, the driver sits on the bench with both fists on the reins. The dress's seated look
 (`src/systems/studioArt/forgePersonLook.js` `DRIVE_MOVES`) plays `benchidle` while the wagon stands and `benchdrive`
 while its team walks (`benchTeam().moving`), every weapon worn as in the saddle. The sprite faces the wagon's heading,
@@ -97,7 +97,7 @@ and their harness, and the Caravan's room. Eye Of The Beholder's own cart (41239
 ## Open
 
 - The Small Cart has no bench, so the Morrowind body stays in first person on it.
-- Eye Of The Beholder's own sets and the class skins have no sitting art; in them, or with the DFO Online art off, the
+- Eye Of The Beholder's own sets and the class skins have no sitting art; in them, or with the Daggerfall Online art off, the
   driver's sprite stands on the bench's footboard.
 - Horses are billboards, so a trace meets the picture beside the chest from some angles.
 - A floating-origin recentre on the very frame a wagon parks can leave a companion standing in the bed until it
