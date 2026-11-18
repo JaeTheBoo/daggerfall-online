@@ -165315,40 +165315,40 @@
      },
      "bracewalk": {
       "cell": [
-       78,
+       85,
        114
       ],
       "frames": 4,
       "root": [
-       40,
+       42,
        109
       ]
      },
      "breathe": {
       "cell": [
-       70,
+       72,
        112
       ],
       "frames": 4,
       "root": [
-       31,
+       33,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       65,
+       71,
        112
       ],
       "frames": 4,
       "root": [
-       28,
+       32,
        108
       ]
      },
      "climb": {
       "cell": [
-       65,
+       64,
        140
       ],
       "frames": 4,
@@ -165360,7 +165360,7 @@
      "crouch_idle": {
       "cell": [
        87,
-       74
+       71
       ],
       "frames": 1,
       "root": [
@@ -165370,8 +165370,8 @@
      },
      "crouch_walk": {
       "cell": [
-       93,
-       78
+       87,
+       76
       ],
       "frames": 4,
       "root": [
@@ -165382,7 +165382,7 @@
      "death": {
       "cell": [
        225,
-       163
+       154
       ],
       "frames": 6,
       "root": [
@@ -165393,28 +165393,28 @@
      "fallen": {
       "cell": [
        225,
-       94
+       95
       ],
       "frames": 1,
       "root": [
        112,
-       36
+       37
       ]
      },
      "gunready": {
       "cell": [
-       68,
+       66,
        112
       ],
       "frames": 1,
       "root": [
-       33,
+       31,
        110
       ]
      },
      "gunreload": {
       "cell": [
-       77,
+       80,
        110
       ],
       "frames": 4,
@@ -165425,7 +165425,7 @@
      },
      "gunwalk": {
       "cell": [
-       71,
+       73,
        114
       ],
       "frames": 4,
@@ -165436,7 +165436,7 @@
      },
      "hang": {
       "cell": [
-       61,
+       58,
        140
       ],
       "frames": 1,
@@ -165447,41 +165447,52 @@
      },
      "horseidle": {
       "cell": [
-       74,
+       72,
        104
       ],
       "frames": 1,
       "root": [
-       38,
+       37,
        155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
       ]
      },
      "idle": {
       "cell": [
-       69,
+       67,
        111
       ],
       "frames": 1,
       "root": [
-       34,
+       31,
        108
       ]
      },
      "idle_bow": {
       "cell": [
-       71,
+       72,
        111
       ],
       "frames": 1,
       "root": [
-       33,
+       38,
        108
       ]
      },
      "jump": {
       "cell": [
        115,
-       121
+       123
       ],
       "frames": 3,
       "root": [
@@ -165491,67 +165502,89 @@
      },
      "march": {
       "cell": [
-       76,
+       77,
        114
       ],
       "frames": 4,
       "root": [
-       36,
+       38,
        109
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       88,
+       123
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       119
       ]
      },
      "pistolready": {
       "cell": [
-       71,
+       72,
        112
       ],
       "frames": 1,
       "root": [
-       35,
+       37,
        110
       ]
      },
      "pistolreload": {
       "cell": [
-       70,
+       71,
        112
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        110
       ]
      },
      "pistolwalk": {
       "cell": [
-       84,
+       77,
        114
       ],
       "frames": 4,
       "root": [
-       42,
+       39,
        109
       ]
      },
-     "play_recorder": {
+     "play_flute": {
       "cell": [
-       73,
-       114
+       72,
+       113
       ],
       "frames": 4,
       "root": [
        36,
-       112
+       111
       ]
      },
-     "play_tambourine": {
+     "play_recorder": {
       "cell": [
-       70,
+       69,
        114
       ],
       "frames": 4,
       "root": [
        33,
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       76,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       35,
        112
       ]
      },
@@ -167367,6 +167400,39 @@
       "root": [
        44,
        115
+      ]
+     },
+     "climb": {
+      "cell": [
+       64,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       138
+      ]
+     },
+     "drink": {
+      "cell": [
+       60,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       114
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
       ]
      }
     },
@@ -234772,6 +234838,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -235183,6 +235253,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -240742,6 +240816,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "overhaft",
+     "overhilt",
+     "overpair",
      "play_lute",
      "play_flute",
      "play_recorder",
