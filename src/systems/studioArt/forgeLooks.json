@@ -149878,15 +149878,26 @@
      }
     },
     "casual_cloak_short_plated_skirted": {
-     "climb": {
+     "breathe": {
       "cell": [
-       65,
-       140
+       57,
+       112
       ],
       "frames": 4,
       "root": [
-       34,
-       138
+       27,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       58,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       108
       ]
      },
      "death": {
@@ -149903,23 +149914,12 @@
      "fallen": {
       "cell": [
        225,
-       51
+       60
       ],
       "frames": 1,
       "root": [
        112,
-       35
-      ]
-     },
-     "hang": {
-      "cell": [
-       57,
-       140
-      ],
-      "frames": 1,
-      "root": [
-       29,
-       138
+       36
       ]
      },
      "play_recorder": {
