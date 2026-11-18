@@ -134709,6 +134709,28 @@
        111
       ]
      },
+     "over1h": {
+      "cell": [
+       135,
+       145
+      ],
+      "frames": 9,
+      "root": [
+       82,
+       141
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       109,
+       150
+      ],
+      "frames": 9,
+      "root": [
+       67,
+       146
+      ]
+     },
      "run": {
       "cell": [
        118,
@@ -134718,6 +134740,28 @@
       "root": [
        71,
        110
+      ]
+     },
+     "side1h": {
+      "cell": [
+       199,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       100,
+       108
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       116,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       65,
+       108
       ]
      },
      "spell": {
@@ -134751,6 +134795,28 @@
       "root": [
        81,
        110
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       162,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       112,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       130,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       80,
+       109
       ]
      },
      "walk": {
@@ -154327,6 +154393,17 @@
        111
       ]
      },
+     "overpair": {
+      "cell": [
+       95,
+       140
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       136
+      ]
+     },
      "run": {
       "cell": [
        98,
@@ -154336,6 +154413,28 @@
       "root": [
        51,
        97
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       117,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       113
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       127,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       75,
+       109
       ]
      },
      "twinguard": {
@@ -203589,6 +203688,17 @@
      }
     },
     "sheath_crossbow_dwarven_buckler": {
+     "bowrun": {
+      "cell": [
+       95,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       103
+      ]
+     },
      "crouch_idle": {
       "cell": [
        87,
@@ -226760,10 +226870,16 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "axe_elven": [
      "walk",
@@ -230614,13 +230730,13 @@
      "bow",
      "death",
      "fallen",
+     "xbowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "xbowrun"
+     "breathe_bow"
     ],
     "crossbow_mithril": [
      "bow",
@@ -232187,6 +232303,9 @@
      "run"
     ],
     "dagger_mithril_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -246721,6 +246840,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolrun",
      "bracerun",
@@ -246735,8 +246856,9 @@
      "mantle",
      "vault",
      "cast",
-     "benchidle",
-     "benchdrive"
+     "bowready",
+     "bowwalk",
+     "bowrun"
     ],
     "sheath_crossbow_dwarven_kite": [
      "walk",

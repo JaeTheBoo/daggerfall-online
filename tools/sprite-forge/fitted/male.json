@@ -10,7 +10,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -396,6 +395,7 @@
    "wrap_plated"
   ],
   "cebaebe4a313": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -1134,7 +1134,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "d878784bea18": [
    "anticlere_surcoat",
@@ -1400,7 +1401,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -1826,7 +1826,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -1991,7 +1990,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "block": {
@@ -2383,6 +2383,7 @@
  "bow": {
   "180ccb2e8b1c": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -2460,7 +2461,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -2775,7 +2775,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "bowrun": {
@@ -2784,7 +2785,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "bowwalk": {
@@ -2793,7 +2795,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "braceready": {
@@ -3406,7 +3409,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -3571,7 +3573,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "braceshot": {
@@ -4241,7 +4244,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -4636,6 +4638,7 @@
    "wrap_plated"
   ],
   "627dd737bd49": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -4646,6 +4649,7 @@
  "breathe_bow": {
   "372cea5be1e4": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -4722,7 +4726,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -5016,7 +5019,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "29446f8315d4": [
    "anticlere_surcoat",
@@ -5294,7 +5298,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -5502,6 +5505,7 @@
  },
  "chop": {
   "28982d6b37bf": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -5518,7 +5522,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -5919,7 +5922,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "d11249bc916c": [
    "anticlere_surcoat",
@@ -6197,7 +6201,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6372,7 +6375,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -6454,7 +6456,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -6711,7 +6712,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6918,20 +6918,26 @@
    "wrap_plated"
   ],
   "7d9e47f5b0a1": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "crouch_walk": {
   "5325e87aa0e9": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -6943,7 +6949,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -7025,7 +7030,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -7282,7 +7286,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -7532,11 +7535,14 @@
  },
  "death": {
   "581a5237ba55": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7548,7 +7554,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -7620,7 +7625,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -7896,7 +7900,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -8189,7 +8192,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -8261,7 +8263,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -8537,7 +8538,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -8777,11 +8777,14 @@
    "wrap_plated"
   ],
   "c7b67d309693": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "gesture": {
@@ -9818,7 +9821,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "f60ba0107871": [
    "anticlere_surcoat",
@@ -10084,7 +10088,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11111,7 +11114,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11276,7 +11278,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "hold": {
@@ -11591,7 +11594,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11756,7 +11758,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "horseidle": {
@@ -12029,7 +12032,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -12194,7 +12196,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "horsewalk": {
@@ -12467,7 +12470,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -12632,16 +12634,19 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "hurt": {
   "37135b01b2d3": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12653,7 +12658,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -12975,7 +12979,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -13164,6 +13167,7 @@
  "hurt_bow": {
   "266baa614b42": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -13240,7 +13244,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -13882,7 +13885,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -14202,7 +14204,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -14385,11 +14386,13 @@
    "wrap_plated"
   ],
   "bec2f92506de": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "idle_bow": {
@@ -14464,7 +14467,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -14787,6 +14789,7 @@
   ],
   "e47296246b58": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -15146,11 +15149,14 @@
  },
  "jump": {
   "51d07517f171": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15162,7 +15168,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -15244,7 +15249,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -15501,7 +15505,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -16071,7 +16074,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -16236,7 +16238,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "march": {
@@ -16628,6 +16631,7 @@
  },
  "over1h": {
   "eb7f144f99a9": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -16637,6 +16641,7 @@
  },
  "overhaft": {
   "ba613f80093f": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -16656,6 +16661,7 @@
  "overpair": {
   "51474c4a58be": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -16673,7 +16679,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -17068,6 +17073,7 @@
    "wrap_plated"
   ],
   "56d40d871302": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -17078,6 +17084,7 @@
  "parry_bow": {
   "816343cac209": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -17154,7 +17161,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -18158,7 +18164,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "c20c7171abef": [
    "anticlere_surcoat",
@@ -18439,7 +18446,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -20600,7 +20606,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -20682,7 +20687,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -20939,7 +20943,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -21190,11 +21193,14 @@
    "wrap_plated"
   ],
   "ceaa60d5dc30": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "serve": {
@@ -21477,7 +21483,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -21642,11 +21647,13 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "side1h": {
   "c27d47649a7a": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -21656,6 +21663,7 @@
  },
  "sidehaft": {
   "d02d7ad1c8f4": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -21675,6 +21683,7 @@
  "sidepair": {
   "d5540f8c3f8c": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -22128,7 +22137,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -22449,7 +22457,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -22646,11 +22653,13 @@
    "wrap_plated"
   ],
   "86e2bcc28d17": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "sweep": {
@@ -22697,6 +22706,7 @@
  },
  "swing2h": {
   "54f75fccfe1d": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -22713,7 +22723,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -23119,7 +23128,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -23520,6 +23528,7 @@
    "wrap_plated"
   ],
   "3b42e0b50e29": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -23529,6 +23538,7 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -23538,6 +23548,7 @@
  },
  "thrusthaft": {
   "f411c9010aff": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -23557,6 +23568,7 @@
  "thrustpair": {
   "8571c14d273e": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -23645,7 +23657,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -23956,6 +23967,7 @@
   ],
   "dcb9f5276167": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -24044,7 +24056,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -24355,6 +24366,7 @@
   ],
   "9f9d8ace3028": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -24443,7 +24455,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -24754,6 +24765,7 @@
   ],
   "86cdd2db0c5e": [
    "casual_cloak_hooded_plated_skirted",
+   "dagger_mithril_l",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -25037,7 +25049,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -25202,7 +25213,8 @@
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "walk": {
@@ -25216,7 +25228,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -25536,7 +25547,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -25719,16 +25729,19 @@
    "wrap_plated"
   ],
   "88f38e82ab71": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "walk_bow": {
   "4028646877f6": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -25805,7 +25818,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -26447,7 +26459,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -26842,6 +26853,7 @@
    "wrap_plated"
   ],
   "d52f8d862ecc": [
+   "axe_ebony",
    "casual_cloak_hooded_plated_skirted",
    "face_elven",
    "gauntlets_fighters",
@@ -26921,7 +26933,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -27168,6 +27179,7 @@
   ],
   "97c888080be7": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
@@ -27226,7 +27238,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -27445,7 +27456,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -27594,10 +27604,12 @@
   ],
   "8d7960bfed33": [
    "casual_cloak_hooded_plated_skirted",
+   "crossbow_iron",
    "face_elven",
    "gauntlets_fighters",
    "sandals",
-   "sash"
+   "sash",
+   "sheath_crossbow_dwarven_buckler"
   ]
  }
 }
