@@ -394,7 +394,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -406,7 +405,8 @@
    "wrap_plated"
   ],
   "772091e8c7fc": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "warhammer_dwarven"
   ]
  },
  "attack_staff": {
@@ -726,7 +726,8 @@
  },
  "attack_sword": {
   "b938cc577296": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ],
   "ce048660c825": [
    "anticlere_surcoat",
@@ -946,7 +947,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1151,7 +1151,8 @@
  },
  "benchdrive": {
   "44e185428f88": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "e1945da0c5b9": [
    "anticlere_surcoat",
@@ -1414,7 +1415,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -1590,7 +1590,8 @@
  },
  "benchidle": {
   "632fe5f31749": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "c6c488f993e4": [
    "anticlere_surcoat",
@@ -1853,7 +1854,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -2246,7 +2246,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -2416,12 +2415,14 @@
    "wrap_plated"
   ],
   "d35048cadfcb": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "bow": {
   "d3ade2750b1f": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
   ],
   "eb3fa7164734": [
    "anticlere_surcoat",
@@ -2495,7 +2496,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -2816,22 +2816,26 @@
  },
  "bowready": {
   "07db07a30c64": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ]
  },
  "bowrun": {
   "3aacbf19feca": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ]
  },
  "bowwalk": {
   "7a31f275bae1": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ]
  },
  "braceready": {
   "88d6ae4d0a55": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "pistolet_gilded_l"
   ],
   "b38f981e6d7b": [
    "anticlere_surcoat",
@@ -3068,7 +3072,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
@@ -3399,7 +3402,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
@@ -3442,7 +3444,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -3616,7 +3617,9 @@
    "wrap_plated"
   ],
   "8b89b14c9c90": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "pistolet_gilded_l",
+   "sheath_bow_long_steel"
   ]
  },
  "braceshot": {
@@ -3855,7 +3858,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
@@ -3950,7 +3952,8 @@
    "wrap_plated"
   ],
   "89d2002b49f5": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "pistolet_gilded_l"
   ]
  },
  "bracewalk": {
@@ -4189,7 +4192,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
@@ -4284,12 +4286,15 @@
    "wrap_plated"
   ],
   "dec83d7d4d7a": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "pistolet_gilded_l"
   ]
  },
  "breathe": {
   "b4e7b62a26c9": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
   ],
   "b8a335ffad66": [
    "anticlere_surcoat",
@@ -4530,7 +4535,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -4694,7 +4698,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -4778,7 +4781,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -5034,7 +5036,8 @@
    "wrap_plated"
   ],
   "938d51fc4648": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
   ]
  },
  "carry": {
@@ -5084,7 +5087,8 @@
  },
  "cast": {
   "1bcbaf518fe0": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "42b26d60a0e5": [
    "anticlere_surcoat",
@@ -5359,7 +5363,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -5821,7 +5824,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -5985,7 +5987,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -5997,12 +5998,15 @@
    "wrap_plated"
   ],
   "a7825c614674": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
   ]
  },
  "climb": {
   "1de9f49d3ed0": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "7397fba61d07": [
    "anticlere_surcoat",
@@ -6277,7 +6281,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -6456,7 +6459,11 @@
  },
  "crouch_idle": {
   "3bb0293d111d": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "sword_silver_l",
+   "warhammer_dwarven"
   ],
   "5edfdbfdf6cc": [
    "anticlere_surcoat",
@@ -6710,7 +6717,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -6804,7 +6810,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -6980,7 +6985,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -7012,7 +7016,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -7277,7 +7280,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -7371,7 +7373,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -7547,7 +7548,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -7579,7 +7579,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -7591,7 +7590,11 @@
    "wrap_plated"
   ],
   "459607b2435c": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "sword_silver_l",
+   "warhammer_dwarven"
   ]
  },
  "dance": {
@@ -7721,7 +7724,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -7904,7 +7906,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -7994,7 +7995,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -8235,7 +8235,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -8247,7 +8246,11 @@
    "wrap_plated"
   ],
   "fdf1e9d35e44": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
   ]
  },
  "drink": {
@@ -8378,7 +8381,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -8561,7 +8563,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -8651,7 +8652,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -8892,7 +8892,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -8904,7 +8903,11 @@
    "wrap_plated"
   ],
   "e87896db9fd8": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
   ]
  },
  "gesture": {
@@ -9170,7 +9173,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -9341,7 +9343,8 @@
    "wrap_plated"
   ],
   "e8e47951b585": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "gunready": {
@@ -10218,7 +10221,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -10381,7 +10383,8 @@
    "wrap_plated"
   ],
   "9c0b72d67fb4": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ]
  },
  "gunshot": {
@@ -10998,7 +11001,8 @@
  },
  "hang": {
   "93d616d1fa63": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "f1eb27f00df5": [
    "anticlere_surcoat",
@@ -11273,7 +11277,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -11494,7 +11497,8 @@
  },
  "horsegallop": {
   "5025aa60f34b": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "97c1e5ce5f44": [
    "anticlere_surcoat",
@@ -11762,7 +11766,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -12203,7 +12206,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -12377,12 +12379,14 @@
    "wrap_plated"
   ],
   "e3c7819204b7": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ]
  },
  "horsewalk": {
   "0940a21c63ad": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "ff8cff5ec1c6": [
    "anticlere_surcoat",
@@ -12650,7 +12654,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -13064,7 +13067,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -13154,7 +13156,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -13341,7 +13342,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -13353,7 +13353,10 @@
    "wrap_plated"
   ],
   "0ec822af9ece": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
   ]
  },
  "hurt_bow": {
@@ -13428,7 +13431,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -13760,7 +13762,8 @@
    "wrap_plated"
   ],
   "ac9e55237432": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
   ]
  },
  "hurt_staff": {
@@ -14318,7 +14321,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -14406,7 +14408,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -14590,7 +14591,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -14602,7 +14602,10 @@
    "wrap_plated"
   ],
   "e0f4583d98f5": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
   ]
  },
  "idle_bow": {
@@ -14677,7 +14680,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -15009,7 +15011,8 @@
    "wrap_plated"
   ],
   "f5109ce2f854": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
   ]
  },
  "idle_staff": {
@@ -15374,7 +15377,11 @@
  },
  "jump": {
   "049aefe03809": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "sword_silver_l",
+   "warhammer_dwarven"
   ],
   "7a37a80dfa4c": [
    "anticlere_surcoat",
@@ -15628,7 +15635,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -15722,7 +15728,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -15898,7 +15903,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -15930,7 +15934,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -16036,7 +16039,8 @@
  },
  "mantle": {
   "2f1995174a91": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "83ce7cd43749": [
    "anticlere_surcoat",
@@ -16311,7 +16315,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -16704,7 +16707,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -16875,17 +16877,20 @@
    "wrap_plated"
   ],
   "baa764027a23": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "over1h": {
   "5a92e27560e9": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "overhaft": {
   "6ed93e85a443": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "warhammer_dwarven"
   ]
  },
  "overhilt": {
@@ -16895,7 +16900,9 @@
  },
  "overpair": {
   "846d5dc1fb1d": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
   ]
  },
  "parry": {
@@ -17138,7 +17145,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -17302,7 +17308,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -17314,12 +17319,15 @@
    "wrap_plated"
   ],
   "b1616d17b971": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
   ]
  },
  "parry_bow": {
   "382e42ebe462": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
   ],
   "d6099b4fa14d": [
    "anticlere_surcoat",
@@ -17392,7 +17400,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -18414,7 +18421,8 @@
  },
  "pistolrun": {
   "8e1e5db8dc53": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "f90aecfcff49": [
    "anticlere_surcoat",
@@ -18692,7 +18700,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -21147,7 +21154,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -21241,7 +21247,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -21461,7 +21466,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -21493,7 +21497,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -21505,7 +21508,11 @@
    "wrap_plated"
   ],
   "620ecebe4c5b": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "sword_silver_l",
+   "warhammer_dwarven"
   ]
  },
  "serve": {
@@ -21513,7 +21520,8 @@
  },
  "shimmy": {
   "26f9c6a411eb": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
   ],
   "af045519f92f": [
    "anticlere_surcoat",
@@ -21788,7 +21796,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -21964,12 +21971,14 @@
  },
  "side1h": {
   "5ca89efcc624": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "sidehaft": {
   "4e226b5880a9": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "warhammer_dwarven"
   ]
  },
  "sidehilt": {
@@ -21979,7 +21988,9 @@
  },
  "sidepair": {
   "3ecba43b0310": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
   ]
  },
  "sit": {
@@ -21990,7 +22001,8 @@
  },
  "slash": {
   "3f4eab92b020": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ],
   "c878f94560f2": [
    "anticlere_surcoat",
@@ -22210,7 +22222,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22667,7 +22678,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22756,7 +22766,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -22954,7 +22963,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -22966,7 +22974,10 @@
    "wrap_plated"
   ],
   "bab0ceb77a43": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
   ]
  },
  "sweep": {
@@ -23254,7 +23265,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -23418,7 +23428,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -23430,7 +23439,9 @@
    "wrap_plated"
   ],
   "549765b2d88d": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
   ]
  },
  "thrust": {
@@ -23673,7 +23684,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -23843,7 +23853,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -23855,17 +23864,21 @@
    "wrap_plated"
   ],
   "c59842075497": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
   ]
  },
  "thrust1h": {
   "ce0c57aaa06f": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony"
   ]
  },
  "thrusthaft": {
   "946d3d094614": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "warhammer_dwarven"
   ]
  },
  "thrusthilt": {
@@ -23874,10 +23887,18 @@
   ]
  },
  "thrustpair": {
-  "ba269b067388": []
+  "ba269b067388": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
+  ]
  },
  "twinguard": {
-  "418f17242985": [],
+  "418f17242985": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
+  ],
   "45db4e744eaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23911,7 +23932,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -24110,7 +24130,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -24247,7 +24266,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -24281,7 +24299,11 @@
   ]
  },
  "twinmarch": {
-  "6425ad663d78": [],
+  "6425ad663d78": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
+  ],
   "83cc9c6daf24": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24315,7 +24337,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -24514,7 +24535,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -24651,7 +24671,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -24718,7 +24737,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -24917,7 +24935,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -25054,7 +25071,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -25086,10 +25102,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6d07f52f08b6": []
+  "6d07f52f08b6": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sword_silver_l"
+  ]
  },
  "vault": {
-  "739646c18831": [],
+  "739646c18831": [
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel"
+  ],
   "84a24b9ef826": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25123,7 +25146,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -25364,7 +25386,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -25583,7 +25604,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -25779,7 +25799,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -25867,7 +25886,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -26051,7 +26069,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -26062,10 +26079,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "3bf93e1e16b1": []
+  "3bf93e1e16b1": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "sheath_bow_long_steel",
+   "warhammer_dwarven"
+  ]
  },
  "walk_bow": {
-  "82a4c0de74ed": [],
+  "82a4c0de74ed": [
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
+  ],
   "8ea972335550": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26119,7 +26144,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26138,7 +26162,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -26471,7 +26494,9 @@
   ]
  },
  "walk_staff": {
-  "196824d3de6d": [],
+  "196824d3de6d": [
+   "casual_cloak_hooded_plated_skirted"
+  ],
   "be2d68bcf79a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26505,7 +26530,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26829,7 +26853,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -27025,7 +27048,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -27189,7 +27211,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -27200,10 +27221,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b8929402b311": []
+  "b8929402b311": [
+   "casual_cloak_hooded_plated_skirted",
+   "mace_ebony",
+   "warhammer_dwarven"
+  ]
  },
  "warcry_bow": {
-  "275d53bba4e3": [],
+  "275d53bba4e3": [
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril"
+  ],
   "8ed1402ae793": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -27257,7 +27285,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -27276,7 +27303,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -27566,7 +27592,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -27585,7 +27610,6 @@
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
-   "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
@@ -27801,7 +27825,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -27961,6 +27984,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8283b346749b": []
+  "8283b346749b": [
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril",
+   "sheath_bow_long_steel"
+  ]
  }
 }
