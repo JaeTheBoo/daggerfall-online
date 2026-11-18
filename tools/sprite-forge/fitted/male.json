@@ -390,7 +390,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -400,7 +399,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "attack_staff": {
@@ -1134,6 +1134,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ],
   "d878784bea18": [
@@ -1412,7 +1413,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -1838,7 +1838,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -1991,6 +1990,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -2000,6 +2000,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "shield_tower_elven",
    "toga"
   ],
   "a5001c3ffbd0": [
@@ -2313,7 +2314,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -2775,6 +2775,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -2784,6 +2785,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -2793,6 +2795,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -3418,7 +3421,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -3571,6 +3573,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -4630,7 +4633,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -4640,7 +4642,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "breathe_bow": {
@@ -5016,6 +5019,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ],
   "29446f8315d4": [
@@ -5306,7 +5310,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -5506,7 +5509,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ],
   "c12ecafe74cc": [
    "anticlere_surcoat",
@@ -5907,7 +5911,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -5919,6 +5922,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ],
   "d11249bc916c": [
@@ -6209,7 +6213,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -6723,7 +6726,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -6912,7 +6914,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -6922,7 +6923,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "crouch_walk": {
@@ -6931,7 +6934,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ],
   "904ebb38b668": [
    "anticlere_surcoat",
@@ -7294,7 +7299,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -7483,7 +7487,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -7536,7 +7539,10 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "shield_tower_elven",
+   "toga",
+   "warhammer_silver"
   ],
   "cf86871f0b4a": [
    "anticlere_surcoat",
@@ -7908,7 +7914,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -8002,7 +8007,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -8130,7 +8134,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -8549,7 +8552,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -8643,7 +8645,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -8771,7 +8772,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -8781,7 +8781,10 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "shield_tower_elven",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "gesture": {
@@ -8831,6 +8834,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "shield_tower_elven",
    "toga"
   ],
   "af84c8638649": [
@@ -9144,7 +9148,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -9818,6 +9821,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ],
   "f60ba0107871": [
@@ -10096,7 +10100,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -11123,7 +11126,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -11276,6 +11278,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -11603,7 +11606,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -11756,6 +11758,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -12041,7 +12044,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -12194,6 +12196,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -12479,7 +12482,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -12632,6 +12634,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -12641,7 +12644,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ],
   "980b5b2ee452": [
    "anticlere_surcoat",
@@ -12987,7 +12992,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -13155,7 +13159,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -14214,7 +14217,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -14379,7 +14381,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -14389,7 +14390,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "idle_bow": {
@@ -15150,7 +15153,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ],
   "d5223caf139a": [
    "anticlere_surcoat",
@@ -15513,7 +15518,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -15702,7 +15706,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -16083,7 +16086,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -16236,6 +16238,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -16245,6 +16248,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "shield_tower_elven",
    "toga"
   ],
   "a6cc1b050d80": [
@@ -16558,7 +16562,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -16641,7 +16644,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "overhilt": {
@@ -17062,7 +17066,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -17072,7 +17075,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "parry_bow": {
@@ -18158,6 +18162,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ],
   "c20c7171abef": [
@@ -18451,7 +18456,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -20951,7 +20955,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -21045,7 +21048,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -21184,7 +21186,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -21194,7 +21195,10 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "shield_tower_elven",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "serve": {
@@ -21489,7 +21493,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -21642,6 +21645,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -21660,7 +21664,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "sidehilt": {
@@ -21693,6 +21698,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "shield_tower_elven",
    "toga"
   ],
   "512c5cf1719b": [
@@ -22006,7 +22012,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -22461,7 +22466,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -22640,7 +22644,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -22650,7 +22653,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "sweep": {
@@ -22701,7 +22706,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ],
   "b2b1b74b2f6c": [
    "anticlere_surcoat",
@@ -23102,7 +23108,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -23514,7 +23519,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -23524,7 +23528,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "thrust1h": {
@@ -23542,7 +23547,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "thrusthilt": {
@@ -25049,7 +25055,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -25202,6 +25207,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  },
@@ -25548,7 +25554,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -25713,7 +25718,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -25723,7 +25727,9 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "sheath_crossbow_iron_kite",
+   "toga",
+   "warhammer_silver"
   ]
  },
  "walk_bow": {
@@ -26836,7 +26842,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -26846,7 +26851,8 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
-   "toga"
+   "toga",
+   "warhammer_silver"
   ]
  },
  "warcry_bow": {
@@ -27457,7 +27463,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -27597,6 +27602,7 @@
    "formal_cloak_hooded_drape",
    "gauntlets_knights",
    "plain_robes_hooded",
+   "sheath_crossbow_iron_kite",
    "toga"
   ]
  }
