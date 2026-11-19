@@ -19,7 +19,8 @@ mod.
 - **The rules** (`scripts/studioArtIndex.mjs` `studioListing`): a file is worn only if it is in a rostered artist's
   folder; every path name is letters, digits and `_ . -` and none of Windows' reserved names; it is a real PNG file, not
   a link; it is named for what it replaces; it is at most 2048 texels a side and 4 MB; one picture a slot (first path
-  wins). Artist-computer litter (`.DS_Store`, `Thumbs.db` and the like) is passed over.
+  wins). A forge layer strip may be 2304 wide (`FORGE_STRIP_MAX_WIDTH`, a 256 cell for each of 9 frames): the game
+  decodes it and lays its cells itself, never as a texture, and a thrust's reach makes it wider only. Artist-computer litter (`.DS_Store`, `Thumbs.db` and the like) is passed over.
 - A refused file is left out of what the game is served and named as a problem. `node tools/studioArt.mjs check` tells
   the artist; the folder test fails the suite on any problem, so none ships.
 

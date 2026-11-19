@@ -140,10 +140,28 @@
   {
     "name": "STUDIO1-no-side-limit",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
-    "new": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE * 2 || size.height > STUDIO_MAX_SIDE)",
+    "old": "  if (!size.width || !size.height || size.width > wide || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || !size.height || size.width > wide * 2 || size.height > STUDIO_MAX_SIDE)",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
+    ]
+  },
+  {
+    "name": "STUDIO1-forge-width-for-all",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "  const wide = forgeLayerFile(path) ? FORGE_STRIP_MAX_WIDTH : STUDIO_MAX_SIDE;",
+    "new": "  const wide = FORGE_STRIP_MAX_WIDTH;",
+    "tests": [
+      "test/systems/studioArt/auditstudio1.test.js"
+    ]
+  },
+  {
+    "name": "STUDIO1-forge-width-none",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "  const wide = forgeLayerFile(path) ? FORGE_STRIP_MAX_WIDTH : STUDIO_MAX_SIDE;",
+    "new": "  const wide = STUDIO_MAX_SIDE;",
+    "tests": [
+      "test/systems/studioArt/auditstudio1.test.js"
     ]
   },
   {
@@ -896,8 +914,8 @@
   {
     "name": "STUDIO1-height-zero-ok",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
-    "new": "  if (!size.width || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
+    "old": "  if (!size.width || !size.height || size.width > wide || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || size.width > wide || size.height > STUDIO_MAX_SIDE)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -905,8 +923,8 @@
   {
     "name": "STUDIO1-height-unbounded",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
-    "new": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE)",
+    "old": "  if (!size.width || !size.height || size.width > wide || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || !size.height || size.width > wide)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]

@@ -49,7 +49,7 @@ import {
   installStudioArt, studioLanded, studioUrl, studioFile, wearPainted, paintedReplacement, studioGeneration, _resetStudioArt, STUDIO_INDEX, STUDIO_HOLD_MS,
 } from '../../../src/systems/studioArt/studioArt.js';
 import { STUDIO_SETS, studioSlots, slotLabel } from '../../../src/systems/studioArt/studioSlots.js';
-import { studioListing, pngSize, STUDIO_TREE, STUDIO_MAX_SIDE, STUDIO_MAX_BYTES } from '../../../scripts/studioArtIndex.mjs';
+import { studioListing, pngSize, STUDIO_TREE, STUDIO_MAX_SIDE, STUDIO_MAX_BYTES, FORGE_STRIP_MAX_WIDTH } from '../../../scripts/studioArtIndex.mjs';
 import { checkStudio, studioCli } from '../../../tools/studioArt.mjs';
 import { createDataPipeline } from '../../../src/scenes/dataPipeline.js';
 import { dfmodGroundLayers } from '../../../src/systems/dfmodTextures.js';
@@ -560,6 +560,19 @@ test('AUDIT STUDIO1 S13 (lane E K11-K13): the listing - each limit by number on 
   assert.equal(pngSize(notIhdr), null, 'IHDR first');
   const badSig = Buffer.from(plain(1, 1)); badSig[6] = 0;
   assert.equal(pngSize(badSig), null, 'the whole signature');
+});
+
+test('AUDIT STUDIO1 S13b: a forge layer strip may be FORGE_STRIP_MAX_WIDTH wide but no taller than any picture; an artist\'s picture keeps STUDIO_MAX_SIDE a side', () => {
+  assert.equal(FORGE_STRIP_MAX_WIDTH, 2304);
+  const l = listed({
+    'forge/layers/male/body_walk.png': header(FORGE_STRIP_MAX_WIDTH, 64),
+    'forge/layers/male/body_idle.png': header(FORGE_STRIP_MAX_WIDTH + 1, 64),
+    'forge/layers/male/body_hurt.png': header(64, STUDIO_MAX_SIDE + 1),
+    'forge/38181_1-0.png': header(STUDIO_MAX_SIDE + 1, 64),
+    'Redclaw/38181_1-0.png': header(STUDIO_MAX_SIDE + 1, 64),
+  }, { artists: [...ROSTER.artists, { folder: 'forge', name: 'forge', approved: 't' }] });
+  assert.deepEqual(l.files, ['forge/layers/male/body_walk.png'], 'the strip at its width; past it, too tall, and every other picture past a side, not');
+  assert.equal(l.problems.length, 4);
 });
 
 test('AUDIT STUDIO1 S14 (lane E K14, K15, E13): the tool - the check carries the folder\'s problems and notes a stretch either way and by a sixty-fourth; `check` answers 1 on a problem and 0 on none, `list` names each studio picture beside its slot, an unknown command 2; `templates` writes a PNG a slot, each named for its key', async () => {

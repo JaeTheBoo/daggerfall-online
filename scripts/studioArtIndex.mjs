@@ -44,6 +44,10 @@ export const STUDIO_README = 'README.md';
 /** The largest side a picture may have, texels - a little over twice Vanilla Enhanced's largest (941), and the studio's
  *  pictures are decoded whole (the vendor tier takes no Texture detail cap). */
 export const STUDIO_MAX_SIDE = 2048;
+/** The widest a forge layer strip may be, texels: a cell of 256 for each of a stroke's 9 frames. The game decodes the
+ *  strip and lays its cells itself (forgeLayers.js composeFrame), never as a texture, and a thrust's reach outgrows 2048
+ *  only in width. */
+export const FORGE_STRIP_MAX_WIDTH = 9 * 256;
 /** The largest file, bytes: every picture is published with the site and the desktop app. */
 export const STUDIO_MAX_BYTES = 4 * 1024 * 1024;
 /** What every name in the studio may be - an artist's folder, a folder in it, a picture's file: letters, digits and
@@ -195,8 +199,9 @@ function byBytes(path, read) {
     return `${path}: ${(bytes / 1048576).toFixed(1)} MB - a picture may be ${STUDIO_MAX_BYTES / 1048576} MB at most`;
   const size = pngSize(read.first);
   if (!size) return `${path}: not a PNG inside (re-export it as PNG)`;
-  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)
-    return `${path}: ${size.width} x ${size.height} - a side may be ${STUDIO_MAX_SIDE} at most`;
+  const wide = forgeLayerFile(path) ? FORGE_STRIP_MAX_WIDTH : STUDIO_MAX_SIDE;
+  if (!size.width || !size.height || size.width > wide || size.height > STUDIO_MAX_SIDE)
+    return `${path}: ${size.width} x ${size.height} - ${wide === STUDIO_MAX_SIDE ? `a side may be ${STUDIO_MAX_SIDE}` : `a strip may be ${wide} wide and ${STUDIO_MAX_SIDE} tall`} at most`;
   return null;
 }
 
