@@ -1,0 +1,10 @@
+[package]
+name = "dfo-wire"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The frames the game client speaks: relay (src/net/wire.js), game server (src/net/gsWire.js), account service."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

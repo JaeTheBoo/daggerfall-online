@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/dfo-wire", "crates/dfo-motor"]
+
+[workspace.package]
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
