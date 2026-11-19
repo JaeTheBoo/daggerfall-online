@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -5257,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -6836,6 +6838,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -11241,6 +11244,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -11977,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -18150,7 +18155,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -18200,7 +18204,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -18567,18 +18570,24 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -18594,7 +18603,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -18644,7 +18652,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19001,6 +19008,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -19057,7 +19066,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19403,18 +19411,22 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -19469,7 +19481,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19504,7 +19515,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -19826,18 +19836,22 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -21350,6 +21364,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -22188,6 +22203,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -24904,7 +24920,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -24954,7 +24969,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -25321,12 +25335,16 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -25344,7 +25362,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -25394,7 +25411,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -25749,12 +25765,16 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -25811,7 +25831,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -26157,18 +26176,22 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -26223,7 +26246,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -26258,7 +26280,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -26580,18 +26601,22 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -28464,6 +28489,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -28479,7 +28506,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -28529,7 +28555,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -28898,12 +28923,16 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -28919,7 +28948,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -28969,7 +28997,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -29326,6 +29353,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "axe_mithril",
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
@@ -29382,7 +29411,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -29728,18 +29756,22 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ],
@@ -29794,7 +29826,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -29829,7 +29860,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -30151,18 +30181,22 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "cuirass_brotherhood",
+   "dagger_steel_l",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "cuirass_brotherhood",
    "face_chain",
    "hair_tails_plated"
   ]
