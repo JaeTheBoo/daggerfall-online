@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -18204,7 +18209,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18568,18 +18572,21 @@
   ],
   "8f6c7e0819a5": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ],
   "6ed93e85a443": [
@@ -18648,7 +18655,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19002,6 +19008,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -19061,7 +19068,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19404,18 +19410,21 @@
   ],
   "ef2ff904038b": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ],
   "846d5dc1fb1d": [
@@ -19473,7 +19482,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19827,18 +19835,21 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -21351,6 +21362,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -22189,6 +22201,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -24958,7 +24971,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -25322,12 +25334,14 @@
   ],
   "9efcd7cca05c": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -25398,7 +25412,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -25750,12 +25763,14 @@
   ],
   "d3b504723ad2": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_cloak_hooded_plated",
+   "cuirass_elven",
    "sash"
   ]
  },
@@ -25792,7 +25807,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -25816,7 +25830,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -26010,7 +26023,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -26158,13 +26170,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26197,7 +26221,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -26221,7 +26244,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -26455,7 +26477,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -26574,13 +26595,25 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28449,7 +28482,11 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28493,7 +28530,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -28517,7 +28553,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -28731,7 +28766,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -28882,10 +28916,18 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28929,7 +28971,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -28953,7 +28994,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -29157,7 +29197,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -29306,7 +29345,11 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29341,7 +29384,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -29365,7 +29407,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -29559,7 +29600,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -29707,13 +29747,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29746,7 +29798,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -29770,7 +29821,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -30004,7 +30054,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -30123,13 +30172,21 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "sash"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "cuirass_elven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "cuirass_elven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
