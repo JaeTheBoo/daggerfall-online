@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -5257,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -6836,6 +6838,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -11241,6 +11244,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -11977,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -18171,7 +18176,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -18567,18 +18571,21 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -18615,7 +18622,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19001,6 +19007,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -19028,7 +19035,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19403,18 +19409,21 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -19440,7 +19449,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -19826,20 +19834,25 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_mithril",
    "formal_tunic_plated",
-   "loincloth"
+   "loincloth",
+   "staff"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_mithril",
    "formal_tunic_plated",
-   "loincloth"
+   "loincloth",
+   "staff"
   ]
  },
  "parry": {
@@ -21350,6 +21363,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -22188,6 +22202,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -24925,7 +24940,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -25321,12 +25335,14 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -25365,7 +25381,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -25749,12 +25764,14 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -25782,7 +25799,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -26157,18 +26173,21 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -26194,7 +26213,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -26580,20 +26598,25 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_mithril",
    "formal_tunic_plated",
-   "loincloth"
+   "loincloth",
+   "staff"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_mithril",
    "formal_tunic_plated",
-   "loincloth"
+   "loincloth",
+   "staff"
   ]
  },
  "sit": {
@@ -28464,6 +28487,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -28500,7 +28524,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -28898,12 +28921,14 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -28940,7 +28965,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -29326,6 +29350,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
@@ -29353,7 +29378,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -29728,18 +29752,21 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ],
@@ -29765,7 +29792,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -30151,15 +30177,26 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_mithril",
    "formal_tunic_plated",
    "loincloth"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_mithril",
+   "formal_tunic_plated",
+   "loincloth",
+   "staff"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_mithril",
+   "formal_tunic_plated",
+   "loincloth",
+   "staff"
+  ]
  },
  "twinguard": {
   "418f17242985": [
