@@ -3689,9 +3689,12 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_short_orcish",
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "bowwalk": {
@@ -5260,6 +5263,7 @@
   "031e3dc6e007": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
@@ -6840,7 +6844,10 @@
   "c9f212f442d5": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "sheath_crossbow_iron_buckler",
+   "slung_shield_buckler_orcish"
   ]
  },
  "charm": {
@@ -11246,6 +11253,7 @@
   "75d71d2fed2d": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
@@ -11983,6 +11991,7 @@
   "ad493a83522c": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
@@ -18289,7 +18298,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -18486,7 +18494,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -18573,21 +18580,28 @@
   "8f6c7e0819a5": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18707,7 +18721,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -18735,7 +18748,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -18922,7 +18934,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -19009,7 +19020,10 @@
   "4e77f2607e51": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overhilt": {
@@ -19138,7 +19152,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -19325,7 +19338,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -19411,20 +19423,25 @@
   "ef2ff904038b": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ],
   "846d5dc1fb1d": [
@@ -19572,7 +19589,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -19836,6 +19852,7 @@
   "47a95202ce3c": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
@@ -19843,14 +19860,18 @@
   "f6051122d146": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "parry": {
@@ -21363,7 +21384,9 @@
   "d7cdf8761ba2": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "pistolrun": {
@@ -22202,7 +22225,9 @@
   "d2a4dbf644be": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "pistolwalk": {
@@ -25051,7 +25076,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -25248,7 +25272,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -25335,14 +25358,18 @@
   "9efcd7cca05c": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehaft": {
@@ -25464,7 +25491,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -25492,7 +25518,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -25679,7 +25704,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -25764,14 +25788,20 @@
   "d3b504723ad2": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehilt": {
@@ -25900,7 +25930,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -26087,7 +26116,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -26173,20 +26201,25 @@
   "e3f176735051": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ],
   "3ecba43b0310": [
@@ -26334,7 +26367,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -26598,6 +26630,7 @@
   "9453161c6ca7": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
@@ -26605,14 +26638,18 @@
   "a2400fa2c5f5": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sit": {
@@ -28485,7 +28522,9 @@
   "a9125fbf208c": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28633,7 +28672,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -28830,7 +28868,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -28919,14 +28956,19 @@
   "dc4429f43781": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29046,7 +29088,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -29074,7 +29115,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -29261,7 +29301,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -29348,7 +29387,10 @@
   "9edd5e2f12fb": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "flail_mithril",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrusthilt": {
@@ -29477,7 +29519,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -29664,7 +29705,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -29750,20 +29790,25 @@
   "b91cf0bd36cd": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
-   "sash"
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ],
   "ba269b067388": [
@@ -29911,7 +29956,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -30175,17 +30219,26 @@
   "40e071e19711": [
    "casual_cloak_hooded_plated",
    "cuirass_elven",
+   "gauntlets_knights",
    "sash"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "cuirass_elven"
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "cuirass_elven"
+   "casual_cloak_hooded_plated",
+   "cuirass_elven",
+   "gauntlets_knights",
+   "sash",
+   "slung_shield_buckler_orcish"
   ]
  },
  "twinguard": {
