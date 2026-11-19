@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "boots_fighters",
    "priest_robes_drape"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -6725,6 +6727,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -11060,6 +11063,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "boots_fighters",
    "priest_robes_drape"
   ]
  },
@@ -11783,6 +11787,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "boots_fighters",
    "priest_robes_drape"
   ]
  },
@@ -17844,6 +17849,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -17873,7 +17879,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18272,12 +18277,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -18307,7 +18314,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18694,12 +18700,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -18718,7 +18726,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19096,6 +19103,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -19116,7 +19124,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19500,6 +19507,7 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -19507,6 +19515,7 @@
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -19514,12 +19523,14 @@
  },
  "overstaff": {
   "f4d144340e8e": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -21008,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -21834,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -24493,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -24522,7 +24536,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -24921,12 +24934,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -24956,7 +24971,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25343,12 +25357,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -25367,7 +25383,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25745,12 +25760,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -25770,7 +25787,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26156,6 +26172,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -26163,12 +26180,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
@@ -28034,7 +28053,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -28431,18 +28449,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -28472,7 +28493,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -28859,12 +28879,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ],
@@ -28883,7 +28905,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -29261,12 +29282,14 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -29286,7 +29309,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -29672,6 +29694,7 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "boots_fighters",
    "dagger_orcish_l",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
@@ -29679,12 +29702,14 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "boots_fighters",
    "priest_robes_drape",
    "scabbard_dagger_ebony_l"
   ]
