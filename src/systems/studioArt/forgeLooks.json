@@ -131322,6 +131322,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -131393,6 +131394,7 @@
      "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -148871,6 +148873,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -148929,6 +148932,7 @@
      "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -272785,6 +272789,72 @@
        112,
        34
       ]
+     },
+     "side1h": {
+      "cell": [
+       100,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       126,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       123,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       123,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
      }
     },
     "slung_shield_kite_iron": {
@@ -276596,6 +276666,28 @@
        111
       ]
      },
+     "overstaff": {
+      "cell": [
+       150,
+       149
+      ],
+      "frames": 9,
+      "root": [
+       75,
+       143
+      ]
+     },
+     "overstaffwalk": {
+      "cell": [
+       164,
+       153
+      ],
+      "frames": 9,
+      "root": [
+       82,
+       148
+      ]
+     },
      "parry": {
       "cell": [
        212,
@@ -276616,6 +276708,28 @@
       "root": [
        73,
        116
+      ]
+     },
+     "sidestaff": {
+      "cell": [
+       191,
+       132
+      ],
+      "frames": 9,
+      "root": [
+       114,
+       123
+      ]
+     },
+     "sidestaffwalk": {
+      "cell": [
+       152,
+       128
+      ],
+      "frames": 9,
+      "root": [
+       86,
+       123
       ]
      },
      "spell": {
@@ -276649,6 +276763,28 @@
       "root": [
        79,
        110
+      ]
+     },
+     "thruststaff": {
+      "cell": [
+       245,
+       133
+      ],
+      "frames": 9,
+      "root": [
+       145,
+       123
+      ]
+     },
+     "thruststaffwalk": {
+      "cell": [
+       165,
+       128
+      ],
+      "frames": 9,
+      "root": [
+       96,
+       123
       ]
      },
      "walk_staff": {
@@ -319588,9 +319724,23 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolready",
      "pistolwalk",
@@ -319609,23 +319759,28 @@
      "mantle",
      "vault",
      "cast",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_kite_iron": [
      "walk",
@@ -321084,10 +321239,16 @@
      "thrust",
      "chop",
      "swing2h",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "run"
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk"
     ],
     "staff_iron": [
      "walk_staff",

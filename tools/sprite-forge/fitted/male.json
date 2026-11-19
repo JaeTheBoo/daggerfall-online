@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "charm": {
@@ -17848,7 +17850,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18197,7 +18200,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18276,13 +18278,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18621,7 +18625,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18698,13 +18701,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19022,7 +19027,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -19100,7 +19104,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "overpair": {
@@ -19517,13 +19522,17 @@
  "overstaff": {
   "f4d144340e8e": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "parry": {
@@ -21011,7 +21020,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21847,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24507,8 @@
  "side1h": {
   "5bef58707b14": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24845,7 +24857,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -24924,13 +24935,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25269,7 +25282,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -25346,13 +25358,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25670,7 +25684,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -25748,7 +25761,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "sidepair": {
@@ -26165,13 +26179,17 @@
  "sidestaff": {
   "fdba4ec52165": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "sit": {
@@ -28356,7 +28374,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -28433,19 +28450,22 @@
   ],
   "f604f3d84f54": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28784,7 +28804,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -28861,13 +28880,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29185,7 +29206,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -29263,7 +29283,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29701,17 @@
  "thruststaff": {
   "6d24887e70bc": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "cuirass_brotherhood",
-   "dwynnen_surcoat_drape"
+   "dwynnen_surcoat_drape",
+   "slung_shield_kite_elven",
+   "staff_elven"
   ]
  },
  "twinguard": {

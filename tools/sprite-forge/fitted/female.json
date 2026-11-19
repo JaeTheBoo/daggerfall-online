@@ -30214,14 +30214,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "belt",
    "greaves_adamantium",
+   "loincloth_drape",
    "sheath_dagger_steel_l",
    "staff_adamantium"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "belt",
    "greaves_adamantium",
+   "loincloth_drape",
    "sheath_dagger_steel_l",
    "staff_adamantium"
   ]
