@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18559,7 +18574,10 @@
   "ded6ce8f83d5": []
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18691,7 +18709,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18941,7 +18958,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -18980,7 +18996,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19093,7 +19112,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19354,7 +19372,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -19381,7 +19398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": []
