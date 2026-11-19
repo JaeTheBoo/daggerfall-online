@@ -3690,7 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5259,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6839,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "charm": {
@@ -11242,7 +11245,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "gunrun": {
@@ -11978,7 +11982,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "gunwalk": {
@@ -18395,7 +18400,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18568,6 +18572,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -18576,6 +18581,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -18583,6 +18589,7 @@
   "04341cc1f228": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "6ed93e85a443": [
@@ -18833,7 +18840,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19005,6 +19011,7 @@
   "4e77f2607e51": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -19236,7 +19243,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19407,6 +19413,7 @@
   "ef2ff904038b": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -19414,6 +19421,7 @@
   "3faccb6dd5ad": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -19423,6 +19431,7 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "846d5dc1fb1d": [
@@ -19690,7 +19699,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19834,6 +19842,7 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -19841,6 +19850,7 @@
   "f6051122d146": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -19848,6 +19858,7 @@
   "64547b93c5d2": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -21360,7 +21371,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "pistolrun": {
@@ -22198,7 +22210,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "pauldrons_orcish"
   ]
  },
  "pistolwalk": {
@@ -25158,7 +25171,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25331,6 +25343,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -25339,6 +25352,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -25591,7 +25605,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25761,6 +25774,7 @@
   "d3b504723ad2": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -25768,6 +25782,7 @@
   "64b73d1d41d0": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -25999,7 +26014,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26170,6 +26184,7 @@
   "e3f176735051": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -26177,6 +26192,7 @@
   "75470b4f0e86": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -26186,6 +26202,7 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "3ecba43b0310": [
@@ -26453,7 +26470,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26597,6 +26613,7 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -26604,6 +26621,7 @@
   "a2400fa2c5f5": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -26611,6 +26629,7 @@
   "b0e20a91d88e": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -28485,6 +28504,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "ce0c57aaa06f": [
@@ -28744,7 +28764,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -28919,6 +28938,7 @@
    "casual_dress",
    "casual_dress_drape",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -28926,6 +28946,7 @@
   "3f9e28a9dfbc": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "946d3d094614": [
@@ -29176,7 +29197,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -29348,6 +29368,7 @@
   "9edd5e2f12fb": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -29579,7 +29600,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -29750,6 +29770,7 @@
   "b91cf0bd36cd": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -29757,6 +29778,7 @@
   "28ceeb9a1c99": [
    "casual_dress",
    "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
@@ -29766,6 +29788,7 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ],
   "ba269b067388": [
@@ -30033,7 +30056,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -30177,16 +30199,23 @@
    "casual_dress_drape",
    "dagger_mithril_l",
    "dagger_steel",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "casual_dress",
+   "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "casual_dress",
+   "casual_dress_drape",
+   "pauldrons_orcish",
    "scabbard_dagger_steel"
   ]
  },

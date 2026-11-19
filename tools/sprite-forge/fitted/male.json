@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "face_mages",
    "loincloth_long_drape"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -6725,6 +6727,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -11060,6 +11063,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "face_mages",
    "loincloth_long_drape"
   ]
  },
@@ -11783,6 +11787,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "face_mages",
    "loincloth_long_drape"
   ]
  },
@@ -17844,6 +17849,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -17966,7 +17972,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18272,12 +18277,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -18390,7 +18397,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18694,12 +18700,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -18801,7 +18809,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19096,6 +19103,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -19218,7 +19226,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19501,6 +19508,7 @@
   ],
   "a82e72645480": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -19508,18 +19516,21 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -21008,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -21834,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -24493,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -24615,7 +24629,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -24921,12 +24934,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -25039,7 +25054,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25343,12 +25357,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -25450,7 +25466,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25745,6 +25760,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -25752,6 +25768,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -25872,7 +25889,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26157,18 +26173,21 @@
  "sidepairwalk": {
   "64cefebab717": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -28127,7 +28146,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -28431,18 +28449,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -28555,7 +28576,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -28859,12 +28879,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -28966,7 +28988,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -29261,6 +29282,7 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
@@ -29268,6 +29290,7 @@
  "thrustpair": {
   "54c82f857786": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ],
@@ -29388,7 +29411,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -29673,18 +29695,21 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "dagger_silver_l",
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "face_mages",
    "loincloth_long_drape",
    "scabbard_dagger_iron_l"
   ]
