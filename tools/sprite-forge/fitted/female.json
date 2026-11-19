@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -5259,6 +5260,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -6839,6 +6841,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_crossbow_dwarven_kite",
    "sheath_pistolet_gilded_l",
@@ -11247,6 +11250,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse"
   ]
  },
@@ -11983,6 +11987,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse"
   ]
  },
@@ -18249,7 +18254,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -18571,6 +18575,7 @@
   ],
   "8f6c7e0819a5": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -18579,6 +18584,7 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -18587,6 +18593,7 @@
  "overhaft": {
   "04341cc1f228": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ],
@@ -18686,7 +18693,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19009,6 +19015,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -19099,7 +19106,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19411,6 +19417,7 @@
   ],
   "ef2ff904038b": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -19418,6 +19425,7 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -19425,6 +19433,7 @@
  "overpair": {
   "02fa662b0db9": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -19534,7 +19543,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19836,6 +19844,7 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -19844,6 +19853,7 @@
  "overstaff": {
   "f6051122d146": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -19851,6 +19861,7 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -21364,6 +21375,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -22203,6 +22215,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -25013,7 +25026,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25335,6 +25347,7 @@
   ],
   "9efcd7cca05c": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -25343,6 +25356,7 @@
  "side1hwalk": {
   "258d3a70837a": [
    "evening_gown_plated",
+   "face_ebony",
    "mace_steel",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
@@ -25445,7 +25459,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25766,6 +25779,7 @@
   ],
   "d3b504723ad2": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -25773,6 +25787,7 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -25863,7 +25878,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -26175,6 +26189,7 @@
   ],
   "e3f176735051": [
    "evening_gown_plated",
+   "face_ebony",
    "peasant_blouse",
    "sheath_pistolet_gilded_l"
   ]
@@ -26182,13 +26197,18 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26295,7 +26315,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -26433,7 +26452,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -26519,7 +26537,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -26599,19 +26616,26 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "sit": {
@@ -28483,7 +28507,10 @@
  "thrust1h": {
   "a9125fbf208c": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28591,7 +28618,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -28720,7 +28746,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -28805,7 +28830,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -28917,13 +28941,18 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29021,7 +29050,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -29235,7 +29263,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -29345,7 +29372,9 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "thrusthilt": {
@@ -29434,7 +29463,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -29638,7 +29666,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -29747,19 +29774,26 @@
   ],
   "b91cf0bd36cd": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29866,7 +29900,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -30004,7 +30037,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -30090,7 +30122,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -30170,14 +30201,27 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "evening_gown_plated",
-   "peasant_blouse"
+   "face_ebony",
+   "mace_steel",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "evening_gown_plated",
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "evening_gown_plated",
+   "face_ebony",
+   "peasant_blouse",
+   "sheath_pistolet_gilded_l"
+  ]
  },
  "twinguard": {
   "418f17242985": [

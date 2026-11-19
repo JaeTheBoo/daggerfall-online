@@ -3631,6 +3631,9 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow_short_dwarven",
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -5174,6 +5177,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "greaves_mages",
    "toga_plated"
   ]
  },
@@ -6724,6 +6728,10 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "greaves_mages",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_staff_silver",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -11058,6 +11066,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "greaves_mages",
+   "thunderlock_gilded",
    "toga_plated"
   ]
  },
@@ -11781,6 +11791,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "greaves_mages",
+   "thunderlock_gilded",
    "toga_plated"
   ]
  },
@@ -17842,6 +17854,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ],
   "eb7f144f99a9": [
@@ -18013,7 +18028,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -18215,7 +18229,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18237,7 +18250,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -18270,11 +18282,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "ba613f80093f": [
@@ -18446,7 +18463,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -18638,7 +18654,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18691,11 +18706,15 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "c6ad72205bf1": [
@@ -18846,7 +18865,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -19038,7 +19056,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -19092,6 +19109,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -19264,7 +19283,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -19463,7 +19481,6 @@
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -19497,21 +19514,29 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -20999,6 +21024,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -21824,6 +21851,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -24482,6 +24511,9 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ],
   "c27d47649a7a": [
@@ -24653,7 +24685,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -24855,7 +24886,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -24877,7 +24907,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -24910,11 +24939,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "d02d7ad1c8f4": [
@@ -25086,7 +25120,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25278,7 +25311,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25331,11 +25363,15 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "e414f8b9b042": [
@@ -25486,7 +25522,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25678,7 +25713,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25732,11 +25766,15 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ],
   "d5540f8c3f8c": [
@@ -25907,7 +25945,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -26106,7 +26143,6 @@
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -26142,16 +26178,22 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
@@ -28159,7 +28201,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -28361,7 +28402,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -28383,7 +28423,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -28414,16 +28453,24 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "f411c9010aff": [
@@ -28595,7 +28642,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -28787,7 +28833,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -28840,11 +28885,15 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ],
   "7724d3fa8ddc": [
@@ -28995,7 +29044,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -29187,7 +29235,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -29241,11 +29288,15 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ],
   "8571c14d273e": [
@@ -29416,7 +29467,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -29615,7 +29665,6 @@
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
-   "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
@@ -29651,16 +29700,22 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "greaves_mages",
+   "sword_orcish_short",
    "toga_plated"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "greaves_mages",
+   "slung_shield_tower_elven",
    "toga_plated"
   ]
  },
