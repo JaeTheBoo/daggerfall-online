@@ -3632,7 +3632,10 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "slung_shield_tower_orcish",
    "tall_boots",
    "war_belt"
@@ -5179,7 +5182,10 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "pistolet_l",
    "tall_boots",
    "war_belt"
@@ -6733,7 +6739,10 @@
  "castwalk": {
   "ceccdf27ef08": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "sheath_bow_long_mithril",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -11072,7 +11081,10 @@
  "gunreloadwalk": {
   "0ea8583135b0": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "tall_boots",
    "war_belt"
   ]
@@ -11798,7 +11810,10 @@
  "gunshotwalk": {
   "b4ab389b4439": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "tall_boots",
    "war_belt"
   ]
@@ -17863,7 +17878,10 @@
   "e1ebcbcd4ca0": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -18016,13 +18034,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18118,7 +18134,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18291,7 +18306,10 @@
   "0fe657f1f248": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -18302,7 +18320,10 @@
   "07214498c4bf": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -18455,13 +18476,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18547,7 +18566,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18718,7 +18736,10 @@
   "6cebad3fe133": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -18728,7 +18749,10 @@
  "overhilt": {
   "4e7924254ee5": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -18861,13 +18885,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -18953,7 +18975,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19124,7 +19145,10 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -19279,13 +19303,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -19391,7 +19413,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19530,7 +19551,10 @@
   ],
   "a82e72645480": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "tall_boots",
    "war_belt"
@@ -19539,7 +19563,10 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "tall_boots",
    "war_belt"
@@ -19548,7 +19575,10 @@
  "overstaff": {
   "f4d144340e8e": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -19558,7 +19588,10 @@
  "overstaffwalk": {
   "9839a9be8b66": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -21050,7 +21083,10 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "slung_shield_tower_orcish",
    "tall_boots",
    "war_belt"
@@ -21879,7 +21915,10 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "slung_shield_tower_orcish",
    "tall_boots",
    "war_belt"
@@ -24542,7 +24581,10 @@
   "5bef58707b14": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -24695,13 +24737,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -24797,7 +24837,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24970,7 +25009,10 @@
   "635695872b6d": [
    "axe_dwarven",
    "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
    "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
    "tall_boots",
@@ -24980,8 +25022,14 @@
  "sidehaft": {
   "172d6134b0b5": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ],
   "d02d7ad1c8f4": [
@@ -25021,7 +25069,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -25132,13 +25179,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -25192,7 +25237,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -25225,7 +25269,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25355,7 +25398,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -25396,15 +25438,27 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ],
   "e414f8b9b042": [
@@ -25434,7 +25488,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -25535,13 +25588,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -25595,7 +25646,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -25628,7 +25678,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25769,7 +25818,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -25799,14 +25847,26 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
+   "tall_boots",
    "war_belt"
   ],
   "d5540f8c3f8c": [
@@ -25836,7 +25896,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -25957,13 +26016,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -26017,7 +26074,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -26070,7 +26126,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26181,7 +26236,6 @@
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -26211,21 +26265,39 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
+   "tall_boots",
    "war_belt"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
@@ -28101,7 +28173,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -28212,13 +28283,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -28272,7 +28341,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -28315,7 +28383,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -28457,7 +28524,6 @@
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -28486,24 +28552,42 @@
   ],
   "f604f3d84f54": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ],
   "f411c9010aff": [
@@ -28543,7 +28627,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -28654,13 +28737,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -28714,7 +28795,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -28747,7 +28827,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -28877,7 +28956,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -28918,15 +28996,27 @@
  "thrusthaftwalk": {
   "566368949064": [
    "axe_dwarven",
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ],
   "7724d3fa8ddc": [
@@ -28956,7 +29046,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -29057,13 +29146,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -29117,7 +29204,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -29150,7 +29236,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -29291,7 +29376,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -29321,14 +29405,26 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
+   "tall_boots",
    "war_belt"
   ],
   "8571c14d273e": [
@@ -29358,7 +29454,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -29479,13 +29574,11 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -29539,7 +29632,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -29592,7 +29684,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -29703,7 +29794,6 @@
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -29733,21 +29823,39 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "brassiere",
+   "gauntlets_iron",
+   "gauntlets_silver",
+   "loincloth",
+   "pauldrons_leather",
    "scabbard_dagger_silver",
    "slung_shield_tower_orcish",
+   "tall_boots",
    "war_belt"
   ]
  },

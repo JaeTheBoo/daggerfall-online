@@ -3689,7 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
-   "long_skirt_drape"
+   "crossbow_mithril",
+   "long_skirt_drape",
+   "top"
   ]
  },
  "bowwalk": {
@@ -5256,7 +5258,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "bracewalk": {
@@ -6834,7 +6837,9 @@
  },
  "castwalk": {
   "c9f212f442d5": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "sheath_bow_long_mithril",
+   "top"
   ]
  },
  "charm": {
@@ -11238,7 +11243,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "gunrun": {
@@ -11973,7 +11979,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "gunwalk": {
@@ -18359,7 +18366,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -18539,7 +18545,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -18563,17 +18568,22 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18959,7 +18969,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -18995,7 +19004,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "overhilt": {
@@ -19373,7 +19383,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -19397,17 +19406,21 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19634,7 +19647,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -19792,7 +19804,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -19818,17 +19829,21 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "overstaff": {
   "f6051122d146": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "parry": {
@@ -21339,7 +21354,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "pistolrun": {
@@ -22176,7 +22192,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "pistolwalk": {
@@ -25105,7 +25122,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -25285,7 +25301,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -25309,12 +25324,16 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "sidehaft": {
@@ -25702,7 +25721,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -25736,12 +25754,14 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sidehilt": {
@@ -26119,7 +26139,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -26143,17 +26162,21 @@
    "wrap_plated"
   ],
   "e3f176735051": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26380,7 +26403,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -26538,7 +26560,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -26564,17 +26585,21 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "sit": {
@@ -28445,7 +28470,9 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28673,7 +28700,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -28853,7 +28879,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -28879,12 +28904,15 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29270,7 +29298,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -29306,7 +29333,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "thrusthilt": {
@@ -29684,7 +29712,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -29708,14 +29735,22 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "top"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "long_skirt_drape",
+   "top"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29937,12 +29972,10 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -30100,7 +30133,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -30125,13 +30157,23 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "long_skirt_drape",
+   "mace_adamantium",
+   "top"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "long_skirt_drape",
+   "top"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "long_skirt_drape",
+   "top"
+  ]
  },
  "twinguard": {
   "418f17242985": [
