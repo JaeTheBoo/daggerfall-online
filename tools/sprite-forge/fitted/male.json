@@ -29240,10 +29240,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "wrap_plated"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "wrap_plated"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29642,18 +29646,23 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "wrap_plated"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "wrap_plated"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "wrap_plated"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
