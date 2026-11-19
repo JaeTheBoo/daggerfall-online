@@ -3631,6 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow_long_adamantium",
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -5174,6 +5176,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -6724,6 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "greaves_orcish",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_mithril",
    "wrap_plated"
   ]
  },
@@ -11058,6 +11064,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -11781,6 +11788,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -17842,6 +17850,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ],
   "eb7f144f99a9": [
@@ -18015,7 +18025,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18074,7 +18083,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -18270,11 +18278,15 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ],
   "ba613f80093f": [
@@ -18448,7 +18460,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18676,7 +18687,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -18691,11 +18701,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "greaves_orcish",
    "wrap_plated"
   ],
   "c6ad72205bf1": [
@@ -18848,7 +18861,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19092,6 +19104,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -19266,7 +19279,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19334,7 +19346,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -19497,21 +19508,27 @@
    "wrap_drape"
   ],
   "a82e72645480": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -20999,6 +21016,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -21824,6 +21842,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -24482,6 +24501,8 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ],
   "c27d47649a7a": [
@@ -24655,7 +24676,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -24714,7 +24734,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -24910,11 +24929,15 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ],
   "d02d7ad1c8f4": [
@@ -25088,7 +25111,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25316,7 +25338,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -25331,11 +25352,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "greaves_orcish",
    "wrap_plated"
   ],
   "e414f8b9b042": [
@@ -25488,7 +25512,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25732,11 +25755,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ],
   "d5540f8c3f8c": [
@@ -25909,7 +25935,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25977,7 +26002,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -26142,16 +26166,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
@@ -28161,7 +28189,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -28220,7 +28247,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -28414,16 +28440,22 @@
    "wrap_drape"
   ],
   "f604f3d84f54": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ],
   "f411c9010aff": [
@@ -28597,7 +28629,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -28825,7 +28856,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -28840,11 +28870,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "greaves_orcish",
+   "warhammer_adamantium",
    "wrap_plated"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "greaves_orcish",
    "wrap_plated"
   ],
   "7724d3fa8ddc": [
@@ -28997,7 +29030,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -29241,11 +29273,14 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ],
   "8571c14d273e": [
@@ -29418,7 +29453,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -29486,7 +29520,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -29651,16 +29684,20 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "greaves_orcish",
+   "mace_steel",
    "wrap_plated"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "greaves_orcish",
    "wrap_plated"
   ]
  },
