@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "bowwalk": {
@@ -6724,7 +6725,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "sheath_bow_long_steel",
+   "slung_shield_buckler_ebony"
   ]
  },
  "charm": {
@@ -17842,7 +17845,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18180,7 +18184,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -18270,12 +18273,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18603,7 +18608,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -18691,12 +18695,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19003,7 +19009,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -19092,7 +19097,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "overpair": {
@@ -19507,12 +19513,14 @@
  },
  "overstaff": {
   "f4d144340e8e": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "parry": {
@@ -20999,7 +21007,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21833,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24492,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24820,7 +24831,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -24910,12 +24920,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25243,7 +25255,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -25331,12 +25342,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25643,7 +25656,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -25732,7 +25744,8 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "sidepair": {
@@ -26147,12 +26160,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "sit": {
@@ -28326,7 +28341,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -28414,17 +28428,20 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28752,7 +28769,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -28840,12 +28856,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29152,7 +29170,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -29241,7 +29258,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "thrustpair": {
@@ -29656,12 +29674,14 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "mage_robes_drape"
+   "mage_robes_drape",
+   "slung_shield_buckler_ebony"
   ]
  },
  "twinguard": {

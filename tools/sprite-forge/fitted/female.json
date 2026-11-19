@@ -3691,6 +3691,7 @@
   "c59c772f4648": [
    "bow",
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "slung_shield_tower_dwarven"
   ]
@@ -5260,6 +5261,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ]
@@ -6840,6 +6842,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "sheath_staff_daedric",
@@ -11248,6 +11251,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid"
   ]
  },
@@ -11984,6 +11988,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid"
   ]
  },
@@ -18315,7 +18320,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -18572,6 +18576,7 @@
   ],
   "8f6c7e0819a5": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -18580,6 +18585,7 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -18588,6 +18594,7 @@
  "overhaft": {
   "04341cc1f228": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -18763,7 +18770,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -19010,6 +19016,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -19166,7 +19173,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -19412,6 +19418,7 @@
   ],
   "ef2ff904038b": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -19420,6 +19427,7 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -19428,6 +19436,7 @@
  "overpair": {
   "02fa662b0db9": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ],
@@ -19601,7 +19610,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -19839,6 +19847,7 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ]
@@ -19846,6 +19855,7 @@
  "overstaff": {
   "f6051122d146": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -19854,6 +19864,7 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -21368,6 +21379,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -22208,6 +22220,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -25084,7 +25097,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -25341,6 +25353,7 @@
   ],
   "9efcd7cca05c": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -25349,6 +25362,7 @@
  "side1hwalk": {
   "258d3a70837a": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -25526,7 +25540,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -25771,6 +25784,7 @@
   ],
   "d3b504723ad2": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -25779,6 +25793,7 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -25935,7 +25950,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -26181,6 +26195,7 @@
   ],
   "e3f176735051": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -26189,6 +26204,7 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -26197,6 +26213,7 @@
  "sidepair": {
   "34a7991f1a95": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ],
@@ -26370,7 +26387,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -26608,6 +26624,7 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ]
@@ -26615,6 +26632,7 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -26623,6 +26641,7 @@
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -28497,6 +28516,7 @@
  "thrust1h": {
   "a9125fbf208c": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -28672,7 +28692,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -28931,6 +28950,7 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -28939,6 +28959,7 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -29114,7 +29135,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -29361,6 +29381,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -29517,7 +29538,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -29763,6 +29783,7 @@
   ],
   "b91cf0bd36cd": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -29771,6 +29792,7 @@
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -29779,6 +29801,7 @@
  "thrustpair": {
   "39919256afd2": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ],
@@ -29952,7 +29975,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
@@ -30190,6 +30212,7 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l"
   ]
@@ -30197,6 +30220,7 @@
  "thruststaff": {
   "a3520abe6ef8": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
@@ -30205,6 +30229,7 @@
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "cuirass_chain",
+   "greaves_thieves",
    "hair_braid",
    "scabbard_dagger_ebony_l",
    "slung_shield_tower_dwarven"
