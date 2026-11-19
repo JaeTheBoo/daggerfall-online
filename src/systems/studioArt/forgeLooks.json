@@ -272480,6 +272480,39 @@
        55,
        108
       ]
+     },
+     "thrust1h": {
+      "cell": [
+       126,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       123,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       123,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       77,
+       109
+      ]
      }
     },
     "slung_shield_kite_daedric": {
@@ -275917,6 +275950,28 @@
        119
       ]
      },
+     "sidestaff": {
+      "cell": [
+       193,
+       133
+      ],
+      "frames": 9,
+      "root": [
+       116,
+       124
+      ]
+     },
+     "sidestaffwalk": {
+      "cell": [
+       156,
+       130
+      ],
+      "frames": 9,
+      "root": [
+       88,
+       125
+      ]
+     },
      "spell": {
       "cell": [
        151,
@@ -275948,6 +276003,28 @@
       "root": [
        81,
        112
+      ]
+     },
+     "thruststaff": {
+      "cell": [
+       247,
+       134
+      ],
+      "frames": 9,
+      "root": [
+       147,
+       124
+      ]
+     },
+     "thruststaffwalk": {
+      "cell": [
+       169,
+       130
+      ],
+      "frames": 9,
+      "root": [
+       100,
+       125
       ]
      },
      "walk_staff": {
@@ -319461,6 +319538,8 @@
      "sidehilt",
      "thrusthilt",
      "overstaff",
+     "sidestaff",
+     "thruststaff",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -319489,11 +319568,16 @@
      "bowrun",
      "over1hwalk",
      "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
      "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
      "sidehiltwalk",
+     "thrusthiltwalk",
      "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "pistolshotwalk",
@@ -321076,11 +321160,15 @@
      "chop",
      "swing2h",
      "overstaff",
+     "sidestaff",
+     "thruststaff",
      "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "overstaffwalk"
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk"
     ],
     "staff_daedric": [
      "walk_staff",

@@ -26179,13 +26179,17 @@
  "sidestaff": {
   "fdba4ec52165": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium",
+   "staff_adamantium"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium",
+   "staff_adamantium"
   ]
  },
  "sit": {
@@ -28366,7 +28370,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -28447,19 +28450,22 @@
   ],
   "f604f3d84f54": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28794,7 +28800,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -28875,13 +28880,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29195,7 +29202,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -29277,7 +29283,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrustpair": {
@@ -29694,13 +29701,17 @@
  "thruststaff": {
   "6d24887e70bc": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium",
+   "staff_adamantium"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "greaves_brotherhood",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_kite_adamantium",
+   "staff_adamantium"
   ]
  },
  "twinguard": {
