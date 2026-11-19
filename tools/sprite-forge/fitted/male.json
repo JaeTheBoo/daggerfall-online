@@ -21846,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "formal_cloak_plated",
    "sheath_dagger_adamantium_l",
    "slung_shield_round_ebony"
   ]
@@ -24505,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "formal_cloak_plated",
    "sheath_dagger_adamantium_l",
    "slung_shield_round_ebony",
    "sword_dwarven"
@@ -24641,7 +24643,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -24933,6 +24934,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "formal_cloak_plated",
    "sheath_dagger_adamantium_l",
    "slung_shield_round_ebony",
    "sword_dwarven"
@@ -26170,6 +26172,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "formal_cloak_plated",
    "mace_ebony_l",
    "sheath_dagger_adamantium_l",
    "sword_dwarven"
@@ -26177,12 +26180,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "formal_cloak_plated",
    "sheath_dagger_adamantium_l",
    "slung_shield_round_ebony"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "formal_cloak_plated",
    "sheath_dagger_adamantium_l",
    "slung_shield_round_ebony"
   ]

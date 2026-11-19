@@ -212143,12 +212143,12 @@
      },
      "side1h": {
       "cell": [
-       93,
+       105,
        112
       ],
       "frames": 9,
       "root": [
-       45,
+       59,
        108
       ]
      },
@@ -300405,6 +300405,7 @@
      "sidepair",
      "thrustpair",
      "overstaff",
+     "sidestaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -300450,14 +300451,18 @@
      "bowwalk",
      "bowrun",
      "over1hwalk",
+     "side1hwalk",
      "overhaftwalk",
      "overhiltwalk",
      "overpairwalk",
+     "sidepairwalk",
      "overstaffwalk",
+     "sidestaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
      "gunreloadwalk",
+     "pistolshotwalk",
      "pistolreloadwalk",
      "braceshotwalk",
      "walk_bow",
