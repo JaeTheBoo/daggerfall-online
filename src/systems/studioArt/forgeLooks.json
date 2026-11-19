@@ -57305,6 +57305,61 @@
        55,
        109
       ]
+     },
+     "sidepair": {
+      "cell": [
+       100,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       55,
+       110
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       122,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       74,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       119,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       74,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       119,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       74,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       121,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       74,
+       110
+      ]
      }
     },
     "greaves_orcish": {
@@ -82955,13 +83010,13 @@
      },
      "overpair": {
       "cell": [
-       109,
-       156
+       96,
+       121
       ],
       "frames": 9,
       "root": [
-       69,
-       152
+       51,
+       117
       ]
      },
      "run": {
@@ -82977,23 +83032,34 @@
      },
      "sidepair": {
       "cell": [
-       145,
-       132
-      ],
-      "frames": 9,
-      "root": [
-       84,
-       128
-      ]
-     },
-     "thrustpair": {
-      "cell": [
-       149,
+       139,
        114
       ],
       "frames": 9,
       "root": [
-       92,
+       87,
+       110
+      ]
+     },
+     "sidepairwalk": {
+      "cell": [
+       107,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       111
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       152,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       98,
        110
       ]
      },
@@ -144459,6 +144525,8 @@
      "sidepair",
      "thrustpair",
      "overstaff",
+     "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -144505,11 +144573,19 @@
      "bowrun",
      "over1hwalk",
      "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
      "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
      "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
      "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -149573,6 +149649,9 @@
      "jump"
     ],
     "mace_daedric_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -149580,9 +149659,9 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "overpair",
-     "sidepair",
-     "thrustpair"
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "mace_dwarven": [
      "walk",
