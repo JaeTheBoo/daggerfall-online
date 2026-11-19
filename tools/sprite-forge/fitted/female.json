@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -18198,7 +18203,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -18568,18 +18572,21 @@
   ],
   "8f6c7e0819a5": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "6ed93e85a443": [
@@ -18642,7 +18649,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -19002,6 +19008,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -19055,7 +19062,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -19404,18 +19410,21 @@
   ],
   "ef2ff904038b": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "846d5dc1fb1d": [
@@ -19467,7 +19476,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -19827,19 +19835,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "anticlere_surcoat_plated",
-   "priest_robes"
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "anticlere_surcoat_plated",
-   "priest_robes"
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
   ]
  },
  "parry": {
@@ -21351,6 +21364,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -22189,6 +22203,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -24952,7 +24967,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -25322,12 +25336,14 @@
   ],
   "9efcd7cca05c": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -25392,7 +25408,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -25750,12 +25765,14 @@
   ],
   "d3b504723ad2": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -25809,7 +25826,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -26158,18 +26174,21 @@
   ],
   "e3f176735051": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "3ecba43b0310": [
@@ -26221,7 +26240,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -26581,19 +26599,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "anticlere_surcoat_plated",
-   "priest_robes"
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "anticlere_surcoat_plated",
-   "priest_robes"
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
   ]
  },
  "sit": {
@@ -28465,6 +28488,7 @@
  "thrust1h": {
   "a9125fbf208c": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "ce0c57aaa06f": [
@@ -28527,7 +28551,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -28899,12 +28922,14 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "946d3d094614": [
@@ -28967,7 +28992,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -29327,6 +29351,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
@@ -29380,7 +29405,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -29729,18 +29753,21 @@
   ],
   "b91cf0bd36cd": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ],
   "ba269b067388": [
@@ -29792,7 +29819,6 @@
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -30152,14 +30178,25 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "anticlere_surcoat_plated",
+   "cuirass_adamantium",
    "priest_robes"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "anticlere_surcoat_plated",
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "anticlere_surcoat_plated",
+   "cuirass_adamantium",
+   "priest_robes",
+   "staff_elven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
