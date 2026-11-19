@@ -3632,6 +3632,9 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -5178,6 +5181,9 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -6731,6 +6737,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -11068,6 +11077,9 @@
  "gunreloadwalk": {
   "0ea8583135b0": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -11794,6 +11806,9 @@
  "gunshotwalk": {
   "b4ab389b4439": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -17858,6 +17873,9 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -17920,7 +17938,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -18004,7 +18021,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -18017,7 +18033,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -18286,6 +18301,9 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -18294,6 +18312,9 @@
  "overhaft": {
   "07214498c4bf": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -18356,7 +18377,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -18440,7 +18460,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -18453,7 +18472,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -18710,6 +18728,9 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -18718,6 +18739,9 @@
  "overhilt": {
   "4e7924254ee5": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -18769,7 +18793,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -18843,7 +18866,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -18856,7 +18878,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -19114,6 +19135,9 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -19167,7 +19191,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -19261,7 +19284,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -19274,7 +19296,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -19475,7 +19496,6 @@
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
-   "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
    "sword_l",
@@ -19519,22 +19539,33 @@
   ],
   "a82e72645480": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -19543,6 +19574,9 @@
  "overstaffwalk": {
   "9839a9be8b66": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -21033,6 +21067,9 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -21861,6 +21898,9 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -24522,6 +24562,9 @@
  "side1h": {
   "5bef58707b14": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -24584,7 +24627,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -24668,7 +24710,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -24681,7 +24722,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -24950,6 +24990,9 @@
  "side1hwalk": {
   "635695872b6d": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -24958,6 +25001,9 @@
  "sidehaft": {
   "172d6134b0b5": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -25020,7 +25066,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -25104,7 +25149,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -25117,7 +25161,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -25374,6 +25417,9 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -25382,6 +25428,9 @@
  "sidehilt": {
   "bb678d9f62a5": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -25433,7 +25482,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -25507,7 +25555,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -25520,7 +25567,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -25778,6 +25824,9 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -25786,9 +25835,13 @@
  "sidepair": {
   "54d889cf31c9": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25837,7 +25890,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -25931,7 +25983,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -25944,7 +25995,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -26145,7 +26195,6 @@
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
-   "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
    "sword_l",
@@ -26191,14 +26240,21 @@
  "sidepairwalk": {
   "64cefebab717": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -26207,6 +26263,9 @@
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28105,7 +28164,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -28189,7 +28247,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -28202,7 +28259,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -28469,6 +28525,9 @@
   ],
   "f604f3d84f54": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28477,6 +28536,9 @@
  "thrust1hwalk": {
   "8a4c48404967": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28485,6 +28547,9 @@
  "thrusthaft": {
   "673a0ee670a5": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28547,7 +28612,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -28631,7 +28695,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -28644,7 +28707,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -28901,6 +28963,9 @@
  "thrusthaftwalk": {
   "566368949064": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28909,6 +28974,9 @@
  "thrusthilt": {
   "1813c97ca08e": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -28960,7 +29028,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -29034,7 +29101,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -29047,7 +29113,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -29305,6 +29370,9 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -29313,9 +29381,13 @@
  "thrustpair": {
   "54c82f857786": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29364,7 +29436,6 @@
    "casual_pants",
    "challenger_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -29458,7 +29529,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -29471,7 +29541,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -29672,7 +29741,6 @@
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
-   "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
    "sword_l",
@@ -29718,14 +29786,21 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
-   "shirt_short_v"
+   "shirt_short_v",
+   "sword_elven_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"
@@ -29734,6 +29809,9 @@
  "thruststaffwalk": {
   "da60e14705ca": [
    "champion_straps",
+   "coif_neck",
+   "gauntlets_chain",
+   "gauntlets_steel",
    "long_skirt_slit",
    "mage_robes",
    "shirt_short_v"

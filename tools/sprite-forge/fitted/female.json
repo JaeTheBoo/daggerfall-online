@@ -25349,7 +25349,11 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehaft": {
@@ -25364,7 +25368,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -25412,7 +25415,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -25652,7 +25654,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -25696,7 +25697,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -25771,12 +25771,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehilt": {
@@ -25828,7 +25836,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -26058,7 +26065,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -26102,7 +26108,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -26178,17 +26183,26 @@
    "wrap_plated"
   ],
   "e3f176735051": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "sword_adamantium_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26238,7 +26252,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -26508,7 +26521,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -26545,7 +26557,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -26599,17 +26610,26 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "sword_adamantium_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "sit": {
@@ -28480,7 +28500,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28493,7 +28517,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -28541,7 +28564,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -28791,7 +28813,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -28835,7 +28856,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -28914,12 +28934,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28932,7 +28960,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -28980,7 +29007,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -29220,7 +29246,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -29264,7 +29289,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -29341,7 +29365,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
-   "kimono_drape"
+   "axe_iron",
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "thrusthilt": {
@@ -29393,7 +29421,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -29623,7 +29650,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -29667,7 +29693,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -29743,14 +29768,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
-   "kimono_drape"
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "sword_adamantium_l"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29799,7 +29837,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -29961,7 +29998,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -30070,7 +30106,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -30107,7 +30142,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -30160,13 +30194,28 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "sword_adamantium_l"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "coif_neck",
+   "kimono_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_kite_elven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
