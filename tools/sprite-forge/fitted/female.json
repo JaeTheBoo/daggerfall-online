@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18136,7 +18151,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -18212,7 +18226,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -18220,7 +18233,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -18427,7 +18439,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -18553,13 +18564,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18573,7 +18599,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -18639,7 +18664,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -18647,7 +18671,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -18854,7 +18877,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -18980,7 +19002,12 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19051,7 +19078,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19059,7 +19085,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -19256,7 +19281,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -19381,13 +19405,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19464,7 +19501,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -19476,7 +19512,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19484,7 +19519,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -19701,7 +19735,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -19797,13 +19830,26 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21358,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22196,10 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24862,7 +24914,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -24938,7 +24989,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24946,7 +24996,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25153,7 +25202,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -25279,10 +25327,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25298,7 +25356,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -25364,7 +25421,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25372,7 +25428,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25579,7 +25634,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -25703,10 +25757,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25777,7 +25841,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25785,7 +25848,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25982,7 +26044,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -26107,13 +26168,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26190,7 +26264,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -26202,7 +26275,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -26210,7 +26282,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -26427,7 +26498,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -26523,13 +26593,26 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28481,12 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28412,7 +28500,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -28488,7 +28575,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -28496,7 +28582,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -28703,7 +28788,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -28831,10 +28915,20 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28848,7 +28942,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -28914,7 +29007,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -28922,7 +29014,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -29129,7 +29220,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -29255,7 +29345,12 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "axe_orcish",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29326,7 +29421,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -29334,7 +29428,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -29531,7 +29624,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -29656,13 +29748,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29739,7 +29844,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -29751,7 +29855,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -29759,7 +29862,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -29976,7 +30078,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -30072,13 +30173,22 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "dagger_elven_l",
+   "day_gown_drape",
+   "evening_gown",
+   "scabbard_sword"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "scabbard_sword"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "scabbard_sword"
+  ]
  },
  "twinguard": {
   "418f17242985": [
