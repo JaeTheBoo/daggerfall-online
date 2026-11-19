@@ -3690,7 +3690,9 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "back_plate",
+   "boots_steel",
    "bow_short_iron",
+   "face_mages",
    "quiver",
    "short_skirt_plated"
   ]
@@ -5260,6 +5262,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -6839,6 +6843,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "quiver",
    "sheath_bow_short_adamantium",
    "short_skirt_plated"
@@ -11246,6 +11252,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -11982,6 +11990,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -18177,7 +18187,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -18258,7 +18267,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -18571,6 +18579,8 @@
   ],
   "8f6c7e0819a5": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -18578,6 +18588,8 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -18585,6 +18597,8 @@
  "overhaft": {
   "04341cc1f228": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ],
   "6ed93e85a443": [
@@ -18622,7 +18636,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -18693,7 +18706,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19007,6 +19019,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -19035,7 +19049,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -19106,7 +19119,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19409,18 +19421,24 @@
   ],
   "ef2ff904038b": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ],
@@ -19448,7 +19466,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -19539,7 +19556,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -19832,6 +19848,8 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -19839,12 +19857,16 @@
  "overstaff": {
   "f6051122d146": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -21357,6 +21379,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -22195,6 +22219,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -24933,7 +24959,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25014,7 +25039,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25327,6 +25351,8 @@
   ],
   "9efcd7cca05c": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -25334,6 +25360,8 @@
  "side1hwalk": {
   "258d3a70837a": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -25374,7 +25402,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25445,7 +25472,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -25757,12 +25783,16 @@
   ],
   "d3b504723ad2": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -25791,7 +25821,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25862,7 +25891,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26165,18 +26193,24 @@
   ],
   "e3f176735051": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ],
@@ -26204,7 +26238,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -26295,7 +26328,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -26588,6 +26620,8 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -26595,12 +26629,16 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -28473,6 +28511,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ],
@@ -28511,7 +28551,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -28592,7 +28631,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -28907,6 +28945,8 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -28914,6 +28954,8 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ],
   "946d3d094614": [
@@ -28951,7 +28993,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -29022,7 +29063,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -29336,6 +29376,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
@@ -29364,7 +29406,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -29435,7 +29476,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -29738,18 +29778,24 @@
   ],
   "b91cf0bd36cd": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ],
@@ -29777,7 +29823,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -29868,7 +29913,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -30161,6 +30205,8 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "mace_mithril",
    "short_skirt_plated"
   ]
@@ -30168,12 +30214,16 @@
  "thruststaff": {
   "a3520abe6ef8": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "back_plate",
+   "boots_steel",
+   "face_mages",
    "short_skirt_plated"
   ]
  },
