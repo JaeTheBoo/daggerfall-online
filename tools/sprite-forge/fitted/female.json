@@ -3689,6 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "back_plate",
+   "bow_short_iron",
+   "quiver",
    "short_skirt_plated"
   ]
  },
@@ -5256,6 +5259,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -6834,6 +6838,9 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "back_plate",
+   "quiver",
+   "sheath_bow_short_adamantium",
    "short_skirt_plated"
   ]
  },
@@ -11238,6 +11245,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -11973,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -18149,7 +18158,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -18366,7 +18374,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -18563,16 +18570,21 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "back_plate",
    "short_skirt_plated"
   ],
   "6ed93e85a443": [
@@ -18591,7 +18603,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -18995,6 +19006,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -19004,7 +19016,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -19397,16 +19408,20 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ],
   "846d5dc1fb1d": [
@@ -19414,7 +19429,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -19647,7 +19661,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -19818,16 +19831,20 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -21339,6 +21356,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -22176,6 +22194,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -24895,7 +24914,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -25112,7 +25130,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -25309,11 +25326,15 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
@@ -25334,7 +25355,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -25736,11 +25756,13 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -25750,7 +25772,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -26143,16 +26164,20 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ],
   "3ecba43b0310": [
@@ -26160,7 +26185,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -26393,7 +26417,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -26564,16 +26587,20 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -28445,6 +28472,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ],
   "ce0c57aaa06f": [
@@ -28463,7 +28492,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -28680,7 +28708,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -28879,11 +28906,14 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "back_plate",
+   "mace_mithril",
    "short_skirt_plated"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "back_plate",
    "short_skirt_plated"
   ],
   "946d3d094614": [
@@ -28902,7 +28932,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -29306,6 +29335,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
@@ -29315,7 +29345,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -29708,20 +29737,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "back_plate",
    "short_skirt_plated"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "back_plate",
+   "short_skirt_plated"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "back_plate",
+   "mace_mithril",
+   "short_skirt_plated"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -29954,7 +29990,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -30060,7 +30095,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -30125,13 +30159,23 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "back_plate",
+   "mace_mithril",
+   "short_skirt_plated"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "back_plate",
+   "short_skirt_plated"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "back_plate",
+   "short_skirt_plated"
+  ]
  },
  "twinguard": {
   "418f17242985": [
