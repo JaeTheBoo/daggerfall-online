@@ -3689,7 +3689,11 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "crossbow_dwarven",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "bowwalk": {
@@ -5256,7 +5260,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "bracewalk": {
@@ -6834,7 +6841,11 @@
  },
  "castwalk": {
   "c9f212f442d5": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "sheath_bow_long_dwarven"
   ]
  },
  "charm": {
@@ -11238,7 +11249,11 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "thunderlock_gilded"
   ]
  },
  "gunrun": {
@@ -11973,7 +11988,11 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "thunderlock_gilded"
   ]
  },
  "gunwalk": {
@@ -18165,7 +18184,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -18286,7 +18304,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -18330,7 +18347,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -18363,7 +18379,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -18563,17 +18578,28 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18607,7 +18633,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -18728,7 +18753,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -18772,7 +18796,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -18995,7 +19018,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "overhilt": {
@@ -19020,7 +19046,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -19131,7 +19156,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -19175,7 +19199,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -19397,17 +19420,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19430,7 +19463,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -19561,7 +19593,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -19605,7 +19636,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -19642,7 +19672,6 @@
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
-   "mace_elven",
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
@@ -19818,17 +19847,27 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "overstaff": {
   "f6051122d146": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "parry": {
@@ -21339,7 +21378,10 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "pistolrun": {
@@ -22176,7 +22218,10 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "pistolwalk": {
@@ -24911,7 +24956,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -25032,7 +25076,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -25076,7 +25119,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -25109,7 +25151,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -25309,12 +25350,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "sidehaft": {
@@ -25350,7 +25399,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -25471,7 +25519,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -25515,7 +25562,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -25736,12 +25782,18 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sidehilt": {
@@ -25766,7 +25818,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -25877,7 +25928,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -25921,7 +25971,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -26143,17 +26192,27 @@
    "wrap_plated"
   ],
   "e3f176735051": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26176,7 +26235,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -26307,7 +26365,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -26351,7 +26408,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -26388,7 +26444,6 @@
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
-   "mace_elven",
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
@@ -26564,17 +26619,27 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "sit": {
@@ -28445,7 +28510,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28479,7 +28548,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -28600,7 +28668,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -28644,7 +28711,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -28677,7 +28743,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -28879,12 +28944,19 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28918,7 +28990,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -29039,7 +29110,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -29083,7 +29153,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -29306,7 +29375,10 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "thrusthilt": {
@@ -29331,7 +29403,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -29442,7 +29513,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -29486,7 +29556,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -29708,14 +29777,28 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
-   "formal_eodoric_plated"
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29737,7 +29820,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -29850,7 +29932,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -29869,7 +29950,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -29913,7 +29993,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -29950,7 +30029,6 @@
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
-   "mace_elven",
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
@@ -30125,13 +30203,29 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned",
+   "mace_elven"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_mages",
+   "formal_eodoric_plated",
+   "gauntlets_steel",
+   "helm_horned"
+  ]
  },
  "twinguard": {
   "418f17242985": [
