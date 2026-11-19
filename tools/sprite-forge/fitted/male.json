@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow_long_dwarven",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_dagger_elven"
   ]
  },
  "charm": {
@@ -17847,6 +17850,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ],
@@ -17931,7 +17935,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -18275,6 +18278,7 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -18282,7 +18286,8 @@
  "overhaft": {
   "07214498c4bf": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18687,7 +18692,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -18698,7 +18702,8 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ]
  },
  "overhilt": {
@@ -19175,7 +19180,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -19504,12 +19508,14 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -24495,6 +24501,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ],
@@ -24579,7 +24586,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -24923,6 +24929,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -24930,7 +24937,8 @@
  "sidehaft": {
   "172d6134b0b5": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25335,7 +25343,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -25346,7 +25353,8 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ]
  },
  "sidehilt": {
@@ -25753,6 +25761,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ],
@@ -25827,7 +25836,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -26158,6 +26166,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -28090,7 +28099,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -28432,12 +28440,14 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
@@ -28445,7 +28455,8 @@
  "thrusthaft": {
   "673a0ee670a5": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28850,7 +28861,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -28861,7 +28871,8 @@
  "thrusthaftwalk": {
   "566368949064": [
    "long_skirt_slit_plated",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ]
  },
  "thrusthilt": {
@@ -29268,6 +29279,7 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ],
@@ -29342,7 +29354,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -29673,6 +29684,7 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "dagger_daedric",
    "long_skirt_slit_plated",
    "pauldrons_orcish"
   ]
