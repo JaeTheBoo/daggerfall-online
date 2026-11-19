@@ -25361,12 +25361,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ],
@@ -25454,7 +25456,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -25763,12 +25764,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "face_brotherhood",
    "reversible_tunic_drape"
   ],
   "d5540f8c3f8c": [
@@ -25875,7 +25878,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26174,11 +26176,13 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "face_brotherhood",
    "reversible_tunic_drape"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric",
    "staff_daedric"
@@ -26186,6 +26190,7 @@
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric",
    "staff_daedric"
@@ -28131,7 +28136,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -28449,18 +28453,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ],
@@ -28559,7 +28566,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -28877,12 +28883,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ],
@@ -28970,7 +28978,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -29279,12 +29286,14 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "face_brotherhood",
    "reversible_tunic_drape"
   ],
   "8571c14d273e": [
@@ -29391,7 +29400,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -29690,11 +29698,13 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "face_brotherhood",
    "reversible_tunic_drape"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric",
    "staff_daedric"
@@ -29702,6 +29712,7 @@
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "face_brotherhood",
    "reversible_tunic_drape",
    "slung_shield_kite_daedric",
    "staff_daedric"

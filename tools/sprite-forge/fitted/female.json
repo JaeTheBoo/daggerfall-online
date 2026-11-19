@@ -25606,7 +25606,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25780,6 +25779,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -25787,6 +25787,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -26014,7 +26015,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26188,6 +26188,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -26196,6 +26197,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -26204,6 +26206,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -26470,7 +26473,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26615,6 +26617,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -26623,6 +26626,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -26630,6 +26634,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -28503,6 +28508,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -28760,7 +28766,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -28937,6 +28942,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -28945,6 +28951,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -29191,7 +29198,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -29367,6 +29373,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep"
@@ -29594,7 +29601,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -29768,6 +29774,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -29776,6 +29783,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -29784,6 +29792,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -30050,7 +30059,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -30195,6 +30203,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "pauldrons_ebony",
    "plain_robes_hooded_drape",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
@@ -30203,12 +30212,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "sheath_dagger_adamantium_l"
+   "pauldrons_ebony",
+   "plain_robes_hooded_drape",
+   "sheath_dagger_adamantium_l",
+   "shirt_long_deep"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "sheath_dagger_adamantium_l"
+   "pauldrons_ebony",
+   "plain_robes_hooded_drape",
+   "sheath_dagger_adamantium_l",
+   "shirt_long_deep"
   ]
  },
  "twinguard": {
