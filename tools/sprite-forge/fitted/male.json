@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "pauldrons_fighters",
    "plain_robes_plated"
   ]
  },
@@ -5174,7 +5175,9 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "charm": {
@@ -11058,6 +11063,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "pauldrons_fighters",
    "plain_robes_plated"
   ]
  },
@@ -11781,6 +11787,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "pauldrons_fighters",
    "plain_robes_plated"
   ]
  },
@@ -17842,7 +17849,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18093,7 +18102,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18125,7 +18133,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -18270,12 +18277,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18516,7 +18527,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18548,7 +18558,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -18691,12 +18700,16 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18916,7 +18929,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18948,7 +18960,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -19092,7 +19103,9 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overpair": {
@@ -19178,7 +19191,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -19354,7 +19366,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19386,7 +19397,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -19497,22 +19507,32 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "parry": {
@@ -20999,7 +21019,9 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21846,9 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24506,9 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24733,7 +24759,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -24765,7 +24790,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -24910,12 +24934,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25156,7 +25184,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25188,7 +25215,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -25331,12 +25357,16 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25556,7 +25586,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25588,7 +25617,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -25732,12 +25760,17 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25821,7 +25854,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -25997,7 +26029,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26029,7 +26060,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -26142,17 +26172,24 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "sit": {
@@ -28239,7 +28276,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -28271,7 +28307,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -28414,17 +28449,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28665,7 +28706,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -28697,7 +28737,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -28840,12 +28879,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29065,7 +29108,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -29097,7 +29139,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -29241,12 +29282,17 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29330,7 +29376,6 @@
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
-   "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
@@ -29506,7 +29551,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -29538,7 +29582,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -29651,17 +29694,24 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "plain_robes_plated"
+   "dagger_mithril_l",
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "plain_robes_plated"
+   "pauldrons_fighters",
+   "plain_robes_plated",
+   "scabbard_dagger_dwarven_l"
   ]
  },
  "twinguard": {

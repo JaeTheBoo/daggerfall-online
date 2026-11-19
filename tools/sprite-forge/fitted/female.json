@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -5257,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -6836,6 +6838,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -11241,6 +11244,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -11977,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -18172,7 +18177,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -18565,6 +18569,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -18573,6 +18578,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -18581,6 +18587,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -18619,7 +18626,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -19003,6 +19009,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -19032,7 +19039,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -19405,6 +19411,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -19412,6 +19419,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -19419,6 +19427,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -19448,7 +19457,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -19830,6 +19838,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -19839,6 +19848,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -19846,6 +19856,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -21359,6 +21370,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -22197,6 +22209,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_orcish",
    "mage_robes",
    "strapless_dress_plated"
   ]
@@ -24935,7 +24948,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -25328,6 +25340,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -25336,6 +25349,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -25377,7 +25391,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -25759,6 +25772,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -25766,6 +25780,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -25795,7 +25810,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -26168,6 +26182,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -26175,6 +26190,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -26182,6 +26198,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -26211,7 +26228,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -26593,6 +26609,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -26602,6 +26619,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -26609,6 +26627,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -28482,6 +28501,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -28521,7 +28541,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -28916,6 +28935,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_orcish",
    "dagger_elven",
    "mage_robes",
    "scabbard_dagger_elven",
@@ -28924,6 +28944,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -28962,7 +28983,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -29346,6 +29366,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -29375,7 +29396,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -29748,6 +29768,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -29755,6 +29776,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_orcish",
    "mage_robes",
    "scabbard_dagger_elven",
    "strapless_dress_plated"
@@ -29762,6 +29784,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -29791,7 +29814,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -30173,6 +30195,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_orcish",
    "dagger_elven",
    "dagger_orcish_l",
    "mage_robes",
@@ -30182,12 +30205,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "scabbard_dagger_elven"
+   "boots_orcish",
+   "mage_robes",
+   "scabbard_dagger_elven",
+   "strapless_dress_plated"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "scabbard_dagger_elven"
+   "boots_orcish",
+   "mage_robes",
+   "scabbard_dagger_elven",
+   "strapless_dress_plated"
   ]
  },
  "twinguard": {
