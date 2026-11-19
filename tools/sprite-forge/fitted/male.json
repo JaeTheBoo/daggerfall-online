@@ -3630,7 +3630,9 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "mage_loincloth_plated"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5173,9 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "mage_loincloth_plated"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6723,9 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "mage_loincloth_plated"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11057,9 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "mage_loincloth_plated"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11780,9 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "mage_loincloth_plated"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17841,9 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "mage_loincloth_plated"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18067,7 +18079,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -18258,10 +18269,14 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "mage_loincloth_plated"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "mage_loincloth_plated"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18487,7 +18502,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -18676,10 +18690,14 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "mage_loincloth_plated"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "mage_loincloth_plated"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18884,7 +18902,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -19074,7 +19091,9 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "mage_loincloth_plated"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19321,7 +19340,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -19478,16 +19496,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "mage_loincloth_plated"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "mage_loincloth_plated"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "mage_loincloth_plated"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "mage_loincloth_plated"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +20998,9 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "mage_loincloth_plated"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21823,9 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "mage_loincloth_plated"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24481,9 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "mage_loincloth_plated"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24687,7 +24719,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -24878,10 +24909,14 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "mage_loincloth_plated"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "mage_loincloth_plated"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25107,7 +25142,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25296,10 +25330,14 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "mage_loincloth_plated"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "mage_loincloth_plated"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25504,7 +25542,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -25694,10 +25731,14 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "mage_loincloth_plated"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "mage_loincloth_plated"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25942,7 +25983,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26101,13 +26141,19 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "mage_loincloth_plated"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "mage_loincloth_plated"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "mage_loincloth_plated"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28179,7 +28225,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -28368,13 +28413,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "mage_loincloth_plated"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "mage_loincloth_plated"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "mage_loincloth_plated"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28600,7 +28651,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -28789,10 +28839,14 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "mage_loincloth_plated"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "mage_loincloth_plated"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28997,7 +29051,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -29187,10 +29240,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "mage_loincloth_plated"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "mage_loincloth_plated"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29435,7 +29492,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -29594,13 +29650,19 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "mage_loincloth_plated"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "mage_loincloth_plated"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "mage_loincloth_plated"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
