@@ -3632,6 +3632,7 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -5177,6 +5178,7 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l"
   ]
  },
@@ -6728,6 +6730,7 @@
  "castwalk": {
   "ceccdf27ef08": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -11063,7 +11066,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "gauntlets_thieves"
   ]
  },
  "gunrun": {
@@ -11786,7 +11790,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "gauntlets_thieves"
   ]
  },
  "gunwalk": {
@@ -17848,6 +17853,7 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -18008,7 +18014,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18276,6 +18281,7 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -18284,6 +18290,7 @@
  "overhaft": {
   "07214498c4bf": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ],
@@ -18443,7 +18450,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18700,6 +18706,7 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -18707,6 +18714,7 @@
  "overhilt": {
   "4e7924254ee5": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -18846,7 +18854,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19103,6 +19110,7 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -19264,7 +19272,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19508,6 +19515,7 @@
   ],
   "a82e72645480": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -19516,6 +19524,7 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -19524,6 +19533,7 @@
  "overstaff": {
   "f4d144340e8e": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -19531,6 +19541,7 @@
  "overstaffwalk": {
   "9839a9be8b66": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -21020,6 +21031,7 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -21847,6 +21859,7 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -24507,6 +24520,7 @@
  "side1h": {
   "5bef58707b14": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -24667,7 +24681,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24935,6 +24948,7 @@
  "side1hwalk": {
   "635695872b6d": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -24943,6 +24957,7 @@
  "sidehaft": {
   "172d6134b0b5": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ],
@@ -25102,7 +25117,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25359,6 +25373,7 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -25366,6 +25381,7 @@
  "sidehilt": {
   "bb678d9f62a5": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -25505,7 +25521,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25762,6 +25777,7 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -25770,6 +25786,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -25929,7 +25946,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26175,6 +26191,7 @@
  "sidepairwalk": {
   "64cefebab717": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -26183,6 +26200,7 @@
  "sidestaff": {
   "fdba4ec52165": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -26190,6 +26208,7 @@
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -28185,7 +28204,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -28451,6 +28469,7 @@
   ],
   "f604f3d84f54": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -28459,6 +28478,7 @@
  "thrust1hwalk": {
   "8a4c48404967": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -28467,6 +28487,7 @@
  "thrusthaft": {
   "673a0ee670a5": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ],
@@ -28626,7 +28647,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -28883,12 +28903,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -29006,7 +29029,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -29029,7 +29051,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -29285,6 +29306,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -29292,6 +29315,8 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -29429,7 +29454,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -29452,7 +29476,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -29697,6 +29720,8 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -29704,12 +29729,16 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "formal_cloak_skirted",
+   "gauntlets_thieves",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
