@@ -264876,6 +264876,17 @@
        122
       ]
      },
+     "castwalk": {
+      "cell": [
+       112,
+       128
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       123
+      ]
+     },
      "climb": {
       "cell": [
        99,
@@ -272100,6 +272111,61 @@
       "root": [
        112,
        34
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       83,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       108
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       83,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       108
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       112,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       109
       ]
      }
     },
@@ -315101,6 +315167,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolrun",
      "bracerun",
@@ -315115,11 +315183,10 @@
      "mantle",
      "vault",
      "cast",
-     "benchidle",
-     "benchdrive",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "castwalk"
     ],
     "sheath_crossbow_silver": [
      "walk",
@@ -316638,6 +316705,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolrun",
      "bracerun",
@@ -316652,11 +316721,10 @@
      "mantle",
      "vault",
      "cast",
-     "benchidle",
-     "benchdrive",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "castwalk"
     ],
     "sheath_staff_dwarven": [
      "walk",
@@ -318996,9 +319064,23 @@
      "spell",
      "death",
      "fallen",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolready",
      "pistolwalk",
@@ -319017,23 +319099,28 @@
      "mantle",
      "vault",
      "cast",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_buckler_orcish": [
      "walk",
