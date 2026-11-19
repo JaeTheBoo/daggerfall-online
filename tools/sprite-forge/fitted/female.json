@@ -3689,7 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_long_silver",
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -5258,6 +5260,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "long_skirt_slit_plated",
+   "pistolet_gilded_l",
    "straps"
   ]
  },
@@ -6837,6 +6840,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "long_skirt_slit_plated",
+   "sheath_bow_long_orcish",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -18365,7 +18370,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -18481,7 +18485,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -18568,18 +18571,23 @@
   ],
   "8f6c7e0819a5": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ],
   "6ed93e85a443": [
@@ -18915,7 +18923,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -19002,6 +19009,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -19318,7 +19326,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -19404,18 +19411,21 @@
   ],
   "ef2ff904038b": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ],
   "846d5dc1fb1d": [
@@ -19645,7 +19655,6 @@
    "long_skirt_slit_drape",
    "mace_adamantium",
    "mace_adamantium_l",
-   "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
@@ -19827,18 +19836,21 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -21351,6 +21363,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -22189,6 +22202,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -25119,7 +25133,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -25235,7 +25248,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -25322,12 +25334,16 @@
   ],
   "9efcd7cca05c": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -25665,7 +25681,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -25750,12 +25765,14 @@
   ],
   "d3b504723ad2": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -26072,7 +26089,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -26158,18 +26174,21 @@
   ],
   "e3f176735051": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ],
   "3ecba43b0310": [
@@ -26399,7 +26418,6 @@
    "long_skirt_slit_drape",
    "mace_adamantium",
    "mace_adamantium_l",
-   "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
@@ -26581,18 +26599,21 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -28465,6 +28486,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ],
   "ce0c57aaa06f": [
@@ -28694,7 +28717,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -28810,7 +28832,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -28899,12 +28920,15 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "long_skirt_slit_plated",
+   "mace_daedric",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ],
   "946d3d094614": [
@@ -29240,7 +29264,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -29327,6 +29350,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
@@ -29643,7 +29667,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -29729,18 +29752,21 @@
   ],
   "b91cf0bd36cd": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "long_skirt_slit_plated",
+   "slung_shield_buckler_iron",
    "straps"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ],
   "ba269b067388": [
@@ -29970,7 +29996,6 @@
    "long_skirt_slit_drape",
    "mace_adamantium",
    "mace_adamantium_l",
-   "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
@@ -30152,14 +30177,19 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "long_skirt_slit_plated",
+   "mace_daedric",
    "straps"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "slung_shield_buckler_iron"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "slung_shield_buckler_iron"
+  ]
  },
  "twinguard": {
   "418f17242985": [
