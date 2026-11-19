@@ -30225,14 +30225,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "casual_cloak_hooded_drape",
    "helm_elven",
+   "kimono",
    "pauldrons_knights",
    "slung_shield_buckler_ebony"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "casual_cloak_hooded_drape",
    "helm_elven",
+   "kimono",
    "pauldrons_knights",
    "slung_shield_buckler_ebony"
   ]

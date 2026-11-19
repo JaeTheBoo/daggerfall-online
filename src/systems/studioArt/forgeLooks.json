@@ -21459,6 +21459,28 @@
        115
       ]
      },
+     "thruststaff": {
+      "cell": [
+       197,
+       124
+      ],
+      "frames": 9,
+      "root": [
+       98,
+       115
+      ]
+     },
+     "thruststaffwalk": {
+      "cell": [
+       101,
+       120
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       115
+      ]
+     },
      "twinguard": {
       "cell": [
        67,
@@ -134486,6 +134508,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -134557,6 +134580,7 @@
      "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -148656,6 +148680,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -148714,6 +148739,7 @@
      "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
