@@ -3631,6 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "boots_ebony",
+   "crossbow_mithril",
    "short_skirt_drape"
   ]
  },
@@ -5174,6 +5176,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -6724,6 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "boots_ebony",
+   "sheath_sword",
+   "sheath_thunderlock_gilded",
    "short_skirt_drape"
   ]
  },
@@ -11058,6 +11064,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -11781,6 +11788,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -17842,6 +17850,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ],
   "eb7f144f99a9": [
@@ -17868,7 +17878,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -17926,7 +17935,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -18270,11 +18278,15 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ],
   "ba613f80093f": [
@@ -18301,7 +18313,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -18397,7 +18408,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -18691,11 +18701,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "boots_ebony",
    "short_skirt_drape"
   ],
   "c6ad72205bf1": [
@@ -18711,7 +18724,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19092,6 +19104,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -19109,7 +19122,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19169,7 +19181,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -19497,21 +19508,27 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -20999,6 +21016,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -21824,6 +21842,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -24482,6 +24501,8 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ],
   "c27d47649a7a": [
@@ -24508,7 +24529,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -24566,7 +24586,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -24910,11 +24929,15 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ],
   "d02d7ad1c8f4": [
@@ -24941,7 +24964,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25037,7 +25059,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -25331,11 +25352,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "boots_ebony",
    "short_skirt_drape"
   ],
   "e414f8b9b042": [
@@ -25351,7 +25375,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25732,11 +25755,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ],
   "d5540f8c3f8c": [
@@ -25752,7 +25778,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25812,7 +25837,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -26142,16 +26166,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "boots_ebony",
    "short_skirt_drape"
   ]
  },
@@ -28014,7 +28042,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -28072,7 +28099,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -28414,16 +28440,22 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "boots_ebony",
+   "dagger_dwarven",
    "short_skirt_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ],
   "f411c9010aff": [
@@ -28450,7 +28482,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -28546,7 +28577,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -28840,11 +28870,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "boots_ebony",
+   "flail_elven",
    "short_skirt_drape"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "boots_ebony",
    "short_skirt_drape"
   ],
   "7724d3fa8ddc": [
@@ -28860,7 +28893,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -29240,10 +29272,17 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "boots_ebony",
+   "short_skirt_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "boots_ebony",
+   "dagger_dwarven",
+   "short_skirt_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29257,7 +29296,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -29317,7 +29355,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -29582,7 +29619,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -29647,13 +29683,23 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "boots_ebony",
+   "dagger_dwarven",
+   "short_skirt_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "boots_ebony",
+   "short_skirt_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "boots_ebony",
+   "short_skirt_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
