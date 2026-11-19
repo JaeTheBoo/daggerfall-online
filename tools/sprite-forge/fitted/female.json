@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "crossbow_elven",
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -5256,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -6834,7 +6837,9 @@
  },
  "castwalk": {
   "c9f212f442d5": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "sheath_bow_long_elven"
   ]
  },
  "charm": {
@@ -11238,7 +11243,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "thunderlock"
   ]
  },
  "gunrun": {
@@ -11973,7 +11980,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "thunderlock"
   ]
  },
  "gunwalk": {
@@ -18193,7 +18202,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18367,7 +18375,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -18563,16 +18570,21 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ],
   "6ed93e85a443": [
@@ -18635,7 +18647,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18995,6 +19006,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -19048,7 +19060,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19397,17 +19408,21 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19458,7 +19473,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19650,7 +19664,6 @@
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
-   "mace_silver",
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
@@ -19818,16 +19831,20 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -21339,6 +21356,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -22176,6 +22194,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -24939,7 +24958,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -25113,7 +25131,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -25309,12 +25326,16 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "sidehaft": {
@@ -25378,7 +25399,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -25736,11 +25756,13 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -25794,7 +25816,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -26143,17 +26164,21 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26204,7 +26229,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -26396,7 +26420,6 @@
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
-   "mace_silver",
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
@@ -26564,16 +26587,20 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -28445,7 +28472,9 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28507,7 +28536,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -28681,7 +28709,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -28879,11 +28906,14 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "formal_eodoric_drape"
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ],
   "946d3d094614": [
@@ -28946,7 +28976,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -29306,6 +29335,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
@@ -29359,7 +29389,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -29708,14 +29737,22 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuffed_boots",
    "formal_eodoric_drape"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "cuffed_boots",
+   "formal_eodoric_drape"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29765,7 +29802,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -29849,7 +29885,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -29958,7 +29993,6 @@
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
-   "mace_silver",
    "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
@@ -30125,13 +30159,23 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "cuffed_boots",
+   "formal_eodoric_drape",
+   "mace_silver"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "cuffed_boots",
+   "formal_eodoric_drape"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "cuffed_boots",
+   "formal_eodoric_drape"
+  ]
  },
  "twinguard": {
   "418f17242985": [

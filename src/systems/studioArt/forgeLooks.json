@@ -26957,6 +26957,94 @@
        156
       ]
      },
+     "over1h": {
+      "cell": [
+       86,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       113
+      ]
+     },
+     "overhaft": {
+      "cell": [
+       84,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       84,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overpair": {
+      "cell": [
+       83,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       39,
+       117
+      ]
+     },
+     "side1h": {
+      "cell": [
+       100,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       109
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       96,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       96,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       101,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       110
+      ]
+     },
      "spell": {
       "cell": [
        109,
@@ -26966,6 +27054,50 @@
       "root": [
        54,
        119
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       119,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       71,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       116,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       71,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       116,
+       118
+      ],
+      "frames": 9,
+      "root": [
+       71,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       118,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       71,
+       110
       ]
      },
      "walk": {
@@ -51123,12 +51255,23 @@
      },
      "thrustpair": {
       "cell": [
-       94,
-       121
+       122,
+       122
       ],
       "frames": 9,
       "root": [
-       46,
+       75,
+       110
+      ]
+     },
+     "thruststaff": {
+      "cell": [
+       197,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       98,
        110
       ]
      },
@@ -85762,24 +85905,46 @@
      },
      "over1h": {
       "cell": [
-       122,
-       133
+       163,
+       135
       ],
       "frames": 9,
       "root": [
-       72,
-       129
+       88,
+       131
+      ]
+     },
+     "over1hwalk": {
+      "cell": [
+       161,
+       141
+      ],
+      "frames": 9,
+      "root": [
+       80,
+       136
       ]
      },
      "overpair": {
       "cell": [
-       109,
-       157
+       163,
+       135
       ],
       "frames": 9,
       "root": [
-       69,
-       153
+       88,
+       131
+      ]
+     },
+     "overpairwalk": {
+      "cell": [
+       161,
+       141
+      ],
+      "frames": 9,
+      "root": [
+       80,
+       136
       ]
      },
      "run": {
@@ -85795,24 +85960,46 @@
      },
      "side1h": {
       "cell": [
-       175,
-       113
+       146,
+       128
       ],
       "frames": 9,
       "root": [
-       88,
-       109
+       92,
+       124
+      ]
+     },
+     "side1hwalk": {
+      "cell": [
+       124,
+       143
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       138
       ]
      },
      "sidepair": {
       "cell": [
-       160,
-       114
+       146,
+       128
       ],
       "frames": 9,
       "root": [
-       93,
-       110
+       92,
+       124
+      ]
+     },
+     "sidepairwalk": {
+      "cell": [
+       124,
+       143
+      ],
+      "frames": 9,
+      "root": [
+       63,
+       138
       ]
      },
      "slash": {
@@ -85861,23 +86048,45 @@
      },
      "thrust1h": {
       "cell": [
-       153,
+       204,
        113
       ],
       "frames": 9,
       "root": [
-       101,
+       142,
        109
+      ]
+     },
+     "thrust1hwalk": {
+      "cell": [
+       161,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       94,
+       110
       ]
      },
      "thrustpair": {
       "cell": [
-       141,
+       204,
        114
       ],
       "frames": 9,
       "root": [
-       84,
+       142,
+       110
+      ]
+     },
+     "thrustpairwalk": {
+      "cell": [
+       161,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       94,
        110
       ]
      },
@@ -98471,6 +98680,17 @@
       "root": [
        42,
        125
+      ]
+     },
+     "castwalk": {
+      "cell": [
+       87,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       126
       ]
      },
      "climb": {
@@ -126100,6 +126320,17 @@
        110
       ]
      },
+     "gunreloadwalk": {
+      "cell": [
+       79,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       110
+      ]
+     },
      "gunrun": {
       "cell": [
        90,
@@ -126119,6 +126350,17 @@
       "frames": 6,
       "root": [
        78,
+       117
+      ]
+     },
+     "gunshotwalk": {
+      "cell": [
+       126,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       79,
        117
       ]
      },
@@ -135362,13 +135604,14 @@
      "bow",
      "death",
      "fallen",
+     "xbowrun",
+     "bowshotwalk",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "xbowrun"
+     "breathe_bow"
     ],
     "crossbow_iron": [
      "bow",
@@ -135438,6 +135681,21 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -135452,23 +135710,24 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -135477,29 +135736,38 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "braceshotwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "cuirass_adamantium": [
      "walk",
@@ -141519,6 +141787,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -141584,10 +141853,13 @@
      "thrusthaftwalk",
      "overhiltwalk",
      "sidehiltwalk",
+     "thrusthiltwalk",
      "overpairwalk",
      "sidepairwalk",
+     "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -149762,6 +150034,12 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "guard",
      "march",
      "slash",
@@ -149769,16 +150047,16 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "run",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overpair",
-     "sidepair",
-     "thrustpair"
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "mace_silver_l": [
      "twinguard",
@@ -155022,14 +155300,21 @@
     ],
     "sheath_bow_long_elven": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -155038,17 +155323,11 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "castwalk"
     ],
     "sheath_bow_long_iron": [
      "walk",
@@ -163312,7 +163591,9 @@
      "gunwalk",
      "gunshot",
      "gunreload",
-     "gunrun"
+     "gunrun",
+     "gunshotwalk",
+     "gunreloadwalk"
     ],
     "thunderlock_gilded": [
      "hurt",
@@ -192372,6 +192653,17 @@
        83,
        109
       ]
+     },
+     "thrustpair": {
+      "cell": [
+       131,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       83,
+       109
+      ]
      }
     },
     "crossbow_dwarven": {
@@ -202036,81 +202328,103 @@
      }
     },
     "face_chain": {
-     "over1h": {
+     "pistolshotwalk": {
       "cell": [
-       87,
-       119
-      ],
-      "frames": 9,
-      "root": [
-       43,
+       109,
        115
+      ],
+      "frames": 6,
+      "root": [
+       54,
+       110
       ]
      },
      "side1h": {
       "cell": [
-       91,
-       118
+       114,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       114
+       68,
+       109
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       109
       ]
      },
      "sidepair": {
       "cell": [
-       91,
-       116
+       114,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       112
+       68,
+       109
       ]
      },
      "thrust1h": {
       "cell": [
-       97,
-       119
+       135,
+       113
       ],
       "frames": 9,
       "root": [
-       48,
-       115
+       86,
+       109
       ]
      },
      "thrusthaft": {
       "cell": [
-       91,
-       114
+       132,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       110
+       86,
+       109
       ]
      },
      "thrusthilt": {
       "cell": [
-       91,
-       114
+       132,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       110
+       86,
+       109
       ]
      },
      "thrustpair": {
       "cell": [
-       95,
-       115
+       134,
+       113
       ],
       "frames": 9,
       "root": [
-       47,
-       111
+       86,
+       109
       ]
      },
      "twinguard": {
@@ -205975,81 +206289,103 @@
      }
     },
     "face_steel": {
-     "over1h": {
+     "pistolshotwalk": {
       "cell": [
-       87,
-       119
-      ],
-      "frames": 9,
-      "root": [
-       43,
+       109,
        115
+      ],
+      "frames": 6,
+      "root": [
+       54,
+       110
       ]
      },
      "side1h": {
       "cell": [
-       91,
-       118
+       114,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       114
+       68,
+       109
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       109,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       68,
+       109
       ]
      },
      "sidepair": {
       "cell": [
-       91,
-       116
+       114,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       112
+       68,
+       109
       ]
      },
      "thrust1h": {
       "cell": [
-       97,
-       119
+       135,
+       113
       ],
       "frames": 9,
       "root": [
-       48,
-       115
+       86,
+       109
       ]
      },
      "thrusthaft": {
       "cell": [
-       91,
-       114
+       132,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       110
+       86,
+       109
       ]
      },
      "thrusthilt": {
       "cell": [
-       91,
-       114
+       132,
+       113
       ],
       "frames": 9,
       "root": [
-       45,
-       110
+       86,
+       109
       ]
      },
      "thrustpair": {
       "cell": [
-       95,
-       115
+       134,
+       113
       ],
       "frames": 9,
       "root": [
-       47,
-       111
+       86,
+       109
       ]
      },
      "twinguard": {
@@ -254839,12 +255175,12 @@
      },
      "thrustpair": {
       "cell": [
-       113,
+       114,
        113
       ],
       "frames": 9,
       "root": [
-       47,
+       57,
        109
       ]
      },
@@ -294599,6 +294935,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -294654,8 +294991,10 @@
      "thrusthiltwalk",
      "overpairwalk",
      "sidepairwalk",
+     "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
@@ -298299,6 +298638,21 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -298313,6 +298667,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -298338,29 +298694,37 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "braceshotwalk",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
-     "bowready",
-     "bowwalk",
-     "bowrun"
+     "breathe_bow"
     ],
     "face_daedric": [
      "walk",
@@ -299723,6 +300087,21 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -299737,6 +300116,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -299762,29 +300143,37 @@
      "mantle",
      "vault",
      "cast",
+     "bowready",
+     "bowwalk",
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "braceshotwalk",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
-     "bowready",
-     "bowwalk",
-     "bowrun"
+     "breathe_bow"
     ],
     "face_thieves": [
      "walk",
@@ -313752,6 +314141,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "guard",
      "march",
      "slash",
@@ -313774,8 +314164,10 @@
      "thrusthiltwalk",
      "overpairwalk",
      "sidepairwalk",
+     "thrustpairwalk",
      "overstaffwalk",
-     "sidestaffwalk"
+     "sidestaffwalk",
+     "thruststaffwalk"
     ],
     "scabbard_sword_l": [
      "walk",
@@ -320452,6 +320844,7 @@
      "thrusthilt",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -320489,6 +320882,7 @@
      "thrusthiltwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "pistolshotwalk",

@@ -3632,6 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -5180,6 +5182,8 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -6734,6 +6738,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -11073,6 +11079,8 @@
  "gunreloadwalk": {
   "0ea8583135b0": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -11800,6 +11808,8 @@
  "gunshotwalk": {
   "b4ab389b4439": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -17866,6 +17876,8 @@
   "e1ebcbcd4ca0": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -17977,7 +17989,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -17994,7 +18005,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18294,6 +18304,8 @@
   "0fe657f1f248": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -18306,6 +18318,8 @@
   "07214498c4bf": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -18407,7 +18421,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -18424,7 +18437,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -18722,6 +18734,8 @@
   "6cebad3fe133": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -18733,6 +18747,8 @@
  "overhilt": {
   "4e7924254ee5": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -18824,7 +18840,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -18841,7 +18856,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19129,6 +19143,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -19242,7 +19258,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -19259,7 +19274,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19535,6 +19549,8 @@
   ],
   "a82e72645480": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -19545,6 +19561,8 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -19555,6 +19573,8 @@
  "overstaff": {
   "f4d144340e8e": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -19566,6 +19586,8 @@
  "overstaffwalk": {
   "9839a9be8b66": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -21059,6 +21081,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -21889,6 +21913,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -24553,6 +24579,8 @@
   "5bef58707b14": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -24664,7 +24692,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -24681,7 +24708,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -24981,6 +25007,8 @@
   "635695872b6d": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -24993,6 +25021,8 @@
   "172d6134b0b5": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -25094,7 +25124,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25111,7 +25140,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -25409,6 +25437,8 @@
   "aa0d078921c3": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -25420,6 +25450,8 @@
  "sidehilt": {
   "bb678d9f62a5": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -25511,7 +25543,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25528,7 +25559,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25816,6 +25846,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -25827,6 +25859,8 @@
  "sidepair": {
   "54d889cf31c9": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -25937,7 +25971,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25954,7 +25987,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -26232,6 +26264,8 @@
  "sidepairwalk": {
   "64cefebab717": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -26242,6 +26276,8 @@
  "sidestaff": {
   "fdba4ec52165": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -26253,6 +26289,8 @@
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -28200,7 +28238,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -28217,7 +28254,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -28515,6 +28551,8 @@
   "f604f3d84f54": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -28527,6 +28565,8 @@
   "8a4c48404967": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -28539,6 +28579,8 @@
   "673a0ee670a5": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -28640,7 +28682,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -28657,7 +28698,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -28955,6 +28995,8 @@
   "566368949064": [
    "axe_iron",
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -28966,6 +29008,8 @@
  "thrusthilt": {
   "1813c97ca08e": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -29057,7 +29101,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -29074,7 +29117,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -29362,6 +29404,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
@@ -29372,9 +29416,13 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
+   "scabbard_sword",
    "shirt_long_v"
   ],
   "8571c14d273e": [
@@ -29424,7 +29472,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif",
    "coif_neck",
    "collar",
    "cuffed_boots",
@@ -29482,7 +29529,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -29499,7 +29545,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -29682,7 +29727,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -29777,26 +29821,40 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
+   "scabbard_sword",
    "shirt_long_v"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
-   "shirt_long_v"
+   "scabbard_sword",
+   "shirt_long_v",
+   "slung_shield_tower_dwarven"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "coif",
+   "face_chain",
+   "face_steel",
    "formal_tunic",
    "mage_loincloth",
    "sash",
-   "shirt_long_v"
+   "scabbard_sword",
+   "shirt_long_v",
+   "slung_shield_tower_dwarven"
   ]
  },
  "twinguard": {
