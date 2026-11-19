@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -5259,6 +5261,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings"
   ]
@@ -6838,6 +6842,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -11245,6 +11251,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings"
   ]
@@ -11981,6 +11989,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings"
   ]
@@ -18213,7 +18223,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -18254,7 +18263,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18569,6 +18577,8 @@
   ],
   "8f6c7e0819a5": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -18578,6 +18588,8 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -18587,6 +18599,8 @@
  "overhaft": {
   "04341cc1f228": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -18663,7 +18677,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -18694,7 +18707,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19009,6 +19021,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19077,7 +19091,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -19108,7 +19121,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19411,6 +19423,8 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19419,6 +19433,8 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19427,6 +19443,8 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19493,7 +19511,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -19544,7 +19561,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19838,6 +19854,8 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19846,6 +19864,8 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -19854,6 +19874,8 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -21368,6 +21390,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -22208,6 +22232,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -24985,7 +25011,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -25026,7 +25051,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25341,6 +25365,8 @@
   ],
   "9efcd7cca05c": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -25350,6 +25376,8 @@
  "side1hwalk": {
   "258d3a70837a": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -25428,7 +25456,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -25459,7 +25486,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25772,6 +25798,8 @@
   ],
   "d3b504723ad2": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -25781,6 +25809,8 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -25849,7 +25879,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -25880,7 +25909,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26183,6 +26211,8 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -26191,6 +26221,8 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -26199,6 +26231,8 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -26265,7 +26299,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -26316,7 +26349,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26610,6 +26642,8 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -26618,6 +26652,8 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -26626,6 +26662,8 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -28501,6 +28539,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -28577,7 +28617,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -28618,7 +28657,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -28935,6 +28973,8 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -28944,6 +28984,8 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -29020,7 +29062,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -29051,7 +29092,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -29366,6 +29406,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "axe_steel",
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -29434,7 +29476,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -29465,7 +29506,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -29768,6 +29808,8 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -29776,6 +29818,8 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -29784,6 +29828,8 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -29850,7 +29896,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -29901,7 +29946,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -30195,6 +30239,8 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -30203,6 +30249,8 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
@@ -30211,6 +30259,8 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "cuirass_mages",
+   "face_iron",
    "kimono_plated",
    "leggings",
    "sheath_crossbow_elven",
