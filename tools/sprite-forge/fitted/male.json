@@ -3630,7 +3630,9 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "loincloth_long_plated"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5173,10 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6724,10 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11059,9 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "loincloth_long_plated"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11782,9 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "loincloth_long_plated"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17843,10 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18045,7 +18060,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18126,7 +18140,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -18258,10 +18271,16 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18475,7 +18494,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18546,7 +18564,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -18676,10 +18693,16 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18872,7 +18895,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18943,7 +18965,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -19074,7 +19095,10 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19155,7 +19179,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -19289,7 +19312,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -19380,7 +19402,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -19478,16 +19499,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21007,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21833,10 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24492,10 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24665,7 +24709,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -24746,7 +24789,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -24878,10 +24920,16 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25095,7 +25143,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25166,7 +25213,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -25296,10 +25342,16 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25492,7 +25544,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -25563,7 +25614,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -25694,10 +25744,17 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25776,7 +25833,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -25910,7 +25966,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -26001,7 +26056,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -26101,13 +26155,23 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28157,7 +28221,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -28238,7 +28301,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -28368,13 +28430,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28588,7 +28659,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -28659,7 +28729,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -28789,10 +28858,16 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28985,7 +29060,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -29056,7 +29130,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -29187,10 +29260,17 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29269,7 +29349,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -29403,7 +29482,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -29494,7 +29572,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
-   "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
@@ -29594,13 +29671,23 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "dagger_elven_l",
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "loincloth_long_plated",
+   "scabbard_dagger_silver_l"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
