@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "slung_shield_tower_plain"
   ]
@@ -5257,6 +5259,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ]
@@ -6836,6 +6840,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "sheath_crossbow_silver_tower",
@@ -11244,6 +11250,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked"
   ]
  },
@@ -11979,6 +11987,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked"
   ]
  },
@@ -18244,7 +18254,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -18305,7 +18314,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18567,6 +18575,8 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -18574,6 +18584,8 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -18581,6 +18593,8 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -18680,7 +18694,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -18751,7 +18764,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19003,6 +19015,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -19093,7 +19107,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -19154,7 +19167,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19405,6 +19417,8 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -19412,6 +19426,8 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -19419,6 +19435,8 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ],
@@ -19526,7 +19544,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -19587,7 +19604,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19830,12 +19846,16 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -19843,6 +19863,8 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -21356,6 +21378,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -22195,6 +22219,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -25005,7 +25031,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -25066,7 +25091,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25328,6 +25352,8 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -25335,6 +25361,8 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -25436,7 +25464,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -25507,7 +25534,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25757,6 +25783,8 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -25764,6 +25792,8 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -25854,7 +25884,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -25915,7 +25944,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26166,6 +26194,8 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -26173,6 +26203,8 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -26180,6 +26212,8 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ],
@@ -26287,7 +26321,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -26348,7 +26381,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26591,12 +26623,16 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -26604,6 +26640,8 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -28477,6 +28515,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -28586,7 +28626,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -28647,7 +28686,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -28911,6 +28949,8 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -28918,6 +28958,8 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -29017,7 +29059,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -29088,7 +29129,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -29340,6 +29380,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -29430,7 +29472,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -29491,7 +29532,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -29742,6 +29782,8 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -29749,6 +29791,8 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -29756,6 +29800,8 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ],
@@ -29863,7 +29909,6 @@
    "face_argonian",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -29924,7 +29969,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -30167,12 +30211,16 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
@@ -30180,6 +30228,8 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "face_daedric",
+   "greaves_leather",
    "hair_long_plated_cloaked",
    "scabbard_dagger_silver_l",
    "slung_shield_tower_plain"
