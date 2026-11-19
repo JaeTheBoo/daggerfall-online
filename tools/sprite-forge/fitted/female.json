@@ -3689,7 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "slung_shield_kite_orcish"
   ]
  },
@@ -5257,7 +5259,9 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ]
  },
@@ -6836,7 +6840,9 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "sheath_crossbow_iron_tower",
    "sheath_staff_silver",
@@ -11244,7 +11250,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "hair_long_plated"
+   "boots_daedric",
+   "hair_long_plated",
+   "pauldrons_leather"
   ]
  },
  "gunrun": {
@@ -11979,7 +11987,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "hair_long_plated"
+   "boots_daedric",
+   "hair_long_plated",
+   "pauldrons_leather"
   ]
  },
  "gunwalk": {
@@ -18162,7 +18172,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -18395,7 +18404,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18567,21 +18575,27 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ],
@@ -18608,7 +18622,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -18831,7 +18844,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19003,7 +19015,9 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -19021,7 +19035,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -19234,7 +19247,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19405,21 +19417,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ],
   "846d5dc1fb1d": [
@@ -19434,7 +19452,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -19687,7 +19704,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19830,20 +19846,26 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -21356,7 +21378,9 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -22195,7 +22219,9 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -24923,7 +24949,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -25156,7 +25181,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25328,14 +25352,18 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -25364,7 +25392,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -25587,7 +25614,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25757,14 +25783,18 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -25782,7 +25812,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -25995,7 +26024,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26166,21 +26194,27 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ],
   "3ecba43b0310": [
@@ -26195,7 +26229,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -26448,7 +26481,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26591,20 +26623,26 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -28477,7 +28515,9 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ],
@@ -28504,7 +28544,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -28737,7 +28776,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -28911,14 +28949,18 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ],
@@ -28945,7 +28987,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -29168,7 +29209,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -29340,7 +29380,9 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
@@ -29358,7 +29400,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -29571,7 +29612,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -29742,21 +29782,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ],
   "ba269b067388": [
@@ -29771,7 +29817,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -30024,7 +30069,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -30167,20 +30211,26 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "boots_daedric",
    "hair_long_plated",
+   "pauldrons_leather",
    "scabbard_dagger_steel_l",
    "slung_shield_kite_orcish"
   ]
