@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "evening_gown_plated"
+   "evening_gown_plated",
+   "helm_knights"
   ]
  },
  "bowwalk": {
@@ -5175,6 +5176,7 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -6726,6 +6728,7 @@
  "castwalk": {
   "ceccdf27ef08": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -11060,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "evening_gown_plated"
+   "evening_gown_plated",
+   "helm_knights"
   ]
  },
  "gunrun": {
@@ -11783,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "evening_gown_plated"
+   "evening_gown_plated",
+   "helm_knights"
   ]
  },
  "gunwalk": {
@@ -17845,6 +17850,7 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "eb7f144f99a9": [
@@ -18041,7 +18047,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18273,12 +18278,14 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "ba613f80093f": [
@@ -18475,7 +18482,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18695,12 +18701,14 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "c6ad72205bf1": [
@@ -18876,7 +18884,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19097,6 +19104,7 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -19294,7 +19302,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19501,6 +19508,7 @@
   ],
   "a82e72645480": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ]
@@ -19508,6 +19516,7 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ]
@@ -19515,12 +19524,14 @@
  "overstaff": {
   "f4d144340e8e": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -21009,6 +21020,7 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -21835,6 +21847,7 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -24494,6 +24507,7 @@
  "side1h": {
   "5bef58707b14": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "c27d47649a7a": [
@@ -24690,7 +24704,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24922,12 +24935,14 @@
  "side1hwalk": {
   "635695872b6d": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "d02d7ad1c8f4": [
@@ -25124,7 +25139,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25344,12 +25358,14 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "e414f8b9b042": [
@@ -25525,7 +25541,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25746,12 +25761,14 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ],
@@ -25948,7 +25965,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26157,6 +26173,7 @@
  "sidepairwalk": {
   "64cefebab717": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ]
@@ -26164,12 +26181,14 @@
  "sidestaff": {
   "fdba4ec52165": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
@@ -28202,7 +28221,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -28432,18 +28450,21 @@
   ],
   "f604f3d84f54": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "f411c9010aff": [
@@ -28640,7 +28661,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -28860,12 +28880,14 @@
  "thrusthaftwalk": {
   "566368949064": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ],
   "7724d3fa8ddc": [
@@ -29041,7 +29063,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -29262,12 +29283,14 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ],
@@ -29464,7 +29487,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -29673,6 +29695,7 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "evening_gown_plated",
+   "helm_knights",
    "mace_steel_l",
    "scabbard_pistolet_l"
   ]
@@ -29680,12 +29703,14 @@
  "thruststaff": {
   "6d24887e70bc": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "evening_gown_plated",
+   "helm_knights",
    "scabbard_pistolet_l"
   ]
  },

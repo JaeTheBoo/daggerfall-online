@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -5256,6 +5258,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -6834,6 +6838,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -11238,6 +11244,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -11973,6 +11981,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -18274,7 +18284,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -18333,7 +18342,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -18562,6 +18570,8 @@
   ],
   "8f6c7e0819a5": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -18569,12 +18579,16 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -18720,7 +18734,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -18779,7 +18792,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -18997,6 +19009,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -19123,7 +19137,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -19182,7 +19195,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -19399,12 +19411,16 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -19412,6 +19428,8 @@
  "overpair": {
   "02fa662b0db9": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -19556,7 +19574,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -19615,7 +19632,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -19823,6 +19839,8 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -19830,12 +19848,16 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -21348,6 +21370,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -22185,6 +22209,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated"
   ]
  },
@@ -25029,7 +25055,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -25088,7 +25113,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -25317,6 +25341,8 @@
   ],
   "9efcd7cca05c": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -25324,6 +25350,8 @@
  "side1hwalk": {
   "258d3a70837a": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -25471,7 +25499,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -25530,7 +25557,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -25746,12 +25772,16 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -25878,7 +25908,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -25937,7 +25966,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -26154,12 +26182,16 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -26167,6 +26199,8 @@
  "sidepair": {
   "34a7991f1a95": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -26311,7 +26345,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -26370,7 +26403,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -26578,6 +26610,8 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -26585,12 +26619,16 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -28464,6 +28502,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -28608,7 +28648,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -28667,7 +28706,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -28898,12 +28936,16 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ],
@@ -29049,7 +29091,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -29108,7 +29149,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -29326,6 +29366,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -29452,7 +29494,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -29511,7 +29552,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -29728,12 +29768,16 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
@@ -29741,6 +29785,8 @@
  "thrustpair": {
   "39919256afd2": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -29885,7 +29931,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -29944,7 +29989,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -30152,6 +30196,8 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "dagger_daedric",
+   "gauntlets_daedric",
+   "helm_leather",
    "mace_dwarven_l",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
@@ -30159,12 +30205,16 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "gauntlets_daedric",
+   "helm_leather",
    "mage_loincloth_plated",
    "scabbard_dagger_daedric"
   ]
