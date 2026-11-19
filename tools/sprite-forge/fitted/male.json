@@ -3631,7 +3631,12 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5179,12 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "bracewalk": {
@@ -6725,6 +6735,11 @@
  "castwalk": {
   "ceccdf27ef08": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "sheath_bow_long_ebony"
   ]
  },
@@ -11059,7 +11074,12 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "gunrun": {
@@ -11782,7 +11802,12 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "gunwalk": {
@@ -17845,6 +17870,11 @@
   "e1ebcbcd4ca0": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "eb7f144f99a9": [
@@ -17872,9 +17902,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18013,7 +18041,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18104,8 +18131,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -18273,6 +18298,11 @@
   "0fe657f1f248": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -18280,6 +18310,11 @@
   "07214498c4bf": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "ba613f80093f": [
@@ -18307,9 +18342,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18448,7 +18481,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18529,8 +18561,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -18696,12 +18726,22 @@
   "6cebad3fe133": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "c6ad72205bf1": [
@@ -18719,9 +18759,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18850,7 +18888,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -18931,8 +18968,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19098,6 +19133,11 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -19117,9 +19157,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19268,7 +19306,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19369,8 +19406,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19503,24 +19538,44 @@
   ],
   "a82e72645480": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -21008,7 +21063,12 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "pistolrun": {
@@ -21833,7 +21893,12 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "arm_plate"
+   "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes"
   ]
  },
  "pistolwalk": {
@@ -24493,6 +24558,11 @@
   "5bef58707b14": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "c27d47649a7a": [
@@ -24520,9 +24590,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24661,7 +24729,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24752,8 +24819,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -24921,6 +24986,11 @@
   "635695872b6d": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -24928,6 +24998,11 @@
   "172d6134b0b5": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "d02d7ad1c8f4": [
@@ -24955,9 +25030,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25096,7 +25169,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25177,8 +25249,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -25344,12 +25414,22 @@
   "aa0d078921c3": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "e414f8b9b042": [
@@ -25367,9 +25447,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25498,7 +25576,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25579,8 +25656,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -25746,12 +25821,22 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "d5540f8c3f8c": [
@@ -25769,9 +25854,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25920,7 +26003,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26021,8 +26103,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -26157,18 +26237,33 @@
  "sidepairwalk": {
   "64cefebab717": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -28032,9 +28127,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -28173,7 +28266,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -28264,8 +28356,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -28431,6 +28521,11 @@
   "f604f3d84f54": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -28438,6 +28533,11 @@
   "8a4c48404967": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
@@ -28445,6 +28545,11 @@
   "673a0ee670a5": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "f411c9010aff": [
@@ -28472,9 +28577,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -28613,7 +28716,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -28694,8 +28796,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -28861,12 +28961,22 @@
   "566368949064": [
    "arm_plate",
    "axe_adamantium",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "7724d3fa8ddc": [
@@ -28884,9 +28994,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -29015,7 +29123,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -29096,8 +29203,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -29263,12 +29368,22 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ],
   "8571c14d273e": [
@@ -29286,9 +29401,7 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -29437,7 +29550,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -29538,8 +29650,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -29674,18 +29784,33 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "arm_plate",
+   "boots_iron",
+   "boots_laced",
+   "greaves_leather",
+   "peasant_blouse",
+   "plain_robes",
    "scabbard_dagger_dwarven"
   ]
  },
