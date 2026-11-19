@@ -3632,6 +3632,7 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -5177,6 +5178,7 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l"
   ]
  },
@@ -6728,6 +6730,7 @@
  "castwalk": {
   "ceccdf27ef08": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -11063,7 +11066,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves"
   ]
  },
  "gunrun": {
@@ -11786,7 +11790,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "casual_cloak_short_plated_skirted"
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves"
   ]
  },
  "gunwalk": {
@@ -17848,6 +17853,7 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -18053,7 +18059,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -18276,6 +18281,7 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -18284,6 +18290,7 @@
  "overhaft": {
   "07214498c4bf": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ],
@@ -18488,7 +18495,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -18700,6 +18706,7 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -18707,6 +18714,7 @@
  "overhilt": {
   "4e7924254ee5": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -18891,7 +18899,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19103,6 +19110,7 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -19309,7 +19317,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19508,6 +19515,7 @@
   ],
   "a82e72645480": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -19516,6 +19524,7 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -19524,6 +19533,7 @@
  "overstaff": {
   "f4d144340e8e": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -19531,6 +19541,7 @@
  "overstaffwalk": {
   "9839a9be8b66": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -21020,6 +21031,7 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -21847,6 +21859,7 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -24507,6 +24520,7 @@
  "side1h": {
   "5bef58707b14": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -24712,7 +24726,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -24935,6 +24948,7 @@
  "side1hwalk": {
   "635695872b6d": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -24943,6 +24957,7 @@
  "sidehaft": {
   "172d6134b0b5": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ],
@@ -25147,7 +25162,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25359,6 +25373,7 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -25366,6 +25381,7 @@
  "sidehilt": {
   "bb678d9f62a5": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -25550,7 +25566,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25762,6 +25777,7 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -25770,6 +25786,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -25974,7 +25991,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -26175,6 +26191,7 @@
  "sidepairwalk": {
   "64cefebab717": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -26183,6 +26200,7 @@
  "sidestaff": {
   "fdba4ec52165": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -26190,6 +26208,7 @@
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -28230,7 +28249,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -28451,6 +28469,7 @@
   ],
   "f604f3d84f54": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -28459,6 +28478,7 @@
  "thrust1hwalk": {
   "8a4c48404967": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -28467,6 +28487,7 @@
  "thrusthaft": {
   "673a0ee670a5": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ],
@@ -28671,7 +28692,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -28883,6 +28903,7 @@
  "thrusthaftwalk": {
   "566368949064": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -28890,6 +28911,7 @@
  "thrusthilt": {
   "1813c97ca08e": [
    "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -29074,7 +29096,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -29285,6 +29306,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -29292,6 +29315,8 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -29334,7 +29359,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -29497,7 +29521,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -29697,6 +29720,8 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -29704,12 +29729,16 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "casual_cloak_short_plated_skirted",
+   "helm_thieves",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]

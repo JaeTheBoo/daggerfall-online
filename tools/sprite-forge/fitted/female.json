@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
@@ -18288,7 +18293,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18568,19 +18572,24 @@
   ],
   "8f6c7e0819a5": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
    "short_tunic_plated"
   ]
  },
  "overhaft": {
-  "04341cc1f228": [],
-  "6ed93e85a443": [
+  "04341cc1f228": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "6ed93e85a443": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18730,7 +18739,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18907,7 +18915,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -18999,11 +19006,14 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -19132,7 +19142,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19309,7 +19318,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -19400,15 +19408,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
-  "846d5dc1fb1d": [
+  "02fa662b0db9": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "846d5dc1fb1d": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -19557,7 +19576,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19754,7 +19772,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -19816,13 +19833,25 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21331,7 +21360,11 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22166,7 +22199,11 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24869,7 +24906,6 @@
  },
  "side1h": {
   "5ca89efcc624": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25019,7 +25055,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25206,7 +25241,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -25298,14 +25332,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25455,7 +25496,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25632,7 +25672,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -25722,14 +25761,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25858,7 +25904,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26035,7 +26080,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -26126,15 +26170,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
-  "3ecba43b0310": [
+  "34a7991f1a95": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "3ecba43b0310": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26283,7 +26338,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26480,7 +26534,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -26542,13 +26595,25 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28417,9 +28482,12 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
-  "ce0c57aaa06f": [
+  "a9125fbf208c": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "ce0c57aaa06f": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -28569,7 +28637,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -28756,7 +28823,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -28850,12 +28916,19 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
-  "946d3d094614": [
+  "3f9e28a9dfbc": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "946d3d094614": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -29005,7 +29078,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -29182,7 +29254,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -29274,11 +29345,14 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -29407,7 +29481,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -29584,7 +29657,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -29675,15 +29747,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
-  "ba269b067388": [
+  "39919256afd2": [
    "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ],
+  "ba269b067388": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -29832,7 +29915,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -30029,7 +30111,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -30091,13 +30172,25 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "anticlere_surcoat",
+   "gauntlets_mithril",
+   "short_tunic_plated"
+  ]
  },
  "twinguard": {
   "418f17242985": [
