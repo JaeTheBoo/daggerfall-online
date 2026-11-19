@@ -448450,93 +448450,78 @@
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 4
     },
     {
@@ -449145,93 +449130,78 @@
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowover",
+     "anim": "overstaff",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowside",
+     "anim": "sidestaff",
+     "frames": 9,
      "view": 4
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 0
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 1
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 2
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 3
     },
     {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "blowthrust",
+     "anim": "thruststaff",
+     "frames": 9,
      "view": 4
     },
     {
@@ -453207,6 +453177,38 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    "gesture"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
+   ],
    "10": [
     1,
     null
@@ -453244,10 +453246,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -453291,10 +453289,6 @@
     1,
     "beg"
    ],
-   "3": [
-    1,
-    null
-   ],
    "30": [
     1,
     "beg"
@@ -453334,10 +453328,6 @@
    "39": [
     1,
     "sweep"
-   ],
-   "4": [
-    1,
-    null
    ],
    "40": [
     1,
@@ -453379,10 +453369,6 @@
     4,
     "juggle"
    ],
-   "5": [
-    1,
-    "gesture"
-   ],
    "50": [
     4,
     "play_flute"
@@ -453422,22 +453408,6 @@
    "59": [
     5,
     "smith"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "183": {
@@ -453446,6 +453416,38 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ],
@@ -453489,10 +453491,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
    "20": [
     1,
     null
@@ -453500,10 +453498,24 @@
    "21": [
     1,
     null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
    ],
    "3": [
     1,
-    null
+    "play_flute"
    ],
    "4": [
     1,
@@ -453526,16 +453538,6 @@
     null
    ],
    "9": [
-    1,
-    null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
     1,
     null
    ],
@@ -453576,10 +453578,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -453623,10 +453621,6 @@
     1,
     null
    ],
-   "3": [
-    1,
-    "play_flute"
-   ],
    "30": [
     1,
     null
@@ -453646,30 +453640,6 @@
    "34": [
     4,
     "ride"
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "334": {
@@ -453681,55 +453651,7 @@
     1,
     null
    ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    5,
-    null
-   ],
-   "12": [
-    3,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    5,
-    null
-   ],
-   "15": [
-    1,
-    null
-   ],
-   "16": [
-    1,
-    null
-   ],
-   "17": [
-    1,
-    null
-   ],
-   "18": [
-    1,
-    null
-   ],
-   "19": [
-    1,
-    null
-   ],
    "2": [
-    1,
-    null
-   ],
-   "20": [
-    1,
-    null
-   ],
-   "21": [
     1,
     null
    ],
@@ -453760,6 +453682,54 @@
    "9": [
     1,
     null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    5,
+    null
+   ],
+   "12": [
+    3,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    5,
+    null
+   ],
+   "15": [
+    1,
+    null
+   ],
+   "16": [
+    1,
+    null
+   ],
+   "17": [
+    1,
+    null
+   ],
+   "18": [
+    1,
+    null
+   ],
+   "19": [
+    1,
+    null
+   ],
+   "20": [
+    1,
+    null
+   ],
+   "21": [
+    1,
+    null
    ]
   },
   "346": {
@@ -453768,6 +453738,38 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ],
@@ -453808,10 +453810,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -453826,34 +453824,6 @@
    "22": [
     1,
     null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "357": {
@@ -453862,30 +453832,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
     1,
     null
    ],
@@ -453919,6 +453865,30 @@
    ],
    "9": [
     4,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
+    1,
     null
    ]
   }
