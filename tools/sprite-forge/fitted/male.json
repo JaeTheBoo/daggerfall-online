@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "under_fighters"
   ]
  },
  "bowwalk": {
@@ -5175,7 +5176,8 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "bracewalk": {
@@ -6726,7 +6728,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "charm": {
@@ -11060,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "under_fighters"
   ]
  },
  "gunrun": {
@@ -11783,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "under_fighters"
   ]
  },
  "gunwalk": {
@@ -17845,7 +17850,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18253,7 +18259,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18273,13 +18278,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18665,7 +18672,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18695,13 +18701,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19077,7 +19085,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19097,7 +19104,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overpair": {
@@ -19483,7 +19491,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19502,26 +19509,30 @@
   "a82e72645480": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "parry": {
@@ -21009,7 +21020,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "pistolrun": {
@@ -21835,7 +21847,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "pistolwalk": {
@@ -24494,7 +24507,8 @@
  "side1h": {
   "5bef58707b14": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24902,7 +24916,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -24922,13 +24935,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25314,7 +25329,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25344,13 +25358,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25726,7 +25742,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25746,14 +25761,16 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -26137,7 +26154,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26158,19 +26174,22 @@
   "64cefebab717": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "sit": {
@@ -28414,7 +28433,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -28432,19 +28450,22 @@
   ],
   "f604f3d84f54": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28830,7 +28851,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -28860,13 +28880,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29242,7 +29264,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -29262,14 +29283,16 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29653,7 +29676,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -29674,19 +29696,22 @@
   "6c2bf6a33c88": [
    "dagger_daedric_l",
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "priest_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_fighters"
   ]
  },
  "twinguard": {
