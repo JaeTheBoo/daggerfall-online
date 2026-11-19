@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -5257,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -6836,6 +6838,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -11241,6 +11244,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -11977,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -18256,7 +18261,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -18566,6 +18570,7 @@
   ],
   "8f6c7e0819a5": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -18574,6 +18579,7 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -18581,6 +18587,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -18694,7 +18701,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -19003,6 +19009,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -19107,7 +19114,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -19405,6 +19411,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -19412,6 +19419,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -19420,6 +19428,7 @@
  "overpair": {
   "02fa662b0db9": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -19542,7 +19551,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -19831,6 +19839,7 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -19839,6 +19848,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -19846,6 +19856,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -21359,6 +21370,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -22197,6 +22209,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -25019,7 +25032,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -25329,6 +25341,7 @@
   ],
   "9efcd7cca05c": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -25337,6 +25350,7 @@
  "side1hwalk": {
   "258d3a70837a": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -25452,7 +25466,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -25759,6 +25772,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -25766,6 +25780,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -25870,7 +25885,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -26168,6 +26182,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -26175,6 +26190,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -26183,6 +26199,7 @@
  "sidepair": {
   "34a7991f1a95": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -26305,7 +26322,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -26594,6 +26610,7 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -26602,6 +26619,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -26609,6 +26627,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -28483,6 +28502,7 @@
  "thrust1h": {
   "a9125fbf208c": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -28605,7 +28625,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -28917,6 +28936,7 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "dagger_mithril",
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -28924,6 +28944,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -29037,7 +29058,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -29346,6 +29366,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -29450,7 +29471,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -29748,6 +29768,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -29755,6 +29776,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "face_orcish",
    "mage_belt",
    "priestess_robes_plated",
    "scabbard_dagger_mithril"
@@ -29763,6 +29785,7 @@
  "thrustpair": {
   "39919256afd2": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -29885,7 +29908,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -30174,6 +30196,7 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "dagger_mithril",
+   "face_orcish",
    "mace_iron_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -30182,11 +30205,17 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "face_orcish",
+   "mage_belt",
+   "priestess_robes_plated",
    "scabbard_dagger_mithril"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "face_orcish",
+   "mage_belt",
+   "priestess_robes_plated",
    "scabbard_dagger_mithril"
   ]
  },
