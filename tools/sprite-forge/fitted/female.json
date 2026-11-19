@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -5257,6 +5259,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood"
   ]
  },
@@ -6835,6 +6839,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -11240,6 +11246,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood"
   ]
  },
@@ -11975,6 +11983,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood"
   ]
  },
@@ -18156,7 +18166,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18282,7 +18291,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18564,18 +18572,24 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ],
@@ -18600,7 +18614,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18726,7 +18739,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18998,6 +19010,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -19013,7 +19027,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19129,7 +19142,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19400,18 +19412,24 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ],
@@ -19425,7 +19443,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19561,7 +19578,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19823,18 +19839,24 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -21347,6 +21369,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -22185,6 +22209,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -24910,7 +24936,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25036,7 +25061,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25318,12 +25342,16 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -25350,7 +25378,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25476,7 +25503,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25746,12 +25772,16 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -25767,7 +25797,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25883,7 +25912,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26154,18 +26182,24 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ],
@@ -26179,7 +26213,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -26315,7 +26348,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26577,18 +26609,24 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -28461,6 +28499,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ],
@@ -28485,7 +28525,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -28611,7 +28650,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -28895,12 +28933,16 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ],
@@ -28925,7 +28967,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -29051,7 +29092,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -29323,6 +29363,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
@@ -29338,7 +29380,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -29454,7 +29495,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -29725,18 +29765,24 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ],
@@ -29750,7 +29796,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -29886,7 +29931,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -30148,18 +30192,24 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "sword_elven_l"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "boots_brotherhood",
+   "gauntlets_iron",
    "hood",
    "slung_shield_kite_iron"
   ]
