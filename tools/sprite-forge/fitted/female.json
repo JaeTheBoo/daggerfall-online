@@ -3689,8 +3689,11 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "bowwalk": {
@@ -5257,6 +5260,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
    "long_skirt_slit"
   ]
@@ -6836,8 +6841,13 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sheath_crossbow_iron_kite",
+   "sheath_dagger_ebony",
+   "slung_shield_round_daedric"
   ]
  },
  "charm": {
@@ -11241,6 +11251,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
    "long_skirt_slit"
   ]
@@ -11977,6 +11989,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
    "long_skirt_slit"
   ]
@@ -18162,7 +18176,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -18249,7 +18262,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18498,7 +18510,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -18567,20 +18578,29 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18606,7 +18626,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -18683,7 +18702,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18932,7 +18950,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -19001,8 +19018,11 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "overhilt": {
@@ -19019,7 +19039,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -19096,7 +19115,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19335,7 +19353,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -19403,20 +19420,29 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sword_steel_l"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19431,7 +19457,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -19528,7 +19553,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19793,7 +19817,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19826,20 +19849,29 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sword_steel_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "parry": {
@@ -21350,8 +21382,11 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "pistolrun": {
@@ -22188,8 +22223,11 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "pistolwalk": {
@@ -24916,7 +24954,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -25003,7 +25040,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25252,7 +25288,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -25321,14 +25356,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidehaft": {
@@ -25356,7 +25397,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -25433,7 +25473,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25682,7 +25721,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -25749,14 +25787,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidehilt": {
@@ -25773,7 +25817,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -25850,7 +25893,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26089,7 +26131,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -26157,20 +26198,29 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sword_steel_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26185,7 +26235,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -26282,7 +26331,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26547,7 +26595,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -26580,20 +26627,29 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sword_steel_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "sit": {
@@ -28464,8 +28520,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28491,7 +28550,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -28578,7 +28636,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -28827,7 +28884,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -28898,14 +28954,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28931,7 +28993,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -29008,7 +29069,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -29257,7 +29317,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -29326,8 +29385,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "thrusthilt": {
@@ -29344,7 +29406,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -29421,7 +29482,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -29660,7 +29720,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -29728,20 +29787,29 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "slung_shield_round_daedric"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_dwarven",
+   "face_hooded_argonian",
    "formal_cloak_hooded_plated",
-   "long_skirt_slit"
+   "long_skirt_slit",
+   "sword_steel_l"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29756,7 +29824,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -29853,7 +29920,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -30118,7 +30184,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -30150,13 +30215,27 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "boots_dwarven",
+   "face_hooded_argonian",
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit",
+   "sword_steel_l"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_dwarven",
+   "face_hooded_argonian",
+   "slung_shield_round_daedric"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_dwarven",
+   "face_hooded_argonian",
+   "slung_shield_round_daedric"
+  ]
  },
  "twinguard": {
   "418f17242985": [
