@@ -19870,6 +19870,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -21384,6 +21385,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -22224,6 +22226,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -25267,7 +25270,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -25357,6 +25359,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -25365,6 +25368,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -25699,7 +25703,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -25778,7 +25781,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -25787,7 +25789,9 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
-   "under_fighters"
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ]
  },
  "sidehaftwalk": {
@@ -25795,7 +25799,9 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
-   "under_fighters"
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ]
  },
  "sidehilt": {
@@ -26108,7 +26114,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -26197,6 +26202,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -26205,6 +26211,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -26632,6 +26639,7 @@
    "casual_cloak_drape",
    "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
@@ -26639,7 +26647,9 @@
   "b0e20a91d88e": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "sit": {
@@ -28512,7 +28522,9 @@
   "a9125fbf208c": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28854,7 +28866,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -28926,7 +28937,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -28946,14 +28956,19 @@
   "dc4429f43781": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29285,7 +29300,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -29345,7 +29359,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -29365,7 +29378,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -29375,7 +29387,10 @@
   "9edd5e2f12fb": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ]
  },
  "thrusthilt": {
@@ -29688,7 +29703,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -29759,7 +29773,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -29777,21 +29790,26 @@
   "b91cf0bd36cd": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "under_fighters"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30182,7 +30200,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -30202,17 +30219,21 @@
   "40e071e19711": [
    "casual_cloak_drape",
    "challenger_straps",
-   "greaves_silver"
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "greaves_silver"
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "greaves_silver"
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "twinguard": {
