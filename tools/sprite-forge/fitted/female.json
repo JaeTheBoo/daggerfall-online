@@ -3691,7 +3691,8 @@
   "c59c772f4648": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "bowwalk": {
@@ -5260,7 +5261,8 @@
   "031e3dc6e007": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "bracewalk": {
@@ -6840,7 +6842,8 @@
   "c9f212f442d5": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "charm": {
@@ -11245,7 +11248,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "loincloth_long_drape",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "gunrun": {
@@ -11981,7 +11985,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "loincloth_long_drape",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "gunwalk": {
@@ -18545,7 +18550,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18571,7 +18575,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "over1hwalk": {
@@ -18579,14 +18584,16 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18971,7 +18978,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19008,7 +19014,8 @@
   "4e77f2607e51": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "overhilt": {
@@ -19384,7 +19391,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19410,7 +19416,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "overhiltwalk": {
@@ -19418,7 +19425,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "overpair": {
@@ -19426,7 +19434,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19809,7 +19818,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19837,7 +19845,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "overstaff": {
@@ -19845,7 +19854,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "staff_orcish"
+   "staff_orcish",
+   "under_adamantium"
   ]
  },
  "overstaffwalk": {
@@ -19853,7 +19863,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "staff_orcish"
+   "staff_orcish",
+   "under_adamantium"
   ]
  },
  "parry": {
@@ -21366,7 +21377,8 @@
   "d7cdf8761ba2": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "pistolrun": {
@@ -22205,7 +22217,8 @@
   "d2a4dbf644be": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "pistolwalk": {
@@ -25312,7 +25325,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25338,7 +25350,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "side1hwalk": {
@@ -25346,7 +25359,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "sidehaft": {
@@ -25733,7 +25747,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25768,14 +25781,16 @@
   "d3b504723ad2": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "sidehilt": {
@@ -26151,7 +26166,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26177,7 +26191,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "sidehiltwalk": {
@@ -26185,7 +26200,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "sidepair": {
@@ -26193,7 +26209,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26576,7 +26593,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26604,7 +26620,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "sidestaff": {
@@ -26612,7 +26629,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "staff_orcish"
+   "staff_orcish",
+   "under_adamantium"
   ]
  },
  "sidestaffwalk": {
@@ -26620,7 +26638,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "staff_orcish"
+   "staff_orcish",
+   "under_adamantium"
   ]
  },
  "sit": {
@@ -28494,7 +28513,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28900,7 +28920,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -28928,14 +28947,16 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29320,7 +29341,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -29357,7 +29377,8 @@
   "9edd5e2f12fb": [
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "shirt_short_deep"
+   "shirt_short_deep",
+   "under_adamantium"
   ]
  },
  "thrusthilt": {
@@ -29733,7 +29754,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -29759,7 +29779,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "thrusthiltwalk": {
@@ -29767,7 +29788,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "thrustpair": {
@@ -29775,7 +29797,8 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30158,7 +30181,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -30186,17 +30208,27 @@
    "loincloth_long_drape",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
-   "sword_silver"
+   "sword_silver",
+   "under_adamantium"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "loincloth_long_drape",
    "sheath_dagger_silver_l",
-   "staff_orcish"
+   "shirt_short_deep",
+   "staff_orcish",
+   "under_adamantium"
   ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "loincloth_long_drape",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "staff_orcish",
+   "under_adamantium"
+  ]
  },
  "twinguard": {
   "418f17242985": [

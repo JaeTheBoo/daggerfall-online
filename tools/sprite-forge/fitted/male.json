@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "charm": {
@@ -17848,7 +17850,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18199,7 +18202,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -18276,13 +18278,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18623,7 +18627,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -18698,13 +18701,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19024,7 +19029,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -19100,7 +19104,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "overpair": {
@@ -19517,13 +19522,17 @@
  "overstaff": {
   "f4d144340e8e": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "parry": {
@@ -21011,7 +21020,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21847,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24507,8 @@
  "side1h": {
   "5bef58707b14": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24847,7 +24859,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -24924,13 +24935,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25271,7 +25284,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -25346,13 +25358,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25672,7 +25686,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -25748,7 +25761,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "sidepair": {
@@ -26165,13 +26179,17 @@
  "sidestaff": {
   "fdba4ec52165": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "sit": {
@@ -28358,7 +28376,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -28433,19 +28450,22 @@
   ],
   "f604f3d84f54": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28786,7 +28806,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -28861,13 +28880,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29187,7 +29208,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -29263,7 +29283,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29701,17 @@
  "thruststaff": {
   "6d24887e70bc": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "gauntlets_brotherhood",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_mithril",
+   "staff_mithril"
   ]
  },
  "twinguard": {
