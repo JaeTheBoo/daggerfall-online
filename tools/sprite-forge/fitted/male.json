@@ -3632,6 +3632,7 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -6727,6 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "boots_knights",
+   "sheath_crossbow_elven_tower",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -17848,6 +17852,7 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "eb7f144f99a9": [
@@ -18187,7 +18192,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18276,12 +18280,14 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "ba613f80093f": [
@@ -18611,7 +18617,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18698,12 +18703,14 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "c6ad72205bf1": [
@@ -19012,7 +19019,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -19100,6 +19106,7 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -19517,12 +19524,14 @@
  "overstaff": {
   "f4d144340e8e": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -21011,6 +21020,7 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -21837,6 +21847,7 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -24496,6 +24507,7 @@
  "side1h": {
   "5bef58707b14": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "c27d47649a7a": [
@@ -24835,7 +24847,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -24924,12 +24935,14 @@
  "side1hwalk": {
   "635695872b6d": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "d02d7ad1c8f4": [
@@ -25259,7 +25272,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -25346,12 +25358,14 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "e414f8b9b042": [
@@ -25660,7 +25674,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -25748,6 +25761,7 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -26165,12 +26179,14 @@
  "sidestaff": {
   "fdba4ec52165": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -28346,7 +28362,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -28433,18 +28448,21 @@
   ],
   "f604f3d84f54": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "f411c9010aff": [
@@ -28774,7 +28792,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -28861,12 +28878,14 @@
  "thrusthaftwalk": {
   "566368949064": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ],
   "7724d3fa8ddc": [
@@ -29175,7 +29194,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -29263,6 +29281,7 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
@@ -29680,12 +29699,14 @@
  "thruststaff": {
   "6d24887e70bc": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "boots_knights",
+   "slung_shield_buckler_elven",
    "strapless_dress_drape"
   ]
  },

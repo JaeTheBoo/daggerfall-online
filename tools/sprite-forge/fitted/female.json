@@ -3691,6 +3691,7 @@
   "c59c772f4648": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "slung_shield_tower_iron"
   ]
  },
@@ -5260,6 +5261,7 @@
   "031e3dc6e007": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -6840,6 +6842,7 @@
   "c9f212f442d5": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "sheath_crossbow_elven_tower",
    "sheath_staff_mithril",
@@ -11248,7 +11251,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "boots_leather",
-   "hair_short"
+   "hair_short",
+   "helm_thieves"
   ]
  },
  "gunrun": {
@@ -11984,7 +11988,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "boots_leather",
-   "hair_short"
+   "hair_short",
+   "helm_thieves"
   ]
  },
  "gunwalk": {
@@ -18349,7 +18354,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -18573,6 +18577,7 @@
   "8f6c7e0819a5": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -18581,6 +18586,7 @@
   "ded6ce8f83d5": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -18589,6 +18595,7 @@
   "04341cc1f228": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ],
@@ -18797,7 +18804,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19011,6 +19017,7 @@
   "4e77f2607e51": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -19200,7 +19207,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19413,6 +19419,7 @@
   "ef2ff904038b": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -19421,6 +19428,7 @@
   "3faccb6dd5ad": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -19429,6 +19437,7 @@
   "02fa662b0db9": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ],
   "846d5dc1fb1d": [
@@ -19635,7 +19644,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19840,6 +19848,7 @@
   "47a95202ce3c": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -19847,6 +19856,7 @@
   "f6051122d146": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -19855,6 +19865,7 @@
   "64547b93c5d2": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -21369,6 +21380,7 @@
   "d7cdf8761ba2": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -22209,6 +22221,7 @@
   "d2a4dbf644be": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -25118,7 +25131,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25342,6 +25354,7 @@
   "9efcd7cca05c": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -25350,6 +25363,7 @@
   "258d3a70837a": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -25560,7 +25574,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25772,6 +25785,7 @@
   "d3b504723ad2": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -25780,6 +25794,7 @@
   "64b73d1d41d0": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -25969,7 +25984,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -26182,6 +26196,7 @@
   "e3f176735051": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -26190,6 +26205,7 @@
   "75470b4f0e86": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -26198,6 +26214,7 @@
   "34a7991f1a95": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ],
   "3ecba43b0310": [
@@ -26404,7 +26421,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -26609,6 +26625,7 @@
   "9453161c6ca7": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -26616,6 +26633,7 @@
   "a2400fa2c5f5": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -26624,6 +26642,7 @@
   "b0e20a91d88e": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -28498,6 +28517,7 @@
   "a9125fbf208c": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ],
@@ -28706,7 +28726,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -28932,6 +28951,7 @@
   "dc4429f43781": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -28940,6 +28960,7 @@
   "3f9e28a9dfbc": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ],
@@ -29148,7 +29169,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -29362,6 +29382,7 @@
   "9edd5e2f12fb": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -29551,7 +29572,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -29764,6 +29784,7 @@
   "b91cf0bd36cd": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -29772,6 +29793,7 @@
   "28ceeb9a1c99": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -29780,6 +29802,7 @@
   "39919256afd2": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ],
   "ba269b067388": [
@@ -29986,7 +30009,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -30191,6 +30213,7 @@
   "40e071e19711": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l"
   ]
  },
@@ -30198,6 +30221,7 @@
   "a3520abe6ef8": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
@@ -30206,6 +30230,7 @@
   "dbdc37e5f6f1": [
    "boots_leather",
    "hair_short",
+   "helm_thieves",
    "scabbard_dagger_elven_l",
    "slung_shield_tower_iron"
   ]
