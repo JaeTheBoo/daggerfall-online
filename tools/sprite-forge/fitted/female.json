@@ -3690,6 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -5258,6 +5260,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
    "tights"
   ]
  },
@@ -6837,6 +6840,10 @@
  "castwalk": {
   "c9f212f442d5": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sheath_crossbow_dwarven_round",
+   "sheath_dagger_mithril",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -11242,6 +11249,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
    "tights"
   ]
  },
@@ -11978,6 +11986,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
    "tights"
   ]
  },
@@ -18280,7 +18289,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -18501,7 +18509,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -18568,18 +18575,24 @@
   ],
   "8f6c7e0819a5": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ],
   "6ed93e85a443": [
@@ -18724,7 +18737,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -18935,7 +18947,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -19002,6 +19013,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -19127,7 +19140,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -19338,7 +19350,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -19404,18 +19415,24 @@
   ],
   "ef2ff904038b": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ],
   "846d5dc1fb1d": [
@@ -19559,7 +19576,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -19784,7 +19800,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -19827,18 +19842,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -21351,6 +21372,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -22189,6 +22212,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -25034,7 +25059,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -25255,7 +25279,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25322,12 +25345,16 @@
   ],
   "9efcd7cca05c": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -25474,7 +25501,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -25685,7 +25711,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25750,12 +25775,16 @@
   ],
   "d3b504723ad2": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -25881,7 +25910,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -26092,7 +26120,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -26158,18 +26185,24 @@
   ],
   "e3f176735051": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ],
   "3ecba43b0310": [
@@ -26313,7 +26346,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -26538,7 +26570,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -26581,18 +26612,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -28465,6 +28502,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ],
   "ce0c57aaa06f": [
@@ -28609,7 +28648,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -28830,7 +28868,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -28899,12 +28936,16 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ],
   "946d3d094614": [
@@ -29049,7 +29090,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -29260,7 +29300,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -29327,6 +29366,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
@@ -29452,7 +29493,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -29663,7 +29703,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -29729,18 +29768,24 @@
   ],
   "b91cf0bd36cd": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
    "tights"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ],
   "ba269b067388": [
@@ -29884,7 +29929,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -30109,7 +30153,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -30152,14 +30195,26 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "sword_l",
    "tights"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
+   "tights"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "formal_cloak_plated_skirted",
+   "gauntlets_dwarven",
+   "slung_shield_round_ebony",
+   "tights"
+  ]
  },
  "twinguard": {
   "418f17242985": [

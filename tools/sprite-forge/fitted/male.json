@@ -3631,7 +3631,9 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "casual_cloak_plated_skirted"
+   "bow_short_iron",
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5176,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6727,10 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_dagger_daedric"
   ]
  },
  "charm": {
@@ -11058,7 +11064,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "gunrun": {
@@ -11781,7 +11788,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17850,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18031,7 +18041,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -18070,7 +18079,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -18270,12 +18278,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18464,7 +18476,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -18682,7 +18693,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -18691,12 +18701,15 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18864,7 +18877,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19092,7 +19104,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "overpair": {
@@ -19282,7 +19295,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -19327,7 +19339,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -19497,22 +19508,28 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "parry": {
@@ -20999,7 +21016,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21842,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24501,9 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24671,7 +24692,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -24710,7 +24730,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -24910,12 +24929,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25104,7 +25127,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -25322,7 +25344,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -25331,12 +25352,15 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25504,7 +25528,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -25732,12 +25755,15 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25925,7 +25951,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -25970,7 +25995,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -26142,17 +26166,21 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "sit": {
@@ -28177,7 +28205,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -28216,7 +28243,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -28414,17 +28440,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28613,7 +28645,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -28831,7 +28862,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -28840,12 +28870,15 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "warhammer_orcish"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29013,7 +29046,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -29241,12 +29273,15 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29434,7 +29469,6 @@
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
@@ -29479,7 +29513,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -29651,16 +29684,22 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric",
+   "mace_mithril"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
   ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "casual_cloak_plated_skirted",
+   "helm_daedric"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
