@@ -3690,7 +3690,9 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5260,9 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6841,9 @@
  "castwalk": {
   "c9f212f442d5": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "charm": {
@@ -11242,7 +11248,9 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "gunrun": {
@@ -11978,7 +11986,9 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "gunwalk": {
@@ -18336,7 +18346,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18558,7 +18567,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18568,19 +18576,25 @@
   ],
   "8f6c7e0819a5": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18780,7 +18794,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18980,7 +18993,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19002,7 +19014,9 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "overhilt": {
@@ -19183,7 +19197,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19394,7 +19407,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19404,19 +19416,24 @@
   ],
   "ef2ff904038b": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19815,7 +19832,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19827,19 +19843,22 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "parry": {
@@ -21351,7 +21370,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22209,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "pistolwalk": {
@@ -25312,7 +25333,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -25322,13 +25342,15 @@
   ],
   "9efcd7cca05c": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidehaft": {
@@ -25730,7 +25752,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -25750,13 +25771,15 @@
   ],
   "d3b504723ad2": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidehilt": {
@@ -26148,7 +26171,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -26158,19 +26180,22 @@
   ],
   "e3f176735051": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26569,7 +26594,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -26581,19 +26605,22 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "sit": {
@@ -28465,7 +28492,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28887,7 +28915,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -28899,13 +28926,15 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "under_silver"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29305,7 +29334,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -29325,14 +29353,17 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "armbands",
+   "casual_cloak_skirted",
+   "under_silver"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -29369,7 +29400,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -29718,7 +29748,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -29726,18 +29755,29 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "armbands",
+   "casual_cloak_skirted",
+   "under_silver"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "armbands",
+   "casual_cloak_skirted",
+   "under_silver"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "armbands",
+   "casual_cloak_skirted",
+   "under_silver"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
@@ -29774,7 +29814,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -30132,7 +30171,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -30142,7 +30180,10 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "armbands",
+   "casual_cloak_skirted"
+  ]
  },
  "thruststaff": {
   "a3520abe6ef8": []

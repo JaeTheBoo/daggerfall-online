@@ -24929,7 +24929,8 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25076,7 +25077,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25345,12 +25345,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25476,7 +25478,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25746,12 +25747,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25897,7 +25900,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -26156,17 +26158,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sit": {
@@ -28149,7 +28154,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -28428,17 +28432,20 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28585,7 +28592,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -28854,12 +28860,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -28985,7 +28993,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -29255,12 +29262,14 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29406,7 +29415,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -29665,17 +29673,20 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "twinguard": {
