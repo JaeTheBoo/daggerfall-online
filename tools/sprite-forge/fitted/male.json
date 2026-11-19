@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5175,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6726,8 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "charm": {
@@ -11058,7 +11061,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "gunrun": {
@@ -11781,7 +11785,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17847,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -17989,7 +17995,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -18270,12 +18275,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18422,7 +18429,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -18691,12 +18697,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18822,7 +18830,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19092,7 +19099,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overpair": {
@@ -19240,7 +19248,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19497,22 +19504,26 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "parry": {
@@ -20999,7 +21010,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21836,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24495,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24629,7 +24643,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -24910,7 +24923,8 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "gauntlets_ebony"
   ]
  },
  "sidehaft": {
@@ -29240,10 +29254,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "formal_eodoric_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "formal_eodoric_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29379,7 +29397,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -29647,13 +29664,19 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "formal_eodoric_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "formal_eodoric_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "formal_eodoric_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
