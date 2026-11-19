@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5175,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6726,8 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "charm": {
@@ -11058,7 +11061,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "gunrun": {
@@ -11781,7 +11785,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17847,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18098,7 +18104,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18270,12 +18275,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18521,7 +18528,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -18691,12 +18697,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18921,7 +18929,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19092,7 +19099,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overpair": {
@@ -19359,7 +19367,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -19497,22 +19504,26 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "parry": {
@@ -20999,7 +21010,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21836,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24495,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24738,7 +24752,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -24910,12 +24923,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25161,7 +25176,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25331,12 +25345,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25561,7 +25577,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -25732,12 +25747,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -26002,7 +26019,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26142,17 +26158,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "sit": {
@@ -28244,7 +28263,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -28414,17 +28432,20 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28670,7 +28691,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -28840,12 +28860,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "long_skirt_slit_plated"
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29070,7 +29092,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -29240,10 +29261,16 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29463,7 +29490,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
@@ -29508,7 +29534,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -29647,13 +29672,22 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "long_skirt_slit_plated",
+   "pauldrons_orcish"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [

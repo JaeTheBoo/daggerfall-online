@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -5257,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -6836,6 +6838,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -11241,6 +11244,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -11977,6 +11981,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -18164,7 +18169,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -18567,18 +18571,21 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ],
@@ -18608,7 +18615,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -19001,6 +19007,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -19021,7 +19028,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -19403,18 +19409,21 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ],
@@ -19433,7 +19442,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -19826,18 +19834,21 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -21350,6 +21361,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_elven",
    "casual_cloak_short_plated",
    "tall_boots"
   ]
@@ -28897,10 +28909,16 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "casual_cloak_short_plated",
+   "tall_boots"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "casual_cloak_short_plated",
+   "tall_boots"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28950,7 +28968,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -29280,7 +29297,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -29321,7 +29337,10 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "casual_cloak_short_plated",
+   "tall_boots"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29362,7 +29381,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -29693,7 +29711,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -29722,7 +29739,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "casual_cloak_short_plated",
+   "tall_boots"
+  ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": []
