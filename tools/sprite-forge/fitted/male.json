@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -6726,6 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "sheath_crossbow_dwarven_tower",
+   "sheath_staff_orcish",
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -17847,6 +17851,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -18186,7 +18191,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -18275,12 +18279,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -18610,7 +18616,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -18697,12 +18702,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -19011,7 +19018,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -19099,6 +19105,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -19516,12 +19523,14 @@
  },
  "overstaff": {
   "f4d144340e8e": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -21010,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -21836,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -24495,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -24834,7 +24846,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -24923,12 +24934,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -25258,7 +25271,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -25345,12 +25357,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -25659,7 +25673,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -25747,6 +25760,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -26164,12 +26178,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -28345,7 +28361,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -28432,18 +28447,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -28773,7 +28791,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -28860,12 +28877,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ],
@@ -29174,7 +29193,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -29262,6 +29280,7 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
@@ -29679,12 +29698,14 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "slung_shield_buckler_dwarven",
    "strapless_dress_plated",
    "under_knights"
   ]

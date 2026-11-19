@@ -3689,8 +3689,10 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "bowwalk": {
@@ -5257,8 +5259,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ]
  },
  "bracewalk": {
@@ -6836,11 +6840,13 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
    "sheath_crossbow_dwarven_tower",
    "sheath_staff_adamantium",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "charm": {
@@ -11244,7 +11250,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "hair_short_plated"
+   "cuirass_thieves",
+   "hair_short_plated",
+   "under_leather"
   ]
  },
  "gunrun": {
@@ -11979,7 +11987,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "hair_short_plated"
+   "cuirass_thieves",
+   "hair_short_plated",
+   "under_leather"
   ]
  },
  "gunwalk": {
@@ -18216,7 +18226,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -18554,7 +18563,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18567,23 +18575,29 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18662,7 +18676,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -18978,7 +18991,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19003,9 +19015,11 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "overhilt": {
@@ -19075,7 +19089,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -19392,7 +19405,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19405,22 +19417,28 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19488,7 +19506,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -19815,7 +19832,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19830,22 +19846,28 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "parry": {
@@ -21356,9 +21378,11 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "pistolrun": {
@@ -22195,9 +22219,11 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "pistolwalk": {
@@ -24977,7 +25003,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -25315,7 +25340,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25328,16 +25352,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidehaft": {
@@ -25418,7 +25446,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -25734,7 +25761,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25757,16 +25783,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidehilt": {
@@ -25836,7 +25866,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -26153,7 +26182,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26166,22 +26194,28 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26249,7 +26283,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -26576,7 +26609,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26591,22 +26623,28 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "sit": {
@@ -28477,9 +28515,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28558,7 +28598,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -28896,7 +28935,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -28911,16 +28949,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28999,7 +29041,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -29315,7 +29356,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -29340,9 +29380,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "thrusthilt": {
@@ -29412,7 +29454,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -29729,7 +29770,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -29742,22 +29782,28 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29825,7 +29871,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -30152,7 +30197,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -30167,22 +30211,28 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "cuirass_thieves",
    "hair_short_plated",
-   "scabbard_dagger_dwarven_l"
+   "scabbard_dagger_dwarven_l",
+   "under_leather"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "cuirass_thieves",
    "hair_short_plated",
    "scabbard_dagger_dwarven_l",
-   "slung_shield_tower_steel"
+   "slung_shield_tower_steel",
+   "under_leather"
   ]
  },
  "twinguard": {
