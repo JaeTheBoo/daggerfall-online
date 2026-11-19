@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { onTheMove } from '../../../src/systems/studioArt/forgeOnTheMove.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LOOKS = JSON.parse(readFileSync(process.env.FORGE_LOOKS || join(root, 'src/systems/studioArt/forgeLooks.json'), 'utf8'));
@@ -96,7 +97,9 @@ test('AG5: both fists close in the held moves, where a pair\'s second blade and 
     for (const layer of Object.keys(drawn).filter((l) => /^(sword|dagger|mace)_[a-z]+(_short)?$/.test(l) && !l.endsWith('_l'))) {
       for (const move of [...HELD, 'twinguard', 'twinmarch', 'twinslash']) assert.ok(drawn[`${layer}_l`]?.includes(move), `${body}: ${layer} in the left fist, ${move}`);
     }
-    assert.deepEqual([...(drawn.torch_l ?? [])].sort(), torch.filter((a) => LOOKS.bodies[body].anims[a]).sort(), `${body}: the torch in its moves`);
+    // and each one's own on the move, as every held layer is (layers.py `weapon_anims`): the cast's
+    const moves = [...torch, ...torch.map(onTheMove)].filter((a) => LOOKS.bodies[body].anims[a]);
+    assert.deepEqual([...(drawn.torch_l ?? [])].sort(), moves.sort(), `${body}: the torch in its moves`);
     for (const layer of ['sheath_sword', 'sheath_greatsword', 'sheath_dagger_iron']) {
       for (const move of ['idle_bow', 'walk_bow', 'hurt_bow']) assert.ok(drawn[layer]?.includes(move), `${body} ${layer}: beside a torch at rest, ${move}`);
     }
