@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -5258,6 +5259,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -6838,6 +6840,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -11244,6 +11247,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_adamantium",
    "loincloth_long_plated",
    "shirt_short_round"
   ]
@@ -11980,6 +11984,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_adamantium",
    "loincloth_long_plated",
    "shirt_short_round"
   ]
@@ -18242,7 +18247,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -18568,6 +18572,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -18576,6 +18581,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -18584,6 +18590,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -18679,7 +18686,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -19006,6 +19012,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -19092,7 +19099,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -19407,6 +19413,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -19415,6 +19422,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -19423,6 +19431,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -19528,7 +19537,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -19834,6 +19842,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -19842,6 +19851,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -19850,6 +19860,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -21364,6 +21375,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -22203,6 +22215,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -25009,7 +25022,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -25335,6 +25347,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -25343,6 +25356,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -25441,7 +25455,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -25766,6 +25779,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -25773,6 +25787,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -25859,7 +25874,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -26174,6 +26188,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -26182,6 +26197,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -26190,6 +26206,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -26295,7 +26312,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -26601,6 +26617,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -26609,6 +26626,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -26617,6 +26635,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -28491,6 +28510,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -28597,7 +28617,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -28925,6 +28944,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -28933,6 +28953,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -29028,7 +29049,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -29355,6 +29375,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round"
@@ -29441,7 +29462,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -29756,6 +29776,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -29764,6 +29785,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -29772,6 +29794,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -29877,7 +29900,6 @@
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_argonian",
    "face_brotherhood",
    "face_chain",
@@ -30183,6 +30205,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "face_adamantium",
    "loincloth_long_plated",
    "sheath_dagger_elven_l",
    "shirt_short_round",
@@ -30191,13 +30214,19 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "face_adamantium",
+   "loincloth_long_plated",
    "sheath_dagger_elven_l",
+   "shirt_short_round",
    "staff_daedric"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "face_adamantium",
+   "loincloth_long_plated",
    "sheath_dagger_elven_l",
+   "shirt_short_round",
    "staff_daedric"
   ]
  },
