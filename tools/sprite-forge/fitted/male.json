@@ -3636,6 +3636,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -5186,6 +5187,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -6744,6 +6746,7 @@
    "plain_robes_hooded",
    "sandals",
    "sheath_bow_long_orcish",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -11085,6 +11088,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -11815,6 +11819,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -17885,6 +17890,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -18283,7 +18289,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18313,6 +18318,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -18327,6 +18333,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -18703,7 +18710,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18743,6 +18749,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -18756,6 +18763,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -19123,7 +19131,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19152,6 +19159,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -19530,7 +19538,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19557,6 +19564,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -19570,6 +19578,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -19583,6 +19592,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -19596,6 +19606,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -21090,6 +21101,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -21922,6 +21934,7 @@
    "helm_dark",
    "plain_robes_hooded",
    "sandals",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -24589,6 +24602,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -24987,7 +25001,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25017,6 +25030,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -25031,6 +25045,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -25407,7 +25422,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25447,6 +25461,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -25460,6 +25475,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -25827,7 +25843,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25856,6 +25871,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -25869,6 +25885,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -26245,7 +26262,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26274,6 +26290,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -26287,6 +26304,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -26300,6 +26318,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -28534,7 +28553,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -28562,6 +28580,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -28576,6 +28595,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -28590,6 +28610,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -28966,7 +28987,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -29006,6 +29026,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29019,6 +29040,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29386,7 +29408,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -29415,6 +29436,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29428,6 +29450,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29804,7 +29827,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -29833,6 +29855,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29846,6 +29869,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
@@ -29859,6 +29883,7 @@
    "plain_robes_hooded",
    "sandals",
    "scabbard_dagger_mithril",
+   "under_adamantium",
    "under_dwarven",
    "under_iron",
    "under_silver"
