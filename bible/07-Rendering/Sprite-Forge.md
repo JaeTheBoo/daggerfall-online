@@ -1489,8 +1489,9 @@ The player runs, crouches, jumps and climbs, and the forge draws each on both bo
 `MOVES`), five views each. Daggerfall draws none of them. How a look plays them is under The body's moves (above).
 
 - **Run** (4 frames, `Sprint_Loop`): a foot down, the other knee through, the other foot down, the first knee
-  through; leaning in, the arms pumping. The weapon is raised in the pumping fist, its blade up and a little ahead,
-  its edge to the front, ready to strike (`agility.py` `run`). A shield held rides the left fist and swings with that
+  through; leaning in, the arms pumping. Each fist is laid again, its thumb up and its knuckles along the forearm,
+  so the wrist stays straight, armed or bare (`agility.py` `pumping`, `PUMP`). The weapon rises past the thumb, its
+  blade up and a little ahead, its edge to the front, ready to strike (`run`). A shield held rides the left fist and swings with that
   arm, turned in its own plane until its top points up, as the pumping fist is turned over (`ShieldBearer` `UPRIGHT`).
 - **Crouch** (1 frame, `Crouch_Idle_Loop`) and **crouch walk** (4, `Crouch_Fwd_Loop`): low on bent knees, the arms
   forward; the weapon carried low and ahead.
