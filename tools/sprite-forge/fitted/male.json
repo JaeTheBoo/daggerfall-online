@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -5176,6 +5177,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l"
   ]
@@ -6727,6 +6729,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -11063,6 +11066,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "boots_thieves",
    "formal_cloak_hooded_drape"
   ]
  },
@@ -11786,6 +11790,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "boots_thieves",
    "formal_cloak_hooded_drape"
   ]
  },
@@ -17847,6 +17852,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -17888,7 +17894,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18275,6 +18280,7 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -18283,6 +18289,7 @@
  },
  "overhaft": {
   "07214498c4bf": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -18323,7 +18330,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18699,6 +18705,7 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -18706,6 +18713,7 @@
  },
  "overhilt": {
   "4e7924254ee5": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -18736,7 +18744,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19102,6 +19109,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -19134,7 +19142,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19508,6 +19515,7 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
@@ -19515,6 +19523,7 @@
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
@@ -19522,6 +19531,7 @@
  },
  "overstaff": {
   "f4d144340e8e": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -19530,6 +19540,7 @@
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -21020,6 +21031,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -21847,6 +21859,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -24507,6 +24520,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -24548,7 +24562,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -24935,6 +24948,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -24943,6 +24957,7 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -24983,7 +24998,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25359,6 +25373,7 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -25366,6 +25381,7 @@
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -25396,7 +25412,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25762,6 +25777,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -25770,6 +25786,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
@@ -25799,7 +25816,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -26175,6 +26191,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
@@ -26182,6 +26199,7 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -26190,6 +26208,7 @@
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -28067,7 +28086,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -28452,6 +28470,7 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -28460,6 +28479,7 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -28468,6 +28488,7 @@
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -28508,7 +28529,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -28884,6 +28904,7 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain"
@@ -28891,6 +28912,7 @@
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "boots_thieves",
    "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
@@ -28921,7 +28943,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -29287,6 +29308,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "boots_thieves",
+   "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
    "sword_ebony"
@@ -29294,6 +29317,8 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "boots_thieves",
+   "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
   ],
@@ -29322,7 +29347,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -29424,7 +29448,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -29699,12 +29722,16 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "boots_thieves",
+   "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "sword_ebony"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "boots_thieves",
+   "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
    "staff"
@@ -29712,6 +29739,8 @@
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "boots_thieves",
+   "formal_cloak_hooded_drape",
    "sheath_dagger_daedric_l",
    "slung_shield_kite_plain",
    "staff"
