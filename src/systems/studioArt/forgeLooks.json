@@ -46982,6 +46982,17 @@
        117
       ]
      },
+     "gunreloadwalk": {
+      "cell": [
+       78,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       42,
+       116
+      ]
+     },
      "gunrun": {
       "cell": [
        89,
@@ -47002,6 +47013,17 @@
       "root": [
        46,
        115
+      ]
+     },
+     "gunshotwalk": {
+      "cell": [
+       93,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       116
       ]
      },
      "gunwalk": {
@@ -47138,13 +47160,46 @@
      },
      "over1h": {
       "cell": [
+       92,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       49,
+       113
+      ]
+     },
+     "overhaft": {
+      "cell": [
        85,
-       124
+       122
+      ],
+      "frames": 9,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "overhaftwalk": {
+      "cell": [
+       88,
+       119
       ],
       "frames": 9,
       "root": [
        42,
-       120
+       114
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       92,
+       122
+      ],
+      "frames": 9,
+      "root": [
+       51,
+       117
       ]
      },
      "parry": {
@@ -140844,8 +140899,11 @@
      "bowready",
      "bowwalk",
      "bowrun",
+     "overhaftwalk",
      "bowshotwalk",
      "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
      "braceshotwalk",
      "walk_bow",
      "idle_bow",
@@ -149092,8 +149150,11 @@
      "bowready",
      "bowwalk",
      "bowrun",
+     "overhaftwalk",
      "bowshotwalk",
      "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
      "braceshotwalk",
      "walk_bow",
      "idle_bow",

@@ -11240,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11973,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18259,7 +18265,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -18356,7 +18361,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -18562,13 +18566,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": []
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18696,7 +18706,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -18793,7 +18802,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -18989,7 +18997,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19098,7 +19109,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -19195,7 +19205,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -19390,7 +19399,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": []
