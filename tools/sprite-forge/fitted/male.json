@@ -3631,6 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow",
+   "bow_short_mithril",
    "face_adamantium",
    "kimono_drape"
   ]
@@ -6727,7 +6729,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "face_adamantium",
-   "kimono_drape"
+   "kimono_drape",
+   "sheath_bow_short_ebony"
   ]
  },
  "charm": {
@@ -17847,6 +17850,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ],
@@ -17864,7 +17868,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -18275,13 +18278,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ],
   "ba613f80093f": [
@@ -18298,7 +18304,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -18404,7 +18409,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -18697,7 +18701,9 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ]
  },
@@ -24495,6 +24501,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ],
@@ -24512,7 +24519,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -24923,13 +24929,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ],
   "d02d7ad1c8f4": [
@@ -24946,7 +24955,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -25052,7 +25060,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -25345,7 +25352,9 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ]
  },
@@ -28023,7 +28032,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -28432,19 +28440,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "axe_orcish",
    "face_adamantium",
    "kimono_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ],
   "f411c9010aff": [
@@ -28461,7 +28473,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -28567,7 +28578,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -28860,7 +28870,9 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "axe_orcish",
    "face_adamantium",
+   "flail_iron",
    "kimono_drape"
   ]
  },

@@ -25277,7 +25277,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -25359,6 +25358,7 @@
   "9efcd7cca05c": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -25367,6 +25367,7 @@
   "258d3a70837a": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -25709,7 +25710,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -25783,13 +25783,14 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_plated"
   ],
   "d3b504723ad2": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
+   "warhammer_steel",
    "wrap_drape"
   ]
  },
@@ -25797,7 +25798,9 @@
   "64b73d1d41d0": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
+   "warhammer_steel",
    "wrap_drape"
   ]
  },
@@ -26118,7 +26121,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -26199,6 +26201,7 @@
   "e3f176735051": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -26207,6 +26210,7 @@
   "75470b4f0e86": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -26634,6 +26638,7 @@
   "a2400fa2c5f5": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -26642,6 +26647,7 @@
   "b0e20a91d88e": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -28516,6 +28522,7 @@
   "a9125fbf208c": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ],
@@ -28866,7 +28873,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -28950,6 +28956,7 @@
   "dc4429f43781": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
@@ -28958,7 +28965,9 @@
   "3f9e28a9dfbc": [
    "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
+   "warhammer_steel",
    "wrap_drape"
   ],
   "946d3d094614": [
@@ -29298,7 +29307,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -29372,14 +29380,16 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_plated"
   ]
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
+   "warhammer_steel",
    "wrap_drape"
   ]
  },
@@ -29526,7 +29536,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -29701,7 +29710,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -29780,20 +29788,25 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "greaves_fighters",
    "pauldrons_silver",
+   "slung_shield_buckler_steel",
    "straps_disc",
    "wrap_drape"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "greaves_fighters",
    "pauldrons_silver",
    "straps_disc",
    "wrap_drape"
@@ -29960,7 +29973,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -30205,6 +30217,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "greaves_fighters",
    "pauldrons_silver",
    "straps_disc",
    "wrap_drape"
@@ -30212,12 +30225,20 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "pauldrons_silver"
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "pauldrons_silver"
+   "greaves_fighters",
+   "pauldrons_silver",
+   "slung_shield_buckler_steel",
+   "straps_disc",
+   "wrap_drape"
   ]
  },
  "twinguard": {
