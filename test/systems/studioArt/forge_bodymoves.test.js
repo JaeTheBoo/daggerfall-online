@@ -12,6 +12,7 @@ import { personDressLook, personMove } from '../../../src/systems/studioArt/forg
 import { personArchive } from '../../../src/systems/studioArt/forgePeople.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { FORGE_MOVES } from '../../../src/systems/studioArt/forgeMoves.js';
+import { onTheMove } from '../../../src/systems/studioArt/forgeOnTheMove.js';
 
 const HELD = ['run', 'crouch_idle', 'crouch_walk', 'jump'];
 const CLIMB = ['hang', 'shimmy', 'climb', 'mantle', 'vault'];
@@ -154,13 +155,16 @@ test('BM7: the key moves with the moves a look plays; a class look\'s own list n
 });
 
 /** The game's own index, every layer drawn in the idle drawn in each body move too: the forge's render landed. */
-/** The studio's index with the body's moves taken out, as it stood before they were drawn. */
+/** The studio's index with the body's moves and the actions on the move taken out, as it stood before they were drawn
+ *  (a look gains an action on the move only by the listing, so with them in no look would match its unlisted twin). */
 function unlanded() {
   const looks = structuredClone(LOOKS);
   for (const body of ['male', 'female']) {
     const own = looks.bodies[body];
-    for (const anim of BODY_MOVES) delete own.anims[anim];
-    for (const [layer, anims] of Object.entries(own.layers)) own.layers[layer] = anims.filter((anim) => !isBodyMove(anim));
+    const moving = (/** @type {string} */ anim) => anim === onTheMove('bow') || (anim !== 'walk' && onTheMove(anim.slice(0, -4)) === anim && !!own.anims[anim.slice(0, -4)]);
+    const gone = (/** @type {string} */ anim) => isBodyMove(anim) || moving(anim);
+    for (const anim of Object.keys(own.anims).filter(gone)) delete own.anims[anim];
+    for (const [layer, anims] of Object.entries(own.layers)) own.layers[layer] = anims.filter((anim) => !gone(anim));
   }
   return looks;
 }

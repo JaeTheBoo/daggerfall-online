@@ -13,6 +13,7 @@ import {
 } from '../../../src/systems/studioArt/forgeBows.js';
 import { forgeLookEntries, forgeLayerFile, heldLayerOf, layerPath, layersOf, AT_REST, BOW_HOLD, BOW_RUN, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
 import { bodyMoveDrawn, bodyMovePlays } from '../../../src/systems/studioArt/forgeBodyMoves.js';
+import { onTheMove } from '../../../src/systems/studioArt/forgeOnTheMove.js';
 import { dressedLook } from '../../../src/systems/studioArt/forgeDressed.js';
 import { recordAnims } from '../../../tools/forgeCanvas.mjs';
 import { createCrossbow } from '../../../src/systems/crossbow.js';
@@ -56,9 +57,9 @@ test('FB2: a look stacks the bow it names in the bow\'s frames where its body dr
   assert.deepEqual(layersOf({ ...look, bow: 'bow_long_iron' }, 'idle', index), ['body', 'axe'], 'no bow out of its frames');
 });
 
-test('FB3: both bodies draw every bow in the bow\'s frames, at rest, in its own holds, and let fall in the death and the fall, its metal grey for the weapon tables, its strips in the studio', () => {
+test('FB3: both bodies draw every bow in the bow\'s frames, shot walking, at rest, in its own holds, and let fall in the death and the fall, its metal grey for the weapon tables, its strips in the studio', () => {
   // the two grown bodies: a child draws only the poses the placed children take, and holds no bow (layers.py `anims_of`)
-  const moves = ['bow', ...new Set([...Object.values(AT_REST), ...Object.values(BOW_HOLD), BOW_RUN]), 'death', 'fallen'].sort();
+  const moves = ['bow', ...new Set([...Object.values(AT_REST), ...Object.values(BOW_HOLD), BOW_RUN]), 'death', 'fallen', onTheMove('bow')].sort();
   for (const [name, body] of Object.entries(LOOKS.bodies).filter(([n]) => n === 'male' || n === 'female')) {
     for (const layer of FORGE_BOW_LAYERS) {
       assert.deepEqual([...(body.layers[layer] ?? [])].sort(), moves, `${name} ${layer}`);
