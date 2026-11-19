@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,10 @@
  "castwalk": {
   "ceccdf27ef08": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "sheath_crossbow_mithril_kite",
+   "sheath_staff_elven",
+   "slung_shield_buckler_plain"
   ]
  },
  "charm": {
@@ -17848,7 +17852,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18190,7 +18195,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -18276,13 +18280,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18614,7 +18620,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -18698,13 +18703,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19015,7 +19022,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -19100,7 +19106,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "overpair": {
@@ -19517,13 +19524,15 @@
  "overstaff": {
   "f4d144340e8e": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "parry": {
@@ -21011,7 +21020,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21847,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24507,8 @@
  "side1h": {
   "5bef58707b14": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24838,7 +24850,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -24924,13 +24935,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25262,7 +25275,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -25346,13 +25358,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25663,7 +25677,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -25748,7 +25761,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "sidepair": {
@@ -26165,13 +26179,15 @@
  "sidestaff": {
   "fdba4ec52165": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "sit": {
@@ -28349,7 +28365,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -28433,19 +28448,22 @@
   ],
   "f604f3d84f54": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28777,7 +28795,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -28861,13 +28878,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29178,7 +29197,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -29263,7 +29281,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29699,15 @@
  "thruststaff": {
   "6d24887e70bc": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "cuirass_knights",
-   "day_gown_drape"
+   "day_gown_drape",
+   "slung_shield_buckler_plain"
   ]
  },
  "twinguard": {
