@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
@@ -5175,6 +5176,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "scabbard_pistolet"
   ]
@@ -6726,6 +6728,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "sheath_bow_long_daedric",
    "slung_shield_kite_ebony"
@@ -11062,6 +11065,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
@@ -11785,6 +11789,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
@@ -17846,6 +17851,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -17869,7 +17875,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18274,12 +18279,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -18303,7 +18310,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18696,12 +18702,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -18714,7 +18722,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19098,6 +19105,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
@@ -19112,7 +19120,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19504,16 +19511,19 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony",
    "staff_ebony"
@@ -19521,6 +19531,7 @@
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony",
    "staff_ebony"
@@ -21010,6 +21021,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "scabbard_pistolet",
    "slung_shield_kite_ebony"
@@ -21837,6 +21849,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "scabbard_pistolet",
    "slung_shield_kite_ebony"
@@ -24497,6 +24510,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -24520,7 +24534,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -24925,12 +24938,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -24954,7 +24969,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25347,12 +25361,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -25365,7 +25381,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25749,12 +25764,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ],
   "d5540f8c3f8c": [
@@ -25766,7 +25783,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -26160,11 +26176,13 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony",
    "staff_ebony"
@@ -26172,6 +26190,7 @@
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony",
    "staff_ebony"
@@ -28032,7 +28051,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -28435,18 +28453,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ],
@@ -28470,7 +28491,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -28863,13 +28883,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "boots_brotherhood",
    "formal_tunic_drape",
    "slung_shield_kite_ebony"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "formal_tunic_drape"
+   "boots_brotherhood",
+   "formal_tunic_drape",
+   "slung_shield_kite_ebony"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -28880,7 +28903,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -29187,7 +29209,6 @@
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
-   "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
@@ -29265,11 +29286,14 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "formal_tunic_drape"
+   "boots_brotherhood",
+   "formal_tunic_drape",
+   "slung_shield_kite_ebony"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ],
   "8571c14d273e": [
@@ -29281,7 +29305,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -29675,17 +29698,24 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "boots_brotherhood",
    "formal_tunic_drape"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "formal_tunic_drape"
+   "boots_brotherhood",
+   "formal_tunic_drape",
+   "slung_shield_kite_ebony",
+   "staff_ebony"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "formal_tunic_drape"
+   "boots_brotherhood",
+   "formal_tunic_drape",
+   "slung_shield_kite_ebony",
+   "staff_ebony"
   ]
  },
  "twinguard": {

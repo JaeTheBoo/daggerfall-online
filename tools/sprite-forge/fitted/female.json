@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_elven",
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -6839,6 +6841,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_bow_long_daedric",
    "sheath_dagger_dwarven_l",
@@ -11246,6 +11249,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "helm_ebony",
    "plain_robes_drape",
    "shirt_short_long_hem"
   ]
@@ -11982,6 +11986,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "helm_ebony",
    "plain_robes_drape",
    "shirt_short_long_hem"
   ]
@@ -18338,7 +18343,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -18570,6 +18574,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -18578,6 +18583,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -18586,6 +18592,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -18785,7 +18792,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -19008,6 +19014,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -19188,7 +19195,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -19409,6 +19415,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -19417,6 +19424,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -19425,6 +19433,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -19624,7 +19633,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -19836,6 +19844,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -19844,6 +19853,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -19851,6 +19861,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -21364,6 +21375,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -22203,6 +22215,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -25103,7 +25116,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -25335,6 +25347,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -25343,6 +25356,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -25545,7 +25559,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -25766,6 +25779,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -25773,6 +25787,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -25953,7 +25968,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -26174,6 +26188,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -26182,6 +26197,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -26190,6 +26206,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -26389,7 +26406,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -26601,6 +26617,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -26609,6 +26626,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -26616,6 +26634,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -28489,6 +28508,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -28689,7 +28709,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -28923,6 +28942,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem",
@@ -28931,6 +28951,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "helm_ebony",
    "plain_robes_drape",
    "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
@@ -29130,7 +29151,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -29353,7 +29373,9 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "helm_ebony",
    "plain_robes_drape",
+   "sheath_dagger_dwarven_l",
    "shirt_short_long_hem"
   ]
  },
@@ -29532,7 +29554,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -29640,7 +29661,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -29717,7 +29737,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -29755,20 +29774,29 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "helm_ebony",
    "plain_robes_drape",
-   "shirt_short_long_hem"
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem",
+   "sword_dwarven"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "helm_ebony",
    "plain_robes_drape",
-   "shirt_short_long_hem"
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem",
+   "sword_dwarven"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "helm_ebony",
    "plain_robes_drape",
-   "shirt_short_long_hem"
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem",
+   "sword_dwarven"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29964,7 +29992,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
@@ -30092,7 +30119,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -30127,7 +30153,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -30178,15 +30203,28 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "helm_ebony",
    "plain_robes_drape",
-   "shirt_short_long_hem"
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem",
+   "sword_dwarven"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "helm_ebony",
+   "plain_robes_drape",
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "helm_ebony",
+   "plain_robes_drape",
+   "sheath_dagger_dwarven_l",
+   "shirt_short_long_hem"
+  ]
  },
  "twinguard": {
   "418f17242985": [
