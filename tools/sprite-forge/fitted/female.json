@@ -3688,7 +3688,9 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "face_dwarven"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5255,9 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "face_dwarven"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6833,9 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "face_dwarven"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11237,9 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "face_dwarven"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11972,9 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "face_dwarven"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18229,7 +18239,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18553,13 +18562,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "face_dwarven"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "face_dwarven"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "face_dwarven"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18656,7 +18671,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18980,7 +18994,9 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "face_dwarven"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19068,7 +19084,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19381,13 +19396,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "face_dwarven"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "face_dwarven"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "face_dwarven"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19493,7 +19514,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19797,13 +19817,19 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "face_dwarven"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "face_dwarven"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "face_dwarven"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21338,9 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "face_dwarven"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22175,9 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "face_dwarven"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24955,7 +24985,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25279,10 +25308,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "face_dwarven"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "face_dwarven"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25381,7 +25414,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25703,10 +25735,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "face_dwarven"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "face_dwarven"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25794,7 +25830,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26107,13 +26142,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "face_dwarven"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "face_dwarven"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "face_dwarven"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26219,7 +26260,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26523,13 +26563,19 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "face_dwarven"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "face_dwarven"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "face_dwarven"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28444,9 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "face_dwarven"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28505,7 +28553,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -28831,10 +28878,14 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "face_dwarven"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "face_dwarven"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28931,7 +28982,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -29255,7 +29305,9 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "face_dwarven"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29343,7 +29395,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -29656,13 +29707,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "face_dwarven"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "face_dwarven"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "face_dwarven"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29768,7 +29825,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -30072,13 +30128,19 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "face_dwarven"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "face_dwarven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "face_dwarven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
