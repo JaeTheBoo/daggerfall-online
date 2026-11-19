@@ -3688,7 +3688,12 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "bow_long_dwarven",
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5258,11 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6838,12 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "plain_robes_plated",
+   "sheath_bow_short_iron",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11245,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "plain_robes_plated",
+   "shirt_long_v"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11981,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "plain_robes_plated",
+   "shirt_long_v"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18393,7 +18413,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -18441,7 +18460,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -18451,7 +18469,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -18519,7 +18536,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -18553,13 +18569,27 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18820,7 +18850,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -18868,7 +18897,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -18878,7 +18906,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -18980,7 +19007,11 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19222,7 +19253,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -19270,7 +19300,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -19280,7 +19309,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -19348,7 +19376,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_silver",
    "sword_steel",
@@ -19381,13 +19408,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19667,7 +19709,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -19715,7 +19756,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -19725,7 +19765,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -19756,7 +19795,6 @@
    "sword_iron",
    "sword_iron_l",
    "sword_l",
-   "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
@@ -19797,13 +19835,26 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21363,11 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22202,11 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25119,7 +25178,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -25167,7 +25225,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -25177,7 +25234,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -25245,7 +25301,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -25279,10 +25334,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25545,7 +25610,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -25593,7 +25657,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -25603,7 +25666,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -25703,10 +25765,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25948,7 +26018,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -25996,7 +26065,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -26006,7 +26074,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -26074,7 +26141,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_silver",
    "sword_steel",
@@ -26107,13 +26173,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26393,7 +26474,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -26441,7 +26521,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -26451,7 +26530,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -26482,7 +26560,6 @@
    "sword_iron",
    "sword_iron_l",
    "sword_l",
-   "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
@@ -26523,13 +26600,26 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28488,12 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28669,7 +28764,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -28717,7 +28811,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -28727,7 +28820,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -28795,7 +28887,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -28831,10 +28922,19 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29095,7 +29195,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -29143,7 +29242,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -29153,7 +29251,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -29255,7 +29352,11 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29497,7 +29598,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -29545,7 +29645,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -29555,7 +29654,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -29623,7 +29721,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_silver",
    "sword_steel",
@@ -29656,13 +29753,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29942,7 +30054,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -29990,7 +30101,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -30000,7 +30110,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -30031,7 +30140,6 @@
    "sword_iron",
    "sword_iron_l",
    "sword_l",
-   "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
@@ -30072,13 +30180,22 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v",
+   "sword_mithril"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "sheath_dagger_mithril_l"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "sheath_dagger_mithril_l"
+  ]
  },
  "twinguard": {
   "418f17242985": [
