@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "hair_short_plated_cloaked",
+   "slung_shield_tower_elven"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,13 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "sheath_staff_orcish",
+   "slung_shield_tower_elven",
+   "torch_l"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11243,9 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "hair_short_plated_cloaked"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11978,9 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "hair_short_plated_cloaked"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18307,7 +18323,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -18406,7 +18421,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -18499,7 +18513,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18553,13 +18566,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18744,7 +18769,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -18833,7 +18857,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -18926,7 +18949,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -18980,7 +19002,11 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19146,7 +19172,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -19235,7 +19260,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -19328,7 +19352,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -19381,13 +19404,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19571,7 +19605,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -19680,7 +19713,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -19797,13 +19829,24 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21355,11 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22194,11 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25033,7 +25084,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -25132,7 +25182,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -25225,7 +25274,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25279,10 +25327,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25469,7 +25525,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -25558,7 +25613,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -25651,7 +25705,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -25703,10 +25756,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25872,7 +25933,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -25961,7 +26021,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -26054,7 +26113,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -26107,13 +26165,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26297,7 +26366,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -26406,7 +26474,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -26523,13 +26590,24 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28476,11 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28583,7 +28665,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -28682,7 +28763,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -28775,7 +28855,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -28831,10 +28910,18 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29019,7 +29106,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -29108,7 +29194,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -29201,7 +29286,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -29255,7 +29339,11 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29421,7 +29509,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -29510,7 +29597,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -29603,7 +29689,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -29656,13 +29741,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29846,7 +29942,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -29955,7 +30050,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -30072,13 +30166,24 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "hair_short_plated_cloaked",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_elven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
