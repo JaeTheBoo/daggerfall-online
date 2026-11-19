@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -5176,6 +5177,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l"
   ]
@@ -6727,6 +6729,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -11063,6 +11066,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "cuirass_thieves",
    "formal_cloak_drape"
   ]
  },
@@ -11786,6 +11790,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "cuirass_thieves",
    "formal_cloak_drape"
   ]
  },
@@ -17847,6 +17852,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -17931,7 +17937,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -18275,6 +18280,7 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -18283,6 +18289,7 @@
  },
  "overhaft": {
   "07214498c4bf": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -18366,7 +18373,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -18699,6 +18705,7 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -18706,6 +18713,7 @@
  },
  "overhilt": {
   "4e7924254ee5": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -18779,7 +18787,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -19102,6 +19109,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -19177,7 +19185,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -19507,6 +19514,7 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
@@ -19515,6 +19523,7 @@
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
@@ -19523,6 +19532,7 @@
  },
  "overstaff": {
   "f4d144340e8e": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -19530,6 +19540,7 @@
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -21019,6 +21030,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -21846,6 +21858,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -24506,6 +24519,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -24590,7 +24604,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -24934,6 +24947,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -24942,6 +24956,7 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -25025,7 +25040,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -25358,6 +25372,7 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
@@ -25365,6 +25380,7 @@
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -25438,7 +25454,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -25761,6 +25776,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
@@ -25769,6 +25785,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "cuirass_thieves",
    "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
@@ -25842,7 +25859,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -26174,6 +26190,8 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
    "sword_elven"
@@ -26181,12 +26199,16 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ]
@@ -28105,7 +28127,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -28153,7 +28174,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -28448,6 +28468,8 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
    "sword_elven"
@@ -28455,6 +28477,8 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
    "sword_elven"
@@ -28462,6 +28486,8 @@
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ],
@@ -28544,7 +28570,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -28592,7 +28617,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -28878,12 +28902,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
    "sword_elven"
@@ -28956,7 +28984,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -28994,7 +29021,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -29280,6 +29306,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium",
    "sword_elven"
@@ -29287,6 +29315,8 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
    "sword_elven"
@@ -29359,7 +29389,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -29417,7 +29446,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -29692,6 +29720,8 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "mace_adamantium_l",
    "sheath_dagger_mithril_l",
    "sword_elven"
@@ -29699,12 +29729,16 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "cuirass_thieves",
+   "formal_cloak_drape",
    "sheath_dagger_mithril_l",
    "slung_shield_round_adamantium"
   ]

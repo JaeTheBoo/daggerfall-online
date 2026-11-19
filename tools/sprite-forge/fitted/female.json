@@ -3688,7 +3688,11 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5257,11 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6837,11 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11243,11 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11980,11 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18260,7 +18280,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -18291,7 +18310,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -18527,7 +18545,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -18553,13 +18570,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18697,7 +18726,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -18728,7 +18756,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -18942,7 +18969,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -18980,7 +19006,11 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19099,7 +19129,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -19130,7 +19159,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -19355,7 +19383,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -19381,13 +19408,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19524,7 +19563,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -19555,7 +19593,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -19769,7 +19806,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -19797,13 +19833,25 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21360,11 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22199,11 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24986,7 +25042,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -25017,7 +25072,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -25253,7 +25307,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -25279,10 +25332,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25422,7 +25483,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -25453,7 +25513,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -25667,7 +25726,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -25703,10 +25761,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25825,7 +25891,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -25856,7 +25921,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -26081,7 +26145,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -26107,13 +26170,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "formal_tunic_drape",
+   "greaves_mithril",
+   "toga"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "formal_tunic_drape",
+   "toga"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26250,7 +26323,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -26495,7 +26567,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -26523,13 +26594,22 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28478,10 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "formal_tunic_drape",
+   "toga"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28536,7 +28619,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -28803,7 +28885,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -28831,10 +28912,16 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "formal_tunic_drape",
+   "toga"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28972,7 +29059,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -29217,7 +29303,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -29255,7 +29340,10 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29374,7 +29462,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -29630,7 +29717,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -29656,13 +29742,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "formal_tunic_drape",
+   "toga"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29799,7 +29894,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -30044,7 +30138,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -30072,13 +30165,22 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "formal_tunic_drape",
+   "toga"
+  ]
  },
  "twinguard": {
   "418f17242985": [
