@@ -3690,7 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5259,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6839,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "charm": {
@@ -11242,7 +11245,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "gunrun": {
@@ -11978,7 +11982,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "gunwalk": {
@@ -18550,7 +18555,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18568,19 +18572,22 @@
   ],
   "8f6c7e0819a5": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18972,7 +18979,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19002,7 +19008,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "overhilt": {
@@ -19386,7 +19393,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19404,13 +19410,15 @@
   ],
   "ef2ff904038b": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "overpair": {
@@ -28897,10 +28905,16 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "boots",
+   "casual_cloak_short_skirted"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "boots",
+   "casual_cloak_short_skirted"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28920,7 +28934,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -28952,7 +28965,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -29321,7 +29333,10 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "boots",
+   "casual_cloak_short_skirted"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29332,7 +29347,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -29364,7 +29378,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -29722,10 +29735,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "boots",
+   "casual_cloak_short_skirted"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "boots",
+   "casual_cloak_short_skirted"
+  ]
  },
  "thrustpair": {
   "39919256afd2": [],
