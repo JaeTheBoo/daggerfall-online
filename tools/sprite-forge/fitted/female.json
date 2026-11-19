@@ -3690,6 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -5260,6 +5262,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "thigh_plates"
   ]
  },
@@ -6839,6 +6843,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -11246,6 +11252,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "thigh_plates"
   ]
  },
@@ -11982,6 +11990,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "thigh_plates"
   ]
  },
@@ -18346,7 +18356,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18398,7 +18407,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -18570,6 +18578,8 @@
   "8f6c7e0819a5": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -18579,6 +18589,8 @@
   "ded6ce8f83d5": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -18588,6 +18600,8 @@
   "04341cc1f228": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -18796,7 +18810,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18838,7 +18851,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -19010,6 +19022,8 @@
   "4e77f2607e51": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -19200,7 +19214,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19242,7 +19255,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -19412,6 +19424,8 @@
   ],
   "ef2ff904038b": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -19420,6 +19434,8 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -19428,6 +19444,8 @@
  "overpair": {
   "02fa662b0db9": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -19636,7 +19654,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19698,7 +19715,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -19839,6 +19855,8 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -19847,6 +19865,8 @@
  "overstaff": {
   "f6051122d146": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -19855,6 +19875,8 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -21369,6 +21391,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -22209,6 +22233,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -25118,7 +25144,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25170,7 +25195,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -25342,6 +25366,8 @@
   "9efcd7cca05c": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -25351,6 +25377,8 @@
   "258d3a70837a": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -25561,7 +25589,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25603,7 +25630,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -25773,6 +25799,8 @@
   "d3b504723ad2": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -25782,6 +25810,8 @@
   "64b73d1d41d0": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -25972,7 +26002,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -26014,7 +26043,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -26184,6 +26212,8 @@
   ],
   "e3f176735051": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -26192,6 +26222,8 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -26200,6 +26232,8 @@
  "sidepair": {
   "34a7991f1a95": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -26408,7 +26442,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -26470,7 +26503,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -26611,6 +26643,8 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -26619,6 +26653,8 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -26627,6 +26663,8 @@
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -28502,6 +28540,8 @@
   "a9125fbf208c": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -28710,7 +28750,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -28762,7 +28801,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -28936,6 +28974,8 @@
   "dc4429f43781": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -28945,6 +28985,8 @@
   "3f9e28a9dfbc": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -29153,7 +29195,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -29195,7 +29236,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -29367,6 +29407,8 @@
   "9edd5e2f12fb": [
    "axe_silver",
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -29557,7 +29599,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -29599,7 +29640,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -29769,6 +29809,8 @@
   ],
   "b91cf0bd36cd": [
    "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -29776,6 +29818,9 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -29783,6 +29828,9 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -29881,7 +29929,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -29992,7 +30039,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -30054,7 +30100,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -30194,6 +30239,9 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "sword_orcish_l",
    "thigh_plates"
@@ -30201,6 +30249,9 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
@@ -30208,6 +30259,9 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "eodoric_drape",
+   "helm_steel",
+   "pauldrons_mages",
    "sheath_crossbow_dwarven",
    "slung_shield_kite_mithril",
    "thigh_plates"
