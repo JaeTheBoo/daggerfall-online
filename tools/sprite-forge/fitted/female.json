@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18340,7 +18355,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -18401,7 +18415,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -18553,13 +18566,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18777,7 +18799,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -18828,7 +18849,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -18980,7 +19000,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19179,7 +19202,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -19230,7 +19252,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -19381,13 +19402,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19604,7 +19634,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -19675,7 +19704,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -19797,10 +19825,16 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "loincloth_long",
+   "reversible_tunic_drape"
+  ]
  },
  "overstaffwalk": {
   "64547b93c5d2": []

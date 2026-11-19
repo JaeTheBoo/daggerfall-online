@@ -24942,6 +24942,7 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ],
@@ -25079,7 +25080,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -25358,12 +25358,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -25481,7 +25483,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -25760,6 +25761,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -25767,6 +25769,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "formal_cloak_skirted",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -25904,7 +25907,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -26172,6 +26174,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "formal_cloak_skirted",
    "mace_orcish_l",
    "sheath_dagger_ebony_l",
    "sword_mithril"
@@ -26179,12 +26182,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -28158,7 +28163,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -28446,6 +28450,7 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -28453,6 +28458,7 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish",
    "sword_mithril"
@@ -28460,6 +28466,7 @@
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ],
@@ -28597,7 +28604,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -28876,6 +28882,7 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "formal_cloak_skirted",
    "sheath_dagger_ebony_l",
    "slung_shield_round_orcish"
   ]
@@ -29702,7 +29709,10 @@
   ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "sheath_dagger_ebony_l",
+   "slung_shield_round_orcish"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
