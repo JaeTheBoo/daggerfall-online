@@ -3689,8 +3689,12 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_short_elven",
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5262,9 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6843,11 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "sheath_bow_short_daedric",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "charm": {
@@ -11242,7 +11252,9 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "gunrun": {
@@ -11978,7 +11990,9 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "gunwalk": {
@@ -18306,7 +18320,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -18479,7 +18492,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18551,7 +18563,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18568,19 +18579,29 @@
   ],
   "8f6c7e0819a5": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18750,7 +18771,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -18913,7 +18933,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18973,7 +18992,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18993,7 +19011,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -19002,7 +19019,11 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters",
+   "warhammer_silver"
   ]
  },
  "overhilt": {
@@ -19153,7 +19174,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -19316,7 +19336,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -19387,7 +19406,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19404,19 +19422,27 @@
   ],
   "ef2ff904038b": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19585,7 +19611,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -19808,7 +19833,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19827,19 +19851,26 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "slung_shield_buckler_elven",
+   "under_fighters"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "parry": {
@@ -21351,7 +21382,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22222,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "pistolwalk": {
@@ -25060,7 +25095,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -25305,7 +25339,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25322,13 +25355,17 @@
   ],
   "9efcd7cca05c": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidehaft": {
@@ -25500,7 +25537,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -25723,7 +25759,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25750,13 +25785,17 @@
   ],
   "d3b504723ad2": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidehilt": {
@@ -25907,7 +25946,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -26141,7 +26179,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26158,19 +26195,25 @@
   ],
   "e3f176735051": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26339,7 +26382,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -26562,7 +26604,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26581,19 +26622,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver",
+   "under_fighters"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "sit": {
@@ -28465,7 +28511,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28635,7 +28682,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -28899,13 +28945,15 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29075,7 +29123,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -29327,7 +29374,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "thrusthilt": {
@@ -29478,7 +29526,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -29729,19 +29776,22 @@
   ],
   "b91cf0bd36cd": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29910,7 +29960,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -30152,14 +30201,19 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "casual_cloak_drape",
-   "challenger_straps"
+   "challenger_straps",
+   "greaves_silver"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "greaves_silver"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "greaves_silver"
+  ]
  },
  "twinguard": {
   "418f17242985": [

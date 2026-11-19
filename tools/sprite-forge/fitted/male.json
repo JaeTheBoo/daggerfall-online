@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -6724,6 +6726,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -11058,6 +11061,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -11781,6 +11785,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -17842,6 +17847,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "eb7f144f99a9": [
@@ -17912,7 +17918,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -18270,11 +18275,13 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "ba613f80093f": [
@@ -18345,7 +18352,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -18691,11 +18697,13 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "c6ad72205bf1": [
@@ -18755,7 +18763,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19092,6 +19099,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -19153,7 +19161,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19497,21 +19504,25 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -20999,6 +21010,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -21824,6 +21836,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -24482,6 +24495,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "c27d47649a7a": [
@@ -24552,7 +24566,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -24910,11 +24923,13 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "d02d7ad1c8f4": [
@@ -24985,7 +25000,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25331,11 +25345,13 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "e414f8b9b042": [
@@ -25395,7 +25411,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25732,11 +25747,13 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "d5540f8c3f8c": [
@@ -25796,7 +25813,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26142,16 +26158,19 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
@@ -28058,7 +28077,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -28414,16 +28432,19 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "f411c9010aff": [
@@ -28494,7 +28515,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -28840,11 +28860,13 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "7724d3fa8ddc": [
@@ -28904,7 +28926,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -29241,11 +29262,13 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "cuirass_ebony",
    "eodoric_drape"
   ],
   "8571c14d273e": [
@@ -29305,7 +29328,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -29651,16 +29673,19 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "cuirass_ebony",
    "eodoric_drape"
   ]
  },
