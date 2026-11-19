@@ -28844,7 +28844,9 @@
   ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "casual_cloak_hooded_plated"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28876,7 +28878,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",

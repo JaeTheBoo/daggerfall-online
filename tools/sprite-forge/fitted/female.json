@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "formal_cloak_hooded_plated",
+   "long_skirt_slit"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
