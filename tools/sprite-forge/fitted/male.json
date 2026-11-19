@@ -26174,6 +26174,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
    "sword"
@@ -26181,12 +26182,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ]
@@ -28073,7 +28076,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -28448,6 +28450,7 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
    "sword"
@@ -28455,6 +28458,7 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
    "sword"
