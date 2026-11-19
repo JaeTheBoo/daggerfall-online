@@ -2,8 +2,8 @@
 //
 //   RK1  Blender gives a taken name `.001`, and the keys strip only a trailing suffix (rendercache.py `plain`), so an
 //        object named after another object takes that name plain: a gauntlet is named by its hand's plain name
-//   RK2  the stage checks each render: a frame whose drawn pixels are all black is drawn again with the scene synced
-//        whole, and a run stops rather than keep a frame that stays black
+//   RK2  the stage checks each render: a frame whose drawn pixels are no brighter than the world alone lights them is
+//        drawn again with the scene synced whole, and a frame that stays so is kept as its own
 //
 // Reads the forge's own sources: no game data.
 import { test } from 'node:test';
@@ -21,10 +21,13 @@ test('RK1: a gauntlet is named by its hand\'s plain name, so a run that built an
   assert.match(source('rendercache.py'), /_SUFFIX = re\.compile\(r'\(\\\.\\d\{3,\}\)\+\$'\)/, 'plain strips a trailing suffix');
 });
 
-test('RK2: a frame drawn with no light is drawn again with the scene synced whole, and a black of its own is kept', () => {
+test('RK2: a frame drawn with no lamp is drawn again with the scene synced whole, and a dark of its own is kept', () => {
   const stage = source('stage.py');
-  assert.match(stage, /def unlit\(out\):[\s\S]*?return bool\(on\.any\(\)\) and int\(out\[\.\.\., :3\]\[on\]\.max\(\)\) == 0/,
-    'unlit: alpha drawn, colour all black');
+  assert.match(stage, /def unlit\(out\):[\s\S]*?return bool\(on\.any\(\)\) and int\(out\[\.\.\., :3\]\[on\]\.max\(\)\) <= WORLD_ONLY/,
+    'unlit: alpha drawn, colour no brighter than the world alone');
+  // a lost lamp left the bare body flat at the world's 19; the darkest lit strip reaches 33
+  const worldOnly = Number(stage.match(/^WORLD_ONLY = (\d+)$/m)?.[1]);
+  assert.ok(worldOnly >= 19 && worldOnly < 33, `the world's light, under the darkest lamp-lit strip: ${worldOnly}`);
   const guard = stage.slice(stage.indexOf('def render_rgba('), stage.indexOf('def _render_rgba('));
   assert.match(guard, /if unlit\(out\) and sc\.render\.use_persistent_data:/, 'only a kept scene is suspected');
   assert.match(guard, /sc\.render\.use_persistent_data = False\n\s+again = _render_rgba\(tmp_path\)/, 'drawn again synced whole');
