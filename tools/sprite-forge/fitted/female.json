@@ -18152,7 +18152,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -18571,6 +18570,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -18578,6 +18578,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -18585,6 +18586,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -18598,7 +18600,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -19007,6 +19008,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -19424,6 +19426,7 @@
  "overpair": {
   "02fa662b0db9": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ],
@@ -19510,7 +19513,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -19835,6 +19837,7 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ]
@@ -24914,7 +24917,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -25333,6 +25335,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -25340,6 +25343,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -25355,7 +25359,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -25762,6 +25765,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -25769,6 +25773,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -26186,6 +26191,7 @@
  "sidepair": {
   "34a7991f1a95": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ],
@@ -26272,7 +26278,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -26597,6 +26602,7 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ]
@@ -28483,6 +28489,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -28496,7 +28503,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -28917,6 +28923,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -28924,6 +28931,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -28937,7 +28945,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -29346,6 +29353,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "axe_ebony",
    "cuirass_iron",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
@@ -29763,6 +29771,7 @@
  "thrustpair": {
   "39919256afd2": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ],
@@ -29849,7 +29858,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -30174,6 +30182,7 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "cuirass_iron",
+   "dagger_silver_l",
    "gauntlets_brotherhood",
    "hair_tails_plated_cloaked"
   ]

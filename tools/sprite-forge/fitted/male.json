@@ -29718,12 +29718,16 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "hair_crop",
+   "hair_shoulder_plated_cloaked",
    "scabbard_dagger_daedric",
    "sheath_crossbow_elven"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "hair_crop",
+   "hair_shoulder_plated_cloaked",
    "scabbard_dagger_daedric",
    "sheath_crossbow_elven"
   ]
