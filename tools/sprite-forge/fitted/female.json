@@ -3800,6 +3800,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -4033,6 +4034,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -5726,6 +5728,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -7630,6 +7633,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -7851,6 +7855,7 @@
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
@@ -7860,6 +7865,7 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
+   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -7944,6 +7950,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -12476,6 +12483,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -13509,6 +13517,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19883,10 +19892,6 @@
   ]
  },
  "over1h": {
-  "5a92e27560e9": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
-  ],
   "8f6c7e0819a5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19993,6 +19998,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20259,6 +20265,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -20423,6 +20430,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20689,6 +20697,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -20843,6 +20852,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21109,6 +21119,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -21162,10 +21173,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "6ed93e85a443": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
   ]
  },
  "overhaftwalk": {
@@ -21265,6 +21272,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21531,6 +21539,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -21672,6 +21681,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21928,6 +21938,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -21982,10 +21993,6 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "ab75e977bfd0": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
   ]
  },
  "overhiltwalk": {
@@ -22074,6 +22081,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22330,6 +22338,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -22387,9 +22396,6 @@
   ]
  },
  "overpair": {
-  "846d5dc1fb1d": [
-   "face_dwarven"
-  ],
   "fa802af71b2f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22495,6 +22501,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22903,6 +22910,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23291,6 +23299,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23547,6 +23556,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -23689,6 +23699,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23945,6 +23956,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -25593,6 +25605,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25840,6 +25853,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -26803,6 +26817,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -27050,6 +27065,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -29795,10 +29811,6 @@
   ]
  },
  "side1h": {
-  "5ca89efcc624": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
-  ],
   "896cde76cafd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29905,6 +29917,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -30171,6 +30184,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -30335,6 +30349,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -30601,6 +30616,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -30659,10 +30675,6 @@
   ]
  },
  "sidehaft": {
-  "4e226b5880a9": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
-  ],
   "db935ded72c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -30759,6 +30771,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -31025,6 +31038,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -31177,6 +31191,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -31443,6 +31458,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -31499,10 +31515,6 @@
   ]
  },
  "sidehilt": {
-  "4dcc8a5189fc": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
-  ],
   "e3f176735051": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -31588,6 +31600,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -31844,6 +31857,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -31986,6 +32000,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -32242,6 +32257,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -32404,6 +32420,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -32704,9 +32721,6 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "3ecba43b0310": [
-   "face_dwarven"
   ]
  },
  "sidepairwalk": {
@@ -32815,6 +32829,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -33203,6 +33218,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -33459,6 +33475,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -33601,6 +33618,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -33857,6 +33875,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -35886,6 +35905,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -36152,6 +36172,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -36207,10 +36228,6 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "ce0c57aaa06f": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
   ]
  },
  "thrust1hwalk": {
@@ -36320,6 +36337,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -36586,6 +36604,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -36740,6 +36759,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -37006,6 +37026,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -37059,10 +37080,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "946d3d094614": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
   ]
  },
  "thrusthaftwalk": {
@@ -37162,6 +37179,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -37428,6 +37446,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -37484,10 +37503,6 @@
   ]
  },
  "thrusthilt": {
-  "148c78b8c301": [
-   "face_dwarven",
-   "slung_shield_tower_daedric"
-  ],
   "b91cf0bd36cd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -37573,6 +37588,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -37829,6 +37845,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -37971,6 +37988,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -38227,6 +38245,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -38389,6 +38408,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -38689,9 +38709,6 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "ba269b067388": [
-   "face_dwarven"
   ]
  },
  "thrustpairwalk": {
@@ -38800,6 +38817,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -39188,6 +39206,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -39444,6 +39463,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -39586,6 +39606,7 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
+   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -39842,6 +39863,7 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
