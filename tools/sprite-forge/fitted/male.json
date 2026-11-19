@@ -3630,7 +3630,9 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "priest_robes_drape"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5173,10 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6724,10 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11059,9 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "priest_robes_drape"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11782,9 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "priest_robes_drape"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17843,10 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18099,7 +18114,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18116,7 +18130,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
@@ -18258,10 +18271,16 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18519,7 +18538,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18536,7 +18554,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
@@ -18676,10 +18693,16 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18916,7 +18939,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18933,7 +18955,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
@@ -19074,7 +19095,10 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "priest_robes_drape",
+   "scabbard_dagger_ebony_l"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19353,7 +19377,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -19478,16 +19501,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "priest_robes_drape"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "priest_robes_drape"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "priest_robes_drape"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "priest_robes_drape"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21003,9 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "priest_robes_drape"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21828,9 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "priest_robes_drape"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24486,9 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "priest_robes_drape"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24719,7 +24756,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -24878,10 +24914,14 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "priest_robes_drape"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "priest_robes_drape"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25139,7 +25179,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -25296,10 +25335,14 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "priest_robes_drape"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "priest_robes_drape"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25536,7 +25579,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -25694,10 +25736,14 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "priest_robes_drape"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "priest_robes_drape"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25974,7 +26020,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -26101,13 +26146,19 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "priest_robes_drape"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "priest_robes_drape"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "priest_robes_drape"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28211,7 +28262,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -28368,13 +28418,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "priest_robes_drape"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "priest_robes_drape"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "priest_robes_drape"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28632,7 +28688,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -28789,10 +28844,14 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "priest_robes_drape"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "priest_robes_drape"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29029,7 +29088,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -29187,10 +29245,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "priest_robes_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "priest_robes_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29467,7 +29529,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -29594,13 +29655,19 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "priest_robes_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "priest_robes_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "priest_robes_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
