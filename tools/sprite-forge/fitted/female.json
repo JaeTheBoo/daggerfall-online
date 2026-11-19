@@ -25367,7 +25367,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -25395,7 +25394,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -25655,7 +25653,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -25696,7 +25693,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -25775,12 +25771,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sidehilt": {
@@ -25811,7 +25815,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -26061,7 +26064,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -26102,7 +26104,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -26182,17 +26183,26 @@
    "wrap_plated"
   ],
   "e3f176735051": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "sword_daedric_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26221,7 +26231,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -26511,7 +26520,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -26551,7 +26559,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -26603,17 +26610,26 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "sword_daedric_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sit": {
@@ -28484,7 +28500,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28496,7 +28516,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -28524,7 +28543,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -28794,7 +28812,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -28835,7 +28852,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -28918,12 +28934,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28935,7 +28959,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -28963,7 +28986,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -29223,7 +29245,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -29264,7 +29285,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -29345,7 +29365,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
-   "eodoric_plated"
+   "axe_elven",
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrusthilt": {
@@ -29376,7 +29400,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -29626,7 +29649,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -29667,7 +29689,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -29747,14 +29768,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
-   "eodoric_plated"
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "sword_daedric_l"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29782,7 +29816,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -29850,7 +29883,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -30073,7 +30105,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -30113,7 +30144,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -30164,13 +30194,28 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "sword_daedric_l"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "bracers",
+   "eodoric_plated",
+   "sheath_crossbow_mithril",
+   "slung_shield_kite_adamantium"
+  ]
  },
  "twinguard": {
   "418f17242985": [

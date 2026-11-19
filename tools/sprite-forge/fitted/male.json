@@ -3631,10 +3631,14 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "bowwalk": {
@@ -5177,10 +5181,14 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "bracewalk": {
@@ -6730,10 +6738,14 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "charm": {
@@ -11067,10 +11079,14 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "gunrun": {
@@ -11793,10 +11809,14 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "gunwalk": {
@@ -17857,10 +17877,14 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -17923,7 +17947,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -18261,11 +18284,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18274,7 +18295,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -18285,18 +18305,26 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18359,7 +18387,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -18675,11 +18702,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18688,7 +18713,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -18709,18 +18733,26 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18772,7 +18804,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -19089,11 +19120,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19102,7 +19131,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -19113,10 +19141,14 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overpair": {
@@ -19170,7 +19202,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -19467,7 +19498,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -19496,11 +19526,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19509,7 +19537,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -19518,34 +19545,52 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "parry": {
@@ -21032,10 +21077,14 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "pistolrun": {
@@ -21860,10 +21909,14 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "pistolwalk": {
@@ -24521,10 +24574,14 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24587,7 +24644,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -24925,11 +24981,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -24938,7 +24992,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -24949,18 +25002,26 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25023,7 +25084,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -25339,11 +25399,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25352,7 +25410,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -25373,18 +25430,26 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25436,7 +25501,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -25753,11 +25817,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25766,7 +25828,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -25777,18 +25838,27 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25840,7 +25910,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -26137,7 +26206,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -26166,11 +26234,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26179,7 +26245,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -26190,26 +26255,39 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "sit": {
@@ -28108,7 +28186,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -28446,11 +28523,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -28459,7 +28534,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -28468,26 +28542,38 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28550,7 +28636,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -28866,11 +28951,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -28879,7 +28962,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -28900,18 +28982,26 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -28963,7 +29053,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -29280,11 +29369,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -29293,7 +29380,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -29304,18 +29390,27 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29367,7 +29462,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -29664,7 +29758,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -29693,11 +29786,9 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -29706,7 +29797,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -29717,26 +29807,39 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "sword_adamantium_l",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "cuffed_boots",
    "kimono",
    "mage_top",
    "shirt_short_long_hem",
-   "short_tunic"
+   "short_tunic",
+   "under_chain",
+   "under_elven",
+   "under_steel"
   ]
  },
  "twinguard": {
