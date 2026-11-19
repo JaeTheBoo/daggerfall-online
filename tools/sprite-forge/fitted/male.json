@@ -3630,7 +3630,10 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5174,10 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6725,10 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11060,10 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11784,10 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17846,10 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18029,7 +18047,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18106,7 +18123,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -18258,10 +18274,16 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18459,7 +18481,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18526,7 +18547,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -18676,10 +18696,16 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18856,7 +18882,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18923,7 +18948,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -19074,7 +19098,10 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19273,7 +19300,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19360,7 +19386,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -19478,16 +19503,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21009,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21835,10 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24494,10 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24649,7 +24695,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -24726,7 +24771,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -24878,10 +24922,16 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25079,7 +25129,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25146,7 +25195,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -25296,10 +25344,16 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25476,7 +25530,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25543,7 +25596,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -25694,10 +25746,16 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25894,7 +25952,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25981,7 +26038,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -26101,13 +26157,22 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28141,7 +28206,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -28218,7 +28282,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -28368,13 +28431,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28572,7 +28644,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -28639,7 +28710,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -28789,10 +28859,16 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28969,7 +29045,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -29036,7 +29111,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -29187,10 +29261,16 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29387,7 +29467,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -29474,7 +29553,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -29594,13 +29672,22 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "helm_mages",
+   "reversible_tunic_plated"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
