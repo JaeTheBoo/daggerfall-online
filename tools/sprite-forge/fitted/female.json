@@ -3688,7 +3688,9 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -6829,7 +6831,11 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "sheath_crossbow_silver_kite",
+   "sheath_dagger_daedric",
+   "slung_shield_tower_daedric"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -18496,7 +18502,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -18553,13 +18558,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "slung_shield_tower_daedric"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18923,7 +18934,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -18980,7 +18990,9 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19325,7 +19337,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -19381,10 +19392,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "overpair": {
   "02fa662b0db9": [],
@@ -19800,10 +19815,14 @@
   "47a95202ce3c": []
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21331,9 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22168,9 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25222,7 +25245,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -25279,10 +25301,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25648,7 +25674,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -25703,10 +25728,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -26051,7 +26080,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -26107,10 +26135,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidepair": {
   "34a7991f1a95": [],
@@ -26526,10 +26558,14 @@
   "9453161c6ca7": []
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28434,9 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "slung_shield_tower_daedric"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28772,7 +28810,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -28831,10 +28868,14 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "slung_shield_tower_daedric"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29198,7 +29239,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -29255,7 +29295,9 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29600,7 +29642,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -29656,10 +29697,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "thrustpair": {
   "39919256afd2": [],
@@ -30075,10 +30120,14 @@
   "40e071e19711": []
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "slung_shield_tower_daedric"
+  ]
  },
  "twinguard": {
   "418f17242985": [
