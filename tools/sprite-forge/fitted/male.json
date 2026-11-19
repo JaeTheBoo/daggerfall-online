@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -6724,6 +6726,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -11058,6 +11061,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -11781,6 +11785,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -17842,6 +17847,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "eb7f144f99a9": [
@@ -18043,7 +18049,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18270,11 +18275,13 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "ba613f80093f": [
@@ -18476,7 +18483,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18691,11 +18697,13 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "c6ad72205bf1": [
@@ -18876,7 +18884,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19092,6 +19099,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -19294,7 +19302,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19497,21 +19504,25 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -20999,6 +21010,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -21824,6 +21836,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -24482,6 +24495,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "c27d47649a7a": [
@@ -24683,7 +24697,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -24910,11 +24923,13 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "d02d7ad1c8f4": [
@@ -25116,7 +25131,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25331,11 +25345,13 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "e414f8b9b042": [
@@ -25516,7 +25532,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25732,11 +25747,13 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "d5540f8c3f8c": [
@@ -25937,7 +25954,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26142,16 +26158,19 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
@@ -28189,7 +28208,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -28414,16 +28432,19 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "f411c9010aff": [
@@ -28625,7 +28646,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -28840,11 +28860,13 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "helm_orcish",
    "long_skirt_plated"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "helm_orcish",
    "long_skirt_plated"
   ],
   "7724d3fa8ddc": [
@@ -29025,7 +29047,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -29240,10 +29261,16 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "helm_orcish",
+   "long_skirt_plated"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "helm_orcish",
+   "long_skirt_plated"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29442,7 +29469,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -29460,7 +29486,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -29647,13 +29672,22 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "helm_orcish",
+   "long_skirt_plated"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "helm_orcish",
+   "long_skirt_plated"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "helm_orcish",
+   "long_skirt_plated"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [

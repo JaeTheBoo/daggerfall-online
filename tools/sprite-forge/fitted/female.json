@@ -3689,8 +3689,11 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "bowwalk": {
@@ -5257,8 +5260,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ]
  },
  "bracewalk": {
@@ -6836,8 +6841,13 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "sheath_crossbow_silver_buckler",
+   "slung_shield_round_plain",
+   "spark"
   ]
  },
  "charm": {
@@ -11241,8 +11251,10 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ]
  },
  "gunrun": {
@@ -11977,8 +11989,10 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ]
  },
  "gunwalk": {
@@ -18167,7 +18181,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -18281,7 +18294,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -18505,7 +18517,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -18567,20 +18578,30 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18611,7 +18632,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -18695,7 +18715,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -18725,7 +18744,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -18939,7 +18957,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -19001,8 +19018,12 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "overhilt": {
@@ -19024,7 +19045,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -19128,7 +19148,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -19342,7 +19361,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -19403,20 +19421,28 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19436,7 +19462,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -19560,7 +19585,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -19826,20 +19850,28 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "parry": {
@@ -21350,8 +21382,11 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "pistolrun": {
@@ -22188,8 +22223,11 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "pistolwalk": {
@@ -24921,7 +24959,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -25035,7 +25072,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -25259,7 +25295,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -25321,14 +25356,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "sidehaft": {
@@ -25361,7 +25402,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -25445,7 +25485,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -25475,7 +25514,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -25689,7 +25727,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -25749,14 +25786,22 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "sidehilt": {
@@ -25778,7 +25823,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -25882,7 +25926,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -26096,7 +26139,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -26157,20 +26199,28 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26190,7 +26240,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -26314,7 +26363,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -26579,13 +26627,30 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28454,7 +28519,13 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28484,7 +28555,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -28499,7 +28569,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -28588,7 +28657,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -28600,7 +28668,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -28824,7 +28891,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -28888,14 +28954,21 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28926,7 +28999,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -29010,7 +29082,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -29040,7 +29111,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -29254,7 +29324,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -29316,8 +29385,12 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_knights",
    "casual_cloak_hooded_plated_skirted",
-   "formal_eodoric"
+   "flail_adamantium",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
   ]
  },
  "thrusthilt": {
@@ -29339,7 +29412,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -29354,7 +29426,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -29433,7 +29504,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -29445,7 +29515,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -29659,7 +29728,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -29719,13 +29787,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29744,7 +29829,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -29759,7 +29843,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -29858,7 +29941,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -29870,7 +29952,6 @@
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
-   "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
@@ -30135,13 +30216,26 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "gauntlets_elven"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_knights",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_knights",
+   "gauntlets_elven",
+   "slung_shield_round_plain"
+  ]
  },
  "twinguard": {
   "418f17242985": [
