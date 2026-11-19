@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "sheath_bow_long_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "charm": {
@@ -17848,7 +17851,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18183,7 +18187,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18276,13 +18279,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18607,7 +18612,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18698,13 +18702,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19008,7 +19014,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -19100,7 +19105,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overpair": {
@@ -19517,13 +19523,15 @@
  "overstaff": {
   "f4d144340e8e": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "parry": {
@@ -21011,7 +21019,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21846,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24506,8 @@
  "side1h": {
   "5bef58707b14": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24831,7 +24842,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -24924,13 +24934,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25255,7 +25267,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25346,13 +25357,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25656,7 +25669,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25748,7 +25760,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidepair": {
@@ -26165,13 +26178,15 @@
  "sidestaff": {
   "fdba4ec52165": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sit": {
@@ -28342,7 +28357,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -28433,19 +28447,22 @@
   ],
   "f604f3d84f54": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28770,7 +28787,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -28861,13 +28877,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29171,7 +29189,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -29263,7 +29280,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29698,15 @@
  "thruststaff": {
   "6d24887e70bc": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "face_hooded_khajiit",
-   "mage_loincloth_drape"
+   "mage_loincloth_drape",
+   "slung_shield_buckler_daedric"
   ]
  },
  "twinguard": {

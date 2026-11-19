@@ -3692,7 +3692,8 @@
    "crossbow_steel",
    "greaves_chain",
    "hair_braid_cloaked",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "bowwalk": {
@@ -5261,7 +5262,8 @@
   "031e3dc6e007": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ]
  },
  "bracewalk": {
@@ -6843,7 +6845,8 @@
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
    "sheath_bow_long_steel",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "charm": {
@@ -11248,7 +11251,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "greaves_chain",
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "under_thieves"
   ]
  },
  "gunrun": {
@@ -11984,7 +11988,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "greaves_chain",
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "under_thieves"
   ]
  },
  "gunwalk": {
@@ -18564,7 +18569,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -18574,7 +18578,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "over1hwalk": {
@@ -18582,7 +18587,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "overhaft": {
@@ -18590,7 +18596,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18990,7 +18997,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -19012,7 +19018,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "overhilt": {
@@ -19404,7 +19411,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19414,7 +19420,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "overhiltwalk": {
@@ -19422,14 +19429,16 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19829,7 +19838,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19840,7 +19848,8 @@
   "47a95202ce3c": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ]
  },
  "overstaff": {
@@ -19848,7 +19857,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "overstaffwalk": {
@@ -19856,7 +19866,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "parry": {
@@ -21370,7 +21381,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "pistolrun": {
@@ -22210,7 +22222,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "pistolwalk": {
@@ -25333,7 +25346,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25343,7 +25355,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "side1hwalk": {
@@ -25351,7 +25364,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidehaft": {
@@ -25753,7 +25767,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -25773,7 +25786,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidehaftwalk": {
@@ -25781,7 +25795,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidehilt": {
@@ -26173,7 +26188,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -26183,7 +26197,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidehiltwalk": {
@@ -26191,14 +26206,16 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26598,7 +26615,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -26609,7 +26625,8 @@
   "9453161c6ca7": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ]
  },
  "sidestaff": {
@@ -26617,7 +26634,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sidestaffwalk": {
@@ -26625,7 +26643,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "sit": {
@@ -28499,7 +28518,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28921,7 +28941,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -28933,7 +28952,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "thrusthaft": {
@@ -28941,7 +28961,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29341,7 +29362,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -29363,7 +29383,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "thrusthilt": {
@@ -29755,7 +29776,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -29765,7 +29785,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "thrusthiltwalk": {
@@ -29773,14 +29794,16 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30180,7 +30203,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -30191,7 +30213,8 @@
   "40e071e19711": [
    "greaves_chain",
    "hair_braid_cloaked",
-   "scabbard_dagger_daedric_l"
+   "scabbard_dagger_daedric_l",
+   "under_thieves"
   ]
  },
  "thruststaff": {
@@ -30199,7 +30222,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "thruststaffwalk": {
@@ -30207,7 +30231,8 @@
    "greaves_chain",
    "hair_braid_cloaked",
    "scabbard_dagger_daedric_l",
-   "slung_shield_tower_adamantium"
+   "slung_shield_tower_adamantium",
+   "under_thieves"
   ]
  },
  "twinguard": {
