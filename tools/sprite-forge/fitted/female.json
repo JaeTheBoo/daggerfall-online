@@ -3691,7 +3691,9 @@
   "c59c772f4648": [
    "crossbow_elven",
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "bowwalk": {
@@ -5259,7 +5261,9 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "bracewalk": {
@@ -6839,6 +6843,8 @@
   "c9f212f442d5": [
    "cuffed_boots",
    "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel",
    "sheath_bow_long_elven"
   ]
  },
@@ -11245,6 +11251,8 @@
   "75d71d2fed2d": [
    "cuffed_boots",
    "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel",
    "thunderlock"
   ]
  },
@@ -11982,6 +11990,8 @@
   "ad493a83522c": [
    "cuffed_boots",
    "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel",
    "thunderlock"
   ]
  },
@@ -18307,7 +18317,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -18401,7 +18410,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -18572,20 +18580,26 @@
   "8f6c7e0819a5": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18752,7 +18766,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -18837,7 +18850,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19007,7 +19019,9 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "overhilt": {
@@ -19155,7 +19169,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -19240,7 +19253,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19409,20 +19421,26 @@
   ],
   "ef2ff904038b": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19588,7 +19606,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -19692,7 +19709,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19833,19 +19849,25 @@
   "47a95202ce3c": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "parry": {
@@ -21357,7 +21379,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "pistolrun": {
@@ -22195,7 +22219,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "pistolwalk": {
@@ -25063,7 +25089,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25157,7 +25182,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25328,14 +25352,18 @@
   "9efcd7cca05c": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "sidehaft": {
@@ -25504,7 +25532,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25589,7 +25616,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25757,13 +25783,17 @@
   ],
   "d3b504723ad2": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sidehilt": {
@@ -25911,7 +25941,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25996,7 +26025,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26165,20 +26193,26 @@
   ],
   "e3f176735051": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26344,7 +26378,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -26448,7 +26481,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26589,19 +26621,25 @@
   "9453161c6ca7": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "sit": {
@@ -28474,7 +28512,9 @@
   "a9125fbf208c": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28641,7 +28681,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -28735,7 +28774,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -28908,13 +28946,17 @@
   "dc4429f43781": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29081,7 +29123,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -29166,7 +29207,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -29336,7 +29376,9 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "thrusthilt": {
@@ -29484,7 +29526,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -29569,7 +29610,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -29738,20 +29778,26 @@
   ],
   "b91cf0bd36cd": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29917,7 +29963,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -30021,7 +30066,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -30162,19 +30206,25 @@
   "40e071e19711": [
    "cuffed_boots",
    "formal_eodoric_drape",
-   "mace_silver"
+   "greaves_mages",
+   "mace_silver",
+   "pauldrons_steel"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "cuffed_boots",
-   "formal_eodoric_drape"
+   "formal_eodoric_drape",
+   "greaves_mages",
+   "pauldrons_steel"
   ]
  },
  "twinguard": {
