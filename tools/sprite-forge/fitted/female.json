@@ -3690,8 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_daedric",
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "bowwalk": {
@@ -5258,8 +5260,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "bracewalk": {
@@ -6837,9 +6841,11 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "greaves_steel",
    "pauldrons",
    "sheath_bow_short_mithril",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "charm": {
@@ -11243,8 +11249,10 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "gunrun": {
@@ -11979,8 +11987,10 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "gunwalk": {
@@ -18311,7 +18321,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -18556,7 +18565,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18568,22 +18576,28 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18756,7 +18770,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -18980,7 +18993,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19004,8 +19016,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overhilt": {
@@ -19159,7 +19173,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19394,7 +19407,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19406,21 +19418,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19592,7 +19610,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19815,7 +19832,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19829,21 +19845,27 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "parry": {
@@ -21354,8 +21376,10 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "pistolrun": {
@@ -22192,8 +22216,10 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "pistolwalk": {
@@ -25067,7 +25093,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -25312,7 +25337,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25324,16 +25348,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidehaft": {
@@ -25508,7 +25536,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -25732,7 +25759,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25754,14 +25780,18 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidehilt": {
@@ -25915,7 +25945,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -26150,7 +26179,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26162,21 +26190,27 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26348,7 +26382,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -26571,7 +26604,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26585,21 +26617,27 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "sit": {
@@ -28470,9 +28508,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28645,7 +28685,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -28890,7 +28929,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -28904,13 +28942,16 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ],
@@ -29085,7 +29126,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -29333,6 +29373,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ]
@@ -29488,7 +29529,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -29735,18 +29775,21 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
    "short_skirt_drape"
@@ -29921,7 +29964,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
@@ -30158,6 +30200,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "greaves_steel",
    "mace_dwarven",
    "pauldrons",
    "short_skirt_drape"
@@ -30165,12 +30208,14 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "greaves_steel",
    "pauldrons",
    "short_skirt_drape"
   ]
