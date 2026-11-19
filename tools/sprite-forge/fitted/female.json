@@ -3690,8 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_steel",
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -5259,8 +5261,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "pistolet_l"
   ]
  },
@@ -6839,8 +6843,10 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "sheath_bow_long_ebony",
    "slung_shield_buckler_plain"
   ]
@@ -11246,8 +11252,10 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "helm_silver",
    "loin_panels",
-   "long_skirt_slit_drape"
+   "long_skirt_slit_drape",
+   "pauldrons_fighters"
   ]
  },
  "gunrun": {
@@ -11982,8 +11990,10 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "helm_silver",
    "loin_panels",
-   "long_skirt_slit_drape"
+   "long_skirt_slit_drape",
+   "pauldrons_fighters"
   ]
  },
  "gunwalk": {
@@ -18348,7 +18358,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -18394,7 +18403,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18570,24 +18578,30 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ],
   "6ed93e85a443": [
@@ -18795,7 +18809,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -18832,7 +18845,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19008,8 +19020,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -19198,7 +19212,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19235,7 +19248,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19410,23 +19422,29 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19632,7 +19650,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19688,7 +19705,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19835,22 +19851,28 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -21362,8 +21384,10 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -22201,8 +22225,10 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -25111,7 +25137,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25157,7 +25182,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25333,17 +25357,21 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -25553,7 +25581,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25590,7 +25617,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25764,15 +25790,19 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -25961,7 +25991,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25998,7 +26027,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26173,23 +26201,29 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26395,7 +26429,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -26451,7 +26484,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26598,22 +26630,28 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -28485,9 +28523,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ],
   "ce0c57aaa06f": [
@@ -28695,7 +28735,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -28741,7 +28780,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -28919,16 +28957,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
    "mace_orcish",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ],
   "946d3d094614": [
@@ -29136,7 +29178,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -29173,7 +29214,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -29349,8 +29389,10 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
@@ -29539,7 +29581,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -29576,7 +29617,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -29751,23 +29791,29 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29973,7 +30019,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -30029,7 +30074,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -30176,22 +30220,28 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
-   "mace_orcish"
+   "mace_orcish",
+   "pauldrons_fighters"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "helm_silver",
    "loin_panels",
    "long_skirt_slit_drape",
+   "pauldrons_fighters",
    "slung_shield_buckler_plain"
   ]
  },
