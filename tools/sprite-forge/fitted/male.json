@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "sheath_bow_short_dwarven",
+   "slung_shield_tower_steel"
   ]
  },
  "charm": {
@@ -17848,7 +17851,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18225,7 +18229,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -18276,13 +18279,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18649,7 +18654,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -18698,13 +18702,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19050,7 +19056,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -19100,7 +19105,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "overpair": {
@@ -19517,13 +19523,15 @@
  "overstaff": {
   "f4d144340e8e": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "parry": {
@@ -21011,7 +21019,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21846,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24506,8 @@
  "side1h": {
   "5bef58707b14": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24873,7 +24884,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -24924,13 +24934,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25297,7 +25309,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25346,13 +25357,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25698,7 +25711,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25748,7 +25760,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "sidepair": {
@@ -26165,13 +26178,15 @@
  "sidestaff": {
   "fdba4ec52165": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "sit": {
@@ -28384,7 +28399,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -28433,19 +28447,22 @@
   ],
   "f604f3d84f54": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28812,7 +28829,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -28861,13 +28877,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29213,7 +29231,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -29263,7 +29280,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29698,15 @@
  "thruststaff": {
   "6d24887e70bc": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "anticlere_surcoat_plated",
-   "pauldrons_mages"
+   "pauldrons_mages",
+   "slung_shield_tower_steel"
   ]
  },
  "twinguard": {

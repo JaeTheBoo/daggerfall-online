@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_ebony",
    "bow_long_orcish",
    "brassiere",
    "priest_robes_plated",
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_ebony",
    "brassiere",
    "pistolet_gilded",
    "priest_robes_plated",
@@ -6840,6 +6842,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_bow_short_dwarven",
@@ -11247,6 +11250,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated"
   ]
@@ -11983,6 +11987,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated"
   ]
@@ -18169,7 +18174,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -18571,6 +18575,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -18579,6 +18584,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -18587,6 +18593,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -18617,7 +18624,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19009,6 +19015,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -19030,7 +19037,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19411,6 +19417,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -19419,6 +19426,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -19427,6 +19435,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -19446,7 +19455,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -19838,6 +19846,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -19846,6 +19855,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l"
@@ -19853,6 +19863,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l"
@@ -21366,6 +21377,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_ebony",
    "brassiere",
    "pistolet_gilded",
    "priest_robes_plated",
@@ -22206,6 +22218,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_ebony",
    "brassiere",
    "pistolet_gilded",
    "priest_robes_plated",
@@ -24937,7 +24950,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25339,6 +25351,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -25347,6 +25360,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -25379,7 +25393,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -25769,6 +25782,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -25777,6 +25791,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -25798,7 +25813,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -26179,6 +26193,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -26187,6 +26202,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -26195,6 +26211,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -26214,7 +26231,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -26606,6 +26622,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -26614,6 +26631,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l"
@@ -26621,6 +26639,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l"
@@ -28494,6 +28513,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -28524,7 +28544,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -28928,6 +28947,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -28936,6 +28956,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -28966,7 +28987,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -29358,6 +29378,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_ebony",
    "brassiere",
    "flail_steel",
    "priest_robes_plated",
@@ -29379,7 +29400,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -29760,6 +29780,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -29768,6 +29789,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -29776,6 +29798,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -29795,7 +29818,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
@@ -30187,6 +30209,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_ebony",
    "brassiere",
    "priest_robes_plated",
    "sheath_dagger_daedric_l",
@@ -30195,11 +30218,17 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "boots_ebony",
+   "brassiere",
+   "priest_robes_plated",
    "sheath_dagger_daedric_l"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "boots_ebony",
+   "brassiere",
+   "priest_robes_plated",
    "sheath_dagger_daedric_l"
   ]
  },
