@@ -3630,7 +3630,14 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "quiver",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5178,12 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "shirt_long_round"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6731,15 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "quiver",
+   "sheath_bow_short_mithril",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11071,12 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "shirt_long_round"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11797,12 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "shirt_long_round"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,9 +17861,16 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
-  "eb7f144f99a9": [
+  "e1ebcbcd4ca0": [
    "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "eb7f144f99a9": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -17847,7 +17884,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -17892,7 +17928,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -17967,7 +18002,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -18127,7 +18161,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -18154,7 +18187,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -18199,7 +18231,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -18258,12 +18289,27 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
-  "ba613f80093f": [
+  "07214498c4bf": [
    "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "ba613f80093f": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -18277,7 +18323,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -18322,7 +18367,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -18397,7 +18441,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -18547,7 +18590,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -18574,7 +18616,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -18619,7 +18660,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -18676,12 +18716,26 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
-  "c6ad72205bf1": [
+  "4e7924254ee5": [
    "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "c6ad72205bf1": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -18729,7 +18783,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -18794,7 +18847,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -18944,7 +18996,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -18971,7 +19022,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19016,7 +19066,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -19074,11 +19123,17 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -19126,7 +19181,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -19211,7 +19265,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19381,7 +19434,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -19408,7 +19460,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19478,16 +19529,42 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21049,13 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21878,13 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,9 +24540,16 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
-  "c27d47649a7a": [
+  "5bef58707b14": [
    "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "c27d47649a7a": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -24467,7 +24563,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -24512,7 +24607,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -24587,7 +24681,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -24747,7 +24840,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -24774,7 +24866,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24819,7 +24910,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -24878,12 +24968,27 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
-  "d02d7ad1c8f4": [
+  "172d6134b0b5": [
    "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "d02d7ad1c8f4": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -24897,7 +25002,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -24942,7 +25046,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -25017,7 +25120,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -25167,7 +25269,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -25194,7 +25295,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25239,7 +25339,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -25296,12 +25395,26 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
-  "e414f8b9b042": [
+  "bb678d9f62a5": [
    "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "e414f8b9b042": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -25349,7 +25462,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -25414,7 +25526,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -25564,7 +25675,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -25591,7 +25701,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25636,7 +25745,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -25694,12 +25802,24 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
-  "d5540f8c3f8c": [
+  "54d889cf31c9": [
    "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ],
+  "d5540f8c3f8c": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -25747,7 +25867,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -25832,7 +25951,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -26002,7 +26120,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -26029,7 +26146,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26101,13 +26217,33 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -27945,7 +28081,6 @@
  },
  "thrust1h": {
   "f5ea4c348bce": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -27959,7 +28094,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -28004,7 +28138,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -28079,7 +28212,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -28239,7 +28371,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -28266,7 +28397,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -28311,7 +28441,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -28368,15 +28497,38 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
-  "f411c9010aff": [
+  "673a0ee670a5": [
    "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "f411c9010aff": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -28390,7 +28542,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -28435,7 +28586,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -28510,7 +28660,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -28660,7 +28809,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -28687,7 +28835,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -28732,7 +28879,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -28789,12 +28935,26 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "anticlere_surcoat",
+   "axe_silver",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
-  "7724d3fa8ddc": [
+  "1813c97ca08e": [
    "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ],
+  "7724d3fa8ddc": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -28842,7 +29002,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -28907,7 +29066,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -29057,7 +29215,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -29084,7 +29241,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -29129,7 +29285,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -29187,12 +29342,24 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
-  "8571c14d273e": [
+  "54c82f857786": [
    "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ],
+  "8571c14d273e": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -29240,7 +29407,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -29325,7 +29491,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -29495,7 +29660,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -29522,7 +29686,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -29594,13 +29757,33 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "anticlere_surcoat",
+   "collar",
+   "formal_eodoric",
+   "scabbard_dagger_steel",
+   "shirt_long_round",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
