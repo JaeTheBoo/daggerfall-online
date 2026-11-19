@@ -3690,6 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -5258,7 +5260,9 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
-   "bodice"
+   "bodice",
+   "boots_iron",
+   "face_brotherhood"
   ]
  },
  "bracewalk": {
@@ -6837,6 +6841,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -11242,7 +11248,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "bodice"
+   "bodice",
+   "boots_iron",
+   "face_brotherhood"
   ]
  },
  "gunrun": {
@@ -11977,7 +11985,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "bodice"
+   "bodice",
+   "boots_iron",
+   "face_brotherhood"
   ]
  },
  "gunwalk": {
@@ -18164,7 +18174,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -18239,7 +18248,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -18565,6 +18573,8 @@
   ],
   "8f6c7e0819a5": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -18573,6 +18583,8 @@
  "over1hwalk": {
   "ded6ce8f83d5": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -18581,6 +18593,8 @@
  "overhaft": {
   "04341cc1f228": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ],
@@ -18611,7 +18625,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -18676,7 +18689,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19003,6 +19015,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -19024,7 +19038,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -19089,7 +19102,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19405,6 +19417,8 @@
   ],
   "ef2ff904038b": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -19412,6 +19426,8 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -19419,6 +19435,8 @@
  "overpair": {
   "02fa662b0db9": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -19439,7 +19457,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -19524,7 +19541,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -19830,6 +19846,8 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -19838,6 +19856,8 @@
  "overstaff": {
   "f6051122d146": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -19845,6 +19865,8 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -21358,6 +21380,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -22197,6 +22221,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -24928,7 +24954,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25003,7 +25028,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -25329,6 +25353,8 @@
   ],
   "9efcd7cca05c": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -25337,6 +25363,8 @@
  "side1hwalk": {
   "258d3a70837a": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -25370,7 +25398,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25435,7 +25462,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -25760,6 +25786,8 @@
   ],
   "d3b504723ad2": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -25767,6 +25795,8 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -25788,7 +25818,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25853,7 +25882,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26169,6 +26197,8 @@
   ],
   "e3f176735051": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -26176,6 +26206,8 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -26183,6 +26215,8 @@
  "sidepair": {
   "34a7991f1a95": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -26203,7 +26237,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -26288,7 +26321,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -26594,6 +26626,8 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -26602,6 +26636,8 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -26609,6 +26645,8 @@
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -28482,6 +28520,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -28513,7 +28553,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -28588,7 +28627,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -28916,6 +28954,8 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver",
    "sword_orcish_short"
@@ -28924,6 +28964,8 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ],
@@ -28954,7 +28996,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -29019,7 +29060,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -29346,6 +29386,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -29367,7 +29409,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -29432,7 +29473,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -29748,6 +29788,8 @@
   ],
   "b91cf0bd36cd": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -29755,6 +29797,8 @@
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
@@ -29762,6 +29806,8 @@
  "thrustpair": {
   "39919256afd2": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -29782,7 +29828,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -29867,7 +29912,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -30173,6 +30217,8 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "sword_mithril_l",
    "sword_orcish_short"
@@ -30181,12 +30227,20 @@
  "thruststaff": {
   "a3520abe6ef8": [
    "bodice",
+   "boots_iron",
+   "face_brotherhood",
    "sheath_crossbow_steel",
    "slung_shield_kite_silver"
   ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "bodice",
+   "boots_iron",
+   "face_brotherhood",
+   "sheath_crossbow_steel",
+   "slung_shield_kite_silver"
+  ]
  },
  "twinguard": {
   "418f17242985": [

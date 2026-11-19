@@ -3633,8 +3633,13 @@
   "dae28cf5dd2e": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -5180,8 +5185,13 @@
   "2b346eca7c09": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -6734,8 +6744,13 @@
   "ceccdf27ef08": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -11072,8 +11087,13 @@
   "0ea8583135b0": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -11799,8 +11819,13 @@
   "b4ab389b4439": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -17864,8 +17889,13 @@
   "e1ebcbcd4ca0": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "eb7f144f99a9": [
@@ -17928,10 +17958,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18112,16 +18140,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -18292,8 +18317,13 @@
   "0fe657f1f248": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -18301,8 +18331,13 @@
   "07214498c4bf": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "ba613f80093f": [
@@ -18365,10 +18400,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18539,16 +18572,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -18717,8 +18747,13 @@
   "6cebad3fe133": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -18726,8 +18761,13 @@
   "4e7924254ee5": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "c6ad72205bf1": [
@@ -18779,10 +18819,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18943,16 +18981,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19122,8 +19157,13 @@
   "5b0c80b84f7d": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -19177,10 +19217,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19381,16 +19419,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19493,7 +19528,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -19527,26 +19561,43 @@
   "a82e72645480": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -19554,8 +19605,13 @@
   "9839a9be8b66": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -21045,8 +21101,13 @@
   "d790aac13a24": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -21874,8 +21935,13 @@
   "ece6ff40aedc": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -24536,8 +24602,13 @@
   "5bef58707b14": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "c27d47649a7a": [
@@ -24600,10 +24671,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -24784,16 +24853,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -24964,8 +25030,13 @@
   "635695872b6d": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -24973,8 +25044,13 @@
   "172d6134b0b5": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "d02d7ad1c8f4": [
@@ -25037,10 +25113,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25211,16 +25285,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25389,8 +25460,13 @@
   "aa0d078921c3": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -25398,8 +25474,13 @@
   "bb678d9f62a5": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "e414f8b9b042": [
@@ -25451,10 +25532,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25615,16 +25694,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25794,8 +25870,13 @@
   "21d8efeac32a": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -25803,9 +25884,15 @@
   "54d889cf31c9": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25856,10 +25943,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -26060,16 +26145,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26172,7 +26254,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -26208,17 +26289,28 @@
   "64cefebab717": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -26226,8 +26318,13 @@
   "c5940ce61f1d": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -28126,10 +28223,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -28310,16 +28405,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -28488,8 +28580,13 @@
   "f604f3d84f54": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -28497,8 +28594,13 @@
   "8a4c48404967": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -28506,8 +28608,13 @@
   "673a0ee670a5": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "f411c9010aff": [
@@ -28570,10 +28677,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -28744,16 +28849,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -28922,8 +29024,13 @@
   "566368949064": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -28931,8 +29038,13 @@
   "1813c97ca08e": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
    "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ],
   "7724d3fa8ddc": [
@@ -28984,10 +29096,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -29148,16 +29258,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -29327,7 +29434,13 @@
   "174f6097cbf0": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
+   "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -29335,8 +29448,15 @@
   "54c82f857786": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
+   "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29387,10 +29507,8 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -29518,7 +29636,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -29592,16 +29709,13 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -29704,7 +29818,6 @@
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
-   "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
@@ -29740,15 +29853,28 @@
   "6c2bf6a33c88": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
+   "hair_tied_plated_cloaked",
    "long_skirt",
-   "priestess_robes"
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
+   "priestess_robes",
+   "sword_silver_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
+   "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
@@ -29756,7 +29882,13 @@
   "da60e14705ca": [
    "belt",
    "challenger_straps",
+   "cuirass",
+   "cuirass_chain",
+   "hair_tied_plated_cloaked",
    "long_skirt",
+   "pauldrons_elven",
+   "pauldrons_mithril",
+   "pauldrons_steel",
    "priestess_robes"
   ]
  },
