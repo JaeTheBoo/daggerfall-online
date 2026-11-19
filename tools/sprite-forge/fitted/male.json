@@ -3630,7 +3630,12 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5176,12 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6729,12 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11066,12 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11792,12 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17856,12 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17889,7 +17919,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -18050,7 +18079,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -18068,7 +18096,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -18159,7 +18186,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -18258,10 +18284,20 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18319,7 +18355,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -18480,7 +18515,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -18488,7 +18522,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -18579,7 +18612,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -18676,10 +18708,20 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18726,7 +18768,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -18877,7 +18918,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -18885,7 +18925,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -18976,7 +19015,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -19074,7 +19112,12 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19123,7 +19166,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -19294,7 +19336,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -19322,7 +19363,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -19413,7 +19453,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -19478,16 +19517,36 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21031,12 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21859,12 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24520,12 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24509,7 +24583,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -24670,7 +24743,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -24688,7 +24760,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -24779,7 +24850,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -24878,10 +24948,20 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24939,7 +25019,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -25100,7 +25179,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -25108,7 +25186,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -25199,7 +25276,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -25296,10 +25372,20 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25346,7 +25432,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -25497,7 +25582,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -25505,7 +25589,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -25596,7 +25679,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -25694,10 +25776,20 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25744,7 +25836,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -25915,7 +26006,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -25943,7 +26033,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -26034,7 +26123,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -26101,13 +26189,28 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28001,7 +28104,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -28162,7 +28264,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -28180,7 +28281,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -28271,7 +28371,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -28368,13 +28467,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28432,7 +28546,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -28593,7 +28706,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -28601,7 +28713,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -28692,7 +28803,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -28789,10 +28899,20 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28839,7 +28959,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -28990,7 +29109,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -28998,7 +29116,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -29089,7 +29206,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -29187,10 +29303,20 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29237,7 +29363,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -29408,7 +29533,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -29436,7 +29560,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -29527,7 +29650,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -29594,13 +29716,28 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "champion_straps",
+   "long_skirt_slit",
+   "mage_robes",
+   "shirt_short_v"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
