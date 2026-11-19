@@ -3631,7 +3631,9 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5176,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "charm": {
@@ -11058,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "gunrun": {
@@ -11781,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17849,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18029,7 +18038,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -18197,7 +18205,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -18270,12 +18277,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18462,7 +18473,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -18620,7 +18630,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -18691,12 +18700,16 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18862,7 +18875,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19020,7 +19032,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -19092,7 +19103,9 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "overpair": {
@@ -19280,7 +19293,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -19497,22 +19509,30 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
   ]
  },
  "parry": {
@@ -20999,7 +21019,9 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21846,9 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24506,9 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24669,7 +24695,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -24837,7 +24862,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -24910,12 +24934,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25102,7 +25130,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -25260,7 +25287,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -25331,12 +25357,16 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25502,7 +25532,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -25660,7 +25689,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -25732,12 +25760,15 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25923,7 +25954,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -26142,17 +26172,24 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
   ]
  },
  "sit": {
@@ -28175,7 +28212,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -28343,7 +28379,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -28414,17 +28449,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28611,7 +28652,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -28769,7 +28809,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -28840,12 +28879,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29011,7 +29054,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -29169,7 +29211,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -29240,10 +29281,17 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29373,7 +29421,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -29429,7 +29476,6 @@
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -29647,13 +29693,26 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "formal_cloak_hooded_plated_skirted",
+   "helm_brotherhood",
+   "slung_shield_kite_silver",
+   "staff_silver"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [

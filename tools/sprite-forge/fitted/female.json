@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -5257,6 +5259,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -6836,6 +6840,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -11241,6 +11247,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "gauntlets_adamantium",
    "toga_plated",
    "vest"
   ]
@@ -11977,6 +11984,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "gauntlets_adamantium",
    "toga_plated",
    "vest"
   ]
@@ -18277,7 +18285,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18462,7 +18469,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -18527,7 +18533,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -18567,18 +18572,26 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ],
@@ -18721,7 +18734,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18896,7 +18908,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -19001,6 +19012,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -19124,7 +19137,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19299,7 +19311,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -19364,7 +19375,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -19403,18 +19413,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ],
@@ -19556,7 +19575,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19751,7 +19769,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -19772,7 +19789,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -19826,18 +19842,27 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril",
    "toga_plated",
    "vest"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril",
    "toga_plated",
    "vest"
   ]
@@ -21350,6 +21375,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -22188,6 +22215,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -25031,7 +25060,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25216,7 +25244,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -25281,7 +25308,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -25321,12 +25347,18 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
@@ -25471,7 +25503,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25646,7 +25677,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -25749,12 +25779,16 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -25878,7 +25912,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26053,7 +26086,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -26118,7 +26150,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -26157,18 +26188,27 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ],
@@ -26310,7 +26350,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26505,7 +26544,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -26526,7 +26564,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -26580,18 +26617,27 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril",
    "toga_plated",
    "vest"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril",
    "toga_plated",
    "vest"
   ]
@@ -28464,6 +28510,9 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ],
@@ -28606,7 +28655,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -28791,7 +28839,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -28856,7 +28903,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -28898,12 +28944,17 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ],
@@ -29046,7 +29097,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -29221,7 +29271,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -29326,6 +29375,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
    "toga_plated",
    "vest"
   ]
@@ -29449,7 +29500,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -29624,7 +29674,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -29689,7 +29738,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -29728,18 +29776,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ],
@@ -29881,7 +29938,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -30076,7 +30132,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -30097,7 +30152,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
@@ -30151,15 +30205,26 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "sword",
    "toga_plated",
    "vest"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "gauntlets_adamantium",
+   "sheath_sword_l",
+   "staff_mithril"
+  ]
  },
  "twinguard": {
   "418f17242985": [
