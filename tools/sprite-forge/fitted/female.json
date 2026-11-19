@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18166,7 +18181,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -18404,7 +18418,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -18553,13 +18566,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18603,7 +18625,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -18831,7 +18852,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -18980,7 +19000,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19015,7 +19038,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -19233,7 +19255,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -19381,13 +19402,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19420,7 +19450,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -19678,7 +19707,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -19797,13 +19825,22 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21349,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22187,10 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24892,7 +24935,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -25130,7 +25172,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -25279,10 +25320,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25328,7 +25375,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -25556,7 +25602,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -25703,10 +25748,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "casual_cloak_hooded_plated",
+   "sash"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
