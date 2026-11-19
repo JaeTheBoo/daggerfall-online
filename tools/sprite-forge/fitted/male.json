@@ -3631,6 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow_short_adamantium",
+   "crossbow_iron",
    "helm_ebony",
    "kimono_plated"
   ]
@@ -6727,7 +6729,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "sheath_bow_short_orcish"
   ]
  },
  "charm": {
@@ -17847,6 +17850,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ],
@@ -17858,7 +17862,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -18275,14 +18278,17 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18292,7 +18298,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -18686,7 +18691,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -18697,8 +18701,10 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ]
  },
  "overhilt": {
@@ -24495,6 +24501,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ],
@@ -24506,7 +24513,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -24923,14 +24929,17 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -24940,7 +24949,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -25334,7 +25342,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -25345,8 +25352,10 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ]
  },
  "sidehilt": {
@@ -28017,7 +28026,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -28432,20 +28440,24 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "axe_daedric",
    "helm_ebony",
    "kimono_plated"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28455,7 +28467,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -28849,7 +28860,6 @@
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
-   "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
@@ -28860,8 +28870,10 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "axe_daedric",
    "helm_ebony",
-   "kimono_plated"
+   "kimono_plated",
+   "warhammer_iron"
   ]
  },
  "thrusthilt": {

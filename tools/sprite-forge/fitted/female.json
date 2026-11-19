@@ -3689,7 +3689,10 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_fighters",
+   "bow_short_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -5258,6 +5261,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -6838,7 +6842,10 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_fighters",
    "gauntlets_silver",
+   "sheath_bow_short_orcish",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -11244,6 +11251,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -11981,6 +11989,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -18170,7 +18179,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18490,7 +18498,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -18571,21 +18578,28 @@
    "wrap_drape"
   ],
   "8f6c7e0819a5": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ],
@@ -18616,7 +18630,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -18711,7 +18724,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18926,7 +18938,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -19007,7 +19018,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -19029,7 +19043,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19329,7 +19342,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -19409,20 +19421,25 @@
    "wrap_drape"
   ],
   "ef2ff904038b": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -19443,7 +19460,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -19834,6 +19850,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -19841,14 +19858,18 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -21361,7 +21382,9 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -22200,7 +22223,9 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -24932,7 +24957,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25252,7 +25276,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -25333,14 +25356,18 @@
    "wrap_drape"
   ],
   "9efcd7cca05c": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -25373,7 +25400,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -25468,7 +25494,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25683,7 +25708,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -25762,14 +25786,20 @@
    "wrap_drape"
   ],
   "d3b504723ad2": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -25791,7 +25821,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26091,7 +26120,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -26171,20 +26199,25 @@
    "wrap_drape"
   ],
   "e3f176735051": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -26205,7 +26238,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -26596,6 +26628,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -26603,14 +26636,18 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -28483,7 +28520,9 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ],
@@ -28514,7 +28553,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -28834,7 +28872,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -28917,14 +28954,19 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ],
@@ -28955,7 +28997,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -29050,7 +29091,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -29265,7 +29305,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -29346,7 +29385,10 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_fighters",
+   "flail_silver",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
@@ -29368,7 +29410,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -29668,7 +29709,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -29748,20 +29788,25 @@
    "wrap_drape"
   ],
   "b91cf0bd36cd": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_fighters",
    "gauntlets_silver",
+   "slung_shield_buckler_silver",
    "straps_cross",
    "wrap_plated"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -29782,7 +29827,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -30173,6 +30217,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_fighters",
    "gauntlets_silver",
    "straps_cross",
    "wrap_plated"
@@ -30180,12 +30225,20 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "gauntlets_silver"
+   "boots_fighters",
+   "gauntlets_silver",
+   "slung_shield_buckler_silver",
+   "straps_cross",
+   "wrap_plated"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "gauntlets_silver"
+   "boots_fighters",
+   "gauntlets_silver",
+   "slung_shield_buckler_silver",
+   "straps_cross",
+   "wrap_plated"
   ]
  },
  "twinguard": {
