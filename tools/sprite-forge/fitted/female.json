@@ -3691,7 +3691,8 @@
   "c59c772f4648": [
    "evening_gown_drape",
    "formal_brassiere",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "bowwalk": {
@@ -5260,7 +5261,8 @@
   "031e3dc6e007": [
    "evening_gown_drape",
    "formal_brassiere",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "bracewalk": {
@@ -6842,7 +6844,8 @@
    "formal_brassiere",
    "sheath_axe",
    "sheath_crossbow_elven_kite",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "charm": {
@@ -11247,7 +11250,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "under_ebony"
   ]
  },
  "gunrun": {
@@ -11983,7 +11987,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "under_ebony"
   ]
  },
  "gunwalk": {
@@ -18552,7 +18557,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -18573,7 +18577,8 @@
    "evening_gown_drape",
    "formal_brassiere",
    "mace_iron",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "over1hwalk": {
@@ -18581,14 +18586,16 @@
    "evening_gown_drape",
    "formal_brassiere",
    "mace_iron",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "evening_gown_drape",
    "formal_brassiere",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18978,7 +18985,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19010,7 +19016,8 @@
   "4e77f2607e51": [
    "evening_gown_drape",
    "formal_brassiere",
-   "sheath_pistolet_l"
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overhilt": {
@@ -19304,7 +19311,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -19393,7 +19399,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19412,19 +19417,26 @@
   ],
   "ef2ff904038b": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19660,7 +19672,6 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
@@ -19756,7 +19767,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -19814,7 +19824,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -19835,19 +19844,26 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "parry": {
@@ -21359,7 +21375,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "pistolrun": {
@@ -22197,7 +22215,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "pistolwalk": {
@@ -25130,7 +25150,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -25221,7 +25240,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25311,7 +25329,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25330,13 +25347,19 @@
   ],
   "9efcd7cca05c": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidehaft": {
@@ -25651,7 +25674,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25729,7 +25751,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25758,13 +25779,17 @@
   ],
   "d3b504723ad2": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidehilt": {
@@ -26058,7 +26083,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26147,7 +26171,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26166,19 +26189,26 @@
   ],
   "e3f176735051": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26414,7 +26444,6 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
@@ -26510,7 +26539,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26568,7 +26596,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26589,19 +26616,26 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "sit": {
@@ -28473,7 +28507,10 @@
  "thrust1h": {
   "a9125fbf208c": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28705,7 +28742,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -28796,7 +28832,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -28886,7 +28921,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -28907,13 +28941,18 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29226,7 +29265,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -29304,7 +29342,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -29335,7 +29372,9 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "thrusthilt": {
@@ -29629,7 +29668,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -29718,7 +29756,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -29737,19 +29774,26 @@
   ],
   "b91cf0bd36cd": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29985,7 +30029,6 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
@@ -30081,7 +30124,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -30139,7 +30181,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -30160,14 +30201,27 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "evening_gown_drape",
-   "formal_brassiere"
+   "formal_brassiere",
+   "mace_iron",
+   "sheath_pistolet_l",
+   "under_ebony"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "evening_gown_drape",
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "evening_gown_drape",
+   "formal_brassiere",
+   "sheath_pistolet_l",
+   "under_ebony"
+  ]
  },
  "twinguard": {
   "418f17242985": [
