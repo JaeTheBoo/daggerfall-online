@@ -3630,7 +3630,10 @@
   ]
  },
  "bowshotwalk": {
-  "dae28cf5dd2e": []
+  "dae28cf5dd2e": [
+   "hair_shoulder",
+   "sheath_crossbow_iron"
+  ]
  },
  "bowwalk": {
   "605b064525ef": [
@@ -5171,7 +5174,9 @@
   ]
  },
  "braceshotwalk": {
-  "2b346eca7c09": []
+  "2b346eca7c09": [
+   "hair_shoulder"
+  ]
  },
  "bracewalk": {
   "7b4e31823f1d": [
@@ -6719,7 +6724,10 @@
   ]
  },
  "castwalk": {
-  "ceccdf27ef08": []
+  "ceccdf27ef08": [
+   "hair_shoulder",
+   "sheath_crossbow_iron"
+  ]
  },
  "charm": {
   "0dc585cb5746": [
@@ -11051,7 +11059,9 @@
   ]
  },
  "gunreloadwalk": {
-  "0ea8583135b0": []
+  "0ea8583135b0": [
+   "hair_shoulder"
+  ]
  },
  "gunrun": {
   "c516800b3bb6": [
@@ -11772,7 +11782,9 @@
   ]
  },
  "gunshotwalk": {
-  "b4ab389b4439": []
+  "b4ab389b4439": [
+   "hair_shoulder"
+  ]
  },
  "gunwalk": {
   "477ee98c72aa": [
@@ -17831,7 +17843,11 @@
   ]
  },
  "over1h": {
-  "e1ebcbcd4ca0": [],
+  "e1ebcbcd4ca0": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18008,7 +18024,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -18109,7 +18124,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -18135,7 +18149,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -18258,10 +18271,18 @@
   ]
  },
  "over1hwalk": {
-  "0fe657f1f248": []
+  "0fe657f1f248": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "overhaft": {
-  "07214498c4bf": [],
+  "07214498c4bf": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "ba613f80093f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18438,7 +18459,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -18529,7 +18549,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -18555,7 +18574,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -18676,10 +18694,18 @@
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": []
+  "6cebad3fe133": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "overhilt": {
-  "4e7924254ee5": [],
+  "4e7924254ee5": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18835,7 +18861,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -18926,7 +18951,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -18952,7 +18976,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -19074,7 +19097,11 @@
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": []
+  "5b0c80b84f7d": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "overpair": {
   "51474c4a58be": [
@@ -19252,7 +19279,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -19363,7 +19389,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -19389,7 +19414,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -19434,7 +19458,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -19478,16 +19501,34 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a82e72645480": []
+  "a82e72645480": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ]
  },
  "overpairwalk": {
-  "8a4217c812c2": []
+  "8a4217c812c2": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ]
  },
  "overstaff": {
-  "f4d144340e8e": []
+  "f4d144340e8e": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": []
+  "9839a9be8b66": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "parry": {
   "56d40d871302": [
@@ -20972,7 +21013,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": []
+  "d790aac13a24": [
+   "hair_shoulder",
+   "sheath_crossbow_iron"
+  ]
  },
  "pistolrun": {
   "29118d2e8c35": [
@@ -21795,7 +21839,10 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": []
+  "ece6ff40aedc": [
+   "hair_shoulder",
+   "sheath_crossbow_iron"
+  ]
  },
  "pistolwalk": {
   "7570949ec933": [
@@ -24451,7 +24498,11 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [],
+  "5bef58707b14": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "c27d47649a7a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24628,7 +24679,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -24729,7 +24779,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -24755,7 +24804,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -24878,10 +24926,18 @@
   ]
  },
  "side1hwalk": {
-  "635695872b6d": []
+  "635695872b6d": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "sidehaft": {
-  "172d6134b0b5": [],
+  "172d6134b0b5": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25058,7 +25114,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -25149,7 +25204,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -25175,7 +25229,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -25296,10 +25349,18 @@
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": []
+  "aa0d078921c3": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [],
+  "bb678d9f62a5": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "e414f8b9b042": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25455,7 +25516,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -25546,7 +25606,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -25572,7 +25631,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -25694,10 +25752,19 @@
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": []
+  "21d8efeac32a": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "sidepair": {
-  "54d889cf31c9": [],
+  "54d889cf31c9": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25873,7 +25940,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -25984,7 +26050,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -26010,7 +26075,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -26055,7 +26119,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -26101,13 +26164,26 @@
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": []
+  "64cefebab717": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ]
  },
  "sidestaff": {
-  "fdba4ec52165": []
+  "fdba4ec52165": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": []
+  "c5940ce61f1d": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "sit": {
   "58afd03eed32": []
@@ -28120,7 +28196,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -28221,7 +28296,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -28247,7 +28321,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -28368,13 +28441,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f604f3d84f54": []
+  "f604f3d84f54": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": []
+  "8a4c48404967": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [],
+  "673a0ee670a5": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "f411c9010aff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28551,7 +28636,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -28642,7 +28726,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -28668,7 +28751,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -28789,10 +28871,18 @@
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": []
+  "566368949064": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [],
+  "1813c97ca08e": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28948,7 +29038,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -29039,7 +29128,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -29065,7 +29153,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -29187,10 +29274,19 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29366,7 +29462,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
-   "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
@@ -29477,7 +29572,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -29503,7 +29597,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -29548,7 +29641,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -29594,13 +29686,26 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron",
+   "sword_ebony_l"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "hair_shoulder",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_iron"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
