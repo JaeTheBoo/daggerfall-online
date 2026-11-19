@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -6725,6 +6727,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -11060,6 +11063,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape"
   ]
  },
@@ -11783,6 +11787,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape"
   ]
  },
@@ -17844,6 +17849,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -17995,7 +18001,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -18272,12 +18277,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -18429,7 +18436,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -18694,12 +18700,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -18830,7 +18838,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -19096,6 +19103,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -19247,7 +19255,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -19501,6 +19508,7 @@
   ],
   "a82e72645480": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -19508,18 +19516,21 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -21008,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -21834,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -24493,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -24644,7 +24658,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -24921,12 +24934,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -25078,7 +25093,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -25343,12 +25357,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -25479,7 +25495,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -25745,6 +25760,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -25752,6 +25768,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -25901,7 +25918,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -26157,18 +26173,21 @@
  "sidepairwalk": {
   "64cefebab717": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -28156,7 +28175,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -28431,18 +28449,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -28594,7 +28615,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -28859,12 +28879,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -28995,7 +29017,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -29261,6 +29282,7 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
@@ -29268,6 +29290,7 @@
  "thrustpair": {
   "54c82f857786": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ],
@@ -29417,7 +29440,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -29673,18 +29695,21 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "dagger_adamantium_l",
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "gauntlets_fighters",
    "plain_robes_hooded_drape",
    "scabbard_dagger_mithril_l"
   ]

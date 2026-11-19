@@ -3690,7 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5259,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6839,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "charm": {
@@ -11242,7 +11245,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "gunrun": {
@@ -11978,7 +11982,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "gunwalk": {
@@ -18555,7 +18560,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18568,7 +18572,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "over1hwalk": {
@@ -18576,14 +18581,16 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18981,7 +18988,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19005,7 +19011,8 @@
   "4e77f2607e51": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overhilt": {
@@ -19395,7 +19402,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19407,14 +19413,16 @@
   "ef2ff904038b": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overpair": {
@@ -19423,7 +19431,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19818,7 +19827,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19834,21 +19842,24 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "parry": {
@@ -21360,7 +21371,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "pistolrun": {
@@ -22198,7 +22210,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "under_orcish"
   ]
  },
  "pistolwalk": {
@@ -25318,7 +25331,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25331,7 +25343,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "side1hwalk": {
@@ -25339,7 +25352,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidehaft": {
@@ -25739,7 +25753,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25761,14 +25774,16 @@
   "d3b504723ad2": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidehilt": {
@@ -26158,7 +26173,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26170,14 +26184,16 @@
   "e3f176735051": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidepair": {
@@ -26186,7 +26202,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26581,7 +26598,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26597,21 +26613,24 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "sit": {
@@ -28485,7 +28504,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28904,7 +28924,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -28919,14 +28938,16 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29324,7 +29345,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -29348,7 +29368,8 @@
   "9edd5e2f12fb": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thrusthilt": {
@@ -29738,7 +29759,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -29750,14 +29770,16 @@
   "b91cf0bd36cd": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thrustpair": {
@@ -29766,7 +29788,8 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30161,7 +30184,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -30177,17 +30199,24 @@
    "dagger_dwarven",
    "mage_gloves",
    "priestess_robes_drape",
-   "scabbard_dagger_dwarven"
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "scabbard_dagger_dwarven"
+   "mage_gloves",
+   "priestess_robes_drape",
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "scabbard_dagger_dwarven"
+   "mage_gloves",
+   "priestess_robes_drape",
+   "scabbard_dagger_dwarven",
+   "under_orcish"
   ]
  },
  "twinguard": {
