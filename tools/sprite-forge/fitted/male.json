@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "bowwalk": {
@@ -5176,7 +5177,8 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "formal_tunic_plated",
-   "pistolet"
+   "pistolet",
+   "under_brotherhood"
   ]
  },
  "bracewalk": {
@@ -6728,7 +6730,8 @@
   "ceccdf27ef08": [
    "formal_tunic_plated",
    "sheath_bow_short_iron",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "charm": {
@@ -11062,7 +11065,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "gunrun": {
@@ -11785,7 +11789,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "gunwalk": {
@@ -17847,7 +17852,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18249,7 +18255,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18275,13 +18280,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18661,7 +18668,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18697,13 +18703,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19073,7 +19081,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19099,7 +19106,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "overpair": {
@@ -19481,7 +19489,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19504,26 +19511,30 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "parry": {
@@ -21012,7 +21023,8 @@
   "d790aac13a24": [
    "formal_tunic_plated",
    "pistolet",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "pistolrun": {
@@ -21839,7 +21851,8 @@
   "ece6ff40aedc": [
    "formal_tunic_plated",
    "pistolet",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "pistolwalk": {
@@ -24498,7 +24511,8 @@
  "side1h": {
   "5bef58707b14": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24900,7 +24914,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24926,13 +24939,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25312,7 +25327,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25348,13 +25362,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25724,7 +25740,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25750,12 +25765,14 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -26135,7 +26152,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26160,21 +26176,24 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "sit": {
@@ -28412,7 +28431,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -28436,19 +28454,22 @@
   ],
   "f604f3d84f54": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28828,7 +28849,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -28864,13 +28884,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29240,7 +29262,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -29266,12 +29287,14 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "formal_tunic_plated",
-   "slung_shield_kite_orcish"
+   "slung_shield_kite_orcish",
+   "under_brotherhood"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29651,7 +29674,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -29676,21 +29698,24 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "formal_tunic_plated"
+   "formal_tunic_plated",
+   "under_brotherhood"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "formal_tunic_plated",
    "slung_shield_kite_orcish",
-   "staff_orcish"
+   "staff_orcish",
+   "under_brotherhood"
   ]
  },
  "twinguard": {

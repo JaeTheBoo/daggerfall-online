@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_dwarven",
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -6839,6 +6841,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_bow_short_iron",
    "sheath_dagger_mithril_l",
@@ -11246,6 +11249,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "shirt_long_v"
   ]
@@ -11982,6 +11986,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "shirt_long_v"
   ]
@@ -18209,7 +18214,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -18570,6 +18574,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -18578,6 +18583,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -18586,6 +18592,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -18656,7 +18663,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19008,6 +19014,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -19069,7 +19076,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19409,6 +19415,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -19417,6 +19424,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -19425,6 +19433,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -19485,7 +19494,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -19836,6 +19844,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -19844,6 +19853,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -19851,6 +19861,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -21364,6 +21375,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -22203,6 +22215,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -24974,7 +24987,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25335,6 +25347,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -25343,6 +25356,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -25416,7 +25430,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -25766,6 +25779,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -25773,6 +25787,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -25834,7 +25849,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26174,6 +26188,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -26182,6 +26197,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -26190,6 +26206,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -26250,7 +26267,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26601,6 +26617,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -26609,6 +26626,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -26616,6 +26634,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -28489,6 +28508,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -28560,7 +28580,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -28923,6 +28942,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -28931,6 +28951,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -29001,7 +29022,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -29353,6 +29373,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v"
@@ -29414,7 +29435,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -29754,6 +29774,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -29762,6 +29783,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -29770,6 +29792,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -29830,7 +29853,6 @@
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -30181,6 +30203,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "cuirass_ebony",
    "plain_robes_plated",
    "sheath_dagger_mithril_l",
    "shirt_long_v",
@@ -30189,12 +30212,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "sheath_dagger_mithril_l"
+   "cuirass_ebony",
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "sheath_dagger_mithril_l"
+   "cuirass_ebony",
+   "plain_robes_plated",
+   "sheath_dagger_mithril_l",
+   "shirt_long_v"
   ]
  },
  "twinguard": {
