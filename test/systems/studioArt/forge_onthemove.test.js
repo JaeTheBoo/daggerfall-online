@@ -53,7 +53,9 @@ test('OTM2: a person\'s look gains an action on the move only where every layer 
   const gap = new Set(listed);
   gap.delete(layerPath(look.body, 'body', 'over1hwalk', true));
   assert.equal(playsOnTheMove(look, 'over1h', false, gap, looks), false, 'a strip not listed: the action stands');
-  assert.equal(playsOnTheMove(look, 'over1h', false, listed, LOOKS), false, 'the studio as it stands: none drawn on the move yet');
+  const studio = new Set(forgeLayerPaths(LOOKS));
+  const drawn = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { looks: LOOKS, listed: studio });
+  assert.ok(playsOnTheMove(drawn, 'over1h', false, studio, LOOKS), 'the studio as it stands: the long sword\'s blow drawn on the move');
   assert.deepEqual(onTheMoveEntries({ ...look, mounted: true }, listed, looks), [], 'never in the saddle');
 });
 
