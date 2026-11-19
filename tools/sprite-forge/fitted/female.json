@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_adamantium",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "scabbard_pistolet",
    "sheath_dagger_ebony_l",
@@ -6840,6 +6842,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_bow_short_silver",
    "sheath_dagger_ebony_l",
@@ -11247,6 +11250,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "shirt_long_round"
   ]
@@ -11983,6 +11987,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "shirt_long_round"
   ]
@@ -18288,7 +18293,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -18571,6 +18575,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -18579,6 +18584,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -18588,6 +18594,7 @@
  "overhaft": {
   "04341cc1f228": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -18735,7 +18742,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19010,6 +19016,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -19139,7 +19146,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19411,6 +19417,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -19419,6 +19426,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -19427,6 +19435,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -19575,7 +19584,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -19838,6 +19846,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -19846,6 +19855,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -19853,6 +19863,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -21366,6 +21377,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "scabbard_pistolet",
    "sheath_dagger_ebony_l",
@@ -22206,6 +22218,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "scabbard_pistolet",
    "sheath_dagger_ebony_l",
@@ -25056,7 +25069,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25339,6 +25351,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -25347,6 +25360,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -25497,7 +25511,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -25770,6 +25783,7 @@
   ],
   "d3b504723ad2": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -25778,6 +25792,7 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -25907,7 +25922,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -26179,6 +26193,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -26187,6 +26202,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -26195,6 +26211,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -26343,7 +26360,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -26606,6 +26622,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -26614,6 +26631,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -26621,6 +26639,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -28494,6 +28513,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -28643,7 +28663,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -28928,6 +28947,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -28937,6 +28957,7 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -29084,7 +29105,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -29359,6 +29379,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "flail_iron",
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round"
@@ -29488,7 +29509,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -29760,6 +29780,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -29768,6 +29789,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -29776,6 +29798,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -29924,7 +29947,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -30187,6 +30209,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "gauntlets_ebony",
    "plain_robes_hooded_plated",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
@@ -30195,11 +30218,19 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "sheath_dagger_ebony_l"
+   "gauntlets_ebony",
+   "plain_robes_hooded_plated",
+   "sheath_dagger_ebony_l",
+   "shirt_long_round"
   ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "gauntlets_ebony",
+   "plain_robes_hooded_plated",
+   "sheath_dagger_ebony_l",
+   "shirt_long_round"
+  ]
  },
  "twinguard": {
   "418f17242985": [
