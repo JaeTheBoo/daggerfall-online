@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "crossbow_dwarven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "sheath_thunderlock",
+   "spark"
   ]
  },
  "charm": {
@@ -17847,6 +17850,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ],
@@ -17934,7 +17938,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -18275,6 +18278,7 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -18282,7 +18286,8 @@
  "overhaft": {
   "07214498c4bf": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18689,7 +18694,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -18698,7 +18702,8 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ]
  },
  "overhilt": {
@@ -19181,7 +19186,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -19504,12 +19508,14 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -24495,6 +24501,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ],
@@ -24582,7 +24589,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -24923,6 +24929,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -24930,7 +24937,8 @@
  "sidehaft": {
   "172d6134b0b5": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25337,7 +25345,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -25346,7 +25353,8 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ]
  },
  "sidehilt": {
@@ -25753,6 +25761,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ],
@@ -25833,7 +25842,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -26158,6 +26166,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -28093,7 +28102,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -28432,12 +28440,14 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
@@ -28445,7 +28455,8 @@
  "thrusthaft": {
   "673a0ee670a5": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28852,7 +28863,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -28861,7 +28871,8 @@
  "thrusthaftwalk": {
   "566368949064": [
    "formal_eodoric_plated",
-   "greaves_ebony"
+   "greaves_ebony",
+   "warhammer_silver"
   ]
  },
  "thrusthilt": {
@@ -29268,6 +29279,7 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ],
@@ -29348,7 +29360,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -29673,6 +29684,7 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "dagger_elven",
    "formal_eodoric_plated",
    "greaves_ebony"
   ]
