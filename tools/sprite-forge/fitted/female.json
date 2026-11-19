@@ -3690,8 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5260,9 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
-   "face_hooded"
+   "face_hooded",
+   "greaves_iron",
+   "under_brotherhood"
   ]
  },
  "bracewalk": {
@@ -6837,8 +6841,10 @@
  "castwalk": {
   "c9f212f442d5": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "charm": {
@@ -11242,7 +11248,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "face_hooded"
+   "face_hooded",
+   "greaves_iron",
+   "under_brotherhood"
   ]
  },
  "gunrun": {
@@ -11977,7 +11985,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "face_hooded"
+   "face_hooded",
+   "greaves_iron",
+   "under_brotherhood"
   ]
  },
  "gunwalk": {
@@ -18299,7 +18309,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -18542,7 +18551,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18566,24 +18574,30 @@
   "8f6c7e0819a5": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18747,7 +18761,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -18968,7 +18981,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19004,8 +19016,10 @@
   "4e77f2607e51": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "overhilt": {
@@ -19151,7 +19165,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -19383,7 +19396,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19406,22 +19418,28 @@
   ],
   "ef2ff904038b": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19585,7 +19603,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -19806,7 +19823,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19831,22 +19847,28 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "parry": {
@@ -21358,8 +21380,10 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "pistolrun": {
@@ -22197,8 +22221,10 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "pistolwalk": {
@@ -25063,7 +25089,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -25306,7 +25331,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25330,16 +25354,20 @@
   "9efcd7cca05c": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidehaft": {
@@ -25505,7 +25533,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -25726,7 +25753,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25760,16 +25786,20 @@
   "d3b504723ad2": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidehilt": {
@@ -25915,7 +25945,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -26147,7 +26176,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26170,22 +26198,28 @@
   ],
   "e3f176735051": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26349,7 +26383,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -26570,7 +26603,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26595,22 +26627,28 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "sit": {
@@ -28483,8 +28521,10 @@
   "a9125fbf208c": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28648,7 +28688,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -28891,7 +28930,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -28917,16 +28955,20 @@
   "dc4429f43781": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29090,7 +29132,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -29311,7 +29352,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -29347,8 +29387,10 @@
   "9edd5e2f12fb": [
    "axe",
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "thrusthilt": {
@@ -29494,7 +29536,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -29726,7 +29767,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -29749,22 +29789,28 @@
   ],
   "b91cf0bd36cd": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29928,7 +29974,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -30149,7 +30194,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -30174,22 +30218,28 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_brotherhood"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "face_hooded",
+   "greaves_iron",
    "sheath_crossbow_iron",
-   "slung_shield_kite_steel"
+   "slung_shield_kite_steel",
+   "under_brotherhood"
   ]
  },
  "twinguard": {
