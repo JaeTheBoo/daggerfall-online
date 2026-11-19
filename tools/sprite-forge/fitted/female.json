@@ -3689,8 +3689,11 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "bowwalk": {
@@ -5257,7 +5260,9 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_khajiit",
    "formal_cloak_drape",
+   "helm_dwarven",
    "sandals"
   ]
  },
@@ -6836,8 +6841,13 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_silver",
+   "slung_shield_round_dwarven"
   ]
  },
  "charm": {
@@ -11241,7 +11251,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_khajiit",
    "formal_cloak_drape",
+   "helm_dwarven",
    "sandals"
   ]
  },
@@ -11977,7 +11989,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_khajiit",
    "formal_cloak_drape",
+   "helm_dwarven",
    "sandals"
   ]
  },
@@ -18252,7 +18266,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18331,7 +18344,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18499,7 +18511,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -18567,20 +18578,30 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18686,7 +18707,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18775,7 +18795,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -18933,7 +18952,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -18992,7 +19010,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -19001,8 +19018,12 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
   ]
  },
  "overhilt": {
@@ -19099,7 +19120,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19178,7 +19198,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19336,7 +19355,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -19403,19 +19421,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "face_khajiit",
    "formal_cloak_drape",
+   "helm_dwarven",
    "sandals"
   ],
   "846d5dc1fb1d": [
@@ -19531,7 +19557,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19610,7 +19635,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -19826,18 +19850,29 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "face_khajiit",
    "formal_cloak_drape",
+   "helm_dwarven",
    "sandals"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "face_khajiit",
    "formal_cloak_drape",
-   "sandals"
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
   ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21346,7 +21381,13 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22181,7 +22222,13 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24997,7 +25044,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25008,7 +25054,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -25077,7 +25122,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25163,7 +25207,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -25246,7 +25289,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -25313,10 +25355,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25423,7 +25477,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25444,7 +25497,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -25513,7 +25565,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25589,7 +25640,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -25672,7 +25722,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -25731,16 +25780,29 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25836,7 +25898,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25847,7 +25908,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -25916,7 +25976,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25992,7 +26051,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -26075,7 +26133,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -26141,13 +26198,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26261,7 +26335,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26272,7 +26345,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -26341,7 +26413,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26437,7 +26508,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -26557,13 +26627,30 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28432,7 +28519,13 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28547,7 +28640,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -28558,7 +28650,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -28627,7 +28718,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -28713,7 +28803,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -28796,7 +28885,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -28865,10 +28953,23 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28973,7 +29074,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -28994,7 +29094,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -29063,7 +29162,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -29139,7 +29237,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -29222,7 +29319,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -29281,7 +29377,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -29289,7 +29384,14 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven",
+   "warhammer_orcish"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29385,7 +29487,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -29396,7 +29497,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -29465,7 +29565,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -29541,7 +29640,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -29624,7 +29722,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -29690,13 +29787,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29810,7 +29924,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -29821,7 +29934,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -29890,7 +30002,6 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -29986,7 +30097,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -30106,13 +30216,30 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "face_khajiit",
+   "formal_cloak_drape",
+   "helm_dwarven",
+   "sandals",
+   "slung_shield_round_dwarven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
