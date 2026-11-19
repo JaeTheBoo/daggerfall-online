@@ -3785,6 +3785,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3820,6 +3821,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -5709,6 +5711,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -5744,6 +5747,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -7611,6 +7615,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -7646,6 +7651,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -12455,6 +12461,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -12490,6 +12497,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -13486,6 +13494,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -13521,6 +13530,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -19874,9 +19884,7 @@
  },
  "over1h": {
   "5a92e27560e9": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ],
   "8f6c7e0819a5": [
@@ -19970,6 +19978,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -20005,6 +20014,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -20398,6 +20408,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -20433,6 +20444,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -20816,6 +20828,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -20861,6 +20874,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -21150,9 +21164,7 @@
    "wrap_plated"
   ],
   "6ed93e85a443": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ]
  },
@@ -21238,6 +21250,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -21283,6 +21296,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -21573,13 +21587,7 @@
   ]
  },
  "overhilt": {
-  "ab75e977bfd0": [
-   "dwynnen_surcoat",
-   "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
-   "slung_shield_tower_daedric"
-  ],
-  "ef2ff904038b": [
+  "046ffce97424": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -21649,6 +21657,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -21684,6 +21693,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -21972,10 +21982,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "ab75e977bfd0": [
+   "face_dwarven",
+   "slung_shield_tower_daedric"
   ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": [
+  "1962ec13a9e3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22045,6 +22059,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -22080,6 +22095,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -22371,7 +22387,10 @@
   ]
  },
  "overpair": {
-  "02fa662b0db9": [
+  "846d5dc1fb1d": [
+   "face_dwarven"
+  ],
+  "fa802af71b2f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22461,6 +22480,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -22496,6 +22516,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -22774,15 +22795,10 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "846d5dc1fb1d": [
-   "dwynnen_surcoat",
-   "face_dwarven",
-   "formal_cloak_hooded_plated_skirted"
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": [
+  "e994c79495f8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22872,6 +22888,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -22907,6 +22924,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -23188,7 +23206,7 @@
   ]
  },
  "overstaff": {
-  "f6051122d146": [
+  "d913c98133a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -23258,6 +23276,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -23293,6 +23312,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -23584,7 +23604,7 @@
   ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": [
+  "73ae4fd0a0ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -23654,6 +23674,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -23689,6 +23710,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -25556,6 +25578,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -25591,6 +25614,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -26694,7 +26718,7 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": [
+  "917e124ab633": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -26764,6 +26788,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -26799,6 +26824,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -29770,12 +29796,10 @@
  },
  "side1h": {
   "5ca89efcc624": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ],
-  "9efcd7cca05c": [
+  "896cde76cafd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -29866,6 +29890,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -29901,6 +29926,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -30203,7 +30229,7 @@
   ]
  },
  "side1hwalk": {
-  "258d3a70837a": [
+  "6f8fd5e7a8aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -30294,6 +30320,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -30329,6 +30356,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -30632,12 +30660,10 @@
  },
  "sidehaft": {
   "4e226b5880a9": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ],
-  "d3b504723ad2": [
+  "db935ded72c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -30718,6 +30744,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -30763,6 +30790,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -31053,7 +31081,7 @@
   ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": [
+  "5a5d69eb625a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -31134,6 +31162,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -31179,6 +31208,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -31470,9 +31500,7 @@
  },
  "sidehilt": {
   "4dcc8a5189fc": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ],
   "e3f176735051": [
@@ -31545,6 +31573,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -31580,6 +31609,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -31941,6 +31971,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -31976,6 +32007,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -32357,6 +32389,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -32392,6 +32425,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -32672,9 +32706,7 @@
    "wrap_plated"
   ],
   "3ecba43b0310": [
-   "dwynnen_surcoat",
-   "face_dwarven",
-   "formal_cloak_hooded_plated_skirted"
+   "face_dwarven"
   ]
  },
  "sidepairwalk": {
@@ -32768,6 +32800,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -32803,6 +32836,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -33154,6 +33188,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -33189,6 +33224,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -33550,6 +33586,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -33585,6 +33622,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -35833,6 +35871,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -35868,6 +35907,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -36169,9 +36209,7 @@
    "wrap_plated"
   ],
   "ce0c57aaa06f": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ]
  },
@@ -36267,6 +36305,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -36302,6 +36341,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -36685,6 +36725,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -36730,6 +36771,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -37019,9 +37061,7 @@
    "wrap_plated"
   ],
   "946d3d094614": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ]
  },
@@ -37107,6 +37147,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -37152,6 +37193,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -37443,9 +37485,7 @@
  },
  "thrusthilt": {
   "148c78b8c301": [
-   "dwynnen_surcoat",
    "face_dwarven",
-   "formal_cloak_hooded_plated_skirted",
    "slung_shield_tower_daedric"
   ],
   "b91cf0bd36cd": [
@@ -37518,6 +37558,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -37553,6 +37594,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -37914,6 +37956,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -37949,6 +37992,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -38330,6 +38374,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -38365,6 +38410,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -38645,9 +38691,7 @@
    "wrap_plated"
   ],
   "ba269b067388": [
-   "dwynnen_surcoat",
-   "face_dwarven",
-   "formal_cloak_hooded_plated_skirted"
+   "face_dwarven"
   ]
  },
  "thrustpairwalk": {
@@ -38741,6 +38785,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -38776,6 +38821,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -39127,6 +39173,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -39162,6 +39209,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -39523,6 +39571,7 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
+   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -39558,6 +39607,7 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
+   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",

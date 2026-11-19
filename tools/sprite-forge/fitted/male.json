@@ -3683,6 +3683,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -3917,6 +3918,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -3966,6 +3968,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -5583,6 +5586,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -5821,6 +5825,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -7451,6 +7456,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -7719,6 +7725,7 @@
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
@@ -7745,6 +7752,7 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
+   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -7810,6 +7818,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -12220,6 +12229,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -13234,6 +13244,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -19597,6 +19608,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -19868,6 +19880,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -19917,6 +19930,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -19975,10 +19989,7 @@
    "wrap_plated"
   ],
   "eb7f144f99a9": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "over1hwalk": {
@@ -20025,6 +20036,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -20296,6 +20308,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -20345,6 +20358,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -20404,7 +20418,7 @@
   ]
  },
  "overhaft": {
-  "07214498c4bf": [
+  "087528ce53c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -20447,6 +20461,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -20708,6 +20723,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -20757,6 +20773,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -20813,14 +20830,11 @@
    "wrap_plated"
   ],
   "ba613f80093f": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "overhaftwalk": {
-  "6cebad3fe133": [
+  "d33a73072328": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -20863,6 +20877,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -21124,6 +21139,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -21173,6 +21189,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -21230,7 +21247,10 @@
   ]
  },
  "overhilt": {
-  "4e7924254ee5": [
+  "c6ad72205bf1": [
+   "greaves_daedric"
+  ],
+  "de4cb29b0546": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -21262,6 +21282,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -21513,6 +21534,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -21562,6 +21584,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -21617,16 +21640,10 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "c6ad72205bf1": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
   ]
  },
  "overhiltwalk": {
-  "5b0c80b84f7d": [
+  "5fb6c41b41d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -21658,6 +21675,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -21909,6 +21927,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -21958,6 +21977,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -22017,11 +22037,9 @@
  },
  "overpair": {
   "51474c4a58be": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l"
+   "greaves_daedric"
   ],
-  "a82e72645480": [
+  "f256a0c5514a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22053,6 +22071,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -22344,6 +22363,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -22421,7 +22441,7 @@
   ]
  },
  "overpairwalk": {
-  "8a4217c812c2": [
+  "2b0f9993c858": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22453,6 +22473,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -22744,6 +22765,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -22821,7 +22843,7 @@
   ]
  },
  "overstaff": {
-  "f4d144340e8e": [
+  "986dbbc4a12f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22853,6 +22875,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -23104,6 +23127,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -23153,6 +23177,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -23211,7 +23236,7 @@
   ]
  },
  "overstaffwalk": {
-  "9839a9be8b66": [
+  "c9237b66beb0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -23243,6 +23268,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -23494,6 +23520,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -23543,6 +23570,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -25083,7 +25111,7 @@
   ]
  },
  "pistolreloadwalk": {
-  "d790aac13a24": [
+  "4e963b2df609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -25115,6 +25143,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -25357,6 +25386,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -25406,6 +25436,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -26273,7 +26304,7 @@
   ]
  },
  "pistolshotwalk": {
-  "ece6ff40aedc": [
+  "b4ae1f1f38e3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -26305,6 +26336,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26547,6 +26579,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -26596,6 +26629,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -29296,7 +29330,7 @@
   ]
  },
  "side1h": {
-  "5bef58707b14": [
+  "1b4cfb432c6c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -29339,6 +29373,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -29610,6 +29645,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -29659,6 +29695,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -29717,14 +29754,11 @@
    "wrap_plated"
   ],
   "c27d47649a7a": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "side1hwalk": {
-  "635695872b6d": [
+  "bb4215fccdff": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -29767,6 +29801,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -30038,6 +30073,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -30087,6 +30123,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -30146,7 +30183,7 @@
   ]
  },
  "sidehaft": {
-  "172d6134b0b5": [
+  "0de9c9ab70d3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -30189,6 +30226,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -30450,6 +30488,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -30499,6 +30538,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -30555,14 +30595,11 @@
    "wrap_plated"
   ],
   "d02d7ad1c8f4": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "sidehaftwalk": {
-  "aa0d078921c3": [
+  "4e9c283a98b6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -30605,6 +30642,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -30866,6 +30904,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -30915,6 +30954,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -30972,7 +31012,7 @@
   ]
  },
  "sidehilt": {
-  "bb678d9f62a5": [
+  "b3abd204636e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -31004,6 +31044,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -31255,6 +31296,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -31304,6 +31346,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -31361,14 +31404,11 @@
    "wrap_plated"
   ],
   "e414f8b9b042": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "sidehiltwalk": {
-  "21d8efeac32a": [
+  "ee63905663b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -31400,6 +31440,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -31651,6 +31692,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -31700,6 +31742,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -31758,7 +31801,7 @@
   ]
  },
  "sidepair": {
-  "54d889cf31c9": [
+  "66ff3fe425c6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -31790,6 +31833,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -32081,6 +32125,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -32157,13 +32202,11 @@
    "wrap_plated"
   ],
   "d5540f8c3f8c": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l"
+   "greaves_daedric"
   ]
  },
  "sidepairwalk": {
-  "64cefebab717": [
+  "07adb02c6552": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -32195,6 +32238,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -32486,6 +32530,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -32563,7 +32608,7 @@
   ]
  },
  "sidestaff": {
-  "fdba4ec52165": [
+  "30a8557ffa5e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -32595,6 +32640,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -32846,6 +32892,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -32895,6 +32942,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -32953,7 +33001,7 @@
   ]
  },
  "sidestaffwalk": {
-  "c5940ce61f1d": [
+  "e52e00c71d96": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -32985,6 +33033,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -33236,6 +33285,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -33285,6 +33335,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -35177,13 +35228,7 @@
   ]
  },
  "thrust1h": {
-  "f5ea4c348bce": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
-  ],
-  "f604f3d84f54": [
+  "e8c859d9442c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -35226,6 +35271,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -35497,6 +35543,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -35546,6 +35593,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -35602,10 +35650,13 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f5ea4c348bce": [
+   "greaves_daedric"
   ]
  },
  "thrust1hwalk": {
-  "8a4c48404967": [
+  "f6a7ead46752": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -35648,6 +35699,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -35919,6 +35971,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -35968,6 +36021,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -36027,7 +36081,7 @@
   ]
  },
  "thrusthaft": {
-  "673a0ee670a5": [
+  "44d945dbb6a7": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -36070,6 +36124,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -36331,6 +36386,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -36380,6 +36436,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -36436,14 +36493,11 @@
    "wrap_plated"
   ],
   "f411c9010aff": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
+   "greaves_daedric"
   ]
  },
  "thrusthaftwalk": {
-  "566368949064": [
+  "1d017204cb40": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -36486,6 +36540,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -36747,6 +36802,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -36796,6 +36852,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -36853,7 +36910,10 @@
   ]
  },
  "thrusthilt": {
-  "1813c97ca08e": [
+  "7724d3fa8ddc": [
+   "greaves_daedric"
+  ],
+  "8503042642b1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -36885,6 +36945,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -37136,6 +37197,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -37185,6 +37247,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -37240,16 +37303,10 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "7724d3fa8ddc": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l",
-   "slung_shield_round_steel"
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": [
+  "e89f5f711c84": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -37281,6 +37338,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -37532,6 +37590,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -37581,6 +37640,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -37639,7 +37699,7 @@
   ]
  },
  "thrustpair": {
-  "54c82f857786": [
+  "6713f4b7d8fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -37671,6 +37731,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -37962,6 +38023,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -38038,13 +38100,11 @@
    "wrap_plated"
   ],
   "8571c14d273e": [
-   "casual_cloak_hooded_plated_skirted",
-   "greaves_daedric",
-   "sheath_dagger_steel_l"
+   "greaves_daedric"
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": [
+  "2e076dc2978b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -38076,6 +38136,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -38367,6 +38428,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -38444,7 +38506,7 @@
   ]
  },
  "thruststaff": {
-  "6d24887e70bc": [
+  "532a617bbb5b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -38476,6 +38538,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -38727,6 +38790,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -38776,6 +38840,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -38834,7 +38899,7 @@
   ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": [
+  "c488c0887410": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -38866,6 +38931,7 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
+   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -39117,6 +39183,7 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -39166,6 +39233,7 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
+   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
