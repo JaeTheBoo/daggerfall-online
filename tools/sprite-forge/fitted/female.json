@@ -3688,7 +3688,12 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5258,12 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6839,12 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11246,11 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11983,11 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18140,7 +18163,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -18279,7 +18301,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18339,7 +18360,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18444,7 +18464,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -18518,7 +18537,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -18553,13 +18571,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18577,7 +18612,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -18716,7 +18750,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18776,7 +18809,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18871,7 +18903,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -18980,7 +19011,12 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -18989,7 +19025,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -19118,7 +19153,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19178,7 +19212,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19273,7 +19306,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -19347,7 +19379,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -19381,20 +19412,37 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -19543,7 +19591,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -19603,7 +19650,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -19718,7 +19764,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -19753,7 +19798,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -19797,13 +19841,31 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21374,12 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22214,12 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24866,7 +24938,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -25005,7 +25076,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -25065,7 +25135,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25170,7 +25239,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -25244,7 +25312,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -25279,10 +25346,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25302,7 +25381,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -25441,7 +25519,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -25501,7 +25578,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25596,7 +25672,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -25703,10 +25778,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25715,7 +25800,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -25844,7 +25928,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -25904,7 +25987,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -25999,7 +26081,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -26073,7 +26154,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -26107,20 +26187,37 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -26269,7 +26366,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -26329,7 +26425,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -26444,7 +26539,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -26479,7 +26573,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -26523,13 +26616,31 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28509,13 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28416,7 +28533,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -28555,7 +28671,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -28615,7 +28730,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -28720,7 +28834,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -28794,7 +28907,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -28831,10 +28943,21 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28852,7 +28975,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -28991,7 +29113,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -29051,7 +29172,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -29146,7 +29266,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -29255,7 +29374,12 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29264,7 +29388,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -29393,7 +29516,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -29453,7 +29575,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -29548,7 +29669,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -29622,7 +29742,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -29656,20 +29775,37 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -29818,7 +29954,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -29878,7 +30013,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -29993,7 +30127,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -30028,7 +30161,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -30072,13 +30204,27 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "belt",
+   "greaves_adamantium",
+   "loincloth_drape",
+   "sheath_dagger_steel_l",
+   "sword_iron"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "greaves_adamantium",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "greaves_adamantium",
+   "sheath_dagger_steel_l",
+   "staff_adamantium"
+  ]
  },
  "twinguard": {
   "418f17242985": [
