@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "bow_short_steel",
    "casual_cloak_hooded_drape",
    "cuirass_daedric"
   ]
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "sheath_axe",
+   "sheath_crossbow_mithril_round"
   ]
  },
  "charm": {
@@ -17848,7 +17851,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18069,7 +18073,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -18276,13 +18279,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "flail_daedric"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18399,7 +18404,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -18698,7 +18702,8 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "flail_daedric"
   ]
  },
  "overhilt": {
@@ -19322,7 +19327,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -19505,13 +19509,15 @@
   ],
   "a82e72645480": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "overstaff": {
@@ -24496,7 +24502,8 @@
  "side1h": {
   "5bef58707b14": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24717,7 +24724,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -24924,13 +24930,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "flail_daedric"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25047,7 +25055,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -25346,7 +25353,8 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "flail_daedric"
   ]
  },
  "sidehilt": {
@@ -25754,7 +25762,8 @@
  "sidepair": {
   "54d889cf31c9": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25974,7 +25983,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -26159,7 +26167,8 @@
  "sidepairwalk": {
   "64cefebab717": [
    "casual_cloak_hooded_drape",
-   "cuirass_daedric"
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "sidestaff": {
@@ -28074,7 +28083,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -28229,7 +28237,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -28433,17 +28440,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "flail_daedric"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28510,7 +28523,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -28561,7 +28573,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -28859,12 +28870,15 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "flail_daedric"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -28920,7 +28934,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -29260,12 +29273,15 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "mace_adamantium"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29321,7 +29337,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -29486,7 +29501,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -29670,17 +29684,21 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric",
+   "mace_adamantium"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "twinguard": {

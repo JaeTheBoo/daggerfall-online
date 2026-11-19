@@ -3689,9 +3689,11 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "bowwalk": {
@@ -5258,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
    "long_skirt"
@@ -6838,9 +6841,13 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "sheath_crossbow_mithril_round",
+   "sheath_dagger_adamantium",
+   "slung_shield_round_orcish"
   ]
  },
  "charm": {
@@ -11244,6 +11251,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
    "long_skirt"
@@ -11981,6 +11989,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
    "long_skirt"
@@ -18245,7 +18254,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18508,7 +18516,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -18571,23 +18578,29 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18681,7 +18694,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18944,7 +18956,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -19007,9 +19018,11 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "overhilt": {
@@ -19094,7 +19107,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19347,7 +19359,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -19409,23 +19420,29 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "sword_iron_l"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19528,7 +19545,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -19790,7 +19806,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -19834,22 +19849,29 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "sword_iron_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
    "greaves_dwarven",
-   "long_skirt"
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "parry": {
@@ -21360,8 +21382,11 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "pistolrun": {
@@ -22198,8 +22223,11 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "pistolwalk": {
@@ -25004,7 +25032,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25061,7 +25088,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -25268,7 +25294,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -25331,14 +25356,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidehaft": {
@@ -25434,7 +25465,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25501,7 +25531,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -25698,7 +25727,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -25759,14 +25787,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidehilt": {
@@ -25851,7 +25885,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -25908,7 +25941,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -26105,7 +26137,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -26167,20 +26198,29 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "sword_iron_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26283,7 +26323,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -26340,7 +26379,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -26546,7 +26584,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -26590,20 +26627,29 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "sword_iron_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "sit": {
@@ -28474,8 +28520,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28579,7 +28628,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -28636,7 +28684,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -28843,7 +28890,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -28908,14 +28954,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29009,7 +29061,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -29076,7 +29127,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -29273,7 +29323,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -29336,8 +29385,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "thrusthilt": {
@@ -29422,7 +29474,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -29479,7 +29530,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -29676,7 +29726,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -29738,20 +29787,29 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "sword_iron_l"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29854,7 +29912,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -29911,7 +29968,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -30117,7 +30173,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -30161,15 +30216,30 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "face_argonian",
    "formal_cloak_hooded_drape",
-   "long_skirt"
+   "greaves_dwarven",
+   "long_skirt",
+   "sword_iron_l"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "face_argonian",
+   "formal_cloak_hooded_drape",
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "face_argonian",
+   "formal_cloak_hooded_drape",
+   "greaves_dwarven",
+   "long_skirt",
+   "slung_shield_round_orcish"
+  ]
  },
  "twinguard": {
   "418f17242985": [
