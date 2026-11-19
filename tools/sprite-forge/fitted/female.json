@@ -3691,6 +3691,7 @@
   "c59c772f4648": [
    "boots",
    "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
@@ -6840,6 +6841,9 @@
   "c9f212f442d5": [
    "boots",
    "casual_cloak_short_skirted",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_dagger_steel",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
@@ -18511,7 +18515,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -18573,6 +18576,7 @@
   "8f6c7e0819a5": [
    "boots",
    "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
@@ -18580,6 +18584,7 @@
   "ded6ce8f83d5": [
    "boots",
    "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
@@ -18587,7 +18592,9 @@
   "04341cc1f228": [
    "boots",
    "casual_cloak_short_skirted",
-   "under_elven"
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18947,7 +18954,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -18994,7 +19000,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -19009,7 +19014,9 @@
   "4e77f2607e51": [
    "boots",
    "casual_cloak_short_skirted",
-   "under_elven"
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ]
  },
  "overhilt": {
@@ -19350,7 +19357,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -19411,6 +19417,7 @@
   "ef2ff904038b": [
    "boots",
    "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
@@ -19418,13 +19425,15 @@
   "3faccb6dd5ad": [
    "boots",
    "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
    "under_elven"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19815,7 +19824,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19835,19 +19843,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "parry": {
@@ -21359,7 +21372,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "pistolrun": {
@@ -22197,7 +22212,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "pistolwalk": {
@@ -25268,7 +25285,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -25312,7 +25328,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25330,13 +25345,17 @@
   ],
   "9efcd7cca05c": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "sidehaft": {
@@ -25698,7 +25717,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -25730,7 +25748,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25746,7 +25763,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -25758,13 +25774,19 @@
   ],
   "d3b504723ad2": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ]
  },
  "sidehilt": {
@@ -26105,7 +26127,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -26148,7 +26169,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26166,19 +26186,24 @@
   ],
   "e3f176735051": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26569,7 +26594,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26589,19 +26613,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "under_elven"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "sit": {
@@ -28473,7 +28502,9 @@
  "thrust1h": {
   "a9125fbf208c": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28843,7 +28874,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -28887,7 +28917,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -28907,13 +28936,18 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29273,7 +29307,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -29305,7 +29338,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -29321,7 +29353,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -29335,7 +29366,10 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven",
+   "warhammer_ebony"
   ]
  },
  "thrusthilt": {
@@ -29676,7 +29710,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -29719,7 +29752,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -29737,17 +29769,25 @@
   ],
   "b91cf0bd36cd": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "boots",
-   "casual_cloak_short_skirted"
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
   ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "boots",
+   "casual_cloak_short_skirted",
+   "under_elven"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29756,7 +29796,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -29788,7 +29827,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -30139,7 +30177,6 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -30157,13 +30194,27 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "boots",
+   "casual_cloak_short_skirted",
+   "under_elven"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots",
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots",
+   "casual_cloak_short_skirted",
+   "slung_shield_round_silver",
+   "under_elven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
