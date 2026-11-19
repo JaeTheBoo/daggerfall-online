@@ -3690,8 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "crossbow_mithril",
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "bowwalk": {
@@ -5258,8 +5260,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "bracewalk": {
@@ -6837,9 +6841,11 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "helm_fighters",
    "long_skirt_drape",
    "sheath_bow_long_mithril",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "charm": {
@@ -11243,8 +11249,10 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "gunrun": {
@@ -11979,8 +11987,10 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "gunwalk": {
@@ -18337,7 +18347,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -18560,7 +18569,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -18568,22 +18576,28 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18782,7 +18796,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -18984,7 +18997,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -19004,8 +19016,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overhilt": {
@@ -19185,7 +19199,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -19398,7 +19411,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -19406,21 +19418,27 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19618,7 +19636,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -19819,7 +19836,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -19829,21 +19845,27 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "parry": {
@@ -21354,8 +21376,10 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "pistolrun": {
@@ -22192,8 +22216,10 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "pistolwalk": {
@@ -25093,7 +25119,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -25316,7 +25341,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -25324,16 +25348,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidehaft": {
@@ -25534,7 +25562,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -25736,7 +25763,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -25754,14 +25780,18 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidehilt": {
@@ -25941,7 +25971,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -26154,7 +26183,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -26162,21 +26190,27 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26374,7 +26408,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -26575,7 +26608,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -26585,21 +26617,27 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "sit": {
@@ -28470,9 +28508,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28671,7 +28711,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -28894,7 +28933,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -28904,15 +28942,19 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29111,7 +29153,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -29313,7 +29354,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -29333,8 +29373,10 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thrusthilt": {
@@ -29514,7 +29556,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -29727,7 +29768,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -29735,21 +29775,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29947,7 +29993,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -30148,7 +30193,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -30158,21 +30202,27 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "helm_fighters",
    "long_skirt_drape",
    "mace_adamantium",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "helm_fighters",
    "long_skirt_drape",
-   "top"
+   "top",
+   "under_steel"
   ]
  },
  "twinguard": {
