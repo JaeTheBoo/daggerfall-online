@@ -18269,7 +18269,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18541,7 +18540,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -18568,10 +18566,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "overhaft": {
   "04341cc1f228": [
@@ -19404,10 +19408,16 @@
   ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19538,7 +19548,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19788,7 +19797,6 @@
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -19817,13 +19825,19 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "overstaff": {
   "f6051122d146": []
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21332,7 +21346,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "formal_cloak_plated_skirted",
+   "tights"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
