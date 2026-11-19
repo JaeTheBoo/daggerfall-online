@@ -3689,7 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_chain",
    "crossbow_silver",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "slung_shield_tower_ebony"
   ]
@@ -5258,6 +5260,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ]
@@ -6837,6 +6841,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "sheath_bow_long_silver",
@@ -11244,6 +11250,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked"
   ]
  },
@@ -11979,6 +11987,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked"
   ]
  },
@@ -18161,7 +18171,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -18261,7 +18270,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18567,6 +18575,8 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -18574,6 +18584,8 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -18581,6 +18593,8 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -18607,7 +18621,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -18697,7 +18710,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -19003,6 +19015,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -19020,7 +19034,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -19110,7 +19123,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19405,6 +19417,8 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -19412,6 +19426,8 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -19419,6 +19435,8 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ],
@@ -19433,7 +19451,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -19543,7 +19560,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19830,12 +19846,16 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -19843,6 +19863,8 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -21356,6 +21378,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -22195,6 +22219,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -24922,7 +24948,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -25022,7 +25047,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25328,6 +25352,8 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -25335,6 +25361,8 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -25363,7 +25391,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -25453,7 +25480,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -25757,6 +25783,8 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -25764,6 +25792,8 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -25781,7 +25811,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -25871,7 +25900,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26166,6 +26194,8 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -26173,6 +26203,8 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -26180,6 +26212,8 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ],
@@ -26194,7 +26228,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -26304,7 +26337,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26591,12 +26623,16 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -26604,6 +26640,8 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -28477,6 +28515,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -28503,7 +28543,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -28603,7 +28642,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -28911,6 +28949,8 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -28918,6 +28958,8 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -28944,7 +28986,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -29034,7 +29075,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -29340,6 +29380,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -29357,7 +29399,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -29447,7 +29488,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -29742,6 +29782,8 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -29749,6 +29791,8 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -29756,6 +29800,8 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ],
@@ -29770,7 +29816,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -29880,7 +29925,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -30167,12 +30211,16 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
@@ -30180,6 +30228,8 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "boots_chain",
+   "face_thieves",
    "hair_braid_plated_cloaked",
    "scabbard_pistolet_l",
    "slung_shield_tower_ebony"
