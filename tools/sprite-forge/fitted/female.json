@@ -3690,7 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5259,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6839,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "charm": {
@@ -11242,7 +11245,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "gunrun": {
@@ -11978,7 +11982,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "gunwalk": {
@@ -18339,7 +18344,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18568,6 +18572,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -18576,6 +18581,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -18584,6 +18590,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "6ed93e85a443": [
@@ -18787,7 +18794,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19006,6 +19012,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -19191,7 +19198,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19408,6 +19414,7 @@
   "ef2ff904038b": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -19415,6 +19422,7 @@
   "3faccb6dd5ad": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -19423,6 +19431,7 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "846d5dc1fb1d": [
@@ -19625,7 +19634,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19834,6 +19842,7 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -19841,6 +19850,7 @@
   "f6051122d146": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -19848,6 +19858,7 @@
   "64547b93c5d2": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -21360,7 +21371,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "pistolrun": {
@@ -22198,7 +22210,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "helm_orcish"
   ]
  },
  "pistolwalk": {
@@ -25102,7 +25115,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25331,6 +25343,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -25339,6 +25352,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -25544,7 +25558,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25761,6 +25774,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -25769,6 +25783,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -25954,7 +25969,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26171,6 +26185,7 @@
   "e3f176735051": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -26178,6 +26193,7 @@
   "75470b4f0e86": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -26186,6 +26202,7 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "3ecba43b0310": [
@@ -26388,7 +26405,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26597,6 +26613,7 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -26604,6 +26621,7 @@
   "a2400fa2c5f5": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -26611,6 +26629,7 @@
   "b0e20a91d88e": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -28485,6 +28504,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "ce0c57aaa06f": [
@@ -28688,7 +28708,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -28919,6 +28938,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -28927,6 +28947,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "946d3d094614": [
@@ -29130,7 +29151,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -29349,6 +29369,7 @@
    "axe_orcish",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -29534,7 +29555,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -29751,6 +29771,7 @@
   "b91cf0bd36cd": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -29758,6 +29779,7 @@
   "28ceeb9a1c99": [
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
@@ -29766,6 +29788,7 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ],
   "ba269b067388": [
@@ -29968,7 +29991,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -30177,16 +30199,23 @@
    "dagger_elven_l",
    "day_gown_drape",
    "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "day_gown_drape",
+   "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "day_gown_drape",
+   "evening_gown",
+   "helm_orcish",
    "scabbard_sword"
   ]
  },
