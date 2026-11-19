@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -6724,6 +6726,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -11058,6 +11061,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -11781,6 +11785,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -17842,6 +17847,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "eb7f144f99a9": [
@@ -17953,7 +17959,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -18270,11 +18275,13 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "ba613f80093f": [
@@ -18376,7 +18383,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -18691,11 +18697,13 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "c6ad72205bf1": [
@@ -18786,7 +18794,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19092,6 +19099,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -19204,7 +19212,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -19497,21 +19504,25 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -20999,6 +21010,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -21824,6 +21836,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -24482,6 +24495,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "c27d47649a7a": [
@@ -24593,7 +24607,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -24910,11 +24923,13 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "d02d7ad1c8f4": [
@@ -25016,7 +25031,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25331,11 +25345,13 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "e414f8b9b042": [
@@ -25426,7 +25442,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -25732,11 +25747,13 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "d5540f8c3f8c": [
@@ -25847,7 +25864,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -26142,16 +26158,19 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
@@ -28099,7 +28118,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -28414,16 +28432,19 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "f411c9010aff": [
@@ -28525,7 +28546,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -28840,11 +28860,13 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "face_ebony",
    "long_skirt_drape"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "face_ebony",
    "long_skirt_drape"
   ],
   "7724d3fa8ddc": [
@@ -28935,7 +28957,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -29240,10 +29261,16 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "face_ebony",
+   "long_skirt_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "face_ebony",
+   "long_skirt_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29352,7 +29379,6 @@
    "face_chain",
    "face_daedric",
    "face_dwarven",
-   "face_ebony",
    "face_elven",
    "face_fighters",
    "face_hooded",
@@ -29459,7 +29485,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -29647,13 +29672,22 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "face_ebony",
+   "long_skirt_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "face_ebony",
+   "long_skirt_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "face_ebony",
+   "long_skirt_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
