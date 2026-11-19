@@ -3690,7 +3690,9 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5260,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6840,11 @@
  "castwalk": {
   "c9f212f442d5": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "sheath_crossbow_steel_kite",
+   "sheath_dagger_orcish",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "charm": {
@@ -11242,7 +11249,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "gunrun": {
@@ -11978,7 +11986,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "gunwalk": {
@@ -18515,7 +18524,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -18548,7 +18556,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -18568,19 +18575,25 @@
   ],
   "8f6c7e0819a5": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18949,7 +18962,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -18970,7 +18982,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19002,7 +19013,9 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "overhilt": {
@@ -19352,7 +19365,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -19384,7 +19396,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19404,19 +19415,24 @@
   ],
   "ef2ff904038b": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19805,7 +19821,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19827,19 +19842,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "parry": {
@@ -21351,7 +21371,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22211,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "pistolwalk": {
@@ -25269,7 +25293,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -25302,7 +25325,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -25322,13 +25344,17 @@
   ],
   "9efcd7cca05c": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidehaft": {
@@ -25699,7 +25725,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -25720,7 +25745,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -25750,13 +25774,17 @@
   ],
   "d3b504723ad2": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidehilt": {
@@ -26106,7 +26134,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -26138,7 +26165,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -26158,19 +26184,24 @@
   ],
   "e3f176735051": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26559,7 +26590,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -26581,19 +26611,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "sit": {
@@ -28465,7 +28500,9 @@
  "thrust1h": {
   "a9125fbf208c": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28844,7 +28881,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -28877,7 +28913,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -28899,13 +28934,17 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29274,7 +29313,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -29295,7 +29333,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -29327,7 +29364,9 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "thrusthilt": {
@@ -29677,7 +29716,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -29709,7 +29747,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -29729,19 +29766,24 @@
   ],
   "b91cf0bd36cd": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "slung_shield_tower_orcish",
+   "under_dwarven"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30130,7 +30172,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -30152,14 +30193,21 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "formal_cloak_hooded_skirted",
-   "khajiit_suit"
+   "khajiit_suit",
+   "under_dwarven"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "slung_shield_tower_orcish",
+   "under_dwarven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "slung_shield_tower_orcish",
+   "under_dwarven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
