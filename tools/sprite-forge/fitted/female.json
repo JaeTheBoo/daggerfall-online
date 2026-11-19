@@ -30226,6 +30226,8 @@
  "thruststaff": {
   "a3520abe6ef8": [
    "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
    "gauntlets_elven",
    "slung_shield_round_plain"
   ]
@@ -30233,6 +30235,8 @@
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "boots_knights",
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric",
    "gauntlets_elven",
    "slung_shield_round_plain"
   ]
