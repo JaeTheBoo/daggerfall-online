@@ -3689,8 +3689,12 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_silver",
+   "bow_short_dwarven",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "bowwalk": {
@@ -5257,8 +5261,10 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ]
  },
  "bracewalk": {
@@ -6836,8 +6842,12 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "sheath_pistolet",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "charm": {
@@ -11241,8 +11251,10 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ]
  },
  "gunrun": {
@@ -11977,8 +11989,10 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ]
  },
  "gunwalk": {
@@ -18173,7 +18187,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18245,7 +18258,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18477,7 +18489,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -18567,20 +18578,30 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18617,7 +18638,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18679,7 +18699,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18698,7 +18717,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -18911,7 +18929,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -19001,8 +19018,12 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "overhilt": {
@@ -19030,7 +19051,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19092,7 +19112,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19314,7 +19333,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -19403,20 +19421,28 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19442,7 +19468,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19524,7 +19549,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19826,20 +19850,28 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "parry": {
@@ -21350,8 +21382,11 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "pistolrun": {
@@ -22188,8 +22223,11 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "pistolwalk": {
@@ -24927,7 +24965,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -24999,7 +25036,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25231,7 +25267,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -25321,14 +25356,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidehaft": {
@@ -25367,7 +25408,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -25429,7 +25469,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25448,7 +25487,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -25661,7 +25699,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -25749,14 +25786,22 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidehilt": {
@@ -25784,7 +25829,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -25846,7 +25890,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26068,7 +26111,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -26157,20 +26199,28 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26196,7 +26246,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -26278,7 +26327,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26580,20 +26628,28 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "sit": {
@@ -28464,8 +28520,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28502,7 +28561,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -28574,7 +28632,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -28806,7 +28863,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -28898,14 +28954,21 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28942,7 +29005,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -29004,7 +29066,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -29023,7 +29084,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -29236,7 +29296,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -29326,8 +29385,12 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "flail_elven",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "thrusthilt": {
@@ -29355,7 +29418,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -29417,7 +29479,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -29639,7 +29700,6 @@
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
-   "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
@@ -29728,20 +29788,28 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_silver",
    "casual_cloak_plated",
-   "champion_straps"
+   "champion_straps",
+   "face_fighters"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29767,7 +29835,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -29849,7 +29916,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -30150,13 +30216,30 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "boots_silver",
+   "casual_cloak_plated",
+   "champion_straps",
+   "face_fighters"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_silver",
+   "casual_cloak_plated",
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_silver",
+   "casual_cloak_plated",
+   "champion_straps",
+   "face_fighters",
+   "slung_shield_buckler_dwarven"
+  ]
  },
  "twinguard": {
   "418f17242985": [

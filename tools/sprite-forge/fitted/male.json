@@ -3631,7 +3631,10 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "eodoric_plated"
+   "bow_short_orcish",
+   "crossbow_silver",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5177,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6728,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "sheath_pistolet"
   ]
  },
  "charm": {
@@ -11058,7 +11064,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "gunrun": {
@@ -11781,7 +11788,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17850,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -17929,7 +17939,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -18090,7 +18099,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18270,12 +18278,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18513,7 +18525,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18684,19 +18695,21 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18913,7 +18926,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19092,7 +19104,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "overpair": {
@@ -19175,7 +19188,6 @@
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -19351,7 +19363,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19497,22 +19508,28 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "parry": {
@@ -20999,7 +21016,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21842,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24501,9 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24569,7 +24590,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -24730,7 +24750,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -24910,12 +24929,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25153,7 +25176,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25324,19 +25346,21 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25553,7 +25577,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25732,12 +25755,15 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25818,7 +25844,6 @@
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -25994,7 +26019,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26142,17 +26166,21 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "sit": {
@@ -28075,7 +28103,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -28236,7 +28263,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -28414,17 +28440,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "eodoric_plated"
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28662,7 +28694,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -28833,19 +28864,21 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony",
+   "warhammer_steel"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "eodoric_plated"
+   "eodoric_plated",
+   "pauldrons_ebony"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29062,7 +29095,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -29240,10 +29272,17 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "eodoric_plated",
+   "pauldrons_ebony"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29323,7 +29362,6 @@
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -29341,7 +29379,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -29500,7 +29537,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -29647,13 +29683,23 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "dagger_iron",
+   "eodoric_plated",
+   "pauldrons_ebony"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "eodoric_plated",
+   "pauldrons_ebony"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "eodoric_plated",
+   "pauldrons_ebony"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
