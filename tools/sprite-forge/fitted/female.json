@@ -19416,12 +19416,15 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ],
@@ -19658,7 +19661,6 @@
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
-   "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
@@ -19693,7 +19695,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -19833,18 +19834,22 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -21357,6 +21362,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -22195,6 +22201,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -25158,7 +25165,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -25328,12 +25334,14 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -25588,7 +25596,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -25756,12 +25763,14 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -25995,7 +26004,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -26164,18 +26172,22 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ],
@@ -26412,7 +26424,6 @@
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
-   "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
@@ -26447,7 +26458,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -26587,18 +26597,22 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -28471,6 +28485,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ],
@@ -28733,7 +28748,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -28905,12 +28919,14 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ],
@@ -29163,7 +29179,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -29333,6 +29348,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
@@ -29566,7 +29582,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -29735,18 +29750,22 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ],
@@ -29983,7 +30002,6 @@
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
-   "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
    "mace_iron",
@@ -30018,7 +30036,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -30158,15 +30175,25 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "mace_ebony_l",
+   "pauldrons_mithril",
    "reversible_tunic",
    "short_tunic_drape"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "pauldrons_mithril",
+   "reversible_tunic",
+   "short_tunic_drape"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "pauldrons_mithril",
+   "reversible_tunic",
+   "short_tunic_drape"
+  ]
  },
  "twinguard": {
   "418f17242985": [
