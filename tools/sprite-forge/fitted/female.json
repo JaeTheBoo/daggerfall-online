@@ -3690,6 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -5257,7 +5259,9 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
-   "face"
+   "face",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "bracewalk": {
@@ -6836,6 +6840,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -11240,7 +11246,9 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
-   "face"
+   "face",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "gunrun": {
@@ -11975,7 +11983,9 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
-   "face"
+   "face",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "gunwalk": {
@@ -18291,7 +18301,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -18389,7 +18398,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -18565,18 +18573,24 @@
   ],
   "8f6c7e0819a5": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ],
   "6ed93e85a443": [
@@ -18735,7 +18749,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -18823,7 +18836,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -18999,6 +19011,8 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -19138,7 +19152,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19226,7 +19239,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -19401,18 +19413,24 @@
   ],
   "ef2ff904038b": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ],
   "846d5dc1fb1d": [
@@ -19570,7 +19588,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -19678,7 +19695,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -19824,18 +19840,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -21348,6 +21370,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -22186,6 +22210,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -25045,7 +25071,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -25143,7 +25168,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -25319,12 +25343,16 @@
   ],
   "9efcd7cca05c": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -25485,7 +25513,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -25573,7 +25600,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -25747,12 +25773,16 @@
   ],
   "d3b504723ad2": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -25892,7 +25922,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -25980,7 +26009,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -26155,18 +26183,24 @@
   ],
   "e3f176735051": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ],
   "3ecba43b0310": [
@@ -26324,7 +26358,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -26432,7 +26465,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -26578,18 +26610,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -28462,6 +28500,8 @@
  "thrust1h": {
   "a9125fbf208c": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ],
   "ce0c57aaa06f": [
@@ -28620,7 +28660,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -28718,7 +28757,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -28896,12 +28934,16 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ],
   "946d3d094614": [
@@ -29060,7 +29102,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -29148,7 +29189,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -29324,6 +29364,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
@@ -29463,7 +29505,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -29551,7 +29592,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -29726,18 +29766,24 @@
   ],
   "b91cf0bd36cd": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ],
   "ba269b067388": [
@@ -29895,7 +29941,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -30003,7 +30048,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -30149,18 +30193,24 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sword_silver_l"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "face",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "slung_shield_kite_plain"
   ]
  },
