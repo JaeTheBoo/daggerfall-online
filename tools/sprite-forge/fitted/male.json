@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5175,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6726,8 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "charm": {
@@ -11058,7 +11061,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "gunrun": {
@@ -11781,7 +11785,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17847,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -17909,7 +17915,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -18270,12 +18275,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18342,7 +18349,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -18691,12 +18697,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18752,7 +18760,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -19092,7 +19099,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overpair": {
@@ -19150,7 +19158,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -19497,22 +19504,26 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "parry": {
@@ -20999,7 +21010,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21836,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24495,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24549,7 +24563,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -24910,12 +24923,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -24982,7 +24997,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -25331,12 +25345,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25392,7 +25408,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -25732,12 +25747,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25793,7 +25810,6 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
@@ -26142,17 +26158,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "cuirass_daedric"
   ]
  },
  "sit": {
@@ -29240,10 +29259,14 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "casual_cloak_hooded_drape"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29274,7 +29297,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -29647,13 +29669,19 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [
