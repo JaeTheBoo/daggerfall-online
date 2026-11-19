@@ -3688,7 +3688,12 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5258,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "eodoric_drape",
+   "thigh_plates"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6837,12 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11244,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "eodoric_drape",
+   "thigh_plates"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11980,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "eodoric_drape",
+   "thigh_plates"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18137,7 +18156,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -18218,7 +18236,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -18429,7 +18446,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -18479,7 +18495,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -18525,7 +18540,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -18553,13 +18567,31 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18574,7 +18606,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -18645,7 +18676,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -18856,7 +18886,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -18906,7 +18935,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -18940,7 +18968,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -18980,7 +19007,13 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19057,7 +19090,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -19258,7 +19290,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -19308,7 +19339,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -19353,7 +19383,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -19381,13 +19410,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19482,7 +19526,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -19703,7 +19746,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -19759,7 +19801,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -19767,7 +19808,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -19797,13 +19837,28 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21367,12 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22207,12 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -24863,7 +24928,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -24944,7 +25008,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25155,7 +25218,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -25205,7 +25267,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -25251,7 +25312,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -25279,10 +25339,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25299,7 +25371,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -25370,7 +25441,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25581,7 +25651,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -25631,7 +25700,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -25665,7 +25733,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -25703,10 +25770,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25783,7 +25862,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25984,7 +26062,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -26034,7 +26111,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -26079,7 +26155,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -26107,13 +26182,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26208,7 +26298,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26429,7 +26518,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -26485,7 +26573,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -26493,7 +26580,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -26523,13 +26609,28 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28499,13 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28413,7 +28520,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -28494,7 +28600,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -28705,7 +28810,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -28755,7 +28859,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -28801,7 +28904,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -28831,10 +28933,22 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28849,7 +28963,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -28920,7 +29033,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -29131,7 +29243,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -29181,7 +29292,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -29215,7 +29325,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -29255,7 +29364,13 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "axe_silver",
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29332,7 +29447,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -29533,7 +29647,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -29583,7 +29696,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
@@ -29628,7 +29740,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -29656,13 +29767,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "eodoric_drape",
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29978,7 +30102,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -30034,7 +30157,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -30042,7 +30164,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -30072,13 +30193,25 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "sheath_crossbow_dwarven",
+   "sword_orcish_l",
+   "thigh_plates"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "sheath_crossbow_dwarven",
+   "slung_shield_kite_mithril",
+   "thigh_plates"
+  ]
  },
  "twinguard": {
   "418f17242985": [
