@@ -85540,13 +85540,13 @@
      },
      "overpair": {
       "cell": [
-       108,
-       155
+       94,
+       121
       ],
       "frames": 9,
       "root": [
-       68,
-       151
+       50,
+       117
       ]
      },
      "run": {
@@ -85562,23 +85562,34 @@
      },
      "sidepair": {
       "cell": [
-       143,
-       131
-      ],
-      "frames": 9,
-      "root": [
-       83,
-       127
-      ]
-     },
-     "thrustpair": {
-      "cell": [
-       147,
+       137,
        114
       ],
       "frames": 9,
       "root": [
-       91,
+       86,
+       110
+      ]
+     },
+     "sidepairwalk": {
+      "cell": [
+       106,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       55,
+       111
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       148,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       96,
        110
       ]
      },
@@ -149898,6 +149909,9 @@
      "thrustpair"
     ],
     "mace_orcish_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -149905,9 +149919,9 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "overpair",
-     "sidepair",
-     "thrustpair"
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "mace_silver": [
      "walk",
