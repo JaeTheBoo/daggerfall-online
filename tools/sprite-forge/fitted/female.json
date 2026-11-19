@@ -30156,10 +30156,16 @@
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_plated_skirted"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_plated_skirted"
+  ]
  },
  "twinguard": {
   "418f17242985": [
