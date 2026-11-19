@@ -3690,8 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "armbands",
+   "bow_short_mithril",
    "casual_cloak_skirted",
    "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -6843,6 +6845,8 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -18490,7 +18494,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -18578,6 +18581,7 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -18586,6 +18590,7 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -18594,7 +18599,9 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
-   "under_silver"
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18928,7 +18935,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -19001,7 +19007,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -19016,7 +19021,9 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
-   "under_silver"
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ]
  },
  "overhilt": {
@@ -19331,7 +19338,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -19418,6 +19424,7 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -19426,6 +19433,7 @@
    "armbands",
    "casual_cloak_skirted",
    "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -19433,6 +19441,7 @@
   "02fa662b0db9": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
    "under_silver"
   ],
   "846d5dc1fb1d": [
@@ -19632,7 +19641,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19844,6 +19852,7 @@
   "47a95202ce3c": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
    "under_silver"
   ]
  },
@@ -19851,6 +19860,8 @@
   "f6051122d146": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -19858,6 +19869,8 @@
   "64547b93c5d2": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -21371,6 +21384,8 @@
   "d7cdf8761ba2": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -22210,6 +22225,8 @@
   "d2a4dbf644be": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -25111,7 +25128,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25256,7 +25272,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -25343,6 +25358,8 @@
   "9efcd7cca05c": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -25350,6 +25367,8 @@
   "258d3a70837a": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -25552,7 +25571,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25687,7 +25705,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -25760,7 +25777,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -25772,14 +25788,20 @@
   "d3b504723ad2": [
    "armbands",
    "casual_cloak_skirted",
-   "under_silver"
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "armbands",
    "casual_cloak_skirted",
-   "under_silver"
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ]
  },
  "sidehilt": {
@@ -25960,7 +25982,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26095,7 +26116,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -26181,6 +26201,8 @@
   "e3f176735051": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -26188,6 +26210,8 @@
   "75470b4f0e86": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -26195,6 +26219,7 @@
   "34a7991f1a95": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
    "under_silver"
   ],
   "3ecba43b0310": [
@@ -26394,7 +26419,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26606,6 +26630,7 @@
   "9453161c6ca7": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
    "under_silver"
   ]
  },
@@ -26613,6 +26638,8 @@
   "a2400fa2c5f5": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -26620,6 +26647,8 @@
   "b0e20a91d88e": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -28493,6 +28522,8 @@
   "a9125fbf208c": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ],
   "ce0c57aaa06f": [
@@ -28693,7 +28724,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -28838,7 +28868,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -28927,6 +28956,8 @@
   "dc4429f43781": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -28934,7 +28965,10 @@
   "3f9e28a9dfbc": [
    "armbands",
    "casual_cloak_skirted",
-   "under_silver"
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29134,7 +29168,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -29269,7 +29302,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -29342,7 +29374,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -29356,7 +29387,10 @@
   "9edd5e2f12fb": [
    "armbands",
    "casual_cloak_skirted",
-   "under_silver"
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver",
+   "warhammer_elven"
   ]
  },
  "thrusthilt": {
@@ -29537,7 +29571,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -29672,7 +29705,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -29758,6 +29790,8 @@
   "b91cf0bd36cd": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -29765,6 +29799,8 @@
   "28ceeb9a1c99": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
    "under_silver"
   ]
  },
@@ -29772,6 +29808,7 @@
   "39919256afd2": [
    "armbands",
    "casual_cloak_skirted",
+   "helm_knights",
    "under_silver"
   ],
   "ba269b067388": [
@@ -29971,7 +30008,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -30182,14 +30218,28 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "armbands",
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "helm_knights",
+   "under_silver"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "armbands",
+   "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "armbands",
+   "casual_cloak_skirted",
+   "helm_knights",
+   "slung_shield_buckler_mithril",
+   "under_silver"
+  ]
  },
  "twinguard": {
   "418f17242985": [
