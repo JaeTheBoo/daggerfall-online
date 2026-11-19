@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "bowwalk": {
@@ -6724,7 +6725,10 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_bow_long_iron",
+   "slung_shield_buckler_adamantium",
+   "torch_l"
   ]
  },
  "charm": {
@@ -17842,7 +17846,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18177,7 +18182,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -18270,12 +18274,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18600,7 +18606,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -18691,12 +18696,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19000,7 +19007,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -19092,7 +19098,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "overpair": {
@@ -19507,12 +19514,14 @@
  },
  "overstaff": {
   "f4d144340e8e": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "parry": {
@@ -20999,7 +21008,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21834,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24493,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24817,7 +24829,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -24910,12 +24921,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25240,7 +25253,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -25331,12 +25343,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25640,7 +25654,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -25732,7 +25745,8 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "sidepair": {
@@ -26147,12 +26161,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "sit": {
@@ -28323,7 +28339,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -28414,17 +28429,20 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28749,7 +28767,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -28840,12 +28857,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29149,7 +29168,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -29241,7 +29259,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "thrustpair": {
@@ -29656,12 +29675,14 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "slung_shield_buckler_adamantium"
   ]
  },
  "twinguard": {
