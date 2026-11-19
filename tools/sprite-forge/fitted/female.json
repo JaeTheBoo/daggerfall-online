@@ -3690,7 +3690,8 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5259,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6839,8 @@
  "castwalk": {
   "c9f212f442d5": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "charm": {
@@ -11242,7 +11245,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "gunrun": {
@@ -11978,7 +11982,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "gunwalk": {
@@ -18144,7 +18149,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -18385,7 +18389,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18567,20 +18570,26 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18588,7 +18597,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -18819,7 +18827,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19001,8 +19008,10 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overhilt": {
@@ -19222,7 +19231,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19404,19 +19412,23 @@
   ],
   "ef2ff904038b": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19496,7 +19508,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -19674,7 +19685,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19826,20 +19836,24 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "parry": {
@@ -21351,7 +21365,8 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22204,8 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "pistolwalk": {
@@ -24898,7 +24914,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -25139,7 +25154,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25321,14 +25335,18 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidehaft": {
@@ -25338,7 +25356,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -25569,7 +25586,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25749,14 +25765,18 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidehilt": {
@@ -25976,7 +25996,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26158,19 +26177,23 @@
   ],
   "e3f176735051": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26250,7 +26273,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -26428,7 +26450,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26580,20 +26601,24 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "sit": {
@@ -28464,8 +28489,10 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28473,7 +28500,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -28714,7 +28740,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -28898,14 +28923,18 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28913,7 +28942,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -29144,7 +29172,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -29326,8 +29353,10 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "axe_adamantium",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thrusthilt": {
@@ -29547,7 +29576,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -29729,19 +29757,23 @@
   ],
   "b91cf0bd36cd": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29821,7 +29853,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -29999,7 +30030,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -30151,20 +30181,24 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "dagger_iron_l",
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "hair_tails_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "pauldrons_brotherhood"
   ]
  },
  "twinguard": {
