@@ -30199,12 +30199,16 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "formal_cloak_hooded_skirted",
+   "khajiit_suit",
    "slung_shield_tower_orcish",
    "under_dwarven"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "formal_cloak_hooded_skirted",
+   "khajiit_suit",
    "slung_shield_tower_orcish",
    "under_dwarven"
   ]
