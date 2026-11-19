@@ -19530,6 +19530,7 @@
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -21018,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -21844,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -24503,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -24556,7 +24560,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -24931,6 +24934,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -24938,6 +24942,7 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ],
@@ -24990,7 +24995,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -25354,12 +25358,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -25402,7 +25408,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -25756,6 +25761,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -25763,6 +25769,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "casual_cloak_short_plated_skirted",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -25805,7 +25812,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -26168,6 +26174,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "casual_cloak_short_plated_skirted",
    "mace_mithril_l",
    "sheath_dagger_dwarven_l",
    "sword_silver"
@@ -26175,12 +26182,14 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
@@ -28069,7 +28078,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -28442,6 +28450,7 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -28449,6 +28458,7 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -28456,6 +28466,7 @@
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ],
@@ -28508,7 +28519,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -28872,12 +28882,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "casual_cloak_short_plated_skirted",
    "sheath_dagger_dwarven_l",
    "slung_shield_round_mithril",
    "sword_silver"
@@ -28920,7 +28932,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",

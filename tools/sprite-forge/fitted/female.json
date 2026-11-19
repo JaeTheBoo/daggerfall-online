@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18124,7 +18139,6 @@
  },
  "over1h": {
   "5a92e27560e9": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18461,7 +18475,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -18553,10 +18566,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "anticlere_surcoat",
+   "short_tunic_plated"
+  ]
  },
  "overhaft": {
   "04341cc1f228": [],
