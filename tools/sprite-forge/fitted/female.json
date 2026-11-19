@@ -3690,7 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5261,9 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6842,12 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "sheath_crossbow_elven_buckler",
+   "sheath_sword",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "charm": {
@@ -11242,7 +11252,9 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ]
  },
  "gunrun": {
@@ -11978,7 +11990,9 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ]
  },
  "gunwalk": {
@@ -18299,7 +18313,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18502,7 +18515,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -18553,7 +18565,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18568,19 +18579,29 @@
   ],
   "8f6c7e0819a5": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18743,7 +18764,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18936,7 +18956,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -18975,7 +18994,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18985,7 +19003,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -19002,7 +19019,11 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
   ]
  },
  "overhilt": {
@@ -19146,7 +19167,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19339,7 +19359,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -19389,7 +19408,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19404,19 +19422,27 @@
   ],
   "ef2ff904038b": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19578,7 +19604,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19810,7 +19835,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19827,19 +19851,27 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "parry": {
@@ -21351,7 +21383,10 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22224,10 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "pistolwalk": {
@@ -25053,7 +25091,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25256,7 +25293,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -25307,7 +25343,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25322,13 +25357,19 @@
   ],
   "9efcd7cca05c": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "sidehaft": {
@@ -25493,7 +25534,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25686,7 +25726,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -25725,7 +25764,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25735,7 +25773,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -25750,13 +25787,21 @@
   ],
   "d3b504723ad2": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
   ]
  },
  "sidehilt": {
@@ -25900,7 +25945,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26093,7 +26137,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -26143,7 +26186,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26158,19 +26200,27 @@
   ],
   "e3f176735051": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26332,7 +26382,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26564,7 +26613,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26581,19 +26629,27 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "under_knights"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "casual_cloak_short_drape",
-   "shoes"
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
   ]
  },
  "sit": {
@@ -28463,7 +28519,13 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28512,7 +28574,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -28626,7 +28687,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -28797,7 +28857,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -28830,7 +28889,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -28881,7 +28939,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -28896,10 +28953,23 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28948,7 +29018,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -29062,7 +29131,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -29223,7 +29291,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -29256,7 +29323,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -29295,7 +29361,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -29305,7 +29370,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -29320,7 +29384,14 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights",
+   "warhammer_adamantium"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29360,7 +29431,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -29464,7 +29534,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -29625,7 +29694,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -29658,7 +29726,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -29708,7 +29775,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -29721,13 +29787,30 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "slung_shield_round_iron",
+   "under_knights"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "under_knights"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29765,7 +29848,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -29889,7 +29971,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -30070,7 +30151,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -30122,7 +30202,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -30137,13 +30216,26 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "shoes",
+   "under_knights"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "greaves_elven",
+   "slung_shield_round_iron",
+   "under_knights"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "greaves_elven",
+   "slung_shield_round_iron",
+   "under_knights"
+  ]
  },
  "twinguard": {
   "418f17242985": [
