@@ -25793,7 +25793,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -25872,7 +25871,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -26158,13 +26156,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26198,7 +26205,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26297,7 +26303,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -28882,10 +28887,16 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28930,7 +28941,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -29019,7 +29029,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -29306,7 +29315,10 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "casual_cloak_hooded_plated_skirted",
+   "formal_eodoric"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [

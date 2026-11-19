@@ -22884,24 +22884,35 @@
      },
      "sidehilt": {
       "cell": [
-       79,
-       117
+       111,
+       119
       ],
       "frames": 9,
       "root": [
-       39,
-       113
+       71,
+       115
+      ]
+     },
+     "sidehiltwalk": {
+      "cell": [
+       87,
+       120
+      ],
+      "frames": 9,
+      "root": [
+       43,
+       115
       ]
      },
      "sidepair": {
       "cell": [
-       89,
-       121
+       116,
+       119
       ],
       "frames": 9,
       "root": [
-       44,
-       117
+       71,
+       115
       ]
      },
      "slash": {
@@ -22948,15 +22959,37 @@
        119
       ]
      },
-     "thrusthaft": {
+     "thrust1hwalk": {
       "cell": [
-       96,
-       121
+       121,
+       120
       ],
       "frames": 9,
       "root": [
-       44,
-       117
+       60,
+       115
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       137,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       90,
+       115
+      ]
+     },
+     "thrusthaftwalk": {
+      "cell": [
+       101,
+       120
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       115
       ]
      },
      "thrusthilt": {
@@ -50555,6 +50588,39 @@
       "frames": 9,
       "root": [
        59,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       59,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       102,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       57,
+       110
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       124,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       79,
        109
       ]
      }
@@ -134137,9 +134203,12 @@
      "bowrun",
      "over1hwalk",
      "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
      "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
      "overpairwalk",
      "overstaffwalk",
      "bowshotwalk",
@@ -141562,9 +141631,12 @@
      "bowrun",
      "over1hwalk",
      "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
      "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
      "overpairwalk",
      "overstaffwalk",
      "bowshotwalk",
