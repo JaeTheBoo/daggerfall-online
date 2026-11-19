@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -18340,7 +18345,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -18568,18 +18572,21 @@
   ],
   "8f6c7e0819a5": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ],
   "6ed93e85a443": [
@@ -18784,7 +18791,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19002,6 +19008,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -19187,7 +19194,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19404,18 +19410,22 @@
   ],
   "ef2ff904038b": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
    "short_tunic"
   ],
   "846d5dc1fb1d": [
@@ -19619,7 +19629,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19656,7 +19665,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -19827,18 +19835,22 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
    "short_tunic"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -21351,6 +21363,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -22189,6 +22202,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
@@ -25094,7 +25108,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -25322,11 +25335,16 @@
   ],
   "9efcd7cca05c": [
    "dwynnen_surcoat_drape",
+   "helm_mithril",
    "short_tunic"
   ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25411,7 +25429,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -25532,7 +25549,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -25655,7 +25671,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -25747,10 +25762,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25824,7 +25847,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -25935,7 +25957,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -26058,7 +26079,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -26151,13 +26171,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
+   "short_tunic"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26249,7 +26282,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -26360,7 +26392,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -26397,7 +26428,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -26503,7 +26533,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -26567,13 +26596,26 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
+   "short_tunic"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28442,7 +28484,11 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28535,7 +28581,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -28646,7 +28691,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -28779,7 +28823,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -28875,10 +28918,18 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28961,7 +29012,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -29082,7 +29132,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -29205,7 +29254,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -29299,7 +29347,11 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29373,7 +29425,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -29484,7 +29535,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -29607,7 +29657,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -29700,13 +29749,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
+   "short_tunic"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29798,7 +29860,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -29909,7 +29970,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -29946,7 +30006,6 @@
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
-   "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
@@ -30052,7 +30111,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -30116,13 +30174,26 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "mace_mithril_l",
+   "short_tunic"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "dwynnen_surcoat_drape",
+   "helm_mithril",
+   "short_tunic"
+  ]
  },
  "twinguard": {
   "418f17242985": [

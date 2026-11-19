@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -5176,6 +5177,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l"
   ]
@@ -6727,6 +6729,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -11063,6 +11066,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "boots_daedric",
    "casual_cloak_short_drape"
   ]
  },
@@ -11786,6 +11790,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "boots_daedric",
    "casual_cloak_short_drape"
   ]
  },
@@ -17847,6 +17852,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -17874,7 +17880,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -18275,6 +18280,7 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -18283,6 +18289,7 @@
  },
  "overhaft": {
   "07214498c4bf": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -18309,7 +18316,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -18699,6 +18705,7 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -18706,6 +18713,7 @@
  },
  "overhilt": {
   "4e7924254ee5": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -18722,7 +18730,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -19102,6 +19109,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -19120,7 +19128,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -19507,6 +19514,7 @@
    "wrap_plated"
   ],
   "a82e72645480": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
@@ -19515,6 +19523,7 @@
  },
  "overpairwalk": {
   "8a4217c812c2": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
@@ -19523,6 +19532,7 @@
  },
  "overstaff": {
   "f4d144340e8e": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -19530,6 +19540,7 @@
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -21019,6 +21030,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -21846,6 +21858,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -24506,6 +24519,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -24533,7 +24547,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -24934,6 +24947,7 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -24942,6 +24956,7 @@
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -24968,7 +24983,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -25358,6 +25372,7 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -25365,6 +25380,7 @@
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -25381,7 +25397,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -25761,6 +25776,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -25769,6 +25785,7 @@
  },
  "sidepair": {
   "54d889cf31c9": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
@@ -25785,7 +25802,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -26174,6 +26190,7 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
@@ -26182,6 +26199,7 @@
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -26189,6 +26207,7 @@
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
@@ -28051,7 +28070,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -28450,6 +28468,7 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -28458,6 +28477,7 @@
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "boots_daedric",
    "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
@@ -28466,6 +28486,8 @@
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ],
@@ -28491,7 +28513,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -28516,7 +28537,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -28882,12 +28902,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
    "sword"
@@ -28903,7 +28927,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -28928,7 +28951,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -29284,6 +29306,8 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver",
    "sword"
@@ -29291,6 +29315,8 @@
  },
  "thrustpair": {
   "54c82f857786": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
    "sword"
@@ -29306,7 +29332,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -29331,7 +29356,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -29696,6 +29720,8 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "mace_silver_l",
    "sheath_dagger_iron_l",
    "sword"
@@ -29703,12 +29729,16 @@
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "boots_daedric",
+   "casual_cloak_short_drape",
    "sheath_dagger_iron_l",
    "slung_shield_round_silver"
   ]
