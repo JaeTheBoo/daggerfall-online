@@ -1,0 +1,3652 @@
+[
+ {
+  "name": "hello hub (account, shards, staff box)",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"mac-0001\",\"secret\":\"secret-of-mac-0001\",\"name\":\"Mac\",\"look\":{\"race\":\"Breton\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]},\"pose\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1,\"ts\":1000000},\"acct\":\"acct-0001\",\"asecret\":\"asecret-of-0001\",\"ps\":1,\"w2\":1,\"hs\":1,\"sm\":1,\"fv\":1}",
+  "source": "online.js _helloFrame",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "mac-0001",
+   "secret": "secret-of-mac-0001",
+   "name": "Mac",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": {
+    "x": 6553600,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 1,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0,
+    "ts": 1000000
+   },
+   "acct": "acct-0001",
+   "asecret": "asecret-of-0001",
+   "ps": 1,
+   "w2": 1,
+   "hs": 1,
+   "sm": 1,
+   "fv": 1
+  }
+ },
+ {
+  "name": "chat from online.js",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hello there\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "chat",
+   "text": "hello there"
+  }
+ },
+ {
+  "name": "chat from online.js #2",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"to my party\",\"ch\":\"party\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "chat",
+   "text": "to my party",
+   "ch": "party"
+  }
+ },
+ {
+  "name": "roll from online.js",
+  "kind": "roll",
+  "has_hello": true,
+  "text": "{\"t\":\"roll\",\"n\":2,\"m\":6,\"k\":1}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "roll",
+   "n": 2,
+   "m": 6,
+   "k": 1
+  }
+ },
+ {
+  "name": "social from online.js",
+  "kind": "social",
+  "has_hello": true,
+  "text": "{\"t\":\"social\",\"k\":\"party.leave\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "social",
+   "k": "party.leave"
+  }
+ },
+ {
+  "name": "social from online.js #2",
+  "kind": "social",
+  "has_hello": true,
+  "text": "{\"t\":\"social\",\"k\":\"friend.accept\",\"acct\":\"acct-0002\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "social",
+   "k": "friend.accept",
+   "acct": "acct-0002"
+  }
+ },
+ {
+  "name": "find from online.js",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"q\":\"Bran\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "q": "Bran"
+  }
+ },
+ {
+  "name": "stage from online.js",
+  "kind": "stage",
+  "has_hello": true,
+  "text": "{\"t\":\"stage\",\"kind\":\"dread\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "stage",
+   "kind": "dread"
+  }
+ },
+ {
+  "name": "say from online.js",
+  "kind": "say",
+  "has_hello": true,
+  "text": "{\"t\":\"say\",\"text\":\"The server speaks.\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "say",
+   "text": "The server speaks."
+  }
+ },
+ {
+  "name": "narrate from online.js",
+  "kind": "narrate",
+  "has_hello": true,
+  "text": "{\"t\":\"narrate\",\"text\":\"The dungeon master speaks.\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "narrate",
+   "text": "The dungeon master speaks."
+  }
+ },
+ {
+  "name": "mute from online.js",
+  "kind": "mute",
+  "has_hello": true,
+  "text": "{\"t\":\"mute\",\"order\":\"m1.payload.signature\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "mute",
+   "order": "m1.payload.signature"
+  }
+ },
+ {
+  "name": "guild from online.js",
+  "kind": "guild",
+  "has_hello": true,
+  "text": "{\"t\":\"guild\",\"order\":\"g1.payload.signature\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "guild",
+   "order": "g1.payload.signature"
+  }
+ },
+ {
+  "name": "home from online.js",
+  "kind": "home",
+  "has_hello": true,
+  "text": "{\"t\":\"home\",\"order\":\"h1.payload.signature\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "home",
+   "order": "h1.payload.signature"
+  }
+ },
+ {
+  "name": "quest from online.js",
+  "kind": "quest",
+  "has_hello": true,
+  "text": "{\"t\":\"quest\",\"quest\":{\"questName\":\"S0000999\",\"displayName\":\"A Letter\",\"data\":{\"stage\":1,\"flags\":[1,2]}}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "quest",
+   "quest": {
+    "questName": "S0000999",
+    "displayName": "A Letter",
+    "data": {
+     "stage": 1,
+     "flags": [
+      1,
+      2
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "hello cell (laws)",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"mac-0001\",\"secret\":\"secret-of-mac-0001\",\"name\":\"Mac\",\"look\":{\"race\":\"Breton\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]},\"pose\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1,\"ts\":1000000},\"acct\":\"acct-0001\",\"asecret\":\"asecret-of-0001\",\"ps\":1,\"w2\":1,\"gl\":5,\"gv\":1,\"cv\":1,\"ll\":2,\"ls\":1,\"fv\":1}",
+  "source": "online.js _helloFrame",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "mac-0001",
+   "secret": "secret-of-mac-0001",
+   "name": "Mac",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": {
+    "x": 6553600,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 1,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0,
+    "ts": 1000000
+   },
+   "acct": "acct-0001",
+   "asecret": "asecret-of-0001",
+   "ps": 1,
+   "w2": 1,
+   "gl": 5,
+   "gv": 1,
+   "cv": 1,
+   "ll": 2,
+   "ls": 1,
+   "fv": 1
+  }
+ },
+ {
+  "name": "pose from online.js",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"x\":6553640,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":2,\"wd\":1,\"an\":3,\"as\":2,\"ts\":1060000}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "pose",
+   "p": {
+    "x": 6553640,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 2,
+    "wd": 1,
+    "an": 3,
+    "as": 2,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0,
+    "ts": 1060000
+   }
+  }
+ },
+ {
+  "name": "pose from online.js #2",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"x\":6553680,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1,\"rd\":1,\"rv\":2,\"lh\":1,\"cl\":1,\"cw\":0.3,\"ts\":1070000}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "pose",
+   "p": {
+    "x": 6553680,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 1,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0,
+    "rd": 1,
+    "rv": 2,
+    "lh": 1,
+    "cl": 1,
+    "cw": 0.3,
+    "ts": 1070000
+   }
+  }
+ },
+ {
+  "name": "foes from online.js",
+  "kind": "foes",
+  "has_hello": true,
+  "text": "{\"t\":\"foes\",\"data\":{\"f\":[]}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "foes",
+   "data": {
+    "f": []
+   }
+  }
+ },
+ {
+  "name": "gp from online.js",
+  "kind": "gp",
+  "has_hello": true,
+  "text": "{\"t\":\"gp\"}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "gp"
+  }
+ },
+ {
+  "name": "hello dungeon",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"mac-0001\",\"secret\":\"secret-of-mac-0001\",\"name\":\"Mac\",\"look\":{\"race\":\"Breton\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]},\"pose\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1,\"ts\":1000000},\"acct\":\"acct-0001\",\"asecret\":\"asecret-of-0001\",\"ps\":1,\"w2\":1,\"gl\":5,\"gv\":1,\"ll\":2,\"ls\":1,\"fv\":1}",
+  "source": "online.js _helloFrame",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "mac-0001",
+   "secret": "secret-of-mac-0001",
+   "name": "Mac",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": {
+    "x": 6553600,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 1,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0,
+    "ts": 1000000
+   },
+   "acct": "acct-0001",
+   "asecret": "asecret-of-0001",
+   "ps": 1,
+   "w2": 1,
+   "gl": 5,
+   "gv": 1,
+   "ll": 2,
+   "ls": 1,
+   "fv": 1
+  }
+ },
+ {
+  "name": "world from online.js",
+  "kind": "world",
+  "has_hello": true,
+  "text": "{\"t\":\"world\",\"data\":{\"foes\":[{\"i\":0,\"hp\":10}],\"piles\":[]}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "world",
+   "data": {
+    "foes": [
+     {
+      "i": 0,
+      "hp": 10
+     }
+    ],
+    "piles": []
+   },
+   "final": false
+  }
+ },
+ {
+  "name": "world from online.js #2",
+  "kind": "world",
+  "has_hello": true,
+  "text": "{\"t\":\"world\",\"data\":{\"foes\":[]},\"final\":true}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "world",
+   "data": {
+    "foes": []
+   },
+   "final": true
+  }
+ },
+ {
+  "name": "act from online.js",
+  "kind": "act",
+  "has_hello": true,
+  "text": "{\"t\":\"act\",\"data\":{\"a\":[{\"i\":3,\"s\":1}]}}",
+  "source": "online.js sender",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "act",
+   "data": {
+    "a": [
+     {
+      "i": 3,
+      "s": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "ping",
+  "kind": "ping",
+  "has_hello": true,
+  "text": "{\"t\":\"ping\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "ping"
+  }
+ },
+ {
+  "name": "hello_min",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"name\":\"Bran\",\"look\":{\"race\":\"Nord\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]},\"pose\":null}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "bran-0001",
+   "secret": "secret-of-bran",
+   "name": "Bran",
+   "look": {
+    "race": "Nord",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": null
+  }
+ },
+ {
+  "name": "hello_full",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"name\":\"Bran\",\"look\":{\"race\":\"Nord\",\"gender\":\"female\",\"faceIndex\":2,\"class\":\"Spellsword\",\"eo\":3,\"lg\":1,\"hc\":1,\"items\":[{\"templateIndex\":113,\"group\":\"Weapons\",\"equipSlot\":3,\"material\":2}]},\"pose\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1},\"tok\":\"abc.def-ghi.jkl\",\"acct\":\"acct-0002\",\"asecret\":\"asecret-of-0002\",\"ps\":1,\"cl\":1,\"w2\":1,\"hs\":1,\"sp\":\"abc.def.ghi\",\"gl\":1,\"gv\":1,\"cv\":1,\"ll\":1,\"ls\":1,\"sm\":1,\"fv\":1}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "bran-0001",
+   "secret": "secret-of-bran",
+   "name": "Bran",
+   "look": {
+    "race": "Nord",
+    "gender": "female",
+    "faceIndex": 2,
+    "class": "Spellsword",
+    "eo": 3,
+    "lg": 1,
+    "hc": 1,
+    "items": [
+     {
+      "templateIndex": 113,
+      "group": "Weapons",
+      "equipSlot": 3,
+      "material": 2
+     }
+    ]
+   },
+   "pose": {
+    "x": 6553600,
+    "y": 12.5,
+    "z": -1736704,
+    "yaw": 0.5,
+    "pitch": -0.25,
+    "mv": 1,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0
+   },
+   "tok": "abc.def-ghi.jkl",
+   "acct": "acct-0002",
+   "asecret": "asecret-of-0002",
+   "ps": 1,
+   "cl": 1,
+   "sp": "abc.def.ghi",
+   "w2": 1,
+   "hs": 1,
+   "gl": 1,
+   "gv": 1,
+   "cv": 1,
+   "ll": 1,
+   "ls": 1,
+   "sm": 1,
+   "fv": 1
+  }
+ },
+ {
+  "name": "hello_w2_other",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"name\":\"Bran\",\"look\":{},\"pose\":null,\"w2\":2,\"hs\":\"yes\",\"gl\":0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hello",
+   "id": "bran-0001",
+   "secret": "secret-of-bran",
+   "name": "Bran",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   },
+   "pose": null
+  }
+ },
+ {
+  "name": "say",
+  "kind": "say",
+  "has_hello": true,
+  "text": "{\"t\":\"say\",\"text\":\"Restart in five minutes.\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "say",
+   "text": "Restart in five minutes."
+  }
+ },
+ {
+  "name": "narrate",
+  "kind": "narrate",
+  "has_hello": true,
+  "text": "{\"t\":\"narrate\",\"text\":\"The torches gutter.\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "narrate",
+   "text": "The torches gutter."
+  }
+ },
+ {
+  "name": "renown",
+  "kind": "renown",
+  "has_hello": true,
+  "text": "{\"t\":\"renown\",\"order\":\"r1.payload.signature\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "renown",
+   "order": "r1.payload.signature"
+  }
+ },
+ {
+  "name": "ban",
+  "kind": "ban",
+  "has_hello": true,
+  "text": "{\"t\":\"ban\",\"order\":\"b1.payload.signature\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "ban",
+   "order": "b1.payload.signature"
+  }
+ },
+ {
+  "name": "guildout",
+  "kind": "guildout",
+  "has_hello": true,
+  "text": "{\"t\":\"guildout\",\"order\":\"o1.payload.signature\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "guildout",
+   "order": "o1.payload.signature"
+  }
+ },
+ {
+  "name": "yard",
+  "kind": "yard",
+  "has_hello": true,
+  "text": "{\"t\":\"yard\",\"order\":\"y1.payload.signature\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "yard",
+   "order": "y1.payload.signature"
+  }
+ },
+ {
+  "name": "lease_ask",
+  "kind": "lease",
+  "has_hello": true,
+  "text": "{\"t\":\"lease\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "lease"
+  }
+ },
+ {
+  "name": "lease",
+  "kind": "lease",
+  "has_hello": true,
+  "text": "{\"t\":\"lease\",\"l\":\"lease.payload.sig\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "lease",
+   "l": "lease.payload.sig"
+  }
+ },
+ {
+  "name": "find_guild",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"g\":1}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "g": 1
+  }
+ },
+ {
+  "name": "find_all",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"all\":1}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "all": 1
+  }
+ },
+ {
+  "name": "who",
+  "kind": "who",
+  "has_hello": true,
+  "text": "{\"t\":\"who\",\"id\":\"bran-0001\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "who",
+   "id": "bran-0001"
+  }
+ },
+ {
+  "name": "hit",
+  "kind": "hit",
+  "has_hello": true,
+  "text": "{\"t\":\"hit\",\"data\":{\"i\":2,\"d\":5}}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "hit",
+   "data": {
+    "i": 2,
+    "d": 5
+   }
+  }
+ },
+ {
+  "name": "own",
+  "kind": "own",
+  "has_hello": true,
+  "text": "{\"t\":\"own\",\"data\":{\"f\":[]}}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "own",
+   "data": {
+    "f": []
+   }
+  }
+ },
+ {
+  "name": "grant",
+  "kind": "grant",
+  "has_hello": true,
+  "text": "{\"t\":\"grant\",\"k\":\"ask\",\"id\":\"g1\",\"kind\":3,\"n\":2}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "grant",
+   "k": "ask",
+   "id": "g1",
+   "kind": 3,
+   "n": 2
+  }
+ },
+ {
+  "name": "gp",
+  "kind": "gp",
+  "has_hello": true,
+  "text": "{\"t\":\"gp\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "gp"
+  }
+ },
+ {
+  "name": "roll_ch",
+  "kind": "roll",
+  "has_hello": true,
+  "text": "{\"t\":\"roll\",\"n\":3,\"m\":4,\"k\":-2,\"ch\":\"party\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "roll",
+   "n": 3,
+   "m": 4,
+   "k": -2,
+   "ch": "party"
+  }
+ },
+ {
+  "name": "chat_item_legacy",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"see\",\"item\":{\"templateIndex\":1}}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "chat",
+   "text": "see",
+   "items": [
+    {
+     "templateIndex": 1
+    }
+   ],
+   "item": {
+    "templateIndex": 1
+   }
+  }
+ },
+ {
+  "name": "world_final",
+  "kind": "world",
+  "has_hello": true,
+  "text": "{\"t\":\"world\",\"data\":{},\"final\":true}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "world",
+   "data": {},
+   "final": true
+  }
+ },
+ {
+  "name": "max_mute",
+  "kind": "mute",
+  "has_hello": true,
+  "text": "{\"t\":\"mute\",\"order\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "mute",
+   "order": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "name": "max_lease",
+  "kind": "lease",
+  "has_hello": true,
+  "text": "{\"t\":\"lease\",\"l\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "lease",
+   "l": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "name": "max_find",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"q\":\"qqqqqqqqqqqqqqqqqqqqqqqq\"}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "find",
+   "q": "qqqqqqqqqqqqqqqqqqqqqqqq"
+  }
+ },
+ {
+  "name": "max_chat_items",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"four\",\"items\":[{\"a\":1},{\"b\":2},{\"c\":3},{\"d\":4}]}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "chat",
+   "text": "four",
+   "items": [
+    {
+     "a": 1
+    },
+    {
+     "b": 2
+    },
+    {
+     "c": 3
+    },
+    {
+     "d": 4
+    }
+   ],
+   "item": {
+    "a": 1
+   }
+  }
+ },
+ {
+  "name": "pose_bounds",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"x\":268435456,\"y\":-100000,\"z\":-268435456,\"yaw\":100,\"pitch\":0}}",
+  "source": "hand",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "pose",
+   "p": {
+    "x": 268435456,
+    "y": -100000,
+    "z": -268435456,
+    "yaw": -0.5309649148733797,
+    "pitch": 0,
+    "mv": 0,
+    "wd": 0,
+    "an": 0,
+    "as": 0,
+    "am": 0,
+    "sr": 0,
+    "cn": 0,
+    "cr": 0,
+    "ce": 4,
+    "ar": 0,
+    "fk": 0
+   }
+  }
+ },
+ {
+  "name": "extra_field_ignored",
+  "kind": "ping",
+  "has_hello": true,
+  "text": "{\"t\":\"ping\",\"junk\":[1,2,3]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "parsed": {
+   "t": "ping"
+  }
+ },
+ {
+  "name": "trade: trade ask",
+  "kind": "trade",
+  "has_hello": true,
+  "text": "{\"t\":\"trade\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"ask\",\"s\":\"abc123\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "trade",
+   "data": {
+    "to": "peer-b0001",
+    "k": "ask",
+    "s": "abc123"
+   }
+  }
+ },
+ {
+  "name": "trade: trade offer",
+  "kind": "trade",
+  "has_hello": true,
+  "text": "{\"t\":\"trade\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"offer\",\"s\":\"abc123\",\"r\":1,\"items\":[{\"templateIndex\":1,\"group\":\"Weapons\"}],\"g\":50}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "trade",
+   "data": {
+    "to": "peer-b0001",
+    "k": "offer",
+    "s": "abc123",
+    "r": 1,
+    "items": [
+     {
+      "templateIndex": 1,
+      "group": "Weapons"
+     }
+    ],
+    "g": 50
+   }
+  }
+ },
+ {
+  "name": "cast: cast heal",
+  "kind": "cast",
+  "has_hello": true,
+  "text": "{\"t\":\"cast\",\"data\":{\"to\":\"peer-b0001\",\"level\":5,\"spell\":{\"name\":\"Heal\",\"element\":0,\"rangeType\":1,\"icon\":0,\"effects\":[{\"type\":9,\"subType\":-1,\"magnitudeBaseLow\":5,\"magnitudeBaseHigh\":10}]}}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "cast",
+   "data": {
+    "to": "peer-b0001",
+    "level": 5,
+    "spell": {
+     "name": "Heal",
+     "element": 0,
+     "rangeType": 1,
+     "icon": 0,
+     "effects": [
+      {
+       "type": 9,
+       "subType": -1,
+       "durationBase": 0,
+       "durationMod": 0,
+       "durationPerLevel": 0,
+       "chanceBase": 0,
+       "chanceMod": 0,
+       "chancePerLevel": 0,
+       "magnitudeBaseLow": 5,
+       "magnitudeBaseHigh": 10,
+       "magnitudeLevelBase": 0,
+       "magnitudeLevelHigh": 0,
+       "magnitudePerLevel": 0
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "card: card ask",
+  "kind": "card",
+  "has_hello": true,
+  "text": "{\"t\":\"card\",\"data\":{\"to\":\"peer-b0001\",\"ask\":true}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "card",
+   "data": {
+    "to": "peer-b0001",
+    "ask": true
+   }
+  }
+ },
+ {
+  "name": "card: card answer",
+  "kind": "card",
+  "has_hello": true,
+  "text": "{\"t\":\"card\",\"data\":{\"to\":\"peer-b0001\",\"card\":{\"level\":7,\"attrs\":[50,50,50,50,50,50,50,50],\"vitals\":[80,120,60],\"look\":{\"race\":\"Breton\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]}}}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "card",
+   "data": {
+    "to": "peer-b0001",
+    "card": {
+     "level": 7,
+     "attrs": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+     ],
+     "vitals": [
+      80,
+      120,
+      60
+     ],
+     "look": {
+      "race": "Breton",
+      "gender": "male",
+      "faceIndex": 0,
+      "items": []
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "page: page shown",
+  "kind": "page",
+  "has_hello": true,
+  "text": "{\"t\":\"page\",\"data\":{\"to\":\"peer-b0001\",\"page\":{\"head\":\"1st of Morning Star, Daggerfall\",\"lines\":[\"I arrived at the city today.\"]}}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "page",
+   "data": {
+    "to": "peer-b0001",
+    "page": {
+     "head": "1st of Morning Star, Daggerfall",
+     "lines": [
+      "I arrived at the city today."
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "duel: duel ask",
+  "kind": "duel",
+  "has_hello": true,
+  "text": "{\"t\":\"duel\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"ask\",\"s\":\"abc123\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "duel",
+   "data": {
+    "to": "peer-b0001",
+    "k": "ask",
+    "s": "abc123"
+   }
+  }
+ },
+ {
+  "name": "duel: duel strike",
+  "kind": "duel",
+  "has_hello": true,
+  "text": "{\"t\":\"duel\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"strike\",\"s\":\"abc123\",\"n\":1,\"by\":\"melee\",\"p\":[100,0,200],\"d\":12}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "duel",
+   "data": {
+    "to": "peer-b0001",
+    "k": "strike",
+    "s": "abc123",
+    "n": 1,
+    "by": "melee",
+    "p": [
+     100,
+     0,
+     200
+    ],
+    "d": 12
+   }
+  }
+ },
+ {
+  "name": "vit: vit report",
+  "kind": "vit",
+  "has_hello": true,
+  "text": "{\"t\":\"vit\",\"n\":1,\"s\":10000,\"seen\":[[1,0]]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "vit",
+   "report": 1,
+   "share": 10000,
+   "seen": [
+    [
+     1,
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "wed: wed ask",
+  "kind": "wed",
+  "has_hello": true,
+  "text": "{\"t\":\"wed\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"ask\",\"s\":\"abc123\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wed",
+   "data": {
+    "to": "peer-b0001",
+    "k": "ask",
+    "s": "abc123"
+   }
+  }
+ },
+ {
+  "name": "wed: wed no",
+  "kind": "wed",
+  "has_hello": true,
+  "text": "{\"t\":\"wed\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"no\",\"s\":\"abc123\",\"why\":\"declined\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wed",
+   "data": {
+    "to": "peer-b0001",
+    "k": "no",
+    "s": "abc123",
+    "why": "declined"
+   }
+  }
+ },
+ {
+  "name": "wdun: wdun hi",
+  "kind": "wdun",
+  "has_hello": true,
+  "text": "{\"t\":\"wdun\",\"k\":\"hi\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wdun",
+   "k": "hi"
+  }
+ },
+ {
+  "name": "wdun: wdun in",
+  "kind": "wdun",
+  "has_hello": true,
+  "text": "{\"t\":\"wdun\",\"k\":\"in\",\"h\":\"100,200\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wdun",
+   "k": "in",
+   "h": "100,200"
+  }
+ },
+ {
+  "name": "wild: wild zone",
+  "kind": "wild",
+  "has_hello": true,
+  "text": "{\"t\":\"wild\",\"data\":{\"k\":\"zone\",\"z\":1}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wild",
+   "data": {
+    "k": "zone",
+    "z": 1
+   }
+  }
+ },
+ {
+  "name": "wild: wild strike",
+  "kind": "wild",
+  "has_hello": true,
+  "text": "{\"t\":\"wild\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"strike\",\"n\":1,\"by\":\"melee\",\"p\":[100,0,200],\"d\":12}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "wild",
+   "data": {
+    "to": "peer-b0001",
+    "k": "strike",
+    "n": 1,
+    "by": "melee",
+    "p": [
+     100,
+     0,
+     200
+    ],
+    "d": 12
+   }
+  }
+ },
+ {
+  "name": "park: park none",
+  "kind": "park",
+  "has_hello": true,
+  "text": "{\"t\":\"park\",\"data\":{\"c\":\"abc12345\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "park",
+   "data": {
+    "c": "abc12345"
+   }
+  }
+ },
+ {
+  "name": "caravan: caravan empty",
+  "kind": "caravan",
+  "has_hello": true,
+  "text": "{\"t\":\"caravan\",\"data\":{\"c\":\"abc12345\",\"d\":null}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "caravan",
+   "data": {
+    "c": "abc12345",
+    "d": null
+   }
+  }
+ },
+ {
+  "name": "gate: gate in",
+  "kind": "gate",
+  "has_hello": true,
+  "text": "{\"t\":\"gate\",\"k\":\"in\",\"lv\":12}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "gate",
+   "k": "in",
+   "lv": 12
+  }
+ },
+ {
+  "name": "gate: gate hit",
+  "kind": "gate",
+  "has_hello": true,
+  "text": "{\"t\":\"gate\",\"k\":\"hit\",\"q\":1,\"d\":12.5,\"r\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "gate",
+   "k": "hit",
+   "q": 1,
+   "d": 12.5,
+   "r": 0
+  }
+ },
+ {
+  "name": "siege: siege in",
+  "kind": "siege",
+  "has_hello": true,
+  "text": "{\"t\":\"siege\",\"k\":\"in\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "siege",
+   "k": "in"
+  }
+ },
+ {
+  "name": "siege: siege blow",
+  "kind": "siege",
+  "has_hello": true,
+  "text": "{\"t\":\"siege\",\"k\":\"blow\",\"to\":\"peer-b0001\",\"w\":120,\"m\":3,\"d\":10,\"r\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "siege",
+   "k": "blow",
+   "to": "peer-b0001",
+   "w": 120,
+   "m": 3,
+   "d": 10,
+   "r": 0
+  }
+ },
+ {
+  "name": "arena: arena queue",
+  "kind": "arena",
+  "has_hello": true,
+  "text": "{\"t\":\"arena\",\"k\":\"q\",\"lv\":10}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "arena",
+   "k": "q",
+   "lv": 10
+  }
+ },
+ {
+  "name": "arena: arena hit",
+  "kind": "arena",
+  "has_hello": true,
+  "text": "{\"t\":\"arena\",\"k\":\"hit\",\"i\":\"a0\",\"d\":12.5,\"r\":0,\"w\":120,\"m\":3,\"q\":7}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "arena",
+   "k": "hit",
+   "i": "a0",
+   "d": 12.5,
+   "r": 0,
+   "w": 120,
+   "m": 3,
+   "q": 7
+  }
+ },
+ {
+  "name": "raid: raid word",
+  "kind": "raid",
+  "has_hello": true,
+  "text": "{\"t\":\"raid\",\"k\":\"w\",\"key\":\"17:5:20000\",\"st\":600,\"tg\":20,\"ty\":1,\"px\":207,\"py\":213,\"n\":3,\"s\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "raid",
+   "k": "w",
+   "key": "17:5:20000",
+   "st": 600,
+   "tg": 20,
+   "ty": 1,
+   "px": 207,
+   "py": 213,
+   "n": 3,
+   "s": 0
+  }
+ },
+ {
+  "name": "sev: sev word",
+  "kind": "sev",
+  "has_hello": true,
+  "text": "{\"t\":\"sev\",\"k\":\"w\",\"id\":\"abc123\",\"px\":207,\"py\":213,\"n\":4,\"s\":1}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "sev",
+   "k": "w",
+   "id": "abc123",
+   "px": 207,
+   "py": 213,
+   "n": 4,
+   "s": 1,
+   "bu": 0,
+   "bk": 0,
+   "fb": 0,
+   "h": 0
+  }
+ },
+ {
+  "name": "serpent: serpent ward",
+  "kind": "serpent",
+  "has_hello": true,
+  "text": "{\"t\":\"serpent\",\"k\":\"wr\",\"w\":1}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "serpent",
+   "k": "wr",
+   "w": 1
+  }
+ },
+ {
+  "name": "serpent: serpent in",
+  "kind": "serpent",
+  "has_hello": true,
+  "text": "{\"t\":\"serpent\",\"k\":\"in\",\"d\":200,\"bv\":1,\"lv\":12,\"hl\":0,\"sx\":1000,\"sz\":2000}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "serpent",
+   "k": "in",
+   "d": 200,
+   "bv": 1,
+   "lv": 12,
+   "hl": 0,
+   "sx": 1000,
+   "sz": 2000
+  }
+ },
+ {
+  "name": "dragon: dragon ask",
+  "kind": "dragon",
+  "has_hello": true,
+  "text": "{\"t\":\"dragon\",\"k\":\"ask\",\"w\":5}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "dragon",
+   "k": "ask",
+   "w": 5
+  }
+ },
+ {
+  "name": "dragon: dragon in",
+  "kind": "dragon",
+  "has_hello": true,
+  "text": "{\"t\":\"dragon\",\"k\":\"in\",\"w\":5,\"bv\":1,\"lv\":12,\"sx\":1000,\"sz\":2000}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "dragon",
+   "k": "in",
+   "w": 5,
+   "bv": 1,
+   "lv": 12,
+   "sx": 1000,
+   "sz": 2000
+  }
+ },
+ {
+  "name": "rite: rite word",
+  "kind": "rite",
+  "has_hello": true,
+  "text": "{\"t\":\"rite\",\"d\":200,\"px\":999,\"py\":499,\"s\":1,\"f\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "rite",
+   "d": 200,
+   "px": 999,
+   "py": 499,
+   "s": 1,
+   "f": 0,
+   "c": 0
+  }
+ },
+ {
+  "name": "star: star word",
+  "kind": "star",
+  "has_hello": true,
+  "text": "{\"t\":\"star\",\"n\":100,\"k\":1,\"px\":300,\"py\":200,\"lv\":12,\"s\":1,\"o\":0,\"kw\":2,\"kn\":3,\"wc\":1,\"hb\":40,\"mf\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "star",
+   "n": 100,
+   "k": 1,
+   "px": 300,
+   "py": 200,
+   "lv": 12,
+   "s": 1,
+   "o": 0,
+   "kw": 2,
+   "kn": 3,
+   "wc": 1,
+   "hb": 40,
+   "mf": 0
+  }
+ },
+ {
+  "name": "dv: dv vault",
+  "kind": "dv",
+  "has_hello": true,
+  "text": "{\"t\":\"dv\",\"k\":\"v\",\"h\":123456,\"i\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "dv",
+   "k": "v",
+   "h": 123456,
+   "i": 0
+  }
+ },
+ {
+  "name": "dv: dv word",
+  "kind": "dv",
+  "has_hello": true,
+  "text": "{\"t\":\"dv\",\"k\":\"w\",\"h\":123456,\"i\":0,\"lv\":10,\"o\":0,\"kw\":0,\"kn\":0,\"wc\":0,\"cf\":0,\"st\":-1,\"hb\":0,\"iw\":1}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "dv",
+   "k": "w",
+   "h": 123456,
+   "i": 0,
+   "lv": 10,
+   "o": 0,
+   "kw": 0,
+   "kn": 0,
+   "wc": 0,
+   "cf": 0,
+   "st": -1,
+   "hb": 0,
+   "iw": 1
+  }
+ },
+ {
+  "name": "kt: kt in",
+  "kind": "kt",
+  "has_hello": true,
+  "text": "{\"t\":\"kt\",\"k\":\"in\",\"lv\":10}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "kt",
+   "k": "in",
+   "lv": 10
+  }
+ },
+ {
+  "name": "kt: kt bank",
+  "kind": "kt",
+  "has_hello": true,
+  "text": "{\"t\":\"kt\",\"k\":\"bank\",\"s\":13}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "kt",
+   "k": "bank",
+   "s": 13
+  }
+ },
+ {
+  "name": "eg: eg home",
+  "kind": "eg",
+  "has_hello": true,
+  "text": "{\"t\":\"eg\",\"k\":\"home\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "eg",
+   "k": "home"
+  }
+ },
+ {
+  "name": "eg: eg hit",
+  "kind": "eg",
+  "has_hello": true,
+  "text": "{\"t\":\"eg\",\"k\":\"hit\",\"i\":1,\"q\":1,\"d\":10,\"r\":0}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "eg",
+   "k": "hit",
+   "i": 1,
+   "q": 1,
+   "d": 10,
+   "r": 0
+  }
+ },
+ {
+  "name": "sd: sd orrery turn",
+  "kind": "sd",
+  "has_hello": true,
+  "text": "{\"t\":\"sd\",\"k\":\"pz\",\"i\":0,\"a\":1,\"q\":1}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "sd",
+   "k": "pz",
+   "i": 0,
+   "a": 1,
+   "q": 1
+  }
+ },
+ {
+  "name": "sd: sd body",
+  "kind": "sd",
+  "has_hello": true,
+  "text": "{\"t\":\"sd\",\"k\":\"vt\",\"v\":500}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "sd",
+   "k": "vt",
+   "v": 500
+  }
+ },
+ {
+  "name": "raidtowns: raidtowns chunk",
+  "kind": "raidtowns",
+  "has_hello": true,
+  "text": "{\"t\":\"raidtowns\",\"data\":{\"h\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"n\":1,\"i\":0,\"c\":\"[]\"}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "raidtowns",
+   "h": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "n": 1,
+   "i": 0,
+   "c": "[]"
+  }
+ },
+ {
+  "name": "ow: ow dungeon rows",
+  "kind": "ow",
+  "has_hello": true,
+  "text": "{\"t\":\"ow\",\"k\":\"dg\",\"rows\":[[100,200,40,65]]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "ow",
+   "k": "dg",
+   "rows": [
+    [
+     100,
+     200,
+     40,
+     65
+    ]
+   ]
+  }
+ },
+ {
+  "name": "ow: ow graves",
+  "kind": "ow",
+  "has_hello": true,
+  "text": "{\"t\":\"ow\",\"k\":\"gr\",\"rows\":[[100,200,3]]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "ow",
+   "k": "gr",
+   "rows": [
+    [
+     100,
+     200,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "name": "holdem: holdem sit",
+  "kind": "holdem",
+  "has_hello": true,
+  "text": "{\"t\":\"holdem\",\"op\":\"sit\",\"table\":0,\"chair\":0,\"chairs\":4,\"bb\":2}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "holdem",
+   "op": "sit",
+   "table": 0,
+   "chair": 0,
+   "chairs": 4,
+   "bb": 2
+  }
+ },
+ {
+  "name": "holdem: holdem raise",
+  "kind": "holdem",
+  "has_hello": true,
+  "text": "{\"t\":\"holdem\",\"op\":\"act\",\"table\":2,\"action\":{\"type\":\"raise\",\"to\":40}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "holdem",
+   "op": "act",
+   "table": 2,
+   "action": {
+    "type": "raise",
+    "to": 40
+   }
+  }
+ },
+ {
+  "name": "iliac: iliac ack",
+  "kind": "iliac",
+  "has_hello": true,
+  "text": "{\"t\":\"iliac\",\"op\":\"ack\",\"table\":0,\"j\":\"00000000000000c1\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "iliac",
+   "op": "ack",
+   "table": 0,
+   "j": "00000000000000c1"
+  }
+ },
+ {
+  "name": "iliac: iliac commit",
+  "kind": "iliac",
+  "has_hello": true,
+  "text": "{\"t\":\"iliac\",\"op\":\"commit\",\"table\":0,\"gameNo\":1,\"turn\":1,\"plays\":[{\"card\":1,\"holding\":2}]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "iliac",
+   "op": "commit",
+   "table": 0,
+   "gameNo": 1,
+   "turn": 1,
+   "plays": [
+    {
+     "card": 1,
+     "holding": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "gambit: gambit ack",
+  "kind": "gambit",
+  "has_hello": true,
+  "text": "{\"t\":\"gambit\",\"op\":\"ack\",\"table\":0,\"j\":\"0123456789abcdef\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "gambit",
+   "op": "ack",
+   "table": 0,
+   "j": "0123456789abcdef"
+  }
+ },
+ {
+  "name": "stp: stp ask by name",
+  "kind": "stp",
+  "has_hello": true,
+  "text": "{\"t\":\"stp\",\"k\":\"ask\",\"nonce\":\"n1\",\"name\":\"Bran\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "stp",
+   "k": "ask",
+   "nonce": "n1",
+   "name": "Bran"
+  }
+ },
+ {
+  "name": "stp: stp landed",
+  "kind": "stp",
+  "has_hello": true,
+  "text": "{\"t\":\"stp\",\"k\":\"landed\",\"ticket\":\"t1\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "stp",
+   "k": "landed",
+   "ticket": "t1"
+  }
+ },
+ {
+  "name": "cfg: cfg set",
+  "kind": "cfg",
+  "has_hello": true,
+  "text": "{\"t\":\"cfg\",\"k\":\"gateRole\",\"v\":\"1555589839825670258\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "cfg",
+   "k": "gateRole",
+   "v": "1555589839825670258"
+  }
+ },
+ {
+  "name": "cfg: cfg hand back",
+  "kind": "cfg",
+  "has_hello": true,
+  "text": "{\"t\":\"cfg\",\"k\":\"bossBody\",\"v\":null}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "cfg",
+   "k": "bossBody",
+   "v": null
+  }
+ },
+ {
+  "name": "social: social friend request",
+  "kind": "social",
+  "has_hello": true,
+  "text": "{\"t\":\"social\",\"k\":\"friend.request\",\"acct\":\"acct-b0001\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "social",
+   "k": "friend.request",
+   "acct": "acct-b0001"
+  }
+ },
+ {
+  "name": "social: social party leave",
+  "kind": "social",
+  "has_hello": true,
+  "text": "{\"t\":\"social\",\"k\":\"party.leave\"}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "social",
+   "k": "party.leave"
+  }
+ },
+ {
+  "name": "trav: trav mark",
+  "kind": "trav",
+  "has_hello": true,
+  "text": "{\"t\":\"trav\",\"p\":{\"px\":300,\"py\":200,\"fx\":12,\"fy\":34,\"h\":5,\"m\":0,\"tv\":0}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "trav",
+   "p": {
+    "px": 300,
+    "py": 200,
+    "fx": 12,
+    "fy": 34,
+    "h": 5,
+    "m": 0,
+    "tv": 0
+   }
+  }
+ },
+ {
+  "name": "trav: trav clear",
+  "kind": "trav",
+  "has_hello": true,
+  "text": "{\"t\":\"trav\",\"p\":null}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "trav",
+   "p": null
+  }
+ },
+ {
+  "name": "party: party pose",
+  "kind": "party",
+  "has_hello": true,
+  "text": "{\"t\":\"party\",\"p\":{\"px\":300,\"py\":200,\"in\":0,\"loc\":\"Daggerfall\",\"h\":100,\"hm\":100,\"f\":100,\"fm\":100,\"m\":50,\"mm\":50,\"race\":\"Breton\",\"gender\":\"male\",\"face\":0}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "party",
+   "p": {
+    "px": 300,
+    "py": 200,
+    "in": 0,
+    "loc": "Daggerfall",
+    "h": 100,
+    "hm": 100,
+    "f": 100,
+    "fm": 100,
+    "m": 50,
+    "mm": 50,
+    "race": "Breton",
+    "gender": "male",
+    "face": 0,
+    "bk": null,
+    "rest": null,
+    "restPending": null,
+    "ready": false,
+    "readyAt": null,
+    "voteAt": null,
+    "restEnemyAt": null,
+    "restCancelFor": null,
+    "restCancelAt": null,
+    "restStartedAt": null
+   }
+  }
+ },
+ {
+  "name": "amap: amap rows",
+  "kind": "amap",
+  "has_hello": true,
+  "text": "{\"t\":\"amap\",\"k\":\"12/Privateer's Hold\",\"r\":[\"3:12345\",\"act:4:99\"]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "amap",
+   "k": "12/Privateer's Hold",
+   "r": [
+    "3:12345",
+    "act:4:99"
+   ]
+  }
+ },
+ {
+  "name": "look: look again",
+  "kind": "look",
+  "has_hello": true,
+  "text": "{\"t\":\"look\",\"look\":{\"race\":\"Breton\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]}}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "look",
+   "look": {
+    "race": "Breton",
+    "gender": "male",
+    "faceIndex": 0,
+    "items": []
+   }
+  }
+ },
+ {
+  "name": "grant: grant mint",
+  "kind": "grant",
+  "has_hello": true,
+  "text": "{\"t\":\"grant\",\"k\":\"mint\",\"id\":1,\"kind\":\"enc\",\"n\":2}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "grant",
+   "k": "mint",
+   "id": 1,
+   "kind": "enc",
+   "n": 2
+  }
+ },
+ {
+  "name": "grant: grant free",
+  "kind": "grant",
+  "has_hello": true,
+  "text": "{\"t\":\"grant\",\"k\":\"free\",\"id\":2,\"gs\":[41,42]}",
+  "source": "relay.samples.mjs",
+  "exact": true,
+  "layer": "envelope",
+  "parsed": {
+   "t": "grant",
+   "k": "free",
+   "id": 2,
+   "gs": [
+    41,
+    42
+   ]
+  }
+ },
+ {
+  "name": "trade: trade unknown kind",
+  "kind": "trade",
+  "has_hello": true,
+  "text": "{\"t\":\"trade\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"steal\",\"s\":\"abc123\"}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad trade"
+ },
+ {
+  "name": "cast: cast area range",
+  "kind": "cast",
+  "has_hello": true,
+  "text": "{\"t\":\"cast\",\"data\":{\"to\":\"peer-b0001\",\"level\":5,\"spell\":{\"name\":\"Heal\",\"element\":0,\"rangeType\":4,\"icon\":0,\"effects\":[{\"type\":9,\"subType\":-1,\"magnitudeBaseLow\":5,\"magnitudeBaseHigh\":10}]}}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad cast"
+ },
+ {
+  "name": "card: card ask and answer",
+  "kind": "card",
+  "has_hello": true,
+  "text": "{\"t\":\"card\",\"data\":{\"to\":\"peer-b0001\",\"ask\":true,\"card\":{}}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad card"
+ },
+ {
+  "name": "page: page no words",
+  "kind": "page",
+  "has_hello": true,
+  "text": "{\"t\":\"page\",\"data\":{\"to\":\"peer-b0001\",\"page\":{\"head\":\"\",\"lines\":[]}}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad page"
+ },
+ {
+  "name": "duel: duel end without why",
+  "kind": "duel",
+  "has_hello": true,
+  "text": "{\"t\":\"duel\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"end\",\"s\":\"abc123\"}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad duel"
+ },
+ {
+  "name": "vit: vit share past whole",
+  "kind": "vit",
+  "has_hello": true,
+  "text": "{\"t\":\"vit\",\"n\":1,\"s\":10001,\"seen\":[]}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad vit"
+ },
+ {
+  "name": "wed: wed why on ask",
+  "kind": "wed",
+  "has_hello": true,
+  "text": "{\"t\":\"wed\",\"data\":{\"to\":\"peer-b0001\",\"k\":\"ask\",\"s\":\"abc123\",\"why\":\"busy\"}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad wed"
+ },
+ {
+  "name": "wdun: wdun hall off the world",
+  "kind": "wdun",
+  "has_hello": true,
+  "text": "{\"t\":\"wdun\",\"k\":\"in\",\"h\":\"9000,200\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad wdun"
+ },
+ {
+  "name": "wild: wild zone two",
+  "kind": "wild",
+  "has_hello": true,
+  "text": "{\"t\":\"wild\",\"data\":{\"k\":\"zone\",\"z\":2}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad wild"
+ },
+ {
+  "name": "park: park no character",
+  "kind": "park",
+  "has_hello": true,
+  "text": "{\"t\":\"park\",\"data\":{\"a\":[1,3]}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad park"
+ },
+ {
+  "name": "caravan: caravan array doc",
+  "kind": "caravan",
+  "has_hello": true,
+  "text": "{\"t\":\"caravan\",\"data\":{\"c\":\"abc12345\",\"d\":[]}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad caravan"
+ },
+ {
+  "name": "gate: gate hit half two",
+  "kind": "gate",
+  "has_hello": true,
+  "text": "{\"t\":\"gate\",\"k\":\"hit\",\"q\":1,\"d\":12.5,\"r\":0,\"b\":2}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad gate"
+ },
+ {
+  "name": "siege: siege blow on bad id",
+  "kind": "siege",
+  "has_hello": true,
+  "text": "{\"t\":\"siege\",\"k\":\"blow\",\"to\":\"gx\",\"w\":120,\"m\":3,\"d\":10,\"r\":0}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad siege"
+ },
+ {
+  "name": "arena: arena hit kind three",
+  "kind": "arena",
+  "has_hello": true,
+  "text": "{\"t\":\"arena\",\"k\":\"hit\",\"i\":\"a0\",\"d\":1,\"r\":3}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad arena"
+ },
+ {
+  "name": "raid: raid target low",
+  "kind": "raid",
+  "has_hello": true,
+  "text": "{\"t\":\"raid\",\"k\":\"w\",\"key\":\"17:5:20000\",\"st\":600,\"tg\":5,\"ty\":1,\"px\":207,\"py\":213,\"n\":3}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad raid"
+ },
+ {
+  "name": "sev: sev bad id",
+  "kind": "sev",
+  "has_hello": true,
+  "text": "{\"t\":\"sev\",\"k\":\"w\",\"id\":\"AB\",\"px\":207,\"py\":213,\"n\":4}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad sev"
+ },
+ {
+  "name": "serpent: serpent hull five",
+  "kind": "serpent",
+  "has_hello": true,
+  "text": "{\"t\":\"serpent\",\"k\":\"in\",\"d\":200,\"bv\":1,\"lv\":12,\"hl\":5,\"sx\":1000,\"sz\":2000}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad serpent"
+ },
+ {
+  "name": "dragon: dragon ask negative watch",
+  "kind": "dragon",
+  "has_hello": true,
+  "text": "{\"t\":\"dragon\",\"k\":\"ask\",\"w\":-1}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad dragon"
+ },
+ {
+  "name": "rite: rite off the map",
+  "kind": "rite",
+  "has_hello": true,
+  "text": "{\"t\":\"rite\",\"d\":200,\"px\":1000,\"py\":499,\"s\":1,\"f\":0}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad rite"
+ },
+ {
+  "name": "star: star province on bay map",
+  "kind": "star",
+  "has_hello": true,
+  "text": "{\"t\":\"star\",\"n\":100,\"k\":10,\"px\":300,\"py\":200,\"lv\":12,\"s\":1,\"o\":0,\"kw\":2,\"kn\":3,\"wc\":1,\"hb\":40,\"mf\":0}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad star"
+ },
+ {
+  "name": "dv: dv unknown kind",
+  "kind": "dv",
+  "has_hello": true,
+  "text": "{\"t\":\"dv\",\"k\":\"q\",\"h\":123456,\"i\":0}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad dv"
+ },
+ {
+  "name": "kt: kt hit no body",
+  "kind": "kt",
+  "has_hello": true,
+  "text": "{\"t\":\"kt\",\"k\":\"hit\",\"o\":0,\"q\":3,\"d\":40,\"r\":1}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad kt"
+ },
+ {
+  "name": "eg: eg down hall zero",
+  "kind": "eg",
+  "has_hello": true,
+  "text": "{\"t\":\"eg\",\"k\":\"down\",\"h\":0}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad eg"
+ },
+ {
+  "name": "sd: sd turn two",
+  "kind": "sd",
+  "has_hello": true,
+  "text": "{\"t\":\"sd\",\"k\":\"pz\",\"i\":0,\"a\":2,\"q\":1}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad sd"
+ },
+ {
+  "name": "raidtowns: raidtowns bad hash",
+  "kind": "raidtowns",
+  "has_hello": true,
+  "text": "{\"t\":\"raidtowns\",\"data\":{\"h\":\"xyz\",\"n\":1,\"i\":0,\"c\":\"[]\"}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad raid towns"
+ },
+ {
+  "name": "ow: ow empty rows",
+  "kind": "ow",
+  "has_hello": true,
+  "text": "{\"t\":\"ow\",\"k\":\"dg\",\"rows\":[]}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad ow"
+ },
+ {
+  "name": "holdem: holdem ack bad stake",
+  "kind": "holdem",
+  "has_hello": true,
+  "text": "{\"t\":\"holdem\",\"op\":\"ack\",\"table\":0,\"j\":\"not-a-stake\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad holdem"
+ },
+ {
+  "name": "iliac: iliac ack bad stake",
+  "kind": "iliac",
+  "has_hello": true,
+  "text": "{\"t\":\"iliac\",\"op\":\"ack\",\"table\":0,\"j\":\"nope\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad iliac"
+ },
+ {
+  "name": "gambit: gambit command without game",
+  "kind": "gambit",
+  "has_hello": true,
+  "text": "{\"t\":\"gambit\",\"op\":\"act\",\"table\":0,\"cmd\":{\"type\":\"end\"}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad gambit"
+ },
+ {
+  "name": "stp: stp ask by id and name",
+  "kind": "stp",
+  "has_hello": true,
+  "text": "{\"t\":\"stp\",\"k\":\"ask\",\"nonce\":\"n1\",\"name\":\"Bran\",\"id\":\"peer-b0001\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad stp"
+ },
+ {
+  "name": "cfg: cfg unknown key",
+  "kind": "cfg",
+  "has_hello": true,
+  "text": "{\"t\":\"cfg\",\"k\":\"noSuchSetting\",\"v\":\"1\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad cfg"
+ },
+ {
+  "name": "social: social lead to a tab",
+  "kind": "social",
+  "has_hello": true,
+  "text": "{\"t\":\"social\",\"k\":\"party.lead\",\"peer\":\"peer-b0001\"}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad social"
+ },
+ {
+  "name": "trav: trav extra key",
+  "kind": "trav",
+  "has_hello": true,
+  "text": "{\"t\":\"trav\",\"p\":{\"px\":300,\"py\":200,\"fx\":12,\"fy\":34,\"h\":5,\"m\":0,\"tv\":0,\"bd\":1}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad trav"
+ },
+ {
+  "name": "party: party pose no pixel",
+  "kind": "party",
+  "has_hello": true,
+  "text": "{\"t\":\"party\",\"p\":{\"px\":\"here\",\"py\":200,\"in\":0,\"loc\":\"Daggerfall\",\"h\":100,\"hm\":100,\"f\":100,\"fm\":100,\"m\":50,\"mm\":50,\"race\":\"Breton\",\"gender\":\"male\",\"face\":0}}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad party"
+ },
+ {
+  "name": "amap: amap no rows",
+  "kind": "amap",
+  "has_hello": true,
+  "text": "{\"t\":\"amap\",\"k\":\"12/Privateer's Hold\",\"r\":[]}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad amap"
+ },
+ {
+  "name": "look: look missing",
+  "kind": "look",
+  "has_hello": true,
+  "text": "{\"t\":\"look\",\"look\":null}",
+  "source": "relay.samples.mjs",
+  "exact": false,
+  "layer": "body",
+  "error": "bad look"
+ },
+ {
+  "name": "not JSON",
+  "kind": null,
+  "has_hello": true,
+  "text": "{\"t\":",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "not JSON"
+ },
+ {
+  "name": "not an object (number)",
+  "kind": null,
+  "has_hello": true,
+  "text": "5",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "not an object"
+ },
+ {
+  "name": "not an object (null)",
+  "kind": null,
+  "has_hello": true,
+  "text": "null",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "not an object"
+ },
+ {
+  "name": "an array is no kind",
+  "kind": null,
+  "has_hello": true,
+  "text": "[1,2]",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "unknown message"
+ },
+ {
+  "name": "unknown kind",
+  "kind": "teleport",
+  "has_hello": true,
+  "text": "{\"t\":\"teleport\",\"x\":1}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "unknown message"
+ },
+ {
+  "name": "no kind",
+  "kind": null,
+  "has_hello": true,
+  "text": "{\"x\":1}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "unknown message"
+ },
+ {
+  "name": "too large, no prefix",
+  "kind": "pose",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"pose\",\"p\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1},\"pad\":\"",
+   16384,
+   "\"}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "too large, world dressed as pose",
+  "kind": "pose",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"world\",\"data\":{\"pad\":\"",
+   16384,
+   "\"},\"t\":\"pose\"}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "world past WORLD_FRAME_MAX",
+  "kind": "world",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"world\",\"data\":{\"pad\":\"",
+   524288,
+   "\"}}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "foes past FOES_FRAME_MAX",
+  "kind": "foes",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"foes\",\"data\":{\"pad\":\"",
+   65536,
+   "\"}}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "quest past QUEST_FRAME_MAX",
+  "kind": "quest",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"quest\",\"quest\":{\"questName\":\"q\",\"data\":{\"pad\":\"",
+   65536,
+   "\"}}}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "trade past TRADE_FRAME_MAX",
+  "kind": "trade",
+  "has_hello": true,
+  "text_parts": [
+   "{\"t\":\"trade\",\"data\":{\"pad\":\"",
+   12288,
+   "\"}}"
+  ],
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "wed past WED_FRAME_MAX",
+  "kind": "wed",
+  "has_hello": true,
+  "text": "{\"t\":\"wed\",\"data\":{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "holdem past HOLDEM_FRAME_MAX",
+  "kind": "holdem",
+  "has_hello": true,
+  "text": "{\"t\":\"holdem\",\"k\":\"look\",\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "frame too large"
+ },
+ {
+  "name": "hello twice",
+  "kind": "hello",
+  "has_hello": true,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"name\":\"Bran\",\"look\":{\"race\":\"Nord\",\"gender\":\"male\",\"faceIndex\":0,\"items\":[]},\"pose\":null}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "hello twice"
+ },
+ {
+  "name": "bad id",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"x\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad id"
+ },
+ {
+  "name": "bad secret",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"short\",\"look\":{},\"pose\":null}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad secret"
+ },
+ {
+  "name": "bad look",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":null,\"pose\":null}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad look"
+ },
+ {
+  "name": "bad token",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null,\"tok\":\"notatoken\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad token"
+ },
+ {
+  "name": "bad account (no secret)",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null,\"acct\":\"acct-0002\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad account"
+ },
+ {
+  "name": "bad account (ps 2)",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null,\"ps\":2}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad account"
+ },
+ {
+  "name": "bad claim",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null,\"cl\":true}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad claim"
+ },
+ {
+  "name": "bad pass",
+  "kind": "hello",
+  "has_hello": false,
+  "text": "{\"t\":\"hello\",\"id\":\"bran-0001\",\"secret\":\"secret-of-bran\",\"look\":{},\"pose\":null,\"sp\":\"x\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad pass"
+ },
+ {
+  "name": "bad pose (no x)",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"y\":0,\"z\":0,\"yaw\":0,\"pitch\":0}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad pose"
+ },
+ {
+  "name": "bad pose (past bound)",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"x\":268435457,\"y\":12.5,\"z\":-1736704,\"yaw\":0.5,\"pitch\":-0.25,\"mv\":1}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad pose"
+ },
+ {
+  "name": "bad pose (string)",
+  "kind": "pose",
+  "has_hello": true,
+  "text": "{\"t\":\"pose\",\"p\":{\"x\":6553600,\"y\":12.5,\"z\":-1736704,\"yaw\":\"1\",\"pitch\":-0.25,\"mv\":1}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad pose"
+ },
+ {
+  "name": "bad chat (blank)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"  \\t \"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad chat (me 1)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hi\",\"me\":1}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad chat (channel)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hi\",\"ch\":\"world\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad chat (no items)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hi\",\"items\":[]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad chat (five items)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hi\",\"items\":[{\"a\":1},{\"a\":1},{\"a\":1},{\"a\":1},{\"a\":1}]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad chat (item array)",
+  "kind": "chat",
+  "has_hello": true,
+  "text": "{\"t\":\"chat\",\"text\":\"hi\",\"item\":[1]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad chat"
+ },
+ {
+  "name": "bad roll (no dice)",
+  "kind": "roll",
+  "has_hello": true,
+  "text": "{\"t\":\"roll\",\"n\":0,\"m\":6,\"k\":0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad roll"
+ },
+ {
+  "name": "bad roll (one side)",
+  "kind": "roll",
+  "has_hello": true,
+  "text": "{\"t\":\"roll\",\"n\":1,\"m\":1,\"k\":0}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad roll"
+ },
+ {
+  "name": "bad roll (channel)",
+  "kind": "roll",
+  "has_hello": true,
+  "text": "{\"t\":\"roll\",\"n\":1,\"m\":6,\"k\":0,\"ch\":\"world\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad roll"
+ },
+ {
+  "name": "bad stage",
+  "kind": "stage",
+  "has_hello": true,
+  "text": "{\"t\":\"stage\",\"kind\":\"party\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad stage"
+ },
+ {
+  "name": "bad say",
+  "kind": "say",
+  "has_hello": true,
+  "text": "{\"t\":\"say\",\"text\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad say"
+ },
+ {
+  "name": "bad narrate",
+  "kind": "narrate",
+  "has_hello": true,
+  "text": "{\"t\":\"narrate\",\"text\":5}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad narrate"
+ },
+ {
+  "name": "bad mute (empty)",
+  "kind": "mute",
+  "has_hello": true,
+  "text": "{\"t\":\"mute\",\"order\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad mute"
+ },
+ {
+  "name": "bad mute (long)",
+  "kind": "mute",
+  "has_hello": true,
+  "text": "{\"t\":\"mute\",\"order\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad mute"
+ },
+ {
+  "name": "bad ban",
+  "kind": "ban",
+  "has_hello": true,
+  "text": "{\"t\":\"ban\",\"order\":7}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad ban"
+ },
+ {
+  "name": "bad renown",
+  "kind": "renown",
+  "has_hello": true,
+  "text": "{\"t\":\"renown\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad renown"
+ },
+ {
+  "name": "bad guild",
+  "kind": "guild",
+  "has_hello": true,
+  "text": "{\"t\":\"guild\",\"order\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad guild"
+ },
+ {
+  "name": "bad guildout",
+  "kind": "guildout",
+  "has_hello": true,
+  "text": "{\"t\":\"guildout\",\"order\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad guildout"
+ },
+ {
+  "name": "bad yard",
+  "kind": "yard",
+  "has_hello": true,
+  "text": "{\"t\":\"yard\",\"order\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad yard"
+ },
+ {
+  "name": "bad home",
+  "kind": "home",
+  "has_hello": true,
+  "text": "{\"t\":\"home\",\"order\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad home"
+ },
+ {
+  "name": "bad lease (empty)",
+  "kind": "lease",
+  "has_hello": true,
+  "text": "{\"t\":\"lease\",\"l\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad lease"
+ },
+ {
+  "name": "bad lease (long)",
+  "kind": "lease",
+  "has_hello": true,
+  "text": "{\"t\":\"lease\",\"l\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad lease"
+ },
+ {
+  "name": "bad find (empty)",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"q\":\"\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad find"
+ },
+ {
+  "name": "bad find (q and g)",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"q\":\"a\",\"g\":1}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad find"
+ },
+ {
+  "name": "bad find (long)",
+  "kind": "find",
+  "has_hello": true,
+  "text": "{\"t\":\"find\",\"q\":\"qqqqqqqqqqqqqqqqqqqqqqqqq\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad find"
+ },
+ {
+  "name": "bad quest (no name)",
+  "kind": "quest",
+  "has_hello": true,
+  "text": "{\"t\":\"quest\",\"quest\":{\"data\":{}}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad quest"
+ },
+ {
+  "name": "bad quest (data array)",
+  "kind": "quest",
+  "has_hello": true,
+  "text": "{\"t\":\"quest\",\"quest\":{\"questName\":\"q\",\"data\":[]}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad quest"
+ },
+ {
+  "name": "bad world (array)",
+  "kind": "world",
+  "has_hello": true,
+  "text": "{\"t\":\"world\",\"data\":[]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad world"
+ },
+ {
+  "name": "bad foes",
+  "kind": "foes",
+  "has_hello": true,
+  "text": "{\"t\":\"foes\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad foes"
+ },
+ {
+  "name": "bad hit",
+  "kind": "hit",
+  "has_hello": true,
+  "text": "{\"t\":\"hit\",\"data\":[1]}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad hit"
+ },
+ {
+  "name": "bad act",
+  "kind": "act",
+  "has_hello": true,
+  "text": "{\"t\":\"act\",\"data\":null}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad act"
+ },
+ {
+  "name": "bad own",
+  "kind": "own",
+  "has_hello": true,
+  "text": "{\"t\":\"own\",\"data\":\"x\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad own"
+ },
+ {
+  "name": "bad who",
+  "kind": "who",
+  "has_hello": true,
+  "text": "{\"t\":\"who\",\"id\":\"x\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad who"
+ },
+ {
+  "name": "bad look (frame)",
+  "kind": "look",
+  "has_hello": true,
+  "text": "{\"t\":\"look\",\"look\":5}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad look"
+ },
+ {
+  "name": "bad trade (no data)",
+  "kind": "trade",
+  "has_hello": true,
+  "text": "{\"t\":\"trade\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "bad trade"
+ },
+ {
+  "name": "foes before hello",
+  "kind": "foes",
+  "has_hello": false,
+  "text": "{\"t\":\"foes\",\"data\":{}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "foes before hello"
+ },
+ {
+  "name": "own before hello",
+  "kind": "own",
+  "has_hello": false,
+  "text": "{\"t\":\"own\",\"data\":{}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "own before hello"
+ },
+ {
+  "name": "quest before hello",
+  "kind": "quest",
+  "has_hello": false,
+  "text": "{\"t\":\"quest\",\"data\":{}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "quest before hello"
+ },
+ {
+  "name": "world before hello",
+  "kind": "world",
+  "has_hello": false,
+  "text": "{\"t\":\"world\",\"data\":{}}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "world before hello"
+ },
+ {
+  "name": "hit before hello",
+  "kind": "hit",
+  "has_hello": false,
+  "text": "{\"t\":\"hit\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "hit before hello"
+ },
+ {
+  "name": "act before hello",
+  "kind": "act",
+  "has_hello": false,
+  "text": "{\"t\":\"act\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "act before hello"
+ },
+ {
+  "name": "trade before hello",
+  "kind": "trade",
+  "has_hello": false,
+  "text": "{\"t\":\"trade\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "trade before hello"
+ },
+ {
+  "name": "cast before hello",
+  "kind": "cast",
+  "has_hello": false,
+  "text": "{\"t\":\"cast\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "cast before hello"
+ },
+ {
+  "name": "card before hello",
+  "kind": "card",
+  "has_hello": false,
+  "text": "{\"t\":\"card\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "card before hello"
+ },
+ {
+  "name": "page before hello",
+  "kind": "page",
+  "has_hello": false,
+  "text": "{\"t\":\"page\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "page before hello"
+ },
+ {
+  "name": "duel before hello",
+  "kind": "duel",
+  "has_hello": false,
+  "text": "{\"t\":\"duel\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "duel before hello"
+ },
+ {
+  "name": "vit before hello",
+  "kind": "vit",
+  "has_hello": false,
+  "text": "{\"t\":\"vit\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "vit before hello"
+ },
+ {
+  "name": "wed before hello",
+  "kind": "wed",
+  "has_hello": false,
+  "text": "{\"t\":\"wed\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "wed before hello"
+ },
+ {
+  "name": "wdun before hello",
+  "kind": "wdun",
+  "has_hello": false,
+  "text": "{\"t\":\"wdun\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "wdun before hello"
+ },
+ {
+  "name": "wild before hello",
+  "kind": "wild",
+  "has_hello": false,
+  "text": "{\"t\":\"wild\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "wild before hello"
+ },
+ {
+  "name": "look before hello",
+  "kind": "look",
+  "has_hello": false,
+  "text": "{\"t\":\"look\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "look before hello"
+ },
+ {
+  "name": "park before hello",
+  "kind": "park",
+  "has_hello": false,
+  "text": "{\"t\":\"park\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "park before hello"
+ },
+ {
+  "name": "caravan before hello",
+  "kind": "caravan",
+  "has_hello": false,
+  "text": "{\"t\":\"caravan\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "caravan before hello"
+ },
+ {
+  "name": "gate before hello",
+  "kind": "gate",
+  "has_hello": false,
+  "text": "{\"t\":\"gate\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "gate before hello"
+ },
+ {
+  "name": "siege before hello",
+  "kind": "siege",
+  "has_hello": false,
+  "text": "{\"t\":\"siege\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "siege before hello"
+ },
+ {
+  "name": "arena before hello",
+  "kind": "arena",
+  "has_hello": false,
+  "text": "{\"t\":\"arena\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "arena before hello"
+ },
+ {
+  "name": "raid before hello",
+  "kind": "raid",
+  "has_hello": false,
+  "text": "{\"t\":\"raid\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "raid before hello"
+ },
+ {
+  "name": "sev before hello",
+  "kind": "sev",
+  "has_hello": false,
+  "text": "{\"t\":\"sev\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "sev before hello"
+ },
+ {
+  "name": "serpent before hello",
+  "kind": "serpent",
+  "has_hello": false,
+  "text": "{\"t\":\"serpent\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "serpent before hello"
+ },
+ {
+  "name": "dragon before hello",
+  "kind": "dragon",
+  "has_hello": false,
+  "text": "{\"t\":\"dragon\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "dragon before hello"
+ },
+ {
+  "name": "rite before hello",
+  "kind": "rite",
+  "has_hello": false,
+  "text": "{\"t\":\"rite\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "rite before hello"
+ },
+ {
+  "name": "star before hello",
+  "kind": "star",
+  "has_hello": false,
+  "text": "{\"t\":\"star\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "star before hello"
+ },
+ {
+  "name": "dv before hello",
+  "kind": "dv",
+  "has_hello": false,
+  "text": "{\"t\":\"dv\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "dv before hello"
+ },
+ {
+  "name": "kt before hello",
+  "kind": "kt",
+  "has_hello": false,
+  "text": "{\"t\":\"kt\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "kt before hello"
+ },
+ {
+  "name": "eg before hello",
+  "kind": "eg",
+  "has_hello": false,
+  "text": "{\"t\":\"eg\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "eg before hello"
+ },
+ {
+  "name": "sd before hello",
+  "kind": "sd",
+  "has_hello": false,
+  "text": "{\"t\":\"sd\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "sd before hello"
+ },
+ {
+  "name": "raidtowns before hello",
+  "kind": "raidtowns",
+  "has_hello": false,
+  "text": "{\"t\":\"raidtowns\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "raid towns before hello"
+ },
+ {
+  "name": "ow before hello",
+  "kind": "ow",
+  "has_hello": false,
+  "text": "{\"t\":\"ow\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "ow before hello"
+ },
+ {
+  "name": "grant before hello",
+  "kind": "grant",
+  "has_hello": false,
+  "text": "{\"t\":\"grant\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "grant before hello"
+ },
+ {
+  "name": "gp before hello",
+  "kind": "gp",
+  "has_hello": false,
+  "text": "{\"t\":\"gp\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "gp before hello"
+ },
+ {
+  "name": "lease before hello",
+  "kind": "lease",
+  "has_hello": false,
+  "text": "{\"t\":\"lease\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "lease before hello"
+ },
+ {
+  "name": "pose before hello",
+  "kind": "pose",
+  "has_hello": false,
+  "text": "{\"t\":\"pose\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "pose before hello"
+ },
+ {
+  "name": "chat before hello",
+  "kind": "chat",
+  "has_hello": false,
+  "text": "{\"t\":\"chat\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "chat before hello"
+ },
+ {
+  "name": "holdem before hello",
+  "kind": "holdem",
+  "has_hello": false,
+  "text": "{\"t\":\"holdem\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "holdem before hello"
+ },
+ {
+  "name": "iliac before hello",
+  "kind": "iliac",
+  "has_hello": false,
+  "text": "{\"t\":\"iliac\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "iliac before hello"
+ },
+ {
+  "name": "gambit before hello",
+  "kind": "gambit",
+  "has_hello": false,
+  "text": "{\"t\":\"gambit\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "gambit before hello"
+ },
+ {
+  "name": "roll before hello",
+  "kind": "roll",
+  "has_hello": false,
+  "text": "{\"t\":\"roll\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "roll before hello"
+ },
+ {
+  "name": "say before hello",
+  "kind": "say",
+  "has_hello": false,
+  "text": "{\"t\":\"say\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "say before hello"
+ },
+ {
+  "name": "narrate before hello",
+  "kind": "narrate",
+  "has_hello": false,
+  "text": "{\"t\":\"narrate\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "narrate before hello"
+ },
+ {
+  "name": "stage before hello",
+  "kind": "stage",
+  "has_hello": false,
+  "text": "{\"t\":\"stage\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "stage before hello"
+ },
+ {
+  "name": "mute before hello",
+  "kind": "mute",
+  "has_hello": false,
+  "text": "{\"t\":\"mute\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "mute before hello"
+ },
+ {
+  "name": "ban before hello",
+  "kind": "ban",
+  "has_hello": false,
+  "text": "{\"t\":\"ban\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "ban before hello"
+ },
+ {
+  "name": "renown before hello",
+  "kind": "renown",
+  "has_hello": false,
+  "text": "{\"t\":\"renown\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "renown before hello"
+ },
+ {
+  "name": "guild before hello",
+  "kind": "guild",
+  "has_hello": false,
+  "text": "{\"t\":\"guild\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "guild before hello"
+ },
+ {
+  "name": "guildout before hello",
+  "kind": "guildout",
+  "has_hello": false,
+  "text": "{\"t\":\"guildout\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "guildout before hello"
+ },
+ {
+  "name": "yard before hello",
+  "kind": "yard",
+  "has_hello": false,
+  "text": "{\"t\":\"yard\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "yard before hello"
+ },
+ {
+  "name": "home before hello",
+  "kind": "home",
+  "has_hello": false,
+  "text": "{\"t\":\"home\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "home before hello"
+ },
+ {
+  "name": "stp before hello",
+  "kind": "stp",
+  "has_hello": false,
+  "text": "{\"t\":\"stp\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "stp before hello"
+ },
+ {
+  "name": "find before hello",
+  "kind": "find",
+  "has_hello": false,
+  "text": "{\"t\":\"find\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "find before hello"
+ },
+ {
+  "name": "cfg before hello",
+  "kind": "cfg",
+  "has_hello": false,
+  "text": "{\"t\":\"cfg\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "cfg before hello"
+ },
+ {
+  "name": "social before hello",
+  "kind": "social",
+  "has_hello": false,
+  "text": "{\"t\":\"social\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "social before hello"
+ },
+ {
+  "name": "trav before hello",
+  "kind": "trav",
+  "has_hello": false,
+  "text": "{\"t\":\"trav\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "trav before hello"
+ },
+ {
+  "name": "party before hello",
+  "kind": "party",
+  "has_hello": false,
+  "text": "{\"t\":\"party\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "party before hello"
+ },
+ {
+  "name": "amap before hello",
+  "kind": "amap",
+  "has_hello": false,
+  "text": "{\"t\":\"amap\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "amap before hello"
+ },
+ {
+  "name": "who before hello",
+  "kind": "who",
+  "has_hello": false,
+  "text": "{\"t\":\"who\"}",
+  "source": "hand",
+  "exact": false,
+  "layer": "envelope",
+  "error": "who before hello"
+ }
+]
