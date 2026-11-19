@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "bowwalk": {
@@ -5174,7 +5175,8 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "bracewalk": {
@@ -6724,7 +6726,8 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "charm": {
@@ -11058,7 +11061,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "gunrun": {
@@ -11781,7 +11785,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "gunwalk": {
@@ -17842,7 +17847,8 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18006,7 +18012,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18270,12 +18275,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18439,7 +18446,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18691,12 +18697,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18839,7 +18847,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19092,7 +19099,8 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overpair": {
@@ -19257,7 +19265,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19497,22 +19504,26 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "parry": {
@@ -20999,7 +21010,8 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "pistolrun": {
@@ -21824,7 +21836,8 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "pistolwalk": {
@@ -24482,7 +24495,8 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24646,7 +24660,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -24910,12 +24923,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25079,7 +25094,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25331,12 +25345,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25479,7 +25495,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25732,12 +25747,14 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25900,7 +25917,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26142,17 +26158,20 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "sit": {
@@ -28152,7 +28171,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -28414,17 +28432,20 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28588,7 +28609,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -28840,12 +28860,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "formal_eodoric_plated"
+   "formal_eodoric_plated",
+   "greaves_ebony"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -28988,7 +29010,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -29240,10 +29261,16 @@
   ]
  },
  "thrusthiltwalk": {
-  "174f6097cbf0": []
+  "174f6097cbf0": [
+   "formal_eodoric_plated",
+   "greaves_ebony"
+  ]
  },
  "thrustpair": {
-  "54c82f857786": [],
+  "54c82f857786": [
+   "formal_eodoric_plated",
+   "greaves_ebony"
+  ],
   "8571c14d273e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29380,7 +29407,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -29406,7 +29432,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -29647,13 +29672,22 @@
   ]
  },
  "thrustpairwalk": {
-  "6c2bf6a33c88": []
+  "6c2bf6a33c88": [
+   "formal_eodoric_plated",
+   "greaves_ebony"
+  ]
  },
  "thruststaff": {
-  "6d24887e70bc": []
+  "6d24887e70bc": [
+   "formal_eodoric_plated",
+   "greaves_ebony"
+  ]
  },
  "thruststaffwalk": {
-  "da60e14705ca": []
+  "da60e14705ca": [
+   "formal_eodoric_plated",
+   "greaves_ebony"
+  ]
  },
  "twinguard": {
   "dcb9f5276167": [

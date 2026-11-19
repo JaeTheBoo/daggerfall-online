@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -18257,7 +18262,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "formal_brassiere",
@@ -18568,18 +18572,21 @@
   ],
   "8f6c7e0819a5": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ],
   "6ed93e85a443": [
@@ -18691,7 +18698,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "flail_adamantium",
@@ -19002,6 +19008,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -19104,7 +19111,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "formal_brassiere",
@@ -19404,18 +19410,21 @@
   ],
   "ef2ff904038b": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ],
   "846d5dc1fb1d": [
@@ -19536,7 +19545,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "formal_brassiere",
@@ -19827,18 +19835,21 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -21351,6 +21362,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -22189,6 +22201,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -25011,7 +25024,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "formal_brassiere",
@@ -25322,12 +25334,14 @@
   ],
   "9efcd7cca05c": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_cloak_plated_skirted",
+   "face_silver",
    "fancy_armbands"
   ]
  },
@@ -25379,7 +25393,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -25442,10 +25455,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -25750,10 +25761,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25792,7 +25811,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -25855,10 +25873,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26154,13 +26170,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26197,7 +26225,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -26280,10 +26307,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26570,13 +26595,25 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28445,7 +28482,11 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28493,7 +28534,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -28566,10 +28606,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -28878,10 +28916,18 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28929,7 +28975,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -28992,10 +29037,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -29302,7 +29345,11 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29341,7 +29388,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -29404,10 +29450,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -29703,13 +29747,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29746,7 +29802,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -29829,10 +29884,8 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -30119,13 +30172,21 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "casual_cloak_plated_skirted",
+   "face_silver",
+   "fancy_armbands"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "face_silver"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "face_silver"
+  ]
  },
  "twinguard": {
   "418f17242985": [
