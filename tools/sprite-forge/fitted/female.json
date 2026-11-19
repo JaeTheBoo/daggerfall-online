@@ -30150,7 +30150,10 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_plated_skirted"
+  ]
  },
  "thruststaff": {
   "a3520abe6ef8": []
