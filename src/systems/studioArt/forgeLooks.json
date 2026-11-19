@@ -314483,6 +314483,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunrun",
      "pistolrun",
      "bracerun",
@@ -314497,11 +314499,10 @@
      "mantle",
      "vault",
      "cast",
-     "benchidle",
-     "benchdrive",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "castwalk"
     ],
     "sheath_crossbow_silver_round": [
      "walk",

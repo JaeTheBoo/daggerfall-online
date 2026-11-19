@@ -24643,6 +24643,7 @@
  "sheath_crossbow_silver_kite_bowwalk": {"key":"98989736f8de01c465669fe2","cell":[[77,114],[38,109]]},
  "sheath_crossbow_silver_kite_bracerun": {"key":"ef5bbc041c46267de3115fce","cell":[[143,119],[71,113]]},
  "sheath_crossbow_silver_kite_cast": {"key":"7dbf52b0097d5907e7a3f5e8","cell":[[89,113],[44,109]]},
+ "sheath_crossbow_silver_kite_castwalk": {"key":"b10185a628522254d9cad16f","cell":[[91,115],[45,110]]},
  "sheath_crossbow_silver_kite_climb": {"key":"b35ba5b7c20cea4b3f072d8e","cell":[[61,140],[30,138]]},
  "sheath_crossbow_silver_kite_crouch_idle": {"key":"8352ac6296ae5cc764e7447e","cell":[[87,82],[43,76]]},
  "sheath_crossbow_silver_kite_crouch_walk": {"key":"70c4cc8a419f11d087522ab3","cell":[[87,85],[43,79]]},
