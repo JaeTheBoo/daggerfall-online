@@ -3689,10 +3689,12 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_short_daedric",
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "bowwalk": {
@@ -6843,7 +6845,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "sheath_crossbow_steel_buckler",
+   "slung_shield_buckler_daedric"
   ]
  },
  "charm": {
@@ -18484,7 +18488,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18578,7 +18581,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "over1hwalk": {
@@ -18586,7 +18590,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overhaft": {
@@ -18594,7 +18599,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18922,7 +18929,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -19003,7 +19009,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -19016,7 +19021,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ]
  },
  "overhilt": {
@@ -19325,7 +19332,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -19418,7 +19424,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overhiltwalk": {
@@ -19426,7 +19433,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overpair": {
@@ -19853,7 +19861,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "overstaffwalk": {
@@ -19861,7 +19870,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "parry": {
@@ -21375,7 +21385,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolrun": {
@@ -22215,7 +22226,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolwalk": {
@@ -25254,7 +25266,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25348,7 +25359,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "side1hwalk": {
@@ -25356,7 +25368,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidehaft": {
@@ -25686,7 +25699,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25767,7 +25779,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -25778,7 +25789,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ]
  },
  "sidehaftwalk": {
@@ -25786,7 +25799,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ]
  },
  "sidehilt": {
@@ -26095,7 +26110,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -26188,7 +26202,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidehiltwalk": {
@@ -26196,7 +26211,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidepair": {
@@ -26623,7 +26639,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sidestaffwalk": {
@@ -26631,7 +26648,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "sit": {
@@ -28505,7 +28523,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28843,7 +28862,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -28939,7 +28957,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrusthaft": {
@@ -28947,7 +28966,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29275,7 +29296,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -29356,7 +29376,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -29369,7 +29388,9 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric",
+   "warhammer_mithril"
   ]
  },
  "thrusthilt": {
@@ -29678,7 +29699,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -29771,7 +29791,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrusthiltwalk": {
@@ -29779,7 +29800,8 @@
    "casual_cloak_hooded_skirted",
    "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thrustpair": {
@@ -30203,14 +30225,20 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "casual_cloak_hooded_skirted",
+   "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "casual_cloak_hooded_skirted",
+   "eodoric",
    "greaves_knights",
-   "pauldrons_elven"
+   "pauldrons_elven",
+   "slung_shield_buckler_daedric"
   ]
  },
  "twinguard": {
