@@ -3689,6 +3689,8 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_long_daedric",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -5256,6 +5258,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -6834,6 +6837,8 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "pauldrons",
+   "sheath_bow_short_mithril",
    "short_skirt_drape"
   ]
  },
@@ -11238,6 +11243,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -11973,6 +11979,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -18362,7 +18369,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -18380,7 +18386,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -18563,16 +18568,21 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "pauldrons",
    "short_skirt_drape"
   ],
   "6ed93e85a443": [
@@ -18812,7 +18822,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -18995,6 +19004,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -19215,7 +19225,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -19397,16 +19406,20 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ],
   "846d5dc1fb1d": [
@@ -19639,7 +19652,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -19665,7 +19677,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -19818,16 +19829,20 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -21339,6 +21354,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -22176,6 +22192,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -25108,7 +25125,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -25126,7 +25142,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -25309,11 +25324,15 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -25555,7 +25574,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -25736,11 +25754,13 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -25961,7 +25981,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26143,16 +26162,20 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ],
   "3ecba43b0310": [
@@ -26385,7 +26408,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -26411,7 +26433,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26564,16 +26585,20 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -28445,6 +28470,8 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ],
   "ce0c57aaa06f": [
@@ -28676,7 +28703,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -28694,7 +28720,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -28879,11 +28904,14 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "mace_dwarven",
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "pauldrons",
    "short_skirt_drape"
   ],
   "946d3d094614": [
@@ -29123,7 +29151,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -29306,6 +29333,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
@@ -29526,7 +29554,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -29708,14 +29735,22 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "pauldrons",
    "short_skirt_drape"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "pauldrons",
+   "short_skirt_drape"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "mace_dwarven",
+   "pauldrons",
+   "short_skirt_drape"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29946,7 +29981,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -29972,7 +30006,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -30059,7 +30092,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -30125,13 +30157,23 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "mace_dwarven",
+   "pauldrons",
+   "short_skirt_drape"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "pauldrons",
+   "short_skirt_drape"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "pauldrons",
+   "short_skirt_drape"
+  ]
  },
  "twinguard": {
   "418f17242985": [
