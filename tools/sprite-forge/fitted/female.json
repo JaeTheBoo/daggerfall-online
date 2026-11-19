@@ -3690,7 +3690,9 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "bowwalk": {
@@ -5258,7 +5260,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "bracewalk": {
@@ -6837,7 +6840,11 @@
  "castwalk": {
   "c9f212f442d5": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "sheath_crossbow_elven_round",
+   "sheath_dagger_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "charm": {
@@ -11242,7 +11249,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "gunrun": {
@@ -11978,7 +11986,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "gunwalk": {
@@ -18387,7 +18396,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -18497,7 +18505,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -18568,19 +18575,26 @@
   ],
   "8f6c7e0819a5": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18821,7 +18835,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -18931,7 +18944,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -18986,7 +18998,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -19002,7 +19013,10 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ]
  },
  "overhilt": {
@@ -19224,7 +19238,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -19334,7 +19347,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -19404,19 +19416,24 @@
   ],
   "ef2ff904038b": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19676,7 +19693,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -19827,19 +19843,24 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "parry": {
@@ -21351,7 +21372,9 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22212,9 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "pistolwalk": {
@@ -25141,7 +25166,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -25251,7 +25275,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -25322,13 +25345,17 @@
   ],
   "9efcd7cca05c": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "sidehaft": {
@@ -25571,7 +25598,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -25681,7 +25707,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -25736,7 +25761,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -25750,13 +25774,19 @@
   ],
   "d3b504723ad2": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ]
  },
  "sidehilt": {
@@ -25978,7 +26008,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -26088,7 +26117,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -26158,19 +26186,24 @@
   ],
   "e3f176735051": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26430,7 +26463,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -26581,19 +26613,24 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "sit": {
@@ -28465,7 +28502,9 @@
  "thrust1h": {
   "a9125fbf208c": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28716,7 +28755,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -28826,7 +28864,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -28899,13 +28936,18 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29146,7 +29188,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -29256,7 +29297,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -29311,7 +29351,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -29327,7 +29366,10 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium",
+   "warhammer_daedric"
   ]
  },
  "thrusthilt": {
@@ -29549,7 +29591,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -29659,7 +29700,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -29729,19 +29769,24 @@
   ],
   "b91cf0bd36cd": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30001,7 +30046,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -30152,14 +30196,25 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "breeches",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "pauldrons_dwarven"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "breeches",
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "breeches",
+   "formal_cloak_skirted",
+   "pauldrons_dwarven",
+   "slung_shield_round_adamantium"
+  ]
  },
  "twinguard": {
   "418f17242985": [
