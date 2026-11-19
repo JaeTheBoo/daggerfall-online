@@ -3690,7 +3690,10 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "bowwalk": {
@@ -5258,6 +5261,8 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
@@ -6837,7 +6842,12 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "sheath_crossbow_silver_round",
+   "sheath_dagger_elven",
+   "slung_shield_round_mithril"
   ]
  },
  "charm": {
@@ -11242,6 +11252,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
@@ -11978,6 +11990,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
@@ -18202,7 +18216,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18249,7 +18262,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -18503,7 +18515,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -18568,19 +18579,29 @@
   ],
   "8f6c7e0819a5": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18646,7 +18667,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18683,7 +18703,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -18696,7 +18715,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -18937,7 +18955,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -19002,7 +19019,11 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "overhilt": {
@@ -19059,7 +19080,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19096,7 +19116,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -19340,7 +19359,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -19404,18 +19422,26 @@
   ],
   "ef2ff904038b": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ],
   "846d5dc1fb1d": [
@@ -19471,7 +19497,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19528,7 +19553,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -19827,19 +19851,27 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "parry": {
@@ -21351,7 +21383,10 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "pistolrun": {
@@ -22189,7 +22224,10 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "pistolwalk": {
@@ -24956,7 +24994,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25003,7 +25040,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -25257,7 +25293,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -25322,13 +25357,19 @@
   ],
   "9efcd7cca05c": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidehaft": {
@@ -25396,7 +25437,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25433,7 +25473,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -25446,7 +25485,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -25687,7 +25725,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -25750,13 +25787,21 @@
   ],
   "d3b504723ad2": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidehilt": {
@@ -25813,7 +25858,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25850,7 +25894,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -26094,7 +26137,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -26158,18 +26200,26 @@
   ],
   "e3f176735051": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ],
   "3ecba43b0310": [
@@ -26225,7 +26275,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26282,7 +26331,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -26581,19 +26629,27 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "sit": {
@@ -28465,7 +28521,10 @@
  "thrust1h": {
   "a9125fbf208c": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28531,7 +28590,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -28578,7 +28636,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -28832,7 +28889,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -28899,13 +28955,20 @@
  "thrust1hwalk": {
   "dc4429f43781": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28971,7 +29034,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -29008,7 +29070,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -29021,7 +29082,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -29262,7 +29322,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -29327,7 +29386,11 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "flail_daedric",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "thrusthilt": {
@@ -29384,7 +29447,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -29421,7 +29483,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -29665,7 +29726,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -29729,18 +29789,26 @@
   ],
   "b91cf0bd36cd": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "casual_pants",
-   "formal_cloak_plated"
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ],
   "ba269b067388": [
@@ -29796,7 +29864,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -29853,7 +29920,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -30152,14 +30218,28 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
    "formal_cloak_plated"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "casual_pants",
+   "cuirass_dwarven",
+   "face_hooded_khajiit",
+   "formal_cloak_plated",
+   "slung_shield_round_mithril"
+  ]
  },
  "twinguard": {
   "418f17242985": [
