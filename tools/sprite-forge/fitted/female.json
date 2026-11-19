@@ -3690,9 +3690,11 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "bowwalk": {
@@ -5260,7 +5262,9 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "coif_neck",
-   "kimono_drape"
+   "helm_mages",
+   "kimono_drape",
+   "under_iron"
   ]
  },
  "bracewalk": {
@@ -6839,9 +6843,11 @@
  "castwalk": {
   "c9f212f442d5": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "charm": {
@@ -11246,7 +11252,9 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "coif_neck",
-   "kimono_drape"
+   "helm_mages",
+   "kimono_drape",
+   "under_iron"
   ]
  },
  "gunrun": {
@@ -11982,7 +11990,9 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "coif_neck",
-   "kimono_drape"
+   "helm_mages",
+   "kimono_drape",
+   "under_iron"
   ]
  },
  "gunwalk": {
@@ -18342,7 +18352,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18553,7 +18562,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18570,27 +18578,33 @@
   "8f6c7e0819a5": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18792,7 +18806,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18981,7 +18994,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19010,9 +19022,11 @@
   "4e77f2607e51": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "overhilt": {
@@ -19196,7 +19210,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19396,7 +19409,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19412,25 +19424,31 @@
   ],
   "ef2ff904038b": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19632,7 +19650,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19821,7 +19838,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19839,25 +19855,31 @@
  "overpairwalk": {
   "47a95202ce3c": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ]
  },
  "overstaff": {
   "f6051122d146": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "parry": {
@@ -21369,9 +21391,11 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "pistolrun": {
@@ -22209,9 +22233,11 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "pistolwalk": {
@@ -25114,7 +25140,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25325,7 +25350,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25342,18 +25366,22 @@
   "9efcd7cca05c": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidehaft": {
@@ -25557,7 +25585,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25746,7 +25773,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25773,18 +25799,22 @@
   "d3b504723ad2": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidehilt": {
@@ -25968,7 +25998,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26168,7 +26197,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26184,25 +26212,31 @@
   ],
   "e3f176735051": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26404,7 +26438,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26593,7 +26626,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26611,25 +26643,31 @@
  "sidepairwalk": {
   "9453161c6ca7": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "sit": {
@@ -28502,9 +28540,11 @@
   "a9125fbf208c": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28706,7 +28746,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -28917,7 +28956,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -28936,18 +28974,22 @@
   "dc4429f43781": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29149,7 +29191,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -29338,7 +29379,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -29367,9 +29407,11 @@
   "9edd5e2f12fb": [
    "axe_iron",
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "thrusthilt": {
@@ -29553,7 +29595,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -29753,7 +29794,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -29769,25 +29809,31 @@
   ],
   "b91cf0bd36cd": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29989,7 +30035,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -30178,7 +30223,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -30196,25 +30240,31 @@
  "thrustpairwalk": {
   "40e071e19711": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_iron"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "coif_neck",
+   "helm_mages",
    "kimono_drape",
    "sheath_crossbow_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "under_iron"
   ]
  },
  "twinguard": {
