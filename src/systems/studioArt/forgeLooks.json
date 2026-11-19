@@ -190226,14 +190226,80 @@
        112
       ]
      },
-     "thrust1h": {
+     "side1h": {
       "cell": [
-       99,
+       106,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       60,
+       108
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       103,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       62,
+       108
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       101,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       60,
+       108
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       103,
        113
       ],
       "frames": 9,
       "root": [
-       48,
+       57,
+       109
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       125,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       76,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       127,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       81,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       124,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       78,
        109
       ]
      }
@@ -281561,6 +281627,17 @@
        109
       ]
      },
+     "thrustpairwalk": {
+      "cell": [
+       187,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       113,
+       109
+      ]
+     },
      "twinguard": {
       "cell": [
        105,
@@ -293351,6 +293428,8 @@
      "overpair",
      "sidepair",
      "thrustpair",
+     "overstaff",
+     "sidestaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -293396,12 +293475,23 @@
      "bowwalk",
      "bowrun",
      "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
      "bowshotwalk",
      "castwalk",
      "gunshotwalk",
      "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
      "braceshotwalk",
      "walk_bow",
      "idle_bow",
@@ -307996,7 +308086,8 @@
      "crouch_walk",
      "jump",
      "overpairwalk",
-     "sidepairwalk"
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "mace_iron": [
      "walk",
@@ -315789,6 +315880,7 @@
      "thrustpair",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -315827,8 +315919,10 @@
      "thrusthiltwalk",
      "overpairwalk",
      "sidepairwalk",
+     "thrustpairwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "pistolshotwalk",
@@ -319510,6 +319604,7 @@
      "thrusthilt",
      "overstaff",
      "sidestaff",
+     "thruststaff",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -319547,6 +319642,7 @@
      "thrusthiltwalk",
      "overstaffwalk",
      "sidestaffwalk",
+     "thruststaffwalk",
      "bowshotwalk",
      "castwalk",
      "pistolshotwalk",
@@ -321393,7 +321489,8 @@
      "sidehiltwalk",
      "thrusthiltwalk",
      "overpairwalk",
-     "sidepairwalk"
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "sword_iron_l": [
      "twinguard",
