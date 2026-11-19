@@ -117843,6 +117843,28 @@
        113
       ]
      },
+     "overstaff": {
+      "cell": [
+       151,
+       148
+      ],
+      "frames": 9,
+      "root": [
+       75,
+       142
+      ]
+     },
+     "overstaffwalk": {
+      "cell": [
+       165,
+       152
+      ],
+      "frames": 9,
+      "root": [
+       83,
+       147
+      ]
+     },
      "parry": {
       "cell": [
        210,
@@ -117863,6 +117885,28 @@
       "root": [
        71,
        116
+      ]
+     },
+     "sidestaff": {
+      "cell": [
+       188,
+       131
+      ],
+      "frames": 9,
+      "root": [
+       113,
+       122
+      ]
+     },
+     "sidestaffwalk": {
+      "cell": [
+       153,
+       127
+      ],
+      "frames": 9,
+      "root": [
+       86,
+       122
       ]
      },
      "spell": {
@@ -117896,6 +117940,28 @@
       "root": [
        79,
        110
+      ]
+     },
+     "thruststaff": {
+      "cell": [
+       243,
+       132
+      ],
+      "frames": 9,
+      "root": [
+       144,
+       123
+      ]
+     },
+     "thruststaffwalk": {
+      "cell": [
+       165,
+       127
+      ],
+      "frames": 9,
+      "root": [
+       97,
+       122
       ]
      },
      "walk_staff": {
@@ -162182,10 +162248,16 @@
      "thrust",
      "chop",
      "swing2h",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "run"
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk"
     ],
     "strapless_dress": [
      "walk",

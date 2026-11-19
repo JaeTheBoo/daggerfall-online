@@ -19843,14 +19843,16 @@
   "f6051122d146": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "parry": {
@@ -26605,14 +26607,16 @@
   "a2400fa2c5f5": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "sit": {
@@ -30182,14 +30186,16 @@
   "a3520abe6ef8": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "face_mithril",
    "plain_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "staff_steel"
   ]
  },
  "twinguard": {
