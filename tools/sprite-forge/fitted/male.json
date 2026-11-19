@@ -24937,7 +24937,8 @@
  "sidehaft": {
   "172d6134b0b5": [
    "cuirass_ebony",
-   "eodoric_drape"
+   "eodoric_drape",
+   "flail_steel"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25062,7 +25063,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25353,7 +25353,8 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "cuirass_ebony",
-   "eodoric_drape"
+   "eodoric_drape",
+   "flail_steel"
   ]
  },
  "sidehilt": {
@@ -25761,6 +25762,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ],
   "d5540f8c3f8c": [
@@ -25849,7 +25851,6 @@
    "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
-   "dagger_steel",
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
@@ -26166,6 +26167,7 @@
  "sidepairwalk": {
   "64cefebab717": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ]
  },
@@ -28104,7 +28106,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -28440,19 +28441,22 @@
   ],
   "f604f3d84f54": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "cuirass_ebony",
-   "eodoric_drape"
+   "eodoric_drape",
+   "flail_steel"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28577,7 +28581,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -28868,7 +28871,8 @@
  "thrusthaftwalk": {
   "566368949064": [
    "cuirass_ebony",
-   "eodoric_drape"
+   "eodoric_drape",
+   "flail_steel"
   ]
  },
  "thrusthilt": {
@@ -29276,6 +29280,7 @@
  "thrustpair": {
   "54c82f857786": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ],
   "8571c14d273e": [
@@ -29364,7 +29369,6 @@
    "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
-   "dagger_steel",
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
@@ -29681,6 +29685,7 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "cuirass_ebony",
+   "dagger_steel",
    "eodoric_drape"
   ]
  },

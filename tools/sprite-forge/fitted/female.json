@@ -30225,6 +30225,8 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "casual_cloak_drape",
+   "challenger_straps",
    "greaves_silver",
    "slung_shield_buckler_elven",
    "under_fighters"
@@ -30232,7 +30234,10 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "casual_cloak_drape",
+   "challenger_straps",
    "greaves_silver",
+   "slung_shield_buckler_elven",
    "under_fighters"
   ]
  },
