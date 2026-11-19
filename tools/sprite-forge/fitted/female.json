@@ -28953,7 +28953,8 @@
   "3f9e28a9dfbc": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29349,7 +29350,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -29375,7 +29375,8 @@
   "9edd5e2f12fb": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thrusthilt": {
@@ -29763,7 +29764,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -29777,14 +29777,16 @@
   "b91cf0bd36cd": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thrustpair": {
@@ -29792,7 +29794,8 @@
    "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30186,7 +30189,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -30203,21 +30205,24 @@
    "greaves_steel",
    "mace_dwarven",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "greaves_steel",
    "pauldrons",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_mages"
   ]
  },
  "twinguard": {
