@@ -3638,6 +3638,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -5188,6 +5189,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -6745,6 +6747,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -11086,6 +11089,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -11816,6 +11820,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -17884,6 +17889,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "eb7f144f99a9": [
@@ -18292,7 +18298,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -18312,6 +18317,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -18324,6 +18330,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "ba613f80093f": [
@@ -18710,7 +18717,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -18740,6 +18746,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -18752,6 +18759,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "c6ad72205bf1": [
@@ -19128,7 +19136,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -19148,6 +19155,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -19534,7 +19542,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -19553,6 +19560,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -19566,6 +19574,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -19578,6 +19587,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -19590,6 +19600,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -21084,6 +21095,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -21916,6 +21928,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -24581,6 +24594,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "c27d47649a7a": [
@@ -24989,7 +25003,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -25009,6 +25022,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -25021,6 +25035,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "d02d7ad1c8f4": [
@@ -25407,7 +25422,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -25437,6 +25451,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -25449,6 +25464,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "e414f8b9b042": [
@@ -25825,7 +25841,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -25845,6 +25860,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -25858,6 +25874,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "d5540f8c3f8c": [
@@ -26242,7 +26259,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -26263,6 +26279,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -26275,6 +26292,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -26287,6 +26305,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -28531,7 +28550,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -28549,6 +28567,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -28561,6 +28580,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -28573,6 +28593,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "f411c9010aff": [
@@ -28959,7 +28980,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -28989,6 +29009,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -29001,6 +29022,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "7724d3fa8ddc": [
@@ -29377,7 +29399,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -29397,6 +29418,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -29410,6 +29432,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ],
   "8571c14d273e": [
@@ -29794,7 +29817,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_thieves",
@@ -29815,6 +29837,7 @@
    "sword_adamantium_l",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -29827,6 +29850,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
@@ -29839,6 +29863,7 @@
    "short_tunic",
    "under_chain",
    "under_elven",
+   "under_mithril",
    "under_steel"
   ]
  },
