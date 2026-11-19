@@ -30219,13 +30219,17 @@
  "thruststaff": {
   "a3520abe6ef8": [
    "greaves_ebony",
-   "sheath_dagger_orcish_l"
+   "priest_robes_drape",
+   "sheath_dagger_orcish_l",
+   "shirt_long_long_hem"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
    "greaves_ebony",
-   "sheath_dagger_orcish_l"
+   "priest_robes_drape",
+   "sheath_dagger_orcish_l",
+   "shirt_long_long_hem"
   ]
  },
  "twinguard": {
