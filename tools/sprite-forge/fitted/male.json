@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "dwynnen_surcoat_plated",
-   "pauldrons_brotherhood"
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "bowwalk": {
@@ -6726,7 +6727,9 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "charm": {
@@ -11060,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "gunrun": {
@@ -11783,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "gunwalk": {
@@ -17844,7 +17849,9 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18089,7 +18096,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18192,7 +18198,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18272,12 +18277,16 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18512,7 +18521,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18615,7 +18623,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18693,12 +18700,16 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -18912,7 +18923,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19015,7 +19025,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -19094,7 +19103,9 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "overpair": {
@@ -19350,7 +19361,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19499,22 +19509,30 @@
    "wrap_plated"
   ],
   "a82e72645480": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "parry": {
@@ -21001,7 +21019,9 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "pistolrun": {
@@ -21826,7 +21846,9 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "pistolwalk": {
@@ -24484,7 +24506,9 @@
  },
  "side1h": {
   "5bef58707b14": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24729,7 +24753,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -24832,7 +24855,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -24912,12 +24934,16 @@
  },
  "side1hwalk": {
   "635695872b6d": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25152,7 +25178,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25255,7 +25280,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25333,12 +25357,16 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25552,7 +25580,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25655,7 +25682,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25734,12 +25760,15 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25993,7 +26022,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26144,17 +26172,24 @@
  },
  "sidepairwalk": {
   "64cefebab717": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "sit": {
@@ -28235,7 +28270,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -28338,7 +28372,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -28416,17 +28449,23 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28661,7 +28700,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -28764,7 +28802,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -28842,12 +28879,16 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29061,7 +29102,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -29164,7 +29204,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -29243,12 +29282,15 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29502,7 +29544,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -29653,17 +29694,24 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "dwynnen_surcoat_plated"
+   "dwynnen_surcoat_plated",
+   "pauldrons_brotherhood",
+   "slung_shield_kite_dwarven",
+   "staff_dwarven"
   ]
  },
  "twinguard": {

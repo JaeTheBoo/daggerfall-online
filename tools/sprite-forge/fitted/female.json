@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v"
@@ -5258,6 +5259,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v"
@@ -6838,6 +6840,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v"
@@ -11244,6 +11247,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_adamantium",
    "loincloth_plated",
    "shirt_short_v"
   ]
@@ -11980,6 +11984,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_adamantium",
    "loincloth_plated",
    "shirt_short_v"
   ]
@@ -18161,7 +18166,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -18568,6 +18572,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v",
@@ -18576,6 +18581,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v",
@@ -18584,6 +18590,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v"
@@ -18608,7 +18615,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19006,6 +19012,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_adamantium",
    "loincloth_plated",
    "sheath_dagger_iron_l",
    "shirt_short_v"
@@ -19021,7 +19028,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19297,7 +19303,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -19378,7 +19383,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -19409,20 +19413,29 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19433,7 +19446,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19749,7 +19761,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -19798,7 +19809,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -19832,20 +19842,29 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
   ]
  },
  "parry": {
@@ -21356,7 +21375,9 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ]
  },
@@ -22194,7 +22215,9 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ]
  },
@@ -24918,7 +24941,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -25214,7 +25236,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -25296,7 +25317,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -25327,14 +25347,20 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "sidehaft": {
@@ -25358,7 +25384,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -25644,7 +25669,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -25755,13 +25779,17 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ]
  },
@@ -25775,7 +25803,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -26051,7 +26078,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -26132,7 +26158,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -26163,20 +26188,29 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26187,7 +26221,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -26503,7 +26536,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -26552,7 +26584,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -26586,20 +26617,29 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
   ]
  },
  "sit": {
@@ -28470,8 +28510,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28493,7 +28536,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -28789,7 +28831,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -28871,7 +28912,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -28904,13 +28944,18 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ],
   "946d3d094614": [
@@ -28933,7 +28978,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -29219,7 +29263,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -29332,7 +29375,9 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_adamantium",
    "loincloth_plated",
+   "sheath_dagger_iron_l",
    "shirt_short_v"
   ]
  },
@@ -29346,7 +29391,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -29622,7 +29666,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -29703,7 +29746,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -29734,20 +29776,29 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29758,7 +29809,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -30074,7 +30124,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -30123,7 +30172,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -30157,15 +30205,30 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_adamantium",
    "loincloth_plated",
-   "shirt_short_v"
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "sword_steel"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "boots_adamantium",
+   "loincloth_plated",
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "boots_adamantium",
+   "loincloth_plated",
+   "sheath_dagger_iron_l",
+   "shirt_short_v",
+   "staff_ebony"
+  ]
  },
  "twinguard": {
   "418f17242985": [
