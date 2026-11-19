@@ -29277,12 +29277,15 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_steel_l",
+   "slung_shield_round_steel"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_steel_l"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29608,7 +29611,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -29687,17 +29689,22 @@
  },
  "thrustpairwalk": {
   "6c2bf6a33c88": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_steel_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_steel_l",
+   "slung_shield_round_steel"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
-   "casual_cloak_hooded_plated_skirted"
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_steel_l",
+   "slung_shield_round_steel"
   ]
  },
  "twinguard": {
