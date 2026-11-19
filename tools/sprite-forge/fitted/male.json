@@ -3631,6 +3631,7 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
+   "helm_fighters",
    "loincloth_long_plated"
   ]
  },
@@ -5174,6 +5175,7 @@
  },
  "braceshotwalk": {
   "2b346eca7c09": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -6725,6 +6727,7 @@
  },
  "castwalk": {
   "ceccdf27ef08": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -11060,6 +11063,7 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
+   "helm_fighters",
    "loincloth_long_plated"
   ]
  },
@@ -11783,6 +11787,7 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
+   "helm_fighters",
    "loincloth_long_plated"
   ]
  },
@@ -17844,6 +17849,7 @@
  },
  "over1h": {
   "e1ebcbcd4ca0": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -18040,7 +18046,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -18272,12 +18277,14 @@
  },
  "over1hwalk": {
   "0fe657f1f248": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -18474,7 +18481,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -18694,12 +18700,14 @@
  },
  "overhaftwalk": {
   "6cebad3fe133": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -18875,7 +18883,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -19096,6 +19103,7 @@
  },
  "overhiltwalk": {
   "5b0c80b84f7d": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -19292,7 +19300,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -19501,6 +19508,7 @@
   ],
   "a82e72645480": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -19508,18 +19516,21 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -21008,6 +21019,7 @@
  },
  "pistolreloadwalk": {
   "d790aac13a24": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -21834,6 +21846,7 @@
  },
  "pistolshotwalk": {
   "ece6ff40aedc": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -24493,6 +24506,7 @@
  },
  "side1h": {
   "5bef58707b14": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -24689,7 +24703,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -24921,12 +24934,14 @@
  },
  "side1hwalk": {
   "635695872b6d": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -25123,7 +25138,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -25343,12 +25357,14 @@
  },
  "sidehaftwalk": {
   "aa0d078921c3": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -25524,7 +25540,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -25745,6 +25760,7 @@
  },
  "sidehiltwalk": {
   "21d8efeac32a": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -25752,6 +25768,7 @@
  "sidepair": {
   "54d889cf31c9": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -25946,7 +25963,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -26157,18 +26173,21 @@
  "sidepairwalk": {
   "64cefebab717": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -28201,7 +28220,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -28431,18 +28449,21 @@
    "wrap_plated"
   ],
   "f604f3d84f54": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -28639,7 +28660,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -28859,12 +28879,14 @@
  },
  "thrusthaftwalk": {
   "566368949064": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -29040,7 +29062,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -29261,6 +29282,7 @@
  },
  "thrusthiltwalk": {
   "174f6097cbf0": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
@@ -29268,6 +29290,7 @@
  "thrustpair": {
   "54c82f857786": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ],
@@ -29462,7 +29485,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -29673,18 +29695,21 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "dagger_elven_l",
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
+   "helm_fighters",
    "loincloth_long_plated",
    "scabbard_dagger_silver_l"
   ]

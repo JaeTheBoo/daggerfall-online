@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -18288,7 +18293,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -18567,6 +18571,7 @@
   "8f6c7e0819a5": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -18575,6 +18580,7 @@
   "ded6ce8f83d5": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -18582,6 +18588,7 @@
  "overhaft": {
   "04341cc1f228": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -18736,7 +18743,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19004,6 +19010,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -19139,7 +19146,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19406,6 +19412,7 @@
   ],
   "ef2ff904038b": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -19413,6 +19420,7 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -19422,6 +19430,7 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -19573,7 +19582,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -19833,6 +19841,7 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -19840,6 +19849,7 @@
  "overstaff": {
   "f6051122d146": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -19847,6 +19857,7 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -21360,6 +21371,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -22198,6 +22210,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "strapless_dress"
   ]
  },
@@ -25051,7 +25064,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -25330,6 +25342,7 @@
   "9efcd7cca05c": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -25338,6 +25351,7 @@
   "258d3a70837a": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -25494,7 +25508,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -25760,6 +25773,7 @@
   ],
   "d3b504723ad2": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -25767,6 +25781,7 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -25902,7 +25917,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -26169,6 +26183,7 @@
   ],
   "e3f176735051": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -26176,6 +26191,7 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -26185,6 +26201,7 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -26336,7 +26353,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -26596,6 +26612,7 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -26603,6 +26620,7 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -26610,6 +26628,7 @@
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -28484,6 +28503,7 @@
   "a9125fbf208c": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -28637,7 +28657,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -28918,6 +28937,7 @@
   "dc4429f43781": [
    "casual_dress_plated",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -28925,6 +28945,7 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -29079,7 +29100,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -29347,6 +29367,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -29482,7 +29503,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -29749,6 +29769,7 @@
   ],
   "b91cf0bd36cd": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -29756,6 +29777,7 @@
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "casual_dress_plated",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
@@ -29765,6 +29787,7 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ],
@@ -29916,7 +29939,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -30176,18 +30198,25 @@
    "casual_dress_plated",
    "dagger_adamantium_l",
    "dagger_iron",
+   "gauntlets_orcish",
    "scabbard_dagger_iron",
    "strapless_dress"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "scabbard_dagger_iron"
+   "casual_dress_plated",
+   "gauntlets_orcish",
+   "scabbard_dagger_iron",
+   "strapless_dress"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "scabbard_dagger_iron"
+   "casual_dress_plated",
+   "gauntlets_orcish",
+   "scabbard_dagger_iron",
+   "strapless_dress"
   ]
  },
  "twinguard": {
