@@ -25613,7 +25613,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -25761,13 +25760,15 @@
   ],
   "d3b504723ad2": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidehilt": {
@@ -26020,7 +26021,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -26169,19 +26169,24 @@
   ],
   "e3f176735051": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
+   "dagger_adamantium",
+   "mace_steel_l",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26250,7 +26255,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -26428,7 +26432,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -26472,7 +26475,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -26591,20 +26593,25 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "dagger_adamantium",
+   "mace_steel_l",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "sit": {
@@ -28475,8 +28482,10 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "dagger_adamantium",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28556,7 +28565,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -28758,7 +28766,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -28909,14 +28916,17 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "dagger_adamantium",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29188,7 +29198,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -29338,7 +29347,8 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "thrusthilt": {
@@ -29591,7 +29601,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -29740,19 +29749,24 @@
   ],
   "b91cf0bd36cd": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
+   "dagger_adamantium",
+   "mace_steel_l",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -29821,7 +29835,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -29999,7 +30012,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -30043,7 +30055,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -30162,15 +30173,22 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "dagger_adamantium",
+   "mace_steel_l",
    "mage_robes_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_dagger_adamantium"
   ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "scabbard_dagger_adamantium"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "scabbard_dagger_adamantium"
+  ]
  },
  "twinguard": {
   "418f17242985": [

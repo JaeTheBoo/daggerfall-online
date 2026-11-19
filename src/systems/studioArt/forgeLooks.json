@@ -28557,13 +28557,24 @@
      },
      "sidepair": {
       "cell": [
-       129,
+       130,
        114
       ],
       "frames": 9,
       "root": [
-       78,
+       85,
        110
+      ]
+     },
+     "sidepairwalk": {
+      "cell": [
+       104,
+       128
+      ],
+      "frames": 9,
+      "root": [
+       53,
+       123
       ]
      },
      "slash": {
@@ -28612,23 +28623,45 @@
      },
      "thrust1h": {
       "cell": [
-       131,
+       178,
        113
       ],
       "frames": 9,
       "root": [
-       83,
+       126,
        109
+      ]
+     },
+     "thrust1hwalk": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       78,
+       110
       ]
      },
      "thrustpair": {
       "cell": [
-       122,
+       178,
        114
       ],
       "frames": 9,
       "root": [
-       69,
+       126,
+       110
+      ]
+     },
+     "thrustpairwalk": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 9,
+      "root": [
+       78,
        110
       ]
      },
@@ -86307,23 +86340,34 @@
      },
      "sidepair": {
       "cell": [
-       143,
-       131
-      ],
-      "frames": 9,
-      "root": [
-       83,
-       127
-      ]
-     },
-     "thrustpair": {
-      "cell": [
-       146,
+       138,
        114
       ],
       "frames": 9,
       "root": [
-       91,
+       86,
+       110
+      ]
+     },
+     "sidepairwalk": {
+      "cell": [
+       106,
+       116
+      ],
+      "frames": 9,
+      "root": [
+       55,
+       111
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       149,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       96,
        110
       ]
      },
@@ -96353,6 +96397,30 @@
       "root": [
        49,
        111
+      ]
+     }
+    },
+    "scabbard_dagger_adamantium": {
+     "thrusthaft": {
+      "cell": [
+       91,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       91,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       46,
+       109
       ]
      }
     },
@@ -137211,7 +137279,10 @@
      "jump",
      "over1hwalk",
      "side1hwalk",
-     "overpairwalk"
+     "thrust1hwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "dagger_adamantium_l": [
      "twinguard",
@@ -150083,7 +150154,9 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "overpairwalk"
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "mage_belt": [
      "walk",
@@ -154120,6 +154193,8 @@
      "sidepair",
      "thrustpair",
      "overstaff",
+     "sidestaff",
+     "thruststaff",
      "guard",
      "march",
      "slash",
@@ -154133,10 +154208,19 @@
      "jump",
      "over1hwalk",
      "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
      "overpairwalk",
-     "overstaffwalk"
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk"
     ],
     "scabbard_dagger_adamantium_l": [
      "walk",
@@ -196978,17 +197062,6 @@
        111
       ]
      },
-     "overpair": {
-      "cell": [
-       94,
-       140
-      ],
-      "frames": 9,
-      "root": [
-       53,
-       136
-      ]
-     },
      "run": {
       "cell": [
        98,
@@ -197002,23 +197075,23 @@
      },
      "sidepair": {
       "cell": [
-       115,
-       116
-      ],
-      "frames": 9,
-      "root": [
-       67,
-       112
-      ]
-     },
-     "thrustpair": {
-      "cell": [
-       126,
+       117,
        113
       ],
       "frames": 9,
       "root": [
-       74,
+       71,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       128,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       80,
        109
       ]
      },
@@ -254373,6 +254446,74 @@
       ]
      }
     },
+    "scabbard_dagger_ebony_l": {
+     "sidehaft": {
+      "cell": [
+       85,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       108
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       85,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       108
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       103,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       109
+      ]
+     },
+     "thrusthilt": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       109
+      ]
+     },
+     "thrustpair": {
+      "cell": [
+       102,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       109
+      ]
+     }
+    },
     "scabbard_greatsword": {
      "breathe": {
       "cell": [
@@ -296733,6 +296874,9 @@
      "thrustpair"
     ],
     "dagger_orcish_l": [
+     "overpair",
+     "sidepair",
+     "thrustpair",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -296740,9 +296884,9 @@
      "crouch_idle",
      "crouch_walk",
      "jump",
-     "overpair",
-     "sidepair",
-     "thrustpair"
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk"
     ],
     "dagger_silver": [
      "walk",
@@ -312926,6 +313070,9 @@
      "overpair",
      "sidepair",
      "thrustpair",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -312949,9 +313096,23 @@
      "vault",
      "cast",
      "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
      "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
      "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
      "castwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
      "braceshotwalk"
     ],
     "scabbard_dagger_elven": [
