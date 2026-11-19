@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "evening_gown_drape"
+   "evening_gown_drape",
+   "face_fighters"
   ]
  },
  "bowwalk": {
@@ -5175,6 +5176,7 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -6726,6 +6728,7 @@
  "castwalk": {
   "ceccdf27ef08": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -11060,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "evening_gown_drape"
+   "evening_gown_drape",
+   "face_fighters"
   ]
  },
  "gunrun": {
@@ -11783,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "evening_gown_drape"
+   "evening_gown_drape",
+   "face_fighters"
   ]
  },
  "gunwalk": {
@@ -17845,6 +17850,7 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "eb7f144f99a9": [
@@ -17957,7 +17963,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18273,12 +18278,14 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "ba613f80093f": [
@@ -18381,7 +18388,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18695,12 +18701,14 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "c6ad72205bf1": [
@@ -18792,7 +18800,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19097,6 +19104,7 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -19210,7 +19218,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19501,6 +19508,7 @@
   ],
   "a82e72645480": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ]
@@ -19508,6 +19516,7 @@
  "overpairwalk": {
   "8a4217c812c2": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ]
@@ -19515,12 +19524,14 @@
  "overstaff": {
   "f4d144340e8e": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -21009,6 +21020,7 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -21835,6 +21847,7 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -24494,6 +24507,7 @@
  "side1h": {
   "5bef58707b14": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "c27d47649a7a": [
@@ -24606,7 +24620,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -24922,12 +24935,14 @@
  "side1hwalk": {
   "635695872b6d": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "d02d7ad1c8f4": [
@@ -25030,7 +25045,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25344,12 +25358,14 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "e414f8b9b042": [
@@ -25441,7 +25457,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25746,12 +25761,14 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ],
@@ -25864,7 +25881,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26157,6 +26173,7 @@
  "sidepairwalk": {
   "64cefebab717": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ]
@@ -26164,12 +26181,14 @@
  "sidestaff": {
   "fdba4ec52165": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
@@ -28118,7 +28137,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -28432,18 +28450,21 @@
   ],
   "f604f3d84f54": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "f411c9010aff": [
@@ -28546,7 +28567,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -28860,12 +28880,14 @@
  "thrusthaftwalk": {
   "566368949064": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ],
   "7724d3fa8ddc": [
@@ -28957,7 +28979,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -29262,12 +29283,14 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ],
@@ -29380,7 +29403,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -29673,6 +29695,7 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "evening_gown_drape",
+   "face_fighters",
    "mace_iron_l",
    "scabbard_dagger_daedric_l"
   ]
@@ -29680,12 +29703,14 @@
  "thruststaff": {
   "6d24887e70bc": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "evening_gown_drape",
+   "face_fighters",
    "scabbard_dagger_daedric_l"
   ]
  },

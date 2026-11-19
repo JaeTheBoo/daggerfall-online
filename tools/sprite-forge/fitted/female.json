@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -5258,6 +5259,7 @@
  "braceshotwalk": {
   "031e3dc6e007": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -6837,6 +6839,7 @@
  "castwalk": {
   "c9f212f442d5": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -11242,6 +11245,7 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -11978,6 +11982,7 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -18386,7 +18391,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -18567,6 +18571,7 @@
   "8f6c7e0819a5": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -18575,6 +18580,7 @@
   "ded6ce8f83d5": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -18582,6 +18588,7 @@
  "overhaft": {
   "04341cc1f228": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -18824,7 +18831,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19004,6 +19010,7 @@
  "overhaftwalk": {
   "4e77f2607e51": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -19227,7 +19234,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19406,6 +19412,7 @@
   ],
   "ef2ff904038b": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -19413,6 +19420,7 @@
  "overhiltwalk": {
   "3faccb6dd5ad": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -19422,6 +19430,7 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -19681,7 +19690,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -19833,6 +19841,7 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -19840,6 +19849,7 @@
  "overstaff": {
   "f6051122d146": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -19847,6 +19857,7 @@
  "overstaffwalk": {
   "64547b93c5d2": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -21360,6 +21371,7 @@
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -22198,6 +22210,7 @@
  "pistolshotwalk": {
   "d2a4dbf644be": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "waist_sash"
   ]
  },
@@ -25149,7 +25162,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -25330,6 +25342,7 @@
   "9efcd7cca05c": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -25338,6 +25351,7 @@
   "258d3a70837a": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -25582,7 +25596,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -25760,6 +25773,7 @@
   ],
   "d3b504723ad2": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -25767,6 +25781,7 @@
  "sidehaftwalk": {
   "64b73d1d41d0": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -25990,7 +26005,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -26169,6 +26183,7 @@
   ],
   "e3f176735051": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -26176,6 +26191,7 @@
  "sidehiltwalk": {
   "75470b4f0e86": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -26185,6 +26201,7 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -26444,7 +26461,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -26596,6 +26612,7 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -26603,6 +26620,7 @@
  "sidestaff": {
   "a2400fa2c5f5": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -26610,6 +26628,7 @@
  "sidestaffwalk": {
   "b0e20a91d88e": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -28484,6 +28503,7 @@
   "a9125fbf208c": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -28735,7 +28755,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -28918,6 +28937,7 @@
   "dc4429f43781": [
    "dagger_orcish",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -28925,6 +28945,7 @@
  "thrusthaft": {
   "3f9e28a9dfbc": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -29167,7 +29188,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -29347,6 +29367,7 @@
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -29570,7 +29591,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -29749,6 +29769,7 @@
   ],
   "b91cf0bd36cd": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -29756,6 +29777,7 @@
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
@@ -29765,6 +29787,7 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ],
@@ -30024,7 +30047,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
@@ -30176,18 +30198,25 @@
    "dagger_orcish",
    "mace_elven_l",
    "mage_loincloth_drape",
+   "pauldrons_daedric",
    "scabbard_dagger_orcish",
    "waist_sash"
   ]
  },
  "thruststaff": {
   "a3520abe6ef8": [
-   "scabbard_dagger_orcish"
+   "mage_loincloth_drape",
+   "pauldrons_daedric",
+   "scabbard_dagger_orcish",
+   "waist_sash"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
-   "scabbard_dagger_orcish"
+   "mage_loincloth_drape",
+   "pauldrons_daedric",
+   "scabbard_dagger_orcish",
+   "waist_sash"
   ]
  },
  "twinguard": {
