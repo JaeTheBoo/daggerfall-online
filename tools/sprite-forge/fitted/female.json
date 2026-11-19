@@ -30225,14 +30225,18 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "casual_cloak_short_drape",
    "greaves_elven",
+   "shoes",
    "slung_shield_round_iron",
    "under_knights"
   ]
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "casual_cloak_short_drape",
    "greaves_elven",
+   "shoes",
    "slung_shield_round_iron",
    "under_knights"
   ]
