@@ -3631,7 +3631,8 @@
  },
  "bowshotwalk": {
   "dae28cf5dd2e": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "under_mages"
   ]
  },
  "bowwalk": {
@@ -5175,7 +5176,8 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "bracewalk": {
@@ -6726,7 +6728,8 @@
  "castwalk": {
   "ceccdf27ef08": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "charm": {
@@ -11060,7 +11063,8 @@
  },
  "gunreloadwalk": {
   "0ea8583135b0": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "under_mages"
   ]
  },
  "gunrun": {
@@ -11783,7 +11787,8 @@
  },
  "gunshotwalk": {
   "b4ab389b4439": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "under_mages"
   ]
  },
  "gunwalk": {
@@ -17845,7 +17850,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18257,7 +18263,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18273,13 +18278,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18669,7 +18676,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18695,13 +18701,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19081,7 +19089,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19097,7 +19104,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overpair": {
@@ -19487,7 +19495,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19502,26 +19509,30 @@
   "a82e72645480": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "parry": {
@@ -21009,7 +21020,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "pistolrun": {
@@ -21835,7 +21847,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "pistolwalk": {
@@ -24494,7 +24507,8 @@
  "side1h": {
   "5bef58707b14": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24906,7 +24920,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -24922,13 +24935,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25318,7 +25333,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25344,13 +25358,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25730,7 +25746,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25746,14 +25761,16 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -26141,7 +26158,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26158,19 +26174,22 @@
   "64cefebab717": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "sit": {
@@ -28418,7 +28437,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -28432,19 +28450,22 @@
   ],
   "f604f3d84f54": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28834,7 +28855,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -28860,13 +28880,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29246,7 +29268,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -29262,14 +29283,16 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29657,7 +29680,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -29674,19 +29696,22 @@
   "6c2bf6a33c88": [
    "dagger_iron_l",
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "loincloth_plated",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_mages"
   ]
  },
  "twinguard": {
