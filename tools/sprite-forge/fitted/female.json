@@ -3689,6 +3689,9 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "bow_long_iron",
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -5256,6 +5259,8 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -6834,7 +6839,10 @@
  },
  "castwalk": {
   "c9f212f442d5": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "charm": {
@@ -11238,6 +11246,8 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -11973,6 +11983,8 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -18254,7 +18266,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18322,7 +18333,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -18362,7 +18372,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -18563,16 +18572,24 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "overhaft": {
   "04341cc1f228": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ],
   "6ed93e85a443": [
@@ -18686,7 +18703,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -18764,7 +18780,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -18995,6 +19010,8 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -19099,7 +19116,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19167,7 +19183,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -19397,17 +19412,24 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19529,7 +19551,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19597,7 +19618,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -19640,7 +19660,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -19818,16 +19837,23 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "overstaff": {
   "f6051122d146": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -21339,6 +21365,8 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -22176,6 +22204,8 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -25000,7 +25030,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25068,7 +25097,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -25108,7 +25136,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -25309,12 +25336,18 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "side1hwalk": {
   "258d3a70837a": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "sidehaft": {
@@ -25429,7 +25462,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -25507,7 +25539,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -25736,11 +25767,15 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -25845,7 +25880,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25913,7 +25947,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -26143,17 +26176,24 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26275,7 +26315,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -26343,7 +26382,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -26386,7 +26424,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -26564,16 +26601,23 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -28445,7 +28489,10 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28568,7 +28615,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -28636,7 +28682,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -28676,7 +28721,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -28879,11 +28923,16 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "long_skirt_plated"
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ],
   "946d3d094614": [
@@ -28997,7 +29046,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -29075,7 +29123,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -29306,6 +29353,8 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
@@ -29410,7 +29459,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -29478,7 +29526,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -29708,14 +29755,25 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "face_steel",
+   "helm",
    "long_skirt_plated"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "face_steel",
+   "helm",
+   "long_skirt_plated"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29836,7 +29894,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -29904,7 +29961,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -29938,7 +29994,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -29948,7 +30003,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -30125,13 +30179,26 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "face_steel",
+   "helm",
+   "long_skirt_plated",
+   "mace_ebony"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "face_steel",
+   "helm",
+   "long_skirt_plated"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "face_steel",
+   "helm",
+   "long_skirt_plated"
+  ]
  },
  "twinguard": {
   "418f17242985": [
