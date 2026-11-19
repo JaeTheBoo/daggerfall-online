@@ -3632,7 +3632,8 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "bowwalk": {
@@ -6727,7 +6728,9 @@
  "castwalk": {
   "ceccdf27ef08": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sheath_bow_long_silver",
+   "slung_shield_buckler_orcish"
   ]
  },
  "charm": {
@@ -17848,7 +17851,8 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "eb7f144f99a9": [
    "anticlere_surcoat",
@@ -18189,7 +18193,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -18276,13 +18279,15 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "ba613f80093f": [
    "anticlere_surcoat",
@@ -18613,7 +18618,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -18698,13 +18702,15 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "c6ad72205bf1": [
    "anticlere_surcoat",
@@ -19014,7 +19020,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -19100,7 +19105,8 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overpair": {
@@ -19517,13 +19523,15 @@
  "overstaff": {
   "f4d144340e8e": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "parry": {
@@ -21011,7 +21019,8 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "pistolrun": {
@@ -21837,7 +21846,8 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "pistolwalk": {
@@ -24496,7 +24506,8 @@
  "side1h": {
   "5bef58707b14": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "c27d47649a7a": [
    "anticlere_surcoat",
@@ -24837,7 +24848,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -24924,13 +24934,15 @@
  "side1hwalk": {
   "635695872b6d": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "d02d7ad1c8f4": [
    "anticlere_surcoat",
@@ -25261,7 +25273,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -25346,13 +25357,15 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "e414f8b9b042": [
    "anticlere_surcoat",
@@ -25662,7 +25675,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -25748,7 +25760,8 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidepair": {
@@ -26165,13 +26178,15 @@
  "sidestaff": {
   "fdba4ec52165": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "sit": {
@@ -28348,7 +28363,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -28433,19 +28447,22 @@
   ],
   "f604f3d84f54": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "f411c9010aff": [
    "anticlere_surcoat",
@@ -28776,7 +28793,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -28861,13 +28877,15 @@
  "thrusthaftwalk": {
   "566368949064": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ],
   "7724d3fa8ddc": [
    "anticlere_surcoat",
@@ -29177,7 +29195,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -29263,7 +29280,8 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thrustpair": {
@@ -29680,13 +29698,15 @@
  "thruststaff": {
   "6d24887e70bc": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "face_khajiit",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "slung_shield_buckler_orcish"
   ]
  },
  "twinguard": {

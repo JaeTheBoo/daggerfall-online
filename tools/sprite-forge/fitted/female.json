@@ -3689,6 +3689,7 @@
  },
  "bowshotwalk": {
   "c59c772f4648": [
+   "boots_thieves",
    "crossbow_iron",
    "gauntlets_chain",
    "hair_braid_plated",
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -6839,6 +6841,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -11247,6 +11250,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated"
   ]
@@ -11983,6 +11987,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated"
   ]
@@ -18181,7 +18186,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -18571,6 +18575,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -18579,6 +18584,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -18587,6 +18593,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -18629,7 +18636,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19009,6 +19015,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -19042,7 +19049,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19411,6 +19417,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -19419,6 +19426,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -19427,6 +19435,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -19457,7 +19466,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -19838,6 +19846,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -19845,6 +19854,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -19853,6 +19863,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -21367,6 +21378,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -22207,6 +22219,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -24950,7 +24963,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25340,6 +25352,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -25348,6 +25361,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -25392,7 +25406,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -25770,6 +25783,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -25778,6 +25792,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -25811,7 +25826,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -26180,6 +26194,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -26188,6 +26203,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -26196,6 +26212,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -26226,7 +26243,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -26607,6 +26623,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -26614,6 +26631,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -26622,6 +26640,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -28496,6 +28515,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -28538,7 +28558,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -28930,6 +28949,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -28938,6 +28958,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -28980,7 +29001,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -29360,6 +29380,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -29393,7 +29414,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -29762,6 +29782,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -29770,6 +29791,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -29778,6 +29800,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -29808,7 +29831,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -30189,6 +30211,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l"
@@ -30196,6 +30219,7 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
@@ -30204,6 +30228,7 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "boots_thieves",
    "gauntlets_chain",
    "hair_braid_plated",
    "scabbard_dagger_orcish_l",
