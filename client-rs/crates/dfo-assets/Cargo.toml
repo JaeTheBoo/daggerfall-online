@@ -1,0 +1,11 @@
+[package]
+name = "dfo-assets"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "ARENA2 file readers ported from src/formats, matched to the JS readers by conformance/assets.fixture.mjs."
+
+[dependencies]
+
+[dev-dependencies]
+serde_json.workspace = true

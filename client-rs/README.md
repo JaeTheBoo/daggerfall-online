@@ -16,3 +16,13 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+
+## ARENA2 readers and the renderer (second track)
+
+- `crates/dfo-assets`: ARENA2 readers ported from `src/formats`. `conformance/assets.fixture.mjs` runs each
+  `conformance/assets/*.mjs` part against real ARENA2 data (`sh tools/fetch-data.sh`, or set `ARENA2_PATH`) and writes
+  `fixtures/assets/*.json` (names, sizes and hashes only; not committed, as they come from the game's data). The Rust
+  tests skip without ARENA2.
+- `crates/dfo-render`: the wgpu renderer. Tests render offscreen; in a container without a GPU install lavapipe
+  (`apt-get install mesa-vulkan-drivers`).
+- `crates/dfo-app`: the desktop window.

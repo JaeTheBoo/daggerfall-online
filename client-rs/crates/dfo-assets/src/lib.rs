@@ -1,0 +1,29 @@
+//! ARENA2 file readers, ported from `src/formats` (the JS readers stay the source of truth).
+//!
+//! Every reader works on immutable byte slices, as the JS ones do; nothing here touches the disk except
+//! [`arena2_path`], which tests use to find the game data (never committed to the repo).
+
+pub mod bsa;
+pub mod cstr;
+
+/// Where the ARENA2 folder is: `ARENA2_PATH`, else `/home/claude/dfdata/arena2` (what `tools/fetch-data.sh` writes).
+/// Returns `None` when neither exists, so data tests can skip instead of fail.
+pub fn arena2_path() -> Option<std::path::PathBuf> {
+    let p = std::env::var_os("ARENA2_PATH")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| "/home/claude/dfdata/arena2".into());
+    p.is_dir().then_some(p)
+}
+
+/// A reader's error: the JS readers throw an `Error` with a message; so do these.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormatError(pub String);
+
+impl std::fmt::Display for FormatError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for FormatError {}
+
+pub type Result<T> = std::result::Result<T, FormatError>;
