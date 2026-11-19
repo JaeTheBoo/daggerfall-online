@@ -3691,7 +3691,8 @@
   "c59c772f4648": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "bowwalk": {
@@ -5260,7 +5261,8 @@
   "031e3dc6e007": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ]
  },
  "bracewalk": {
@@ -6843,7 +6845,8 @@
    "scabbard_dagger_iron_l",
    "sheath_crossbow_steel_tower",
    "sheath_staff_elven",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "charm": {
@@ -11248,7 +11251,8 @@
  "gunreloadwalk": {
   "75d71d2fed2d": [
    "gauntlets_leather",
-   "hair_long_cloaked"
+   "hair_long_cloaked",
+   "under_daedric"
   ]
  },
  "gunrun": {
@@ -11984,7 +11988,8 @@
  "gunshotwalk": {
   "ad493a83522c": [
    "gauntlets_leather",
-   "hair_long_cloaked"
+   "hair_long_cloaked",
+   "under_daedric"
   ]
  },
  "gunwalk": {
@@ -18551,7 +18556,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -18574,7 +18578,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "over1hwalk": {
@@ -18582,7 +18587,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "overhaft": {
@@ -18590,7 +18596,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ],
   "6ed93e85a443": [
    "anticlere_surcoat",
@@ -18977,7 +18984,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19012,7 +19018,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "overhilt": {
@@ -19391,7 +19398,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19414,7 +19420,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "overhiltwalk": {
@@ -19422,14 +19429,16 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "overpair": {
   "02fa662b0db9": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
@@ -19816,7 +19825,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19840,7 +19848,8 @@
   "47a95202ce3c": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ]
  },
  "overstaff": {
@@ -19848,7 +19857,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "overstaffwalk": {
@@ -19856,7 +19866,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "parry": {
@@ -21370,7 +21381,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "pistolrun": {
@@ -22210,7 +22222,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "pistolwalk": {
@@ -25320,7 +25333,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -25343,7 +25355,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "side1hwalk": {
@@ -25351,7 +25364,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidehaft": {
@@ -25740,7 +25754,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -25773,7 +25786,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidehaftwalk": {
@@ -25781,7 +25795,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidehilt": {
@@ -26160,7 +26175,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -26183,7 +26197,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidehiltwalk": {
@@ -26191,14 +26206,16 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26585,7 +26602,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -26609,7 +26625,8 @@
   "9453161c6ca7": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ]
  },
  "sidestaff": {
@@ -26617,7 +26634,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sidestaffwalk": {
@@ -26625,7 +26643,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "sit": {
@@ -28499,7 +28518,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28908,7 +28928,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -28933,7 +28952,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "thrusthaft": {
@@ -28941,7 +28961,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -29328,7 +29349,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -29363,7 +29383,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "thrusthilt": {
@@ -29742,7 +29763,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -29765,7 +29785,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "thrusthiltwalk": {
@@ -29773,14 +29794,16 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "thrustpair": {
   "39919256afd2": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ],
   "ba269b067388": [
    "anticlere_surcoat",
@@ -30167,7 +30190,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -30191,7 +30213,8 @@
   "40e071e19711": [
    "gauntlets_leather",
    "hair_long_cloaked",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "under_daedric"
   ]
  },
  "thruststaff": {
@@ -30199,7 +30222,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "thruststaffwalk": {
@@ -30207,7 +30231,8 @@
    "gauntlets_leather",
    "hair_long_cloaked",
    "scabbard_dagger_iron_l",
-   "slung_shield_kite_daedric"
+   "slung_shield_kite_daedric",
+   "under_daedric"
   ]
  },
  "twinguard": {
