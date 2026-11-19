@@ -3688,7 +3688,10 @@
   ]
  },
  "bowshotwalk": {
-  "c59c772f4648": []
+  "c59c772f4648": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "bowwalk": {
   "7a31f275bae1": [
@@ -5253,7 +5256,10 @@
   ]
  },
  "braceshotwalk": {
-  "031e3dc6e007": []
+  "031e3dc6e007": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "bracewalk": {
   "dec83d7d4d7a": [
@@ -6829,7 +6835,10 @@
   ]
  },
  "castwalk": {
-  "c9f212f442d5": []
+  "c9f212f442d5": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "charm": {
   "7e662d8e95cb": [
@@ -11231,7 +11240,10 @@
   ]
  },
  "gunreloadwalk": {
-  "75d71d2fed2d": []
+  "75d71d2fed2d": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "gunrun": {
   "9c0b72d67fb4": [
@@ -11964,7 +11976,10 @@
   ]
  },
  "gunshotwalk": {
-  "ad493a83522c": []
+  "ad493a83522c": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "gunwalk": {
   "fc84dd37a837": [
@@ -18309,7 +18324,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -18322,7 +18336,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -18553,13 +18566,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8f6c7e0819a5": []
+  "8f6c7e0819a5": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "over1hwalk": {
-  "ded6ce8f83d5": []
+  "ded6ce8f83d5": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overhaft": {
-  "04341cc1f228": [],
+  "04341cc1f228": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "6ed93e85a443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18746,7 +18768,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -18759,7 +18780,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -18980,7 +19000,10 @@
   ]
  },
  "overhaftwalk": {
-  "4e77f2607e51": []
+  "4e77f2607e51": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overhilt": {
   "ab75e977bfd0": [
@@ -19148,7 +19171,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -19161,7 +19183,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -19381,13 +19402,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef2ff904038b": []
+  "ef2ff904038b": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overhiltwalk": {
-  "3faccb6dd5ad": []
+  "3faccb6dd5ad": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overpair": {
-  "02fa662b0db9": [],
+  "02fa662b0db9": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "846d5dc1fb1d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19573,7 +19603,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -19586,7 +19615,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -19797,13 +19825,22 @@
   ]
  },
  "overpairwalk": {
-  "47a95202ce3c": []
+  "47a95202ce3c": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overstaff": {
-  "f6051122d146": []
+  "f6051122d146": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "overstaffwalk": {
-  "64547b93c5d2": []
+  "64547b93c5d2": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "parry": {
   "b1616d17b971": [
@@ -21312,7 +21349,10 @@
   ]
  },
  "pistolreloadwalk": {
-  "d7cdf8761ba2": []
+  "d7cdf8761ba2": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "pistolrun": {
   "8e1e5db8dc53": [
@@ -22147,7 +22187,10 @@
   ]
  },
  "pistolshotwalk": {
-  "d2a4dbf644be": []
+  "d2a4dbf644be": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "pistolwalk": {
   "0ead43c310d6": [
@@ -25035,7 +25078,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -25048,7 +25090,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -25279,10 +25320,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9efcd7cca05c": []
+  "9efcd7cca05c": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "side1hwalk": {
-  "258d3a70837a": []
+  "258d3a70837a": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidehaft": {
   "4e226b5880a9": [
@@ -25471,7 +25518,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -25484,7 +25530,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -25703,10 +25748,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d3b504723ad2": []
+  "d3b504723ad2": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidehaftwalk": {
-  "64b73d1d41d0": []
+  "64b73d1d41d0": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidehilt": {
   "4dcc8a5189fc": [
@@ -25874,7 +25925,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -25887,7 +25937,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -26107,13 +26156,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e3f176735051": []
+  "e3f176735051": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidehiltwalk": {
-  "75470b4f0e86": []
+  "75470b4f0e86": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidepair": {
-  "34a7991f1a95": [],
+  "34a7991f1a95": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "3ecba43b0310": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26299,7 +26357,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -26312,7 +26369,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -26523,13 +26579,22 @@
   ]
  },
  "sidepairwalk": {
-  "9453161c6ca7": []
+  "9453161c6ca7": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidestaff": {
-  "a2400fa2c5f5": []
+  "a2400fa2c5f5": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sidestaffwalk": {
-  "b0e20a91d88e": []
+  "b0e20a91d88e": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "sit": {
   "ad3aa06048e5": []
@@ -28398,7 +28463,10 @@
   ]
  },
  "thrust1h": {
-  "a9125fbf208c": [],
+  "a9125fbf208c": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -28585,7 +28653,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -28598,7 +28665,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -28831,10 +28897,16 @@
   ]
  },
  "thrust1hwalk": {
-  "dc4429f43781": []
+  "dc4429f43781": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thrusthaft": {
-  "3f9e28a9dfbc": [],
+  "3f9e28a9dfbc": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "946d3d094614": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29021,7 +29093,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -29034,7 +29105,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -29255,7 +29325,10 @@
   ]
  },
  "thrusthaftwalk": {
-  "9edd5e2f12fb": []
+  "9edd5e2f12fb": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thrusthilt": {
   "148c78b8c301": [
@@ -29423,7 +29496,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -29436,7 +29508,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -29656,13 +29727,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b91cf0bd36cd": []
+  "b91cf0bd36cd": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29848,7 +29928,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -29861,7 +29940,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_horned",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -30072,13 +30150,22 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "hair_tails_cloaked",
+   "helm_iron"
+  ]
  },
  "twinguard": {
   "418f17242985": [
