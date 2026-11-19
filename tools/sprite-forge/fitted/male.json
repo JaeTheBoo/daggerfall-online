@@ -3632,8 +3632,12 @@
  "bowshotwalk": {
   "dae28cf5dd2e": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -5178,8 +5182,12 @@
  "braceshotwalk": {
   "2b346eca7c09": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -6731,8 +6739,12 @@
  "castwalk": {
   "ceccdf27ef08": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -11068,8 +11080,12 @@
  "gunreloadwalk": {
   "0ea8583135b0": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -11794,8 +11810,12 @@
  "gunshotwalk": {
   "b4ab389b4439": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -17858,8 +17878,12 @@
  "over1h": {
   "e1ebcbcd4ca0": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "eb7f144f99a9": [
@@ -18021,11 +18045,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18034,7 +18056,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -18099,7 +18120,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -18286,16 +18306,24 @@
  "over1hwalk": {
   "0fe657f1f248": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "overhaft": {
   "07214498c4bf": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "ba613f80093f": [
@@ -18457,11 +18485,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18470,7 +18496,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -18525,7 +18550,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -18710,16 +18734,24 @@
  "overhaftwalk": {
   "6cebad3fe133": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "overhilt": {
   "4e7924254ee5": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "c6ad72205bf1": [
@@ -18860,11 +18892,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18873,7 +18903,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -18928,7 +18957,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -19114,8 +19142,12 @@
  "overhiltwalk": {
   "5b0c80b84f7d": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -19278,11 +19310,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19291,7 +19321,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -19366,7 +19395,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -19471,7 +19499,6 @@
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
-   "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
@@ -19519,32 +19546,50 @@
   ],
   "a82e72645480": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ]
  },
  "overpairwalk": {
   "8a4217c812c2": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ]
  },
  "overstaff": {
   "f4d144340e8e": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "overstaffwalk": {
   "9839a9be8b66": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -21033,8 +21078,12 @@
  "pistolreloadwalk": {
   "d790aac13a24": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -21861,8 +21910,12 @@
  "pistolshotwalk": {
   "ece6ff40aedc": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -24522,8 +24575,12 @@
  "side1h": {
   "5bef58707b14": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "c27d47649a7a": [
@@ -24685,11 +24742,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24698,7 +24753,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -24763,7 +24817,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -24950,16 +25003,24 @@
  "side1hwalk": {
   "635695872b6d": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "sidehaft": {
   "172d6134b0b5": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "d02d7ad1c8f4": [
@@ -25121,11 +25182,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25134,7 +25193,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -25189,7 +25247,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -25374,16 +25431,24 @@
  "sidehaftwalk": {
   "aa0d078921c3": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "sidehilt": {
   "bb678d9f62a5": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "e414f8b9b042": [
@@ -25524,11 +25589,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25537,7 +25600,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -25592,7 +25654,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -25778,17 +25839,26 @@
  "sidehiltwalk": {
   "21d8efeac32a": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "sidepair": {
   "54d889cf31c9": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ],
   "d5540f8c3f8c": [
    "anticlere_surcoat",
@@ -25948,11 +26018,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25961,7 +26029,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -26036,7 +26103,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -26141,7 +26207,6 @@
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
-   "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
@@ -26191,24 +26256,37 @@
  "sidepairwalk": {
   "64cefebab717": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ]
  },
  "sidestaff": {
   "fdba4ec52165": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "sidestaffwalk": {
   "c5940ce61f1d": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
@@ -28206,11 +28284,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -28219,7 +28295,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -28284,7 +28359,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -28469,24 +28543,36 @@
   ],
   "f604f3d84f54": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "thrust1hwalk": {
   "8a4c48404967": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "thrusthaft": {
   "673a0ee670a5": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "f411c9010aff": [
@@ -28648,11 +28734,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -28661,7 +28745,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -28716,7 +28799,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -28901,16 +28983,24 @@
  "thrusthaftwalk": {
   "566368949064": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "thrusthilt": {
   "1813c97ca08e": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ],
   "7724d3fa8ddc": [
@@ -29051,11 +29141,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -29064,7 +29152,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -29119,7 +29206,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -29305,17 +29391,26 @@
  "thrusthiltwalk": {
   "174f6097cbf0": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "thrustpair": {
   "54c82f857786": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ],
   "8571c14d273e": [
    "anticlere_surcoat",
@@ -29475,11 +29570,9 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -29488,7 +29581,6 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
@@ -29563,7 +29655,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -29668,7 +29759,6 @@
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
-   "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
@@ -29718,24 +29808,37 @@
  "thrustpairwalk": {
   "6c2bf6a33c88": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
-   "shirt_short_deep"
+   "mail",
+   "shirt_short_deep",
+   "sword_dwarven_l"
   ]
  },
  "thruststaff": {
   "6d24887e70bc": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },
  "thruststaffwalk": {
   "da60e14705ca": [
    "armbands",
+   "greaves_chain",
+   "greaves_elven",
+   "greaves_steel",
    "khajiit_suit",
    "mage_gloves",
+   "mail",
    "shirt_short_deep"
   ]
  },

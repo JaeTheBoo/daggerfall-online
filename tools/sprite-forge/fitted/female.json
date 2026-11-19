@@ -25372,7 +25372,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "back_plate",
    "belt",
    "bodice",
@@ -25569,7 +25568,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -25653,7 +25651,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -25698,7 +25695,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25775,12 +25771,20 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehilt": {
@@ -25975,7 +25979,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26059,7 +26062,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -26104,7 +26106,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -26182,17 +26183,26 @@
    "wrap_plated"
   ],
   "e3f176735051": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidepair": {
   "34a7991f1a95": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "sword_ebony_l"
   ],
   "3ecba43b0310": [
    "anticlere_surcoat",
@@ -26405,7 +26415,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26509,7 +26518,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -26555,7 +26563,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -26603,17 +26610,26 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "sword_ebony_l"
   ]
  },
  "sidestaff": {
   "a2400fa2c5f5": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sit": {
@@ -28484,7 +28500,11 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ],
   "ce0c57aaa06f": [
    "anticlere_surcoat",
@@ -28501,7 +28521,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "back_plate",
    "belt",
    "bodice",
@@ -28698,7 +28717,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -28792,7 +28810,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -28837,7 +28854,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -28918,12 +28934,20 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ],
   "946d3d094614": [
    "anticlere_surcoat",
@@ -28940,7 +28964,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "back_plate",
    "belt",
    "bodice",
@@ -29137,7 +29160,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -29221,7 +29243,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -29266,7 +29287,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -29345,7 +29365,11 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
-   "kimono_plated"
+   "axe_steel",
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthilt": {
@@ -29540,7 +29564,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -29624,7 +29647,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -29669,7 +29691,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -29747,14 +29768,27 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
-   "kimono_plated"
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
   ]
  },
  "thrusthiltwalk": {
-  "28ceeb9a1c99": []
+  "28ceeb9a1c99": [
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "thrustpair": {
-  "39919256afd2": [],
+  "39919256afd2": [
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "sword_ebony_l"
+  ],
   "ba269b067388": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -29966,8 +30000,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -30071,7 +30103,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -30117,7 +30148,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -30164,13 +30194,28 @@
   ]
  },
  "thrustpairwalk": {
-  "40e071e19711": []
+  "40e071e19711": [
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "sword_ebony_l"
+  ]
  },
  "thruststaff": {
-  "a3520abe6ef8": []
+  "a3520abe6ef8": [
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "thruststaffwalk": {
-  "dbdc37e5f6f1": []
+  "dbdc37e5f6f1": [
+   "kimono_plated",
+   "leggings",
+   "sheath_crossbow_elven",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "twinguard": {
   "418f17242985": [
