@@ -27754,6 +27754,39 @@
        136
       ]
      },
+     "over1h": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       113
+      ]
+     },
+     "overpair": {
+      "cell": [
+       85,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       45,
+       117
+      ]
+     },
+     "overstaff": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       44,
+       108
+      ]
+     },
      "pistolreload": {
       "cell": [
        64,
@@ -27765,58 +27798,91 @@
        111
       ]
      },
-     "sidepair": {
+     "side1h": {
       "cell": [
-       98,
-       114
+       108,
+       113
       ],
       "frames": 9,
       "root": [
-       53,
-       110
+       64,
+       109
       ]
      },
-     "thrust1h": {
+     "sidehaft": {
       "cell": [
        105,
        113
       ],
       "frames": 9,
       "root": [
-       52,
+       65,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       105,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       65,
+       109
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       109,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       64,
+       110
+      ]
+     },
+     "thrust1h": {
+      "cell": [
+       141,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       93,
        109
       ]
      },
      "thrusthaft": {
       "cell": [
-       90,
+       133,
        113
       ],
       "frames": 9,
       "root": [
-       45,
+       88,
        109
       ]
      },
      "thrusthilt": {
       "cell": [
-       90,
+       133,
        113
       ],
       "frames": 9,
       "root": [
-       45,
+       88,
        109
       ]
      },
      "thrustpair": {
       "cell": [
-       94,
+       140,
        114
       ],
       "frames": 9,
       "root": [
-       47,
+       93,
        110
       ]
      },
@@ -136240,9 +136306,9 @@
     "cuirass_fighters": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "walk_staff",
      "attack_staff",
@@ -136257,6 +136323,21 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "overstaff",
+     "sidestaff",
+     "thruststaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -136271,23 +136352,24 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -136296,29 +136378,38 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "thrusthiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "thrustpairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "thruststaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "braceshotwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "cuirass_iron": [
      "walk",

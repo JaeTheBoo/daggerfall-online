@@ -3690,6 +3690,7 @@
  "bowshotwalk": {
   "c59c772f4648": [
    "bow_long_iron",
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -5259,6 +5260,7 @@
  },
  "braceshotwalk": {
   "031e3dc6e007": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -6839,6 +6841,7 @@
  },
  "castwalk": {
   "c9f212f442d5": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -11246,6 +11249,7 @@
  },
  "gunreloadwalk": {
   "75d71d2fed2d": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -11983,6 +11987,7 @@
  },
  "gunshotwalk": {
   "ad493a83522c": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -18213,7 +18218,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -18572,6 +18576,7 @@
    "wrap_plated"
   ],
   "8f6c7e0819a5": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -18580,6 +18585,7 @@
  },
  "over1hwalk": {
   "ded6ce8f83d5": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -18588,6 +18594,7 @@
  },
  "overhaft": {
   "04341cc1f228": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -18660,7 +18667,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19010,6 +19016,7 @@
  },
  "overhaftwalk": {
   "4e77f2607e51": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -19073,7 +19080,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19412,6 +19418,7 @@
    "wrap_plated"
   ],
   "ef2ff904038b": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -19419,6 +19426,7 @@
  },
  "overhiltwalk": {
   "3faccb6dd5ad": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -19426,6 +19434,7 @@
  },
  "overpair": {
   "02fa662b0db9": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -19488,7 +19497,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19837,6 +19845,7 @@
  },
  "overpairwalk": {
   "47a95202ce3c": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -19845,6 +19854,7 @@
  },
  "overstaff": {
   "f6051122d146": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -19852,6 +19862,7 @@
  },
  "overstaffwalk": {
   "64547b93c5d2": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -21365,6 +21376,7 @@
  },
  "pistolreloadwalk": {
   "d7cdf8761ba2": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -22204,6 +22216,7 @@
  },
  "pistolshotwalk": {
   "d2a4dbf644be": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -24977,7 +24990,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -25336,6 +25348,7 @@
    "wrap_plated"
   ],
   "9efcd7cca05c": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -25344,6 +25357,7 @@
  },
  "side1hwalk": {
   "258d3a70837a": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -25419,7 +25433,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -25767,6 +25780,7 @@
    "wrap_plated"
   ],
   "d3b504723ad2": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -25774,6 +25788,7 @@
  },
  "sidehaftwalk": {
   "64b73d1d41d0": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -25837,7 +25852,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -26176,6 +26190,7 @@
    "wrap_plated"
   ],
   "e3f176735051": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -26183,6 +26198,7 @@
  },
  "sidehiltwalk": {
   "75470b4f0e86": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -26190,6 +26206,7 @@
  },
  "sidepair": {
   "34a7991f1a95": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -26252,7 +26269,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -26601,6 +26617,7 @@
  },
  "sidepairwalk": {
   "9453161c6ca7": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -26609,6 +26626,7 @@
  },
  "sidestaff": {
   "a2400fa2c5f5": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -26616,6 +26634,7 @@
  },
  "sidestaffwalk": {
   "b0e20a91d88e": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -28489,6 +28508,7 @@
  },
  "thrust1h": {
   "a9125fbf208c": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -28562,7 +28582,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -28923,6 +28942,7 @@
  },
  "thrust1hwalk": {
   "dc4429f43781": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -28931,6 +28951,7 @@
  },
  "thrusthaft": {
   "3f9e28a9dfbc": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -29003,7 +29024,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -29353,6 +29373,7 @@
  },
  "thrusthaftwalk": {
   "9edd5e2f12fb": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -29416,7 +29437,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -29755,6 +29775,7 @@
    "wrap_plated"
   ],
   "b91cf0bd36cd": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -29762,6 +29783,7 @@
  },
  "thrusthiltwalk": {
   "28ceeb9a1c99": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -29769,6 +29791,7 @@
  },
  "thrustpair": {
   "39919256afd2": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -29831,7 +29854,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -30180,6 +30202,7 @@
  },
  "thrustpairwalk": {
   "40e071e19711": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated",
@@ -30188,6 +30211,7 @@
  },
  "thruststaff": {
   "a3520abe6ef8": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
@@ -30195,6 +30219,7 @@
  },
  "thruststaffwalk": {
   "dbdc37e5f6f1": [
+   "cuirass_fighters",
    "face_steel",
    "helm",
    "long_skirt_plated"
