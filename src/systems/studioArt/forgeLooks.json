@@ -45768,6 +45768,72 @@
        110
       ]
      },
+     "overhaft": {
+      "cell": [
+       94,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       117
+      ]
+     },
+     "overhaftwalk": {
+      "cell": [
+       93,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "overhilt": {
+      "cell": [
+       99,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       49,
+       117
+      ]
+     },
+     "overhiltwalk": {
+      "cell": [
+       97,
+       117
+      ],
+      "frames": 9,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "overpair": {
+      "cell": [
+       90,
+       121
+      ],
+      "frames": 9,
+      "root": [
+       48,
+       117
+      ]
+     },
+     "overstaff": {
+      "cell": [
+       99,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       106
+      ]
+     },
      "parry_bow": {
       "cell": [
        98,
@@ -95462,6 +95528,17 @@
        110
       ]
      },
+     "bowshotwalk": {
+      "cell": [
+       115,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       111
+      ]
+     },
      "bowwalk": {
       "cell": [
        75,
@@ -95671,10 +95748,21 @@
        111
       ]
      },
+     "over1h": {
+      "cell": [
+       87,
+       119
+      ],
+      "frames": 9,
+      "root": [
+       42,
+       113
+      ]
+     },
      "overhaft": {
       "cell": [
-       81,
-       122
+       85,
+       123
       ],
       "frames": 9,
       "root": [
@@ -95684,8 +95772,8 @@
      },
      "overhilt": {
       "cell": [
-       81,
-       122
+       85,
+       123
       ],
       "frames": 9,
       "root": [
@@ -95695,8 +95783,8 @@
      },
      "overpair": {
       "cell": [
-       79,
-       122
+       84,
+       123
       ],
       "frames": 9,
       "root": [
@@ -140589,53 +140677,6 @@
      "thrust",
      "chop",
      "swing2h",
-     "play_lute",
-     "play_flute",
-     "play_recorder",
-     "play_tambourine",
-     "guard",
-     "march",
-     "slash",
-     "block",
-     "twinguard",
-     "twinmarch",
-     "twinslash",
-     "gunready",
-     "gunwalk",
-     "gunshot",
-     "gunreload",
-     "pistolready",
-     "pistolwalk",
-     "pistolshot",
-     "pistolreload",
-     "braceready",
-     "bracewalk",
-     "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
-     "crouch_idle",
-     "crouch_walk",
-     "jump",
-     "hang",
-     "shimmy",
-     "climb",
-     "mantle",
-     "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
      "over1h",
      "side1h",
      "thrust1h",
@@ -140648,9 +140689,66 @@
      "overpair",
      "sidepair",
      "thrustpair",
+     "overstaff",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "benchidle",
+     "benchdrive",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
+     "crouch_idle",
+     "crouch_walk",
+     "jump",
+     "hang",
+     "shimmy",
+     "climb",
+     "mantle",
+     "vault",
+     "cast",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "overhaftwalk",
+     "overhiltwalk",
+     "overpairwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "braceshotwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "formal_cloak_hooded_drape": [
      "walk",
@@ -153475,6 +153573,19 @@
      "thrust",
      "chop",
      "swing2h",
+     "over1h",
+     "side1h",
+     "thrust1h",
+     "overhaft",
+     "sidehaft",
+     "thrusthaft",
+     "overhilt",
+     "sidehilt",
+     "thrusthilt",
+     "overpair",
+     "sidepair",
+     "thrustpair",
+     "overstaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -153489,6 +153600,8 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "benchidle",
+     "benchdrive",
      "kneel",
      "beg",
      "lean_cane",
@@ -153506,19 +153619,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -153527,29 +153639,25 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun",
-     "benchidle",
-     "benchdrive",
-     "over1h",
-     "side1h",
-     "thrust1h",
-     "overhaft",
-     "sidehaft",
-     "thrusthaft",
-     "overhilt",
-     "sidehilt",
-     "thrusthilt",
-     "overpair",
-     "sidepair",
-     "thrustpair",
      "bowready",
      "bowwalk",
-     "bowrun"
+     "bowrun",
+     "over1hwalk",
+     "overhaftwalk",
+     "overhiltwalk",
+     "overpairwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "braceshotwalk",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "sash": [
      "walk",
@@ -186063,17 +186171,6 @@
        109
       ]
      },
-     "overpair": {
-      "cell": [
-       82,
-       123
-      ],
-      "frames": 9,
-      "root": [
-       41,
-       119
-      ]
-     },
      "play_recorder": {
       "cell": [
        60,
@@ -186085,10 +186182,65 @@
        112
       ]
      },
-     "thrust1h": {
+     "side1h": {
       "cell": [
-       106,
+       108,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       62,
+       108
+      ]
+     },
+     "sidehaft": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "sidehaftwalk": {
+      "cell": [
+       97,
+       114
+      ],
+      "frames": 9,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "sidehilt": {
+      "cell": [
+       98,
+       112
+      ],
+      "frames": 9,
+      "root": [
+       57,
+       108
+      ]
+     },
+     "sidepair": {
+      "cell": [
+       102,
        113
+      ],
+      "frames": 9,
+      "root": [
+       56,
+       109
+      ]
+     },
+     "sidestaffwalk": {
+      "cell": [
+       97,
+       114
       ],
       "frames": 9,
       "root": [
@@ -186096,25 +186248,36 @@
        109
       ]
      },
-     "thrusthaft": {
+     "thrust1h": {
       "cell": [
-       92,
+       122,
        113
       ],
       "frames": 9,
       "root": [
-       45,
+       73,
+       109
+      ]
+     },
+     "thrusthaft": {
+      "cell": [
+       121,
+       113
+      ],
+      "frames": 9,
+      "root": [
+       75,
        109
       ]
      },
      "thrusthilt": {
       "cell": [
-       93,
+       118,
        113
       ],
       "frames": 9,
       "root": [
-       45,
+       72,
        109
       ]
      },
@@ -292430,6 +292593,8 @@
      "overpair",
      "sidepair",
      "thrustpair",
+     "overstaff",
+     "sidestaff",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -292474,6 +292639,25 @@
      "bowready",
      "bowwalk",
      "bowrun",
+     "over1hwalk",
+     "side1hwalk",
+     "thrust1hwalk",
+     "overhaftwalk",
+     "sidehaftwalk",
+     "thrusthaftwalk",
+     "overhiltwalk",
+     "sidehiltwalk",
+     "overpairwalk",
+     "sidepairwalk",
+     "overstaffwalk",
+     "sidestaffwalk",
+     "bowshotwalk",
+     "castwalk",
+     "gunshotwalk",
+     "gunreloadwalk",
+     "pistolshotwalk",
+     "pistolreloadwalk",
+     "braceshotwalk",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
