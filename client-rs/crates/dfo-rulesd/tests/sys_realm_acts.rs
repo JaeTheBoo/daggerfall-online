@@ -75,8 +75,15 @@ fn realm_acts() {
             let r = portal_acts::portal_buy_rule(&rules, &seat(&a, &args[1]), &mut items, &a, &stone);
             json!([answer(r), items.into_iter().map(|i| Value::Object(i.0)).collect::<Vec<_>>()])
         }
-        "court_arrest" => answer(court_acts::court_arrest(&args[0])),
-        "court_plea" => answer(court_acts::court_plea(&args[0])),
+        "court_arrest" | "court_plea" => {
+            let mut e = args[0].clone();
+            let r = if name == "court_arrest" {
+                court_acts::court_arrest(&mut e, &args[1])
+            } else {
+                court_acts::court_plea(&mut e, &args[1])
+            };
+            json!([answer(r), e])
+        }
         "summon" | "donate" | "rentRoom" => {
             let mut e = args[0].clone();
             let a = &args[1];

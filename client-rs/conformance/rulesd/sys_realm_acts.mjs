@@ -53,8 +53,21 @@ for (const at of [undefined, 'hall', 'town', 'nowhere']) for (const [n, items] o
 // courtActs.js: the client's run (no place reader)
 setActPlaces(null);
 const R = 'ab'.repeat(32);
-for (const a of [{}, { lh: 1, at: 'x', r: R }, { lh: 1, at: '', r: R }, { lh: 1, at: 'x', r: R, t: { n: 0 } }, { lh: 1, at: 'x', r: R, c: 1, cs: 'y' }, { lh: 1, at: 'x', r: R, w: 1 }, { lh: 0, at: 'x', r: R }])
-  for (const k of ['arrest', 'plea']) add(`court_${k}`, [a], COURT_RULES[k]({ regionConditions: [] }, { ...a, p: 0 }));
+// the home's book is laid on the sheet before the refusal (lawActs.js bookOnSheet): the pardons, penances and warnings,
+// and each banishment the home keeps past the world's minute
+const TRIAL = { n: 0, c: 1, s: 'x', y: 2, f: 100, d: 3, fr: -5 };
+const BOOK = { pd: { 2: 1, 17: 3 }, pn: { 5: 2 }, wr: { 0: 4 }, bn: { 0: 9000, 2: 50, 3: 9000, 1: 9000 }, wn: 100 };
+const SHEETS = [
+  () => ({ regionConditions: [] }),
+  () => ({ regionConditions: [{ severePunishmentFlags: 2 }, null, { severePunishmentFlags: 0 }, {}], standing: { pardons: { 9: 1 }, challengeAt: 4 } }),
+];
+for (const a of [{}, { lh: 1, at: 'x', r: R }, { lh: 1, at: '', r: R }, { lh: 1, at: 'x', r: R, t: { n: 0 } }, { lh: 1, at: 'x', r: R, c: 1, cs: 'y' }, { lh: 1, at: 'x', r: R, w: 1 }, { lh: 0, at: 'x', r: R },
+  { lh: 1, at: 'x', r: R, ...BOOK }, { lh: 1, at: 'x', r: R, t: TRIAL, ...BOOK }, { lh: 1, at: 'x', r: R, t: TRIAL, ...BOOK, p: 7 }, { lh: 1, at: 'x', r: R, t: TRIAL, ...BOOK, wn: undefined }])
+  for (const sheet of SHEETS) for (const k of ['arrest', 'plea']) {
+    const e = sheet();
+    const act = { p: 0, ...a };
+    add(`court_${k}`, [clone(e), act], [COURT_RULES[k](e, act), e]);
+  }
 
 // serviceActs.js SERVICE_RULES
 setActPlaces((room) => PLACES[room] ?? null);
