@@ -8,6 +8,7 @@
 // ---- systems B: the rest of src/systems ----
 pub mod absorption;
 pub mod books_data;
+pub mod clothing_standing;
 pub mod come_sail_away;
 pub mod decor;
 pub mod deep_water;

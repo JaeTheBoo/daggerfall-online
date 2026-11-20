@@ -26,6 +26,8 @@ dfo-seats = { path = "../dfo-seats" }
 dfo-travel = { path = "../dfo-travel" }
 # the boats' hull prices, builds and yard stores (comeSailAwayHulls.js, navalShips.js, navalYard.js)
 dfo-sea = { path = "../dfo-sea" }
+# a garment's dress class (clothingStanding.js dressClassOf, in its rarity ladder)
+dfo-loot = { path = "../dfo-loot" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

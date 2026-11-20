@@ -812,6 +812,7 @@ dependencies = [
  "dfo-assets",
  "dfo-intent",
  "dfo-items",
+ "dfo-loot",
  "dfo-motor",
  "dfo-sea",
  "dfo-seats",
