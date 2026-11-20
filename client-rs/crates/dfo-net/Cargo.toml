@@ -16,6 +16,8 @@ dfo-loot = { path = "../dfo-loot" }
 dfo-realm = { path = "../dfo-realm" }
 # graphemes, as Intl.Segmenter cuts a bubble (hud_events.rs)
 unicode-segmentation = "1"
+# the chat window's state types, which the chat book fills (chat_log.rs)
+dfo-ui-social = { path = "../dfo-ui-social" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 indexmap = "2"
 regex = "1"

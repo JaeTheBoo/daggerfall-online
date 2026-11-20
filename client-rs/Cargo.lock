@@ -720,6 +720,7 @@ dependencies = [
  "dfo-loot",
  "dfo-realm",
  "dfo-travel",
+ "dfo-ui-social",
  "dfo-wire",
  "futures-util",
  "indexmap",

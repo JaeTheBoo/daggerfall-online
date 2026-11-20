@@ -12,6 +12,7 @@ pub mod account;
 pub mod account_io;
 pub mod account_routes;
 pub mod backoff;
+pub mod chat_log;
 pub mod gate;
 pub mod gs;
 pub mod gs_hosts;

@@ -3,6 +3,7 @@
 //! motor's input (which the game server replays and corrects), and every act (attack, use, cast, rest...) is queued
 //! for the game layer to ask the server about. Nothing here decides an outcome.
 
+use crate::chat_log::{ChatLog, Said};
 use crate::gs::MotorReport;
 use crate::gs_hosts::vitals::Vitals;
 use crate::hud_events::{self, AcquireWatch};
@@ -31,6 +32,8 @@ pub struct NetWorld {
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The chat's book: the chat window's state (`Feed::chat`).
+    pub chat: ChatLog,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -136,12 +139,21 @@ impl NetWorld {
         if !wall_ms.is_finite() {
             return;
         }
+        self.chat.set_now(wall_ms);
         let now = self.sky.at(wall_ms, self.view.climate);
         self.view.minute = now.minute;
         self.view.season = now.season;
         self.view.winter = Some(now.season == 3);
         self.view.weather = now.weather.to_string();
         self.view.weather_style = Some(now.style);
+    }
+
+    /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
+    /// kept on `tab`, and a bubble over somebody else.
+    pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
+        self.chat.set_now(now);
+        self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
+        self.chat.push(tab, &Said::of_relay(line), false);
     }
 
     /// The player's sheet as the game holds it; the open door stays on it.
@@ -208,6 +220,10 @@ impl NetWorld {
                     self.events.push(Event::Notice(said));
                 }
                 self.events.extend(hud_events::said_of(&hud_events::chat_line(line)));
+                // the presence room's lines are the Local tab's, a party's or a guild's their own
+                let tab = line.get("ch").and_then(|v| v.as_str()).filter(|c| matches!(*c, "party" | "guild"));
+                let tab = tab.unwrap_or("local");
+                self.chat.push(tab, &Said::of_relay(line), false);
             }
             relay::Event::Clock(offset) => self.sky.heard_clock(*offset),
             _ => {}

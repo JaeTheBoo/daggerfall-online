@@ -6,7 +6,7 @@ use dfo_intent::{Event, LootArrival, Pickup, WorldSource};
 use dfo_items::rri::Rri;
 use dfo_items::{Item, ItemRules};
 use dfo_loot::rarity::Ladder;
-use dfo_net::hud_events::{self, AcquireWatch};
+use dfo_net::hud_events::AcquireWatch;
 use dfo_net::intent::NetWorld;
 use dfo_net::relay;
 use serde_json::{json, Value};
