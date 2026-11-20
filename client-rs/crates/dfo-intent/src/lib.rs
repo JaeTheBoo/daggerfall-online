@@ -49,6 +49,7 @@ pub fn world_pixel_ok(v: i32) -> bool {
 /// worldGrid.js worldPixelKey: one whole number for every pixel of the world's grid, unlike MapsFile's
 /// `y * 1000 + x`, which only the Bay's own pixels keep apart.
 pub fn world_pixel_key(px: i32, py: i32) -> u32 {
+    debug_assert!(world_pixel_ok(px) && world_pixel_ok(py), "({px}, {py}) is off the world's grid");
     let side = 2 * WORLD_PIXEL_SPAN;
     ((py + WORLD_PIXEL_SPAN) * side + (px + WORLD_PIXEL_SPAN)) as u32
 }
@@ -226,7 +227,7 @@ mod tests {
     fn a_pixel_keys_one_place_anywhere_in_tamriel() {
         // worldGrid.js: past the Bay two pixels a thousand apart share MapsFile's y * 1000 + x, never a world key.
         assert_ne!(world_pixel_key(-5, 250), world_pixel_key(995, 249));
-        assert_eq!(world_pixel_key(-WORLD_PIXEL_SPAN, -WORLD_PIXEL_SPAN), 0);
+        assert_eq!(world_pixel_key(1 - WORLD_PIXEL_SPAN, 1 - WORLD_PIXEL_SPAN), (2 * WORLD_PIXEL_SPAN + 1) as u32);
         assert_eq!(world_pixel_key(0, 0), (WORLD_PIXEL_SPAN * 2 * WORLD_PIXEL_SPAN + WORLD_PIXEL_SPAN) as u32);
         let at = |px, py| Place::Exterior { px, py, region: String::new(), location: String::new() };
         assert_eq!(at(-862, 300).pixel(), Some((-862, 300)), "past the Bay");

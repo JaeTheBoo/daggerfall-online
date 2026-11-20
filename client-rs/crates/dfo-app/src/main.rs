@@ -224,11 +224,14 @@ impl App {
             self.args.ground,
             config.width as f32 / config.height as f32,
         );
-        client.frame(&gpu, 0.0)?;
         let intro = match dfo_assets::arena2_path() {
             Some(a) if !self.args.no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
             _ => None,
         };
+        // Behind the splash the first place loads at its first frame after it, not before it shows.
+        if intro.is_none() {
+            client.frame(&gpu, 0.0)?;
+        }
         Ok(Shown { window, surface, config, gpu, client, intro, skip: false, grabbed: false, last: Instant::now() })
     }
 }
@@ -258,14 +261,16 @@ impl Shown {
         let now = Instant::now();
         let dt = (now - self.last).as_secs_f64();
         self.last = now;
-        match &mut self.intro {
-            Some(intro) => {
-                self.client.audio.advance(dt);
-                if !intro.frame(&self.gpu, std::mem::take(&mut self.skip)) {
-                    self.intro = None;
-                }
+        if let Some(intro) = &mut self.intro {
+            // A stall is not a leap here either: late audio blocks would all start at once.
+            self.client.audio.advance(dt.min(client::MAX_DT));
+            if !intro.frame(&self.gpu, std::mem::take(&mut self.skip)) {
+                self.intro = None;
             }
-            None => self.client.frame(&self.gpu, dt)?,
+        }
+        // The world's frame runs from the splash's last frame on, so it is never drawn unloaded.
+        if self.intro.is_none() {
+            self.client.frame(&self.gpu, dt)?;
         }
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,

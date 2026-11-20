@@ -165,10 +165,10 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
             let kind = if b.place == dfo_scene::Place::Dungeon { Kind::Dungeon } else { Kind::Exterior };
             Ok(Loaded::from_built(b, kind))
         }
-        Place::Exterior { .. } | Place::Dungeon { .. } => match (place.pixel(), bay_row(arena2, place)?) {
-            (_, Some(loc)) => load_bay(arena2, &loc, place, ground),
-            (Some((px, py)), None) if !in_bay(px, py) => load_past_bay(arena2, place, (px, py), ground),
-            _ => Err(format!("no place stands at {place:?}")),
+        Place::Exterior { .. } | Place::Dungeon { .. } => match (bay_row(arena2, place)?, place.pixel()) {
+            (Some(loc), _) => load_bay(arena2, &loc, place, ground),
+            (None, Some(pixel)) => load_off_row(arena2, place, pixel, ground),
+            (None, None) => Err(format!("no place stands at {place:?}")),
         },
         Place::Interior { block, record } => {
             Ok(Loaded::from_built(dfo_scene::load_interior(arena2, block, *record as usize)?, Kind::Interior))
@@ -176,8 +176,8 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
     }
 }
 
-/// The Bay's own location for a place of the world: the MAPS.BSA row on its pixel, the first as the game's location
-/// index keeps one a pixel. None past the Bay.
+/// The Bay's own location for a place of the world: the MAPS.BSA row on its pixel (a dungeon's own kind first, else
+/// the first, as the game's location index keeps one a pixel). None past the Bay or on a pixel with no row.
 fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
     let (Place::Exterior { region, location, .. } | Place::Dungeon { region, location, .. }) = place else {
         return Ok(None);
@@ -187,22 +187,31 @@ fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
     }
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    if let Some((px, py)) = place.pixel() {
-        let key = world_pixel_key(px, py);
-        for r in 0..maps.region_count() {
-            let Ok(reg) = maps.region(r) else { continue };
-            let on = reg.map_table.iter().position(|e| {
-                let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
-                world_pixel_key(x, y) == key
-            });
-            if let Some(l) = on {
+    let Some((px, py)) = place.pixel() else {
+        // BAY-OWN: a place with no world pixel (the viewer's `Region/Location`) is the Bay's by its names.
+        return self::location(&maps, region, location).map(Some);
+    };
+    let key = world_pixel_key(px, py);
+    let kind = match place {
+        Place::Dungeon { kind, .. } => Some(*kind as u32),
+        _ => None,
+    };
+    let mut first = None;
+    for r in 0..maps.region_count() {
+        let Ok(reg) = maps.region(r) else { continue };
+        for (l, e) in reg.map_table.iter().enumerate() {
+            let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
+            if world_pixel_key(x, y) != key {
+                continue;
+            }
+            if kind.is_none_or(|k| k == e.location_type) {
                 return maps.location_in(&reg, r, l).map(Some).map_err(|e| e.0);
             }
+            first = first.or(Some((r, l)));
         }
     }
-    // BAY-OWN: a place with no world pixel, or none of the game's rows on it (the viewer's `Region/Location`), is
-    // the Bay's by its names.
-    self::location(&maps, region, location).map(Some)
+    let Some((r, l)) = first else { return Ok(None) };
+    maps.location_in(&maps.region(r).map_err(|e| e.0)?, r, l).map(Some).map_err(|e| e.0)
 }
 
 /// A place on the Bay: its town on its ground, or its dungeon at the online world's size (dungeonLocationFor's online
@@ -226,18 +235,21 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     Ok(town)
 }
 
-/// A place past the Bay: a dungeon is the lair of its kind on its pixel's lair cell, an exterior its pixel's bare
-/// ground.
+/// A pixel the game's rows leave empty: an exterior is its bare ground, anywhere; a dungeon past the Bay is the lair of
+/// its kind on the pixel's lair cell (lairs stand past the Bay only, tamrielPlacesHost.js lairAt).
 // shortcut: a capital's, an Arena place's or the countryside's town and dungeon past the Bay are not laid out here
 // (tamrielPlacesHost.js); only the lairs and the bare ground are. Add them when dfo-scene ports those builders.
-fn load_past_bay(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
+fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
+    if matches!(place, Place::Dungeon { .. }) && in_bay(px, py) {
+        return Err(format!("no dungeon on the Bay's pixel ({px}, {py})"));
+    }
     let g = Ground::open(arena2, (px, py))?;
     if let Place::Dungeon { kind, .. } = place {
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
     if !ground {
-        return Err("a place past the Bay has no town blocks to stand alone: give its ground".into());
+        return Err("a pixel with no town has no blocks to stand alone: give its ground".into());
     }
     let half = (TERRAIN_SIZE / 2.0) as f32;
     let mut out = Loaded {
@@ -431,5 +443,18 @@ mod tests {
         assert_eq!((e.kind, e.scene.meshes.len()), (Kind::Exterior, 25));
         assert!(e.ground.is_some() && e.sky_base.is_some() && e.entry.eye[1] > 0.0);
         assert!(load(&a, &out, false).is_err());
+    }
+
+    #[test]
+    fn a_bay_pixel_with_no_town_is_bare_ground_not_a_name() {
+        let Some(a) = arena2() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            return;
+        }
+        let empty = || (String::new(), String::new());
+        let ((region, location), (r2, l2)) = (empty(), empty());
+        let wild = load(&a, &Place::Exterior { px: 500, py: 200, region, location }, true).unwrap();
+        assert_eq!((wild.kind, wild.scene.meshes.len()), (Kind::Exterior, 25));
+        assert!(load(&a, &Place::Dungeon { px: 500, py: 200, kind: 7, region: r2, location: l2 }, false).is_err());
     }
 }
