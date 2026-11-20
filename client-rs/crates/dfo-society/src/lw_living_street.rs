@@ -365,13 +365,15 @@ impl LivingTown {
             }
         }
         for list in from.values_mut() {
-            list.sort_by(|a, b| {
-                let d = a.t0 - b.t0;
-                if d != 0.0 && !d.is_nan() {
-                    crate::town_js::order(d)
-                } else {
-                    text_order(&a.id, &b.id)
-                }
+            dfo_js::sort_by(list, |a, b| {
+                ({
+                    let d = a.t0 - b.t0;
+                    if d != 0.0 && !d.is_nan() {
+                        crate::town_js::order(d)
+                    } else {
+                        text_order(&a.id, &b.id)
+                    }
+                }) as i8 as f64
             });
         }
         let other = beside_day(self.departures.take(), day);
@@ -621,13 +623,15 @@ impl LivingTown {
             }
         }
         if !pending.is_empty() {
-            pending.sort_by(|a, b| {
-                let d = a.1 - b.1;
-                if d != 0.0 && !d.is_nan() {
-                    crate::town_js::order(d)
-                } else {
-                    text_order(&a.0.id, &b.0.id)
-                }
+            dfo_js::sort_by(&mut pending, |a, b| {
+                ({
+                    let d = a.1 - b.1;
+                    if d != 0.0 && !d.is_nan() {
+                        crate::town_js::order(d)
+                    } else {
+                        text_order(&a.0.id, &b.0.id)
+                    }
+                }) as i8 as f64
             });
             self.paths.set_budget(if self.standing() { ARRIVAL_PATHS_PER_FRAME } else { CENSUS_PATHS });
             for (res, near) in &pending {
@@ -797,13 +801,15 @@ impl LivingTown {
             self.alone_at.insert(id.clone(), *h);
         }
         for (k, spot, mut who) in at {
-            who.sort_by(|a, b| {
-                let d = a.1 - b.1;
-                if d != 0.0 && !d.is_nan() {
-                    crate::town_js::order(d)
-                } else {
-                    text_order(&a.0, &b.0)
-                }
+            dfo_js::sort_by(&mut who, |a, b| {
+                ({
+                    let d = a.1 - b.1;
+                    if d != 0.0 && !d.is_nan() {
+                        crate::town_js::order(d)
+                    } else {
+                        text_order(&a.0, &b.0)
+                    }
+                }) as i8 as f64
             });
             let ids: Vec<String> = who.into_iter().map(|w| w.0).collect();
             let taken = self.circled.get(&k).cloned().unwrap_or_default();
@@ -1043,13 +1049,15 @@ impl LivingTown {
             if !in_way.is_empty() {
                 want = cur;
                 let mut sides = DODGE_SIDES;
-                sides.sort_by(|a, b| {
-                    let d = (a - cur).abs() - (b - cur).abs();
-                    if d != 0.0 {
-                        crate::town_js::order(d)
-                    } else {
-                        crate::town_js::order(b - a)
-                    }
+                dfo_js::sort_by(&mut sides, |a, b| {
+                    ({
+                        let d = (a - cur).abs() - (b - cur).abs();
+                        if d != 0.0 {
+                            crate::town_js::order(d)
+                        } else {
+                            crate::town_js::order(b - a)
+                        }
+                    }) as i8 as f64
                 });
                 for c in sides {
                     if in_way.iter().all(|s| (s - c).abs() >= crate::lw_meetups::SPACE_M - SPACE_EPS)

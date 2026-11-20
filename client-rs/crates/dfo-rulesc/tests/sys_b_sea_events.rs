@@ -2,6 +2,8 @@
 
 mod common;
 
+use common::roller;
+
 use common::{f, num};
 use dfo_rulesc::systems::sea::events as e;
 use serde_json::{json, Value};
@@ -31,15 +33,6 @@ fn fleet(f: &e::Fleet) -> Value {
     json!({ "n": num(f.n), "start": num(f.start), "end": num(f.end), "band": f.band,
         "from": { "x": num(f.from.0), "y": num(f.from.1) }, "to": { "x": num(f.to.0), "y": num(f.to.1) },
         "name": f.name, "purse": num(f.purse), "ships": ships })
-}
-
-fn roller(v: &Value) -> impl FnMut() -> f64 {
-    let list: Vec<f64> = v.as_array().unwrap().iter().map(f).collect();
-    let mut i = 0;
-    move || {
-        i += 1;
-        *list.get(i - 1).expect("the Rust drew more rolls than the JS")
-    }
 }
 
 #[test]

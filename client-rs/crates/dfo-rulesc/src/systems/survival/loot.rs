@@ -79,6 +79,13 @@ fn scaled_count(n: f64, scale: f64, roll: &mut dyn FnMut() -> f64) -> f64 {
     }
 }
 
+/// `mobileType` as FISH_BY_TYPE[id] and MEAT_BY_TYPE[id] read it: a property key, so the string "5" finds the
+/// number 5's row and "05" none (NaN here).
+fn type_key(e: &Value) -> f64 {
+    let key = e.get("mobileType").map_or_else(|| "undefined".to_string(), crate::js::value_to_string);
+    key.parse::<f64>().ok().filter(|n| crate::js::number_to_string(*n) == key).unwrap_or(f64::NAN)
+}
+
 fn mobile_type(e: &Value) -> Option<f64> {
     e.get("mobileType").and_then(Value::as_f64)
 }
@@ -91,7 +98,11 @@ pub fn is_animal(e: &Value) -> bool {
 
 /// Whether a body is a humanoid's (`isHumanoid`): a class enemy, an orc, a human, a centaur.
 pub fn is_humanoid(e: &Value) -> bool {
-    let id = mobile_type(e).unwrap_or(0.0);
+    // `(mobileType ?? 0) & 128` reads a string id as a number
+    let id = match e.get("mobileType") {
+        None | Some(Value::Null) => 0.0,
+        v => crate::js::to_number(v),
+    };
     let basics = e.get("basics");
     (crate::js::to_int32(id) & 128) != 0
         || basics.and_then(|b| b.get("team")).and_then(Value::as_str) == Some("Orcs")
@@ -126,7 +137,7 @@ pub fn corpse_food(entity: Option<&Value>, luck: Option<f64>, roll: &mut dyn FnM
     let Some(e) = entity.filter(|e| truthy(Some(e))) else { return Vec::new() };
     let lm = luck_mod(luck.unwrap_or(50.0));
     if is_animal(e) {
-        let (min, max, fish) = meat_of(mobile_type(e).unwrap_or(f64::NAN));
+        let (min, max, fish) = meat_of(type_key(e));
         let n = scaled_count(range(min, max + jsmath::max(0.0, lm - 5.0), roll), ANIMAL_LOOT_SCALE, roll);
         let mut out = Vec::new();
         let mut i = 0.0;
@@ -150,4 +161,17 @@ pub fn corpse_food(entity: Option<&Value>, luck: Option<f64>, roll: &mut dyn FnM
         out.truncate(keep as usize);
     }
     out
+}
+
+#[cfg(test)]
+mod type_key_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_string_id_is_a_property_key() {
+        assert_eq!(type_key(&json!({ "mobileType": "5" })), 5.0);
+        assert!(type_key(&json!({ "mobileType": "05" })).is_nan());
+        assert!(is_humanoid(&json!({ "mobileType": "128" })));
+    }
 }

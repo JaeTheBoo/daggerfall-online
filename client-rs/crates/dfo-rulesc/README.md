@@ -154,3 +154,5 @@ comeSailAway/peaceWay, eliteGates/egLordArms, decor/decorFavourites, decor/homeD
 - `src/systems/naval/navalPlunder.js:141` choiceEffect: what a deck choice gives.
 - `src/systems/sea/seaEvents.js:126` stormStrikeOf: whether a storm strikes a ship.
 - `src/systems/absorption.js:92` tryAbsorption: whether a target drinks a spell.
+- `src/systems/sea/seaSpoils.js:34` seaPileMore: a sea place's pile gains its Tidemail piece on `Math.random`
+  (`src/scenes/dungeonContext.js:3963` offline, `:6251` a pile the room emptied).

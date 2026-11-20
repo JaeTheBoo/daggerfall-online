@@ -471,9 +471,7 @@ fn js_number(v: &Value) -> f64 {
     }
 }
 
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
-}
+use dfo_js::trim as js_trim;
 
 /// JS StringToNumber.
 fn string_to_number(s: &str) -> f64 {

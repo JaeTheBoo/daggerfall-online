@@ -2,18 +2,11 @@
 
 mod common;
 
+use common::roller;
+
 use common::{f, num};
 use dfo_rulesc::systems::absorption as a;
-use serde_json::{json, Value};
-
-fn roller(v: &Value) -> impl FnMut() -> f64 {
-    let list: Vec<f64> = v.as_array().unwrap().iter().map(f).collect();
-    let mut i = 0;
-    move || {
-        i += 1;
-        *list.get(i - 1).expect("the Rust drew more rolls than the JS")
-    }
-}
+use serde_json::json;
 
 #[test]
 fn absorption() {

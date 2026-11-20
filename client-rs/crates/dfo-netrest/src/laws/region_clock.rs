@@ -45,7 +45,7 @@ pub fn region_clock_due(resident: &[f64], cursor: f64) -> (Vec<f64>, f64) {
     for i in 0..2 {
         add((c + f64::from(i)) % REGION_CLOCK_REGIONS);
     }
-    due.sort_by(|a, b| (a - b).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut due, |a, b| a - b);
     (due, (c + REGION_CLOCK_TURN) % REGION_CLOCK_REGIONS)
 }
 

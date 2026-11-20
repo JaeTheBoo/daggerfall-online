@@ -35,29 +35,9 @@ pub fn min(a: f64, b: f64) -> f64 {
     }
 }
 
-/// `Math.round(x)`: the nearest whole number, a half rounding up; -0 kept for -0.5 < x <= -0.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() {
-        return x;
-    }
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    if r == 0.0 && (x < 0.0 || x.is_sign_negative()) {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
-/// `ToInt32(x)`: the value a JS bit operator works on.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let t = x.trunc() % 4294967296.0;
-    let t = if t < 0.0 { t + 4294967296.0 } else { t };
-    (t as u64 as u32) as i32
-}
+pub use dfo_js::to_int32;
 
 /// `Number.isSafeInteger(x)`.
 pub fn is_safe_integer(x: f64) -> bool {
@@ -102,38 +82,7 @@ fn shortest(x: f64) -> (String, i64) {
     (digits, point)
 }
 
-/// `Number.prototype.toString()` (`String(n)`): the shortest digits that read back the same, plainly written
-/// between 1e-7 and 1e21 and with an exponent outside; -0 prints `0`.
-pub fn number_to_string(n: f64) -> String {
-    if n.is_nan() {
-        return "NaN".into();
-    }
-    if n == 0.0 {
-        return "0".into();
-    }
-    if n.is_infinite() {
-        return if n > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let sign = if n < 0.0 { "-" } else { "" };
-    let (digits, point) = shortest(n.abs());
-    let k = digits.len() as i64;
-    let body = if k <= point && point <= 21 {
-        format!("{digits}{}", "0".repeat((point - k) as usize))
-    } else if 0 < point && point <= 21 {
-        format!("{}.{}", &digits[..point as usize], &digits[point as usize..])
-    } else if -6 < point && point <= 0 {
-        format!("0.{}{digits}", "0".repeat((-point) as usize))
-    } else {
-        let e = point - 1;
-        let e = if e < 0 { format!("-{}", -e) } else { format!("+{e}") };
-        if k == 1 {
-            format!("{digits}e{e}")
-        } else {
-            format!("{}.{}e{e}", &digits[..1], &digits[1..])
-        }
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str as number_to_string;
 
 /// `new Intl.NumberFormat('en').format(n)` for a finite `n`, as the text table's `{n, number}` prints it: at most
 /// three decimals (a half rounds away from zero, on the shortest digits), groups of three, -0 as `-0`.
@@ -212,23 +161,7 @@ pub fn intl_number(n: f64) -> String {
     }
 }
 
-/// JS white space and line terminators, which `Number(string)` trims.
-fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\u{9}'..='\u{d}'
-            | ' '
-            | '\u{a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
-    )
-}
+use dfo_js::is_space as js_space;
 
 /// `Number(string)`: the StringToNumber grammar (decimal, `Infinity`, `0x`/`0o`/`0b`), NaN for anything else.
 pub fn string_to_number(s: &str) -> f64 {

@@ -72,7 +72,7 @@ pub fn port_packets(lanes: &[Lane], port_id: f64, count_of: &dyn Fn(&Lane) -> f6
 /// round again; `None` when no packet calls or the sailor is not among them.
 pub fn berth_of<'p, S: Slotted>(res: &S, sailors: &[S], packets: &'p [Berth]) -> Option<&'p Berth> {
     let mut order: Vec<f64> = sailors.iter().map(Slotted::slot).collect();
-    order.sort_by(|p, q| (p - q).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut order, |p, q| p - q);
     let i = order.iter().position(|s| *s == res.slot())?;
     packets.get(i.checked_rem(packets.len())?)
 }

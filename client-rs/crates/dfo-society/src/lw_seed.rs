@@ -2,23 +2,10 @@
 //! mulberry32 generator from systems/wind/wind.js): every resident, schedule and crowd is rolled from these, so a
 //! client that draws the same seeds sees the same town.
 
-use dfo_sheet::js::to_int32;
-
 /// The living world's salt: changing it re-rolls every resident in the world.
 pub const LW_SALT: u32 = 0x11fe;
 
-/// `hash32(...ns)`: each part read as a uint32 (`n >>> 0`), mixed in.
-pub fn hash32(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c9dc5;
-    for &n in ns {
-        h ^= to_int32(n) as u32;
-        h = h.wrapping_mul(0x01000193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
+pub use dfo_js::hash32;
 
 /// `lwSeed(...parts)`: a seed from a few small integers, under the living world's salt.
 pub fn lw_seed(parts: &[f64]) -> u32 {

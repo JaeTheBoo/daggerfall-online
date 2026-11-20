@@ -14,10 +14,7 @@ pub const PACK_FORMAT: &str = "dfe-worlddata-pack/1";
 /// How many classic blocks' JSON a pack keeps at once.
 const CLASSIC_KEPT: usize = 64;
 
-/// A key sorted as JS sorts strings: by UTF-16 code units.
-fn utf16_cmp(a: &str, b: &str) -> std::cmp::Ordering {
-    a.encode_utf16().cmp(b.encode_utf16())
-}
+use dfo_js::utf16_cmp;
 
 /// `canonicalJson`: JSON with every object's keys sorted, the form a file's sha256 is taken over.
 pub fn canonical_json(v: &Value) -> String {

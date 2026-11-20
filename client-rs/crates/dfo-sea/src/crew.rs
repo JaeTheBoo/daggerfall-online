@@ -1189,7 +1189,7 @@ pub trait Deck {
 /// `navalDeck.js` `mainLevel`: the median of her deck's cells, 0 for none.
 pub fn main_level(c: &DeckCells) -> f64 {
     let mut ys: Vec<f64> = c.y.iter().copied().filter(|v| !v.is_nan()).collect();
-    ys.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut ys, |a, b| a - b);
     ys.get(ys.len() >> 1).copied().unwrap_or(0.0)
 }
 /// `deckExtentZ`: her deck's fore-and-aft extent `[aft, fore]` at `level` (NaN: every cell), None for no deck.
@@ -2788,27 +2788,7 @@ fn str_number(s: &str) -> f64 {
     }
     t.parse::<f64>().unwrap_or(f64::NAN)
 }
-/// A number as JS writes it into a string.
-pub fn js_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    let a = x.abs();
-    if (1e-6..1e21).contains(&a) {
-        return format!("{x}");
-    }
-    let e = format!("{x:e}");
-    match e.split_once('e') {
-        Some((m, p)) if !p.starts_with('-') => format!("{m}e+{p}"),
-        _ => e,
-    }
-}
+pub use dfo_js::num_str as js_str;
 
 #[cfg(test)]
 mod tests {

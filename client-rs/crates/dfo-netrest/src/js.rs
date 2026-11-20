@@ -33,19 +33,9 @@ pub fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// JS's `\s` (and what `trim` drops): the WhiteSpace and LineTerminator code points.
-pub fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space as js_space;
 
-/// JS's `String.prototype.trim`.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_space)
-}
+pub use dfo_js::trim as js_trim;
 
 /// ECMAScript ToNumber of a string (`Number(s)`): trimmed as JS trims, empty is 0, decimal or 0x/0o/0b literals,
 /// "Infinity" signed once.

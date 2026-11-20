@@ -7,7 +7,7 @@ use dfo_motor::jsmath;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::js::{is_safe_integer, num_str, round, to_int32, JsMath};
+use crate::js::{is_safe_integer, num_str, to_int32, JsMath};
 use crate::rest_items::{self, EMBER_JAR_MINUTES};
 use crate::survival::{self, template, CarriedItem};
 
@@ -529,15 +529,7 @@ pub struct WireCamp {
 fn one<S: serde::Serializer>(_: &bool, s: S) -> Result<S::Ok, S::Error> {
     s.serialize_u8(1)
 }
-/// `Math.round`, keeping the -0 it gives for -0.5 to -0.
-fn js_round(x: f64) -> f64 {
-    let r = round(x);
-    if r == 0.0 && x.is_sign_negative() {
-        -0.0
-    } else {
-        r
-    }
-}
+use dfo_js::round as js_round;
 fn q2(v: f64) -> f64 {
     js_round(v * 100.0) / 100.0
 }

@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The sea's client rules: the naval and Come Sail Away wires, the ballistics, the helm and the sea boards."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # A peer's word must parse to the exact double V8 printed, as JSON.parse does.
 serde_json = { workspace = true, features = ["float_roundtrip"] }

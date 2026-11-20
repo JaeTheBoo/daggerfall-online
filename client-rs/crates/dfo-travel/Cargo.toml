@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Time, travel and survival rules: the calendar and clocks, fast travel, wagons, needs, rest, foraging, weather."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 dfo-items = { path = "../dfo-items" }
 dfo-sheet = { path = "../dfo-sheet" }
 serde.workspace = true

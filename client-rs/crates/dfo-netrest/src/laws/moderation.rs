@@ -35,9 +35,7 @@ pub enum ModCommand {
     Error(String),
 }
 
-fn js_space(c: char) -> bool {
-    crate::js::js_space(c)
-}
+use dfo_js::is_space as js_space;
 fn line_break(c: char) -> bool {
     matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }

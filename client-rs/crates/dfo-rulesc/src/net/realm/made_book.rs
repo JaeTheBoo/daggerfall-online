@@ -65,7 +65,7 @@ pub fn made_spent(book: Option<&Value>, id: &Value, at: &Value) -> Value {
         // shortcut: a spend time that is no number sorts last (the JS's NaN comparison is its sort's to place); the
         // book's own times are whole, and a caller's is the clock's
         let key = |r: &Value| if t(r).is_nan() { f64::INFINITY } else { t(r) };
-        s.sort_by(|x, y| key(x).partial_cmp(&key(y)).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut s, |x, y| (key(x).partial_cmp(&key(y)).unwrap_or(std::cmp::Ordering::Equal)) as i8 as f64);
         for r in s.drain(..over) {
             f = crate::js::max(f, t(&r) + 1.0);
         }

@@ -243,18 +243,20 @@ impl DecorRooms {
                 Kept { root: *root, cells: g.len(), floor, eye: [n.x, n.y + DECOR_ROOM_EYE, n.z] }
             })
             .collect();
-        kept.sort_by(|a, b| {
-            let mut v = a.floor - b.floor;
-            if v == 0.0 || v.is_nan() {
-                v = b.cells as f64 - a.cells as f64;
-            }
-            if v == 0.0 {
-                v = a.eye[0] - b.eye[0];
-            }
-            if v == 0.0 || v.is_nan() {
-                v = a.eye[2] - b.eye[2];
-            }
-            v.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        dfo_js::sort_by(&mut kept, |a, b| {
+            ({
+                let mut v = a.floor - b.floor;
+                if v == 0.0 || v.is_nan() {
+                    v = b.cells as f64 - a.cells as f64;
+                }
+                if v == 0.0 {
+                    v = a.eye[0] - b.eye[0];
+                }
+                if v == 0.0 || v.is_nan() {
+                    v = a.eye[2] - b.eye[2];
+                }
+                v.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            }) as i8 as f64
         });
         self.room_of_root = kept.iter().enumerate().map(|(k, r)| (r.root, k)).collect();
         self.found = Some(

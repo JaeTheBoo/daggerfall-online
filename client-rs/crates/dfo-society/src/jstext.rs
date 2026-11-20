@@ -2,20 +2,9 @@
 
 use serde_json::Value;
 
-/// Whether `c` is in JS's `\s` (and what `String.prototype.trim` takes): Unicode white space, the line terminators
-/// and the byte-order mark. Rust's `char::is_whitespace` also takes U+0085 and leaves out U+FEFF.
-pub fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{0b}' | '\u{0c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space as is_js_space;
 
-/// `s.trim()`.
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(is_js_space)
-}
+pub use dfo_js::trim;
 
 /// `s.replace(/\s+/g, ' ').trim()`: every run of white space one space, the ends trimmed.
 pub fn tidy(s: &str) -> String {

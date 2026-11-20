@@ -1,15 +1,9 @@
 //! Daggerfall Enemy Expansion's own CSV helpers (`src/systems/enemyExpansion/dexCsv.js`), quirks kept: every cell the
 //! mod's tables hold is read through them. Errors are the JS's messages.
 
-/// JS `String.prototype.trim`'s white space (Rust's `char::is_whitespace` less U+0085, plus U+FEFF).
-pub fn js_space(c: char) -> bool {
-    crate::js::is_space(c)
-}
+pub use dfo_js::is_space as js_space;
 
-/// JS `s.trim()`.
-pub fn js_trim(s: &str) -> &str {
-    crate::js::trim(s)
-}
+pub use dfo_js::trim as js_trim;
 
 /// dexCsv.js `splitCsvLine`: BestiaryMod.SplitCsvLine over `/(?:^|,)("(?:\\"|[^"])*"|[^,]*)/g`, its empty first
 /// cell's double push kept.

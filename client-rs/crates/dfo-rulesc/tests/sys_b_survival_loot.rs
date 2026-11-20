@@ -2,18 +2,11 @@
 
 mod common;
 
-use common::{f, num};
+use common::roller;
+
+use common::num;
 use dfo_rulesc::systems::survival::{env, loot, switch};
 use serde_json::{json, Value};
-
-fn roller(v: &Value) -> impl FnMut() -> f64 {
-    let list: Vec<f64> = v.as_array().unwrap().iter().map(f).collect();
-    let mut i = 0;
-    move || {
-        i += 1;
-        *list.get(i - 1).expect("the Rust drew more rolls than the JS")
-    }
-}
 
 fn shown(d: &loot::Drop) -> Value {
     json!([d.template, num(d.stack_count), d.water.map(num), d.spoiled])
@@ -38,4 +31,11 @@ fn survival_loot() {
         "tierOfStored" => json!(switch::tier_of_stored(Some(&a[0]))),
         _ => panic!("unknown case {name}"),
     });
+}
+
+/// The roller itself: a recorded roll the Rust never drew fails the case.
+#[test]
+#[should_panic(expected = "fewer rolls")]
+fn a_roll_left_undrawn_fails() {
+    let _rolls = roller(&json!([0.5]));
 }

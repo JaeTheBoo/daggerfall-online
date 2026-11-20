@@ -80,7 +80,7 @@ pub fn town_keep_field(line: &[[f64; 2]], w: f64, h: f64) -> KeepField {
             .filter(|(p, q)| (p[1] > z) != (q[1] > z))
             .map(|(p, q)| p[0] + (z - p[1]) * (q[0] - p[0]) / (q[1] - p[1]))
             .collect();
-        xs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut xs, |a, b| a - b);
         for q in xs.chunks_exact(2) {
             let i0 = max(0.0, ceil((q[0] + m) / c - 0.5));
             let i1 = min(cols as f64 - 1.0, floor((q[1] + m) / c - 0.5));

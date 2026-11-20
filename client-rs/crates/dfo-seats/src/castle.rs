@@ -77,6 +77,6 @@ pub fn castle_offers(holds: &[Hold], kept: &[f64]) -> Vec<(f64, f64)> {
         })
         .map(|h| (h.region, h.key))
         .collect();
-    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut out, |a, b| a.0 - b.0);
     out
 }

@@ -99,12 +99,4 @@ pub fn text_of(v: Option<&Value>) -> String {
     }
 }
 
-/// JS `String(n)` for any number: `num_str`, with the exponent form JS writes from 1e21 up.
-pub fn js_string(x: f64) -> String {
-    if x.is_finite() && x.abs() >= 1e21 {
-        let e = format!("{x:e}");
-        let (m, p) = e.split_once('e').unwrap_or((&e, "0"));
-        return if p.starts_with('-') { format!("{m}e{p}") } else { format!("{m}e+{p}") };
-    }
-    crate::js::num_str(x)
-}
+pub use dfo_js::num_str as js_string;

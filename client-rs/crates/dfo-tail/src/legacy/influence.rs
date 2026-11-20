@@ -384,6 +384,6 @@ pub fn news_for(family: &Value, map_id: &Value, t: f64, heard: Option<&Value>) -
             )
         })
         .collect();
-    out.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| b.0 - a.0);
     out.into_iter().map(|x| x.1).collect()
 }

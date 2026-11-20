@@ -467,7 +467,7 @@ impl K {
                 uniq.push(c);
             }
         }
-        uniq.sort_by(|a, b| a.total_cmp(b));
+        dfo_js::sort_by(&mut uniq, |a, b| a - b);
         for i in 0..uniq.len().saturating_sub(1) {
             let (t0, t1) = (uniq[i], uniq[i + 1]);
             let tm = (t0 + t1) / 2.0;

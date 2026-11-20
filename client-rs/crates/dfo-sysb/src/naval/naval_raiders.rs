@@ -103,7 +103,7 @@ pub fn raider_plan(
                 && flat(&r.pos, &me) <= RAIDER_STAND_M
         })
         .collect();
-    cands.sort_by(|a, b| flat(&a.pos, &me).partial_cmp(&flat(&b.pos, &me)).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut cands, |a, b| flat(&a.pos, &me) - flat(&b.pos, &me));
     let stand = cands.iter().take(RAIDER_SHIPS_MAX.saturating_sub(keep)).map(|r| r.id.clone()).collect();
     (stand, drop)
 }

@@ -5,67 +5,15 @@ pub fn imul(a: u32, b: u32) -> u32 {
     a.wrapping_mul(b)
 }
 
-/// `ToUint32` (`n >>> 0`): NaN and the infinities are 0, everything else wraps modulo 2^32.
-pub fn to_u32(n: f64) -> u32 {
-    if !n.is_finite() {
-        return 0;
-    }
-    let t = n.trunc().rem_euclid(4294967296.0);
-    t as u32
-}
+pub use dfo_js::to_uint32 as to_u32;
 
-/// `ToInt32` (`n | 0`).
-pub fn to_i32(n: f64) -> i32 {
-    to_u32(n) as i32
-}
+pub use dfo_js::to_int32 as to_i32;
 
-pub fn round(x: f64) -> f64 {
-    // floor(x + 0.5) is wrong where the sum rounds up: 0.49999999999999994 + 0.5 is 1, yet Math.round gives 0.
-    let f = dfo_motor::jsmath::floor(x);
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    // Math.round(-0.4) is -0
-    if r == 0.0 && x.is_sign_negative() {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
-/// world/blockHash.js `hash32(...ns)`: an FNV-1a-ish mix of whole numbers (each read `>>> 0`) to an unsigned 32-bit.
-pub fn hash32(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c_9dc5;
-    for &n in ns {
-        h ^= to_u32(n);
-        h = imul(h, 0x0100_0193);
-        h ^= h >> 15;
-        h = imul(h, 0x2c1b_3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
+pub use dfo_js::hash32;
 
-pub fn num_text(n: f64) -> String {
-    if n.is_nan() {
-        return "NaN".into();
-    }
-    if n.is_infinite() {
-        return if n > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if n == 0.0 {
-        return "0".into();
-    }
-    let a = n.abs();
-    if !(1e-6..1e21).contains(&a) {
-        // Rust writes "1.5e-7" and "1e21"; JS writes "1.5e-7" and "1e+21".
-        let s = format!("{n:e}");
-        return match s.split_once('e') {
-            Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-            _ => s,
-        };
-    }
-    // Rust's shortest round-trip digits, without an exponent below 1e21, are JS's
-    format!("{n}")
-}
+pub use dfo_js::num_str as num_text;
 
 #[cfg(test)]
 mod tests {

@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The client's sessions: the relay's rooms, the game server's seat and the account service, as src/net runs them."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 dfo-wire = { path = "../dfo-wire" }
 dfo-intent = { path = "../dfo-intent" }
 dfo-travel = { path = "../dfo-travel" }

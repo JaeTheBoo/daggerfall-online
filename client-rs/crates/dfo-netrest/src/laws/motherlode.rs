@@ -158,9 +158,13 @@ pub struct Site {
 pub fn motherlode_sites(day: f64, candidates: &[Candidate]) -> Vec<Site> {
     let mut all: Vec<Candidate> =
         candidates.iter().filter(|c| watch_pixel_ok(c.x, c.y) && motherlode_ground(c.climate)).copied().collect();
-    all.sort_by(|a, b| {
-        let d = if a.y - b.y != 0.0 { a.y - b.y } else { a.x - b.x };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+    dfo_js::sort_by(&mut all, |a, b| {
+        let d = a.y - b.y;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            a.x - b.x
+        }
     });
     let rich: Vec<Candidate> = all.iter().filter(|c| MOTHERLODE_CLIMATES.contains(&c.climate)).copied().collect();
     let mut pool = if rich.len() >= MOTHERLODES_A_DAY { rich } else { all };

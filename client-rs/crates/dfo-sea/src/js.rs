@@ -2,35 +2,11 @@
 
 use serde_json::Value;
 
-/// `Math.round`: the nearest integer, a half rounded up (toward +Infinity); NaN and the infinities pass through.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() {
-        return x;
-    }
-    let f = x.floor();
-    let r = if x - f >= 0.5 { f + 1.0 } else { f };
-    // V8 keeps the sign of a value rounded to zero from below
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
-/// `x | 0`: ToInt32 (NaN and the infinities are 0, the rest wrapped mod 2^32 into i32).
-pub fn to_int32(x: f64) -> i32 {
-    to_uint32(x) as i32
-}
+pub use dfo_js::to_int32;
 
-/// `x >>> 0`: ToUint32.
-pub fn to_uint32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let t = x.trunc();
-    let m = t.rem_euclid(4294967296.0);
-    m as u32
-}
+pub use dfo_js::to_uint32;
 
 /// `Number.isInteger(v) && v >= lo && v <= hi` for a number.
 pub fn int_in(v: f64, lo: f64, hi: f64) -> bool {

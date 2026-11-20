@@ -233,7 +233,7 @@ fn cemeteries_of(world: &dyn CryptWorld, area: i64) -> Vec<Place> {
     }
     let mut list: Vec<Place> =
         world.places_in_area(area).into_iter().filter(|p| p.has_dungeon && p.dungeon_type == CEMETERY).collect();
-    list.sort_by(|a, b| a.map_id.total_cmp(&b.map_id));
+    dfo_js::sort_by(&mut list, |a, b| a.map_id - b.map_id);
     list
 }
 

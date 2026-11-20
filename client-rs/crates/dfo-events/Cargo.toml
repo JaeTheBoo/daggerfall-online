@@ -6,6 +6,8 @@ publish.workspace = true
 description = "World event rules the client shows and predicts: gates, Elite Gates, Super Dungeons, sieges, raids, dragons, the Sky-Ketch, starfall, delves, the sea serpent, staff events and the event board."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 # the name filter a tamed dragon's name passes on the wire (dragon/keep_wire.rs)
 dfo-items = { path = "../dfo-items" }
