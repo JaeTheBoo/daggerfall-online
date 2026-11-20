@@ -4,8 +4,10 @@
 pub mod bands;
 pub mod dungeons;
 pub mod far_places;
+pub mod governor;
 pub mod land_pieces;
 pub mod paths;
+pub mod ports;
 pub mod town_walk;
 pub mod view_filters;
 
