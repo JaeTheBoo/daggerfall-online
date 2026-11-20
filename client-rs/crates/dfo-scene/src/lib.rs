@@ -28,6 +28,7 @@ pub mod interior;
 pub mod ketch;
 pub mod makers;
 pub mod mat;
+pub mod merchant;
 pub mod mesh;
 pub mod outline;
 pub mod own;
