@@ -20,6 +20,18 @@ dfo-trades = { path = "../dfo-trades" }
 dfo-events = { path = "../dfo-events" }
 # the arena season a sea season is counted in (seaSeasonLaw.js reads arenaLaw.js arenaSeasonOf)
 dfo-arena = { path = "../dfo-arena" }
+# the towns' navgrid and its A* (townPaths.js) the town walk searches over
+dfo-society = { path = "../dfo-society" }
+# deedsOfHouses (net/homeLaw.js): the house deeds whose rooms a character holds
+dfo-seats = { path = "../dfo-seats" }
+# the spell maker's rules (spellNameOk, iconOk, the made indices, the effect setting keys)
+dfo-magic = { path = "../dfo-magic" }
+# dismantleStones (sigil/sigilBroker.js): the Embers a bound ware dismantles into, which a destroy offers instead
+dfo-tail = { path = "../dfo-tail" }
+# savedItemLists (save/save.js): every item list a save holds, as pointers
+dfo-realm = { path = "../dfo-realm" }
+# applyTextPatches and TextPatch (questlines/qlSheets.js), which the quest patches share
+dfo-quest = { path = "../dfo-quest" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
