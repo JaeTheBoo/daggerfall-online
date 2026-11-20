@@ -692,6 +692,7 @@ dependencies = [
  "dfo-items",
  "dfo-motor",
  "dfo-travel",
+ "dfo-wire",
  "serde",
  "serde_json",
 ]
