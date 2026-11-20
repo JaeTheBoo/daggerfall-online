@@ -19,6 +19,7 @@ pub mod spec_reset;
 pub mod standing;
 pub mod start_dungeon;
 pub mod starting_gear;
+pub mod status_readout;
 pub mod stitch_act;
 pub mod stock_classes;
 pub mod stock_origin;
