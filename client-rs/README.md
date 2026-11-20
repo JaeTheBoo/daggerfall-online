@@ -33,6 +33,11 @@ The server decides, the client displays: this client sends intents and shows the
 - `crates/dfo-scene`: a block or town from ARENA2 as renderer scene data (`dfo-app --block S0000999.RDB`,
   `--town Daggerfall/Arkbridge`).
 - `crates/dfo-terrain`: exterior ground meshes per map pixel. `crates/dfo-mobiles`: monster and NPC sprite picks.
+- `crates/dfo-hosts`: the scene hosts' display duties (`src/scenes`): the street's light by the clock and the
+  weather, the sky's pick, what falls, corpse, blood, candle and pile looks, banner anchors. `dfo-app` lights its
+  exteriors with `street::street_look` (the weather word and the season come on `WorldView`), and draws each
+  coastal pixel's water bed and sheet from dfo-terrain's `bed.rs`, with the murk under the sea. See
+  `crates/dfo-hosts/HOSTS.md`.
 - `crates/dfo-ui`: the 2D layer: classic fonts, text layout, HUD. `crates/dfo-audio`: sound effects, the FM music
   synth and the mixer (`device` feature for real output; needs libasound2-dev on Linux).
 - `crates/dfo-intent`: the seam between the window and the world: `WorldSource`, `Intent` and the plain world types.

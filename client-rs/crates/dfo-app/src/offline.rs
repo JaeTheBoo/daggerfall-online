@@ -112,6 +112,8 @@ impl OfflineViewer {
                 minute: 12 * 60,
                 hud: Hud { health: (80.0, 100.0), fatigue: (60.0, 100.0), magicka: (45.0, 60.0) },
                 torch: TORCH_RANGE,
+                // shortcut: summer and fair weather; a server sends its own.
+                season: 2,
                 ..WorldView::default()
             },
             start,

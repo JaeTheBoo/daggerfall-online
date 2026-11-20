@@ -11,11 +11,14 @@
 use std::path::PathBuf;
 
 use dfo_intent::{Event, Place, Pose, WorldSource};
-use dfo_render::{wgpu, BlendedBatch, Camera, FlatBlend, Gpu, Lighting, Renderer, SceneData, ScenePasses, SkyPanorama};
+use dfo_render::{
+    wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, ScenePasses, SkyPanorama,
+};
 
 use crate::audio::Audio;
 use crate::hud::HudLayer;
 use crate::input::Input;
+use crate::outdoor::{sea_y, sky_pick, Outdoor};
 use crate::places::{self, Kind, Loaded};
 use crate::rate::{Rate, HUD_STATUS_HZ, LIGHTS_HZ, MOBILES_HZ};
 use crate::screenart::ScreenArt;
@@ -50,8 +53,13 @@ pub struct Client {
     mobiles_drawn: bool,
     /// Opaque mobiles ride on the static scene; with none now and none last turn it need not go up again.
     opaque_drawn: bool,
-    /// The sky shown: the climate's sky base and the day frame.
+    /// The sky shown: its SKY##.DAT index and the day frame (None, None: the fallback).
     sky_shown: Option<(Option<i32>, Option<i32>)>,
+    /// The passes over the scene: the spectral mobiles and the ground's water sheets.
+    passes: ScenePasses,
+    /// The sea's height under the water sheets, if any.
+    sea: Option<f32>,
+    outdoor: Outdoor,
     /// A new place: rebuild its mobiles at once, not at the rate's next turn.
     mobiles_fresh: bool,
     lighting: Lighting,
@@ -100,6 +108,9 @@ impl Client {
             mobiles_drawn: false,
             opaque_drawn: false,
             sky_shown: None,
+            passes: ScenePasses::default(),
+            sea: None,
+            outdoor: Outdoor::default(),
             mobiles_fresh: false,
             lighting: Lighting::default(),
             cam: Camera::new(aspect),
@@ -133,6 +144,12 @@ impl Client {
         self.sky_shown = None;
         self.scene = std::mem::take(&mut loaded.scene);
         self.renderer.load_scene(gpu, &self.scene)?;
+        // load_scene drops the passes: the new place's water goes up again with it.
+        self.passes =
+            ScenePasses { blended: vec![], water: loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()) };
+        self.sea = sea_y(&self.passes.water);
+        self.renderer.load_passes(gpu, &self.passes)?;
+        self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
         // A place shown as the demo was not loaded: the source is not told it was.
@@ -153,20 +170,27 @@ impl Client {
         Ok(())
     }
 
-    /// The classic sky for the world's minute over an exterior, loaded when its day frame changes; the fallback sky
-    /// where there is no classic one (the demo, a lone block, the night).
+    /// The classic sky for the world's minute, weather and season over an exterior, loaded when its pick changes; the
+    /// fallback sky where there is no classic one (the demo, a lone block, the night).
     fn update_sky(&mut self, gpu: &Gpu) {
         let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) else { return };
-        let minute = self.source.view().minute;
-        let want = (l.sky_base, places::sky_frame(minute));
+        let want = match l.sky_base {
+            Some(base) => {
+                let (index, frame) = sky_pick(self.source.view(), base);
+                (Some(index), frame)
+            }
+            None => (None, None),
+        };
         if self.sky_shown == Some(want) {
             return;
         }
         let sky = match (self.arena2.as_deref(), want) {
-            (Some(a), (Some(base), Some(_))) => places::classic_sky(a, base, minute),
+            (Some(a), (Some(index), Some(frame))) => places::classic_sky(a, index, frame),
             _ => None,
         };
-        self.renderer.set_sky(gpu, &sky.unwrap_or_else(SkyPanorama::fallback));
+        let sky = sky.unwrap_or_else(SkyPanorama::fallback);
+        self.outdoor.sky_clear = sky.clear_color.map(|c| c as f64);
+        self.renderer.set_sky(gpu, &sky);
         self.sky_shown = Some(want);
     }
 
@@ -177,10 +201,16 @@ impl Client {
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match g.follow(eye) {
             Ok(Some((scene, textures))) => {
+                let water = g.water();
                 upload(&mut self.renderer, gpu, textures);
                 if let Err(e) = self.renderer.load_scene(gpu, &scene) {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
+                }
+                self.passes.water = water;
+                self.sea = sea_y(&self.passes.water);
+                if let Err(e) = self.renderer.load_passes(gpu, &self.passes) {
+                    eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;
                 // The mobiles rode on the old scene: draw them again at once.
@@ -281,7 +311,8 @@ impl Client {
                 r?;
             }
             let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
-            self.renderer.load_passes(gpu, &ScenePasses { blended: blended.collect(), water: vec![] })?;
+            self.passes.blended = blended.collect();
+            self.renderer.load_passes(gpu, &self.passes)?;
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
         }
@@ -289,6 +320,17 @@ impl Client {
             // A lit torch moves with the player each frame, as dungeon.js lights it.
             if self.lights_rate.due(now, self.source.view().torch > 0.0) {
                 self.lighting = l.lighting(self.cam.eye, self.cam.yaw, self.source.view().torch);
+            }
+        }
+        if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
+            // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
+            // the sea. The demo and bare ground with no climate keep their own light.
+            if let Some(base) = l.sky_base {
+                let look =
+                    self.outdoor.look(self.source.view(), base, &l.lights, now / 1000.0, self.sea, self.cam.eye[1]);
+                self.lighting = look.lighting;
+                self.renderer.set_fx(gpu, &look.fx);
+                self.renderer.set_water_frame(gpu, &look.water);
             }
         }
         if let Some(h) = &mut self.hud {

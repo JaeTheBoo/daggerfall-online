@@ -121,6 +121,12 @@ pub struct WorldView {
     /// The range, metres, of the light in the player's hand (a lit torch's or lantern's), 0 for none.
     #[serde(default)]
     pub torch: f32,
+    /// The weather here, by the JS's weather word (`sunny`, `rain`, `snow` ...); empty is fair weather.
+    #[serde(default)]
+    pub weather: String,
+    /// The calendar's season, as the sky reads it: 0 fall, 1 spring, 2 summer, 3 winter.
+    #[serde(default)]
+    pub season: u8,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -313,6 +319,8 @@ mod tests {
             music: Some("DUNGEON.HMI".into()),
             minute: 720,
             torch: 14.0,
+            weather: "rain".into(),
+            season: 3,
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

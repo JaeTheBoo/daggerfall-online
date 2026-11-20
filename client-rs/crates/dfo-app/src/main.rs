@@ -22,6 +22,7 @@ mod hud;
 mod input;
 mod intro;
 mod offline;
+mod outdoor;
 mod places;
 mod rate;
 mod screenart;

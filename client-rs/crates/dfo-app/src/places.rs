@@ -8,7 +8,6 @@ use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, 
 use dfo_assets::sky::SkyFile;
 use dfo_intent::{world_pixel_key, Place, Pose};
 use dfo_render::lights::{dungeon_lighting, nearest_lights, player_torch_light, TORCH_OFFSET};
-use dfo_render::sky::{sky_frame_for_time, sky_index};
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
 use dfo_scene::build::{load_site, read_arena2, EYE_HEIGHT};
 use dfo_scene::dungeon::{online_size, DungeonSite};
@@ -22,9 +21,6 @@ use crate::world::TextureData;
 const MAX_POINT_LIGHTS: usize = dfo_render::renderer::MAX_POINT_LIGHTS;
 /// dfo-scene's daylight ambient for a town (build.rs DAYLIGHT_AMBIENT), for bare ground past the Bay.
 const DAYLIGHT_AMBIENT: f32 = 0.45;
-/// The calendar season the sky reads (Fall 0, Spring 1, Summer 2, Winter 3).
-// shortcut: always summer, as dfo-scene's climate swaps are; take the world's date when the seam carries one.
-const SUMMER: i32 = 2;
 
 /// Out under the sky, in a dungeon, or inside a building.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,19 +100,12 @@ impl Loaded {
     }
 }
 
-/// The classic sky (SKY##.DAT) over climate `sky_base` at `minute` of the day: the day frame for the time, in fair
-/// weather. None at night.
-// shortcut: no night sky (NITE??I0.IMG with its stars) and no weather; the fallback sky draws at night.
-pub fn classic_sky(arena2: &Path, sky_base: i32, minute: u16) -> Option<SkyPanorama> {
-    let frame = sky_frame_for_time(minute as i32, 0)?;
-    let name = SkyFile::index_to_file_name(sky_index(sky_base, 0, SUMMER));
+/// The classic sky SKY`index`.DAT's day `frame` (outdoor.rs `sky_pick` picks both).
+// shortcut: no night sky (NITE??I0.IMG with its stars); the fallback sky draws at night.
+pub fn classic_sky(arena2: &Path, index: i32, frame: i32) -> Option<SkyPanorama> {
+    let name = SkyFile::index_to_file_name(index);
     let bytes = read_arena2(arena2, &name).ok()?;
     SkyPanorama::day(&SkyFile::load(&bytes, &name)?, frame)
-}
-
-/// The day frame `classic_sky` draws at `minute`, so a caller loads a new sky only when it changes.
-pub fn sky_frame(minute: u16) -> Option<i32> {
-    sky_frame_for_time(minute as i32, 0)
 }
 
 /// Add `t` to every mesh's placement and every flat's base. The models are affine, so a world move is their
@@ -299,6 +288,7 @@ pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dfo_intent::WorldView;
     use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
 
     #[test]
@@ -392,10 +382,12 @@ mod tests {
         let named = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
         let town = load(&a, &named, false);
         let base = town.unwrap().sky_base.expect("a town's climate has a sky");
-        let noon = classic_sky(&a, base, 720).expect("a day sky at noon");
+        let at = |minute| WorldView { minute, season: 2, ..WorldView::default() };
+        let (index, frame) = crate::outdoor::sky_pick(&at(720), base);
+        let noon = classic_sky(&a, index, frame.expect("a day frame at noon")).expect("a day sky at noon");
         assert_eq!(noon.width, 1024);
-        assert!(classic_sky(&a, base, 0).is_none(), "no classic night sky yet");
-        assert_ne!(sky_frame(720), sky_frame(9 * 60));
+        assert_eq!(crate::outdoor::sky_pick(&at(0), base).1, None, "no classic night sky yet");
+        assert_ne!(crate::outdoor::sky_pick(&at(720), base), crate::outdoor::sky_pick(&at(9 * 60), base));
     }
 
     #[test]
