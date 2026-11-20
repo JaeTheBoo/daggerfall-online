@@ -247,14 +247,17 @@ impl PvpSpellMenu {
         }
         push_text(&mut items, "Icon".into(), 0.9, hex(0xe8dcc0, 1.0), 0.0, y);
         y += lh(0.9);
-        // shortcut: the JS scrolls its icon well (56 px high); here every icon is laid out, the well grows instead.
+        // shortcut: the JS scrolls its icon well (56 px high); here the well shows the rows that fit whole and does
+        // not scroll, so an icon past them cannot be picked by pointer until the well scrolls.
         let per = ((inner / (icon_sz + hud.css(2.0))).floor() as i64).max(1);
+        let well = hud.css(56.0);
         for n in 0..ICONS {
-            let (cx, cy) =
-                ((n % per) as f64 * (icon_sz + hud.css(2.0)), y + (n / per) as f64 * (icon_sz + hud.css(2.0)));
-            items.push((Kind::Icon(n, n == self.draft.icon), [cx, cy, icon_sz, icon_sz], Some(Hit::Icon(n))));
+            let (cx, cy) = ((n % per) as f64 * (icon_sz + hud.css(2.0)), (n / per) as f64 * (icon_sz + hud.css(2.0)));
+            if cy + icon_sz <= well {
+                items.push((Kind::Icon(n, n == self.draft.icon), [cx, y + cy, icon_sz, icon_sz], Some(Hit::Icon(n))));
+            }
         }
-        y += ((ICONS + per - 1) / per) as f64 * (icon_sz + hud.css(2.0)) + hud.css(2.0);
+        y += well + hud.css(2.0);
         buttons(&mut items, &mut y, vec![(format!("Make: {}", slot_name(&self.draft)), false, Hit::Make)]);
         items.push((Kind::Rule, [0.0, y, inner, 1.0], None));
         y += hud.css(4.0);
@@ -275,7 +278,7 @@ impl PvpSpellMenu {
             push_text(&mut items, self.note.clone(), 0.9, hex(0xe9d9b0, 1.0), 0.0, y + hud.css(4.0));
             y += lh(0.9) + hud.css(4.0);
         }
-        let ph = (y + pad * 2.0).min(h * 0.55 + pad * 2.0);
+        let ph = (y + pad * 2.0).min(h * 0.6 + pad * 2.0);
         let (px, py) = ((w - pw) / 2.0, (h - hud.css(150.0) - ph).max(4.0));
         hud.rect(out, px, py, pw, ph, [0x1c as f64 / 255.0, 0x18 as f64 / 255.0, 0x12 as f64 / 255.0, 0.93]);
         hud.frame(out, [px, py, pw, ph], hud.css(2.0), hex(0x8a7246, 1.0));
@@ -323,11 +326,13 @@ impl PvpSpellMenu {
                         draw_art(out, a, m, [r[0], r[1] + (r[3] - isz) / 2.0, isz, isz]);
                     }
                     let ty = r[1] + (r[3] - hud.line_h(font, 0.9)) / 2.0;
-                    let mut x = r[0] + isz + hud.css(6.0);
-                    x += hud.text(out, font, &slot_name(&s), x, ty, 0.9, hex(0xe8dcc0, 1.0)) + hud.css(6.0);
-                    x += hud.text(out, font, &kit_cost_line(&s.id).english(), x, ty, 0.8, hex(0xcbbf9e, 1.0))
-                        + hud.css(6.0);
-                    hud.text(out, font, &kit_tag(&s.id).english(), x, ty, 0.8, hex(0x8fb4e8, 1.0));
+                    hud.text(out, font, &slot_name(&s), r[0] + isz + hud.css(6.0), ty, 0.9, hex(0xe8dcc0, 1.0));
+                    // the cost and the tag stand right, before the remove press
+                    let (cost, tag) = (kit_cost_line(&s.id).english(), kit_tag(&s.id).english());
+                    let tag_x = r[0] + r[2] - hud.css(36.0) - hud.text_w(font, &tag, 0.8);
+                    hud.text(out, font, &tag, tag_x, ty, 0.8, hex(0x8fb4e8, 1.0));
+                    let cost_x = tag_x - hud.css(6.0) - hud.text_w(font, &cost, 0.8);
+                    hud.text(out, font, &cost, cost_x, ty, 0.8, hex(0xcbbf9e, 1.0));
                 }
             }
             if let Some(hit) = hit {

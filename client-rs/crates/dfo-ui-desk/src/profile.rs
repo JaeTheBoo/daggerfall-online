@@ -192,6 +192,10 @@ pub struct ProfileWindow {
 const INK: [f64; 4] = [0.91, 0.89, 0.85, 1.0];
 const DIM: [f64; 4] = [0.60, 0.58, 0.53, 1.0];
 const BRASS: [f64; 4] = [0.95, 0.81, 0.53, 1.0];
+/// A press on the card's foot: its label, lit, which press, its ground and its edge.
+type Press = (String, bool, Btn, [f64; 4], [f64; 4]);
+
+const IRON: [f64; 4] = [43.0 / 255.0, 50.0 / 255.0, 59.0 / 255.0, 1.0];
 
 impl ProfileWindow {
     pub fn is_open(&self) -> bool {
@@ -239,163 +243,194 @@ impl ProfileWindow {
         in_rect(self.card, x, y).then_some(None)
     }
 
-    /// Draws the card centred in a `w` x `h` window.
+    /// Draws the card centred in a `w` x `h` window, to the profile sheet's measures (PROFILE_CSS): 560 wide, the
+    /// head centred over a rule, the sheet and the gear side by side at 1 : 1.5, the presses under them.
     pub fn draw(&mut self, out: &mut Quads, font: &Font, w: f64, h: f64) {
         self.buttons.clear();
         if self.peer.is_none() {
             return;
         }
-        let v = &self.view;
         let hud = Hud::new(w, h);
-        let cw = hud.css(480.0).min(w - 32.0);
-        let pad = hud.css(16.0);
-        let lh = |s: f64| hud.line_h(font, s) + hud.css(3.0);
-        // the lines, measured first so the card can be centred
-        let who = if v.name.is_empty() { "Someone" } else { &v.name };
-        let note = profile_note(v.state, who);
-        let facts: Vec<String> = v.duels.iter().cloned().chain(record_lines(&v.record)).collect();
-        let groups = gear_groups(&v.gear);
-        let gear_lines: usize = groups.iter().map(|(_, rows)| 1 + rows.iter().map(|r| r.1.len()).sum::<usize>()).sum();
-        let col = (cw - pad * 3.0) / 2.0;
-        let sheet_lines = if v.attrs.is_some() { 4 + 3 } else { 1 };
-        let mut ch = pad * 2.0 + lh(1.3);
-        ch += [v.title.is_some(), !v.glyphs.is_empty(), v.house.is_some(), !v.line.is_empty(), note.is_some()]
-            .iter()
-            .filter(|b| **b)
-            .count() as f64
-            * lh(1.0);
-        ch += (facts.len() as f64 / 2.0).ceil() * lh(0.85);
-        ch += lh(1.0) + sheet_lines.max(gear_lines.max(1)) as f64 * lh(0.9) + pad;
-        let acts = [&v.duel, &v.wed];
-        let whys = acts.iter().filter(|a| a.as_ref().is_some_and(|a| a.why.is_some())).count();
-        ch += lh(1.0) + hud.css(10.0) + whys as f64 * lh(0.85);
-        let (cx, cy) = ((w - cw) / 2.0, ((h - ch) / 2.0).max(8.0));
+        let cw = hud.css(560.0).min(w - hud.css(28.0));
+        // laid out once to measure, then drawn centred
+        let ch = self.lay(&mut Quads::new(), font, hud, [0.0, 0.0, cw]);
+        let (cx, cy) = (((w - cw) / 2.0).round(), ((h - ch) / 2.0).round().max(8.0));
+        self.buttons.clear();
         self.card = [cx, cy, cw, ch];
-        hud.rect(out, cx, cy, cw, ch, [0.05, 0.06, 0.08, 0.95]);
-        hud.frame(out, self.card, hud.css(2.0), hex(0x7a7260, 1.0));
-        let mid = cx + cw / 2.0;
-        let mut y = cy + pad;
+        hud.rect(out, cx, cy, cw, ch, [14.0 / 255.0, 16.0 / 255.0, 19.0 / 255.0, 0.94]);
+        hud.frame(out, self.card, 1.0, IRON);
+        self.lay(out, font, hud, [cx, cy, cw]);
+    }
+
+    /// Lays the card out from its top-left; answers its height.
+    fn lay(&mut self, out: &mut Quads, font: &Font, hud: Hud, [cx, cy, cw]: [f64; 3]) -> f64 {
+        let k = |px: f64| hud.css(px);
+        let sz = |px: f64| px / 13.0;
+        let v = self.view.clone();
+        let (pad_x, pad_y, gap) = (k(14.0), k(12.0), k(10.0));
+        let iw = cw - 2.0 - 2.0 * pad_x;
+        let (ix, mid) = (cx + 1.0 + pad_x, cx + cw / 2.0);
+        let mut y = cy + 1.0 + pad_y;
+        // the head: the title, renown, the name and the guild, the glyphs, the house, the line, the record
+        let line = |px: f64, lh: f64| k(px * lh);
+        let centred = |out: &mut Quads, t: &str, y: f64, px: f64, lh: f64, c: [f64; 4]| {
+            let dy = (line(px, lh) - hud.line_h(font, sz(px))) / 2.0;
+            hud.text_c(out, font, &hud.fit(font, t, sz(px), iw), mid, y + dy, sz(px), c);
+            line(px, lh)
+        };
         if let Some(t) = &v.title {
-            let tw = hud.text_w(font, &bitmap_text(&t.text), 1.0);
-            draw_title(out, font, t, mid - tw / 2.0, y, hud.u);
-            y += lh(1.0);
+            let tw = hud.text_w(font, &bitmap_text(&t.text), sz(12.0));
+            draw_title(out, font, t, mid - tw / 2.0, y, hud.u * sz(12.0));
+            y += line(12.0, 1.4);
         }
-        // Renown, the name, the guild tag: one centred run
         let parts: Vec<(String, f64, [f64; 4])> = [
-            v.level.clone().map(|l| (l, 1.0, BRASS)),
-            Some((v.name.clone(), 1.3, INK)),
-            v.guild.clone().map(|g| (g, 1.0, DIM)),
+            v.level.clone().map(|l| (l, 13.0, BRASS)),
+            Some((if v.name.is_empty() { "Someone".into() } else { v.name.clone() }, 19.0, INK)),
+            v.guild.clone().map(|g| (g, 13.0, [0.66, 0.77, 0.87, 1.0])),
         ]
         .into_iter()
         .flatten()
         .collect();
-        let gap = hud.css(6.0);
-        let run: f64 = parts.iter().map(|p| hud.text_w(font, &p.0, p.1) + gap).sum::<f64>() - gap;
+        let run: f64 = parts.iter().map(|p| hud.text_w(font, &p.0, sz(p.1)) + k(6.0)).sum::<f64>() - k(6.0);
         let mut x = mid - run / 2.0;
-        for (t, s, c) in &parts {
-            let dy = (hud.line_h(font, 1.3) - hud.line_h(font, *s)) / 2.0;
-            x += hud.text(out, font, t, x, y + dy, *s, *c) + gap;
+        for (t, px, c) in &parts {
+            let dy = (line(19.0, 1.3) - hud.line_h(font, sz(*px))) / 2.0;
+            x += hud.text(out, font, t, x, y + dy, sz(*px), *c) + k(6.0);
         }
-        y += lh(1.3);
-        for (text, c) in [(Some(v.glyphs.clone()).filter(|g| !g.is_empty()), BRASS), (v.house.clone(), DIM)] {
-            if let Some(t) = text {
-                hud.text_c(out, font, &hud.fit(font, &bitmap_text(&t), 1.0, cw - pad * 2.0), mid, y, 1.0, c);
-                y += lh(1.0);
-            }
+        y += line(19.0, 1.3);
+        if !v.glyphs.is_empty() {
+            y += k(6.0) + centred(out, &bitmap_text(&v.glyphs), y + k(6.0), 13.0, 1.3, BRASS);
+        }
+        if let Some(house) = &v.house {
+            y += k(2.0) + centred(out, &bitmap_text(house), y + k(2.0), 12.0, 1.3, [0.85, 0.78, 0.6, 1.0]);
         }
         if !v.line.is_empty() {
-            hud.text_c(out, font, &v.line, mid, y, 1.0, INK);
-            y += lh(1.0);
+            y += centred(out, &v.line, y, 13.0, 1.4, DIM);
         }
-        // the record's plaques, two to a row
-        for pair in facts.chunks(2) {
-            for (i, f) in pair.iter().enumerate() {
-                let px = cx + pad + i as f64 * (col + pad);
-                hud.rect(out, px, y, col, lh(0.85) - hud.css(1.0), [0.12, 0.11, 0.09, 0.9]);
-                hud.text_c(out, font, &hud.fit(font, f, 0.85, col - 4.0), px + col / 2.0, y + 1.0, 0.85, INK);
+        let facts: Vec<String> = v.duels.iter().cloned().chain(record_lines(&v.record)).collect();
+        if !facts.is_empty() {
+            y += k(8.0);
+            let fw: Vec<f64> = facts.iter().map(|f| hud.text_w(font, f, sz(12.0)) + k(16.0)).collect();
+            let fh = line(12.0, 1.35) + k(6.0);
+            let mut fx = mid - (fw.iter().sum::<f64>() + k(6.0) * (facts.len() - 1) as f64) / 2.0;
+            for (f, w) in facts.iter().zip(fw) {
+                hud.rect(out, fx, y, w, fh, [0.12, 0.11, 0.09, 0.9]);
+                hud.text_c(out, font, f, fx + w / 2.0, y + (fh - hud.line_h(font, sz(12.0))) / 2.0, sz(12.0), INK);
+                fx += w + k(6.0);
             }
-            y += lh(0.85);
+            y += fh;
         }
-        if let Some(n) = &note {
-            hud.text_c(out, font, &hud.fit(font, n, 1.0, cw - pad * 2.0), mid, y, 1.0, DIM);
-            y += lh(1.0);
+        y += k(8.0);
+        hud.rect(out, ix, y, iw, 1.0, IRON);
+        y += 1.0;
+        let who = if v.name.is_empty() { "Someone" } else { &v.name };
+        if let Some(n) = profile_note(v.state, who) {
+            y += gap;
+            y += centred(out, &n, y, 12.0, 1.3, [0.78, 0.76, 0.71, 1.0]);
         }
-        // the sheet and the gear, side by side
-        let (lx, rx) = (cx + pad, cx + pad * 2.0 + col);
-        hud.text(out, font, "Attributes", lx, y, 1.0, BRASS);
-        hud.text(out, font, "Worn", rx, y, 1.0, BRASS);
-        y += lh(1.0);
-        let mut ly = y;
+        // the body: the sheet left, the gear right
+        y += gap;
+        let col1 = ((iw - k(14.0)) / 2.5).floor();
+        let (lx, rx, col2) = (ix, ix + col1 + k(14.0), iw - col1 - k(14.0));
+        let head = |out: &mut Quads, t: &str, x: f64, y: f64| {
+            hud.text(out, font, &t.to_uppercase(), x, y, sz(11.0), DIM);
+            line(11.0, 1.2) + k(4.0)
+        };
+        let mut ly = y + head(out, "Attributes", lx, y);
+        let row = line(14.0, 1.5);
+        let pair = |out: &mut Quads, key: &str, value: i64, x: f64, y: f64, w: f64| {
+            let dy = (row - hud.line_h(font, sz(14.0))) / 2.0;
+            hud.text(out, font, key, x, y + dy, sz(14.0), DIM);
+            let vs = value.to_string();
+            hud.text(out, font, &vs, x + w - hud.text_w(font, &vs, sz(14.0)), y + dy, sz(14.0), INK);
+        };
         match &v.attrs {
             Some(a) => {
-                let cell = col / 2.0;
+                let cell = (col1 - k(12.0)) / 2.0;
                 for (i, (short, value)) in ATTR_SHORT.iter().zip(a).enumerate() {
-                    let (ax, ay) = (lx + (i % 2) as f64 * cell, ly + (i / 2) as f64 * lh(0.9));
-                    hud.text(out, font, short, ax, ay, 0.9, DIM);
-                    let vs = value.to_string();
-                    hud.text(out, font, &vs, ax + cell - hud.text_w(font, &vs, 0.9) - 6.0, ay, 0.9, INK);
+                    let ax = lx + (i % 2) as f64 * (cell + k(12.0));
+                    pair(out, short, *value, ax, ly + (i / 2) as f64 * (row + k(2.0)), cell);
                 }
-                ly += 4.0 * lh(0.9);
+                ly += 4.0 * (row + k(2.0)) - k(2.0) + k(8.0);
                 for (label, value) in VITAL_LABELS.iter().zip(v.vitals) {
-                    hud.text(out, font, label, lx, ly, 0.9, DIM);
-                    let vs = value.to_string();
-                    hud.text(out, font, &vs, lx + col - hud.text_w(font, &vs, 0.9), ly, 0.9, INK);
-                    ly += lh(0.9);
+                    pair(out, label, value, lx, ly, col1);
+                    ly += row;
                 }
             }
             None => {
                 let t = if v.state == ProfileState::Asking { "..." } else { "Not shown." };
-                hud.text(out, font, t, lx, ly, 0.9, DIM);
+                hud.text(out, font, t, lx, ly, sz(13.0), DIM);
+                ly += line(13.0, 1.3);
             }
         }
-        let mut gy = y;
+        let mut gy = y + head(out, "Worn", rx, y);
+        let groups = gear_groups(&v.gear);
+        let grow = line(13.0, 1.5);
         if groups.is_empty() {
-            hud.text(out, font, "Nothing worn that shows.", rx, gy, 0.9, DIM);
+            hud.text(out, font, "Nothing worn that shows.", rx, gy, sz(13.0), DIM);
+            gy += line(13.0, 1.3);
         }
-        let slot_w = hud.css(80.0);
-        for (head, rows) in &groups {
-            hud.text(out, font, head, rx, gy, 0.85, BRASS);
-            gy += lh(0.9);
+        let slot_w = k(13.0 * 6.5);
+        for (gi, (part, rows)) in groups.iter().enumerate() {
+            if gi > 0 {
+                gy += k(8.0);
+            }
+            hud.text(out, font, &part.to_uppercase(), rx, gy, sz(11.0), [0.75, 0.54, 0.24, 1.0]);
+            gy += line(11.0, 1.2) + k(2.0);
             for (slot, names) in rows {
-                hud.text(out, font, slot, rx, gy, 0.85, DIM);
+                let dy = (grow - hud.line_h(font, sz(13.0))) / 2.0;
+                hud.text(out, font, slot, rx, gy + dy, sz(13.0), DIM);
                 for n in names {
-                    hud.text(out, font, &hud.fit(font, n, 0.85, col - slot_w), rx + slot_w, gy, 0.85, INK);
-                    gy += lh(0.9);
+                    hud.text(
+                        out,
+                        font,
+                        &hud.fit(font, n, sz(13.0), col2 - slot_w),
+                        rx + slot_w,
+                        gy + dy,
+                        sz(13.0),
+                        INK,
+                    );
+                    gy += grow;
                 }
             }
         }
-        y = cy + ch - pad - lh(1.0) - hud.css(10.0) - whys as f64 * lh(0.85);
+        y = ly.max(gy) + gap;
         // Challenge, Propose, Close
-        let mut row: Vec<(String, bool, Btn)> = Vec::new();
+        // (label, lit, press, ground, edge)
+        let mut presses: Vec<Press> = Vec::new();
         if let Some(a) = &v.duel {
-            row.push((a.label.clone(), a.enabled, Btn::Duel));
+            presses.push((a.label.clone(), a.enabled, Btn::Duel, hex(0x3a2226, 1.0), hex(0x7a3b3b, 1.0)));
         }
         if let Some(a) = &v.wed {
-            row.push((a.label.clone(), a.enabled, Btn::Wed));
+            presses.push((a.label.clone(), a.enabled, Btn::Wed, hex(0x2e2a1e, 1.0), hex(0x8a7440, 1.0)));
         }
-        row.push(("Close".into(), true, Btn::Close));
-        let bh = lh(1.0) + hud.css(6.0);
-        let widths: Vec<f64> = row.iter().map(|(l, _, _)| hud.text_w(font, l, 1.0) + hud.css(24.0)).collect();
-        let total = widths.iter().sum::<f64>() + gap * (row.len() - 1) as f64;
-        let mut bx = mid - total / 2.0;
-        for ((label, enabled, b), bw) in row.into_iter().zip(widths) {
+        presses.push(("Close".into(), true, Btn::Close, IRON, IRON));
+        let bh = k(44.0);
+        let widths: Vec<f64> =
+            presses.iter().map(|p| (hud.text_w(font, &p.0, sz(14.0)) + k(24.0)).max(k(120.0))).collect();
+        let total = widths.iter().sum::<f64>() + k(8.0) * (presses.len() - 1) as f64;
+        let mut bx = (mid - total / 2.0).round();
+        for ((label, enabled, b, bg, edge), bw) in presses.into_iter().zip(widths) {
             let r = [bx, y, bw, bh];
-            hud.rect(out, r[0], r[1], r[2], r[3], hex(0x1c1f26, 1.0));
-            hud.frame(out, r, hud.css(2.0), if enabled { hex(0xc08a3e, 1.0) } else { hex(0x4a463d, 1.0) });
-            let tc = if enabled { INK } else { DIM };
-            hud.text_c(out, font, &label, bx + bw / 2.0, y + (bh - hud.line_h(font, 1.0)) / 2.0, 1.0, tc);
+            let a = if enabled { 1.0 } else { 0.55 };
+            hud.rect(out, r[0], r[1], r[2], r[3], [bg[0], bg[1], bg[2], a]);
+            if b != Btn::Close {
+                hud.frame(out, r, 1.0, [edge[0], edge[1], edge[2], a]);
+            }
+            let ty = y + (bh - hud.line_h(font, sz(14.0))) / 2.0;
+            hud.text_c(out, font, &label, bx + bw / 2.0, ty, sz(14.0), [INK[0], INK[1], INK[2], a]);
             if enabled {
                 self.buttons.push((r, b));
             }
-            bx += bw + gap;
+            bx += bw + k(8.0);
         }
-        y += bh + hud.css(4.0);
-        for a in acts.into_iter().flatten() {
+        y += bh;
+        for a in [&v.duel, &v.wed].into_iter().flatten() {
             if let Some(why) = &a.why {
-                hud.text_c(out, font, &hud.fit(font, why, 0.85, cw - pad * 2.0), mid, y, 0.85, hex(0xcf4a3a, 1.0));
-                y += lh(0.85);
+                y += gap + centred(out, why, y + gap, 12.0, 1.3, hex(0xcf4a3a, 1.0));
             }
         }
+        y + pad_y + 1.0 - cy
     }
 }
 

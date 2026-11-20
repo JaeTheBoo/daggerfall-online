@@ -345,12 +345,14 @@ impl LockpickWindow {
         let fill =
             |c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, col: Rgba| c.fill_rect(x * s, y * s, w * s, h * s, col);
         let lit = |c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, c0: u32, c1: u32| {
-            let rows = (h * s).ceil().max(1.0) as usize;
+            // whole pixel rows: two part-covered strips over one pixel would darken it
+            let (y0, y1) = ((y * s).round(), ((y + h) * s).round());
+            let rows = ((y1 - y0) as usize).max(1);
             let (a, b) = (hex(c0, 1.0), hex(c1, 1.0));
             for r in 0..rows {
-                let t = r as f64 / rows.saturating_sub(1).max(1) as f64;
+                let t = (r as f64 + 0.5) / rows as f64;
                 let col = [0, 1, 2, 3].map(|k| a[k] + (b[k] - a[k]) * t);
-                c.fill_rect(x * s, y * s + r as f64, w * s, 1.0, col);
+                c.fill_rect(x * s, y0 + r as f64, w * s, 1.0, col);
             }
         };
         use geom::*;
@@ -443,7 +445,8 @@ impl LockpickWindow {
         c.image()
     }
 
-    /// Draws the window centred in `w` x `h`: the head, the lock, the words, the meta line, the presses, the keys.
+    /// Draws the window centred in `w` x `h` in the Plus dress (enhancedPlusStyle.js's `.lk-*` rules): the head, the
+    /// lock, the words, the three meta chips, the presses and the keys. Lengths are the sheet's CSS pixels.
     #[allow(clippy::too_many_arguments)]
     pub fn draw(
         &mut self,
@@ -456,58 +459,86 @@ impl LockpickWindow {
         upload: &mut dyn FnMut(&UiImage) -> TexId,
     ) {
         let hud = Hud::new(w, h);
-        let pad = hud.css(14.0);
-        let lock_w = (w - pad * 4.0).min(hud.css(560.0));
-        let lock_h = lock_w * LOCK_H / LOCK_W;
-        let lh = |s: f64| hud.line_h(font, s) + hud.css(4.0);
-        let win_w = lock_w + pad * 2.0;
-        let win_h =
-            pad * 2.0 + lh(1.2) + lh(0.85) + lock_h + pad + lh(1.0) * 2.0 + lh(0.9) + lh(1.0) + hud.css(10.0) + lh(0.8);
-        let (x0, mut y) = ((w - win_w) / 2.0, ((h - win_h) / 2.0).max(4.0));
-        hud.rect(out, x0, y, win_w, win_h, hex(0x14161b, 0.97));
-        hud.frame(out, [x0, y, win_w, win_h], hud.css(2.0), hex(0x7a7260, 1.0));
+        let k = |px: f64| hud.css(px);
+        let (win_w, win_h) = (k(572.0), k(526.0));
+        let (x0, y0) = (((w - win_w) / 2.0).round(), ((h - win_h) / 2.0).round().max(0.0));
         let mid = x0 + win_w / 2.0;
-        y += pad;
-        hud.text_c(out, font, &self.title(), mid, y, 1.2, hex(0xf3cf86, 1.0));
-        y += lh(1.2);
-        hud.text_c(out, font, &self.difficulty, mid, y, 0.85, hex(0x9a9486, 1.0));
-        y += lh(0.85);
+        // the frame: a brass edge fading in, a dark rule, then the panel
+        for (i, c) in [0x9a9079, 0x7a7260, 0x5a5446, 0x050608].into_iter().enumerate() {
+            let d = i as f64;
+            hud.frame(out, [x0 + d, y0 + d, win_w - 2.0 * d, win_h - 2.0 * d], 1.0, hex(c, 1.0));
+        }
+        let (ix, iw) = (x0 + 4.0, win_w - 8.0);
+        hud.rect(out, ix, y0 + 4.0, iw, k(66.0), hex(0x1d1f22, 1.0));
+        hud.rect(out, ix, y0 + 4.0 + k(66.0), iw, win_h - 8.0 - k(66.0), hex(0x0e1014, 1.0));
+        hud.rect(out, ix, y0 + k(70.0), iw, 1.0, hex(0x363532, 1.0));
+        hud.text(out, font, &self.title(), x0 + k(21.0), y0 + k(24.0), 1.05, hex(0xefe0b8, 1.0));
+        hud.text(out, font, &self.difficulty, x0 + k(21.0), y0 + k(47.0), 0.8, hex(0xd9d0bc, 1.0));
+
+        let (lock_w, lock_h) = (k(544.0), k(272.0));
+        self.canvas_rect = [x0 + k(14.0), y0 + k(79.0), lock_w, lock_h];
         let art: Art = upload_image(&self.paint(v, lock_w / LOCK_W, now), upload);
-        self.canvas_rect = [x0 + pad, y, lock_w, lock_h];
         draw_art(out, art, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, self.canvas_rect);
-        y += lock_h + pad;
+
         let col = match self.word.1 {
-            WordTone::Plain => hex(0xe9e4d9, 1.0),
+            WordTone::Plain => hex(0xfbf8f0, 1.0),
             WordTone::Good => hex(0xc9f0b0, 1.0),
             WordTone::Warn => hex(0xffd98a, 1.0),
-            WordTone::Bad => hex(0xcf4a3a, 1.0),
+            WordTone::Bad => hex(0xffc4bb, 1.0),
         };
-        for l in dfo_ui::text::wrap_text(&font.fnt, &self.word.0, (lock_w) / hud.u).into_iter().take(2) {
+        let mut y = y0 + k(361.0);
+        for l in dfo_ui::text::wrap_text(&font.fnt, &self.word.0, (iw - k(28.0)) / hud.u).into_iter().take(2) {
             hud.text_c(out, font, &l, mid, y, 1.0, col);
-            y += lh(1.0);
+            y += k(20.0);
         }
-        y = y.max(self.canvas_rect[1] + lock_h + pad + lh(1.0) * 2.0);
-        let meta = format!(
-            "Lockpicks: {}    Pins set: {} of {}    Lockpicking {}",
-            v.picks.max(0),
-            v.next,
-            v.pins.len(),
-            v.skill
-        );
-        hud.text_c(out, font, &meta, mid, y, 0.9, hex(0xe9e4d9, 1.0));
-        y += lh(0.9);
+
+        // the meta chips, centred with a 9 px gap
+        let chips = [
+            format!("Lockpicks: {}", v.picks.max(0)),
+            format!("Pins set: {} of {}", v.next, v.pins.len()),
+            format!("Lockpicking {}", v.skill),
+        ];
+        let cs = 0.8;
+        let cw: Vec<f64> = chips.iter().map(|c| hud.text_w(font, c, cs) + k(18.0)).collect();
+        let gap = k(9.0);
+        let mut cx = (mid - (cw.iter().sum::<f64>() + gap * 2.0) / 2.0).round();
+        let (cy, ch) = (y0 + k(399.0), k(24.0));
+        for (c, cw) in chips.iter().zip(&cw) {
+            hud.rect(out, cx, cy, *cw, ch, hex(0x0c0f12, 1.0));
+            hud.frame(out, [cx, cy, *cw, ch], 1.0, hex(0x050608, 1.0));
+            hud.text_c(out, font, c, cx + cw / 2.0, cy + (ch - hud.line_h(font, cs)) / 2.0, cs, hex(0xf3cf86, 1.0));
+            cx += cw + gap;
+        }
+
+        // the presses: Auto in the danger red, Leave in bone
         let auto_on = !(self.out || v.done);
-        let gap = hud.css(10.0);
-        let widths = ["Auto attempt", "Leave"].map(|t| hud.text_w(font, t, 1.0) + hud.css(24.0));
-        let mut bx = mid - (widths[0] + widths[1] + gap) / 2.0;
-        let bh = lh(1.0) + hud.css(6.0);
+        let gap = k(9.0);
+        let widths = ["Auto attempt", "Leave"].map(|t| hud.text_w(font, t, 1.0) + k(32.0));
+        let mut bx = (mid - (widths[0] + widths[1] + gap) / 2.0).round();
+        let (by, bh) = (y0 + k(431.0), k(38.0));
         for (i, (label, bw)) in ["Auto attempt", "Leave"].into_iter().zip(widths).enumerate() {
-            let r = [bx, y, bw, bh];
+            let r = [bx, by, bw, bh];
             let on = i == 1 || auto_on;
-            hud.rect(out, r[0], r[1], r[2], r[3], hex(0x1c1f26, 1.0));
-            hud.frame(out, r, hud.css(2.0), if on { hex(0xc08a3e, 1.0) } else { hex(0x4a463d, 1.0) });
-            let tc = if on { hex(0xe9e4d9, 1.0) } else { hex(0x9a9486, 1.0) };
-            hud.text_c(out, font, label, bx + bw / 2.0, y + (bh - hud.line_h(font, 1.0)) / 2.0, 1.0, tc);
+            hud.frame(out, r, 1.0, hex(0x050608, 1.0));
+            let inner = [bx + 1.0, by + 1.0, bw - 2.0, bh - 2.0];
+            let (edge, low, top, bottom) = if i == 0 {
+                (hex(0xff503f, 1.0), hex(0x911f17, 1.0), hex(0x241514, 1.0), hex(0x180e0e, 1.0))
+            } else {
+                (hex(0xcec1a2, 1.0), hex(0xcec1a2, 1.0), hex(0x1c1f26, 1.0), hex(0x1c1f26, 1.0))
+            };
+            hud.rect(out, inner[0], inner[1], inner[2], inner[3] * 0.8, top);
+            hud.rect(out, inner[0], inner[1] + inner[3] * 0.8, inner[2], inner[3] * 0.2, bottom);
+            hud.frame(out, inner, k(2.0), if on { edge } else { hex(0x4a463d, 1.0) });
+            hud.rect(
+                out,
+                inner[0],
+                inner[1] + inner[3] - k(2.0),
+                inner[2],
+                k(2.0),
+                if on { low } else { hex(0x4a463d, 1.0) },
+            );
+            let tc = if on { hex(0xe6dec6, 1.0) } else { hex(0x9a9486, 1.0) };
+            hud.text_c(out, font, label, bx + bw / 2.0, by + (bh - hud.line_h(font, 1.0)) / 2.0, 1.0, tc);
             if i == 0 {
                 self.auto_rect = r;
             } else {
@@ -515,9 +546,14 @@ impl LockpickWindow {
             }
             bx += bw + gap;
         }
-        y += bh + hud.css(6.0);
-        let keys = hud.fit(font, &self.keys_line(v.pins.len()), 0.8, win_w - pad * 2.0);
-        hud.text_c(out, font, &keys, mid, y, 0.8, hex(0x9a9486, 1.0));
+
+        let ks = 0.85;
+        let mut y = y0 + k(481.0);
+        let lines = dfo_ui::text::wrap_text(&font.fnt, &self.keys_line(v.pins.len()), (iw - k(28.0)) / (hud.u * ks));
+        for l in lines.into_iter().take(2) {
+            hud.text_c(out, font, &l, mid, y, ks, hex(0xb9ab93, 1.0));
+            y += k(16.0);
+        }
     }
 }
 

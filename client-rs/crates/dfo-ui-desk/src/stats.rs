@@ -163,8 +163,13 @@ fn one(x: f64) -> String {
     format!("{:.1}", (x * 10.0 + 0.5).floor() / 10.0)
 }
 
+/// The classic face is ASCII: a `±` would draw as `?`, so it is written out.
+fn ascii(s: String) -> String {
+    s.replace('±', "+/-")
+}
+
 fn row(k: impl Into<String>, v: impl Into<String>) -> Row {
-    Row::plain(k, vec![Cell::Text(v.into())])
+    Row::plain(ascii(k.into()), vec![Cell::Text(ascii(v.into()))])
 }
 
 /// The card's own state: which face is up, the foe scored against, the page's scroll.
