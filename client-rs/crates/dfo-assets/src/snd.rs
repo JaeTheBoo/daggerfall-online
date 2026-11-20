@@ -51,7 +51,11 @@ impl<'a> SndFile<'a> {
     /// The sound at `index`, or `None` for an index out of range or a record past the end of the file.
     pub fn sound(&self, index: usize) -> Option<DfSound<'a>> {
         let wave_data = self.bsa.record(index)?;
-        Some(DfSound { name: self.bsa.entries()[index].name.clone(), wave_header: pcm_header(wave_data.len()), wave_data })
+        Some(DfSound {
+            name: self.bsa.entries()[index].name.clone(),
+            wave_header: pcm_header(wave_data.len()),
+            wave_data,
+        })
     }
 
     /// The whole WAV file (header then data), as `getStream`.
