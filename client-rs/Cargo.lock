@@ -346,6 +346,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
+ "dfo-scene",
  "png",
  "winit",
 ]
@@ -374,6 +375,15 @@ dependencies = [
  "dfo-assets",
  "pollster",
  "wgpu",
+]
+
+[[package]]
+name = "dfo-scene"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-render",
+ "serde_json",
 ]
 
 [[package]]

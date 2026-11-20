@@ -8,5 +8,6 @@ description = "The desktop shell: a winit window that shows the server's state a
 [dependencies]
 dfo-render = { path = "../dfo-render" }
 dfo-assets = { path = "../dfo-assets" }
+dfo-scene = { path = "../dfo-scene" }
 winit = "0.30"
 png = "0.18"
