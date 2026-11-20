@@ -923,15 +923,20 @@ name = "dfo-rulese"
 version = "0.1.0"
 dependencies = [
  "dfo-arena",
+ "dfo-assets",
  "dfo-events",
  "dfo-items",
  "dfo-js",
+ "dfo-loot",
  "dfo-magic",
  "dfo-motor",
  "dfo-netrest",
  "dfo-rulesc",
+ "dfo-scenerules",
  "dfo-sysa",
+ "dfo-trades",
  "dfo-travel",
+ "dfo-ui-marks",
  "serde_json",
 ]
 

@@ -10,23 +10,36 @@ description = "The rules still waiting after the scenes rounds: the enchant chai
 dfo-items = { path = "../dfo-items" }
 # zone insurance's numbers and words (wildInsureLaw.js, wildZone.js WILD_TEXT)
 dfo-arena = { path = "../dfo-arena" }
-# the siege pass's wait and the Royal ring (siegeSession.js, siegeRef.js)
+# the siege pass's wait and the Royal ring (siegeSession.js, siegeRef.js); the Warden's attacks, profiles and marked blows (gateBrain.js, gateStrike.js)
 dfo-events = { path = "../dfo-events" }
-# the Royal Tourney's room words folded (royalLink.js)
+# the Royal Tourney's room words folded (royalLink.js); the provinces' ores and richness and the crowns (provinceNodes.js, kingdomLaw.js)
 dfo-netrest = { path = "../dfo-netrest" }
-# the exterior cell's relay room (online.js roomKeyFor's world room)
+# the exterior cell's relay room (online.js roomKeyFor's world room); the rest supplies' tables (restItems.js) and the felt temperature's parts (temperature.js)
 dfo-travel = { path = "../dfo-travel" }
 # Math.round as JS rounds
 dfo-js = { path = "../dfo-js" }
-# V8's Math (min, max, floor, ceil) so numbers match the JS bit for bit
+# V8's Math (min, max, floor, ceil) so numbers match the JS bit for bit; V8's hypot
 dfo-motor = { path = "../dfo-motor" }
-# the spoils book's shape and kill rows, the site terms, the craft lists (net/realm)
+# the spoils book's shape and kill rows, the site terms, the craft lists (net/realm); signedDegrees and the survival readout (survival/status.js)
 dfo-rulesc = { path = "../dfo-rulesc" }
 # a kept piece's rows (enchanting.js keptEnchantments, as the points it counts)
 dfo-magic = { path = "../dfo-magic" }
-# the bound soul's gem taken from the pack (mysticism.js removeFilledTrap)
+# the bound soul's gem taken from the pack (mysticism.js removeFilledTrap); the healing supplies' chances (healingSupply.js)
 dfo-sysa = { path = "../dfo-sysa" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# the room's dice (seededRolls.js hashStream, seededRolls)
+dfo-loot = { path = "../dfo-loot" }
+# the mined materials' tiers (professionLaw.js minedMaterial)
+dfo-trades = { path = "../dfo-trades" }
+# the regions' names (mapsTables.js REGION_NAMES)
+dfo-assets = { path = "../dfo-assets" }
+# the ore card's facts (map_marks OreFacts), whose lines it lays out
+dfo-ui-marks = { path = "../dfo-ui-marks" }
+# the English message formatter (textManager.js t) the scene words share
+dfo-scenerules = { path = "../dfo-scenerules" }
 
 [dev-dependencies]
+dfo-ui-marks = { path = "../dfo-ui-marks" }
+dfo-events = { path = "../dfo-events" }
+dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
