@@ -18,3 +18,4 @@ pub mod come_sail_away;
 pub mod front_words;
 pub mod thunderlock;
 pub mod player_death;
+pub mod service_acts;
