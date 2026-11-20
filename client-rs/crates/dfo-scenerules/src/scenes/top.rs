@@ -1,6 +1,7 @@
 //! The rules of the files directly in `src/scenes`, one module per file.
 
 pub mod arrival_set_down;
+pub mod aurum_cache_host;
 pub mod dungeon_identity;
 pub mod landform_sites_host;
 pub mod oh_loot_host;
