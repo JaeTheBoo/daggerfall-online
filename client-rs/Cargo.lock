@@ -649,6 +649,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-realm"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "dfo-travel",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-render"
 version = "0.1.0"
 dependencies = [

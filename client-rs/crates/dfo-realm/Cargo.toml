@@ -1,0 +1,13 @@
+[package]
+name = "dfo-realm"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Client rules for dungeons, Enemy Expansion foes, starts, saves, settings, the realm's homes, Iliac Hand, regions and grammar, ported from src/."
+
+[dependencies]
+serde.workspace = true
+# float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the JS order.
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-motor = { path = "../dfo-motor" }
+dfo-travel = { path = "../dfo-travel" }
