@@ -168,3 +168,23 @@ fn claims_match_the_js() {
         assert_eq!(got, c["out"].as_bool().unwrap(), "claim {}", c["c"]);
     }
 }
+
+#[test]
+fn who_stands_the_sea_matches_the_js() {
+    let w = load("wire.json");
+    assert_eq!(SHARE_HYSTERESIS, dec(&w["hysteresis"][0]));
+    assert_eq!(HARBOUR_STAND, dec(&w["hysteresis"][1]));
+    let mut mine_count = 0;
+    for (i, c) in w["rolls"].as_array().unwrap().iter().enumerate() {
+        let peers: Vec<PeerFeet> = c["peers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| PeerFeet { id: p["id"].as_str().unwrap().into(), feet: v3(&p["feet"]) })
+            .collect();
+        let got = am_group_roll_owner(c["me"].as_str(), Some(v3(&c["mine"])), &peers, dec(&c["radius"]));
+        mine_count += got as usize;
+        assert_eq!(got, c["out"].as_bool().unwrap(), "roll {i}");
+    }
+    assert!(mine_count > 10 && mine_count < 140, "both answers are held: {mine_count}");
+}

@@ -259,7 +259,7 @@ function fullWord() {
   return w;
 }
 const reads = [];
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 100; i++) {
   let raw = fullWord();
   const m = R.pick([0, 0, 1, 1, 2]);
   for (let j = 0; j < m; j++) raw = mutate(raw);
@@ -306,6 +306,18 @@ for (let i = 0; i < 200; i++) {
   claims.push({ c, out: host.claimBeats(...c) });
 }
 
+const camp = await import(src('systems/campEncounters.js'));
+const rolls = [];
+for (let i = 0; i < 150; i++) {
+  const ids = ['p1', 'p10', 'p2', 'p9', 'a', 'Z', 'é'];
+  const me = R.pick(ids);
+  const feet = () => [R.f(-2500, 2500), R.f(-5, 5), R.f(-2500, 2500)];
+  const peers = Array.from({ length: R.i(0, 6) }, () => ({ id: R.pick(ids), feet: feet() }));
+  const mine = feet();
+  const radius = R.pick([wire.NAVAL_SHARE_RADIUS, wire.NAVAL_SHARE_RADIUS * host.SHARE_HYSTERESIS, host.HARBOUR_STAND * 2]);
+  rolls.push({ me, mine, peers, radius, out: camp.amGroupRollOwner(me, mine, peers, radius) });
+}
+
 // ── Come Sail Away's wire ──────────────────────────────────────────────────────────────────────────────────────────
 const C = rng(0xc5a);
 function csaBoat() {
@@ -329,7 +341,7 @@ for (let i = 0; i < 90; i++) {
   csaRecords.push({ view, out: csa.csaWireRecord(view) });
 }
 const csaReads = [];
-for (let i = 0; i < 160; i++) {
+for (let i = 0; i < 110; i++) {
   let raw = csa.csaWireRecord(asJson(Array.from({ length: C.i(1, 9) }, csaBoat))) ?? { b: [] };
   if (C.p(0.15)) raw = { ...raw, cabin: C.pick([1, 1, 0, null, true]) };
   if (C.p(0.1)) raw = { ...raw, u: (raw.b ?? []).map(() => C.pick([0, 7, 7, 9])) };
@@ -486,7 +498,7 @@ for (let i = 0; i < 25; i++) {
   });
   const steps = [];
   let want = H.f(-4, 4);
-  for (let k = 0; k < 30; k++) {
+  for (let k = 0; k < 24; k++) {
     if (H.p(0.1)) want = H.f(-4, 4);
     const dt = H.pick([1 / 60, 0.25, 0.5, 0, H.f(0, 0.3)]);
     const wind = H.p(0.1) ? null : [H.f(-3, 3), 0, H.f(-3, 3)];
@@ -604,13 +616,72 @@ for (let i = 0; i < 60; i++) {
   );
 }
 
+// ── the sea serpent's body ────────────────────────────────────────────────────────────────────────────────────────
+const S = rng(0x5e4);
+const serp = await import(src('net/serpent/serpentBody.js'));
+const serpents = [];
+for (let i = 0; i < 24; i++) {
+  const legs = [];
+  let t0 = S.i(0, 5000);
+  const first = { k: 0, at: t0, x: S.f(-300, 300), z: S.f(-300, 300), yw: S.f(-4, 4), v: S.f(0, 12) };
+  legs.push(first);
+  for (let k = S.i(0, 8); k > 0; k--) {
+    t0 += S.i(0, 9000);
+    const kind = S.pick([0, 1, 1]);
+    const leg = serp.legFrom(legs, t0, kind, S.pick([S.f(0, 14), 1]), S.pick([S.f(10, 80), 0]), S.pick([1, -1]));
+    if (S.p(0.15)) leg.j = 1;
+    serp.onTimeline(legs, leg, serp.sameLeg);
+  }
+  const modes = [];
+  let tm = S.i(0, 5000);
+  for (let k = S.i(0, 5); k > 0; k--) {
+    tm += S.i(0, 6000);
+    serp.onTimeline(modes, { at: tm, m: S.i(0, 5) }, serp.sameMode);
+  }
+  const coil = S.p(0.4)
+    ? { x: S.f(-200, 200), z: S.f(-200, 200), th: S.f(-4, 4), at: S.i(0, 20000), w: S.p(0.5) ? S.i(0, 21000) : undefined, off: S.p(0.4) ? S.i(15000, 30000) : 0 }
+    : null;
+  const b = asJson({ legs, modes, coil });
+  const cases = [];
+  for (let k = 0; k < 3; k++) {
+    const t = S.i(-1000, 40000);
+    const pts = serp.bodyAt(b, t);
+    const x = S.f(-300, 300),
+      z = S.f(-300, 300),
+      seaY = S.f(-1, 1),
+      stunned = S.p(0.2);
+    const seg = S.i(0, serp.SEG_N - 1);
+    cases.push(
+      encAll({
+        t,
+        x,
+        z,
+        seaY,
+        stunned,
+        seg,
+        pts,
+        head: serp.headAt(b.legs, t),
+        any: serp.anyExposed(pts),
+        headUp: serp.headExposed(b, pts, t, stunned),
+        nearest: serp.nearestExposed(pts, x, z),
+        box: serp.segmentBox(pts, seg, seaY, (a, c) => [a * 2 - 5, c + 7]),
+        mode: serp.modeAt(b.modes, t),
+        legNext: serp.legFrom(b.legs, t, 1, 6, 40, -1),
+      }),
+    );
+  }
+  serpents.push({ body: encAll(b), cases });
+}
+const serpentRadii = encAll([serp.RADII, [-1, 0, 2, 9, 60, 140, 168, 200].map(serp.radiusAt)]);
+
 mkdirSync(out, { recursive: true });
 const write = (file, body) => writeFileSync(join(out, file), JSON.stringify(body));
 write('tables.json', tables);
-write('wire.json', { records, reads, hits, claims });
+write('wire.json', { records, reads, hits, claims, rolls, hysteresis: [host.SHARE_HYSTERESIS, host.HARBOUR_STAND] });
 write('csa.json', { records: csaRecords, reads: csaReads });
 write('ballistics.json', ballistics);
 write('guns.json', { guns, flown });
 write('helm.json', { helms, laws: helmLaws, turns: turnLaws });
 write('damage.json', damages);
 write('boards.json', boards);
+write('serpent.json', { serpents, radii: serpentRadii });

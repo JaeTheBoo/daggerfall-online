@@ -949,3 +949,57 @@ pub fn valid_naval_hit(data: &Value) -> Option<Hit> {
         ram: is_one("r"),
     })
 }
+
+/// Past this share of NAVAL_SHARE_RADIUS a launcher keeps launching (`navalHost.js` SHARE_HYSTERESIS).
+pub const SHARE_HYSTERESIS: f64 = 1.25;
+/// The players within twice this of a harbour stand its moored ships between them (`navalHost.js` HARBOUR_STAND).
+pub const HARBOUR_STAND: f64 = 1200.0;
+
+/// A peer this client can place: their id and their feet (x, y, z).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeerFeet {
+    pub id: String,
+    pub feet: [f64; 3],
+}
+
+/// Whether this client rolls for the group it stands in (`campEncounters.js` amGroupRollOwner): greedy by id, the
+/// lowest rolls and each next id rolls unless a roller already chosen stands within `radius` of it.
+///
+/// CLIENT-DECIDES (`src/scenes/naval/navalHost.js:2225` launchesTraffic, `:1980`, `:2235` the harbour's ships): the
+/// sea's ships are launched and stood by the client this elects. To own it the game server would launch the ships of a
+/// sea its players share and say them, as it does the land's foes.
+pub fn am_group_roll_owner(my_id: Option<&str>, my_feet: Option<[f64; 3]>, peers: &[PeerFeet], radius: f64) -> bool {
+    let (Some(me), Some(feet)) = (my_id, my_feet) else { return true };
+    if peers.is_empty() {
+        return true;
+    }
+    let r2 = radius * radius;
+    let near = |a: &[f64; 3], b: &[f64; 3]| {
+        let dx = a[0] - b[0];
+        let dz = a[2] - b[2];
+        dx * dx + dz * dz <= r2
+    };
+    let mut all: Vec<(&str, [f64; 3])> = vec![(me, feet)];
+    all.extend(peers.iter().filter(|p| p.id != me).map(|p| (p.id.as_str(), p.feet)));
+    // a stable sort by id as JS strings compare
+    all.sort_by(|a, b| {
+        if crate::js::js_str_lt(a.0, b.0) {
+            std::cmp::Ordering::Less
+        } else if crate::js::js_str_lt(b.0, a.0) {
+            std::cmp::Ordering::Greater
+        } else {
+            std::cmp::Ordering::Equal
+        }
+    });
+    let mut rollers: Vec<[f64; 3]> = vec![];
+    for (id, f) in all {
+        let taken = rollers.iter().any(|r| near(r, &f));
+        if id == me {
+            return !taken;
+        }
+        if !taken {
+            rollers.push(f);
+        }
+    }
+    true
+}

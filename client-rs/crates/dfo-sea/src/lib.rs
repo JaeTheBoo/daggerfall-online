@@ -9,6 +9,7 @@
 //! - [`helm`]: a ship's helm and way, and a peer's boat led between words.
 //! - [`damage`]: a ship's hurt as it is shown, and a ball's.
 //! - [`law`]: the bounty and season boards as the client reads them.
+//! - [`serpent`]: the sea serpent's body, drawn and aimed at from the relay's word.
 // The port keeps the JS's own shape: `!(a > b)` is true for a NaN where `a <= b` is not, and a clamp written out reads
 // as the JS's `clamp`, so a reader can hold the two side by side.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains, clippy::manual_clamp)]
@@ -19,5 +20,6 @@ pub mod gunnery;
 pub mod helm;
 pub mod js;
 pub mod law;
+pub mod serpent;
 pub mod tables;
 pub mod wire;
