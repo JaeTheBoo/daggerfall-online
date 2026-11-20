@@ -951,6 +951,32 @@ impl RelaySession {
         h.quest.retain(|k, _| !k.starts_with(&pre));
         h.amap.retain(|k, _| !k.starts_with(&pre));
     }
+
+    /// `_renameRoom`'s half for the inbound gates: a crossing my socket covers keeps each room's buckets under the new
+    /// name, so a flood spent before the crossing stays spent after it.
+    pub(super) fn rename_heard(&mut self, from: &str, to: &str) {
+        let h = &mut self.heard;
+        for m in [
+            &mut h.social,
+            &mut h.note,
+            &mut h.party,
+            &mut h.quest_room,
+            &mut h.amap_room,
+        ] {
+            if let Some(b) = m.remove(from) {
+                m.insert(to.to_string(), b);
+            }
+        }
+        let pre = format!("{from}|");
+        for m in [&mut h.quest, &mut h.amap] {
+            let keys: Vec<String> = m.keys().filter(|k| k.starts_with(&pre)).cloned().collect();
+            for k in keys {
+                if let Some(v) = m.shift_remove(&k) {
+                    m.insert(format!("{to}{}", &k[from.len()..]), v);
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]

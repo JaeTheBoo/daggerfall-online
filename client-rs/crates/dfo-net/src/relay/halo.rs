@@ -576,7 +576,17 @@ impl RelaySession {
         })
     }
 
+    /// Does the last pose halo socket `ws` heard stand where `pose` does (the JS's `===` on `x` and `z`)?
+    pub(super) fn halo_stands(&self, ws: SockId, pose: &Value) -> bool {
+        match (self.halo_posed.get(&ws), self.halo_posed_xz.get(&ws)) {
+            (Some(last), Some((x, z))) => super::stands_at(x.as_ref(), z.as_ref(), last.mv, pose),
+            _ => false,
+        }
+    }
+
     pub(super) fn halo_posed_now(&mut self, ws: SockId, out: &Value, now: f64) {
+        self.halo_posed_xz
+            .insert(ws, (out.get("x").cloned(), out.get("z").cloned()));
         self.halo_posed.insert(
             ws,
             HaloPosed {
@@ -596,13 +606,8 @@ impl RelaySession {
         if Some(ws) == self.ws || !self.welcomed.contains(&ws) {
             return;
         }
-        if let Some(last) = self.halo_posed.get(&ws) {
-            if last.x == number(pose.get("x"))
-                && last.z == number(pose.get("z"))
-                && last.mv == int32(pose.get("mv"))
-            {
-                return;
-            }
+        if self.halo_stands(ws, &pose) {
+            return;
         }
         let mut out = pose;
         if let Value::Object(m) = &mut out {
@@ -627,6 +632,7 @@ impl RelaySession {
         if let Some(v) = self.in_law.remove(from) {
             self.in_law.insert(to.to_string(), v);
         }
+        self.rename_heard(from, to);
         for p in self.peers.values_mut() {
             if p.play.src.as_deref() == Some(from) {
                 p.play.src = Some(to.to_string());
@@ -772,7 +778,8 @@ impl RelaySession {
         }
         let mut open: Vec<(String, SockId)> = Vec::new();
         if let (Some(ws), Some(room)) = (self.ws, &self.room) {
-            if self.status == Status::Open {
+            // `this.room` must be truthy: a room named "" is none
+            if self.status == Status::Open && !room.is_empty() {
                 open.push((room.clone(), ws));
             }
         }
@@ -814,6 +821,11 @@ impl RelaySession {
                 },
             );
         }
+    }
+
+    /// The rehello's replacements still opening, by room.
+    pub fn swaps(&self) -> impl Iterator<Item = (&str, &Swap)> {
+        self.swap.iter().map(|(r, s)| (r.as_str(), s))
     }
 
     /// `_swapRoom(ws)`: the room a replacing socket opens for.
@@ -878,6 +890,7 @@ impl RelaySession {
         self.rf_on.retain(|s, _| keep(s));
         self.made_room.retain(|s, _| keep(s));
         self.halo_posed.retain(|s, _| keep(s));
+        self.halo_posed_xz.retain(|s, _| keep(s));
         self.halo_pinged.retain(|s, _| keep(s));
         self.lease_hand.retain(|s, _| keep(s));
         self.orders.rn_sock.retain(|s, _| keep(s));

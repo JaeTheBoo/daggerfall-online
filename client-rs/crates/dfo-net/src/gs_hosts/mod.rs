@@ -198,7 +198,7 @@ impl GsHosts {
         match f.get("t").and_then(Value::as_str) {
             Some("foes") => {
                 let data = f.get("data").cloned().unwrap_or(Value::Null);
-                let (_, evs) = self.led.foes(&data, mode, ctx.self_id, game.led());
+                let (_, evs) = self.led.foes(&data, mode, ctx.self_id, game.led(), send);
                 for e in evs {
                     game.event(HostEvent::Led(e));
                 }

@@ -305,6 +305,7 @@ await import('./net.account.mjs');
 await import('./net.rooms.mjs');
 await import('./net.relay2.mjs');
 await import('./net.relay3.mjs');
+await import('./net.relay4.mjs');
 await import('./net.account2.mjs');
 await import('./net.gshosts.mjs');
 

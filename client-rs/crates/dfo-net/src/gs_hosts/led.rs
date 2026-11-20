@@ -9,7 +9,7 @@
 
 use super::{in_room, Mode, RoomAt, Send};
 use dfo_wire::gs::down::read_down;
-use dfo_wire::gs::GS_LED_MAX;
+use dfo_wire::gs::{GS_LED_MAX, GS_REV_RANK_MAX};
 use indexmap::{IndexMap, IndexSet};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
@@ -24,6 +24,9 @@ pub const LED_ASK_AGAIN_MOST_MS: f64 = 30_000.0;
 pub const LED_ASK_LOST_MS: f64 = 5000.0;
 /// `ledStandLaw.js` LED_STAND_M: the server stands a foe this near its asker's body at most.
 pub const LED_STAND_M: f64 = 250.0;
+/// The fate a held revenant's page tells the server: it rose for a last stand, or knelt.
+const FATE_STAND: i64 = 1;
+const FATE_KNEEL: i64 = 2;
 
 /// A foe as the host reads it, by the app's key.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -42,8 +45,6 @@ pub struct LedFoe {
     pub puppet: bool,
     /// Of a kind the server holds (`ledKind`).
     pub kind: bool,
-    /// Its ask waits: a world event's tag is awaited, or a grant is still owed.
-    pub waits: bool,
     /// Female (`g`), at peace (`pc`), a wild stand (`wl`).
     pub female: bool,
     /// At peace with the player.
@@ -66,13 +67,25 @@ pub struct LedFoe {
     pub corpse: bool,
     /// Its body carries the server's list (`bodies.holds(f)`).
     pub body_held: bool,
-    /// Its body was answered no list (`_gsBody === false`), or none was asked (`_gsBody == null`).
+    /// Its body was answered no list (`_gsBody === false`).
     pub body_refused: bool,
-    /// No body word yet.
+    /// No body word yet (`_gsBody == null`).
     pub body_unset: bool,
+    /// The revenant's id it wears (`entity.revenant.id`), if any.
+    pub rev_id: Option<Value>,
+    /// It took a revenant's name as it stood (`namedRevenant`): the terms the server's copy is told (`revenantAsk`).
+    pub named: Option<Map<String, Value>>,
+    /// Its health.
+    pub health: f64,
+    /// Its last stands so far (`f._stands | 0`).
+    pub stands: i32,
+    /// It knelt.
+    pub yielded: bool,
+    /// Its revenant's rank (`entity.revenant.rank | 0`).
+    pub rank: i32,
 }
 
-/// What the host reads of the pools.
+/// What the host reads of the pools, and the few doors it must play at once: the JS reads the foe again right after.
 pub trait LedWorld {
     /// The pools stepping where the player is (`ledPools()`).
     fn pools(&self) -> Vec<u32>;
@@ -81,7 +94,14 @@ pub trait LedWorld {
     /// A foe, or None for one no longer standing anywhere.
     fn foe(&self, key: u64) -> Option<LedFoe>;
     /// The pool's puppet of `owner`'s ask `n` (`pool.puppetOf`).
-    fn puppet_of(&mut self, pool: u32, owner: &str, n: i64, dead: bool) -> Option<u64>;
+    fn puppet_of(&mut self, pool: u32, owner: &str, n: f64, dead: bool) -> Option<u64>;
+    /// Whether the foe's ask waits (`eventTagAwaited(f) || (f._grantDue && !f._grant)`). The tag's wait is spent by
+    /// this call: the next ask of an untagged foe goes.
+    fn ask_waits(&mut self, key: u64) -> bool;
+    /// My held revenant's fall, played through its pool's door (`pool.land` with a fall's terms; `whole` my kill).
+    fn fall(&mut self, key: u64, damage: f64, whole: bool);
+    /// A held foe's body takes the server's list (`bodies.fell`).
+    fn fell(&mut self, key: u64);
 }
 
 /// What the led host tells the game.
@@ -98,8 +118,8 @@ pub enum LedEvent {
     Hold {
         /// The foe.
         key: u64,
-        /// The server's number.
-        i: i64,
+        /// The server's number, as its frame named it (null where it named none).
+        i: Value,
         /// My own foe.
         own: bool,
     },
@@ -121,8 +141,6 @@ pub enum LedEvent {
     Lives(u64),
     /// A body with no place in this cell: it lies in the cell behind (`bodies.away`).
     Away(u64),
-    /// My held foe died by the server's word: its body takes the server's list (`bodies.fell`).
-    Fell(u64),
     /// The body is forgotten (`bodies.forget`).
     Forget(u64),
     /// The server's verdict on my swing at a held foe, played (`landServedBlow`); `land` the damage the pool lands
@@ -162,16 +180,73 @@ pub struct LedPump<'a> {
     pub body_told: bool,
 }
 
+/// A key of the JS host's maps as `===` sees it: `undefined`, or a value by its text, numbers as JS writes them.
+/// The server's numbers are keys as its frames name them, so a malformed one is held, reported and let go as the
+/// JS does it.
+/// shortcut: an object or array is keyed by its text where JS keys it by identity; only a hostile server sends one.
+#[derive(Debug, Clone, Default)]
+struct Id {
+    key: Option<String>,
+    v: Value,
+}
+impl PartialEq for Id {
+    fn eq(&self, o: &Self) -> bool {
+        self.key == o.key
+    }
+}
+impl Eq for Id {}
+impl std::hash::Hash for Id {
+    fn hash<H: std::hash::Hasher>(&self, h: &mut H) {
+        self.key.hash(h);
+    }
+}
+impl Id {
+    fn of(v: Option<&Value>) -> Self {
+        let Some(v) = v else {
+            return Self::default();
+        };
+        let v = match v {
+            Value::Number(n) => crate::js::num(n.as_f64().unwrap_or(f64::NAN)),
+            x => x.clone(),
+        };
+        Self {
+            key: Some(crate::js::stringify(&v)),
+            v,
+        }
+    }
+    fn num(n: i64) -> Self {
+        Self::of(Some(&json!(n)))
+    }
+    fn null() -> Self {
+        Self::of(Some(&Value::Null))
+    }
+    /// `== null`.
+    fn nullish(&self) -> bool {
+        self.key.is_none() || self.v.is_null()
+    }
+    /// The frame `{ t, i }`: an undefined `i` is no key at all.
+    fn frame(&self, t: &str) -> Map<String, Value> {
+        let mut m = Map::new();
+        m.insert("t".into(), json!(t));
+        if self.key.is_some() {
+            m.insert("i".into(), self.v.clone());
+        }
+        m
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 struct Kept {
-    gs: Option<i64>,
+    gs: Id,
     ask: Option<i64>,
     pool: Option<u32>,
     own: bool,
     dead_by_server: bool,
-    marks: String,
+    marks: Option<String>,
     event: Option<String>,
     carry_no: Option<u32>,
+    down: Option<f64>,
+    rev_id: Option<Value>,
 }
 
 /// `modeOfRoom`.
@@ -188,14 +263,32 @@ fn mode_of_room(room: Option<&str>) -> Option<Mode> {
     }
 }
 
-fn int(v: Option<&Value>) -> Option<i64> {
-    v.and_then(Value::as_f64)
-        .filter(|n| n.fract() == 0.0 && n.abs() < 9.0e15)
-        .map(|n| n as i64)
-}
-
 fn text(m: &Map<String, Value>) -> String {
     crate::js::stringify(&Value::Object(m.clone()))
+}
+
+fn is1(v: Option<&Value>) -> bool {
+    v.and_then(Value::as_f64) == Some(1.0)
+}
+
+/// JS truthiness of a frame's field.
+fn truthy(v: Option<&Value>) -> bool {
+    match v {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|n| n != 0.0 && !n.is_nan()),
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(_) => true,
+    }
+}
+
+/// `Math.max(a, b)`: NaN wins.
+fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
 }
 
 /// The led host for one socket.
@@ -205,13 +298,13 @@ pub struct LedHost {
     room_mode: Option<Mode>,
     kept: HashMap<u64, Kept>,
     waits: HashMap<u64, (u32, f64)>,
-    asked: IndexMap<i64, u64>,
-    held: IndexMap<i64, u64>,
+    asked: IndexMap<Id, u64>,
+    held: IndexMap<Id, u64>,
     reported_at: Option<f64>,
-    unanswered: IndexMap<i64, f64>,
-    lost: IndexSet<i64>,
+    unanswered: IndexMap<Id, f64>,
+    lost: IndexSet<Id>,
     welcomes: u32,
-    led_ids: HashSet<i64>,
+    led_ids: HashSet<Id>,
 }
 
 impl LedHost {
@@ -223,77 +316,74 @@ impl LedHost {
     pub fn live(&self) -> bool {
         self.live
     }
-    /// The held foes by the server's number.
-    pub fn held_foes(&self) -> &IndexMap<i64, u64> {
-        &self.held
-    }
-    /// My asks by their number.
-    pub fn asked(&self) -> &IndexMap<i64, u64> {
-        &self.asked
-    }
     /// When a refused foe is asked for again, and how often it was refused.
     pub fn wait_of(&self, key: u64) -> Option<(u32, f64)> {
         self.waits.get(&key).copied()
     }
 
-    /// What the host keeps on a foe: the server's number, its ask's number, and whether it is my own held foe.
-    pub fn kept_of(&self, key: u64) -> (Option<i64>, Option<i64>, bool) {
-        self.kept
-            .get(&key)
-            .map_or((None, None, false), |k| (k.gs, k.ask, k.own))
+    /// What the host keeps on a foe: the server's number (None while `undefined`, null once let go), its ask's
+    /// number, and whether it is my own held foe.
+    pub fn kept_of(&self, key: u64) -> (Option<Value>, Option<i64>, bool) {
+        self.kept.get(&key).map_or((None, None, false), |k| {
+            (k.gs.key.as_ref().map(|_| k.gs.v.clone()), k.ask, k.own)
+        })
     }
 
     fn here(&self, mode: Mode) -> bool {
         self.live && self.room_mode == Some(mode)
     }
 
-    /// `door.held`: the server holds this foe.
-    pub fn held(&self, key: u64) -> bool {
-        self.live
-            && self
-                .kept
-                .get(&key)
-                .and_then(|k| k.gs)
-                .is_some_and(|i| self.held.get(&i) == Some(&key))
-    }
-    /// The server's number of a held foe.
-    pub fn number_of(&self, key: u64) -> Option<i64> {
-        self.held(key)
-            .then(|| self.kept.get(&key).and_then(|k| k.gs))
-            .flatten()
+    fn gs_of(&self, key: u64) -> Id {
+        self.kept
+            .get(&key)
+            .map(|k| k.gs.clone())
+            .unwrap_or_default()
     }
 
-    fn hold(&mut self, key: u64, i: i64, pool: Option<u32>, own: bool, out: &mut Vec<LedEvent>) {
+    /// `door.held`: the server holds this foe.
+    pub fn held(&self, key: u64) -> bool {
+        let gs = self.gs_of(key);
+        self.live && !gs.nullish() && self.held.get(&gs) == Some(&key)
+    }
+    /// The server's number of a held foe, as its frame named it.
+    pub fn number_of(&self, key: u64) -> Option<Value> {
+        self.held(key).then(|| self.gs_of(key).v)
+    }
+
+    fn hold(&mut self, key: u64, i: Id, pool: Option<u32>, own: bool, out: &mut Vec<LedEvent>) {
         let k = self.kept.entry(key).or_default();
-        if let Some(old) = k.gs.filter(|g| *g != i) {
-            self.held.shift_remove(&old);
+        if !k.gs.nullish() && k.gs != i {
+            self.held.shift_remove(&k.gs);
         }
-        k.gs = Some(i);
+        k.gs = i.clone();
         k.pool = pool;
         k.own = own;
+        out.push(LedEvent::Hold {
+            key,
+            i: i.v.clone(),
+            own,
+        });
         self.held.insert(i, key);
-        out.push(LedEvent::Hold { key, i, own });
     }
 
     fn let_go(&mut self, key: u64, out: &mut Vec<LedEvent>) {
-        if let Some(k) = self.kept.remove(&key) {
-            if let Some(i) = k.gs.filter(|i| self.held.get(i) == Some(&key)) {
-                self.held.shift_remove(&i);
-            }
-            if let Some(n) = k.ask.filter(|n| self.asked.get(n) == Some(&key)) {
+        let k = self.kept.entry(key).or_default();
+        if !k.gs.nullish() && self.held.get(&k.gs) == Some(&key) {
+            self.held.shift_remove(&k.gs);
+        }
+        if let Some(n) = k.ask.map(Id::num) {
+            if self.asked.get(&n) == Some(&key) {
                 self.asked.shift_remove(&n);
             }
-            // the carry's room number is the foe's, not the hold's
-            if k.carry_no.is_some() {
-                self.kept.insert(
-                    key,
-                    Kept {
-                        carry_no: k.carry_no,
-                        ..Kept::default()
-                    },
-                );
-            }
         }
+        // what the JS keeps on the foe past its hold (its marks, its event, its carry's room) stays
+        k.gs = Id::null();
+        k.ask = None;
+        k.pool = None;
+        k.own = false;
+        k.dead_by_server = false;
+        k.down = None;
+        k.rev_id = None;
         out.push(LedEvent::LetGo(key));
     }
 
@@ -354,13 +444,13 @@ impl LedHost {
         key: u64,
         pool: u32,
         at: &LedPump,
-        world: &dyn LedWorld,
+        world: &mut dyn LedWorld,
         send: Send,
     ) -> bool {
         let Some(f) = world.foe(key) else {
             return false;
         };
-        if f.waits {
+        if world.ask_waits(key) {
             return false;
         }
         let k = self.kept.get(&key);
@@ -385,7 +475,7 @@ impl LedHost {
             }
         }
         let n = f.number;
-        if self.asked.contains_key(&n) {
+        if self.asked.contains_key(&Id::num(n)) {
             return false;
         }
         let mut frame = Map::new();
@@ -406,22 +496,27 @@ impl LedHost {
             frame.insert("wl".into(), json!(1));
         }
         frame.extend(f.event.clone());
+        let rev_id = frame
+            .get("rv")
+            .and_then(|rv| rv.get("id"))
+            .filter(|id| !id.is_null())
+            .cloned();
         if !send(&Value::Object(frame)) {
             return false;
         }
         let k = self.kept.entry(key).or_default();
         k.event = Some(text(&f.event));
-        k.marks = text(&f.marks);
+        k.marks = Some(text(&f.marks));
+        k.rev_id = rev_id;
         k.ask = Some(n);
         k.pool = Some(pool);
-        self.asked.insert(n, key);
+        self.asked.insert(Id::num(n), key);
         true
     }
 
     /// `door.swing`: a held foe's blow at my player came due; the server is asked to roll it.
     pub fn swing(&self, key: u64, send: Send) -> bool {
-        self.number_of(key)
-            .is_some_and(|i| send(&json!({"t": "swing", "i": i})))
+        self.held(key) && send(&Value::Object(self.gs_of(key).frame("swing")))
     }
 
     /// `door.struck` / `door.sent`: my swing reached a held foe; the blow goes up unrolled.
@@ -429,8 +524,14 @@ impl LedHost {
     /// shortcut: the swing's number and terms (gsBlowHost.js sendServedSwing) are the blow host's, not ported; the
     /// frame goes as sendServedSwing sends one with no swing kept.
     pub fn hit(&self, key: u64, send: Send) -> bool {
-        self.number_of(key)
-            .is_some_and(|i| send(&json!({"t": "hit", "i": i, "xs": 1, "kind": "melee", "dmg": 0})))
+        if !self.held(key) {
+            return false;
+        }
+        let mut m = self.gs_of(key).frame("hit");
+        m.insert("xs".into(), json!(1));
+        m.insert("kind".into(), json!("melee"));
+        m.insert("dmg".into(), json!(0));
+        send(&Value::Object(m))
     }
 
     fn carry(&mut self, key: u64, pool: u32, f: &LedFoe, at: &LedPump, send: Send) -> bool {
@@ -440,21 +541,21 @@ impl LedHost {
         } else {
             None
         };
-        let Some(p) = p.filter(|_| !self.asked.contains_key(&f.number)) else {
+        let n = f.number;
+        let Some(p) = p.filter(|_| !self.asked.contains_key(&Id::num(n))) else {
             return false;
         };
-        let n = f.number;
         let k = self.kept.entry(key).or_default();
         k.ask = Some(n);
         k.pool = Some(pool);
-        self.asked.insert(n, key);
+        self.asked.insert(Id::num(n), key);
         if send(
             &json!({"t": "stand", "n": n, "m": crate::js::num(f.mobile), "p": p.map(crate::js::num), "ld": 1, "cy": 1}),
         ) {
             return true;
         }
         // the frame never left: the body is asked for again at the next report
-        self.asked.shift_remove(&n);
+        self.asked.shift_remove(&Id::num(n));
         if let Some(k) = self.kept.get_mut(&key) {
             k.ask = None;
         }
@@ -470,18 +571,19 @@ impl LedHost {
         send: Send,
     ) -> (bool, Vec<LedEvent>) {
         let mut out = Vec::new();
-        let n = int(frame.get("n"));
-        let i = int(frame.get("i")).filter(|i| *i > 0);
-        let Some(key) = n.and_then(|n| self.asked.get(&n).copied()) else {
+        let n = Id::of(frame.get("n"));
+        let raw_i = frame.get("i");
+        let i =
+            (crate::js::is_integer(raw_i) && crate::js::number(raw_i) > 0.0).then(|| Id::of(raw_i));
+        let Some(key) = self.asked.get(&n).copied() else {
             // an answer to an ask taken for lost: the server lets that copy go, or it would stand unled
-            if n.is_some_and(|n| self.lost.shift_remove(&n)) {
+            if self.lost.shift_remove(&n) {
                 if let Some(i) = i.filter(|i| !self.held.contains_key(i)) {
-                    send(&json!({"t": "gone", "i": i}));
+                    send(&Value::Object(i.frame("gone")));
                 }
             }
             return (false, out);
         };
-        let n = n.unwrap_or_default();
         let dead = world.foe(key).is_none_or(|f| f.dead);
         if let Some(i) = i {
             let pool = self.kept.get(&key).and_then(|k| k.pool);
@@ -509,6 +611,77 @@ impl LedHost {
         (true, out)
     }
 
+    /// `myRevenant`: my own held foe the server holds as the revenant whose name it wears.
+    fn my_revenant(&self, key: u64, f: &LedFoe) -> bool {
+        self.kept.get(&key).is_some_and(|k| {
+            k.own
+                && self.held.get(&k.gs) == Some(&key)
+                && k.rev_id.as_ref().is_some_and(|id| {
+                    f.rev_id
+                        .as_ref()
+                        .is_some_and(|w| Id::of(Some(id)) == Id::of(Some(w)))
+                })
+        })
+    }
+
+    /// `lands`: how much of the server's blow lands on the foe here; my revenant keeps its last health for the
+    /// server's word of its fall.
+    fn lands(&self, key: u64, f: &LedFoe, d: f64) -> f64 {
+        if self.my_revenant(key, f) {
+            d.min(js_max(0.0, f.health - 1.0))
+        } else {
+            d
+        }
+    }
+
+    /// `fallen`: the server holds my revenant down (`dn`, `sn` its stands so far). The fall is played once, and a
+    /// last stand or a kneel is told the server, again at the next record where the word did not go. Whether the
+    /// record was a fall's: it then gives no health and no death.
+    fn fallen(
+        &mut self,
+        key: u64,
+        f: &LedFoe,
+        r: &Value,
+        world: &mut dyn LedWorld,
+        send: Send,
+    ) -> bool {
+        let sn = r.get("sn");
+        if !truthy(r.get("dn")) || !self.my_revenant(key, f) || !crate::js::is_integer(sn) {
+            return false;
+        }
+        let sn = crate::js::number(sn);
+        let gs = self.gs_of(key);
+        if f.dead || self.kept.get(&key).and_then(|k| k.down) == Some(sn) {
+            return true;
+        }
+        let mut f = f.clone();
+        if f64::from(f.stands) <= sn {
+            let whole = r.get("dn").and_then(Value::as_f64) == Some(2.0);
+            world.fall(key, js_max(1.0, f.health), whole);
+            f = world.foe(key).unwrap_or(f);
+        }
+        let k = if f64::from(f.stands) > sn {
+            FATE_STAND
+        } else if f.yielded {
+            FATE_KNEEL
+        } else {
+            0
+        };
+        let rank = f.rank.clamp(1, GS_REV_RANK_MAX as i32);
+        let said = k == 0 || {
+            let mut m = gs.frame("fate");
+            m.insert("k".into(), json!(k));
+            if k == FATE_STAND {
+                m.insert("rk".into(), json!(rank));
+            }
+            send(&Value::Object(m))
+        };
+        if said {
+            self.kept.entry(key).or_default().down = Some(sn);
+        }
+        true
+    }
+
     /// The server's `foes` frame: an asked foe's record names its asker and ask (`ao`, `an`): mine is held by it,
     /// another's is my puppet of it. Each held foe then takes the server's health and a death it called.
     pub fn foes(
@@ -517,6 +690,7 @@ impl LedHost {
         mode: Mode,
         self_id: Option<&str>,
         world: &mut dyn LedWorld,
+        send: Send,
     ) -> (bool, Vec<LedEvent>) {
         let mut out = Vec::new();
         let Some(x) = data
@@ -527,14 +701,12 @@ impl LedHost {
             return (false, out);
         };
         for r in x {
-            let ld = r.get("ld").and_then(Value::as_f64) == Some(1.0);
-            let ri = int(r.get("i"));
+            let ld = is1(r.get("ld"));
+            let ri = Id::of(r.get("i"));
             if ld {
-                if let Some(i) = ri {
-                    self.led_ids.insert(i);
-                }
+                self.led_ids.insert(ri.clone());
             }
-            let an = int(r.get("an"));
+            let an = r.get("an").filter(|v| crate::js::is_integer(Some(v)));
             let ao = r
                 .get("ao")
                 .and_then(Value::as_str)
@@ -545,24 +717,24 @@ impl LedHost {
                 if mine {
                     found = self
                         .asked
-                        .get(&an)
+                        .get(&Id::of(Some(an)))
                         .and_then(|k| Some((*k, self.kept.get(k)?.pool?)));
                 } else {
-                    let dead = r.get("d").and_then(Value::as_f64) == Some(1.0);
+                    let (n, dead) = (crate::js::number(Some(an)), is1(r.get("d")));
                     for p in world.pools() {
-                        if let Some(k) = world.puppet_of(p, ao, an, dead) {
+                        if let Some(k) = world.puppet_of(p, ao, n, dead) {
                             found = Some((k, p));
                             break;
                         }
                     }
                 }
-                if let (Some((key, pool)), Some(i)) = (found, ri) {
-                    if self.kept.get(&key).and_then(|k| k.gs) != Some(i) {
-                        self.hold(key, i, Some(pool), mine, &mut out);
+                if let Some((key, pool)) = found {
+                    if self.gs_of(key) != ri {
+                        self.hold(key, ri.clone(), Some(pool), mine, &mut out);
                     }
                 }
             }
-            let Some(key) = ri.and_then(|i| self.held.get(&i).copied()) else {
+            let Some(key) = self.held.get(&ri).copied() else {
                 continue;
             };
             let Some(f) = world.foe(key) else {
@@ -572,7 +744,11 @@ impl LedHost {
             if self.outgrown(key, &f) {
                 continue;
             }
-            let d = r.get("d").and_then(Value::as_f64) == Some(1.0);
+            // my revenant held down gives no health and no death: its page plays its fall
+            if self.fallen(key, &f, r, world, send) {
+                continue;
+            }
+            let d = is1(r.get("d"));
             let v = r.get("v").and_then(Value::as_str).filter(|v| !v.is_empty());
             let (by_other, mine) = match (d, v) {
                 (true, Some(v)) => (Some(v) != self_id, Some(v) == self_id),
@@ -595,11 +771,18 @@ impl LedHost {
         (true, out)
     }
 
+    /// `outgrown`: my own held foe is no longer the foe the server built (crowned or taken since its ask, or not
+    /// wearing the revenant's name the server's copy was told).
     fn outgrown(&self, key: u64, f: &LedFoe) -> bool {
         let Some(k) = self.kept.get(&key) else {
             return false;
         };
-        k.own && !f.dead && (!f.kind || text(&f.marks) != k.marks)
+        let renamed = k.rev_id.as_ref().is_some_and(|id| {
+            f.rev_id
+                .as_ref()
+                .is_none_or(|w| Id::of(Some(id)) != Id::of(Some(w)))
+        });
+        k.own && !f.dead && (!f.kind || k.marks.as_deref() != Some(&text(&f.marks)) || renamed)
     }
 
     fn retagged(&self, key: u64, f: &LedFoe) -> bool {
@@ -618,7 +801,7 @@ impl LedHost {
         }
         let kept: Vec<Value> = x
             .iter()
-            .filter(|r| int(r.get("i")).is_none_or(|i| !self.led_ids.contains(&i)))
+            .filter(|r| !self.led_ids.contains(&Id::of(r.get("i"))))
             .cloned()
             .collect();
         if kept.len() == x.len() {
@@ -637,21 +820,21 @@ impl LedHost {
         mode: Mode,
         world: &dyn LedWorld,
     ) -> Option<(LedEvent, bool)> {
-        if read_down(frame) != Some(true)
-            || frame.get("xs").and_then(Value::as_f64) != Some(1.0)
-            || !self.here(mode)
-        {
+        if read_down(frame) != Some(true) || !is1(frame.get("xs")) || !self.here(mode) {
             return None;
         }
-        let key = *self.held.get(&int(frame.get("i"))?)?;
+        let key = *self.held.get(&Id::of(frame.get("i")))?;
         let k = self.kept.get(&key)?;
         k.pool?;
         let d = frame.get("d").and_then(Value::as_f64).unwrap_or(0.0);
         let told = ["q", "sh", "sp"]
             .iter()
             .all(|n| frame.get(*n).is_none_or(Value::is_null));
-        let dead = world.foe(key).is_none_or(|f| f.dead);
-        let land = (!told && d > 0.0 && k.own && !dead).then_some(d);
+        let f = world.foe(key);
+        let land = f
+            .as_ref()
+            .map(|f| self.lands(key, f, d))
+            .filter(|l| !told && *l > 0.0 && k.own && f.as_ref().is_some_and(|f| !f.dead));
         Some((
             LedEvent::Blow {
                 key,
@@ -674,13 +857,10 @@ impl LedHost {
 
     /// One `harm` frame: a held foe's melee blow at my player.
     pub fn harm(&self, frame: &Value, mode: Mode, world: &dyn LedWorld) -> Option<LedEvent> {
-        if read_down(frame) != Some(true)
-            || frame.get("xs").and_then(Value::as_f64) != Some(1.0)
-            || !self.here(mode)
-        {
+        if read_down(frame) != Some(true) || !is1(frame.get("xs")) || !self.here(mode) {
             return None;
         }
-        let key = *self.held.get(&int(frame.get("i"))?)?;
+        let key = *self.held.get(&Id::of(frame.get("i")))?;
         self.kept.get(&key)?.pool?;
         let spelled = ["sp", "bk"]
             .iter()
@@ -697,14 +877,14 @@ impl LedHost {
 
     fn drop_lost(&mut self, now: f64, world: &dyn LedWorld) {
         self.unanswered.retain(|n, _| self.asked.contains_key(n));
-        let asked: Vec<(i64, u64)> = self.asked.iter().map(|(n, k)| (*n, *k)).collect();
+        let asked: Vec<(Id, u64)> = self.asked.iter().map(|(n, k)| (n.clone(), *k)).collect();
         for (n, key) in asked {
             // an ask that was answered waits no more
-            if self.kept.get(&key).and_then(|k| k.gs).is_some() {
+            if !self.gs_of(key).nullish() {
                 self.unanswered.shift_remove(&n);
                 continue;
             }
-            let since = *self.unanswered.entry(n).or_insert(now);
+            let since = *self.unanswered.entry(n.clone()).or_insert(now);
             if now - since < LED_ASK_LOST_MS {
                 continue;
             }
@@ -725,7 +905,7 @@ impl LedHost {
     pub fn pump(
         &mut self,
         at: &LedPump,
-        world: &dyn LedWorld,
+        world: &mut dyn LedWorld,
         send: Send,
     ) -> (usize, Vec<LedEvent>) {
         let mut out = Vec::new();
@@ -742,7 +922,7 @@ impl LedHost {
                 let Some(f) = world.foe(key) else {
                     continue;
                 };
-                if f.puppet || self.kept.get(&key).and_then(|k| k.gs).is_some() {
+                if f.puppet || !self.gs_of(key).nullish() {
                     continue;
                 }
                 if !f.dead {
@@ -755,21 +935,23 @@ impl LedHost {
             }
         }
         let mut rows = Vec::new();
-        let held: Vec<(i64, u64)> = self.held.iter().map(|(i, k)| (*i, *k)).collect();
+        let held: Vec<(Id, u64)> = self.held.iter().map(|(i, k)| (i.clone(), *k)).collect();
         for (i, key) in held {
-            let f = world.foe(key);
+            let mut f = world.foe(key);
             let k = self.kept.get(&key).cloned().unwrap_or_default();
             // tagged for a world event since its ask: the server's copy would tell its kill to no ledger
             if f.as_ref().is_some_and(|f| self.retagged(key, f)) {
-                send(&json!({"t": "gone", "i": i}));
+                send(&Value::Object(i.frame("gone")));
                 self.let_go(key, &mut out);
                 continue;
             }
-            // a puppet that lies dead by the server's word: its body takes the server's list
+            // a puppet that lies dead by the server's word: its body takes the server's list, at once, since whether
+            // it holds the body now says whether the foe is gone
             if f.as_ref()
                 .is_some_and(|f| f.dead && f.corpse && k.dead_by_server && f.body_unset)
             {
-                out.push(LedEvent::Fell(key));
+                world.fell(key);
+                f = world.foe(key);
             }
             let in_pool = k.pool.is_some_and(|p| world.list(p).contains(&key));
             let gone = match &f {
@@ -779,18 +961,26 @@ impl LedHost {
             if gone {
                 // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
                 if k.own {
-                    send(&json!({"t": "gone", "i": i}));
+                    send(&Value::Object(i.frame("gone")));
                 }
                 out.push(LedEvent::Forget(key));
                 self.let_go(key, &mut out);
             } else if f.as_ref().is_some_and(|f| self.outgrown(key, f)) {
                 // promoted after its ask: the server's copy is not this foe any more
-                send(&json!({"t": "gone", "i": i}));
+                send(&Value::Object(i.frame("gone")));
                 self.let_go(key, &mut out);
             } else if let Some(f) = f.filter(|f| k.own && !f.dead) {
+                // my held foe took a revenant's name as it stood: the server's copy takes it too
+                if let (None, Some(named)) = (&k.rev_id, &f.named) {
+                    let mut m = i.frame("named");
+                    m.extend(named.clone());
+                    if send(&Value::Object(m)) {
+                        self.kept.entry(key).or_default().rev_id = f.rev_id.clone();
+                    }
+                }
                 let p = in_room(at.frame, f.feet).unwrap_or(f.feet);
                 rows.push(json!([
-                    i,
+                    i.v,
                     crate::js::num(p[0]),
                     crate::js::num(p[1]),
                     crate::js::num(p[2]),
@@ -801,6 +991,15 @@ impl LedHost {
         for chunk in rows.chunks(GS_LED_MAX) {
             send(&json!({"t": "led", "f": chunk}));
         }
+        // what the JS keeps on a foe goes with the foe: one no pool stands any more is dropped
+        let (held, asked) = (&self.held, &self.asked);
+        let alive = |k: &u64| {
+            world.foe(*k).is_some()
+                || held.values().any(|h| h == k)
+                || asked.values().any(|a| a == k)
+        };
+        self.kept.retain(|k, _| alive(k));
+        self.waits.retain(|k, _| alive(k));
         (rows.len(), out)
     }
 }

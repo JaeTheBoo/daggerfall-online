@@ -92,6 +92,8 @@ pub mod words {
     pub const SEAT: &str = "online in another tab, window or device, so this one is offline";
     /// The relay address was refused.
     pub const BAD_URL: &str = "the server address must start with wss://";
+    /// `net.online.noSocket`: no room to open a socket to.
+    pub const NO_SOCKET: &str = "no WebSocket";
     /// A ban.
     pub const BANNED: &str = "this account is banned";
     /// A tokenless hello refused while the service was slow.
@@ -436,6 +438,8 @@ pub struct RelaySession {
     rehello_at: f64,
     made_room: HashMap<SockId, String>,
     halo_posed: HashMap<SockId, HaloPosed>,
+    /// The `x` and `z` each halo last heard, as they went (absent stays absent), for the JS's `===`.
+    halo_posed_xz: HashMap<SockId, (Option<Value>, Option<Value>)>,
     halo_pinged: HashMap<SockId, f64>,
     lease_hand: HashMap<SockId, (Option<String>, f64)>,
     oks: IndexMap<&'static str, bool>,
@@ -522,6 +526,17 @@ fn cw(v: &Value) -> f64 {
 }
 
 /// `===` on two JSON values (an object or array equal only to itself: never, between two frames).
+/// `last.x === pose.x && last.z === pose.z && (last.mv | 0) === (pose.mv | 0)`: an absent field is `undefined`, which
+/// equals only another absent one.
+pub(super) fn stands_at(x: Option<&Value>, z: Option<&Value>, mv: i32, pose: &Value) -> bool {
+    let eq = |a: Option<&Value>, b: Option<&Value>| match (a, b) {
+        (None, None) => true,
+        (Some(a), Some(b)) => js_strict_eq(a, b),
+        _ => false,
+    };
+    eq(x, pose.get("x")) && eq(z, pose.get("z")) && mv == int32(pose.get("mv"))
+}
+
 fn js_strict_eq(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
@@ -687,6 +702,7 @@ impl RelaySession {
             rehello_at: f64::NEG_INFINITY,
             made_room: HashMap::new(),
             halo_posed: HashMap::new(),
+            halo_posed_xz: HashMap::new(),
             halo_pinged: HashMap::new(),
             lease_hand: HashMap::new(),
             oks: IndexMap::new(),
@@ -938,6 +954,7 @@ impl RelaySession {
     }
 
     fn open(&mut self, now: f64) {
+        self.cover = None;
         let Some(url) = self.url.clone() else {
             self.status = Status::Error;
             self.error = Some(words::BAD_URL.into());
@@ -945,7 +962,10 @@ impl RelaySession {
             self.terminal_at = Some(now);
             return;
         };
-        let Some(room) = self.room.clone() else {
+        // `!this.room`: a room named "" is none, and says so
+        let Some(room) = self.room.clone().filter(|r| !r.is_empty()) else {
+            self.status = Status::Error;
+            self.error = Some(words::NO_SOCKET.into());
             return;
         };
         let ly = if Some(&room) == self.layer_room.as_ref() && self.layer > 0 {
@@ -958,7 +978,6 @@ impl RelaySession {
         } else {
             String::new()
         };
-        self.cover = None;
         let sock = self.new_sock(&room, format!("{url}/room/{room}{q}"));
         self.ws = Some(sock);
         self.oks.insert("own", false);
@@ -1334,17 +1353,11 @@ impl RelaySession {
         let same = if mine {
             self.last_sent
                 .as_ref()
-                .map(|l| (number(l.get("x")), number(l.get("z")), int32(l.get("mv"))))
+                .is_some_and(|l| stands_at(l.get("x"), l.get("z"), int32(l.get("mv")), &pose))
         } else {
-            self.halo_posed.get(&sock).map(|l| (l.x, l.z, l.mv))
+            self.halo_stands(sock, &pose)
         };
-        if same
-            == Some((
-                number(pose.get("x")),
-                number(pose.get("z")),
-                int32(pose.get("mv")),
-            ))
-        {
+        if same {
             return;
         }
         let mut out = pose.clone();

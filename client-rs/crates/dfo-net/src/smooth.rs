@@ -114,7 +114,7 @@ pub fn cushion_of(samples: &[f64], cadence: f64) -> f64 {
             f64::NEG_INFINITY,
             |a, b| if b > a || b.is_nan() { b } else { a },
         );
-    cadence.min(far)
+    js_min(cadence, far)
 }
 
 /// `segmentFor(since, cadence, wasMoving)`: a new pose's segment in the peer's own time.
@@ -126,7 +126,7 @@ pub fn segment_for(since: Option<f64>, cadence: f64, was_moving: bool) -> f64 {
         return since;
     }
     if was_moving {
-        cadence.max(GAP_MAX_MS.min(since) / 2.0)
+        js_max(cadence, js_min(GAP_MAX_MS, since) / 2.0)
     } else {
         cadence
     }
@@ -139,7 +139,11 @@ pub fn rate_for(ahead: f64, cushion: f64, cadence: f64, segment: f64) -> f64 {
     } else {
         PLAY_RATE_MAX
     };
-    PLAY_RATE_MIN.max(top.min((ahead - cushion) / cadence.max(segment)))
+    // Math.min and Math.max: a NaN rate (an empty cadence over an empty segment) stays NaN, as the JS's does
+    js_max(
+        PLAY_RATE_MIN,
+        js_min(top, (ahead - cushion) / js_max(cadence, segment)),
+    )
 }
 
 /// `aboardAlong(from, to, k)`: a place aboard eased on one deck, the newer whole across decks.
@@ -477,8 +481,8 @@ impl Play {
         };
         let end = path[path.len() - 1].c;
         let cur = self.cur.unwrap_or(0.0)
-            + 0.0f64.max(now - self.play_at.unwrap_or(now)) * self.rate.unwrap_or(1.0);
-        self.cur = Some(end.min(cur));
+            + js_max(0.0, now - self.play_at.unwrap_or(now)) * self.rate.unwrap_or(1.0);
+        self.cur = Some(js_min(end, cur));
         self.play_at = Some(now);
         let c = self.cur.unwrap_or(0.0);
         while path.len() > 1 && path[1].c <= c {
@@ -492,7 +496,10 @@ impl Play {
             return false;
         };
         if now - at
-            > SOURCE_STALE_MIN_MS.max(SOURCE_STALE_GAPS * self.gap.unwrap_or(DEFAULT_CADENCE))
+            > js_max(
+                SOURCE_STALE_MIN_MS,
+                SOURCE_STALE_GAPS * self.gap.unwrap_or(DEFAULT_CADENCE),
+            )
         {
             return false;
         }
@@ -579,7 +586,7 @@ impl Play {
         }
         let since = self.moved_at.map(|m| now - m);
         if let Some(s) = since.filter(|s| *s >= GAP_MIN_MS && *s <= PAUSE_MS) {
-            self.cadence.push(GAP_MAX_MS.min(s));
+            self.cadence.push(js_min(GAP_MAX_MS, s));
             if self.cadence.len() > CADENCE_SAMPLES {
                 self.cadence.remove(0);
             }
@@ -728,9 +735,9 @@ impl Play {
         }
         let path = self.path.get_or_insert_with(Vec::new);
         let end = path.last().map_or(0.0, |w| w.c);
-        let at = u.max(end + 1.0);
+        let at = js_max(u, end + 1.0);
         let longest = if was_moving {
-            GAP_MAX_MS.max(cadence)
+            js_max(GAP_MAX_MS, cadence)
         } else {
             cadence
         };
@@ -757,15 +764,18 @@ impl Play {
         };
         let fastest = offs.iter().copied().fold(f64::INFINITY, js_min);
         let slowest = offs.iter().copied().fold(f64::NEG_INFINITY, js_max);
-        let target = now - (fastest + cadence + cadence.min(slowest - fastest));
+        let target = now - (fastest + cadence + js_min(cadence, slowest - fastest));
         let cur = self.cur.unwrap_or(f64::NAN);
         if cur >= end && !was_moving {
-            self.cur = Some(js_max(cur, target.min(starts_at)));
+            self.cur = Some(js_max(cur, js_min(target, starts_at)));
         }
-        self.rate = Some(
-            PLAY_RATE_MIN
-                .max(PLAY_RATE_MAX.min(1.0 + (target - self.cur.unwrap_or(f64::NAN)) / cadence)),
-        );
+        self.rate = Some(js_max(
+            PLAY_RATE_MIN,
+            js_min(
+                PLAY_RATE_MAX,
+                1.0 + (target - self.cur.unwrap_or(f64::NAN)) / cadence,
+            ),
+        ));
         self.from = shown;
         *held = pose;
         self.at = now;
@@ -845,9 +855,10 @@ pub fn in_range(room: &str, from: Option<&Value>, to: Option<&Value>) -> bool {
     };
     let u = L::PIXEL_UNITS as f64;
     let px = |v: &Value, k: &str| (number(v.get(k)) / u).floor();
-    let d = (px(a, "x") - px(b, "x"))
-        .abs()
-        .max((px(a, "z") - px(b, "z")).abs());
+    let d = js_max(
+        (px(a, "x") - px(b, "x")).abs(),
+        (px(a, "z") - px(b, "z")).abs(),
+    );
     d <= L::RANGE_PIXELS as f64
 }
 

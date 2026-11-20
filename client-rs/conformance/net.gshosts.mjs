@@ -27,8 +27,9 @@ const { maxFatigue } = await import('../../src/systems/statMods.js');
 const { unequipSlot } = await import('../../src/systems/equip.js');
 const { wornOf, unnamedSlots } = await import('../../src/systems/wearLaw.js');
 const { ledGrant } = await import('../../src/net/standGrant.js');
-const { eventAsk } = await import('../../src/scenes/gsEventTag.js');
-const { revenantAsk } = await import('../../src/systems/revenant/revenantSheet.js');
+const { eventAsk, eventTagOf } = await import('../../src/scenes/gsEventTag.js');
+const { revenantAsk, namedRevenant, standTerms } = await import('../../src/systems/revenant/revenantSheet.js');
+const { isAlly } = await import('../../src/scenes/gsAllies.js');
 const { createEquipTable } = await import('../../src/characters/equipTable.js');
 
 const flush = () => new Promise((r) => setImmediate(r));
@@ -511,7 +512,13 @@ const magic = {
 
 // ---------------------------------------------------------------- led
 
-async function ledRun(name, steps) {
+/** The terms an ask names beside its marks (gsLedHost.js ledTerms), as the world hands them to the Rust host. */
+const ledTermsOf = (f) => ({
+  ...(f.entity.staffBoss ? { hp: Math.max(1, Math.min(gsWire.GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {}),
+  ...(ledMarks(f).lv != null ? {} : revenantAsk(f.entity)),
+});
+
+async function ledRun(name, steps, { lane = false } = {}) {
   let clock = 1000;
   const sock = fakeSocket();
   const calls = [];
@@ -521,9 +528,13 @@ async function ledRun(name, steps) {
   const foeOf = (seq, feet) => ({ seq, mobileType: 100 + seq, gender: seq % 2 ? 'female' : 'male', ai: { feet, yaw: seq / 10 }, entity: { health: 10, maxHealth: 10 } });
   const all = [];
   const pool = {
-    list: () => all.filter((f) => !f.out && !f.puppet),
     numberOf: (f) => ledNumberOf(f),
-    land: (f, d) => calls.push(['land', f.seq, d]),
+    // a fall's landing plays the revenant's door: it rises (`rise`) or kneels (`kneel`)
+    land: (f, d, o) => {
+      calls.push(o ? ['fall', f.seq, d, o.whole === true] : ['land', f.seq, d]);
+      if (o && f.rise) f._stands = (f._stands | 0) + 1;
+      else if (o && f.kneel) f.yielded = true;
+    },
     blow: (f, harm) => calls.push(['blow', f.seq, harm.i]),
     sync: (f, r, byOther, mine) => calls.push(['sync', f.seq, clone(r), byOther, mine]),
     puppetOf: (owner, n, dead) => {
@@ -531,19 +542,29 @@ async function ledRun(name, steps) {
       if (p) p.dead = dead;
       return p ?? null;
     },
+    wild: (f) => f.wildStand === true,
   };
   // a pool's list holds its puppets too; the fixture keeps them aside so a puppet is asked for by none
-  const listed = () => all.filter((f) => !f.out);
-  pool.list = listed;
+  pool.list = () => all.filter((f) => !f.out);
   const host = createGsLedHost(modes, {
     send: sock.send, selfId: () => 'peer-me-1', frameOf: () => (modes.mode === 'exterior' ? { to: (p) => [p[0] * 2, p[1], p[2] * 2] } : { at: [10, 0, 10] }),
-    now: () => clock, log: () => {}, bodyTold: () => bodyTold, lootLane: () => null, entity: null, body: () => me,
+    now: () => clock, log: () => {}, bodyTold: () => bodyTold, body: () => me,
+    // with a lane, a held foe's body takes the server's list (gsBodyHost.js fell): it is held, and waits for its list
+    lootLane: () => (lane ? { bonus: new Map(), bases: new Map() } : null), entity: lane ? { items: [] } : null,
   });
   const snap = (f) => ({
     seq: f.seq, number: ledNumberOf(f), mobile: f.mobileType, feet: f.ai.feet, yaw: f.ai.yaw ?? null, dead: !!f.dead, puppet: !!(f.puppet || f._ownFrom != null),
-    kind: !!ledKind(f), female: f.gender === 'female', marks: ledMarks(f), grant: ledGrant(f), terms: revenantAsk(f.entity), event: eventAsk(f), out: !!f.out, owner: f.owner ?? null, n: f.n ?? null,
+    kind: !!ledKind(f), female: f.gender === 'female', peaceful: f.ai.isHostile === false, wild: pool.wild(f) && !isAlly(f),
+    marks: ledMarks(f), grant: ledGrant(f), terms: ledTermsOf(f), event: eventAsk(f), out: !!f.out, owner: f.owner ?? null, n: f.n ?? null,
+    awaits: !!f.transient && !eventTagOf(f), owed: !!(f._grantDue && !f._grant),
+    carry: !!f._gsCarry, corpse: !!f.corpse, corpseAt: f.corpseMarker?.pos ?? null,
+    bodyHeld: host.door.body(f) != null, bodyRefused: f._gsBody === false, bodyUnset: f._gsBody == null,
+    revId: f.entity.revenant?.id ?? null, named: namedRevenant(f.entity) ? revenantAsk(f.entity) : null,
+    health: f.entity.health, stands: f._stands | 0, yielded: !!f.yielded, rank: f.entity.revenant?.rank | 0,
   });
   const records = [];
+  // the world as each step left it, written only where it changed (null: as the step before left it)
+  let lastFoes = '';
   for (const step of steps) {
     clock = step.at ?? clock;
     sock.sent.length = 0;
@@ -552,10 +573,12 @@ async function ledRun(name, steps) {
     switch (step.op) {
       case 'welcome': host.welcome(step.on, step.room); break;
       case 'mode': modes.mode = step.mode; break;
-      case 'add': all.push(Object.assign(foeOf(step.seq, step.feet), step.puppet ? { puppet: true, owner: step.owner, n: step.n } : {})); break;
+      case 'add': all.push(Object.assign(foeOf(step.seq, step.feet), step.puppet ? { puppet: true, owner: step.owner, n: step.n } : {}, step.set ?? {})); break;
       case 'set': Object.assign(all.find((f) => f.seq === step.seq), step.set); break;
       case 'entity': Object.assign(all.find((f) => f.seq === step.seq).entity, step.set); break;
+      case 'stood-as': { const e = all.find((f) => f.seq === step.seq).entity; e.revenant = step.rv; e.revStood = standTerms(step.rv); break; }
       case 'body': bodyTold = step.told; if (step.me) me = step.me; break;
+      case 'sock': sock.open = step.open; break;
       case 'pump': ledDoorOf(pool); out = host.pump(clock); break;
       case 'stood': out = host.stood(step.frame); break;
       case 'foes': out = host.foes(step.data); break;
@@ -564,15 +587,19 @@ async function ledRun(name, steps) {
       case 'harm': out = host.harm(step.frame); break;
       case 'swing': out = host.door.swing(all.find((f) => f.seq === step.seq)); break;
       case 'sent': out = host.door.sent(all.find((f) => f.seq === step.seq)); break;
+      case 'stand': ledDoorOf(pool); out = host.door.stand(all.find((f) => f.seq === step.seq), pool); break;
       case 'stop': host.stop(); break;
       default: throw new Error(`led: ${step.op}`);
     }
     await flush();
+    const jsKey = (v) => (v === undefined ? '~undefined' : clone(v));
+    const foes = JSON.stringify(all.map(snap));
     records.push({
       step, out, sent: [...sock.sent], calls: clone(calls),
-      foes: all.map(snap),
-      state: { live: host.live, held: all.map((f) => [f.seq, f._gs ?? null, f._gsAsk ?? null, !!f._gsOwn, host.door.held(f)]) },
+      foes: foes === lastFoes ? null : JSON.parse(foes),
+      state: { live: host.live, held: all.map((f) => [f.seq, jsKey(f._gs), f._gsAsk ?? null, !!f._gsOwn, host.door.held(f)]) },
     });
+    lastFoes = foes;
   }
   setLedHost(null);
   return { name, records };
@@ -651,6 +678,163 @@ const led = {
       { op: 'pump', at: 3000 },
       { op: 'welcome', on: true, room: 'chat:world' },
       { op: 'pump', at: 3300 },
+    ]),
+    await ledRun('asks paced and bounded: the reach, refusals that double to the most, lost asks and their late answers, a closed socket, a carried body', [
+      { op: 'welcome', on: true, room: 'interior:m9.1' },
+      { op: 'add', seq: 1, feet: [12, 0, 12] },
+      { op: 'add', seq: 2, feet: [260, 0, 10] },
+      { op: 'add', seq: 3, feet: [260.5, 0, 10] },
+      { op: 'pump', at: 1000 },
+      { op: 'pump', at: 1199 },
+      { op: 'pump', at: 1200 },
+      { op: 'stood', at: 1300, frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'pump', at: 3100 },
+      { op: 'pump', at: 3300 },
+      { op: 'stood', frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'pump', at: 6000 },
+      { op: 'pump', at: 6200 },
+      { op: 'stood', at: 6300, frame: { t: 'stood', n: 3, i: 31 } },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 31 } },
+      { op: 'pump', at: 7300 },
+      { op: 'stood', frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'pump', at: 15300 },
+      { op: 'stood', frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'pump', at: 31300 },
+      { op: 'stood', frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'pump', at: 61299 },
+      { op: 'pump', at: 61300 },
+      { op: 'stood', frame: { t: 'stood', n: 2, i: 1e16 } },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 1e300 } },
+      { op: 'pump', at: 61500 },
+      { op: 'pump', at: 67000 },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 1e16 } },
+      { op: 'stood', frame: { t: 'stood', n: 2, no: 1 } },
+      { op: 'sock', open: false },
+      { op: 'add', seq: 4, feet: [13, 0, 11] },
+      { op: 'add', seq: 5, feet: [11, 0, 13], set: { dead: true, _gsCarry: true, corpseMarker: { pos: [14, 1, 14] } } },
+      { op: 'pump', at: 67200 },
+      { op: 'sock', open: true },
+      { op: 'pump', at: 67400 },
+      { op: 'stood', frame: { t: 'stood', n: 6, no: 1 } },
+      { op: 'stood', frame: { t: 'stood', n: 5, i: 33 } },
+      { op: 'pump', at: 67600 },
+      { op: 'welcome', on: true, room: 'interior:m9.1' },
+      { op: 'pump', at: 67800 },
+      { op: 'stood', frame: { t: 'stood', n: 6, i: 34 } },
+      { op: 'pump', at: 68000 },
+    ]),
+    await ledRun('hostile frames: odd numbers and odd ids, held as the JS keys them', [
+      { op: 'welcome', on: true, room: 'interior:m1.1' },
+      { op: 'add', seq: 1, feet: [12, 0, 12] },
+      { op: 'add', seq: 2, feet: [14, 0, 14] },
+      { op: 'pump', at: 1000 },
+      { op: 'stood', frame: { t: 'stood', n: '2', i: 41 } },
+      { op: 'stood', frame: { t: 'stood', n: 2.5, i: 41 } },
+      { op: 'stood', frame: null },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 0 } },
+      { op: 'foes', data: null },
+      { op: 'foes', data: { x: 5 } },
+      { op: 'foes', data: { x: [null, 5, { ld: 1 }, { i: '77', ld: 1, an: 2, ao: 'peer-me-1', h: 4 }, { i: 50, ld: 1, an: 1e20, ao: 'peer-x-1' }, { i: 51, ld: 1, an: 2, ao: '' }, { i: 52, ld: 1, an: 2, ao: 5 }, { i: 53, ld: true, an: 2, ao: 'peer-me-1' }] } },
+      { op: 'rest', data: { x: [{ i: '77' }, {}, { i: 5 }, { i: 77 }] } },
+      { op: 'pump', at: 1200 },
+      { op: 'swing', seq: 1 },
+      { op: 'sent', seq: 1 },
+      { op: 'blow', frame: { t: 'blow', i: '77', xs: 1, d: 3, q: 1 } },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 1e16 } },
+      { op: 'pump', at: 1400 },
+      { op: 'swing', seq: 2 },
+      { op: 'foes', data: { x: [{ i: 1e16, h: 2, d: 1, v: '' }, { i: '77', d: 1, v: 'peer-me-1' }] } },
+      { op: 'foes', data: { x: [{ ld: 1, an: 2, ao: 'peer-me-1' }] } },
+      { op: 'foes', data: { x: [{ i: null, ld: 1, an: 2, ao: 'peer-me-1' }] } },
+      { op: 'pump', at: 1600 },
+      { op: 'swing', seq: 1 },
+      { op: 'set', seq: 1, set: { out: true } },
+      { op: 'pump', at: 1800 },
+      { op: 'pump', at: 2000 },
+      { op: 'blow', frame: { t: 'blow', i: 77, xs: 1, d: -1 } },
+      { op: 'blow', frame: { t: 'blow', i: 77, xs: 1, d: 2, q: 0 } },
+      { op: 'harm', frame: { t: 'harm', i: 77, xs: 1, dmg: 2, k: 'bolt' } },
+      { op: 'harm', frame: { t: 'harm', i: 77, xs: 2, dmg: 2 } },
+      { op: 'welcome', on: true, room: 'interior:m1.1' },
+      { op: 'pump', at: 2200 },
+    ]),
+    await ledRun('revenants: stood, named after the hold, a fall and its fate, a word said again, a name changed', [
+      { op: 'welcome', on: true, room: 'interior:m2.2' },
+      { op: 'add', seq: 1, feet: [12, 0, 12], set: { rise: true } },
+      { op: 'stood-as', seq: 1, rv: { id: 'rv-s', rank: 2 } },
+      { op: 'add', seq: 2, feet: [13, 0, 13], set: { kneel: true } },
+      { op: 'entity', seq: 2, set: { revenant: { id: 'rv-n', rank: 9 } } },
+      { op: 'add', seq: 3, feet: [14, 0, 14] },
+      { op: 'pump', at: 1000 },
+      { op: 'stood', frame: { t: 'stood', n: 2, i: 11 } },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 12 } },
+      { op: 'stood', frame: { t: 'stood', n: 4, i: 13 } },
+      { op: 'pump', at: 1200 },
+      { op: 'entity', seq: 3, set: { revenant: { id: 'rv-3', rank: 1 } } },
+      { op: 'pump', at: 1400 },
+      { op: 'blow', frame: { t: 'blow', i: 11, xs: 1, d: 50, q: 5 } },
+      { op: 'blow', frame: { t: 'blow', i: 13, xs: 1, d: 4, q: 6 } },
+      { op: 'blow', frame: { t: 'blow', i: 13, xs: 1, d: 50, sp: 2 } },
+      { op: 'foes', data: { x: [{ i: 11, dn: 1, sn: 0, h: 1 }] } },
+      { op: 'foes', data: { x: [{ i: 11, dn: 1, sn: 0, h: 1 }] } },
+      { op: 'foes', data: { x: [{ i: 12, dn: 2, sn: 0 }, { i: 13, dn: 1, sn: 1 }] } },
+      { op: 'foes', data: { x: [{ i: 13, dn: 1, sn: 1 }] } },
+      { op: 'sock', open: false },
+      { op: 'foes', data: { x: [{ i: 11, dn: 1, sn: 1 }] } },
+      { op: 'sock', open: true },
+      { op: 'foes', data: { x: [{ i: 11, dn: 1, sn: 1 }] } },
+      { op: 'foes', data: { x: [{ i: 11, dn: 1, sn: 1.5, h: 3 }, { i: 11, dn: 0, sn: 2, h: 4 }, { i: 11, dn: '', sn: 2, h: 5 }] } },
+      { op: 'set', seq: 2, set: { dead: true } },
+      { op: 'foes', data: { x: [{ i: 12, dn: 1, sn: 3, h: 4 }] } },
+      { op: 'entity', seq: 3, set: { revenant: { id: 'rv-x', rank: 1 } } },
+      { op: 'pump', at: 1600 },
+      { op: 'foes', data: { x: [{ i: 13, h: 4 }] } },
+    ]),
+    await ledRun('asks that wait: an event tag, a grant owed, a wild and peaceful stand, a tag changed after the hold', [
+      { op: 'welcome', on: true, room: 'interior:m4.4' },
+      { op: 'add', seq: 1, feet: [12, 0, 12], set: { transient: true } },
+      { op: 'add', seq: 2, feet: [13, 0, 13], set: { _grantDue: true } },
+      { op: 'add', seq: 3, feet: [14, 0, 14], set: { wildStand: true, ai: { feet: [14, 0, 14], isHostile: false } } },
+      { op: 'add', seq: 4, feet: [15, 0, 15], set: { eventTag: 'star:7', eventChief: true } },
+      { op: 'stand', seq: 1 },
+      { op: 'stand', seq: 1 },
+      { op: 'pump', at: 1000 },
+      { op: 'set', seq: 2, set: { _grantDue: false } },
+      { op: 'pump', at: 1200 },
+      { op: 'stood', frame: { t: 'stood', n: 2, i: 61 } },
+      { op: 'stood', frame: { t: 'stood', n: 5, i: 64 } },
+      { op: 'set', seq: 4, set: { eventTag: 'star:8' } },
+      { op: 'pump', at: 1400 },
+      { op: 'stand', seq: 4 },
+      { op: 'pump', at: 6200 },
+      { op: 'pump', at: 6400 },
+      { op: 'stood', frame: { t: 'stood', n: 4, i: 61 } },
+      { op: 'stood', frame: { t: 'stood', n: 3, i: 62 } },
+    ]),
+    await ledRun('bodies with a loot lane: a held foe dead by the server keeps its body held', [
+      { op: 'welcome', on: true, room: 'interior:m3.3' },
+      { op: 'add', seq: 1, feet: [12, 0, 12] },
+      { op: 'add', seq: 2, feet: [11, 0, 11], puppet: true, owner: 'peer-aa-1', n: 4 },
+      { op: 'pump', at: 1000 },
+      { op: 'stood', frame: { t: 'stood', n: 2, i: 21 } },
+      { op: 'foes', data: { x: [{ i: 21, ld: 1, an: 2, ao: 'peer-me-1', h: 5 }, { i: 22, ld: 1, an: 4, ao: 'peer-aa-1', h: 3 }] } },
+      { op: 'foes', data: { x: [{ i: 21, d: 1, v: 'peer-me-1' }, { i: 22, d: 1, v: 'peer-bb-2' }] } },
+      { op: 'set', seq: 1, set: { dead: true, corpse: true } },
+      { op: 'set', seq: 2, set: { dead: true, corpse: true } },
+      { op: 'pump', at: 1200 },
+      { op: 'pump', at: 1400 },
+      { op: 'set', seq: 1, set: { out: true } },
+      { op: 'pump', at: 1600 },
+    ], { lane: true }),
+    await ledRun('a dungeon: many held foes reported in frames of GS_LED_MAX, their records kept from the stream', [
+      { op: 'mode', mode: 'dungeon' },
+      { op: 'welcome', on: true, room: 'dungeon:d1' },
+      ...Array.from({ length: 17 }, (_, k) => ({ op: 'add', seq: k + 1, feet: [10 + k / 4, 0, 10] })),
+      { op: 'pump', at: 1000 },
+      { op: 'foes', data: { x: Array.from({ length: 17 }, (_, k) => ({ i: 200 + k, ld: 1, an: k + 2, ao: 'peer-me-1' })) } },
+      { op: 'rest', data: { x: [{ i: 200 }, { i: 216 }, { i: 999 }] } },
+      { op: 'rest', data: { x: [{ i: 999 }] } },
+      { op: 'pump', at: 1200 },
     ]),
   ],
 };

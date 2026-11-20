@@ -747,9 +747,41 @@ fn magic_matches_the_js() {
 
 // ---------------------------------------------------------------- led
 
-/// The fixture's pool, as the JS foes stood after a step.
+/// The fixture's pool: the JS foes as the step before left them (`foes`), and as this step left them (`next`). A door
+/// the host plays at once (a fall, a body's list, a puppet found) turns that foe to how the step left it.
 struct Pool {
     foes: RefCell<Vec<Value>>,
+    next: Vec<Value>,
+    waited: std::collections::HashSet<u64>,
+    calls: Vec<Value>,
+}
+
+impl Pool {
+    fn new() -> Self {
+        Self {
+            foes: RefCell::new(Vec::new()),
+            next: Vec::new(),
+            waited: Default::default(),
+            calls: Vec::new(),
+        }
+    }
+    fn snap(&self, key: u64) -> Option<Value> {
+        let foes = self.foes.borrow();
+        foes.iter()
+            .find(|f| f["seq"].as_u64() == Some(key))
+            .cloned()
+    }
+    /// The foe as this step left it.
+    fn turn(&mut self, key: u64) {
+        let Some(after) = self.next.iter().find(|f| f["seq"].as_u64() == Some(key)) else {
+            return;
+        };
+        for f in self.foes.borrow_mut().iter_mut() {
+            if f["seq"].as_u64() == Some(key) {
+                *f = after.clone();
+            }
+        }
+    }
 }
 
 fn map(v: &Value) -> Map<String, Value> {
@@ -769,34 +801,66 @@ impl LedWorld for Pool {
             .collect()
     }
     fn foe(&self, key: u64) -> Option<LedFoe> {
-        let foes = self.foes.borrow();
-        let s = foes.iter().find(|f| f["seq"].as_u64() == Some(key))?;
+        let s = self.snap(key)?;
+        let t = |k: &str| s[k] == json!(true);
         Some(LedFoe {
             number: s["number"].as_i64().unwrap(),
             mobile: f(&s["mobile"]),
             feet: xyz(&s["feet"]),
             yaw: s["yaw"].as_f64(),
-            dead: s["dead"] == json!(true),
-            puppet: s["puppet"] == json!(true),
-            kind: s["kind"] == json!(true),
-            female: s["female"] == json!(true),
+            dead: t("dead"),
+            puppet: t("puppet"),
+            kind: t("kind"),
+            female: t("female"),
+            peaceful: t("peaceful"),
+            wild: t("wild"),
             grant: map(&s["grant"]),
             marks: map(&s["marks"]),
             terms: map(&s["terms"]),
             event: map(&s["event"]),
-            body_unset: true,
-            ..LedFoe::default()
+            carry: t("carry"),
+            corpse_at: (!s["corpseAt"].is_null()).then(|| xyz(&s["corpseAt"])),
+            corpse: t("corpse"),
+            body_held: t("bodyHeld"),
+            body_refused: t("bodyRefused"),
+            body_unset: t("bodyUnset"),
+            rev_id: (!s["revId"].is_null()).then(|| s["revId"].clone()),
+            named: s["named"].as_object().cloned(),
+            health: f(&s["health"]),
+            stands: s["stands"].as_i64().unwrap_or(0) as i32,
+            yielded: t("yielded"),
+            rank: s["rank"].as_i64().unwrap_or(0) as i32,
         })
     }
-    fn puppet_of(&mut self, _pool: u32, owner: &str, n: i64, _dead: bool) -> Option<u64> {
-        let foes = self.foes.borrow();
-        foes.iter()
+    fn puppet_of(&mut self, _pool: u32, owner: &str, n: f64, _dead: bool) -> Option<u64> {
+        let key = self
+            .foes
+            .borrow()
+            .iter()
             .find(|f| {
                 f["puppet"] == json!(true)
                     && f["owner"].as_str() == Some(owner)
-                    && f["n"].as_i64() == Some(n)
+                    && f["n"].as_f64() == Some(n)
             })
-            .and_then(|f| f["seq"].as_u64())
+            .and_then(|f| f["seq"].as_u64())?;
+        self.turn(key);
+        Some(key)
+    }
+    fn ask_waits(&mut self, key: u64) -> bool {
+        let Some(s) = self.snap(key) else {
+            return false;
+        };
+        if s["awaits"] == json!(true) && self.waited.insert(key) {
+            return true;
+        }
+        s["owed"] == json!(true)
+    }
+    fn fall(&mut self, key: u64, damage: f64, whole: bool) {
+        self.calls.push(json!(["fall", key, damage, whole]));
+        self.turn(key);
+    }
+    fn fell(&mut self, key: u64) {
+        self.turn(key);
     }
 }
 
@@ -811,14 +875,18 @@ fn led_matches_the_js() {
         let mut sock = Sock::new();
         let mut mode = Mode::Interior;
         let (mut clock, mut told, mut me) = (1000.0, true, [10.0, 0.0, 10.0]);
-        let mut pool = Pool {
-            foes: RefCell::new(Vec::new()),
-        };
+        let mut pool = Pool::new();
+        let mut after: Vec<Value> = Vec::new();
         for (i, rec) in records(sc).iter().enumerate() {
             let step = &rec["step"];
             clock = step["at"].as_f64().unwrap_or(clock);
             sock.sent.clear();
-            *pool.foes.borrow_mut() = rec["foes"].as_array().unwrap().clone();
+            *pool.foes.borrow_mut() = after.clone();
+            if let Some(foes) = rec["foes"].as_array() {
+                after = foes.clone();
+            }
+            pool.next = after.clone();
+            pool.calls.clear();
             let mut calls: Vec<Value> = Vec::new();
             let mut out = Value::Null;
             let frame = if mode == Mode::Exterior { &world } else { &at };
@@ -843,12 +911,14 @@ fn led_matches_the_js() {
                 _ => {}
             };
             let seq = step["seq"].as_u64().unwrap_or(0);
+            let mut evs = Vec::new();
             match step["op"].as_str().unwrap() {
                 "welcome" => {
                     host.welcome(step["on"] == json!(true), step["room"].as_str());
                 }
                 "mode" => mode = mode_of(step["mode"].as_str().unwrap()),
-                "add" | "set" | "entity" => {}
+                "add" | "set" | "entity" | "stood-as" => {}
+                "sock" => sock.open = step["open"] == json!(true),
                 "body" => {
                     told = step["told"] == json!(true);
                     if !step["me"].is_null() {
@@ -856,21 +926,24 @@ fn led_matches_the_js() {
                     }
                 }
                 "pump" => {
-                    let (n, evs) = host.pump(&pump, &pool, &mut sock.send());
+                    let n;
+                    (n, evs) = host.pump(&pump, &mut pool, &mut sock.send());
                     out = json!(n);
-                    for e in evs {
-                        note(e, &mut calls);
-                    }
                 }
+                "stand" => out = json!(host.stand(seq, 0, &pump, &mut pool, &mut sock.send())),
                 "stood" => {
                     out = json!(host.stood(&step["frame"], clock, &pool, &mut sock.send()).0)
                 }
                 "foes" => {
-                    let (read, evs) = host.foes(&step["data"], mode, Some("peer-me-1"), &mut pool);
+                    let read;
+                    (read, evs) = host.foes(
+                        &step["data"],
+                        mode,
+                        Some("peer-me-1"),
+                        &mut pool,
+                        &mut sock.send(),
+                    );
                     out = json!(read);
-                    for e in evs {
-                        note(e, &mut calls);
-                    }
                 }
                 "rest" => out = host.rest(&step["data"], mode),
                 "blow" => {
@@ -878,13 +951,13 @@ fn led_matches_the_js() {
                         json!(host
                             .blow(&step["frame"], mode, &pool)
                             .is_some_and(|(e, stands)| {
-                                note(e, &mut calls);
+                                evs.push(e);
                                 stands
                             }));
                 }
                 "harm" => {
                     out = json!(host.harm(&step["frame"], mode, &pool).is_some_and(|e| {
-                        note(e, &mut calls);
+                        evs.push(e);
                         true
                     }));
                 }
@@ -895,14 +968,22 @@ fn led_matches_the_js() {
                 }
                 op => panic!("led: {op}"),
             }
-            let held: Vec<Value> = pool
-                .foes
-                .borrow()
+            calls.append(&mut pool.calls);
+            for e in evs {
+                note(e, &mut calls);
+            }
+            let held: Vec<Value> = after
                 .iter()
                 .map(|f| {
                     let key = f["seq"].as_u64().unwrap();
                     let (gs, ask, own) = host.kept_of(key);
-                    json!([key, gs, ask, own, host.held(key)])
+                    json!([
+                        key,
+                        gs.unwrap_or(json!("~undefined")),
+                        ask,
+                        own,
+                        host.held(key)
+                    ])
                 })
                 .collect();
             let what = format!("{name}: step {i} {step}");
@@ -965,9 +1046,7 @@ fn a_router_lands_each_frame_where_the_shadow_host_does() {
     };
     let mut game = Game {
         vit,
-        pool: Pool {
-            foes: RefCell::new(Vec::new()),
-        },
+        pool: Pool::new(),
         events: Vec::new(),
         seeds: Vec::new(),
     };
