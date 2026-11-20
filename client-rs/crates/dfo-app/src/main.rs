@@ -29,6 +29,7 @@ mod doll;
 mod exterior;
 mod film;
 mod host;
+mod hosts;
 mod hud;
 mod input;
 mod intro;
@@ -106,6 +107,8 @@ struct Args {
     dress: Option<String>,
     /// `--scene town|dungeon|sea|elite|wilds`: a place with what the world frame's hosts show in it.
     scene: Option<String>,
+    /// `--host newera`: an exterior host's offline sample (hosts/exterior), its word as the relay would give it.
+    host: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -183,6 +186,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.pose = Some(Pose { eye: [x, y, z], yaw: yaw.to_radians(), pitch: pitch.to_radians() });
     }
     out.snapshot = value("--snapshot")?.map(str::to_owned);
+    out.host = value("--host")?.map(str::to_owned);
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
@@ -262,6 +266,11 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
 
 /// `--scene`: what the world frame's hosts show, round where the eye stands after the place's first frame.
 fn stage_scene(client: &mut Client, args: &Args) {
+    if let Some(h) = &args.host {
+        let wall =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        client.hosts.stage(h, wall);
+    }
     if let Some(name) = &args.scene {
         let eye = client.source.view().pose.eye.map(f64::from);
         client.world.scene = world::scenes::stage(name, eye, 0.0);

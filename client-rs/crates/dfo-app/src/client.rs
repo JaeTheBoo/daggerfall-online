@@ -107,6 +107,8 @@ pub struct Client {
     roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
     /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
     fx_batches: Vec<(usize, u64)>,
+    /// The exterior's scene hosts (hosts/exterior), stepped after the world frame's.
+    pub hosts: crate::hosts::exterior::ExteriorHosts,
 }
 
 impl Client {
@@ -169,6 +171,7 @@ impl Client {
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads,
             fx_batches: Vec::new(),
+            hosts: crate::hosts::exterior::ExteriorHosts::new(),
         }
     }
 
@@ -399,6 +402,31 @@ impl Client {
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
         let weather = self.source.view().weather.clone();
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
+        let (enhanced, store) = (self.skin().is_enhanced(), &self.screens.store);
+        let own_sounds = enhanced && store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
+        let wall_ms =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+        let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
+        let hf = crate::hosts::exterior::HostFrame {
+            dt,
+            wall_ms,
+            view,
+            eye,
+            fwd,
+            outside,
+            loaded,
+            sea,
+            enhanced,
+            own_sounds,
+            paused: overlay,
+        };
+        let host_out = self.hosts.step(&hf);
+        self.audio.bus.post_all(host_out.cues);
+        host_out.intents.into_iter().for_each(|i| self.input.push(i));
+        if let Some(h) = &mut self.hud {
+            host_out.says.iter().for_each(|t| h.text.say(t));
+        }
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
