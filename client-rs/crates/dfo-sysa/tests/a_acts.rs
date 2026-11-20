@@ -253,7 +253,7 @@ fn blow_effects_match_the_js() {
             match s(&op[0]) {
                 "queue" => {
                     let dir = op[3].as_array().map(|d| [f(&d[0]), f(&d[1])]);
-                    fx.queue(fx_of(&op[1]), f(&op[2]), dir, Some(json!({ "id": "f" })).filter(|_| false));
+                    fx.queue(fx_of(&op[1]), f(&op[2]), dir, None);
                 }
                 "drain" => {
                     let now = f(&op[1]);
