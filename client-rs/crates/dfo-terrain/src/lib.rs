@@ -35,6 +35,7 @@ pub mod roadband;
 pub mod roadclearance;
 pub mod roadcurves;
 pub mod roadedge;
+pub mod roadgaps;
 pub mod roads;
 pub mod sampler;
 pub mod seafloor;
