@@ -8,9 +8,17 @@
 //! held swings of telegraphed blows, the gender roll, the Seducer's transform trigger, the XML and elite size scales.
 
 pub mod basics;
+pub mod engine_rig;
+pub mod foe_bodies;
+pub mod foe_look;
+pub mod folk_bodies;
+pub mod motion;
 pub mod person;
+pub mod piece_loft;
+pub mod poses;
 pub mod size;
 pub mod unit;
+pub mod werewolf_skin;
 
 pub use basics::{basics, Basics, Behaviour};
 pub use person::{person_archive, PersonSprite, GUARD_TEXTURE};

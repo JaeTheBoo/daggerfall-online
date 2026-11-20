@@ -6,6 +6,9 @@
 //! - [`view`]: the machine's frame as a screen sprite, through dfo-render's `fp_weapon` placement.
 //! - [`widget`]: Weapon Widget's sheathe offset, bob, inertia and rect (src/combat/weapon/weaponWidgetMotion.js).
 //! - [`arm`]: the Morrowind arm's pace and pose tables (src/combat/fpArm.js); its meshes and clips are dfo-mw's.
+//! - [`eotb`]: Eye Of The Beholder's sprite body, its camera and what it carries (src/player/eyeOfTheBeholder/).
+//! - [`mw_view`], [`mw_camera`]: the Morrowind body's view lanes and its third-person camera (src/player/).
+//! - [`sheathing`]: where a sheathed weapon hangs and its scabbard parts (src/systems/weaponSheathing.js).
 //!
 //! The client only draws: the hit frame is a cue for the picture and its sound, and hits and damage are the
 //! server's rules.
@@ -13,7 +16,15 @@
 // `!(x > 0.0)` is the JS's own test: it is true for NaN, which the ported clocks rely on.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 pub mod arm;
+pub mod eotb;
+pub mod gun;
+pub mod gun_art;
 pub mod kind;
 pub mod machine;
+pub mod mw_camera;
+pub mod mw_view;
+pub mod sheathing;
+pub mod shield_widget;
+pub mod two_hands;
 pub mod view;
 pub mod widget;

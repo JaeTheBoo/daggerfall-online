@@ -12,3 +12,5 @@ dfo-mobiles = { path = "../dfo-mobiles" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }
+# Parses the vein crack's WGSL block in its test, as wgpu would.
+naga = { version = "30", features = ["wgsl-in"] }

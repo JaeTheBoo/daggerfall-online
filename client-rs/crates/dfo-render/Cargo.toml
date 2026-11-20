@@ -10,7 +10,8 @@ dfo-assets = { path = "../dfo-assets" }
 wgpu = "30"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1"
+# Dynamic Skies reads the mod's JSON presets.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 
 [dev-dependencies]
-serde_json.workspace = true
 png = "0.18"
