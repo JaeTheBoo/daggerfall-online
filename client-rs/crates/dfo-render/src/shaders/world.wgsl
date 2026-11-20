@@ -2,7 +2,7 @@
 // Kept: the sun, moon and trilight ambient terms, the 16 point lights, the indirect light, the emission law
 // ("emission cancels out other lights"), the window style on the glass and the fog. Not ported yet: the cloud
 // shadow, the dissolve, the real windows and window light, the third (automap) light, the automap modes and slice,
-// the mesh alpha and the Deep Waters fog (see SHADERS.md).
+// the Deep Waters fog (see SHADERS.md). Alpha is a cutout: a texel under half is dropped.
 struct Draw { model: mat4x4<f32> };   // uModel
 @group(1) @binding(0) var t_tex: texture_2d<f32>;        // uTex
 @group(1) @binding(1) var t_emission: texture_2d<f32>;   // uEmissionTex (black when the record has none)

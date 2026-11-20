@@ -47,7 +47,7 @@ use dfo_ui::vendor::{ago_text, left_text, Trader, VendorIntent, VendorLine, Vend
 use dfo_ui::{Quads, TexId};
 use winit::keyboard::KeyCode;
 
-use crate::bindings::{key_label, Bindings, Staged};
+use crate::bindings::{button_text, Bindings, Staged};
 use crate::input::Button;
 use crate::places::TownMap;
 use crate::screenart::{ScreenArt, PLAN_H};
@@ -1379,7 +1379,7 @@ impl Screens {
                             staged.bind(action, &code);
                         } else {
                             let rows = vec![
-                                format!("{} is on {}.", key_label(&code), others.join(", ")),
+                                format!("{} is on {}.", button_text(&code, true), others.join(", ")),
                                 "Replace it?".into(),
                             ];
                             cw.ask_replace(action, code, rows, true);

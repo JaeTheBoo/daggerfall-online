@@ -163,7 +163,13 @@ impl Bindings {
     }
 }
 
+/// buttonText (src/systems/controlsConfig.js) at its short form: what a key row shows.
 pub fn key_label(code: &str) -> String {
+    button_text(code, false)
+}
+
+/// buttonText: `full` drops the ten-character cap and names the clicks in full, as the tooltips and prompts do.
+pub fn button_text(code: &str, full: bool) -> String {
     let classic = match code {
         "AltLeft" => "LALT",
         "AltRight" => "RALT",
@@ -189,6 +195,9 @@ pub fn key_label(code: &str) -> String {
         "Period" => ".",
         "Slash" => "/",
         "Backslash" => "\\",
+        "Mouse0" if full => "LEFT CLICK",
+        "Mouse1" if full => "RIGHT CLICK",
+        "Mouse2" if full => "MIDDLE CLICK",
         "Mouse0" => "L CLICK",
         "Mouse1" => "R CLICK",
         "Mouse2" => "M CLICK",
@@ -206,7 +215,7 @@ pub fn key_label(code: &str) -> String {
         key.or_else(|| code.strip_prefix("Arrow")).unwrap_or(code).to_owned()
     };
     // formatButtonText: past ten characters "...", else the camel case split and upper-cased (the classic font).
-    if t.chars().count() > 10 {
+    if !full && t.chars().count() > 10 {
         return "...".into();
     }
     let mut out = String::new();
@@ -338,6 +347,8 @@ mod tests {
         for (code, want) in cases {
             assert_eq!(key_label(code), want, "{code}");
         }
+        assert_eq!(button_text("PrintScreen", true), "PRINT SCREEN");
+        assert_eq!(button_text("Mouse1", true), "RIGHT CLICK");
     }
 
     #[test]

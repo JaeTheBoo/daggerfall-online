@@ -12,7 +12,8 @@
 //! `--pose x,y,z,yaw,pitch` (metres, degrees) moves the start; `--snapshot <out.png>` renders offscreen after
 //! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
 //! The window plays the start splash first (any key or click skips it), then the title and the start menu;
-//! `--no-intro` leaves all three out; `--no-mobiles` leaves out the viewer's sample creatures. `--screen <name>` with `--snapshot` draws that screen over the place (title,
+//! `--no-intro` leaves all three out; `--no-mobiles` leaves out the viewer's sample creatures.
+//! `--screen <name>` with `--snapshot` draws that screen over the place (title,
 //! menu, pause, inventory, charsheet, travelmap, automap, journal, notebook, spellbook, book, talk, controls,
 //! settings, merchant, repair, hall, trade, guild, vendor, levelup, prompt); a screen the world opens is staged by the
 //! offline viewer first.

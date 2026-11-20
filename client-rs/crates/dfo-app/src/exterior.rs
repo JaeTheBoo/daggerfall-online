@@ -87,7 +87,9 @@ fn grid_rect(loc: &Location) -> LocationRect {
     let (ox, oy) = tile_origin(loc);
     let e = &loc.exterior.exterior_data;
     let (w, h) = (e.width as i32 * 16, e.height as i32 * 16);
-    LocationRect { x_min: ox - 3, x_max: ox + w - 1 + 3, y_min: oy - 3, y_max: oy + h - 1 + 3 }
+    // The terrain stamp's clearance: three tiles round a city, two round anything else.
+    let c = if loc.map_table_data.location_type == 0 { 3 } else { 2 };
+    LocationRect { x_min: ox - c, x_max: ox + w - 1 + c, y_min: oy - c, y_max: oy + h - 1 + c }
 }
 
 impl Ground {
