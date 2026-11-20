@@ -40,6 +40,8 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    /// A screen was up at the last look.
+    screen_up: bool,
     /// The place drawn now; `Some(None)` is the demo scene.
     shown: Option<Option<Place>>,
     loaded: Option<Loaded>,
@@ -91,6 +93,7 @@ impl Client {
             arena2,
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art),
+            screen_up: false,
             shown: None,
             loaded: None,
             scene: SceneData::default(),
@@ -295,6 +298,7 @@ impl Client {
             h.values.yaw = self.cam.yaw;
             h.text.tick(dt);
         }
+        self.screens_up();
         let music = self.source.view().music.clone();
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
         Ok(())
@@ -315,17 +319,24 @@ impl Client {
     }
 
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
-    /// it. Opening a screen lets go of every held game key, so the player stops.
+    /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
-        let was = self.screens.is_open();
         let taken = self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
-        if !taken && !repeat {
+        // A release always reaches the game, so a key held as a screen opened is not left down.
+        if !repeat && (!taken || !down) {
             self.input.button(crate::input::Button::Key(code), down);
         }
-        if !was && self.screens.is_open() {
+        self.screens_up();
+        taken
+    }
+
+    /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
+    fn screens_up(&mut self) {
+        let open = self.screens.is_open();
+        if open && !self.screen_up {
             self.input.release_all();
         }
-        taken
+        self.screen_up = open;
     }
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
@@ -536,6 +547,49 @@ mod tests {
         c.input.push(Intent::UseItem { item: crate::offline::BOOK_ITEM });
         c.frame(&gpu, TICK).unwrap();
         assert_eq!(c.screens.shown(), Some(Screen::Book));
+    }
+
+    #[test]
+    fn a_talk_the_world_opens_stops_the_walk_and_opens_again_after_goodbye() {
+        use crate::screens::Screen;
+        use winit::keyboard::KeyCode as K;
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Some(gpu) = Gpu::headless().ok() else { return };
+        let source = crate::offline::OfflineViewer::new(None, None);
+        let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(source), Some(a), false, 1.0);
+        c.frame(&gpu, 0.0).unwrap();
+        let z0 = c.source.view().pose.eye[2];
+        // W held, then E: the talk opens from the world's view, not from a key, and the walk stops.
+        c.key(K::KeyW, true, false);
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk));
+        c.key(K::KeyW, false, false);
+        c.key(K::KeyE, false, false);
+        c.frame(&gpu, TICK).unwrap();
+        let z1 = c.source.view().pose.eye[2];
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.source.view().pose.eye[2], z1, "no walking behind the talk");
+        assert!(z1 > z0);
+        c.key(K::Escape, true, false);
+        c.key(K::Escape, false, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert!(!c.screens.is_open());
+        // The same greeting opens again on the next E.
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "talk again");
+        // A talk that ends under another screen is forgotten: the same one opens next time.
+        c.key(K::KeyE, false, false);
+        c.screens.open(Screen::Inventory, &Ctx::of(&*c.source));
+        c.input.push(Intent::Goodbye);
+        c.frame(&gpu, TICK).unwrap();
+        c.key(K::F6, true, false);
+        c.key(K::F6, false, false);
+        assert!(!c.screens.is_open());
+        c.key(K::KeyE, true, false);
+        c.frame(&gpu, TICK).unwrap();
+        assert_eq!(c.screens.shown(), Some(Screen::Talk), "the same greeting after a talk ended under the inventory");
     }
 
     #[test]

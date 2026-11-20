@@ -6,9 +6,6 @@
 //! While a screen is up it takes every key and click (the game's own input stops, as in the JS), the same key closes
 //! it again, and what the player asks of the world (wear, drop, use, travel, ready a spell, answer a talk) goes to the
 //! [`WorldSource`] as an [`Intent`]. The windows are dfo-ui's; they decide nothing and neither does this.
-//!
-//! Not wired yet: the inventory's remote pile, wagon, gold and paper doll presses; the spellbook's edits; the journal's
-//! notes; the travel map's find field; the automap's buttons; the controls window.
 
 use std::sync::LazyLock;
 
@@ -497,19 +494,16 @@ impl Screens {
     pub fn watch(&mut self, ctx: &Ctx) {
         let talk = ctx.player.talk.as_ref();
         let talking = self.shown() == Some(Screen::Talk);
-        if talk == self.talk_seen.as_ref() || (self.is_open() && !talking) {
+        // An ended talk is forgotten even under another screen, so the same greeting opens again next time.
+        if talk.is_none() {
+            self.talk_seen = None;
+            if talking {
+                self.close();
+            }
             return;
         }
-        match talk {
-            Some(_) => {
-                self.open(Screen::Talk, ctx);
-            }
-            None => {
-                self.talk_seen = None;
-                if talking {
-                    self.close();
-                }
-            }
+        if talk != self.talk_seen.as_ref() && (talking || !self.is_open()) {
+            self.open(Screen::Talk, ctx);
         }
     }
 
@@ -553,6 +547,7 @@ impl Screens {
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
+                    // shortcut: no controls (key binding) window yet; port controlsWindow.js to rebind keys.
                     PauseIntent::Controls => {
                         pw.note(vec!["This client has no controls window yet.".into()]);
                         Act::None
@@ -631,6 +626,7 @@ impl Screens {
                     _ => Act::None,
                 }
             }
+            // shortcut: the automap's buttons (zoom, rotate, levels) do nothing yet; wire AutomapChrome to a camera.
             Window::Automap => match ev {
                 Ev::Key { code: "Escape", .. } => Act::Close,
                 _ => Act::None,
@@ -648,6 +644,7 @@ impl Screens {
                 match a {
                     JournalIntent::Close => Act::Close,
                     JournalIntent::GotoPlace => Act::Open(Screen::Travel),
+                    // shortcut: moving, removing and writing notes are not on the seam yet.
                     _ => Act::None,
                 }
             }

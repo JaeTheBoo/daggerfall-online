@@ -394,9 +394,11 @@ impl ApplicationHandler for App {
                 s.client.wheel(dy);
             }
             WindowEvent::MouseInput { state, button, .. } if was_open => {
-                // A screen takes the presses; the game sees none.
+                // A screen takes the presses; the game sees only the releases, so no button stays down.
                 if state == ElementState::Pressed {
                     s.client.click(s.cursor.0, s.cursor.1, button == MouseButton::Right);
+                } else {
+                    s.client.input.button(Button::Mouse(button), false);
                 }
             }
             WindowEvent::MouseInput { state, button, .. } => {
@@ -410,7 +412,6 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::Focused(false) => s.grab(false),
-            // The OS's key repeat is no new press, even for a key held through a focus change.
             // The OS's key repeat reaches the screens (a held arrow pages a book), never the game.
             WindowEvent::KeyboardInput {
                 event: KeyEvent { physical_key: PhysicalKey::Code(code), state, repeat, .. },
