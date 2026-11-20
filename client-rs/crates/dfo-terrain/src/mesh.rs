@@ -24,6 +24,8 @@ pub fn tile_uv(transform: u8, u: f32, v: f32) -> [f32; 2] {
 /// The textured mesh of a `grid` at any stride under `tilemap_bytes` (convertTile's bytes), records from
 /// TEXTURE.`archive`: one quad a tile, as the JS's tilemap program textures the far ring per fragment, and past stride 1
 /// the skirt, each segment under its first tile. Its model is the identity: the caller places the pixel.
+// shortcut: a quad per tile at every stride (about 65k vertices a pixel), so the far ring is no lighter than the near;
+// merge runs of one record or texture per fragment before the stream draws many far pixels.
 pub fn pixel_mesh(grid: &Grid, tilemap_bytes: &[u8], archive: u16) -> MeshData {
     let t = WORLD_MAP_TILE_DIM;
     let stride = grid_stride(grid.positions.len() / 3).expect("pixel_mesh takes a build_grid grid");
@@ -93,7 +95,11 @@ pub fn pixel_mesh(grid: &Grid, tilemap_bytes: &[u8], archive: u16) -> MeshData {
         }
         let count = m.indices.len() as u32 - first;
         if count > 0 {
-            m.draws.push(MeshDraw { first_index: first, index_count: count, texture: TexKey::new(archive, record as u16, 0) });
+            m.draws.push(MeshDraw {
+                first_index: first,
+                index_count: count,
+                texture: TexKey::new(archive, record as u16, 0),
+            });
         }
     }
     m
@@ -107,7 +113,6 @@ fn grid_stride(vertices: usize) -> Option<usize> {
         vertices == g * g + if s > 1 { 4 * g } else { 0 }
     })
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -126,33 +131,21 @@ mod tests {
     fn one_quad_a_tile_one_draw_a_record() {
         let g = WORLD_MAP_TILE_DIM + 1;
         // each vertex's x is its grid index, so a quad's corners name the grid vertices they copied
-        let grid = Grid {
-            positions: (0..g * g).flat_map(|i| [i as f32, 0.0, 0.0]).collect(),
-            normals: vec![0.0; g * g * 3],
-        };
+        let grid =
+            Grid { positions: (0..g * g).flat_map(|i| [i as f32, 0.0, 0.0]).collect(), normals: vec![0.0; g * g * 3] };
         let mut bytes = vec![2 << 2; WORLD_MAP_TILE_DIM * WORLD_MAP_TILE_DIM];
         bytes[0] = 0;
         bytes[5] = 49 << 2 | 3;
         let m = pixel_mesh(&grid, &bytes, 302);
         assert_eq!(m.check().unwrap(), bytes.len() * 4);
-        let recs: Vec<_> = m
-            .draws
-            .iter()
-            .map(|d| (d.texture.record, d.index_count))
-            .collect();
-        assert_eq!(
-            recs,
-            vec![(0, 6), (2, (bytes.len() as u32 - 2) * 6), (49, 6)]
-        );
+        let recs: Vec<_> = m.draws.iter().map(|d| (d.texture.record, d.index_count)).collect();
+        assert_eq!(recs, vec![(0, 6), (2, (bytes.len() as u32 - 2) * 6), (49, 6)]);
         assert!(m.draws.iter().all(|d| d.texture.archive == 302));
         // record 49's one tile (x 5, z 0) is drawn last: corners 5, 6, 5 + 129, 6 + 129, turned by transform 3
         let n = m.positions.len() / 3;
         let xs: Vec<f32> = (n - 4..n).map(|v| m.positions[v * 3]).collect();
         assert_eq!(xs, [5.0, 6.0, 134.0, 135.0]);
-        assert_eq!(
-            &m.uvs[(n - 4) * 2..],
-            &[1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0]
-        );
+        assert_eq!(&m.uvs[(n - 4) * 2..], &[1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0]);
     }
 
     #[test]

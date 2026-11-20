@@ -761,6 +761,18 @@ mod tests {
     }
 
     #[test]
+    fn crossings_stop_at_the_bays_edge() {
+        let mut roads = vec![0u8; MAP_W * MAP_H];
+        roads[0] = dir::N | dir::E;
+        roads[1] = dir::W;
+        let z = || vec![0u8; MAP_W * MAP_H];
+        let net = RoadNet::from_arrays(roads, z(), z(), z()).unwrap();
+        // north of (0, 0) is past the Bay: no lift there, only the east arm the neighbour answers
+        assert_eq!(net.crossings(0, 0), [false, true, false, false]);
+        assert_eq!(net.crossings(-1, 0), [false; 4]);
+    }
+
+    #[test]
     fn a_north_south_road_is_two_tiles_wide() {
         let p = PixelPaths { road: dir::N | dir::S, ..Default::default() };
         let (mut tm, mut paths) = (vec![0u8; 128 * 128], vec![0u8; 128 * 128]);

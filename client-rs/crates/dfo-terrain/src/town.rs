@@ -1,9 +1,9 @@
-//! A town's own outline instead of DFU's rect (world/townShape.js, terrain/terrainTiles.js TOWN-SHAPES): the tiles its
+//! A town's own outline instead of DFU's rect (world/townShape.js, terrain/terrainTiles.js): the tiles its
 //! buildings, misc models and flats stand on, a margin about them that wanders on the town's seed, its holes filled.
 //! Only the outline's tiles are stamped; the ground is flattened to it and eased back to the land (blendShapedTerrain);
 //! its tiles over the sea go back to the land (townGroundMask), and a road paves a ring round it (townRoadRing).
 //!
-//! Not ported: a walled city past the Bay's round (townRound, TS4), the mods' crop fields (townFieldTiles: their model
+//! Not ported: a walled city past the Bay's round (townRound), the mods' crop fields (townFieldTiles: their model
 //! ids are no vanilla block's) and World of Daggerfall's sites.
 
 use dfo_assets::blocks::{BlocksFile, RmbBlock};
@@ -298,7 +298,7 @@ fn shape_of(loc: &Location, rmbs: &[Option<RmbBlock>], origin: (i32, i32)) -> Op
     Some(out)
 }
 
-/// setLocationTiles with TOWN-SHAPES: only the outline's tiles of the blocks' ground are stamped (a zero tile as 0xFF)
+/// setLocationTiles on a town's outline: only the outline's tiles of the blocks' ground are stamped (a zero tile as 0xFF)
 /// into `tilemap` (`x + y * 128`); the rect is their bounds with the type's clearance. The outline is None where the
 /// JS stands the grid whole (no block read), and then the whole ground is stamped, as set_location_tiles does.
 pub fn set_town_tiles(

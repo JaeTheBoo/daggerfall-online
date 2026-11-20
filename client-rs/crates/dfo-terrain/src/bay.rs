@@ -17,6 +17,9 @@ pub const SMOOTH_GRADIENT_THRESHOLD: i32 = 20;
 /// pass's start), hiding the raised square coastline. `pak` is CLIMATE.PAK's buffer (1001 wide, x + 1). Keep a copy
 /// first where the file's own climates are still wanted (the JS's `undilated`). Answers the pixels changed.
 pub fn dilate_coastal_climate(pak: &mut [u8], passes: usize) -> usize {
+    if pak.len() < PAK_WIDTH * MAP_HEIGHT {
+        return 0;
+    }
     let mut changed = 0;
     for _ in 0..passes {
         let src = pak.to_vec();
@@ -100,6 +103,7 @@ mod tests {
         assert_eq!(n, 24);
         assert_eq!(pak[252 * PAK_WIDTH + 502 + 1], 230);
         assert_eq!(pak[253 * PAK_WIDTH + 500 + 1], OCEAN_CLIMATE);
+        assert_eq!(dilate_coastal_climate(&mut [230u8; 16], 2), 0);
     }
 
     #[test]

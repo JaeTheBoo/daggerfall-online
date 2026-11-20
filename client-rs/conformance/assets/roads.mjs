@@ -1,7 +1,7 @@
 // Roads and the Bay's repairs as the JS builds them: Basic Roads' network (roadsProducer.js loadModRoads, waterOffPaths)
 // painted into a pixel's tiles by terrainGen.js generatePixelTerrain (roadPainter.js paintRoads, smoothRoadHeights,
 // roadDry.js dryRoadHeights), with and without a town's DFU rect, on the Bay and just past it; towns on their own
-// outlines (TOWN-SHAPES: the stamp, the ground mask, the road ring, the blend and the nature round it); and the world host's two
+// outlines (the stamp, the ground mask, the road ring, the blend and the nature round it); and the world host's two
 // repairs (terrainHelper.js dilateCoastalClimate, smoothLocationNeighbourhood); and the puddle records' water masks the
 // water pass cuts its sheet by (puddleMask.js markPuddleWater); and the Eltheric Ocean's ground (ethericSea.js etherWoods). Fixtures hold FNV-1a hashes only.
 import { readFileSync } from 'node:fs';
