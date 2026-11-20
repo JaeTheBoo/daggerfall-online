@@ -146,7 +146,7 @@ pub struct PadSnapshot {
 impl PadSnapshot {
     fn bv(&self, i: usize) -> f64 {
         self.buttons.get(i).map_or(0.0, |b| {
-            if b.value != 0.0 {
+            if b.value.is_finite() && b.value != 0.0 {
                 b.value
             } else if b.pressed {
                 1.0
@@ -620,6 +620,8 @@ pub struct GamepadMapper {
     swing_t: f64,
     swing_alt: bool,
     pulsed: bool,
+    /// The last ControllerLook said, so a change from any path (a focus step included) is said once.
+    look_sent: Option<bool>,
 }
 
 impl GamepadMapper {
@@ -735,6 +737,7 @@ impl GamepadMapper {
         self.release_all(None, out);
         if self.using_controller {
             self.using_controller = false;
+            self.look_sent = Some(false);
             out.push(InputRequest::ControllerLook(false));
         }
     }
@@ -881,12 +884,13 @@ impl GamepadMapper {
                 Some(self.last_mouse.unwrap_or(if cw > 0.0 { (cl + cw / 2.0, ct + chh / 2.0) } else { (0.0, 0.0) }));
         }
         if let (Some(c), true) = (self.cursor.as_mut(), cw > 0.0) {
-            c.0 = c.0.clamp(cl, cl + cw);
-            c.1 = c.1.clamp(ct, ct + chh);
+            c.0 = c.0.max(cl).min(cl + cw);
+            c.1 = c.1.max(ct).min(ct + chh);
         }
         self.mouse_moved = false;
         self.keyboard_used = false;
-        if self.using_controller != was_using {
+        if self.look_sent != Some(self.using_controller) {
+            self.look_sent = Some(self.using_controller);
             out.push(InputRequest::ControllerLook(self.using_controller));
         }
         let swallowed = if plus {
@@ -956,7 +960,7 @@ impl GamepadMapper {
             };
             if let Some((dx, dy)) = step {
                 let (w, hh) = if cw > 0.0 { (cw, chh) } else { (f64::INFINITY, f64::INFINITY) };
-                self.cursor = Some(((at.0 + dx).clamp(cl, cl + w), (at.1 + dy).clamp(ct, ct + hh)));
+                self.cursor = Some(((at.0 + dx).max(cl).min(cl + w), (at.1 + dy).max(ct).min(ct + hh)));
                 self.pointer_at(PointerPhase::Move, 0, out);
             }
             for (ui, button) in DOM_BUTTON_OF_UI {
@@ -1299,6 +1303,9 @@ mod tests {
                 }
                 .into(),
             )
+        }
+        fn secondary_binding(&self, _: &str) -> Option<String> {
+            None
         }
         fn axis_binding(&self, a: &str) -> Option<String> {
             DEFAULT_AXIS_BINDINGS.iter().find(|(_, x)| *x == a).map(|(n, _)| n.to_string())

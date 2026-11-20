@@ -10,6 +10,9 @@ impl Bindings for Keys {
     fn binding(&self, a: &str) -> Option<String> {
         Some(format!("Key{}", a.chars().next()?))
     }
+    fn secondary_binding(&self, _: &str) -> Option<String> {
+        None
+    }
     fn axis_binding(&self, _: &str) -> Option<String> {
         None
     }

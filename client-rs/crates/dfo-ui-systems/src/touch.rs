@@ -34,18 +34,17 @@ pub const BUTTON_H: f64 = 48.0;
 
 /// `touchDoor`: `?touch=on|off` in the query, or `None`.
 pub fn touch_door(search: &str) -> Option<bool> {
-    let i = search.find("touch=")?;
-    let before = search[..i].chars().last();
-    if !matches!(before, Some('?') | Some('&')) {
-        return None;
-    }
-    let rest = &search[i + 6..];
-    let word: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
-    match word.as_str() {
-        "on" => Some(true),
-        "off" => Some(false),
-        _ => None,
-    }
+    search.match_indices("touch=").find_map(|(i, _)| {
+        if !matches!(search[..i].chars().last(), Some('?') | Some('&')) {
+            return None;
+        }
+        let word: String = search[i + 6..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        match word.as_str() {
+            "on" => Some(true),
+            "off" => Some(false),
+            _ => None,
+        }
+    })
 }
 
 /// `isTouchDevice`: the door, else a touch sniff with a coarse pointer and no hover. `pointer` is the media answer:
@@ -169,7 +168,8 @@ pub fn gyro_look_delta(rate: (f64, f64), orientation: &str, dt: f64, rad_per_px:
     if dt <= 0.0 || dt.is_nan() || rad_per_px <= 0.0 || rad_per_px.is_nan() {
         return (0.0, 0.0);
     }
-    let (beta, gamma) = rate;
+    let ok = |v: f64| if v.is_finite() { v } else { 0.0 };
+    let (beta, gamma) = (ok(rate.0), ok(rate.1));
     let (turn, tilt) = match orientation {
         "landscape-secondary" => (-beta, -gamma),
         "portrait-primary" => (gamma, beta),
@@ -259,7 +259,7 @@ pub fn touch_button_slots(stored: [Option<&str>; 3]) -> [&'static TouchButtonAct
 pub fn next_touch_button(id: &str, step: i32) -> &'static str {
     let i = TOUCH_BUTTON_ACTIONS.iter().position(|a| a.id == id).unwrap_or(0) as i32;
     let n = TOUCH_BUTTON_ACTIONS.len() as i32;
-    TOUCH_BUTTON_ACTIONS[((i + step) % n + n) as usize % n as usize].id
+    TOUCH_BUTTON_ACTIONS[(i as i64 + step as i64).rem_euclid(n as i64) as usize].id
 }
 
 /// `CLICK_ATTACK_DIRECTIONS` with each way's stroke (screen y down).
@@ -402,12 +402,17 @@ pub struct TouchMapper {
     attacking: Option<usize>,
     lock_dot: Option<(f64, f64)>,
     entry_open: bool,
-    pressed: Option<usize>,
+    /// The button each finger on one holds, by touch id, with the hold action it pressed (named at the press, so a
+    /// corner re-laid under the finger still lets go of the right one).
+    pressed: BTreeMap<i64, (usize, Option<&'static str>)>,
+    /// The roll for the next attack button's stroke (0..1); the app sets a fresh random one, as `Math.random` is.
+    pub attack_roll: f64,
+    attack_seq: u32,
 }
 
 impl TouchMapper {
     pub fn new(config: TouchConfig) -> TouchMapper {
-        TouchMapper { config, mode_label: "grab".into(), ..Default::default() }
+        TouchMapper { config, mode_label: "grab".into(), attack_roll: 0.5, ..Default::default() }
     }
 
     /// The analog stick's reading while engaged and the pref is on (x strafe right +, y forward +).
@@ -619,7 +624,11 @@ impl TouchMapper {
         let buttons = self.buttons(f);
         if let Some(i) = buttons.iter().position(|bt| in_rect(bt.rect, x, y)) {
             self.buzz(10, &mut out);
-            self.pressed = Some(i);
+            let hold = match buttons[i].does {
+                ButtonDoes::Slot(a) if a.kind == ButtonKind::Hold => Some(a.id),
+                _ => None,
+            };
+            self.pressed.insert(id, (i, hold));
             self.button_down(b, f, i, &buttons[i], &mut out);
             return out;
         }
@@ -657,6 +666,7 @@ impl TouchMapper {
                         }
                         self.slot_held.insert(i, c);
                     }
+                    out.push(InputRequest::TouchHeld { action: a.id.into(), down: true });
                 }
                 ButtonKind::Tap => {
                     if b.is_share(a.id) {
@@ -673,8 +683,8 @@ impl TouchMapper {
                         out.push(InputRequest::Attack { dx: 0.0, dy: 0.0, held: false, repeat: false });
                     }
                     self.attacking = Some(i);
-                    // shortcut: a fixed roll stands in for Math.random; the app passes its own when it has one.
-                    let (dx, dy) = attack_stroke(0.5);
+                    self.attack_seq = self.attack_seq.wrapping_add(1);
+                    let (dx, dy) = attack_stroke(self.attack_roll);
                     out.push(InputRequest::Attack { dx, dy, held: true, repeat: false });
                 }
                 ButtonKind::None => {}
@@ -733,17 +743,29 @@ impl TouchMapper {
             self.look_id = None;
             let ev = if cancel { self.gesture.cancel() } else { self.gesture.end(t) };
             self.route(ev, f, &mut out);
-        } else if let Some(i) = self.pressed.take() {
+        } else if let Some((i, hold)) = self.pressed.remove(&id) {
             if let Some(c) = self.slot_held.remove(&i) {
                 self.up_code(&c, &mut out);
             }
+            if let Some(action) = hold {
+                out.push(InputRequest::TouchHeld { action: action.into(), down: false });
+            }
             if self.attacking == Some(i) {
-                // The JS lifts two frames on; the app delays this release by its own frame clock.
-                self.attacking = None;
-                out.push(InputRequest::Attack { dx: 0.0, dy: 0.0, held: false, repeat: false });
+                // A tap lifted before the host's next frame swings nothing, so the app releases it two frames on.
+                out.push(InputRequest::DeferredAttackRelease { seq: self.attack_seq });
             }
         }
         out
+    }
+
+    /// The app's answer to [`InputRequest::DeferredAttackRelease`], two frames on: the attack lets go unless a new
+    /// press came in between.
+    pub fn deferred_release(&mut self, seq: u32) -> Vec<InputRequest> {
+        if self.attacking.is_none() || seq != self.attack_seq {
+            return vec![];
+        }
+        self.attacking = None;
+        vec![InputRequest::Attack { dx: 0.0, dy: 0.0, held: false, repeat: false }]
     }
 
     /// The text entry's Enter or confirm: the text goes to the window as typed characters.
@@ -811,7 +833,7 @@ impl TouchMapper {
         }
         let scale = 2.0;
         for (i, bt) in self.buttons(f).iter().enumerate() {
-            let down = self.pressed == Some(i);
+            let down = self.pressed.values().any(|&(p, _)| p == i);
             let bg = if down { [0.47, 0.47, 0.47, 0.6] } else { [0.055, 0.063, 0.075, 0.55] };
             solid(out, bt.rect, bg);
             let glyph = drawable_glyph(font, bt);
@@ -903,6 +925,9 @@ mod tests {
                 .into(),
             )
         }
+        fn secondary_binding(&self, _: &str) -> Option<String> {
+            None
+        }
         fn axis_binding(&self, _: &str) -> Option<String> {
             None
         }
@@ -945,9 +970,32 @@ mod tests {
         let out = m.touch_start(&Keys, &f, 2, jx, jy, 60.0);
         assert!(out.contains(&InputRequest::KeyDown("KeyJ".into())));
         let out = m.touch_end(&Keys, &f, 2, 80.0, false);
-        assert_eq!(out, [InputRequest::KeyUp("KeyJ".into())]);
+        assert_eq!(
+            out,
+            [InputRequest::KeyUp("KeyJ".into()), InputRequest::TouchHeld { action: "Jump".into(), down: false }]
+        );
         let out = m.touch_end(&Keys, &f, 1, 90.0, false);
         assert!(out.contains(&InputRequest::KeyUp("ShiftLeft".into())));
+        assert!(m.held().is_empty());
+    }
+
+    #[test]
+    fn each_finger_lifts_its_own_button() {
+        let mut m = TouchMapper::new(TouchConfig::default());
+        let f = frame();
+        let at = |glyph: &str| {
+            let r = m.buttons(&f).into_iter().find(|b| b.glyph == glyph).unwrap().rect;
+            (r[0] + 2.0, r[1] + 2.0)
+        };
+        let (j, z) = (at("↑↑"), at("Z"));
+        m.touch_start(&Keys, &f, 1, j.0, j.1, 0.0);
+        let out = m.touch_start(&Keys, &f, 2, z.0, z.1, 10.0);
+        assert!(out.contains(&InputRequest::TouchHeld { action: "ReadyWeapon".into(), down: true }));
+        let out = m.touch_end(&Keys, &f, 1, 20.0, false);
+        assert!(out.contains(&InputRequest::KeyUp("KeyJ".into())));
+        assert!(!out.contains(&InputRequest::KeyUp("KeyZ".into())));
+        let out = m.touch_end(&Keys, &f, 2, 30.0, false);
+        assert!(out.contains(&InputRequest::KeyUp("KeyZ".into())));
         assert!(m.held().is_empty());
     }
 

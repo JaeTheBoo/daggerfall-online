@@ -58,16 +58,19 @@ pub enum InputRequest {
     QuickAct { x: f64, y: f64 },
     /// A short vibration, milliseconds.
     Haptic(u32),
+    /// A touch hold button holds (or lets go of) its action, keyed or not (`setTouchHeld`): an action on no key, such as
+    /// SignatureTechnique, is read from this.
+    TouchHeld { action: String, down: bool },
+    /// The touch attack button's lift: release the attack two frames on, unless a new press came in between.
+    DeferredAttackRelease { seq: u32 },
 }
 
 /// The live bindings, as `src/systems/inputActions.js` answers them.
 pub trait Bindings {
     /// `getBinding(b, action) ?? getBinding(b, action, false)`: the primary dict's code, then the secondary's.
     fn binding(&self, action: &str) -> Option<String>;
-    /// `getBinding(b, action, false)`: the secondary dict's code alone.
-    fn secondary_binding(&self, action: &str) -> Option<String> {
-        self.binding(action)
-    }
+    /// `getBinding(b, action, false)`: the secondary dict's code alone (the pad's run toggle reads only this one).
+    fn secondary_binding(&self, action: &str) -> Option<String>;
     /// `getAxisBinding`: the Unity axis name ("Axis1") an axis action reads.
     fn axis_binding(&self, axis_action: &str) -> Option<String>;
     /// `getAxisInversion`.
