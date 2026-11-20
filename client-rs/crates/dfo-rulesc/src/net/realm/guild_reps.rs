@@ -2,6 +2,8 @@
 //! twenty-two factions' regard is the home's; where it holds standing too, every faction's is. A checkpoint takes the
 //! store from the page and the held regard over it. A week of the world's calendar gives a standing below zero a
 //! point back, and 112 days take one off a standing above zero.
+//!
+//! Full paths of the JS this module ports: `src/net/realm/standingReps.js`.
 
 use serde_json::{Map, Value};
 

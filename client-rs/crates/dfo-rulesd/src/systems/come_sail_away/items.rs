@@ -1,5 +1,7 @@
 //! `comeSailAwayItems.js`: the boats' parts and deeds - their names, messages, the load's weight repair, the shelf's
 //! UIDs and the shelf's variants. Minting them waits on the template rows 1320/1321, which no crate's table holds.
+//!
+//! Full paths of the JS this module ports: `src/systems/comeSailAway/comeSailAwayItems.js`.
 
 use dfo_items::item::Item;
 use dfo_sea::boat::{hull_from_message, packed_hull_weight, HULL_PRICES, HULL_WEIGHTS};

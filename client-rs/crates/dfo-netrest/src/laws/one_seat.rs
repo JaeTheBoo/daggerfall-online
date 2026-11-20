@@ -1,5 +1,7 @@
 //! `oneSeat.js`: one tab of a browser online at a time. The channel every tab hears is the host's; this is the lock's
 //! law - every claim stamped, the newer claim holds, a tie to the page's nonce.
+//!
+//! Full paths of the JS this module ports: `src/net/oneSeat.js`.
 
 /// `oneSeat.js` SEAT_CHANNEL.
 pub const SEAT_CHANNEL: &str = "dagger.online.seat";

@@ -1,6 +1,8 @@
 //! The arena's small laws: the grounds the Curse of Daggerfall keeps off (`src/systems/arena/arenaGround.js`), the
 //! sand's kit law (`arenaKit.js`), the quiver that comes back full (`arenaQuiver.js`), the music's law (`arenaScore.js`)
 //! and which sound each crowd cue plays (`arenaSound.js`).
+//!
+//! Full paths of the JS this module ports: `src/systems/arena/arenaKit.js`.
 
 use dfo_motor::jsmath;
 use serde::{Deserialize, Serialize};

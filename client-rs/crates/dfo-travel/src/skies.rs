@@ -4,6 +4,8 @@
 //!
 //! Drawing stays with the renderer: dynamicSkiesRuntime.js and src/render/* (the shader, the GL upload, the texture
 //! loads) are not here. `conformance/travel_skies.fixture.mjs` holds every function to the JS.
+//!
+//! Full paths of the JS this module ports: `src/systems/dynamicSkies/dynamicSkiesAssets.js`.
 
 use std::collections::{BTreeMap, HashMap};
 

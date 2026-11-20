@@ -1,5 +1,7 @@
 //! `royalLink.js`: the Royal Tourney's room words folded into what this page knows, and what the HUD says of it. The
 //! room referees every bout; this only shows it.
+//!
+//! Full paths of the JS this module ports: `src/net/royalLink.js`.
 
 use serde_json::Value;
 

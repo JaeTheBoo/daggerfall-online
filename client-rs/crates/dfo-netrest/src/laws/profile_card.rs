@@ -1,5 +1,7 @@
 //! `profileCard.js`: when a player answers an asker with their card. The card itself is drawn from the character
 //! sheet's producers (`liveStat`, `maxFatigue`, `composeLook`), the sheet crate's; this ports the answering law.
+//!
+//! Full paths of the JS this module ports: `src/net/profileCard.js`.
 
 /// `profileCard.js` CARD_WAIT_MS.
 pub const CARD_WAIT_MS: f64 = 3000.0;

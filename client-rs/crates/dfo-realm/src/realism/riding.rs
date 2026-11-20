@@ -4,6 +4,8 @@
 //! CLIENT-DECIDES: the charge's blow (`rrChargeDamage`'s roll, rrRidingHost.js:74) lands on a foe from this page, the
 //! trample's crime is set here (`setCrime(CRIMES.Assault)`, rrRidingHost.js:102) and the fatigue spent is this page's;
 //! the game server would need the rider's speed and the walker's place to judge a trample and roll the charge.
+//!
+//! Full paths of the JS this module ports: `src/systems/roleplayRealism/rrRidingHost.js`.
 
 use super::ModSwitches;
 use dfo_motor::jsmath;

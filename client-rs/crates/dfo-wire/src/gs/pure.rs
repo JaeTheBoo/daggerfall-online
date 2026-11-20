@@ -1,5 +1,7 @@
 //! The pure functions of the game server's wire that the client computes: the frames it builds and the numbers it
 //! rolls or hashes. Each matches its JS (named in its doc) on `conformance/fixtures/gs/vectors.json`.
+//!
+//! Full paths of the JS this module ports: `src/net/gsAddress.js`.
 
 use super::js::{self, get, num};
 use super::laws::{GS_ADDRESS_MAX, GS_PASS_MAX, GS_REACHES, GS_SHEET_MATERIAL_MAX, GS_SHEET_SKILLS};

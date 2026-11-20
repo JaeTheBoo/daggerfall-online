@@ -1,5 +1,7 @@
 //! `refereeUses.js`: the skill uses a swing earns where a server judges it, the swing and cast buckets, and the
 //! back-turned rule Backstabbing reads.
+//!
+//! Full paths of the JS this module ports: `src/net/refereeUses.js`.
 
 use std::f64::consts::PI;
 

@@ -2,6 +2,8 @@
 //! the Town tier's buildings.
 //!
 //! The skin and the pref are the host's: [`guidance_tier`] takes them.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/questGuidance.js`.
 
 use serde_json::Value;
 

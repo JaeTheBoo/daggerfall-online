@@ -3,6 +3,8 @@
 //! crate's reach; the HMAC signing is the account service's (it holds the vault key), and so are its checks
 //! (`voucherTrue`, `refusalTrue`, run by the game server's station acts): the client never checks a voucher's HMAC.
 //! Those are not ported here.
+//!
+//! Full paths of the JS this module ports: `src/net/stationLaw.js`.
 
 use serde_json::Value;
 

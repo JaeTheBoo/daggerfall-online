@@ -4,6 +4,9 @@
 //!
 //! Left out: `portalLandAt` (pastBayTravel.js) reads the land's own law past the Bay (tamrielLand.js
 //! provinceKeyBeyondBay), which no crate ports; `setJourneyAutopilot` is the host's registration.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/journeyLine.js`, `src/systems/travel/pastBayTravel.js`,
+//! `src/systems/travel/seaAsk.js`.
 
 use serde_json::{json, Value};
 

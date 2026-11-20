@@ -4,6 +4,8 @@
 //!
 //! Not ported: the settings screen's labels and help (settingsText.js, the UI crate's player text) and the change
 //! listeners (the host's wiring: `set_value` answers what the JS would publish).
+//!
+//! Full paths of the JS this module ports: `src/systems/settings/settingsDefaults.js`.
 
 pub mod mods;
 

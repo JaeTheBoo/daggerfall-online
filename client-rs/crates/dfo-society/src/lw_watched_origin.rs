@@ -4,6 +4,8 @@
 //!
 //! CLIENT-DECIDES: the escort's pay and the counter's pieces are claimed on the page's word (watchedOrigin.js
 //! `escortGold`, `counterTold`); the home logs them under their names.
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/coinOrigin.js`.
 
 /// The longest claim key (net/realm/claimBook.js `CLAIM_KEY_MAX`).
 pub const CLAIM_KEY_MAX: usize = 64;

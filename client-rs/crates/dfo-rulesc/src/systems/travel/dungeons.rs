@@ -1,5 +1,7 @@
 //! travel/travelDungeons.js: the dungeons the Overworld marks about the traveller (found first, then the nearest),
 //! the found spawns past the stream, the find within a kilometre, and where a walk to a spawn's door ends.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelDungeons.js`.
 
 use serde_json::Value;
 

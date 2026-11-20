@@ -1,5 +1,7 @@
 //! `tideLaw.js`: the Tides, a pure roll of the seat week and a salt that every client, the service and the relay
 //! make alike, and what each Tide does.
+//!
+//! Full paths of the JS this module ports: `src/net/tideLaw.js`.
 
 use dfo_events::gate::law::gate_hash;
 

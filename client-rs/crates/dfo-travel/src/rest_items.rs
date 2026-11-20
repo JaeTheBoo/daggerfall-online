@@ -3,6 +3,8 @@
 //!
 //! Item minting, the use handlers' registry and the loot hooks are the item crate's and the host's; this is the rules
 //! they run. Rolls come in as an injected `roll` answering [0, 1), as the JS's `rolls`.
+//!
+//! Full paths of the JS this module ports: `src/systems/rest/restItemRows.js`.
 
 use crate::js::{round, JsMath};
 use crate::survival::{sleep_stage, waking_held, Survival, WAKING_DEBT_HOURS};

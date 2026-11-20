@@ -1,5 +1,7 @@
 //! marksBook.js's pure half: the silver book's words, and its request id.
 //! The book itself (createMarksBook, an async machine over the account door, the store and the realm) is not here.
+//!
+//! Full paths of the JS this module ports: `src/net/marksBook.js`.
 
 use crate::js::{grouped, is_safe_integer};
 use dfo_events::siege::link::marks_text;

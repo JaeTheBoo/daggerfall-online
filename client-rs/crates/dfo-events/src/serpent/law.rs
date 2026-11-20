@@ -1,6 +1,8 @@
 //! The serpent's law, ported from `src/net/serpent/serpentLaw.js`: when it rises (a function of the shared clock),
 //! its phases, countdowns and rolls, the site's name and ring, the bosses and the chat's lines. With it the hoard's
 //! one number (`serpentHoardLaw.js SERPENT_EMBERS`).
+//!
+//! Full paths of the JS this module ports: `src/net/serpent/serpentHoardLaw.js`.
 
 use serde::Serialize;
 use serde_json::Value;

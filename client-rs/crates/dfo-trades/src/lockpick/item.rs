@@ -1,6 +1,8 @@
 //! The lockpick (`src/systems/lockpick/lockpickItem.js`, its row `lockpickRow.js`, and who hears a lock opened,
 //! `lockpickHeard.js`): template 584, miscellany, stacked. A lock in Steal mode needs one, and a pick that snaps is gone.
 //! Its picture is drawn by the second thread.
+//!
+//! Full paths of the JS this module ports: `src/systems/lockpick/lockpickRow.js`.
 
 use dfo_items::inventory::{get_item, GetItem};
 use dfo_items::{Item, ItemRules};

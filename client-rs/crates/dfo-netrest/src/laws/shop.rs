@@ -1,6 +1,8 @@
 //! `shopLaw.js`: the shop's wares, what a row holds, a ware's price for a row, the sale and the featured schedule, and
 //! the shop's card as the account read carries it. The tables are the JS's own, pinned by the fixture; the vocabulary
 //! check (`shopVocabularyOk`) reads the identity token's tables and is the JS's start-up pin, not ported.
+//!
+//! Full paths of the JS this module ports: `src/net/shopLaw.js`.
 
 use serde_json::Value;
 

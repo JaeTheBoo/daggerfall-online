@@ -1,4 +1,6 @@
 //! The script reader's small helpers (`src/systems/quest/parseUtils.js`, `symbol.js`) and the engine's error type.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/symbol.js`.
 
 use std::fmt;
 

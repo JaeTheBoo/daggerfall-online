@@ -1,6 +1,8 @@
 //! What falls and how it looks under the weather (src/systems/weather/weatherFront.js, wetness.js, nightFog.js): the
 //! front's drops filling in and thinning out, an episode's peak and its wander, the world's terms blended on the
 //! arrival, the ear's word, the ground's soak, and the fog lit by the air's light. The drawing reads these numbers.
+//!
+//! Full paths of the JS this module ports: `src/systems/weather/wetness.js`.
 
 // `!(a > b)` keeps the JS answer for NaN.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]

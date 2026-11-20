@@ -3,6 +3,8 @@
 //!
 //! Already elsewhere: `pickNearPlaceMiddle`, `PLACE_MIDDLE_SHARE`, `PLACE_MIDDLE_MIN` (dfo-travel options). The host
 //! keeps the store and its listeners (`onTravelPathMode`).
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelPathMode.js`.
 
 /// The two modes.
 pub const TRAVEL_PATH_MODES: [&str; 2] = ["roads", "free"];

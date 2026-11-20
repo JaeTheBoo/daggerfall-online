@@ -6,6 +6,8 @@
 //! to show them and never gives a verdict, so `verifyEgReceipt` (the service's) is not ported. A stranger's arch is
 //! the one signature the client checks: it stands the arch only when `verify_eg_call` holds. Signing (`signEgCall`,
 //! `mintEgReceipt`) needs the relay's secret key and stays with the relay.
+//!
+//! Full paths of the JS this module ports: `src/net/eliteGates/egCallSig.js`.
 
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde_json::{Map, Value};

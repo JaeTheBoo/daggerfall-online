@@ -1,5 +1,7 @@
 //! travel/travelPorts.js: Travel Options' ports (TravelOptionsMod.cs HasPort): the locations a ship sails from, by
 //! their masked map id, and a members' Harbour at a seat (the host's word).
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelPorts.js`.
 
 /// The main block of the mod's port ids.
 pub const PORT_LOCATION_IDS_MAIN: [u32; 343] = [

@@ -3,6 +3,8 @@
 //! reward at GivePc's moment, its outcome at its `end quest`. The host calls [`crate::Machine::questlines_look`] after
 //! each tick, as the bridge calls `look`, and answers the service's claims with
 //! [`crate::Machine::questlines_answer_claim`] (the JS awaits them).
+//!
+//! Full paths of the JS this module ports: `src/systems/questlines/qlLineRunner.js`.
 
 use std::collections::{BTreeMap, HashMap};
 

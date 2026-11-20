@@ -2,6 +2,9 @@
 //! spreads, how long marks stay wet, how the gibs fly. Ports the rule parts of `src/combat/blood/` (bloodSwitch.js,
 //! bloodDecals.js, bloodBleed.js, bloodGibs.js, bloodArt.js's drying). The decal geometry, the atlas and the shading
 //! are the drawing thread's. Held to the JS by `conformance/combat_blood.fixture.mjs`.
+//!
+//! Full paths of the JS this module ports: `src/combat/blood/bloodBleed.js`, `src/combat/blood/bloodDecals.js`,
+//! `src/combat/blood/bloodGibs.js`, `src/combat/blood/bloodSwitch.js`.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 use dfo_motor::camera::{pow, round};

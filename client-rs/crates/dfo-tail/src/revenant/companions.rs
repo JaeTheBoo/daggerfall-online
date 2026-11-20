@@ -6,6 +6,8 @@
 //! rest (the pack, the purse, the portal's words, the home's booking, `applySwornGear`) is the caller's, with the
 //! values these return. `swornFightStep` follows live entity references each frame and stays in the runtime; it
 //! leaves the foe's level in `won_level`.
+//!
+//! Full paths of the JS this module ports: `src/systems/revenant/revenantCompanions.js`.
 
 use dfo_items::ItemRules;
 use serde_json::{json, Value};

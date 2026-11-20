@@ -7,6 +7,8 @@
 //!
 //! CLIENT-DECIDES: src/world/passiveFish.js:273 `pickSpecies`: the species is the item (templates 9001 to 9007) the
 //! player takes. Server: pick the species, or check the taken template against the pixel's climate and depth.
+//!
+//! Full paths of the JS this module ports: `src/systems/deepWater/deepWatersFishItems.js`.
 
 use std::sync::OnceLock;
 

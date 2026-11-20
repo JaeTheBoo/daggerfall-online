@@ -3,6 +3,8 @@
 //! Saving to an existing (character, name) overwrites its slot; a new pair takes the first free key.
 //!
 //! Not ported: the save/load listeners (the host's wiring) and the canvas screenshot capture (drawing).
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/characterId.js`.
 
 use super::{QUICKSAVE_KEY, SAVE_VERSION};
 use crate::js::{is_integer, to_number, truthy};

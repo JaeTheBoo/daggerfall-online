@@ -1,5 +1,7 @@
 //! journalPage.js's pure half: a page's words, a page as a letter, and the pages held out to me.
 //! pageOfNote (wire.js pageLaw, in dfo-wire) and the kept tokens (notebook.js breakableNote) are not here.
+//!
+//! Full paths of the JS this module ports: `src/net/journalPage.js`.
 
 use serde_json::{json, Value};
 

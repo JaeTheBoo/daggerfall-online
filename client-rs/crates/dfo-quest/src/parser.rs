@@ -1,4 +1,6 @@
 //! The script reader (`src/systems/quest/parser.js`, `task.js`'s headers): a quest's text into a [`Quest`].
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/task.js`.
 
 use crate::action::{self, Kind};
 use crate::message::Message;

@@ -1,6 +1,8 @@
 //! `src/scenes/gsWearHost.js`: what the player wears, told to the game server as it changes (`wear`). The server
 //! judges each set on its own copy of the character; a set it refuses (`worn`) is laid back here as it holds it, with
 //! one plain line. What each other player of the room wears comes down as the server holds it (`kit`).
+//!
+//! Full paths of the JS this module ports (in part): `src/net/gsWear.js`.
 
 use super::Send;
 use crate::js::num;

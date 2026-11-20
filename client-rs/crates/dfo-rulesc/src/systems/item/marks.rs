@@ -4,6 +4,8 @@
 //!
 //! The realm's locked ledger keys are module state in the JS (setRealmLocked); here they are [`Binds`]'s, beside the
 //! template book.
+//!
+//! Full paths of the JS this module ports: `src/systems/item/itemJunk.js`, `src/systems/item/itemKinds.js`.
 
 use dfo_items::templates::TemplateBook;
 use serde_json::Value;

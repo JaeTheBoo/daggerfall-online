@@ -5,6 +5,9 @@
 //!
 //! The world is read only through [`AmbientWorld`] (the drawn ground, the water, the roofs, the buildings' boxes) and
 //! every roll comes from the caller's random source, so the same rolls replay the same flight.
+//!
+//! Full paths of the JS this module ports: `src/systems/ambientLife/ambientBody.js`,
+//! `src/systems/ambientLife/ambientFlight.js`, `src/systems/ambientLife/ambientGround.js`.
 
 // `!(a > b)` is the JS's own test: a NaN height (no ground, no roof) must take the same branch it takes there.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]

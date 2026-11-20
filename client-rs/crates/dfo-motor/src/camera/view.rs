@@ -1,4 +1,6 @@
 //! cameraView.js: the melee's in-view gate, a point inside the projection of the live view.
+//!
+//! Full paths of the JS this module ports: `src/player/cameraView.js`.
 
 /// world/mat4.js multiply: `a * b` (b applied first), column-major, summed in doubles and stored as singles.
 pub fn multiply(a: &[f32; 16], b: &[f32; 16]) -> [f32; 16] {

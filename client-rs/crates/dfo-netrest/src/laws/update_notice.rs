@@ -1,5 +1,7 @@
 //! `updateNotice.js`: when the page says the relay restarted or a new build is out. The page's two remembered sets
 //! and the restart clock are one `UpdateNotice`; the fetch of the live page is the host's.
+//!
+//! Full paths of the JS this module ports (in part): `src/net/updateNotice.js`.
 
 /// `updateNotice.js` RELAY_RESTART_TEXT.
 pub const RELAY_RESTART_TEXT: &str =

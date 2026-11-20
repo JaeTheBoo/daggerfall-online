@@ -1,6 +1,8 @@
 //! spell/identifyRefund.js: the Identify effect's price, which the identify window charges and the most its refund
 //! gives back. The cast's own price (spellcost.js calculateCastCost with the player's modifiers) is the caller's:
 //! dfo-magic `calculate_cast_cost` and `apply_player_cost_mods`.
+//!
+//! Full paths of the JS this module ports: `src/systems/spell/identifyRefund.js`.
 
 use dfo_magic::record::{SpellEffect, SpellRecord};
 
