@@ -164,11 +164,15 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
             let mut town = Loaded::from_built(dfo_scene::load_town(arena2, region, location)?, Kind::Exterior);
             town.sky_base = Some(loc.climate.sky_base);
             if ground {
-                let mut g = Ground::new(arena2, &loc, &mut town)?;
-                let (scene, textures) = g.follow(town.entry.eye)?.ok_or("the ground built nothing")?;
-                town.scene = scene;
-                town.textures.extend(textures);
-                town.ground = Some(g);
+                match Ground::new(arena2, &loc, &mut town) {
+                    Ok(mut g) => {
+                        let (scene, textures) = g.follow(town.entry.eye)?.ok_or("the ground built nothing")?;
+                        town.scene = scene;
+                        town.textures.extend(textures);
+                        town.ground = Some(g);
+                    }
+                    Err(e) => eprintln!("dfo-app: {location} stands alone, with no ground ({e})"),
+                }
             }
             Ok(town)
         }
@@ -259,6 +263,10 @@ mod tests {
     #[test]
     fn a_town_on_its_ground_stands_at_the_ground_height() {
         let Some(a) = arena2() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            eprintln!("skipped: no continent bake (node conformance/run-all.mjs)");
+            return;
+        }
         let place = Place::Exterior { region: "Daggerfall".into(), location: "Daggerfall".into() };
         let bare = load(&a, &place, false).unwrap();
         let on = load(&a, &place, true).unwrap();

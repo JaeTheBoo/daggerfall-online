@@ -120,7 +120,13 @@ impl Ground {
         if !self.pixels.is_empty() && self.stream.current == at {
             return Ok(None);
         }
-        self.around(at).map(Some)
+        let r = self.around(at).map(Some);
+        if r.is_err() {
+            // Built anew at the next call; the textures sent this time are sent again then.
+            self.pixels.clear();
+            self.archives.clear();
+        }
+        r
     }
 
     /// The town and the near ring of pixels about `centre`.
@@ -144,10 +150,18 @@ impl Ground {
             let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
             let town = (x, y) == self.town_pixel;
             let rect = town.then_some(self.stamp.1);
-            let t = if town {
-                build_location_pixel(&ground, x, y, self.stamp.0.clone(), &self.stamp.1)?
+            let built = if town {
+                build_location_pixel(&ground, x, y, self.stamp.0.clone(), &self.stamp.1)
             } else {
-                build_pixel(&ground, x, y)?
+                build_pixel(&ground, x, y)
+            };
+            // One pixel that will not build leaves a hole, not the last ring.
+            let t = match built {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("dfo-app: pixel ({x}, {y}) did not build ({e})");
+                    continue;
+                }
             };
             let mut mesh = pixel_mesh(&build_grid(&ground, x, y, &t.samples, 1), &t.tilemap_bytes, archive);
             let o = [
@@ -161,7 +175,7 @@ impl Ground {
                     .into_iter()
                     .map(|f| (nature, f.record, [f.x as f32 + o[0], f.y as f32, f.z as f32 + o[1]]))
                     .collect();
-            self.pixels.insert((x, y), Pixel { mesh, flats });
+            // Its textures first: a pixel is held only once they went up.
             for (a, flat) in [(archive, false), (nature, true)] {
                 if !self.archives.contains_key(&a) {
                     let (sizes, tex) = archive_textures(&self.arena2, &self.palette, a, flat)?;
@@ -169,6 +183,7 @@ impl Ground {
                     textures.extend(tex);
                 }
             }
+            self.pixels.insert((x, y), Pixel { mesh, flats });
         }
         Ok((self.scene(), textures))
     }
