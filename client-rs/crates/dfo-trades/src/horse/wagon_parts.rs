@@ -292,8 +292,8 @@ pub fn build_component_model(
     }
     let mut out = Model { name: format!("TrailingWagon41214_{name}"), ..Model::default() };
     for &s in &order {
-        for k in 0..3 {
-            out.positions.push((model.positions[s * 3 + k] as f64 - pivot[k]) as f32);
+        for (k, p) in pivot.iter().enumerate() {
+            out.positions.push((model.positions[s * 3 + k] as f64 - p) as f32);
         }
         out.normals
             .extend((0..3).map(|k| model.normals.get(s * 3 + k).copied().unwrap_or(if k == 1 { 1.0 } else { 0.0 })));

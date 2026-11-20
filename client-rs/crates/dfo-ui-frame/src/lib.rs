@@ -12,6 +12,7 @@ pub mod effect_text;
 pub mod face;
 pub mod flicker;
 pub mod foe_target;
+pub mod gallery;
 pub mod glyph_face;
 pub mod hud_bits;
 pub mod intro_build;

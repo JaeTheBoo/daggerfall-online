@@ -7,6 +7,7 @@
 //! relay's and the rule crates' (dfo-events); see crates/dfo-hosts/HOSTS.md for each file's rule half.
 
 pub mod click_first;
+pub mod conceal;
 pub mod cues;
 pub mod dragon;
 pub mod draw;

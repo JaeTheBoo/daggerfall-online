@@ -554,6 +554,32 @@ pub struct PackLook {
     pub magic: Vec<String>,
 }
 
+/// `itemLookRows`: a piece's look - its stat rows as "Label: text" (or the text alone; itemInfo.js itemStatRows), and
+/// its magic: the loot ladder's lines (`rarityLines` with the sigil and set, no lore), then, unless the ladder speaks
+/// for a rarity piece, an enchanted piece's power lines not already said (itemPowers.js magicPowersLines). The stolen
+/// line (stolenGoods.js) is the caller's to add.
+pub fn item_look(
+    stat_rows: &[(Option<&str>, &str)],
+    rarity_lines: Vec<String>,
+    ladder_speaks: bool,
+    enchanted: bool,
+    power_lines: &[String],
+) -> PackLook {
+    let rows = stat_rows
+        .iter()
+        .map(|(l, t)| l.filter(|l| !l.is_empty()).map_or_else(|| t.to_string(), |l| format!("{l}: {t}")))
+        .collect();
+    let mut magic = rarity_lines;
+    if !ladder_speaks && enchanted {
+        for t in power_lines {
+            if !t.is_empty() && !magic.contains(t) {
+                magic.push(t.clone());
+            }
+        }
+    }
+    PackLook { rows, magic }
+}
+
 /// The piece chosen, looked at (`packCardNode`): picture at the grid's size, name in its tier's colour, its line, the
 /// look's rows and its magic; `none` while nothing is chosen. Answers the sheet and the height used.
 pub fn pack_card<I>(

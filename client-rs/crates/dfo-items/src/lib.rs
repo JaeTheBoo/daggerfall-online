@@ -32,6 +32,7 @@ pub mod piece;
 pub mod powers;
 pub mod rarity;
 pub mod rri;
+pub mod rri_sprites;
 pub mod sigils;
 pub mod templates;
 pub mod value;
