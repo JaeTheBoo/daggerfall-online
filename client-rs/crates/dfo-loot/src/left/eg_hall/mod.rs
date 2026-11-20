@@ -11,6 +11,7 @@
 pub mod fair;
 pub mod frag;
 pub mod rim;
+pub mod room;
 pub mod route;
 pub mod route_proof;
 pub mod span;
