@@ -14,6 +14,7 @@ pub mod alchemy_items;
 pub mod ambient_text;
 pub mod answer_pipeline;
 pub mod appearances;
+pub mod arcane_powers;
 pub mod belt_lantern;
 pub mod biography;
 pub mod blow_effects;
