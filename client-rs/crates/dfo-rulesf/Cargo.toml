@@ -9,6 +9,12 @@ description = "The rules-side JS files no crate named by full path: what the cli
 # JS number, string and sort semantics
 dfo-js = { path = "../dfo-js" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# V8's Math (max, hypot) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# a foe's flat skill (enemyEntity.js skillsLevel)
+dfo-actors = { path = "../dfo-actors" }
+# the skill soft cap (skillSoftcap.js effectiveSkill)
+dfo-sheet = { path = "../dfo-sheet" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

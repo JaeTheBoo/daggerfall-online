@@ -962,7 +962,10 @@ dependencies = [
 name = "dfo-rulesf"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
  "dfo-js",
+ "dfo-motor",
+ "dfo-sheet",
  "serde_json",
 ]
 
