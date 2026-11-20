@@ -57,6 +57,57 @@ pub fn to_u32(v: f64) -> u32 {
     to_i32(v) as u32
 }
 
+/// `Math.acos(x)` as V8 answers it: fdlibm's `__ieee754_acos` (dfo-motor's jsmath has no acos).
+pub fn acos(x: f64) -> f64 {
+    const PI: f64 = 3.14159265358979311600e+00;
+    const PIO2_HI: f64 = 1.57079632679489655800e+00;
+    const PIO2_LO: f64 = 6.12323399573676603587e-17;
+    const PS: [f64; 6] = [
+        1.66666666666666657415e-01,
+        -3.25565818622400915405e-01,
+        2.01212532134862925881e-01,
+        -4.00555345006794114027e-02,
+        7.91534994289814532176e-04,
+        3.47933107596021167570e-05,
+    ];
+    const QS: [f64; 4] =
+        [-2.40339491173441421878e+00, 2.02094576023350569471e+00, -6.88283971605453293030e-01, 7.70381505559019352791e-02];
+    let pq = |z: f64| {
+        let p = z * (PS[0] + z * (PS[1] + z * (PS[2] + z * (PS[3] + z * (PS[4] + z * PS[5])))));
+        let q = 1.0 + z * (QS[0] + z * (QS[1] + z * (QS[2] + z * QS[3])));
+        p / q
+    };
+    let bits = x.to_bits();
+    let hx = (bits >> 32) as u32 as i32;
+    let lx = bits as u32;
+    let ix = hx & 0x7fff_ffff;
+    if ix >= 0x3ff0_0000 {
+        if ((ix - 0x3ff0_0000) as u32 | lx) == 0 {
+            return if hx > 0 { 0.0 } else { PI + 2.0 * PIO2_LO };
+        }
+        return f64::NAN;
+    }
+    if ix < 0x3fe0_0000 {
+        if ix <= 0x3c60_0000 {
+            return PIO2_HI + PIO2_LO;
+        }
+        let r = pq(x * x);
+        return PIO2_HI - (x - (PIO2_LO - x * r));
+    }
+    if hx < 0 {
+        let z = (1.0 + x) * 0.5;
+        let s = jsmath::sqrt(z);
+        let w = pq(z) * s - PIO2_LO;
+        return PI - 2.0 * (s + w);
+    }
+    let z = (1.0 - x) * 0.5;
+    let s = jsmath::sqrt(z);
+    let df = f64::from_bits(s.to_bits() & 0xffff_ffff_0000_0000);
+    let c = (z - df * df) / (s + df);
+    let w = pq(z) * s + c;
+    2.0 * (df + w)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
