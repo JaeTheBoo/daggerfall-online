@@ -7,8 +7,7 @@ use serde_json::Value;
 
 use crate::js::is_safe_integer;
 
-/// `ONLINE_EPOCH_MS` (`net/wire.js`): 2026-09-14 00:00 UTC.
-const ONLINE_EPOCH_MS: f64 = 1_789_344_000_000.0;
+use crate::gate::clock::ONLINE_EPOCH_MS;
 const H: f64 = 3_600_000.0;
 /// `SEAT_WEEK_MS`.
 pub const SEAT_WEEK_MS: f64 = 7.0 * 24.0 * H;

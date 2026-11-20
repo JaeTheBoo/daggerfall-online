@@ -22,10 +22,7 @@ pub const SERPENT_SALT: f64 = 24186.0; // 0x5e7a
 /// The Deadlands Embers a serpent's receipt pays.
 pub const SERPENT_EMBERS: f64 = 1.0;
 
-/// `wire.js wallMsForClassicMinutes`: the relay instant the shared clock reads a classic minute.
-fn wall_ms_for_classic_minutes(m: f64) -> f64 {
-    1_789_344_000_000.0 + (m - 523_530.0) / (12.0 / 60.0 / 1000.0)
-}
+use crate::gate::clock::wall_ms_for_classic_minutes;
 
 /// The game day a relay instant stands in.
 pub fn serpent_day_at(now_ms: f64) -> f64 {

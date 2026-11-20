@@ -34,18 +34,7 @@ pub struct Omen {
     pub s: f64,
 }
 
-/// `gateLaw.js gateHash`: each number's `>>> 0` folded in.
-pub fn gate_hash(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c_9dc5;
-    for &n in ns {
-        h ^= crate::js::to_uint32(n);
-        h = h.wrapping_mul(0x0100_0193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b_3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
+pub use crate::gate::law::gate_hash;
 
 /// `dragonOmenOk`: a watch's number and a whole 32-bit seed.
 pub fn dragon_omen_ok(o: Option<Omen>) -> bool {

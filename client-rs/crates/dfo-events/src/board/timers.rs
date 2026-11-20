@@ -7,13 +7,14 @@ use serde_json::Value;
 
 use super::seat_clock as seat;
 use crate::elite::law::{eg_times, BreachRec};
-use crate::gate::law::{game_day_at, gate_at, gate_phase, gate_times, wall_ms_for_classic_minutes, GateTimes};
+use crate::gate::clock::wall_ms_for_classic_minutes;
+use crate::gate::law::{game_day_at, gate_at, gate_phase, gate_times, GateTimes};
 use crate::gate::law::{GATE_DAY_MINUTES, GATE_EVERY_DAYS};
 use crate::js::{is_integer, is_safe_integer, num_str, round};
 use crate::ketch::law::ketch_voyage_at;
 use crate::ketch::words::ketch_city;
 use crate::serpent::law::{serpent_at, serpent_boss_of, serpent_phase, serpent_times, SERPENT_EVERY_DAYS};
-use crate::super_dungeon::front::{front_day_of_minute, front_lanes, shared_classic_minutes, FRONT_DAY_MINUTES};
+use crate::gate::clock::{front_day_of_minute, front_lanes, shared_classic_minutes, FRONT_DAY_MINUTES};
 use crate::super_dungeon::law::{sd_phase, sd_rise_not_before, SdRecord, SD_COLLAPSE_MS};
 
 const DAY_MS: f64 = 86_400_000.0;
@@ -195,7 +196,7 @@ pub fn front_timer_rows(now: f64, host: &dyn TimerHost) -> Vec<TimerRow> {
     let end = front_day_start_ms(day + 1.0);
     let pair = |d: f64| {
         let lanes = front_lanes(d);
-        let name = |i: usize| lanes.get(i).map(|l| host.province_name(*l, "")).unwrap_or_default();
+        let name = |i: usize| lanes.get(i).map(|l| host.province_name(*l as f64, "")).unwrap_or_default();
         (name(0), name(1))
     };
     let id = |d: f64| format!("front:{}", num_str(d));

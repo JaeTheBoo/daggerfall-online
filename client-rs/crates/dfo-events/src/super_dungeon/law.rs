@@ -136,18 +136,7 @@ pub fn sd_rise_not_before(rec: &SdRecord, now: f64, recs: &[Option<SdRecord>]) -
     t
 }
 
-/// The gate's one mix (net/gate/gateLaw.js `gateHash`), each number taken `>>> 0`.
-pub fn gate_hash(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c_9dc5;
-    for &n in ns {
-        h ^= crate::js::to_uint32(n);
-        h = h.wrapping_mul(0x0100_0193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b_3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
+pub use crate::gate::law::gate_hash;
 /// Roll `k` of slot `s`, a whole number in [0, 2^32).
 pub fn sd_roll(s: f64, k: f64) -> u32 {
     gate_hash(&[f64::from(SD_SALT), s, k])

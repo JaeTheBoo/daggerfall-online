@@ -14,23 +14,9 @@ pub fn starfall_runs(now_ms: f64) -> bool {
     now_ms.is_finite() && FESTIVALS.iter().any(|(a, b)| now_ms >= *a && now_ms < *b)
 }
 
-/// The shared clock: the world's classic minute at a relay instant.
-pub fn shared_classic_minutes(now_ms: f64) -> f64 {
-    523_530.0 + (now_ms - 1_789_344_000_000.0) * (12.0 / 60.0 / 1000.0)
-}
+pub use crate::gate::clock::shared_classic_minutes;
 
-/// `gateHash`: FNV-style mixing of each number's `>>> 0`.
-pub fn gate_hash(ns: &[f64]) -> u32 {
-    let mut h: u32 = 0x811c_9dc5;
-    for &n in ns {
-        h ^= crate::js::to_uint32(n);
-        h = h.wrapping_mul(0x0100_0193);
-        h ^= h >> 15;
-        h = h.wrapping_mul(0x2c1b_3c6d);
-        h ^= h >> 12;
-    }
-    h
-}
+pub use crate::gate::law::gate_hash;
 /// The game day a relay instant stands in on lane `lane` (each lane's days run 144 minutes behind the last's).
 pub fn game_day_at(now_ms: f64, lane: f64) -> f64 {
     ((shared_classic_minutes(now_ms) - lane * 144.0) / 1440.0).floor()
@@ -40,59 +26,12 @@ pub const PIXEL_M: f64 = 819.2;
 pub const GATE_SPOT_SPREAD_M: f64 = 200.0;
 pub const PIXEL_UNITS: f64 = 32768.0;
 
-/// The provinces that take turns, two a game day.
-pub const FRONT_PROVINCES: [f64; 8] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
-const FRONT_PER_DAY: usize = 2;
-const FRONT_CYCLE_DAYS: f64 = 4.0;
-const FRONT_SALT: u32 = 0x4652_4f4e;
-fn drawn_order(c: f64) -> [f64; 8] {
-    let mut a = (to_int32(c) as u32).wrapping_mul(0x9e37_79b1) ^ FRONT_SALT;
-    let mut random = move || {
-        a = a.wrapping_add(0x6d2b_79f5);
-        let mut t = a;
-        t = (t ^ (t >> 15)).wrapping_mul(t | 1);
-        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
-        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
-    };
-    let mut out = FRONT_PROVINCES;
-    for i in (1..out.len()).rev() {
-        let j = (random() * (i as f64 + 1.0)).floor() as usize;
-        out.swap(i, j);
-    }
-    out
-}
-fn cycle_order(c: f64) -> [f64; 8] {
-    let mut out = drawn_order(c);
-    if c <= 0.0 {
-        return out;
-    }
-    let prev = drawn_order(c - 1.0);
-    let last = &prev[prev.len() - FRONT_PER_DAY..];
-    for p in 0..FRONT_PER_DAY {
-        if !last.contains(&out[p]) {
-            continue;
-        }
-        let q = (FRONT_PER_DAY..out.len() - FRONT_PER_DAY).find(|&i| !last.contains(&out[i]));
-        if let Some(q) = q {
-            out.swap(p, q);
-        }
-    }
-    out
-}
-/// The provinces stirred on game day `day`, ascending; none for a day that is no whole day.
+/// The provinces' turns (`net/frontLaw.js`), the gate clock's.
+pub use crate::gate::clock::front_stands;
+
+/// `frontLanes(day)`, as numbers.
 pub fn front_lanes(day: f64) -> Vec<f64> {
-    if !crate::js::is_safe_integer(day) || day < 0.0 {
-        return Vec::new();
-    }
-    let o = cycle_order((day / FRONT_CYCLE_DAYS).floor());
-    let i = ((day % FRONT_CYCLE_DAYS) as usize) * FRONT_PER_DAY;
-    let mut l = o[i..i + FRONT_PER_DAY].to_vec();
-    l.sort_by(f64::total_cmp);
-    l
-}
-/// Does lane `lane` stand its events on game day `day`?
-pub fn front_stands(day: f64, lane: f64) -> bool {
-    !FRONT_PROVINCES.contains(&lane) || front_lanes(day).contains(&lane)
+    crate::gate::clock::front_lanes(day).into_iter().map(|l| l as f64).collect()
 }
 
 pub const STAR_HOUR_MS: f64 = 3_600_000.0;

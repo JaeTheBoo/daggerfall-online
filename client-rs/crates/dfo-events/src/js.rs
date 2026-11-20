@@ -2,12 +2,14 @@
 //! number written the way `String(n)` writes it.
 
 /// `Math.round`: halves go up (toward +infinity), unlike Rust's `round`, which goes away from zero.
+/// A negative input that rounds to zero gives -0, as in the JS.
 pub fn round(x: f64) -> f64 {
     let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
+    let r = if x - f >= 0.5 { f + 1.0 } else { f };
+    if r == 0.0 && x.is_sign_negative() {
+        -0.0
     } else {
-        f
+        r
     }
 }
 
