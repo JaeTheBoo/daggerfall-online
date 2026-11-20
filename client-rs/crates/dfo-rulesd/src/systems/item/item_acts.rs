@@ -453,13 +453,6 @@ pub fn enchant_rule(
         dfo_magic::enchant::Enchant::NoGold { .. } => return poor(),
         other => return ActAnswer { ok: false, text: other.text().into() },
     };
-    // the JS holds the piece itself; a letter of credit spent whole ahead of it moves its index down
-    let letters: Vec<usize> = (0..entity.items.len())
-        .filter(|&i| entity.items[i].is_template(crate::systems::reforge::LETTER_OF_CREDIT_TEMPLATE))
-        .collect();
-    let len = entity.items.len();
-    entity.deduct_gold(gold_cost);
-    at -= letters.iter().take(len - entity.items.len()).filter(|&&i| i < at).count();
     let count = entity.items[at].num("stackCount").unwrap_or(1.0);
     let split_off = count > 1.0;
     if split_off {
@@ -472,9 +465,16 @@ pub fn enchant_rule(
             entity.items.push(part);
         }
     }
+    // the JS holds the piece itself; a letter of credit spent whole ahead of it moves its index down
+    let letters: Vec<usize> = (0..entity.items.len())
+        .filter(|&i| entity.items[i].is_template(crate::systems::reforge::LETTER_OF_CREDIT_TEMPLATE))
+        .collect();
+    let len = entity.items.len();
     entity.deduct_gold(gold_cost);
     if split_off {
         at = entity.items.len() - 1;
+    } else {
+        at -= letters.iter().take(len - entity.items.len()).filter(|&&i| i < at).count();
     }
     let mut piece = entity.items[at].clone();
     let laid: Vec<Value> = powers.iter().chain(&sides).map(Settings::to_value).collect();
