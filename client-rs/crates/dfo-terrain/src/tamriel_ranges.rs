@@ -5,6 +5,9 @@
 //! The JS asks the live trace whether a relief stands and the live fit where the waters lie; here the caller makes a
 //! [`Ranges`] with both. Red Mountain is the volcano's own (src/world/tamriel/redMountain.js), not here.
 
+// `!(x > k)` and the open range tests keep the JS's NaN answers.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use std::collections::HashMap;
 
 use crate::continent::large_of_byte;

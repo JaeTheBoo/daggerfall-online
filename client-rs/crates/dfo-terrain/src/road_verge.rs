@@ -2,6 +2,9 @@
 //! painted path tiles and a location's solid flats. Also ports src/world/lowPolyTrees.js `lptVariety` (a tree's own
 //! scale and turn) and src/world/climateSwaps.js `getNatureArchive`, the two pieces the verge reads.
 
+// `!(x > k)` and the open range tests keep the JS's NaN answers.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use crate::lpt::lpt_crown;
 use crate::pathdata::{Paths, MP_WORLD_UNITS};
 use crate::roadband::road_room;

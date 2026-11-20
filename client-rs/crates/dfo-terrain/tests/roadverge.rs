@@ -43,7 +43,7 @@ fn road_verge_matches_the_js() {
     let mut paths = vec![0u8; 16384];
     for i in 0..16384 {
         let r = s.next();
-        tilemap[i] = if (r >> 24) % 4 == 0 {
+        tilemap[i] = if (r >> 24).is_multiple_of(4) {
             [46, 47, 55, 46 | 0x40][((r >> 8) & 3) as usize]
         } else {
             ((r >> 16) & 0xff) as u8

@@ -7,6 +7,12 @@
 //! made from the fit and the continent's bake ([`Continent`]: the ground with no Bay in it, groundWoods over an empty
 //! WOODS.WLD). With no trace the JS has no law; the caller simply makes none.
 
+// `!(x > k)` and the open range tests keep the JS's NaN answers.
+#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
+
+/// A grid cell's river segments and lakes.
+type CellIds<'a> = (Option<&'a [(usize, usize)]>, Option<&'a [usize]>);
+
 use std::collections::HashMap;
 
 use crate::continent::{bay_edge_distance, round_u8, tamriel_large_map, Continent, BLEND_PX, SEAM_PX, SHORE_BYTE};
@@ -738,7 +744,7 @@ impl<'a> Waters<'a> {
         g
     }
 
-    fn ids(&self, x: f64, y: f64) -> (Option<&[(usize, usize)]>, Option<&[usize]>) {
+    fn ids(&self, x: f64, y: f64) -> CellIds<'_> {
         let k = (x.floor() as i32, y.floor() as i32);
         (self.index.get(&k).map(|v| v.as_slice()), self.lake_index.get(&k).map(|v| v.as_slice()))
     }

@@ -4,6 +4,9 @@
 //! Departure: the JS is a generator that yields between units of work (so a city's batch spreads over frames); this
 //! runs one sub-mesh at once (windowAperturesOf), the caller choosing the thread.
 
+// `!(x > k)` keeps the JS's NaN answer (a NaN skips), and the record loop indexes several arrays by one record.
+#![allow(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
+
 use std::collections::HashMap;
 
 use dfo_js::jsmath::hypot;

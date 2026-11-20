@@ -3,6 +3,9 @@
 //! the quake reads in what stands on it - slabs heaved up along both lips, and the wreckage round it (cogs on their
 //! edges, a split pipe, a fallen pillar). Its own frame: x along the crack, z across, y up from the heart.
 
+// The JS turns by 6.28, not by TAU: the rolls' angles keep its number.
+#![allow(clippy::approx_constant)]
+
 use crate::fissure::{rec, FISSURE_ARCHIVE};
 use crate::makers::js::{cos, hypot, sin, PI};
 use crate::mesh::ModelMesh;

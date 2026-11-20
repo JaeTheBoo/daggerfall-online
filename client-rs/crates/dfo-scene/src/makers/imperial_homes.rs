@@ -34,6 +34,8 @@ const HALF: f64 = (IMPERIAL_CELLS / 2) as f64;
 /// How far inside its slice's edge a home's door stands, metres (a walker's grid cell and its step before the door).
 const NAV_EDGE: f64 = 3.2;
 const HOMES_KEEP: usize = 32;
+/// A door: x, z and its normal, the city's metres.
+type Door = (f64, f64, P2);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HomeBuilding {
@@ -90,7 +92,7 @@ pub fn fabric_homes_in(s: i32) -> Rc<Homes> {
         .min(HOMES_MIN.max(HOMES_MAX.min(dfo_js::round(candidates.len() as f64 / HOMES_EVERY as f64) as usize)));
     let mut order: Vec<(&Rc<Plot>, u32)> = candidates.iter().map(|p| (p, hash32(&[p.key, 0x686f6d65]))).collect();
     order.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.key.cmp(&b.0.key)));
-    let mut chosen: Vec<(&Rc<Plot>, (f64, f64, P2))> = Vec::new();
+    let mut chosen: Vec<(&Rc<Plot>, Door)> = Vec::new();
     for (p, _) in order {
         if chosen.len() >= n {
             break;
@@ -107,9 +109,9 @@ pub fn fabric_homes_in(s: i32) -> Rc<Homes> {
     for (p, (x, z, nrm)) in chosen {
         let key = p.key;
         let h = hash32(&[key, 0x74797065]);
-        let kind = if h % TAVERN_EVERY == 0 {
+        let kind = if h.is_multiple_of(TAVERN_EVERY) {
             TAVERN
-        } else if h % SHOP_EVERY == 0 {
+        } else if h.is_multiple_of(SHOP_EVERY) {
             FABRIC_SHOPS[((h >> 8) % FABRIC_SHOPS.len() as u32) as usize]
         } else {
             HOUSE1 + ((h >> 4) % 4) as i32
@@ -153,7 +155,7 @@ pub fn home_candidates(s: i32) -> Vec<Rc<Plot>> {
 
 /// `doorOf(p)`: the middle of the widest of a plot's street fronts (the first on a tie) whose ground DOOR_OUT before
 /// it and a step further is open, as (x, z, normal) in the city's metres; None where no front has.
-pub fn door_of(p: &Plot) -> Option<(f64, f64, P2)> {
+pub fn door_of(p: &Plot) -> Option<Door> {
     let mut fronts: Vec<usize> = (0..4).filter(|k| p.out & (1 << k) != 0).collect();
     fronts.sort_by(|&a, &b| p.sw[b].partial_cmp(&p.sw[a]).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
     for e in fronts {

@@ -40,10 +40,10 @@ impl FarSource for Made {
         true
     }
     fn flora_at(&mut self, _px: i32, _py: i32, _b: u8, v: usize) -> Option<Flora> {
-        (v % 3 != 0).then(|| Flora {
-            spec: FloraSpec { forests: v % 2 == 0, desert: false, tree_share: 0.5 },
-            art: (v % 5 != 0).then_some(FloraArt { w: 6.0, h: 12.0, rgb: [40.4, 80.6, 30.5] }),
-            ground: (v % 4 != 0).then_some(GroundArt {
+        (!v.is_multiple_of(3)).then(|| Flora {
+            spec: FloraSpec { forests: v.is_multiple_of(2), desert: false, tree_share: 0.5 },
+            art: (!v.is_multiple_of(5)).then_some(FloraArt { w: 6.0, h: 12.0, rgb: [40.4, 80.6, 30.5] }),
+            ground: (!v.is_multiple_of(4)).then_some(GroundArt {
                 dirt: [100.0, 80.0, 60.0],
                 grass: [60.0, 120.0, 40.0],
                 stone: [128.0, 128.0, 128.0],

@@ -2,6 +2,9 @@
 //! court behind it within reach of its door, in its record's frame. `fabricRecordOrigin` and `fabricBackyardOf` wait
 //! on src/world/imperialFabricBuildings.js (`subRecordFrame`, `fabricCellBuildings`), which is not ported yet.
 
+// `!(x > k)` and the open range tests keep the JS's NaN answers.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 use super::fabric::{fabric_cell, ground, in_quad, outward_of, Plot, Quad, WELL_EAVE, WELL_R, WELL_RIDGE};
 use super::imperial::IMPERIAL_CELLS;
 use super::imperial_city::{point_seg, P2};
