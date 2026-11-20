@@ -1,5 +1,7 @@
 //! sdSkyArt.js: the sky's signs strip and the hours' numerals (their glyphs, widths and lit cells).
 
+use super::hall_art::SD_SIGNS;
+
 /// A numeral glyph: its width in cells and its seven rows, each row's bits from width - 1 down to 0.
 pub struct Glyph {
     pub w: i64,
@@ -44,4 +46,29 @@ pub fn numeral_cell(s: &str, cx: i64, cy: i64) -> bool {
         x += g.w + 1;
     }
     false
+}
+
+/// sdSkySigns: the six signs side by side, SD_SKY_SIGN_GRID square each (R8: 255 where a sign fills its cell, 128 where
+/// it half-fills, 0 elsewhere). Returns (width, height, data).
+pub fn sd_sky_signs() -> (usize, usize, Vec<u8>) {
+    let n = SD_SKY_SIGN_GRID;
+    let w = n * SD_SIGNS.len();
+    let mut data = vec![0u8; w * n];
+    for (i, sign) in SD_SIGNS.iter().enumerate() {
+        for y in 0..n {
+            for x in 0..n {
+                let u = ((x as f64 + 0.5) / n as f64) * 2.0 - 1.0;
+                let v = 1.0 - ((y as f64 + 0.5) / n as f64) * 2.0;
+                let m = sign(u / 0.9, v / 0.9);
+                data[y * w + i * n + x] = if m >= 1.0 {
+                    255
+                } else if m > 0.0 {
+                    128
+                } else {
+                    0
+                };
+            }
+        }
+    }
+    (w, n, data)
 }

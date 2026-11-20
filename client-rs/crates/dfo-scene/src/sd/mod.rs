@@ -130,6 +130,7 @@ impl Faces {
         Self::default()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn tri(&mut self, rec: u32, a: V3, b: V3, c: V3, ua: Uv, ub: Uv, uc: Uv) {
         let g = self.by_rec.entry(rec).or_default();
         let n = norm(cross(sub(b, a), sub(c, a)));

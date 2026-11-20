@@ -58,10 +58,14 @@ pub fn fixture(name: &str) -> Option<Value> {
     }
 }
 
-/// JSON equality with numbers compared as f64 (the JS writes 3 where Rust writes 3.0).
+/// JSON equality with numbers compared as f64 (the JS writes 3 where Rust writes 3.0) to within serde_json's
+/// parse (without its float_roundtrip feature a decimal can land an ulp off); exact values travel as hashes.
 pub fn eq(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            x == y || (x - y).abs() <= 4.0 * f64::EPSILON * x.abs().max(y.abs())
+        }
         (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| eq(p, q)),
         (Value::Object(x), Value::Object(y)) => {
             x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| eq(v, w)))
@@ -70,8 +74,25 @@ pub fn eq(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// Asserts `got` matches `want` (numbers as f64), printing both.
+/// The first path where `a` and `b` differ, with both values there.
+pub fn first_diff(path: String, a: &Value, b: &Value) -> Option<String> {
+    match (a, b) {
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().find_map(|(i, (p, q))| first_diff(format!("{path}[{i}]"), p, q))
+        }
+        (Value::Object(x), Value::Object(y)) if x.len() == y.len() && x.keys().all(|k| y.contains_key(k)) => {
+            x.iter().find_map(|(k, v)| first_diff(format!("{path}.{k}"), v, &y[k]))
+        }
+        _ if eq(a, b) => None,
+        _ => Some(format!("{path}: got {a} want {b}")),
+    }
+}
+
+/// Asserts `got` matches `want` (numbers as f64), naming the first place they differ.
 pub fn same(label: &str, got: &Value, want: &Value) {
+    if let Some(d) = first_diff(label.to_string(), got, want) {
+        panic!("{d}");
+    }
     if !eq(got, want) {
         panic!("{label}: got {got}\nwant {want}");
     }

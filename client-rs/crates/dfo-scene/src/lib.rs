@@ -18,6 +18,7 @@
 //!
 //! The client displays: nothing here decides a game outcome.
 
+pub mod arena;
 pub mod build;
 pub mod climate;
 pub mod doors;
