@@ -28,3 +28,11 @@ pub mod quest_kept_pieces;
 /// `MEND_ON_MAX` (mendLaw.js): the most pieces one used piece is told to have mended (a Varla Stone mends every
 /// enchanted piece worn).
 pub const MEND_ON_MAX: usize = 16;
+// giftBook.js (what the page reads)
+pub mod gift_book;
+// madeBook.js
+pub mod made_book;
+// servedPieceLaw.js
+pub mod served_piece_law;
+// spoilBookShape.js and spoilKills.js
+pub mod spoil_book;

@@ -18,6 +18,8 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-trades = { path = "../dfo-trades" }
 # The elite-gate floor law (egFloor.js) builds on its shapes, hazards and vents.
 dfo-events = { path = "../dfo-events" }
+# the arena season a sea season is counted in (seaSeasonLaw.js reads arenaLaw.js arenaSeasonOf)
+dfo-arena = { path = "../dfo-arena" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
