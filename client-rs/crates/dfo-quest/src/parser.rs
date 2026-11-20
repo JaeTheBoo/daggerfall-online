@@ -12,6 +12,15 @@ use crate::text::{
 };
 use crate::{Dice, World};
 
+/// What a parse binds against besides the world: the sites other quests hold and the NPC last clicked.
+#[derive(Clone, Copy, Default)]
+pub struct Seat<'a> {
+    /// The sites the machine's other quests hold (`getAllActiveQuestSites`).
+    pub active_sites: &'a [crate::bind::SiteKey],
+    /// The NPC the player last clicked (`lastNPCClicked`).
+    pub last_npc: Option<&'a crate::bind::NpcData>,
+}
+
 /// Reads a quest script. `next_uid` is the machine's id counter: the quest takes the next id, and each headless or
 /// `until` task the ones after. `faction_id` is the guild that gives it (0 for none).
 pub fn parse(
@@ -19,8 +28,29 @@ pub fn parse(
     faction_id: i32,
     tables: &QuestTables,
     world: &mut dyn World,
+    dice: Box<dyn Dice>,
+    next_uid: &mut u64,
+) -> QResult<Quest> {
+    parse_seated(
+        lines,
+        faction_id,
+        tables,
+        world,
+        dice,
+        next_uid,
+        Seat::default(),
+    )
+}
+
+/// [`parse`], its Places and Persons bound against `seat` as well.
+pub fn parse_seated(
+    lines: &[String],
+    faction_id: i32,
+    tables: &QuestTables,
+    world: &mut dyn World,
     mut dice: Box<dyn Dice>,
     next_uid: &mut u64,
+    seat: Seat,
 ) -> QResult<Quest> {
     *next_uid += 1;
     let mut quest = Quest::new(*next_uid, Box::new(NoDice));
@@ -62,6 +92,8 @@ pub fn parse(
         world,
         dice: dice.as_mut(),
         faction_id,
+        active_sites: seat.active_sites,
+        last_npc: seat.last_npc,
     };
     parse_qbn(&mut quest, &qbn, &mut ctx, next_uid)?;
     quest.dice = dice;
@@ -203,7 +235,8 @@ fn parse_qbn(
         .into_iter()
         .find(|(word, _)| starts_with_ci(line, word));
         if let Some((_, kind)) = decl {
-            let resource = parse_resource(kind, line, ctx)?;
+            let mut resource = parse_resource(kind, line, ctx)?;
+            crate::bind::bind_resource(quest, &mut resource, line, ctx)?;
             quest.add_resource(resource)?;
         } else if starts_with_ci(line, "variable") {
             quest.add_task(read_task(&[line.to_string()], -1, ctx, next_uid)?);

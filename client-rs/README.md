@@ -19,3 +19,6 @@ The server decides, the client displays: this client sends intents and shows the
 
 - `crates/dfo-quest`: the quest engine (QBN/QRC scripts, tasks, actions, clocks, journal), matched to the JS on
   every vendored quest.
+- `conformance/questworld.fixture.mjs`: binds the vendored quests' Places and Persons to the real world. It needs the
+  freeware game files (`sh tools/fetch-data.sh`, then `export ARENA2_PATH=/home/claude/dfdata/arena2`); without them
+  it writes nothing and `tests/questworld.rs` skips.

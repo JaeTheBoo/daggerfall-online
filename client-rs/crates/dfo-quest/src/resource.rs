@@ -157,6 +157,22 @@ pub struct Person {
     pub home_place: Option<Symbol>,
     /// Placed at home by `create npc`.
     pub assigned_to_home: bool,
+    /// The faction record the binding read (`factionData`), `None` while unbound.
+    pub faction: Option<crate::bind::Faction>,
+    /// The Quests-Factions key it was bound by, or empty.
+    pub faction_table_key: String,
+    /// Its race (a `RACES` value), -1 for none.
+    pub race: i32,
+    /// Its race as FACTION.TXT numbers it, -1 for none.
+    pub faction_race: i32,
+    /// The name bank of the region it was bound in.
+    pub name_bank: Option<i32>,
+    /// 0 male, 1 female.
+    pub gender: i32,
+    /// The seed its name was drawn from, -1 before.
+    pub name_seed: i64,
+    /// The clicked NPC a questor is (`questorData`); zeros for anyone else.
+    pub questor_data: crate::bind::NpcData,
 }
 
 /// A spell queued on a Foe: a classic spell id, or a custom spell's key.
@@ -195,6 +211,8 @@ pub struct Foe {
 /// Where a Place may be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
+    /// Made where the player stands (a questor's hall), not declared.
+    None,
     /// In the player's town.
     Local,
     /// Elsewhere in the region.
@@ -205,10 +223,18 @@ pub enum Scope {
 
 /// A quest site's marker; its targets live in the quest's marker lists (C#'s markers are structs whose list is
 /// shared by copies, which the handle keeps).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct Marker {
     /// The handle of the list of resources assigned to it (`Quest::marker_targets`), if it has one.
     pub targets: Option<usize>,
+    /// Where it stands in its interior or dungeon block (`flatPosition`, scene units).
+    pub pos: [f64; 3],
+    /// A dungeon marker's block X.
+    pub dungeon_x: i32,
+    /// A dungeon marker's block Z.
+    pub dungeon_z: i32,
+    /// A dungeon marker's classic identity (block position + object position), 0 in a building.
+    pub marker_id: i64,
 }
 
 /// The world's answer to where a Place is (`siteDetails`).
@@ -230,6 +256,20 @@ pub struct Site {
     pub item_markers: Vec<Marker>,
     /// The marker last chosen.
     pub selected: Marker,
+    /// The location's id (`locationId`), where it has an exterior record.
+    pub location_id: Option<i64>,
+    /// The location's region.
+    pub region_index: i32,
+    /// The region's name, as the site keeps it.
+    pub region_name: String,
+    /// The location's name.
+    pub location_name: String,
+    /// A site past the Iliac Bay keeps its own map pixel (`worldPixel`).
+    pub world_pixel: Option<(f64, f64)>,
+    /// Taken in another town or slice than the one asked (`nearSite`).
+    pub near_site: bool,
+    /// The town layout a building site was chosen in, where it is not the classic one.
+    pub layout: Option<String>,
 }
 
 /// A site (`place.js`). The site itself is the world's to bind (`site`).
@@ -350,6 +390,10 @@ pub(crate) struct ParseCtx<'a> {
     pub world: &'a mut dyn World,
     pub dice: &'a mut dyn Dice,
     pub faction_id: i32,
+    /// The sites other quests hold, kept off by the binding.
+    pub active_sites: &'a [crate::bind::SiteKey],
+    /// The NPC the player last clicked (a `group Questor` Person is that NPC).
+    pub last_npc: Option<&'a crate::bind::NpcData>,
 }
 
 fn g<'a>(c: &'a Captures, name: &str) -> Option<&'a str> {
@@ -591,6 +635,9 @@ fn parse_person(line: &str) -> QResult<Option<(Symbol, Person)>> {
     };
     let mut p = Person {
         face_index: -1,
+        race: -1,
+        faction_race: -1,
+        name_seed: -1,
         ..Person::default()
     };
     let opts = compile!(

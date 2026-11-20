@@ -11,6 +11,7 @@
 //! crate's report as CLIENT-DECIDES.
 
 pub mod action;
+pub mod bind;
 pub mod machine;
 pub mod message;
 pub mod parser;
@@ -359,6 +360,12 @@ pub trait World {
     /// The readied spell has every effect of the classic spell (`spellHasMatchForClassicEffect`).
     fn ready_spell_matches(&self, ready: &ReadySpell, effects: &serde_json::Value) -> bool {
         false
+    }
+
+    // ---- the world's places ----
+    /// The map, blocks, factions and names a quest's Places and Persons are bound to; `None` binds nothing.
+    fn places(&mut self) -> Option<&mut dyn bind::Places> {
+        None
     }
 
     // ---- other quests ----

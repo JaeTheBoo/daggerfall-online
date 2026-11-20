@@ -208,6 +208,7 @@ fn resource_shape(r: &Resource) -> Value {
                 Scope::Local => "local",
                 Scope::Remote => "remote",
                 Scope::Fixed => "fixed",
+                Scope::None => "none",
             };
             json!({"scope": scope, "name": p.name, "p1": p.p1, "p2": p.p2, "p3": p.p3})
         }

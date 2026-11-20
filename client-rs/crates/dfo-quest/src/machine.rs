@@ -3,9 +3,12 @@
 use std::collections::HashMap;
 
 use crate::action::Kind;
+use crate::bind::{NpcData, SiteKey};
+use crate::parser::Seat;
 use crate::quest::{Ctx, Host, NoHost, Quest};
+use crate::resource::Resource;
 use crate::table::QuestTables;
-use crate::text::{err, QResult, QuestError};
+use crate::text::{err, QResult, QuestError, Symbol};
 use crate::{parser, Dice, ReadySpell, World};
 
 /// A tombstoned quest stays this long (game seconds) before it is removed.
@@ -33,6 +36,7 @@ pub struct Machine {
     next_uid: u64,
     beat: u64,
     new_dice: DiceMaker,
+    last_npc: Option<NpcData>,
 }
 
 impl std::fmt::Debug for Machine {
@@ -52,13 +56,20 @@ struct Others<'a> {
     tables: &'a QuestTables,
     next_uid: &'a mut u64,
     new_dice: &'a mut DiceMaker,
+    last_npc: Option<&'a NpcData>,
 }
 
 impl Host for Others<'_> {
     fn start_quest(&mut self, name: &str, world: &mut dyn World) -> Option<u64> {
         let lines = world.quest_source(name)?;
         let dice = (self.new_dice)(name);
-        let quest = parser::parse(&lines, 0, self.tables, world, dice, self.next_uid).ok()?;
+        let active = active_sites(self.before.iter().chain(self.after.iter()));
+        let seat = Seat {
+            active_sites: &active,
+            last_npc: self.last_npc,
+        };
+        let quest =
+            parser::parse_seated(&lines, 0, self.tables, world, dice, self.next_uid, seat).ok()?;
         let uid = quest.uid;
         self.to_invoke.push(quest);
         Some(uid)
@@ -138,6 +149,7 @@ impl Machine {
             next_uid: 0,
             beat: 0,
             new_dice,
+            last_npc: None,
         }
     }
 
@@ -149,13 +161,19 @@ impl Machine {
         world: &mut dyn World,
         dice: Box<dyn Dice>,
     ) -> QResult<Quest> {
-        parser::parse(
+        let active = active_sites(self.quests.iter());
+        let seat = Seat {
+            active_sites: &active,
+            last_npc: self.last_npc.as_ref(),
+        };
+        parser::parse_seated(
             lines,
             faction_id,
             &self.tables,
             world,
             dice,
             &mut self.next_uid,
+            seat,
         )
     }
 
@@ -204,6 +222,7 @@ impl Machine {
             to_invoke,
             next_uid,
             new_dice,
+            last_npc,
             ..
         } = self;
         let (before, rest) = quests.split_at_mut(index);
@@ -215,6 +234,7 @@ impl Machine {
             tables,
             next_uid,
             new_dice,
+            last_npc: last_npc.as_ref(),
         };
         let mut ctx = Ctx {
             world,
@@ -304,5 +324,201 @@ impl Machine {
         {
             a.ready_spell(spell);
         }
+    }
+}
+
+/// `getAllActiveQuestSites`: every Place's site of the incomplete quests.
+fn active_sites<'q>(quests: impl Iterator<Item = &'q Quest>) -> Vec<SiteKey> {
+    quests
+        .filter(|q| !q.complete)
+        .flat_map(|q| q.resources.iter())
+        .filter_map(|r| r.place()?.site.as_ref())
+        .map(|s| SiteKey {
+            site_type: s.site_type,
+            map_id: s.map_id,
+            building_key: s.building_key,
+            layout: s.layout.clone(),
+        })
+        .collect()
+}
+
+/// `isNPCDataEqual`: the four fields a click is matched on.
+fn same_npc(a: &NpcData, b: &NpcData) -> bool {
+    a.hash == b.hash
+        && a.map_id == b.map_id
+        && a.name_seed == b.name_seed
+        && a.building_key == b.building_key
+}
+
+/// What a layout builder does with an individual NPC it stands (`setupIndividualStaticNPC`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum IndividualSetup {
+    /// Not an individual: nothing to attach.
+    NotIndividual,
+    /// A quest placed the individual elsewhere: the home copy is put away.
+    PlacedElsewhere,
+    /// The home copy stands; it speaks for the first active Person of its faction (quest uid, Person), if any.
+    Home(Option<(u64, String)>),
+}
+
+impl Machine {
+    /// The player clicked an NPC (`setLastNPCClicked`): every quest's Person whose questor data it is is clicked.
+    pub fn set_last_npc_clicked(&mut self, npc: Option<NpcData>) {
+        if let Some(n) = &npc {
+            for r in self.quests.iter_mut().flat_map(|q| q.resources.iter_mut()) {
+                if r.person().is_some_and(|p| same_npc(&p.questor_data, n)) {
+                    r.set_player_clicked();
+                }
+            }
+        }
+        self.last_npc = npc;
+    }
+
+    /// The NPC the player last clicked.
+    pub fn last_npc_clicked(&self) -> Option<&NpcData> {
+        self.last_npc.as_ref()
+    }
+
+    /// `activeQuestor`: the questor Person a clicked NPC is, over the live quests (a later quest's wins, C#'s quirk).
+    pub fn active_questor(&self, npc: &NpcData) -> Option<(u64, &Resource)> {
+        let mut found = None;
+        for q in &self.quests {
+            for questor in &q.questors {
+                let Some(r) = q.resource(&questor.symbol.name) else {
+                    continue;
+                };
+                if r.person().is_some_and(|p| same_npc(npc, &p.questor_data)) {
+                    found = Some((q.uid, r));
+                    break;
+                }
+            }
+        }
+        found
+    }
+
+    /// `lastNPCClickedQuestorOf`: the first open quest whose questor Person the last click was.
+    pub fn last_npc_clicked_questor_of(&self) -> Option<(u64, &Resource)> {
+        let clicked = self.last_npc.clone().unwrap_or_default();
+        self.quests.iter().filter(|q| !q.complete).find_map(|q| {
+            q.resources
+                .iter()
+                .find(|r| {
+                    r.person()
+                        .is_some_and(|p| p.is_questor && same_npc(&p.questor_data, &clicked))
+                })
+                .map(|r| (q.uid, r))
+        })
+    }
+
+    /// `getSiteLinks`: the quests' Places linked at a site, as (quest uid, Place). A building key or magic number of 0
+    /// matches any.
+    pub fn site_links(
+        &self,
+        site_type: i32,
+        map_id: i64,
+        building_key: i64,
+        magic: i64,
+    ) -> Vec<(u64, &Symbol)> {
+        self.quests
+            .iter()
+            .flat_map(|q| q.site_links.iter().map(move |l| (q.uid, l)))
+            .filter(|(_, l)| {
+                l.site.is_some_and(|(t, m, k, n)| {
+                    t == site_type
+                        && m == map_id
+                        && (building_key == 0 || k == building_key)
+                        && (magic == 0 || n == magic)
+                })
+            })
+            .map(|(uid, l)| (uid, &l.place))
+            .collect()
+    }
+
+    /// `getAllActiveQuestSites`.
+    pub fn all_active_quest_sites(&self) -> Vec<SiteKey> {
+        active_sites(self.quests.iter())
+    }
+
+    /// `isActiveQuestBuilding`: a Place of an incomplete quest is the building (a residence only, unless
+    /// `residences_only` is off).
+    pub fn is_active_quest_building(
+        &self,
+        map_id: i64,
+        building_key: i64,
+        building_type: i64,
+        residences_only: bool,
+    ) -> bool {
+        if residences_only && !(17..=22).contains(&building_type) {
+            return false;
+        }
+        self.all_active_quest_sites()
+            .iter()
+            .any(|s| s.building_key == building_key && s.map_id == map_id)
+    }
+
+    /// `activeFactionPersons`: the Persons of a faction in the incomplete quests, as (quest uid, Person).
+    pub fn active_faction_persons(&self, faction_id: i32) -> Vec<(u64, &Resource)> {
+        self.quests
+            .iter()
+            .filter(|q| !q.complete)
+            .flat_map(|q| q.resources.iter().map(move |r| (q.uid, r)))
+            .filter(|(_, r)| {
+                r.person()
+                    .is_some_and(|p| p.faction_id.unwrap_or(0) == faction_id)
+            })
+            .collect()
+    }
+
+    /// `isIndividualQuestNPCAtSiteLink`: an individual of the faction is placed away from home at a linked site.
+    /// `is_individual` is the world's answer for the faction (its record is an Individual).
+    pub fn is_individual_quest_npc_at_site_link(
+        &self,
+        faction_id: i32,
+        is_individual: bool,
+    ) -> bool {
+        if !is_individual {
+            return false;
+        }
+        for q in &self.quests {
+            for link in &q.site_links {
+                let Some(handle) = q
+                    .resource(&link.place.name)
+                    .and_then(Resource::place)
+                    .and_then(|p| p.site.as_ref())
+                    .and_then(|s| s.selected.targets)
+                else {
+                    continue;
+                };
+                for target in q.marker_lists.get(handle).into_iter().flatten() {
+                    let Some(p) = q.resource(&target.name).and_then(Resource::person) else {
+                        continue;
+                    };
+                    if p.is_individual && !p.individual_at_home && p.faction_id == Some(faction_id)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// `setupIndividualStaticNPC`: what a layout builder does with an individual NPC of `faction_id` it stands.
+    pub fn setup_individual_static_npc(
+        &self,
+        faction_id: i32,
+        is_individual: bool,
+    ) -> IndividualSetup {
+        if !is_individual {
+            return IndividualSetup::NotIndividual;
+        }
+        if self.is_individual_quest_npc_at_site_link(faction_id, true) {
+            return IndividualSetup::PlacedElsewhere;
+        }
+        IndividualSetup::Home(
+            self.active_faction_persons(faction_id)
+                .first()
+                .map(|(uid, r)| (*uid, r.symbol.name.clone())),
+        )
     }
 }

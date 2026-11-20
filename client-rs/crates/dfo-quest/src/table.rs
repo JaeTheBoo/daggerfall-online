@@ -198,6 +198,19 @@ impl Table {
         Ok(&self.columns[c].values[row])
     }
 
+    /// `GetKeyForValue`: the key of the first row whose `column` holds `value`, `None` for no row.
+    pub fn key_for_value(&self, column: &str, value: &str) -> QResult<Option<&str>> {
+        let Some(&c) = self.by_name.get(column) else {
+            return err(format!(
+                "GetKeyForValue() columnName '{column}' does not exist."
+            ));
+        };
+        let row = self.columns[c].values.iter().position(|v| v == value);
+        Ok(row
+            .and_then(|i| self.columns.get(self.primary)?.values.get(i))
+            .map(String::as_str))
+    }
+
     /// `GetInt`: the value as an int, -1 where it is not one.
     pub fn int(&self, column: &str, key: &str) -> QResult<i32> {
         Ok(int_try_parse(self.value(column, key)?).unwrap_or(-1))
