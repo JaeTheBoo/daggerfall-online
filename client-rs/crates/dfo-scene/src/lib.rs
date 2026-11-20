@@ -42,6 +42,7 @@ pub mod rdb;
 pub mod rmb;
 pub mod ships;
 pub mod skyrim;
+pub mod wagons;
 pub mod wod;
 
 pub use build::{
