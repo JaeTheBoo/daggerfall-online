@@ -42,3 +42,16 @@ A claim's room word is read whole (`gs::room`), its pieces judged by an `ItemLaw
 crate yet, so `read_up` takes every piece as an item and the tests pass the JS law's verdicts (`fixtures/gs/items.json`)
 through `read_up_with`. A stand's grant (`gs::grant::stand_grant`) and an act's records (`gs::up::act_record`) are
 held to the JS on every case too.
+
+## The client's sessions (`dfo-net`)
+
+`dfo-net` runs the page's sessions without drawing anything: the relay session (`relay`, from `src/net/online.js`
+OnlineSession), the game server's seat (`gs`, from `src/scenes/gsShadowHost.js`) and the account client with its
+token minter (`account`, from `src/net/accountClient.js`). Each is a pure state machine: every call takes the time,
+and what it wants done comes back as effects. `wire_io` runs the sockets on tokio-tungstenite and `account_io` the
+service on reqwest.
+
+`conformance/net.fixture.mjs` drives the real JS over a fake socket, clock, fetch and storage and writes
+`fixtures/net/`: `relay.json`, `gs.json` (on a real PlayerMotor; `net.gs.mjs`), `account.json` (`net.account.mjs`)
+and `rooms.json` (the room-key predicates, `net.rooms.mjs`). `cargo test -p dfo-net` replays each scenario step by
+step: every frame, socket, minter call, result and state must match the JS's.

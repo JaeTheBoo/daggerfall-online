@@ -12,7 +12,9 @@ pub const CHAT_REGION_PREFIX: &str = "chat:region.";
 /// The prefix of a language's channel.
 pub const CHAT_LANG_PREFIX: &str = "chat:lang.";
 /// The languages' channels (`CHAT_LANGS`' codes).
-pub const CHAT_LANG_CODES: [&str; 15] = ["en", "de", "fr", "es", "pt", "it", "nl", "pl", "ru", "fi", "sv", "tr", "ja", "zh", "ko"];
+pub const CHAT_LANG_CODES: [&str; 15] = [
+    "en", "de", "fr", "es", "pt", "it", "nl", "pl", "ru", "fi", "sv", "tr", "ja", "zh", "ko",
+];
 /// `CHAT_REGION_COUNT`: the Bay's 62 regions and the provinces' nine.
 pub const CHAT_REGION_COUNT: u32 = 71;
 /// `HUB_SHARDS`.
@@ -42,14 +44,20 @@ static REGION_SHARD: LazyLock<Regex> = LazyLock::new(|| re(r"^chat:region\.(\d{1
 static SIEGE: LazyLock<Regex> = LazyLock::new(|| re(r"^siege:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$"));
 static ROYAL: LazyLock<Regex> = LazyLock::new(|| re(r"^royal:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$"));
 static CARAVAN: LazyLock<Regex> = LazyLock::new(|| re(r"^caravan:([0-9a-f]{24})$"));
-static OWNED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):(0|[1-9]\d{0,9})\.(0|[1-9]\d{0,9})$"));
-static BOAT: LazyLock<Regex> = LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):boat\.([1-9]\d{0,15})$"));
+static OWNED: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):(0|[1-9]\d{0,9})\.(0|[1-9]\d{0,9})$")
+});
+static BOAT: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^owned:([a-f0-9]{32})\.([a-f0-9]{16}):boat\.([1-9]\d{0,15})$"));
 static GATE: LazyLock<Regex> = LazyLock::new(|| {
     let courts: Vec<String> = (1..GATE_COURTS_MAX).map(|i| i.to_string()).collect();
-    re(&format!(r"^gate:(?:0|[1-9]\d{{0,8}})(?:\.(?:{}))?$", courts.join("|")))
+    re(&format!(
+        r"^gate:(?:0|[1-9]\d{{0,8}})(?:\.(?:{}))?$",
+        courts.join("|")
+    ))
 });
-static RELAY_WSS: LazyLock<Regex> = LazyLock::new(|| re(r"^wss://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?$"));
+static RELAY_WSS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^wss://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?$"));
 static RELAY_WS: LazyLock<Regex> =
     LazyLock::new(|| re(r"^ws://(localhost|127\.0\.0\.1)(:\d+)?(/[A-Za-z0-9._~/-]*)?$"));
 
@@ -68,15 +76,21 @@ pub fn is_world_room(key: &str) -> bool {
 }
 /// `isHubShard`: one of the hub's shards (never the bus itself).
 pub fn is_hub_shard(key: &str) -> bool {
-    HUB_SHARD.captures(key).is_some_and(|m| canon(&m[1], HUB_SHARDS))
+    HUB_SHARD
+        .captures(key)
+        .is_some_and(|m| canon(&m[1], HUB_SHARDS))
 }
 /// `isRegionBus`: a region's channel itself.
 pub fn is_region_bus(key: &str) -> bool {
-    REGION_BUS.captures(key).is_some_and(|m| canon(&m[1], CHAT_REGION_COUNT))
+    REGION_BUS
+        .captures(key)
+        .is_some_and(|m| canon(&m[1], CHAT_REGION_COUNT))
 }
 /// `isRegionShard`: a shard of a region's channel.
 pub fn is_region_shard(key: &str) -> bool {
-    REGION_SHARD.captures(key).is_some_and(|m| canon(&m[1], REGION_SPLIT) && canon(&m[2], REGION_SHARDS))
+    REGION_SHARD
+        .captures(key)
+        .is_some_and(|m| canon(&m[1], REGION_SPLIT) && canon(&m[2], REGION_SHARDS))
 }
 /// `isChatRoom`: one of `CHAT_ROOMS`.
 pub fn is_chat_room(key: &str) -> bool {
@@ -86,7 +100,9 @@ pub fn is_chat_room(key: &str) -> bool {
         || is_region_bus(key)
         || is_hub_shard(key)
         || is_region_shard(key)
-        || key.strip_prefix(CHAT_LANG_PREFIX).is_some_and(|c| CHAT_LANG_CODES.contains(&c))
+        || key
+            .strip_prefix(CHAT_LANG_PREFIX)
+            .is_some_and(|c| CHAT_LANG_CODES.contains(&c))
 }
 /// `isRegionRoom`: a region's channel or one of its shards.
 pub fn is_region_room(key: &str) -> bool {
@@ -106,12 +122,17 @@ pub fn is_private_interior(key: &str) -> bool {
         return true;
     }
     if let Some(b) = BOAT.captures(key) {
-        return b[3].parse::<u64>().is_ok_and(|n| n <= 9_007_199_254_740_991);
+        return b[3]
+            .parse::<u64>()
+            .is_ok_and(|n| n <= 9_007_199_254_740_991);
     }
     let Some(m) = OWNED.captures(key) else {
         return false;
     };
-    let (map, building) = (m[3].parse::<u64>().unwrap_or(u64::MAX), m[4].parse::<u64>().unwrap_or(u64::MAX));
+    let (map, building) = (
+        m[3].parse::<u64>().unwrap_or(u64::MAX),
+        m[4].parse::<u64>().unwrap_or(u64::MAX),
+    );
     map <= 0xffff_ffff && building <= 0xffff_ffff && building != 0
 }
 /// `nativePoseRoom`: a room whose poses are MapsFile's frame.
