@@ -19,4 +19,5 @@ realfft = "3.5"
 symphonia = { version = "0.6", default-features = false, features = ["ogg", "vorbis", "mp3", "isomp4", "aac", "flac", "wav", "pcm", "adpcm"] }
 
 [dev-dependencies]
-serde_json.workspace = true
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
