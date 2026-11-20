@@ -7,6 +7,7 @@
 use crate::affine::{Affine, AFFINE_IDENTITY};
 use crate::character::attachment_transform;
 use crate::cloakfit::Follow;
+use crate::jsmath::js_round;
 use crate::mesh::Batch;
 use crate::nif::Ref;
 use crate::place::{hang_affine, Hang};
@@ -752,16 +753,6 @@ fn skin_point(pal: &[f32], slots: &[(f32, f32)], post: f32, x: f32, y: f32, z: f
         c[4] * x + c[5] * y + c[6] * z + c[7],
         c[8] * x + c[9] * y + c[10] * z + c[11],
     ]
-}
-
-/// Math.round as JS rounds: half up, toward +Infinity.
-fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
 }
 
 /// The influences' rows accumulated in slot order (an f32 accumulator, as the JS scratch is) and the post composed

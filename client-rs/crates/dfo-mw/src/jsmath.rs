@@ -32,6 +32,16 @@ pub fn hypot(xs: &[f64]) -> f64 {
     sum.sqrt() * max
 }
 
+/// Math.round: halves go up, and x - floor(x) keeps 0.49999999999999994 below the half that x + 0.5 would reach.
+pub fn js_round(x: f64) -> f64 {
+    let f = x.floor();
+    if x - f >= 0.5 {
+        f + 1.0
+    } else {
+        f
+    }
+}
+
 pub fn hypot3(x: f64, y: f64, z: f64) -> f64 {
     hypot(&[x, y, z])
 }

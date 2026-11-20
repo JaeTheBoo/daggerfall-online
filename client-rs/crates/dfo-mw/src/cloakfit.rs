@@ -6,6 +6,7 @@
 use crate::affine::{Affine, Mat3};
 use crate::gpuskin::{attach_of, Affine64, Assembly, Piece, PieceKind};
 use crate::jsmath::hypot3;
+use crate::jsmath::js_round;
 use crate::jsmath::v8math;
 use crate::nif::Ref;
 use crate::place::{place_at_bone, place_normals_at_bone};
@@ -65,16 +66,6 @@ pub const FOLLOW: FollowParams = FollowParams {
     max_slide: 8.0,
     cell: 2.0,
 };
-
-/// Math.round as JS rounds: half up.
-fn js_round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
 
 fn cell_key(i: f64, j: f64) -> i64 {
     ((i + 32768.0) * 65536.0 + (j + 32768.0)) as i64

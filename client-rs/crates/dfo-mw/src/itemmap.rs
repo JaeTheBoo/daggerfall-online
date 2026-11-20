@@ -7,6 +7,7 @@ use crate::fp_records::{Armor, BodyPart, Clothing, PartRef};
 use crate::fp_rig::ARM_PARTS;
 use crate::fp_tables::{df_to_mw_material, DF_TO_MW_WEAPON};
 use crate::jsmath::hypot3;
+use crate::jsmath::js_round;
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -356,11 +357,6 @@ pub struct ClothingPick {
     pub record: Option<Clothing>,
     pub row: Option<ClothingRow>,
     pub note: String,
-}
-
-/// Math.round for the non-negative distances the notes print.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }
 
 /// One garment against the CLOT records: by type, id-sorted, unenchanted, never the werewolf's robe, with a
