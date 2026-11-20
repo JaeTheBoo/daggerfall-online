@@ -9,6 +9,7 @@
 
 pub mod anims;
 pub mod basics;
+pub mod creature_bodies;
 pub mod dragon_shiny;
 pub mod engine_rig;
 pub mod foe_bodies;
@@ -17,11 +18,15 @@ pub mod folk_bodies;
 pub mod melee;
 pub mod motion;
 pub mod mount_paint;
+pub mod npc_bodies;
 pub mod nude_flats;
+pub mod people_bodies;
 pub mod person;
 pub mod piece_loft;
 pub mod poses;
+pub mod resident_walker;
 pub mod rig;
+pub mod roster_bodies;
 pub mod size;
 pub mod traveller_sprites;
 pub mod unit;
