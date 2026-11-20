@@ -850,11 +850,6 @@ pub struct RealmUnions {
     pub unions: Vec<Value>,
 }
 
-/// An empty JSON object, the body of a POST read (`{}`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Empty {}
-
 /// A POST read's body that names only the character the session's door reads (`{}` or `{ character }`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

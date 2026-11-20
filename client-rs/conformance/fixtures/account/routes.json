@@ -1415,25 +1415,9 @@
     "content-type"
    ],
    "request_keys": [
-    "by",
-    "crossed",
-    "crossings",
-    "door",
     "label",
-    "legs",
-    "links",
-    "lost",
-    "main",
-    "nodes",
-    "rise",
     "state",
-    "tail",
-    "text",
-    "verifier",
-    "voids",
-    "vols",
-    "wells",
-    "won"
+    "verifier"
    ],
    "exercised": false,
    "note": "every call answered 404 not-found: no handler ran in this environment",
@@ -3741,26 +3725,9 @@
     "content-type"
    ],
    "request_keys": [
-    "bare",
     "buildingKey",
-    "chaining",
-    "challengewon",
     "character",
-    "d",
-    "eclipse",
-    "failed",
-    "gap",
-    "grounded",
-    "landed",
-    "mapId",
-    "passed",
-    "period",
-    "phase",
-    "relit",
-    "tetherbroken",
-    "x",
-    "y",
-    "z"
+    "mapId"
    ],
    "exercised": true,
    "samples": [
@@ -3796,26 +3763,9 @@
     "content-type"
    ],
    "request_keys": [
-    "bare",
     "buildingKey",
-    "chaining",
-    "challengewon",
     "character",
-    "d",
-    "eclipse",
-    "failed",
-    "gap",
-    "grounded",
-    "landed",
-    "mapId",
-    "passed",
-    "period",
-    "phase",
-    "relit",
-    "tetherbroken",
-    "x",
-    "y",
-    "z"
+    "mapId"
    ],
    "exercised": true,
    "samples": [
@@ -3889,26 +3839,9 @@
     "content-type"
    ],
    "request_keys": [
-    "bare",
     "buildingKey",
-    "chaining",
-    "challengewon",
     "character",
-    "d",
-    "eclipse",
-    "failed",
-    "gap",
-    "grounded",
-    "landed",
-    "mapId",
-    "passed",
-    "period",
-    "phase",
-    "relit",
-    "tetherbroken",
-    "x",
-    "y",
-    "z"
+    "mapId"
    ],
    "exercised": true,
    "samples": [
