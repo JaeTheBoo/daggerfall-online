@@ -30,6 +30,7 @@ pub mod pane_feed;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;
+pub mod section_feed;
 pub mod sky;
 pub mod smooth;
 pub mod social_book;
