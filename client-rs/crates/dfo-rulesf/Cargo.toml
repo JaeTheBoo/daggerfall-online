@@ -18,6 +18,10 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-items = { path = "../dfo-items" }
 # the quest machine and the questlines layer (questlines::law sym_name, questlines::acts)
 dfo-quest = { path = "../dfo-quest" }
+# V8's Math (sin, cos, floor, hypot) so the numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the town's population laws (lw_living_town max_population_for, the ranges)
+dfo-society = { path = "../dfo-society" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
