@@ -7,3 +7,6 @@ description = "The wgpu renderer: the WebGL2 passes of src/render ported to wgpu
 
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
+wgpu = "30"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "1"

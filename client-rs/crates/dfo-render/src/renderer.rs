@@ -1,0 +1,739 @@
+//! The frame: the JS Renderer's world passes in its order (src/render/renderer.js), on wgpu. Opaque world meshes
+//! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (skyRenderer.js), into one colour
+//! target and one depth buffer.
+
+use bytemuck::{Pod, Zeroable};
+use wgpu::util::DeviceExt;
+
+use crate::camera::Camera;
+use crate::gpu::Gpu;
+use crate::scene::{BillboardBatch, MeshData, SceneData};
+use crate::sky::SkyPanorama;
+use crate::textures::{upload_rgba, TexKey, TextureStore};
+
+const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+
+/// The lights and fog a frame draws with: the uniforms renderer.js uploads to its world programs.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lighting {
+    pub light_dir: [f32; 3],
+    pub sun_scale: f32,
+    pub sun_color: [f32; 3],
+    pub moon_dir: [f32; 3],
+    pub moon_scale: f32,
+    pub moon_color: [f32; 3],
+    pub ambient: [f32; 3],
+    /// Unity's Trilight: sky above, ground below, `ambient` sideways. False is the flat ambient.
+    pub trilight: bool,
+    pub ambient_sky: [f32; 3],
+    pub ambient_ground: [f32; 3],
+    pub fog: Fog,
+    pub fog_color: [f32; 3],
+    /// Up to 16 point lights: position, range, colour x intensity.
+    pub points: Vec<PointLight>,
+    pub indirect_pos: [f32; 3],
+    /// 0 is off.
+    pub indirect_range: f32,
+    pub indirect_color: [f32; 3],
+    /// The flats' light (BB_FS uTint, uBBSun): they have no normal, so the hosts hand them a colour.
+    pub flat_tint: [f32; 3],
+    pub flat_sun: [f32; 3],
+    /// How far the sky is fogged, 0..1 (SKY_FS uFogMix).
+    pub sky_fog_mix: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Fog {
+    Off,
+    Linear { start: f32, end: f32 },
+    Exp { density: f32 },
+    Exp2 { density: f32 },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PointLight {
+    pub pos: [f32; 3],
+    pub range: f32,
+    pub color: [f32; 3],
+}
+
+pub const MAX_POINT_LIGHTS: usize = 16;
+
+impl Default for Lighting {
+    /// Unlit: every texel at its own colour, no fog.
+    fn default() -> Self {
+        Lighting {
+            light_dir: [0.0, 1.0, 0.0],
+            sun_scale: 0.0,
+            sun_color: [1.0; 3],
+            moon_dir: [0.0, 1.0, 0.0],
+            moon_scale: 0.0,
+            moon_color: [0.0; 3],
+            ambient: [1.0; 3],
+            trilight: false,
+            ambient_sky: [1.0; 3],
+            ambient_ground: [1.0; 3],
+            fog: Fog::Off,
+            fog_color: [0.0; 3],
+            points: Vec::new(),
+            indirect_pos: [0.0; 3],
+            indirect_range: 0.0,
+            indirect_color: [0.0; 3],
+            flat_tint: [1.0; 3],
+            flat_sun: [0.0; 3],
+            sky_fog_mix: 0.0,
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct FrameUniform {
+    proj: [f32; 16],
+    view: [f32; 16],
+    v: [[f32; 4]; 17],
+    points: [[f32; 4]; 16],
+    point_colors: [[f32; 4]; 16],
+}
+
+// frame.wgsl's Frame: two mat4s, 17 vec4s, then the two 16-light arrays. A count off here shifts the lights.
+const _: () = assert!(std::mem::size_of::<FrameUniform>() == 2 * 64 + 17 * 16 + 2 * 16 * 16);
+
+fn v4(a: [f32; 3], w: f32) -> [f32; 4] {
+    [a[0], a[1], a[2], w]
+}
+
+impl FrameUniform {
+    fn new(cam: &Camera, l: &Lighting) -> Self {
+        let (mode, density, start, end) = match l.fog {
+            Fog::Off => (0.0, 0.0, 0.0, 0.0),
+            Fog::Linear { start, end } => (1.0, 0.0, start, end),
+            Fog::Exp { density } => (2.0, density, 0.0, 0.0),
+            Fog::Exp2 { density } => (3.0, density, 0.0, 0.0),
+        };
+        let n = l.points.len().min(MAX_POINT_LIGHTS);
+        let mut u = FrameUniform {
+            proj: cam.proj(),
+            view: cam.view(),
+            // In frame.wgsl's order.
+            v: [
+                v4(cam.eye, 1.0),
+                v4(l.light_dir, l.sun_scale),
+                v4(l.sun_color, 0.0),
+                v4(l.moon_dir, l.moon_scale),
+                v4(l.moon_color, 0.0),
+                v4(l.ambient, if l.trilight { 1.0 } else { 0.0 }),
+                v4(l.ambient_sky, 0.0),
+                v4(l.ambient_ground, 0.0),
+                v4(l.fog_color, density),
+                [mode, start, end, 0.0],
+                v4(l.indirect_pos, l.indirect_range),
+                v4(l.indirect_color, 0.0),
+                v4(l.flat_tint, 0.0),
+                v4(l.flat_sun, 0.0),
+                v4(cam.billboard_right(), 0.0),
+                [0.0, 1.0, 0.0, 0.0],
+                [n as f32, 0.0, 0.0, 0.0],
+            ],
+            points: [[0.0; 4]; 16],
+            point_colors: [[0.0; 4]; 16],
+        };
+        for (i, p) in l.points.iter().take(n).enumerate() {
+            u.points[i] = v4(p.pos, p.range);
+            u.point_colors[i] = v4(p.color, 0.0);
+        }
+        u
+    }
+}
+
+struct GpuMesh {
+    vbuf: wgpu::Buffer,
+    ibuf: wgpu::Buffer,
+    model: wgpu::BindGroup,
+    draws: Vec<(std::ops::Range<u32>, TexKey)>,
+}
+
+struct GpuBatch {
+    vbuf: wgpu::Buffer,
+    ibuf: wgpu::Buffer,
+    index_count: u32,
+    size: wgpu::BindGroup,
+    texture: TexKey,
+}
+
+pub struct Renderer {
+    frame_buf: wgpu::Buffer,
+    frame_bg: wgpu::BindGroup,
+    draw_layout: wgpu::BindGroupLayout,
+    textures: TextureStore,
+    world: wgpu::RenderPipeline,
+    flats: wgpu::RenderPipeline,
+    sky: wgpu::RenderPipeline,
+    sky_layout: wgpu::BindGroupLayout,
+    sky_buf: wgpu::Buffer,
+    sky_bg: wgpu::BindGroup,
+    sky_clear: [f32; 3],
+    sky_fill: [f32; 3],
+    sky_span: f32,
+    meshes: Vec<GpuMesh>,
+    batches: Vec<GpuBatch>,
+    depth: Option<(wgpu::TextureView, u32, u32)>,
+}
+
+fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
+    let src = [
+        include_str!("shaders/frame.wgsl"),
+        include_str!("shaders/fog.wgsl"),
+        body,
+    ]
+    .join("\n");
+    device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some(label),
+        source: wgpu::ShaderSource::Wgsl(src.into()),
+    })
+}
+
+fn uniform_layout(device: &wgpu::Device, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: None,
+        entries: &[wgpu::BindGroupLayoutEntry {
+            binding: 0,
+            visibility,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+            count: None,
+        }],
+    })
+}
+
+fn uniform_group(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    data: &[u8],
+) -> (wgpu::Buffer, wgpu::BindGroup) {
+    let buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents: data,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+    });
+    let bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: buf.as_entire_binding(),
+        }],
+    });
+    (buf, bg)
+}
+
+struct PipeDesc<'a> {
+    label: &'a str,
+    module: &'a wgpu::ShaderModule,
+    layouts: &'a [&'a wgpu::BindGroupLayout],
+    buffers: &'a [Option<wgpu::VertexBufferLayout<'a>>],
+    cull: Option<wgpu::Face>,
+    depth_write: bool,
+    depth_compare: wgpu::CompareFunction,
+}
+
+fn pipeline(
+    device: &wgpu::Device,
+    format: wgpu::TextureFormat,
+    d: PipeDesc,
+) -> wgpu::RenderPipeline {
+    let layouts: Vec<Option<&wgpu::BindGroupLayout>> = d.layouts.iter().map(|l| Some(*l)).collect();
+    let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some(d.label),
+        bind_group_layouts: &layouts,
+        immediate_size: 0,
+    });
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some(d.label),
+        layout: Some(&layout),
+        vertex: wgpu::VertexState {
+            module: d.module,
+            entry_point: Some("vs_main"),
+            compilation_options: Default::default(),
+            buffers: d.buffers,
+        },
+        primitive: wgpu::PrimitiveState {
+            // HANDEDNESS: the mirrored projection turns the world's front faces clockwise (renderer.js frontFace(CW)).
+            front_face: wgpu::FrontFace::Cw,
+            cull_mode: d.cull,
+            ..Default::default()
+        },
+        depth_stencil: Some(wgpu::DepthStencilState {
+            format: DEPTH_FORMAT,
+            depth_write_enabled: Some(d.depth_write),
+            depth_compare: Some(d.depth_compare),
+            stencil: Default::default(),
+            bias: Default::default(),
+        }),
+        multisample: Default::default(),
+        fragment: Some(wgpu::FragmentState {
+            module: d.module,
+            entry_point: Some("fs_main"),
+            compilation_options: Default::default(),
+            targets: &[Some(format.into())],
+        }),
+        multiview_mask: None,
+        cache: None,
+    })
+}
+
+impl Renderer {
+    /// Pipelines for colour targets of `format` (`gpu::OFFSCREEN_FORMAT`, or the window surface's).
+    pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Renderer {
+        let device = &gpu.device;
+        let frame_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
+        let draw_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX);
+        let sky_layout = sky_layout(device);
+        let textures = TextureStore::new(device, &gpu.queue);
+        let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default());
+        let (frame_buf, frame_bg) =
+            uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
+
+        let world_mod = shader(device, "world", include_str!("shaders/world.wgsl"));
+        let world = pipeline(
+            device,
+            format,
+            PipeDesc {
+                label: "world",
+                module: &world_mod,
+                layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 32,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
+                })],
+                cull: Some(wgpu::Face::Back),
+                depth_write: true,
+                depth_compare: wgpu::CompareFunction::Less,
+            },
+        );
+        let bb_mod = shader(device, "billboard", include_str!("shaders/billboard.wgsl"));
+        let flats = pipeline(
+            device,
+            format,
+            PipeDesc {
+                label: "billboard",
+                module: &bb_mod,
+                layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 20,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2],
+                })],
+                cull: None, // the flats' pass draws both faces
+                depth_write: true,
+                depth_compare: wgpu::CompareFunction::Less,
+            },
+        );
+        let sky_mod = shader(device, "sky", include_str!("shaders/sky.wgsl"));
+        let sky = pipeline(
+            device,
+            format,
+            PipeDesc {
+                label: "sky",
+                module: &sky_mod,
+                layouts: &[&frame_layout, &sky_layout],
+                buffers: &[],
+                cull: None,
+                depth_write: false,
+                depth_compare: wgpu::CompareFunction::LessEqual,
+            },
+        );
+        let sky_buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("sky"),
+            size: 48,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let pano = SkyPanorama::fallback();
+        let sky_bg = sky_bind_group(gpu, &sky_layout, &sky_buf, &pano);
+        Renderer {
+            frame_buf,
+            frame_bg,
+            draw_layout,
+            textures,
+            world,
+            flats,
+            sky,
+            sky_layout,
+            sky_buf,
+            sky_bg,
+            sky_clear: pano.clear_color,
+            sky_fill: pano.fill_color,
+            sky_span: pano.v_span(),
+            meshes: Vec::new(),
+            batches: Vec::new(),
+            depth: None,
+        }
+    }
+
+    /// Upload a texture (RGBA8, rows bottom-up as the JS has them) and its emission map, if it has one.
+    pub fn add_texture(
+        &mut self,
+        gpu: &Gpu,
+        key: TexKey,
+        width: u32,
+        height: u32,
+        rgba: &[u8],
+        emission: Option<&[u8]>,
+    ) {
+        self.textures
+            .insert(gpu, key, width, height, rgba, emission);
+    }
+
+    pub fn has_texture(&self, key: TexKey) -> bool {
+        self.textures.contains(key)
+    }
+
+    /// The sky's picture: SKY??.DAT's panorama, or `SkyPanorama::fallback()`.
+    pub fn set_sky(&mut self, gpu: &Gpu, pano: &SkyPanorama) {
+        self.sky_bg = sky_bind_group(gpu, &self.sky_layout, &self.sky_buf, pano);
+        self.sky_clear = pano.clear_color;
+        self.sky_fill = pano.fill_color;
+        self.sky_span = pano.v_span();
+    }
+
+    /// The seam: replace everything drawn with `scene`. Textures stay; upload them with `add_texture`.
+    /// A bad mesh refuses the whole scene and keeps the last one on screen.
+    pub fn load_scene(&mut self, gpu: &Gpu, scene: &SceneData) -> Result<(), String> {
+        for m in &scene.meshes {
+            m.check()?;
+        }
+        self.meshes.clear();
+        self.batches.clear();
+        for m in &scene.meshes {
+            self.add_mesh(gpu, m)?;
+        }
+        for b in &scene.billboards {
+            self.add_billboards(gpu, b);
+        }
+        Ok(())
+    }
+
+    pub fn add_mesh(&mut self, gpu: &Gpu, mesh: &MeshData) -> Result<(), String> {
+        let n = mesh.check()?;
+        if n == 0 || mesh.indices.is_empty() {
+            return Ok(());
+        }
+        let mut verts = Vec::with_capacity(n * 8);
+        for i in 0..n {
+            verts.extend_from_slice(&mesh.positions[i * 3..i * 3 + 3]);
+            verts.extend_from_slice(&mesh.normals[i * 3..i * 3 + 3]);
+            verts.extend_from_slice(&mesh.uvs[i * 2..i * 2 + 2]);
+        }
+        let device = &gpu.device;
+        let (_, model) =
+            uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&mesh.model));
+        self.meshes.push(GpuMesh {
+            vbuf: buffer(
+                device,
+                bytemuck::cast_slice(&verts),
+                wgpu::BufferUsages::VERTEX,
+            ),
+            ibuf: buffer(
+                device,
+                bytemuck::cast_slice(&mesh.indices),
+                wgpu::BufferUsages::INDEX,
+            ),
+            model,
+            draws: mesh
+                .draws
+                .iter()
+                .map(|d| (d.first_index..d.first_index + d.index_count, d.texture))
+                .collect(),
+        });
+        Ok(())
+    }
+
+    pub fn add_billboards(&mut self, gpu: &Gpu, batch: &BillboardBatch) {
+        if batch.bases.is_empty() {
+            return;
+        }
+        const CORNERS: [[f32; 2]; 4] = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
+        let mut verts = Vec::with_capacity(batch.bases.len() * 20);
+        let mut idx = Vec::with_capacity(batch.bases.len() * 6);
+        for (q, base) in batch.bases.iter().enumerate() {
+            for c in CORNERS {
+                verts.extend_from_slice(base);
+                verts.extend_from_slice(&c);
+            }
+            let o = q as u32 * 4;
+            idx.extend_from_slice(&[o, o + 1, o + 2, o, o + 2, o + 3]);
+        }
+        let device = &gpu.device;
+        let size = [batch.size[0], batch.size[1], 0.0, 0.0];
+        let (_, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&size));
+        self.batches.push(GpuBatch {
+            vbuf: buffer(
+                device,
+                bytemuck::cast_slice(&verts),
+                wgpu::BufferUsages::VERTEX,
+            ),
+            ibuf: buffer(
+                device,
+                bytemuck::cast_slice(&idx),
+                wgpu::BufferUsages::INDEX,
+            ),
+            index_count: idx.len() as u32,
+            size,
+            texture: batch.texture,
+        });
+    }
+
+    /// Draw one frame into `target` (`width` x `height`, the format given to `new`).
+    pub fn render(
+        &mut self,
+        gpu: &Gpu,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        cam: &Camera,
+        light: &Lighting,
+    ) {
+        let device = &gpu.device;
+        if !matches!(self.depth, Some((_, w, h)) if w == width && h == height) {
+            let tex = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("depth"),
+                size: wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: DEPTH_FORMAT,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                view_formats: &[],
+            });
+            self.depth = Some((tex.create_view(&Default::default()), width, height));
+        }
+        gpu.queue.write_buffer(
+            &self.frame_buf,
+            0,
+            bytemuck::bytes_of(&FrameUniform::new(cam, light)),
+        );
+        #[rustfmt::skip]
+        let sky: [f32; 12] = [
+            self.sky_fill[0], self.sky_fill[1], self.sky_fill[2], light.sky_fog_mix,
+            cam.yaw, cam.pitch, (cam.fov_y_rad / 2.0).tan(), cam.aspect,
+            self.sky_span, 0.0, 0.0, 0.0,
+        ];
+        gpu.queue
+            .write_buffer(&self.sky_buf, 0, bytemuck::cast_slice(&sky));
+
+        let mut enc = device.create_command_encoder(&Default::default());
+        {
+            let c = self.sky_clear;
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("world"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: target,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: c[0] as f64,
+                            g: c[1] as f64,
+                            b: c[2] as f64,
+                            a: 1.0,
+                        }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.depth.as_ref().expect("made above").0,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_bind_group(0, &self.frame_bg, &[]);
+            pass.set_pipeline(&self.world);
+            for m in &self.meshes {
+                pass.set_vertex_buffer(0, m.vbuf.slice(..));
+                pass.set_index_buffer(m.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_bind_group(2, &m.model, &[]);
+                for (range, key) in &m.draws {
+                    pass.set_bind_group(1, self.textures.get(*key), &[]);
+                    pass.draw_indexed(range.clone(), 0, 0..1);
+                }
+            }
+            pass.set_pipeline(&self.flats);
+            for b in &self.batches {
+                pass.set_vertex_buffer(0, b.vbuf.slice(..));
+                pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_bind_group(1, self.textures.get(b.texture), &[]);
+                pass.set_bind_group(2, &b.size, &[]);
+                pass.draw_indexed(0..b.index_count, 0, 0..1);
+            }
+            pass.set_pipeline(&self.sky);
+            pass.set_bind_group(1, &self.sky_bg, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        gpu.queue.submit([enc.finish()]);
+    }
+
+    /// Draw one frame offscreen and read it back: RGBA8, rows top-down (PNG order; GL's readPixels is bottom-up).
+    pub fn render_to_rgba(
+        &mut self,
+        gpu: &Gpu,
+        width: u32,
+        height: u32,
+        cam: &Camera,
+        light: &Lighting,
+    ) -> Vec<u8> {
+        let device = &gpu.device;
+        let size = wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        };
+        let tex = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("offscreen"),
+            size,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: crate::gpu::OFFSCREEN_FORMAT,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        self.render(
+            gpu,
+            &tex.create_view(&Default::default()),
+            width,
+            height,
+            cam,
+            light,
+        );
+        let row = width * 4;
+        let padded =
+            row.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+        let buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("readback"),
+            size: (padded * height) as u64,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut enc = device.create_command_encoder(&Default::default());
+        enc.copy_texture_to_buffer(
+            tex.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buf,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(padded),
+                    rows_per_image: Some(height),
+                },
+            },
+            size,
+        );
+        gpu.queue.submit([enc.finish()]);
+        let slice = buf.slice(..);
+        slice.map_async(wgpu::MapMode::Read, |r| r.expect("readback map"));
+        device
+            .poll(wgpu::PollType::Wait {
+                submission_index: None,
+                timeout: None,
+            })
+            .expect("device poll");
+        let data = slice.get_mapped_range().expect("readback range");
+        let mut out = Vec::with_capacity((row * height) as usize);
+        for r in 0..height {
+            let at = (r * padded) as usize;
+            out.extend_from_slice(&data[at..at + row as usize]);
+        }
+        out
+    }
+}
+
+fn buffer(device: &wgpu::Device, contents: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
+    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents,
+        usage,
+    })
+}
+
+fn sky_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    let f = wgpu::ShaderStages::FRAGMENT;
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("sky"),
+        entries: &[
+            wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: f,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 1,
+                visibility: f,
+                ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 2,
+                visibility: f,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                count: None,
+            },
+        ],
+    })
+}
+
+fn sky_bind_group(
+    gpu: &Gpu,
+    layout: &wgpu::BindGroupLayout,
+    buf: &wgpu::Buffer,
+    pano: &SkyPanorama,
+) -> wgpu::BindGroup {
+    let view = upload_rgba(&gpu.device, &gpu.queue, pano.width, pano.height, &pano.rgba);
+    // skyRenderer.js: REPEAT round the horizon, CLAMP_TO_EDGE up and down, NEAREST both ways.
+    let sampler = gpu.device.create_sampler(&wgpu::SamplerDescriptor {
+        label: Some("sky"),
+        address_mode_u: wgpu::AddressMode::Repeat,
+        address_mode_v: wgpu::AddressMode::ClampToEdge,
+        ..Default::default()
+    });
+    gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("sky"),
+        layout,
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::Sampler(&sampler),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: buf.as_entire_binding(),
+            },
+        ],
+    })
+}
