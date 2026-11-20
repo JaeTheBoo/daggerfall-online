@@ -157,9 +157,9 @@ impl WorldSource for NetWorld {
         self.jump = false;
         self.crouch = false;
         for i in intents {
-            match *i {
-                Intent::Move(k) => self.keys = k,
-                Intent::Look { yaw, pitch } if yaw.is_finite() && pitch.is_finite() => {
+            match i {
+                &Intent::Move(k) => self.keys = k,
+                &Intent::Look { yaw, pitch } if yaw.is_finite() && pitch.is_finite() => {
                     self.yaw = f64::from(yaw);
                     self.pitch = f64::from(pitch);
                     self.view.pose.yaw = yaw;
@@ -168,7 +168,7 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act),
+                act => self.acts.push(act.clone()),
             }
         }
     }
