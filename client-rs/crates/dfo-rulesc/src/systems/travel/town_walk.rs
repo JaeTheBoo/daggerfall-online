@@ -7,6 +7,8 @@
 //!
 //! Left out: the sliced runners (`componentsSteps`, `townWayCellsSteps`, `searchSteps`, the IC-STUTTER frame budget).
 //! They give the same answer as the whole calls; the host decides how much of a frame a search gets.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/townWalk.js`.
 
 use std::collections::BTreeSet;
 

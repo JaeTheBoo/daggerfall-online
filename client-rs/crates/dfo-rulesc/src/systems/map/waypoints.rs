@@ -6,6 +6,8 @@
 //! (`newId`, `Date.now`), and the channel sender (`setWaypointSender`) as the `say` argument; the struct marks
 //! `changed` with the JS's save reason, and the host stores [`Waypoints::state_word`] and tells its listeners.
 //! A waypoint's pixel is the world's (TAMRIEL-WIDE: wire.js worldPixelOk), the Bay's and past it.
+//!
+//! Full paths of the JS this module ports: `src/systems/map/mapWaypoints.js`.
 
 use serde_json::{json, Value};
 

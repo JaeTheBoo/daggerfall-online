@@ -1,6 +1,8 @@
 //! travel/travelLairs.js: the lairs past the Bay the Overworld marks - a few cells read a call, kept until what
 //! stands the places changes - and the lair a pixel holds, laid out unstood. Also `lairCellOf` and `lairSite`
 //! (world/tamrielDungeons.js), the lattice the lairs stand on.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelLairs.js`.
 
 use std::collections::{HashMap, HashSet};
 

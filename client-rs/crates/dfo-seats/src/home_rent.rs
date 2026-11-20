@@ -1,6 +1,8 @@
 //! A home's rooms to rent as the door and the owner's decorator say them (`src/systems/homeRent.js`), the home's sums
 //! and accounts in words (`homeWords.js`), and the scene an online home's things are kept under (`net/homeScene.js`).
 //! The service rents, collects and keeps the tenancies; the client words them and asks.
+//!
+//! Full paths of the JS this module ports: `src/systems/homeWords.js`.
 
 use serde_json::Value;
 

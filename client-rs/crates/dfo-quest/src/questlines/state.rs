@@ -1,4 +1,6 @@
 //! A stamped quest's questlines state (`qlState.js`): the quest saves and restores it, the layer reads and writes it.
+//!
+//! Full paths of the JS this module ports: `src/systems/questlines/qlState.js`.
 
 use std::collections::BTreeMap;
 

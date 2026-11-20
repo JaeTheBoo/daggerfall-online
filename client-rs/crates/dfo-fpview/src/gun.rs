@@ -1,6 +1,8 @@
 //! The guns' first-person frame, ported from src/combat/gun/gunViewmodel.js (the Thunderlock's viewmodel: the three
 //! Weapon Widget modules on the gun's rig and the frame's rect), gunPlacement.js placeSprite, gunSheet.js
 //! unionDrawRect and gunHold.js's test of which weapons the arms hold in a gun stance.
+//!
+//! Full paths of the JS this module ports: `src/combat/gun/pistolLane.js`.
 // The two hands' machines and rigs are parallel arrays, stepped by index as the JS does.
 #![allow(clippy::needless_range_loop)]
 use crate::widget::{

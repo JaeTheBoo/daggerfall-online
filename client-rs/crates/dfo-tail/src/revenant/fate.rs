@@ -3,6 +3,8 @@
 //! `sparing`, `leaving`, `roaring` ...) and the list is the caller's [`Registry`]. The JS's side effects on the rest of
 //! the game (`clearPlayerHarm`, `noteAct`, `setRetinuePlayer`, `holdSworn`, `swornWitness`) are the caller's, after
 //! the call that names them. `now` is the wall clock (ms); `minutes` is the character's clock the list is written on.
+//!
+//! Full paths of the JS this module ports: `src/systems/revenant/revenantFate.js`.
 
 use serde_json::{json, Value};
 

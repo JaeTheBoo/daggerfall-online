@@ -6,6 +6,8 @@
 //! A change is the whole tree under its own request id. A change asked while another is on its way waits behind it
 //! (the newest wins). A change whose answer did not come is kept in storage and asked again, same id, at the next
 //! read, so the service answers it as a repeat and never charges twice.
+//!
+//! Full paths of the JS this module ports: `src/net/firmament/firmamentBook.js`.
 
 use serde_json::{Map, Value};
 

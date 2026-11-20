@@ -6,6 +6,9 @@
 //! The spoils' item rolls (`rollEgSpoils`, `egSpoilsList`, `egReliquaryList`, `egLordArm`), the Orrery's own draw
 //! (`orreryOf`, the Super Dungeons' law) and the WebAudio hosts (`createSpireMix`, `createEgReverb`,
 //! `createSpireScoreHost`) are not ported here.
+//!
+//! Full paths of the JS this module ports: `src/systems/eliteGates/spireOrrery.js`,
+//! `src/systems/eliteGates/weirKeyRow.js`.
 
 use crate::js::{is_safe_integer, num_str, to_int32, to_uint32, JsMath};
 

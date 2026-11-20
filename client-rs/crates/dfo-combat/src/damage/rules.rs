@@ -1,6 +1,8 @@
 //! The small combat laws beside the cores: the enemy groups (`src/combat/enemyGroups.js`), friendly fire
 //! (`friendlyFire.js`), a body's health share (`healthShare.js`), the claws' metal cap (`clawMetal.js`) and the tail of
 //! `formulas.js` (pacification, knockback, pickpocketing, the melee hit gate).
+//!
+//! Full paths of the JS this module ports: `src/combat/friendlyFire.js`.
 
 use dfo_sheet::skills::id as sk;
 

@@ -5,6 +5,8 @@
 //! The JS keeps both on module state with its listeners; here they are [`ViewFilters`], read from the device's two
 //! stored words and handing back the word to store after each change. The host keeps the store and tells its
 //! listeners (`onTravelViewFilters`).
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelViewFilters.js`.
 
 use serde_json::{Map, Value};
 

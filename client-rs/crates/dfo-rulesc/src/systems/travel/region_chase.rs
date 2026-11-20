@@ -1,5 +1,7 @@
 //! travel/regionChase.js: the chase words a traveller's mark carries to its region (the bands' `bd`, the raiders'
 //! `sr`), which of a region's words are mine to hear, and a far chaser's word withdrawn.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/regionChase.js`.
 
 use std::collections::{BTreeSet, HashMap};
 

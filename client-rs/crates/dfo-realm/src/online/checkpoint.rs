@@ -2,6 +2,8 @@
 //! checkpoint), `onlineCheckpointClock.js` (the frame's clock and a module's ask) and `realmUnsavedNotice.js` (the
 //! word to the player while the realm holds nothing new). The service decides whether a put lands; these only say
 //! when one is sent and what the player is told.
+//!
+//! Full paths of the JS this module ports: `src/systems/online/onlineCheckpointClock.js`.
 
 /// `ONLINE_CHECKPOINT_MS`: real milliseconds between two periodic checkpoints.
 pub const ONLINE_CHECKPOINT_MS: f64 = 300_000.0;

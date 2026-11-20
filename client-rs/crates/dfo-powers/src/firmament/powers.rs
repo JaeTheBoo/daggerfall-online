@@ -5,6 +5,8 @@
 //!
 //! The combat channels sleep offline, in a duel or an Arena bout, and never answer a blow or a spell at a player;
 //! while mentoring they act at the mentor's share. The life channels act wherever the tree is in force.
+//!
+//! Full paths of the JS this module ports: `src/systems/firmamentPowers.js`.
 
 use super::law::{
     blow_pct, cast_cost_pct, pct_of, stat_def, Blow, Capped, ATTRIBUTES, COMBAT_SKILLS, FIRM_ELEMENTS, LIFE_SKILLS,

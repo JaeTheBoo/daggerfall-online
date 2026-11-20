@@ -1,6 +1,8 @@
 //! The starts: the quest a new character begins in and the main quest it hands on to (`src/systems/starts/starts.js`),
 //! a province's start dungeon among the land's lairs (`startSite.js`) and the starts' Quests-Places rows
 //! (`startPlaces.js`). Pure tables and picks: every client finds the same dungeon.
+//!
+//! Full paths of the JS this module ports: `src/systems/starts/startPlaces.js`, `src/systems/starts/startSite.js`.
 
 use dfo_motor::jsmath;
 
