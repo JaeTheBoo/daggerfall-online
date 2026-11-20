@@ -52,7 +52,12 @@ fn bit_of(dx: i32, dy: i32) -> Option<(u8, u8)> {
 
 /// JS Math.round: halves up.
 fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
+    let f = v.floor();
+    if v - f >= 0.5 {
+        f + 1.0
+    } else {
+        f
+    }
 }
 
 /// One straight run of 8-connected steps, each step's bits on both its ends, on the pixels `keep` takes.
