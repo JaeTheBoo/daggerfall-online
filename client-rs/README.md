@@ -290,3 +290,42 @@ dfo-ui-systems and dfo-ui-world windows are routed; the dfo-ui-social windows ar
 speech bubbles, pickup cards, claim silver, honour popups and loot banners; `chat_log` is the chat's book and the
 chat window's state. `conformance/net5.fixture.mjs` runs each part in `conformance/net5/` against the real JS;
 `crates/dfo-net/tests/net5_*.rs` and `crates/dfo-netrest/tests/net5_*.rs` replay them.
+## Systems N to W and the sea (`dfo-sysb`)
+`crates/dfo-sysb` holds the client rules of `src/systems/naval/*` (`naval`) and of `src/systems` files N to W (`nr`,
+`sw`, `swb`): what the client shows and predicts, and the intents it sends. The servers referee every outcome; where
+the client still decides one (a roll, gold, an award), the module says so and keeps today's behaviour. Module state
+becomes plain structs, and object identity becomes the host's ids. `src/js.rs` is the one shared-helpers file (JS
+number rules, `mulberry32`, `jsmath`). `conformance/sysb.fixture.mjs` runs each `conformance/sysb/<part>.mjs` against
+the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test -p dfo-sysb` holds every case to it.
+`data/*.json` are tables the fixture parts write from the JS (the signature spells, the stock classes).
+`dfo-sysa` ports the client rules of the remaining game systems (src/systems, acquireWatch.js to mysticism.js): what
+the client shows and the intents it sends; drawing and sound are the second track's. `conformance/sysa.fixture.mjs`
+runs each `conformance/sysa/<part>.mjs` against the real JS and writes `fixtures/sysa/<part>.json`; `cargo test -p
+dfo-sysa` holds every case to it. `src/js.rs` holds the JS number and string rules the modules share.
+## World rules (`dfo-worldrules`)
+`crates/dfo-worldrules` holds the src/world rules the drawing crates handed back: spawned dungeons and their ledger,
+arrivals at a place, gates' clearings and spew, the Sky-Ketch's states, the sea floor's loot and foes, interiors,
+delve sites, the Abyss's rule parts and the rest. `conformance/wrules.fixture.mjs` runs each `conformance/wrules/<part>.mjs`
+against the real JS and writes `fixtures/wrules/<part>.json`; `cargo test -p dfo-worldrules` holds every case to it.
+`crates/dfo-worldrules/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## Recorded game traffic (`dfo-replay`)
+`conformance/replay.record.mjs` stands this repo's own servers up locally: the account service's Worker over SQLite in
+memory, the relay's Room over `test/fakeRoom.mjs`, and the game server on 127.0.0.1. It never reaches a live host. The
+real JS client signs in, joins a dungeon room with a second page in it, takes its game server seat, walks, chats both
+ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
+goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. It is a recording, not a fixture: run-all.mjs skips it (guest names and times differ per run), so re-record it by hand with `node conformance/replay.record.mjs` and commit the new file. `cargo test -p dfo-replay`
+feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
+## The rules left over (`dfo-rulesc`)
+`crates/dfo-rulesc` holds the client rules no other crate ported: the src/net laws (the realm's books and owners, the
+overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) and the remaining src/systems,
+characters, combat, player, ai and formats rules. `conformance/rulesc.fixture.mjs` runs each `conformance/rulesc/<part>.mjs`
+against the real JS and writes `fixtures/rulesc/<part>.json`; `cargo test -p dfo-rulesc` holds every case to it.
+`crates/dfo-rulesc/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## Scene and window rules (`dfo-scenerules`)
+`crates/dfo-scenerules` holds the rules inside `src/scenes` and `src/ui` that no other crate ports: the pure functions
+of the scene hosts and windows that read records, word what the client shows, keep its timers and build the intents it
+sends. Drawing, layout and input wiring stay with the drawing thread's crates. Modules follow the source folders
+(`scenes::<folder>`, `ui::<folder>`, `top` for files directly in the folder). `conformance/scenerules.fixture.mjs` runs
+each `conformance/scenerules/<part>.mjs` against the real JS and writes `fixtures/scenerules/<part>.json` (no ARENA2
+data); `cargo test -p dfo-scenerules` holds every case to it. The triage of every file is
+`/mnt/project-files/rust-client/scenes-ui-triage.md`.

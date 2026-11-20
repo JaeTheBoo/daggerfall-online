@@ -851,9 +851,7 @@ impl RelaySession {
 
     fn pose_out_now(&mut self, now: f64) -> Option<Value> {
         let mut out = self.pose.clone()?;
-        if let Value::Object(m) = &mut out {
-            m.insert("ts".into(), js::num(self.stamp_ts(now)));
-        }
+        self.pose_words(&mut out, now);
         Some(out)
     }
 
@@ -1233,6 +1231,12 @@ impl RelaySession {
         self.spend("act", b);
         self.stats.sent += 1;
         true
+    }
+
+    /// Whether `askGsPass()` would ask now: the relay takes `gp` and the room is a world's or a cell's.
+    pub fn gs_pass_askable(&self) -> bool {
+        let room = self.here();
+        self.ok("gp") && (rooms::is_world_room(&room) || rooms::is_cell_room(&room))
     }
 
     /// `askGsPass()`: my room's pass for the game server, asked again.

@@ -23,12 +23,14 @@ members = [
     "crates/dfo-powers",
     "crates/dfo-quest",
     "crates/dfo-realm",
+    "crates/dfo-replay",
     "crates/dfo-render",
     "crates/dfo-scene",
     "crates/dfo-sea",
     "crates/dfo-seats",
     "crates/dfo-sheet",
     "crates/dfo-society",
+    "crates/dfo-sysa",
     "crates/dfo-tail",
     "crates/dfo-terrain",
     "crates/dfo-trades",
@@ -47,6 +49,10 @@ members = [
     "crates/dfo-ui-world",
     "crates/dfo-video",
     "crates/dfo-wire",
+    "crates/dfo-worldrules",
+    "crates/dfo-rulesc",
+    "crates/dfo-sysb",
+    "crates/dfo-scenerules",
 ]
 
 [workspace.package]

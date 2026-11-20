@@ -11,7 +11,7 @@
 //! session's own pump in [`GsSession::after_update_with`]'s hook.
 
 use crate::js::{is_safe_integer, number, stringify};
-use crate::relay::SockId;
+use crate::relay::{MinterHooks, RelaySession, SockId};
 use crate::rooms;
 use dfo_wire::gs::pure::{encode_frame, MotorInput};
 use serde_json::{json, Map, Value};
@@ -119,6 +119,22 @@ pub struct PumpContext {
     pub pass_askable: bool,
     /// The wall clock, seconds.
     pub wall_s: f64,
+}
+
+impl PumpContext {
+    /// What the page knows at this pump, the relay's part read off its session (`session().room`, `.id`, `.gsPass`,
+    /// and whether `askGsPass()` would ask now); the room's frame, the hands and the wall clock are the game's.
+    pub fn from_relay(relay: &RelaySession, frame: Option<RoomFrame>, sheathed: bool, wall_s: f64) -> Self {
+        Self {
+            room: relay.room.clone(),
+            id: Some(relay.id.clone()).filter(|id| !id.is_empty()),
+            pass: relay.gs_pass.clone(),
+            frame,
+            sheathed,
+            pass_askable: relay.gs_pass_askable(),
+            wall_s,
+        }
+    }
 }
 
 /// The hello's parts the game supplies: the stats (with the jump), the sheet, the vitals' fields, the build tag.
@@ -265,6 +281,7 @@ pub struct GsSession {
     pass_ask: PassAsk,
     effects: Vec<GsEffect>,
     events: Vec<GsEvent>,
+    minter: Option<Box<dyn MinterHooks>>,
 }
 
 impl GsSession {
@@ -302,6 +319,7 @@ impl GsSession {
             pass_ask: PassAsk::new(),
             effects: Vec::new(),
             events: Vec::new(),
+            minter: None,
         }
     }
 
@@ -508,6 +526,12 @@ impl GsSession {
         self.effects.push(GsEffect::Mint { room });
     }
 
+    /// The page's minter (`session().mintToken`): its hold (`coolMs()`) is read for a mint that failed
+    /// ([`GsSession::on_minted_by`]).
+    pub fn set_minter(&mut self, minter: Box<dyn MinterHooks>) {
+        self.minter = Some(minter);
+    }
+
     /// The mint asked by [`GsEffect::Mint`] answered for `room`: a token, or none (a refusal or a throw). `id` and
     /// `pass` are the relay session's id and its pass for that room now; `cool_ms` the minter's hold.
     pub fn on_minted(
@@ -519,6 +543,27 @@ impl GsSession {
         cool_ms: f64,
         now: f64,
     ) {
+        self.minted_with(room, tok, id, pass, &mut || cool_ms, now);
+    }
+
+    /// [`GsSession::on_minted`] with the relay's part from `ctx` and the hold read off the minter set by
+    /// [`GsSession::set_minter`] only when the mint failed, as gsShadowHost.js reads `coolMs()` (0 with no minter).
+    pub fn on_minted_by(&mut self, room: &str, tok: Option<String>, ctx: &PumpContext, now: f64) {
+        let mut minter = self.minter.take();
+        let mut cool = || minter.as_mut().map_or(0.0, |m| m.cool_ms());
+        self.minted_with(room, tok, ctx.id.clone(), ctx.pass.clone(), &mut cool, now);
+        self.minter = minter;
+    }
+
+    fn minted_with(
+        &mut self,
+        room: &str,
+        tok: Option<String>,
+        id: Option<String>,
+        pass: Option<(String, String)>,
+        cool_ms: &mut dyn FnMut() -> f64,
+        now: f64,
+    ) {
         if self.ws_room.as_deref() != Some(room) {
             return;
         }
@@ -526,7 +571,7 @@ impl GsSession {
             self.unminted = true;
             self.ws_room = None;
             let r = (self.rand)();
-            self.retry_at = now + RETRY_MS.max(cool_ms) * (1.0 + r / 2.0);
+            self.retry_at = now + RETRY_MS.max(cool_ms()) * (1.0 + r / 2.0);
             return;
         };
         self.unminted = false;
