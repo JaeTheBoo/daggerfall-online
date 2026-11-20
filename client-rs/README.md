@@ -16,3 +16,8 @@ The server decides, the client displays: this client sends intents and shows the
     cd client-rs
     node conformance/run-all.mjs   # writes conformance/fixtures from the JS
     cargo test
+
+Motor and math: `conformance/math.fixture.mjs` draws V8 Math results; `conformance/motor.fixture.mjs` drives the JS
+PlayerMotor the way the game server's shadow does and records its state every frame. `crates/dfo-motor` must match both
+bit for bit. For a long random soak: `MOTOR_SOAK=/tmp/soak MOTOR_SOAK_N=400 node conformance/motor.fixture.mjs`, then
+`MOTOR_FIXTURES=/tmp/soak cargo test -p dfo-motor --test motor`.
