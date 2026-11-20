@@ -4,3 +4,4 @@ pub mod quest_lists;
 pub mod offer_flow;
 pub mod foe_line;
 pub mod stamps;
+pub mod qae;
