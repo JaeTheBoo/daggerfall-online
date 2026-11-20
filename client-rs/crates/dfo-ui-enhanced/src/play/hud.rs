@@ -1207,7 +1207,7 @@ fn status_tip(v: &View, s: &mut Sheet<HudRequest>, tile: &StatusTile, at: Rect) 
     let h = 2.0 * pad
         + bh
         + if meta.is_empty() { 0.0 } else { sh }
-        + wrapped.iter().map(|l| l.len() as f64 * sh + 4.0).sum::<f64>();
+        + dfo_js::sum(wrapped.iter().map(|l| l.len() as f64 * sh + 4.0));
     let x = (at.right() + 8.0).min(v.w - w - 4.0).max(4.0);
     let y = at.y.min(v.h - h - 4.0).max(4.0);
     let card = Rect::new(x, y, w, h);

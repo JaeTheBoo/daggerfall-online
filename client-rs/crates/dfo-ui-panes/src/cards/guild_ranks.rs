@@ -339,7 +339,7 @@ impl GuildRanksPage {
             f.sheet.text(x + w / 2.0, f.y + 5.0, names[i + 1].clone(), Face::Small, ink(BRASS), Align::Centre);
             x += w;
         }
-        let total = first + cols.iter().sum::<f64>();
+        let total = first + dfo_js::sum(cols.iter().copied());
         f.sheet.fill(Rect::new(f.x, f.y + head_h - 1.0, total, 1.0), rule);
         f.y += head_h;
         let row_h = 31.0;

@@ -289,7 +289,7 @@ pub fn sheet(v: &View, d: &TimersData) -> Sheet<TimersRequest> {
 /// The list's whole height, for the scroll's clamp (the app clamps its wheel by it too).
 pub fn content_height(v: &View, groups: &[&TimerGroup]) -> f64 {
     let hh = v.measure.line_h(Face::Small);
-    groups.iter().map(|g| 16.0 + hh + 6.0 + g.rows.iter().map(|r| row_height(v, r)).sum::<f64>()).sum()
+    dfo_js::sum(groups.iter().map(|g| 16.0 + hh + 6.0 + dfo_js::sum(g.rows.iter().map(|r| row_height(v, r)))))
 }
 
 fn row_height(v: &View, r: &TimerRow) -> f64 {

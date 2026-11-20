@@ -469,7 +469,7 @@ pub fn sharpen(src: &UiImage, amount: f64) -> UiImage {
 fn gauss(p: &[u8], w: usize, h: usize, sigma: f64) -> Vec<f64> {
     let r = ((sigma * 3.0).ceil() as i64).max(1);
     let mut k: Vec<f64> = (-r..=r).map(|i| (-((i * i) as f64) / (2.0 * sigma * sigma)).exp()).collect();
-    let sum: f64 = k.iter().sum();
+    let sum: f64 = dfo_js::sum(k.iter().copied());
     k.iter_mut().for_each(|v| *v /= sum);
     let (wi, hi) = (w as i64, h as i64);
     let mut tmp = vec![0.0; w * h * 3];
@@ -477,9 +477,10 @@ fn gauss(p: &[u8], w: usize, h: usize, sigma: f64) -> Vec<f64> {
     for y in 0..hi {
         for x in 0..wi {
             for ch in 0..3 {
-                let a: f64 = (-r..=r)
-                    .map(|i| p[((y * wi + (x + i).clamp(0, wi - 1)) * 4) as usize + ch] as f64 * k[(i + r) as usize])
-                    .sum();
+                let a: f64 =
+                    dfo_js::sum((-r..=r).map(|i| {
+                        p[((y * wi + (x + i).clamp(0, wi - 1)) * 4) as usize + ch] as f64 * k[(i + r) as usize]
+                    }));
                 tmp[((y * wi + x) * 3) as usize + ch] = a;
             }
         }
@@ -487,9 +488,10 @@ fn gauss(p: &[u8], w: usize, h: usize, sigma: f64) -> Vec<f64> {
     for y in 0..hi {
         for x in 0..wi {
             for ch in 0..3 {
-                let a: f64 = (-r..=r)
-                    .map(|i| tmp[(((y + i).clamp(0, hi - 1) * wi + x) * 3) as usize + ch] * k[(i + r) as usize])
-                    .sum();
+                let a: f64 = dfo_js::sum(
+                    (-r..=r)
+                        .map(|i| tmp[(((y + i).clamp(0, hi - 1) * wi + x) * 3) as usize + ch] * k[(i + r) as usize]),
+                );
                 out[((y * wi + x) * 3) as usize + ch] = a;
             }
         }
@@ -753,7 +755,7 @@ pub fn long_body(side: &UiImage) -> UiImage {
             let sm: Vec<f64> = (0..len)
                 .map(|i| {
                     let (a, b) = (i.saturating_sub(4), (i + 4).min(len - 1));
-                    row[a..=b].iter().sum::<f64>() / (b - a + 1) as f64
+                    dfo_js::sum(row[a..=b].iter().copied()) / (b - a + 1) as f64
                 })
                 .collect();
             for xx in 0..n as usize {
@@ -820,11 +822,11 @@ pub fn lift_letters(src: &mut UiImage) {
         let row: Vec<usize> = (s..w - s).map(|x| ((y * w + x) * 4) as usize).collect();
         let l = |o: usize, p: &[u8]| lum(&p[o..o + 3]);
         let mut sorted: Vec<f64> = row.iter().map(|&o| l(o, &src.rgba)).collect();
-        sorted.sort_by(f64::total_cmp);
+        dfo_js::sort_by(&mut sorted, |a, b| a - b);
         let med = sorted[(sorted.len() as f64 * 0.7).floor() as usize];
         let keep: Vec<usize> = row.iter().copied().filter(|&o| l(o, &src.rgba) >= med - 10.0).collect();
         let mean: Vec<f64> = (0..3)
-            .map(|ch| keep.iter().map(|&o| src.rgba[o + ch] as f64).sum::<f64>() / keep.len().max(1) as f64)
+            .map(|ch| dfo_js::sum(keep.iter().map(|&o| src.rgba[o + ch] as f64)) / keep.len().max(1) as f64)
             .collect();
         for &o in &row {
             if l(o, &src.rgba) < med - 10.0 {

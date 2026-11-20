@@ -251,7 +251,7 @@ pub fn pick_loot_lines(finds: &[Find], eye: [f64; 3], rarity_on: bool, max: usiz
         }
     }
     // A stable sort, as Array.prototype.sort: equal distances keep their order.
-    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut out, |a, b| a.0 - b.0);
     out.into_iter().take(max).map(|(_, l)| l).collect()
 }
 

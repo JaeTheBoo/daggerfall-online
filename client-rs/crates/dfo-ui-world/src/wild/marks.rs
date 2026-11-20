@@ -45,7 +45,7 @@ pub fn draw_wild_marks(out: &mut Quads, font: &Font, points: &[AlertPoint], cove
     }
     let mut want: Vec<&AlertPoint> =
         points.iter().filter(|p| p.x.is_finite() && p.y.is_finite() && p.distance < WILD_MARK_RANGE).collect();
-    want.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+    dfo_js::sort_by(&mut want, |a, b| a.distance - b.distance);
     for p in want.into_iter().take(WILD_MARKS_MAX) {
         let s = (wild_mark_scale(p.distance) * scale * 100.0).round() / 100.0 * 3.25;
         let a = (wild_mark_alpha(p.distance) * 100.0).round() / 100.0;

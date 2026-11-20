@@ -509,7 +509,7 @@ pub fn sheet(v: &View, d: &HelmData) -> Sheet<HelmRequest> {
     }
     let rows_w = rows
         .iter()
-        .map(|r| r.iter().map(|i| bw[*i]).sum::<f64>() + 6.0 * r.len().saturating_sub(1) as f64)
+        .map(|r| dfo_js::sum(r.iter().map(|i| bw[*i])) + 6.0 * r.len().saturating_sub(1) as f64)
         .fold(0.0, f64::max);
     let title_w =
         width(v, Face::Body, &title) + if speed.is_empty() { 0.0 } else { 12.0 + width(v, Face::Small, &speed) };
@@ -544,7 +544,7 @@ pub fn sheet(v: &View, d: &HelmData) -> Sheet<HelmRequest> {
         y += 6.0;
     }
     for row in rows.iter().filter(|r| !r.is_empty()) {
-        let rw = row.iter().map(|i| bw[*i]).sum::<f64>() + 6.0 * (row.len() - 1) as f64;
+        let rw = dfo_js::sum(row.iter().map(|i| bw[*i])) + 6.0 * (row.len() - 1) as f64;
         let mut x = (bar.x + (bar.w - rw) / 2.0).floor();
         for i in row {
             let b = &list[*i];

@@ -446,7 +446,8 @@ pub fn draw_box(v: &View, s: &mut Sheet<ChargenRequest>, r: Rect, lines: &[Strin
     let lb = v.measure.line_h(Face::Body);
     let w = 560f64.min(r.w - 60.0);
     let shown: Vec<&String> = lines.iter().filter(|l| !l.trim().is_empty()).collect();
-    let text_h: f64 = shown.iter().map(|l| v.measure.wrap(Face::Body, l, w - 40.0).len() as f64 * lb + 8.0).sum();
+    let text_h: f64 =
+        dfo_js::sum(shown.iter().map(|l| v.measure.wrap(Face::Body, l, w - 40.0).len() as f64 * lb + 8.0));
     let h = 20.0 + text_h + 12.0 + 40.0 + 20.0;
     let card = Rect::new((r.x + (r.w - w) / 2.0).floor(), (r.y + ((r.h - h) / 2.0).max(20.0)).floor(), w, h);
     s.boxed(card, Role::Panel, Look::REST);

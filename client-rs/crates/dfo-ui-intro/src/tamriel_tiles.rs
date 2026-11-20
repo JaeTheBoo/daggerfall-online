@@ -258,7 +258,7 @@ impl<P: TilePainter> TamrielTiles<P> {
             }
         }
         let dist = |&(tx, ty): &(i64, i64)| ((tx as f64 + 0.5) * span - mx).hypot((ty as f64 + 0.5) * span - my);
-        want.sort_by(|a, b| dist(a).total_cmp(&dist(b)));
+        dfo_js::sort_by(&mut want, |a, b| dist(a) - dist(b));
         let start = now();
         let mut worked = 0usize;
         let (mut owed, mut painted, mut stood, mut holes) = (false, 0, 0, 0);

@@ -517,13 +517,13 @@ impl Kit {
             }
         }
         zs.retain(|&z| z >= z0 && z <= z1);
-        zs.sort_by(|a, b| a.total_cmp(b));
+        dfo_js::sort_by(&mut zs, |a, b| a - b);
         for j in 0..zs.len().saturating_sub(1) {
             let (za, zb) = (zs[j], zs[j + 1]);
             let zm = (za + zb) / 2.0;
             let mut cuts: Vec<[f64; 2]> =
                 holes.iter().filter(|h| zm > h[2] && zm < h[3]).map(|h| [x0.max(h[0]), x1.min(h[1])]).collect();
-            cuts.sort_by(|a, b| a[0].total_cmp(&b[0]));
+            dfo_js::sort_by(&mut cuts, |a, b| a[0] - b[0]);
             let mut x = x0;
             for [c0, c1] in cuts {
                 if c0 > x {

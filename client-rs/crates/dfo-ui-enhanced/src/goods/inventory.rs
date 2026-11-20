@@ -753,7 +753,7 @@ fn stacked_rows(d: &InventoryData) -> [f64; 5] {
 }
 
 fn stacked_map_h(d: &InventoryData) -> f64 {
-    stacked_rows(d).iter().sum::<f64>() + 4.0 * MAP_GAP
+    dfo_js::sum(stacked_rows(d).iter().copied()) + 4.0 * MAP_GAP
 }
 
 /// The stacked region's own height: its padding, the map and the shelf under it.
@@ -1316,7 +1316,7 @@ fn salvage_foot(s: &mut Sheet<InventoryRequest>, v: &View, sv: &Salvage, foot: R
     }
     let ys = foot.y + 4.0 + v.measure.line_h(Face::Small) + 2.0;
     for (ri, row) in rows.iter().take(2).enumerate() {
-        let total: f64 = row.iter().map(|i| widths[*i] + 6.0).sum::<f64>() - 6.0;
+        let total: f64 = dfo_js::sum(row.iter().map(|i| widths[*i] + 6.0)) - 6.0;
         let mut x = foot.x + (foot.w - total) / 2.0;
         for i in row {
             let (word, role, look, req) = presses[*i].clone();
@@ -1516,7 +1516,7 @@ fn loot_window(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, r: 
             presses.into_iter().map(|(w, r, q)| (w.to_uppercase(), r, q)).collect();
         let widths: Vec<f64> =
             presses.iter().map(|p| (v.measure.width(Face::Small, &p.0) + 20.0).ceil().max(PRESS_W)).collect();
-        let total: f64 = widths.iter().sum::<f64>() + 6.0 * (widths.len() as f64 - 1.0);
+        let total: f64 = dfo_js::sum(widths.iter().copied()) + 6.0 * (widths.len() as f64 - 1.0);
         let mut x = r.x + ((r.w - total) / 2.0).max(8.0);
         for ((word, role, req), w) in presses.into_iter().zip(widths) {
             if x + w > r.right() - 6.0 {
@@ -1576,7 +1576,7 @@ fn menu_ws(v: &View, rs: &RemoteSide) -> Vec<f64> {
 /// Whether the menus stand beside the search (FILTER-FIT: the search keeps 140px, else they move under it).
 fn menus_beside(v: &View, rs: &RemoteSide, w: f64) -> bool {
     let ws = menu_ws(v, rs);
-    140.0 + 6.0 + ws.iter().sum::<f64>() + 6.0 * (ws.len() as f64 - 1.0).max(0.0) <= w - 20.0
+    140.0 + 6.0 + dfo_js::sum(ws.iter().copied()) + 6.0 * (ws.len() as f64 - 1.0).max(0.0) <= w - 20.0
 }
 
 /// The filter bar's height (`.storefilter`: 6px 10px padding, 32px fields 6px apart, its 2px rule).
@@ -1596,7 +1596,7 @@ fn filter_bar(s: &mut Sheet<InventoryRequest>, v: &View, rs: &RemoteSide, q: &st
     let inner = Rect::new(r.x + 10.0, r.y + 6.0, r.w - 20.0, 32.0);
     let beside = !rs.menus.is_empty() && menus_beside(v, rs, r.w);
     let ws = menu_ws(v, rs);
-    let menus_w = ws.iter().sum::<f64>() + 6.0 * (ws.len() as f64 - 1.0).max(0.0);
+    let menus_w = dfo_js::sum(ws.iter().copied()) + 6.0 * (ws.len() as f64 - 1.0).max(0.0);
     let search = if beside { Rect::new(inner.x, inner.y, inner.w - menus_w - 6.0, 32.0) } else { inner };
     field(s, search, rs.typing);
     let sl = v.measure.line_h(Face::Small);
@@ -1801,7 +1801,7 @@ fn card(s: &mut Sheet<InventoryRequest>, v: &View, d: &InventoryData, frame: Rec
     }
     let mut ay = foot;
     for row in act_rows {
-        let total: f64 = row.iter().map(|(_, w)| *w).sum::<f64>() + 6.0 * (row.len() as f64 - 1.0);
+        let total: f64 = dfo_js::sum(row.iter().map(|(_, w)| *w)) + 6.0 * (row.len() as f64 - 1.0);
         let mut ax = r.x + (w - total) / 2.0;
         for (i, aw) in row {
             let a = &cd.acts[i];
@@ -1866,7 +1866,7 @@ pub fn sheet(v: &View, d: &InventoryData) -> Sheet<InventoryRequest> {
         let widths: Vec<f64> =
             presses.iter().map(|p| (v.measure.width(Face::Body, &p.0) + 24.0).ceil().max(PRESS_W)).collect();
         // a narrow window closes the presses' gaps before it crowds the title (at least 200px of head stays theirs)
-        let sum = widths.iter().sum::<f64>();
+        let sum = dfo_js::sum(widths.iter().copied());
         let gaps = (widths.len() as f64 - 1.0).max(1.0);
         let gap = ((head.w - 16.0 - 200.0 - sum) / gaps).clamp(8.0, PRESS_GAP);
         let mut x = head.right() - 16.0 - sum - gap * (widths.len() as f64 - 1.0);

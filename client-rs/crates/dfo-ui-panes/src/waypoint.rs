@@ -387,7 +387,7 @@ fn share(w: f64, need: &[f64], gap: f64, basis0: bool) -> Vec<f64> {
         // flex: 1 1 0 with min-width auto: the ones that need more than an even share keep their need
         let mut fixed = vec![false; need.len()];
         loop {
-            let left: f64 = room - need.iter().zip(&fixed).filter(|(_, f)| **f).map(|(x, _)| x).sum::<f64>();
+            let left: f64 = room - dfo_js::sum(need.iter().zip(&fixed).filter(|(_, f)| **f).map(|(x, _)| *x));
             let free = fixed.iter().filter(|f| !**f).count() as f64;
             let even = left / free.max(1.0);
             let mut changed = false;
@@ -402,7 +402,7 @@ fn share(w: f64, need: &[f64], gap: f64, basis0: bool) -> Vec<f64> {
             }
         }
     }
-    let extra = ((room - need.iter().sum::<f64>()) / n).max(0.0);
+    let extra = ((room - dfo_js::sum(need.iter().copied())) / n).max(0.0);
     need.iter().map(|x| x + extra).collect()
 }
 

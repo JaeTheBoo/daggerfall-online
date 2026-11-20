@@ -444,7 +444,7 @@ impl DeckPlanWindow {
             (&w.save, DeckHit::Save, Role::Primary),
         ];
         let widths: Vec<f64> = acts.iter().map(|(l, _, _)| button_w(v, Face::Small, l, 12.0)).collect();
-        let mut ax = x + cw - widths.iter().sum::<f64>() - 8.0 * (acts.len() - 1) as f64;
+        let mut ax = x + cw - dfo_js::sum(widths.iter().copied()) - 8.0 * (acts.len() - 1) as f64;
         let ay = say_y + 18.0 + 8.0;
         for ((label, h, role), bw) in acts.into_iter().zip(widths) {
             s.button(v, Rect::new(ax, ay, bw, PRESS_H), label, role, Look::REST, h);

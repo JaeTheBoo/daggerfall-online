@@ -53,7 +53,7 @@ pub fn seat_banner_phase(key: u32, i: usize) -> f64 {
 /// ties kept in their order.
 pub fn nearest_banners(mut banners: Vec<Banner>, eye: [f32; 3]) -> Vec<Banner> {
     let d = |b: &Banner| (b.top[0] - eye[0]).hypot(b.top[2] - eye[2]);
-    banners.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    dfo_js::sort_by(&mut banners, |a, b| f64::from(d(a)) - f64::from(d(b)));
     banners.truncate(BANNERS_MAX);
     banners
 }

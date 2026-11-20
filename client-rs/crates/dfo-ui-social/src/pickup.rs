@@ -294,7 +294,7 @@ impl PickupQueue {
 
 /// `pickupFeedLayout`: the feed's top and how many cards fit between `upper` and `lower`; one card always shows.
 pub fn pickup_feed_layout(base: f64, upper: f64, lower: f64, heights: &[f64], gap: f64) -> (f64, usize) {
-    let height = |n: usize| if n > 0 { heights[..n].iter().sum::<f64>() + (n - 1) as f64 * gap } else { 0.0 };
+    let height = |n: usize| if n > 0 { dfo_js::sum(heights[..n].iter().copied()) + (n - 1) as f64 * gap } else { 0.0 };
     let up = if upper.is_finite() { upper } else { 0.0 };
     let mut top = (if base.is_finite() { base } else { up }).max(up);
     let mut shown = heights.len();

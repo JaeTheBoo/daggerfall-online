@@ -487,7 +487,7 @@ pub fn chart_model(
     if veil < w {
         ruler.push(RulerSeg { id: "veil", x0: veil.max(0.0), x1: w, words: None });
     }
-    ruler.sort_by(|a, b| a.x0.total_cmp(&b.x0));
+    dfo_js::sort_by(&mut ruler, |a, b| a.x0 - b.x0);
     for seg in &mut ruler {
         seg.words = ruler_words(seg.id).iter().copied().find(|t| width(t, true) + 12.0 <= seg.x1 - seg.x0);
     }

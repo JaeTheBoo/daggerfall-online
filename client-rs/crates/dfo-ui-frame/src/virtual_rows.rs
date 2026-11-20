@@ -39,7 +39,7 @@ impl VirtualRows {
         if known.is_empty() {
             0.0
         } else {
-            known.iter().sum::<f64>() / known.len() as f64
+            dfo_js::sum(known.iter().copied()) / known.len() as f64
         }
     }
 
@@ -57,7 +57,7 @@ impl VirtualRows {
     }
 
     fn span(&self, a: usize, b: usize) -> f64 {
-        (a..b).map(|l| self.pitch(l)).sum()
+        dfo_js::sum((a..b).map(|l| self.pitch(l)))
     }
 
     /// `lineAt`: the line under list offset `y`.

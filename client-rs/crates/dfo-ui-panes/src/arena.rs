@@ -1146,7 +1146,7 @@ fn fighter(s: &mut Sheet<Hit>, v: &View, r: Rect, ft: &Fighter, w: &ArenaWords) 
     if ft.favourite {
         chips_.push((w.favourite.to_uppercase(), "#d9f0a8"));
     }
-    let total: f64 = chips_.iter().map(|(t, _)| chip_w(v, t) + 4.0).sum::<f64>() - 4.0;
+    let total: f64 = dfo_js::sum(chips_.iter().map(|(t, _)| chip_w(v, t) + 4.0)) - 4.0;
     let mut x = if blue { x1 - total } else { x0 };
     for (t, col) in &chips_ {
         x += chip(s, v, x, y, t, col) + 4.0;

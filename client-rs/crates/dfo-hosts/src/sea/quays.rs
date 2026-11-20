@@ -59,7 +59,7 @@ pub fn quay_lights(heads: &[[f64; 3]], feet: [f64; 3]) -> Vec<[f64; 3]> {
         })
         .filter(|(d, _)| *d <= QUAY_LIGHT_REACH)
         .collect();
-    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    dfo_js::sort_by(&mut near, |a, b| a.0 - b.0);
     near.into_iter().take(QUAY_LIGHTS_MAX).map(|(_, l)| l).collect()
 }
 

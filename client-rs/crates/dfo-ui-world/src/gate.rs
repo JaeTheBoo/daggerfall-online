@@ -389,7 +389,7 @@ pub fn draw_boss_bar(out: &mut Quads, font: &Font, hud: Hud, bar: &BossBar) -> f
         let gap = hud.css(14.0);
         let widths: Vec<f64> =
             bar.chips.iter().map(|c| hud.text_w(font, &c.name.to_uppercase(), 0.8) + hud.css(17.0)).collect();
-        let mut cx = hud.w / 2.0 - (widths.iter().sum::<f64>() + gap * (widths.len() - 1) as f64) / 2.0;
+        let mut cx = hud.w / 2.0 - (dfo_js::sum(widths.iter().copied()) + gap * (widths.len() - 1) as f64) / 2.0;
         for (c, cw) in bar.chips.iter().zip(&widths) {
             mark_icon(out, font, hud, cx, y, &c.name, fade(rgb(c.color), a));
             hud.text(out, font, &c.name.to_uppercase(), cx + hud.css(17.0), y, 0.8, fade(rgb(c.color), a));
@@ -449,7 +449,7 @@ pub fn draw_boss_bar(out: &mut Quads, font: &Font, hud: Hud, bar: &BossBar) -> f
     if !tags.is_empty() {
         let pad = hud.css(6.0);
         let widths: Vec<f64> = tags.iter().map(|(t, _)| hud.text_w(font, t, 0.9) + 2.0 * pad).collect();
-        let mut tx = hud.w / 2.0 - (widths.iter().sum::<f64>() + pad * (widths.len() - 1) as f64) / 2.0;
+        let mut tx = hud.w / 2.0 - (dfo_js::sum(widths.iter().copied()) + pad * (widths.len() - 1) as f64) / 2.0;
         let th = hud.line_h(font, 0.9) + 2.0 * hud.u;
         for ((t, c), tw) in tags.iter().zip(&widths) {
             let near = bar.wrath_near && bar.wrath.as_deref() == Some(t.as_str());
@@ -642,7 +642,7 @@ pub fn damage_chart_model(
     }
     let shown = age - DAMAGE_CHART_DELAY_MS;
     let alpha = (shown / 250.0).min(1.0).min((DAMAGE_CHART_MS - shown) / DAMAGE_CHART_FADE_MS);
-    let whole: f64 = dm.iter().map(|r| if r.d > 0.0 { r.d } else { 0.0 }).sum();
+    let whole: f64 = dfo_js::sum(dm.iter().map(|r| if r.d > 0.0 { r.d } else { 0.0 }));
     let most = if dm[0].d > 0.0 { dm[0].d } else { 0.0 };
     let hosted = dm.iter().any(|r| r.a.is_some());
     let healed = dm.iter().any(|r| r.hl.is_some());
@@ -696,7 +696,7 @@ const CHART_COLS: [f64; 8] = [22.0, 0.0, 64.0, 48.0, 50.0, 54.0, 76.0, 42.0];
 pub fn draw_damage_chart(out: &mut Quads, font: &Font, hud: Hud, m: &DamageChart) {
     let a = m.alpha;
     let extra = m.hosted as usize + m.healed as usize;
-    let fixed: f64 = CHART_COLS.iter().sum::<f64>() + 52.0 * extra as f64;
+    let fixed: f64 = dfo_js::sum(CHART_COLS.iter().copied()) + 52.0 * extra as f64;
     let w = hud.css(fixed + 150.0).min(hud.w - hud.css(24.0));
     let rows = m.rows.len() + m.mine.is_some() as usize + (!m.more.is_empty()) as usize;
     let rh = hud.line_h(font, 0.85) + 2.0 * hud.u;
@@ -713,7 +713,7 @@ pub fn draw_damage_chart(out: &mut Quads, font: &Font, hud: Hud, m: &DamageChart
     // columns: rank, name (the rest of the width), then the fixed ones
     let mut widths: Vec<f64> = CHART_COLS.iter().map(|c| hud.css(*c)).collect();
     widths.extend(std::iter::repeat_n(hud.css(52.0), extra));
-    widths[1] = w - hud.css(8.0) - widths.iter().sum::<f64>();
+    widths[1] = w - hud.css(8.0) - dfo_js::sum(widths.iter().copied());
     let cells = |r: &ChartRow| -> Vec<String> {
         let mut v = vec![
             r.rank.to_string(),
@@ -1041,7 +1041,7 @@ pub fn draw_marks_card(out: &mut Quads, font: &Font, hud: Hud, m: &MarksCard) {
         add(p, hex(PORTENT_RGB, a), None);
     }
     let lh = |s: f64| hud.line_h(font, s) + hud.u;
-    let h = hud.css(16.0) + lh(1.2) + lh(0.85) + hud.css(6.0) + lines.iter().map(|l| lh(l.1)).sum::<f64>();
+    let h = hud.css(16.0) + lh(1.2) + lh(0.85) + hud.css(6.0) + dfo_js::sum(lines.iter().map(|l| lh(l.1)));
     let mut y = hud.h * 0.16;
     hud.rect(out, x, y, w, h, [16.0 / 255.0, 6.0 / 255.0, 4.0 / 255.0, 0.9 * a]);
     hud.frame(out, [x, y, w, h], 1.0, [1.0, 120.0 / 255.0, 60.0 / 255.0, 0.5 * a]);

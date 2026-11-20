@@ -366,11 +366,11 @@ fn transition_shares(layer: &Layer, classes: &[usize], protos: &[Option<Proto>; 
         box_blur(m, w, h, r, &mut tmp);
     }
     for k in 0..n {
-        let sum: f64 = maps.iter().map(|m| m[k] as f64).sum();
+        let sum: f64 = dfo_js::sum(maps.iter().map(|m| m[k] as f64));
         if sum.is_nan() || sum <= 0.0 {
             continue;
         }
-        let crisp: f64 = maps.iter().map(|m| crisp_share(m[k] as f64 / sum)).sum();
+        let crisp: f64 = dfo_js::sum(maps.iter().map(|m| crisp_share(m[k] as f64 / sum)));
         for m in maps.iter_mut() {
             let s = m[k] as f64 / sum;
             m[k] = (if crisp > 0.0 { crisp_share(s) / crisp } else { s }) as f32;

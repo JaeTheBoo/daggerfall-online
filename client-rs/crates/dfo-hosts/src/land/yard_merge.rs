@@ -99,7 +99,14 @@ impl YardBlocks {
             }
             due.push((distance(b), k.clone(), yards));
         }
-        due.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        dfo_js::sort_by(&mut due, |a, b| {
+            let d = a.0 - b.0;
+            if d != 0.0 && !d.is_nan() {
+                d
+            } else {
+                f64::from(a.1.cmp(&b.1) as i8)
+            }
+        });
         let started = clock();
         let mut out = Vec::new();
         for (_, key, yards) in due {

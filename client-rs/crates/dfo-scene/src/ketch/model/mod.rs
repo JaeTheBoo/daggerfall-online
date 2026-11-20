@@ -311,7 +311,7 @@ impl Deck {
                 cut.push([a0.max(lo), a1.min(hi)]);
             }
         }
-        cut.sort_by(|p, q| p[0].total_cmp(&q[0]));
+        dfo_js::sort_by(&mut cut, |p, q| p[0] - q[0]);
         let mut out = Vec::new();
         let mut at = a0;
         for [lo, hi] in cut {

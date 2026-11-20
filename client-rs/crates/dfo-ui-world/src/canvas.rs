@@ -258,13 +258,10 @@ pub fn circle(at: Pt, r: f64) -> Vec<Pt> {
 
 /// The ring's signed area (positive is clockwise on a y-down screen).
 pub fn signed_area(ring: &[Pt]) -> f64 {
-    (0..ring.len())
-        .map(|i| {
-            let (a, b) = (ring[i], ring[(i + 1) % ring.len()]);
-            a.0 * b.1 - b.0 * a.1
-        })
-        .sum::<f64>()
-        / 2.0
+    dfo_js::sum((0..ring.len()).map(|i| {
+        let (a, b) = (ring[i], ring[(i + 1) % ring.len()]);
+        a.0 * b.1 - b.0 * a.1
+    })) / 2.0
 }
 
 /// A `#rrggbb` colour at alpha `a`.

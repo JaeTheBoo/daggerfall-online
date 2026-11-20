@@ -199,7 +199,7 @@ impl ForcedUpdate {
         }
         let btn_t = if self.app { words::RESTART_BUTTON } else { words::BUTTON };
         let bh = face.line_h + 14.0;
-        let ch = 36.0 + rows.iter().map(|r| r.0.line_h + 4.0).sum::<f64>() + 12.0 * 3.0 + bh;
+        let ch = 36.0 + dfo_js::sum(rows.iter().map(|r| r.0.line_h + 4.0)) + 12.0 * 3.0 + bh;
         let (cx, cy) = (((width - cw) / 2.0).round(), ((height - ch) / 2.0).round());
         fill(out, [cx - 6.0, cy - 6.0, cw + 12.0, ch + 12.0], c("#2b241d"));
         fill(out, [cx - 2.0, cy - 2.0, cw + 4.0, ch + 4.0], c("#4a3d2f"));

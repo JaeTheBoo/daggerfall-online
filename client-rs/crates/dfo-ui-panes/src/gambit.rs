@@ -732,7 +732,8 @@ impl GambitPanel {
                     }
                     let cy = r.bottom() - 6.0 - 18.0;
                     let ws: Vec<f64> = u.chips.iter().map(|w| v.measure.width(Face::Small, w) + 14.0).collect();
-                    let mut cx = r.x + (r.w - ws.iter().sum::<f64>() - 6.0 * ws.len().saturating_sub(1) as f64) / 2.0;
+                    let mut cx =
+                        r.x + (r.w - dfo_js::sum(ws.iter().copied()) - 6.0 * ws.len().saturating_sub(1) as f64) / 2.0;
                     for (k, (w, cwid)) in u.chips.iter().zip(&ws).enumerate() {
                         let cr = Rect::new(cx, cy, *cwid, 18.0);
                         sh.boxed(cr, Role::Chip, Look::REST);

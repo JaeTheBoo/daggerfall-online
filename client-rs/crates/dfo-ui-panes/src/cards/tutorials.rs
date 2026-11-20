@@ -368,7 +368,7 @@ fn row_of_acts(f: &mut Flow<'_, '_, Hit>, acts: &[(&str, bool, bool, Hit)], cent
         if li > 0 {
             f.y += 10.0;
         }
-        let total: f64 = line.iter().map(|&i| sizes[i]).sum::<f64>() + 12.0 * (line.len().saturating_sub(1)) as f64;
+        let total: f64 = dfo_js::sum(line.iter().map(|&i| sizes[i])) + 12.0 * (line.len().saturating_sub(1)) as f64;
         let mut x = if centre { (f.x + (f.w - total) / 2.0).round() } else { f.x };
         for &i in line {
             let (label, primary, enabled, hit) = &acts[i];

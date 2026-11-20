@@ -106,7 +106,7 @@ pub fn aura_wearers(wearers: &[AuraWearer], eye: [f64; 3]) -> Vec<usize> {
     let mut out: Vec<usize> = (0..wearers.len())
         .filter(|&i| !wearers[i].aura.is_empty() && d2(&wearers[i]) <= AURA_RANGE_M * AURA_RANGE_M)
         .collect();
-    out.sort_by(|&a, &b| d2(&wearers[a]).total_cmp(&d2(&wearers[b])));
+    dfo_js::sort_by(&mut out, |&a, &b| d2(&wearers[a]) - d2(&wearers[b]));
     out.truncate(AURA_DRAW_MAX);
     out
 }
@@ -185,7 +185,7 @@ pub fn armory_wearers(list: &[KitWearer], eye: [f64; 3]) -> Vec<usize> {
     let mut out: Vec<usize> = (0..list.len())
         .filter(|&i| !list[i].kit.is_empty() && list[i].posed && d(&list[i]) <= ARMORY_RANGE_M)
         .collect();
-    out.sort_by(|&a, &b| d(&list[a]).total_cmp(&d(&list[b])));
+    dfo_js::sort_by(&mut out, |&a, &b| d(&list[a]) - d(&list[b]));
     out.truncate(ARMORY_DRAW_MAX);
     out
 }
