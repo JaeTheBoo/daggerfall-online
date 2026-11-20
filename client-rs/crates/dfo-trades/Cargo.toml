@@ -11,6 +11,7 @@ serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"
 dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-travel = { path = "../dfo-travel" }
+dfo-arena = { path = "../dfo-arena" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
