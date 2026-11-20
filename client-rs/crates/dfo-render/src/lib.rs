@@ -29,6 +29,7 @@ mod sky_pass_test;
 pub mod starfall;
 pub mod textures;
 pub mod water;
+pub mod windfall_pass;
 
 pub use banner::Banner;
 pub use camera::Camera;
