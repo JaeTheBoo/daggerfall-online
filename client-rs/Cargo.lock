@@ -811,6 +811,7 @@ dependencies = [
  "dfo-intent",
  "dfo-items",
  "dfo-motor",
+ "dfo-society",
  "serde",
  "serde_json",
 ]
