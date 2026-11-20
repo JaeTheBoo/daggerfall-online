@@ -1,9 +1,9 @@
 //! The open zone's fights on my side (src/net/wild/wildFight.js): my blows out as numbered `strike` and `spell` frames on
 //! the `wild` frame for the relay to judge, my fall's worn offer, and the one piece I pick off a victim's body.
 //!
-//! CLIENT-DECIDES: a blow carries the damage my own sheet rolled (`d`, wildFight.js:590 `blow`; the host rolls it,
+//! CLIENT-DECIDES: a blow carries the damage my own sheet rolled (`d`, wildFight.js:60 `blow`; the host rolls it,
 //! scenes/world.js), which the relay caps and judges but does not roll; and a fallen's game lists its own worn offer
-//! (`offer_worn`, wildFight.js:599).
+//! (`offer_worn`, wildFight.js:69).
 
 use serde_json::{Map, Value};
 
