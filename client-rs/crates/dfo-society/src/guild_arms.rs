@@ -14,8 +14,8 @@ pub const ARMS_ASK_MAX: usize = 32;
 
 /// `HERALDRY_COLOURS`' keys, in order.
 pub const HERALDRY_COLOURS: [&str; 16] = [
-    "azure", "crimson", "gold", "argent", "sable", "vert", "purpure", "tenne", "sanguine", "celeste", "murrey", "ochre",
-    "teal", "rose", "ash", "umber",
+    "azure", "crimson", "gold", "argent", "sable", "vert", "purpure", "tenne", "sanguine", "celeste", "murrey",
+    "ochre", "teal", "rose", "ash", "umber",
 ];
 /// The colour that means no heraldry chosen (`HERALDRY_UNHELD`).
 pub const HERALDRY_UNHELD: &str = "ash";
@@ -162,9 +162,9 @@ impl ArmsBook {
             Some(Value::String(s)) => Some(s.clone()),
             _ => was.as_ref().and_then(|w| w.name.clone()),
         };
-        let changed = was.as_ref().is_none_or(|w| {
-            heraldry_key(w.arms.heraldry.as_ref()) != heraldry_key(h.as_ref()) || w.arms.logo != l
-        });
+        let changed = was
+            .as_ref()
+            .is_none_or(|w| heraldry_key(w.arms.heraldry.as_ref()) != heraldry_key(h.as_ref()) || w.arms.logo != l);
         self.arms.insert(tag.to_string(), Entry { arms: Arms { heraldry: h, logo: l }, name, at: now });
         if changed {
             self.version += 1;
@@ -252,12 +252,19 @@ impl ArmsBook {
         let ok = r.is_some_and(|r| r.get("ok").is_some_and(|v| dfo_sheet::jsval::JsNum::from_value(v).truthy()));
         if ok {
             let empty = Value::Object(Map::new());
-            let got = r.and_then(|r| r.get("data")).and_then(|d| d.get("arms")).filter(|v| !v.is_null()).unwrap_or(&empty);
+            let got =
+                r.and_then(|r| r.get("data")).and_then(|d| d.get("arms")).filter(|v| !v.is_null()).unwrap_or(&empty);
             for t in tags {
                 let a = got.get(t.as_str());
                 let field = |k: &str| a.and_then(|a| a.get(k)).filter(|v| !v.is_null());
                 let null = Value::Null;
-                self.note(t, field("heraldry"), Some(field("logo").unwrap_or(&null)), Some(field("name").unwrap_or(&null)), now);
+                self.note(
+                    t,
+                    field("heraldry"),
+                    Some(field("logo").unwrap_or(&null)),
+                    Some(field("name").unwrap_or(&null)),
+                    now,
+                );
             }
         }
         self.asking = false;

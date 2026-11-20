@@ -3,6 +3,7 @@
 //! visit does (the review, free healing, a sorcerer's magicka), and the lines the rank book and the Standing page
 //! read: probation, what the next rank asks, and the way back in.
 
+use crate::guild_rank::num_high_low_skills;
 use crate::guild_rank::{review_days_left, GameDate, DAYS_BETWEEN_RANK_CHANGES, GUILD_EXPEL_BELOW};
 use crate::guild_rank::{RANK_REQ_REPUTATION, RANK_REQ_SKILL_HIGH, RANK_REQ_SKILL_LOW};
 use crate::guild_services::{can_access_service, has_guild_service, CustomGuildRule};
@@ -12,7 +13,6 @@ use crate::guilds::{
     reviewed_rank, update_rank, GuildDef, Membership, Memberships, RankChange, ReviewCtx, UnderworldRule,
     GUILD_GROUP_DARK_BROTHERHOOD, GUILD_GROUP_GENERAL_POPULACE, GUILD_GROUP_HOLY_ORDER, GUILD_GROUP_NONE,
 };
-use crate::guild_rank::num_high_low_skills;
 use dfo_sheet::faction::FactionRep;
 use dfo_sheet::ActiveEffect;
 
@@ -147,10 +147,17 @@ pub struct RouteFaction {
 /// What a click on a static NPC opens (`staticNpcRoute`'s answer).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NpcRoute {
-    Talk { spymaster: bool },
-    GuildService { guild_group: i64, building_faction_id: i64 },
+    Talk {
+        spymaster: bool,
+    },
+    GuildService {
+        guild_group: i64,
+        building_faction_id: i64,
+    },
     /// "sell", "repair", "banking" or "tavern".
-    Merchant { service: &'static str },
+    Merchant {
+        service: &'static str,
+    },
     WitchesCoven,
 }
 
@@ -376,10 +383,8 @@ pub fn on_push_effects(
 ) -> PushEffects {
     let mut out = PushEffects::default();
     if let Some(moved) = update_rank(memberships, guild, skill, store, now, ctx) {
-        let rows = moved
-            .lines
-            .as_ref()
-            .map(|lines| lines.iter().map(|l| l.replace("%pcn", name.unwrap_or(""))).collect());
+        let rows =
+            moved.lines.as_ref().map(|lines| lines.iter().map(|l| l.replace("%pcn", name.unwrap_or(""))).collect());
         out.steps.push(PushStep {
             text_id: moved.text_id,
             rows,
@@ -388,7 +393,13 @@ pub fn on_push_effects(
             rank_change: Some(moved),
         });
     }
-    let step = |text_id| PushStep { text_id: Some(text_id), rows: None, click_anywhere: true, yes_cures: false, rank_change: None };
+    let step = |text_id| PushStep {
+        text_id: Some(text_id),
+        rows: None,
+        click_anywhere: true,
+        yes_cures: false,
+        rank_change: None,
+    };
     if free_healing {
         if vitals.health < vitals.max_health {
             vitals.health = vitals.max_health;
@@ -519,7 +530,10 @@ pub fn review_warnings(
         out.push(probation_words(days, kind, ctx.online, w));
     } else if ruled < 0 {
         let (key, en) = if rep < 0.0 {
-            ("guild.probation.comingRep", format!("Your review {REVIEW_AT} puts you on probation: your standing is below 0."))
+            (
+                "guild.probation.comingRep",
+                format!("Your review {REVIEW_AT} puts you on probation: your standing is below 0."),
+            )
         } else {
             (
                 "guild.probation.comingSkills",
@@ -538,7 +552,12 @@ pub fn review_warnings(
                 w,
                 "guild.rankNeeds.fallsRep",
                 &en,
-                &[("days", days_of(days).into()), ("title", title.into()), ("current", current.into()), ("need", need.into())],
+                &[
+                    ("days", days_of(days).into()),
+                    ("title", title.into()),
+                    ("current", current.into()),
+                    ("need", need.into()),
+                ],
             ));
         } else {
             let en = format!("Your review {REVIEW_AT} lowers you to {{title}}.");
@@ -557,7 +576,12 @@ fn reputation_line(have: f64, need: f64, owed: f64, w: &dyn Words) -> String {
             &[("have", have.into()), ("need", need.into()), ("owed", owed.into()), ("max", ROLL_GAIN_DAY_MAX.into())],
         )
     } else {
-        t(w, "guild.rankNeeds.reputation", "Reputation {have} of {need}", &[("have", have.into()), ("need", need.into())])
+        t(
+            w,
+            "guild.rankNeeds.reputation",
+            "Reputation {have} of {need}",
+            &[("have", have.into()), ("need", need.into())],
+        )
     }
 }
 
@@ -566,17 +590,15 @@ fn skills_list(guild: &GuildDef, w: &dyn Words) -> String {
 }
 
 /// `rankNeedsLines(entity, guild, memberships, store, ctx)`: the warnings, then what the next rank asks; none when
-/// there is nothing to say.
+/// there is nothing to say. A JS `null` ctx is a default one with the faction's `owed`.
 pub fn rank_needs_lines(
     who: &Who,
     guild: &GuildDef,
     memberships: &Memberships,
     store: Option<&FactionRep>,
-    ctx: Option<&LinesCtx>,
+    c: &LinesCtx,
     w: &dyn Words,
 ) -> Option<Vec<String>> {
-    let empty = LinesCtx::default();
-    let c = ctx.unwrap_or(&empty);
     let wctx = LinesCtx {
         now: c.now,
         online: c.pace.is_some(),
@@ -638,7 +660,12 @@ pub fn rank_needs_lines(
         lines.push(t(w, "guild.rankNeeds.second", "A second guild skill at {bar}", &[("bar", n.skill_low.into())]));
     }
     if n.high < 1 || n.high + n.low < 2 {
-        lines.push(t(w, "guild.rankNeeds.skills", "Guild skills: {skills}", &[("skills", skills_list(guild, w).into())]));
+        lines.push(t(
+            w,
+            "guild.rankNeeds.skills",
+            "Guild skills: {skills}",
+            &[("skills", skills_list(guild, w).into())],
+        ));
     }
     if let Some(pace) = &c.pace {
         if n.rank as f64 > pace.ceiling.unwrap_or(f64::INFINITY) {
@@ -672,7 +699,12 @@ pub struct WayBack {
 }
 
 /// `wayBackOf(guild, memberships, store)`: none for a member, a guild joined by invitation, or standing enough.
-pub fn way_back_of(guild: Option<&GuildDef>, memberships: &Memberships, store: Option<&FactionRep>, owed: f64) -> Option<WayBack> {
+pub fn way_back_of(
+    guild: Option<&GuildDef>,
+    memberships: &Memberships,
+    store: Option<&FactionRep>,
+    owed: f64,
+) -> Option<WayBack> {
     let (guild, store) = (guild?, store?);
     if !is_joinable_by_application(guild) || is_member(joined_guild_of_group(memberships, guild.guild_group)) {
         return None;

@@ -126,7 +126,9 @@ pub fn guild_badge_key(guild: &Value) -> String {
         return String::new();
     }
     let you = match guild.get("members") {
-        Some(Value::Array(ms)) => ms.iter().find(|m| truthy(m.get("you"))).map_or(String::new(), |m| or_empty(m.get("member"))),
+        Some(Value::Array(ms)) => {
+            ms.iter().find(|m| truthy(m.get("you"))).map_or(String::new(), |m| or_empty(m.get("member")))
+        }
         _ => String::new(),
     };
     format!("{}|{}|{}", or_empty(guild.get("id")), or_empty(guild.get("tag")), you)
@@ -139,10 +141,7 @@ fn js_json(v: &Value) -> String {
         Value::Array(a) => format!("[{}]", a.iter().map(js_json).collect::<Vec<_>>().join(",")),
         Value::Object(o) => format!(
             "{{{}}}",
-            o.iter()
-                .map(|(k, v)| format!("{}:{}", Value::String(k.clone()), js_json(v)))
-                .collect::<Vec<_>>()
-                .join(",")
+            o.iter().map(|(k, v)| format!("{}:{}", Value::String(k.clone()), js_json(v))).collect::<Vec<_>>().join(",")
         ),
         other => other.to_string(),
     }
@@ -329,7 +328,14 @@ impl GuildBook {
     }
 
     /// The end of a look: the two answers (`mine`, `invites`) taken in.
-    pub fn look_end(&mut self, now: f64, mine: &Value, inv: &Value, arms: &mut ArmsBook, stock: &mut GuildStock) -> LookEnd {
+    pub fn look_end(
+        &mut self,
+        now: f64,
+        mine: &Value,
+        inv: &Value,
+        arms: &mut ArmsBook,
+        stock: &mut GuildStock,
+    ) -> LookEnd {
         self.looking = false;
         self.at = now;
         let none = |answer| LookEnd { answer, order: None, rank_moved: false };
@@ -350,7 +356,8 @@ impl GuildBook {
             return none(json!({ "ok": false, "error": error }));
         }
         let was = picture_of(&self.state, &self.guild, &self.invites, &self.requests);
-        self.guild = mine.get("data").and_then(|d| d.get("guild")).filter(|g| !g.is_null()).cloned().unwrap_or(Value::Null);
+        self.guild =
+            mine.get("data").and_then(|d| d.get("guild")).filter(|g| !g.is_null()).cloned().unwrap_or(Value::Null);
         let g = self.guild.clone();
         let has = truthy(Some(&g));
         if has {
@@ -412,9 +419,14 @@ impl GuildBook {
         if !ok {
             self.whole(str_of(r.get("error")));
         }
-        let out_order = if ok { str_of(r.get("data").and_then(|d| d.get("outOrder"))).map(str::to_string) } else { None };
+        let out_order =
+            if ok { str_of(r.get("data").and_then(|d| d.get("outOrder"))).map(str::to_string) } else { None };
         let answer = if ok {
-            json!({ "ok": true, "data": r.get("data").cloned().unwrap_or(Value::Null) })
+            // the JS's `data: undefined` leaves the key out
+            match r.get("data") {
+                Some(d) => json!({ "ok": true, "data": d }),
+                None => json!({ "ok": true }),
+            }
         } else {
             let mut o = Map::new();
             o.insert("ok".into(), false.into());
@@ -578,7 +590,8 @@ impl GuildBook {
             return;
         }
         if truthy(r.get("ok")) {
-            self.shop_view = r.get("data").and_then(|d| d.get("shop")).filter(|s| !s.is_null()).cloned().unwrap_or(Value::Null);
+            self.shop_view =
+                r.get("data").and_then(|d| d.get("shop")).filter(|s| !s.is_null()).cloned().unwrap_or(Value::Null);
             self.shop_error = None;
             stock.note_shop(Some(&self.shop_view), false);
         } else {
@@ -646,11 +659,13 @@ impl GuildBook {
             return;
         }
         if truthy(r.get("ok")) {
-            self.vault_view = r.get("data").and_then(|d| d.get("vault")).filter(|v| !v.is_null()).cloned().unwrap_or(Value::Null);
+            self.vault_view =
+                r.get("data").and_then(|d| d.get("vault")).filter(|v| !v.is_null()).cloned().unwrap_or(Value::Null);
             self.vault_error = None;
         } else {
             self.vault_view = Value::Null;
-            self.vault_error = Some(r.get("error").filter(|e| !e.is_null()).map_or("server".into(), value_to_js_string));
+            self.vault_error =
+                Some(r.get("error").filter(|e| !e.is_null()).map_or("server".into(), value_to_js_string));
             self.whole(str_of(r.get("error")));
         }
         self.changed();
@@ -708,7 +723,13 @@ impl GuildBook {
         };
         let town = match at {
             Some((m, _)) => json!(m),
-            None => self.guild.get("hall").and_then(|h| h.get("mapId")).filter(|v| !v.is_null()).cloned().unwrap_or(Value::Null),
+            None => self
+                .guild
+                .get("hall")
+                .and_then(|h| h.get("mapId"))
+                .filter(|v| !v.is_null())
+                .cloned()
+                .unwrap_or(Value::Null),
         };
         (at, town)
     }
@@ -752,7 +773,11 @@ impl GuildBook {
     }
 
     /// `setHeraldry(raw)`'s start: the heraldry made legal and the request id it carries.
-    pub fn heraldry_start(&mut self, raw: Option<&Value>, mint: &mut dyn FnMut() -> String) -> Result<(Value, String), Value> {
+    pub fn heraldry_start(
+        &mut self,
+        raw: Option<&Value>,
+        mint: &mut dyn FnMut() -> String,
+    ) -> Result<(Value, String), Value> {
         let h = heraldry_of(raw).ok_or_else(|| fail("bad-heraldry"))?;
         let key = js_json(&h);
         if self.heraldry_ask.as_ref().map(|(k, _)| k.as_str()) != Some(key.as_str()) {
@@ -863,11 +888,20 @@ pub mod calls {
     pub fn vault_grant(c: &str, member: &Value, level: &Value, limit: Option<&Value>) -> DoorCall {
         call("vaultGrant", vec![json!(c), member.clone(), level.clone(), limit.cloned().unwrap_or(Value::Null)])
     }
-    pub fn hall_buy(c: &str, map_id: &Value, building_key: &Value, region: &Value, price: &Value, layout: Option<&Value>) -> DoorCall {
+    pub fn hall_buy(
+        c: &str,
+        map_id: &Value,
+        building_key: &Value,
+        region: &Value,
+        price: &Value,
+        layout: Option<&Value>,
+    ) -> DoorCall {
         let layout = layout.cloned().unwrap_or(Value::Null);
         call(
             "hallBuy",
-            vec![json!({ "character": c, "mapId": map_id, "buildingKey": building_key, "region": region, "price": price, "layout": layout })],
+            vec![
+                json!({ "character": c, "mapId": map_id, "buildingKey": building_key, "region": region, "price": price, "layout": layout }),
+            ],
         )
     }
     pub fn hall_sell(c: &str, at: Option<(f64, f64)>) -> DoorCall {

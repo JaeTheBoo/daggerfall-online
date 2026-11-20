@@ -281,7 +281,12 @@ pub enum CureOffer {
 }
 
 /// `cureDiseaseOffer(entity, guild, membership, opts)`.
-pub fn cure_disease_offer(guild: &GuildDef, m: Option<&Membership>, ask: &CureAsk, prices: &dyn CurePricing) -> CureOffer {
+pub fn cure_disease_offer(
+    guild: &GuildDef,
+    m: Option<&Membership>,
+    ask: &CureAsk,
+    prices: &dyn CurePricing,
+) -> CureOffer {
     let mut n = ask.diseases;
     if ask.becoming {
         n += 1.0;

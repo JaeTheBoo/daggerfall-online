@@ -18,7 +18,8 @@ pub const VAULT_LIMIT_MAX: f64 = 100.0;
 /// The limits the grant's picker offers (0 any number).
 pub const VAULT_LIMIT_CHOICES: [f64; 6] = [1.0, 3.0, 5.0, 10.0, 25.0, 0.0];
 /// Each of the four first ranks' standing: level and a day's limit (0 any number).
-pub const VAULT_RANK_DEFAULTS: [(&str, f64); 4] = [("withdraw", 0.0), ("withdraw", 10.0), ("deposit", 0.0), ("deposit", 0.0)];
+pub const VAULT_RANK_DEFAULTS: [(&str, f64); 4] =
+    [("withdraw", 0.0), ("withdraw", 10.0), ("deposit", 0.0), ("deposit", 0.0)];
 /// A grant to take out with no limit named takes an officer's.
 pub const VAULT_GRANT_LIMIT: f64 = 10.0;
 
@@ -107,7 +108,8 @@ pub fn vault_grant_of(raw: &Value) -> Option<VaultGrant> {
     }
     let withdraw = level.as_str() == Some("withdraw");
     let asked = o.get("limit").unwrap_or(&Value::Null);
-    let limit = if asked.is_null() { serde_json::json!(if withdraw { VAULT_GRANT_LIMIT } else { 0.0 }) } else { asked.clone() };
+    let limit =
+        if asked.is_null() { serde_json::json!(if withdraw { VAULT_GRANT_LIMIT } else { 0.0 }) } else { asked.clone() };
     if !vault_level_ok(level) || !vault_limit_ok(&limit) {
         return None;
     }

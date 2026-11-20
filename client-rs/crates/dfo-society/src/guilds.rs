@@ -211,7 +211,11 @@ pub const GUILDS: [GuildDef; 4] = [
         text: GuildText { welcome: 5225, promotion: 5235, bribes_judge: Some(550), ..CLASSIC_TEXT },
         initiation_quest: Some("O0A0AL00"),
         promotion_by_rank: &[(2, 5226), (4, 5227)],
-        promotion_reveal: Some(PromotionReveal { always: false, map_ids: &[(6, 5228), (8, 5229)], note_key: "readMapTG" }),
+        promotion_reveal: Some(PromotionReveal {
+            always: false,
+            map_ids: &[(6, 5228), (8, 5229)],
+            note_key: "readMapTG",
+        }),
         titles_key: "thievesRanks",
         titles_en: &[
             "Apprentice",
@@ -546,11 +550,8 @@ impl MembershipStore {
     /// `carryInvitationOnly(store, vampire)`: the Thieves Guild and the Dark Brotherhood follow the character into
     /// the book now in use, where it holds none of its own.
     pub fn carry_invitation_only(&mut self, vampire: bool) {
-        let (from, to) = if vampire {
-            (&mut self.mortal, &mut self.vampire)
-        } else {
-            (&mut self.vampire, &mut self.mortal)
-        };
+        let (from, to) =
+            if vampire { (&mut self.mortal, &mut self.vampire) } else { (&mut self.vampire, &mut self.mortal) };
         for name in INVITATION_ONLY {
             let Some(g) = GUILDS.iter().find(|g| g.name == name) else { continue };
             let key = g.guild_group;
@@ -965,7 +966,8 @@ pub fn join_guild(
     store: Option<&mut FactionRep>,
     underworld: Option<&UnderworldRule>,
 ) -> Membership {
-    let m = Membership { guild: guild.name.to_string(), rank: 0, last_rank_change: day_since_zero(now), probation: false };
+    let m =
+        Membership { guild: guild.name.to_string(), rank: 0, last_rank_change: day_since_zero(now), probation: false };
     memberships.insert(guild.guild_group, m.clone());
     if let (Some(store), Some(floor)) = (store, underworld.and_then(|r| r.join_reputation_floor)) {
         if store.reputation(guild.faction_id) < floor {

@@ -2,8 +2,8 @@
 //! GuildServices and each guild's CanAccessService): the service each NPC faction gives, training, who may use a
 //! service, and a member's benefits (rests, free healing, rooms and ships, Stendarr's mercy, the rank's prices).
 
-use crate::guilds::{is_member, GuildDef, GuildKind, Membership, Memberships};
 use crate::guild_words::{localized_text, Words};
+use crate::guilds::{is_member, GuildDef, GuildKind, Membership, Memberships};
 use dfo_sheet::js::to_int32;
 
 /// `GUILD_SERVICES`, in the JS's order.
@@ -311,7 +311,12 @@ pub fn free_magicka_recharge(guild: &GuildDef, m: Option<&Membership>, no_regen:
 }
 
 /// `freeTavernRooms(guild, m, { regionIndex, orderRegion })`.
-pub fn free_tavern_rooms(guild: &GuildDef, m: Option<&Membership>, region: Option<f64>, order_region: Option<f64>) -> bool {
+pub fn free_tavern_rooms(
+    guild: &GuildDef,
+    m: Option<&Membership>,
+    region: Option<f64>,
+    order_region: Option<f64>,
+) -> bool {
     if guild.order().is_none() {
         return false;
     }

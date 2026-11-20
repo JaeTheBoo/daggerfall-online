@@ -176,7 +176,11 @@ pub fn guild_vault_acts_of(rank: f64) -> Vec<Act> {
     if level == "withdraw" {
         let take =
             if limit > 0.0 { format!("{} a day", dfo_sheet::js::number_to_string(limit)) } else { "any number".into() };
-        out.push(Act { key: "vault-out".into(), words: format!("take pieces out of the vault, {take}"), limit: Some(limit) });
+        out.push(Act {
+            key: "vault-out".into(),
+            words: format!("take pieces out of the vault, {take}"),
+            limit: Some(limit),
+        });
     }
     out
 }
@@ -227,7 +231,9 @@ fn covers(a: &Act, b: &Act) -> bool {
 
 fn the_rank(name: &str) -> String {
     let b = name.as_bytes();
-    let the = b.len() >= 4 && b[..3].eq_ignore_ascii_case(b"the") && crate::jstext::is_js_space(name[3..].chars().next().unwrap_or('x'));
+    let the = b.len() >= 4
+        && b[..3].eq_ignore_ascii_case(b"the")
+        && crate::jstext::is_js_space(name[3..].chars().next().unwrap_or('x'));
     if the {
         name.to_string()
     } else {
@@ -258,7 +264,8 @@ pub fn rank_lines_of(acts: &dyn Fn(i64) -> Vec<Act>, names: Option<&[String]>) -
     for (i, &rank) in ranks.iter().enumerate() {
         let mine = acts(rank);
         let all: Vec<&str> = mine.iter().map(|a| a.words.as_str()).collect();
-        let mut text = if all.is_empty() { "Nothing yet.".to_string() } else { format!("{}.", capital(&all.join("; "))) };
+        let mut text =
+            if all.is_empty() { "Nothing yet.".to_string() } else { format!("{}.", capital(&all.join("; "))) };
         if let Some(&below) = ranks.get(i + 1) {
             let theirs = acts(below);
             let more: Vec<&str> = mine

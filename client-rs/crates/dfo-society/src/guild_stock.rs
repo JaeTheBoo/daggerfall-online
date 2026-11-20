@@ -38,7 +38,11 @@ impl GuildStock {
             owned.insert(key_of(w.get("key")), if n.is_nan() || n == 0.0 { 0.0 } else { n });
         }
         let truthy = |v: Option<&Value>| v.is_some_and(|v| JsNum::from_value(v).truthy());
-        let held = wares.iter().filter(|w| payer(w, "account") && truthy(w.get("held"))).map(|w| key_of(w.get("key"))).collect();
+        let held = wares
+            .iter()
+            .filter(|w| payer(w, "account") && truthy(w.get("held")))
+            .map(|w| key_of(w.get("key")))
+            .collect();
         self.owned = Some(owned);
         self.held = Some(held);
     }
