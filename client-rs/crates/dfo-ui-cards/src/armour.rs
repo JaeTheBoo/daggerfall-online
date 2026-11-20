@@ -71,7 +71,7 @@ pub fn compare_lines(c: &Comparison, armour_or_weapon: bool) -> Option<Vec<Line>
     } else {
         format!("Replaces {}", c.replaces.join(", "))
     };
-    let mut out = vec![Line::text(head, Ink::Title)];
+    let mut out = vec![Line::head(head)];
     let pair_of = |b: Range, a: Range| {
         vec![
             (format!("{} \u{2192} {}", range(b), range(a)), Ink::Plain),
@@ -118,7 +118,7 @@ pub fn line_compare_lines(rows: &[LineRow], lost: &[String]) -> Option<Vec<Line>
     if rows.is_empty() && lost.is_empty() {
         return None;
     }
-    let mut out = vec![Line::text(LINES_HEAD, Ink::Title)];
+    let mut out = vec![Line::head(LINES_HEAD)];
     for r in rows {
         let d = match r.delta {
             None => ("new".to_string(), Ink::Up),

@@ -1,7 +1,12 @@
 //! A sigil set's card and the pack's strip of worn sets (setCard.js). The view (`setCardView`, the stage words, the
 //! catch-up and sleep words) is the rules' (dfo-scenerules); this file lays it out in the set's own colour.
 
-use crate::card::{hex_color, Ink, Line, Pip};
+use crate::card::{draw_block, hex_color, Ink, Line, Pip, PAD};
+use dfo_ui::native::{draw_rect, Metrics};
+use dfo_ui::page::fit;
+use dfo_ui::text::{measure_text, shadow_text, Font, Label};
+use dfo_ui::Quads;
+use dfo_ui_enhanced::sheet::fold_typography;
 
 pub const SET_PLACE_WORDS: [&str; 9] =
     ["Head", "Right arm", "Left arm", "Chest", "Hands", "Legs", "Feet", "Shield", "Weapon"];
@@ -115,6 +120,98 @@ pub fn set_card_lines(v: &SetView, full: bool) -> Vec<Line> {
     out
 }
 
+/// The `.setbox` drawn as the Plus sheet dresses it (one unit for two CSS pixels, as the card kit): a bevelled frame
+/// in the set's shades, the name in capitals and the count at the right, the nine places, the stage line, then each
+/// tier as a number badge, its name in capitals, its recovery tag at the right and its words under the name. Answers
+/// the box. The face's soft gradient is drawn as its mean colour.
+#[allow(clippy::too_many_arguments)]
+pub fn draw_set_box(
+    out: &mut Quads,
+    m: Metrics,
+    font: &Font,
+    x: f64,
+    y: f64,
+    w: f64,
+    v: &SetView,
+    full: bool,
+) -> [f64; 4] {
+    let (c, hi, lo) = set_shades(&v.colour);
+    // the sheet's `.setbox[data-stage="asleep"] { filter: saturate(0.4) }`, on the set's own colours
+    let (c, hi, lo) = if v.stage < 0 { (saturate(c, 0.4), saturate(hi, 0.4), saturate(lo, 0.4)) } else { (c, hi, lo) };
+    let h = 31.0 + 16.0 * v.tiers.len() as f64;
+    let text = |out: &mut Quads, t: &str, tx: f64, ty: f64, color: [f64; 4]| {
+        shadow_text(out, font, &fold_typography(t), m, tx, ty, Label { color, shadow_offset: 0.0, ..Label::default() })
+    };
+    let right = |out: &mut Quads, t: &str, rx: f64, ty: f64, color: [f64; 4]| {
+        let tw = measure_text(&font.fnt, &fold_typography(t));
+        text(out, t, rx - tw, ty, color);
+        tw
+    };
+    draw_rect(out, m, x, y, w, h, SET_OUTLINE);
+    draw_rect(out, m, x + 0.5, y + 0.5, w - 1.0, h - 1.0, lo);
+    draw_rect(out, m, x + 0.5, y + 0.5, w - 2.0, h - 2.0, hi);
+    draw_rect(out, m, x + 1.5, y + 1.5, w - 3.0, h - 3.0, SET_FACE);
+    let (ix, iw) = (x + 6.0, w - 13.0);
+    let count = if full || v.stage < 0 {
+        format!("{}/{}", v.count, v.of)
+    } else {
+        format!("{}/{} \u{b7} {}", v.count, v.of, v.stage_name)
+    };
+    let cw = right(out, &count, ix + iw, y + 6.5, hi);
+    let name = fit(font, &v.name.to_uppercase(), iw - cw - 4.0);
+    text(out, &name, ix, y + 6.5, c);
+    let line = Line { pips: v.places.iter().map(|&on| Pip { on, ink: Ink::Rgb(c) }).collect(), ..Line::default() };
+    draw_block(out, m, font, ix, y + 14.5 - PAD, iw, &[line], None);
+    let stage = set_stage_text(v, !full);
+    if !stage.is_empty() {
+        text(out, &fit(font, &fold_typography(&stage), iw), ix, y + 21.0, STAGE);
+    }
+    for (i, t) in v.tiers.iter().enumerate() {
+        let ty = y + 27.5 + 16.0 * i as f64;
+        let ink = if t.awake { STAGE } else { TIER_DIM };
+        draw_rect(out, m, ix, ty, 7.0, 7.0, if t.awake { c } else { BADGE });
+        let at = t.at.to_string();
+        let aw = measure_text(&font.fnt, &at);
+        text(out, &at, ix + (7.0 - aw) / 2.0, ty + 0.5, STAGE);
+        let mut room = iw - 16.5;
+        if let (false, Some(r)) = (full, t.recover) {
+            let tag = format!("{r}s");
+            let tw = measure_text(&font.fnt, &tag) + 4.0;
+            let tx = ix + iw - tw;
+            for (dx, dy, dw, dh) in
+                [(0.0, 0.0, tw, 0.5), (0.0, 7.0, tw, 0.5), (0.0, 0.0, 0.5, 7.5), (tw - 0.5, 0.0, 0.5, 7.5)]
+            {
+                draw_rect(out, m, tx + dx, ty + dy, dw, dh, TAG_EDGE);
+            }
+            text(out, &tag, tx + 2.0, ty + 1.0, TAG_INK);
+            room -= tw + 2.0;
+        }
+        text(out, &fit(font, &t.name.to_uppercase(), room), ix + 16.5, ty + 1.5, ink);
+        let words = if full { &t.text } else { &t.brief };
+        text(out, &fit(font, &fold_typography(words), iw - 16.5), ix + 16.5, ty + 8.5, STAGE);
+    }
+    [x, y, w, h]
+}
+
+/// CSS `saturate(s)` on one colour (the filter's matrix).
+pub fn saturate(c: [f64; 4], s: f64) -> [f64; 4] {
+    let [r, g, b, a] = c;
+    let (lr, lg, lb) = (0.213 * (1.0 - s), 0.715 * (1.0 - s), 0.072 * (1.0 - s));
+    let k = |v: f64| v.clamp(0.0, 1.0);
+    [k((lr + s) * r + lg * g + lb * b), k(lr * r + (lg + s) * g + lb * b), k(lr * r + lg * g + (lb + s) * b), a]
+}
+
+const fn rgb(r: u8, g: u8, b: u8) -> [f64; 4] {
+    [r as f64 / 255.0, g as f64 / 255.0, b as f64 / 255.0, 1.0]
+}
+const SET_OUTLINE: [f64; 4] = rgb(6, 6, 7);
+const SET_FACE: [f64; 4] = rgb(32, 32, 27);
+const STAGE: [f64; 4] = rgb(207, 203, 193);
+const TIER_DIM: [f64; 4] = rgb(150, 146, 136);
+const BADGE: [f64; 4] = rgb(87, 84, 77);
+const TAG_EDGE: [f64; 4] = rgb(48, 50, 39);
+const TAG_INK: [f64; 4] = rgb(121, 123, 110);
+
 /// One worn set on the pack's strip: a button that picks the set's first worn piece.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WornSet {
@@ -146,6 +243,14 @@ pub fn set_strip_lines(sets: &[WornSet]) -> Vec<Line> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asleep_desaturates() {
+        // Malacath's light shade under saturate(0.4) is the JS shot's border, (208, 212, 189)
+        let (_, hi, _) = set_shades("#a4b84e");
+        let d = saturate(hi, 0.4).map(|v| (v * 255.0).round());
+        assert_eq!(&d[..3], &[208.0, 212.0, 189.0]);
+    }
 
     #[test]
     fn stage_words() {

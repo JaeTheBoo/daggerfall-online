@@ -219,7 +219,7 @@ pub fn draw_flat_map(out: &mut Quads, font: &Font, v: &FlatView, l: &FlatLayout,
     }
     for (p, (_, x, y)) in v.players.iter().zip(&l.dots) {
         let c = dot_color(p.level.as_deref());
-        draw_rect(out, m, x - 4.0, y - 4.0, 8.0, 8.0, c);
+        disc(out, *x, *y, 4.0, 0.0, c);
         let label = match &p.line {
             Some(line) => format!("{} - {line}", p.name),
             None => p.name.clone(),
@@ -228,11 +228,8 @@ pub fn draw_flat_map(out: &mut Quads, font: &Font, v: &FlatView, l: &FlatLayout,
     }
     if let (Some(b), Some((px, py))) = (v.bbox, v.me) {
         let (x, y) = (l.ox + (px - b[0] as f64) * l.k, l.oy + (py - b[1] as f64) * l.k);
-        for (dx, dy, w, h) in
-            [(-6.0, -6.0, 12.0, 2.0), (-6.0, 4.0, 12.0, 2.0), (-6.0, -6.0, 2.0, 12.0), (4.0, -6.0, 2.0, 12.0)]
-        {
-            draw_rect(out, m, x + dx, y + dy, w, h, NAME);
-        }
+        // the canvas strokes a 2 px line on radius 6: the ring 5 to 7
+        disc(out, x, y, 7.0, 5.0, NAME);
     }
     let [lx, ly, _, lh] = l.list;
     draw_rect(out, m, lx, ly, 1.0, lh, RULE);
@@ -248,6 +245,34 @@ pub fn draw_flat_map(out: &mut Quads, font: &Font, v: &FlatView, l: &FlatLayout,
     }
 }
 
+/// A filled circle (or a ring, `inner` > 0) of window-pixel radius `outer` at (cx, cy), as one rect a pixel row: a
+/// row spans the pixels whose centres fall inside. The JS canvas antialiases the edge; this draws it hard.
+fn disc(out: &mut Quads, cx: f64, cy: f64, outer: f64, inner: f64, c: [f64; 4]) {
+    let m = Metrics { s: 1.0, ox: 0.0, oy: 0.0 };
+    let half = |r: f64, dy: f64| if dy.abs() < r { (r * r - dy * dy).sqrt() } else { -1.0 };
+    for row in (cy - outer).floor() as i32..(cy + outer).ceil() as i32 {
+        let dy = row as f64 + 0.5 - cy;
+        let (o, i) = (half(outer, dy), half(inner, dy));
+        if o < 0.0 {
+            continue;
+        }
+        // pixel columns whose centres lie in [a, b)
+        let span = |a: f64, b: f64| ((a - 0.5).ceil(), (b - 0.5).ceil());
+        let mut put = |a: f64, b: f64| {
+            let (x0, x1) = span(a, b);
+            if x1 > x0 {
+                draw_rect(out, m, x0, row as f64, x1 - x0, 1.0, c);
+            }
+        };
+        if i < 0.0 {
+            put(cx - o, cx + o);
+        } else {
+            put(cx - o, cx - i);
+            put(cx + i, cx + o);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -259,5 +284,9 @@ mod tests {
         assert_eq!(&px[..4], &[74, 92, 70, 255]);
         assert_eq!(&px[4..8], &[14, 22, 34, 255]);
         assert_eq!(dot_color(Some("high")), hex_color("#e0503c", [0.0; 4]));
+        // a radius-4 disc centred on a pixel corner spans 8 pixel rows, one rect each
+        let mut q = Quads::new();
+        disc(&mut q, 10.0, 10.0, 4.0, 0.0, [1.0; 4]);
+        assert_eq!(q.len(), 8);
     }
 }

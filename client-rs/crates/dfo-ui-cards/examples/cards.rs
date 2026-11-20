@@ -10,10 +10,10 @@ use dfo_ui::msgbox::{BoxRow, MsgBoxArt};
 use dfo_ui::native::{draw_rect, native_metrics, Metrics};
 use dfo_ui::Quads;
 use dfo_ui_cards::armour::{compare_lines, Comparison, PartMove};
-use dfo_ui_cards::boxes::InputMessageBox;
-use dfo_ui_cards::card::draw_block;
+use dfo_ui_cards::boxes::{InputMessageBox, WaitWindow, YesNoBox};
+use dfo_ui_cards::card::{card_frame, draw_block, CARD_INSET, PAD};
 use dfo_ui_cards::loot_panel::{draw_loot_panel, LootFrame, LootRow};
-use dfo_ui_cards::set_card::{set_card_lines, SetView, Tier};
+use dfo_ui_cards::set_card::{draw_set_box, SetView, Tier};
 use dfo_ui_cards::staff_flat_map::{draw_flat_map, flat_layout, land_image, FlatPlayer, FlatView, Land};
 use dfo_ui_cards::transport::{Owned, TransportArt, TransportWindow};
 
@@ -22,6 +22,12 @@ const SKY: [f64; 4] = [135.0 / 255.0, 179.0 / 255.0, 235.0 / 255.0, 1.0];
 
 fn sky(out: &mut Quads) {
     draw_rect(out, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, 0.0, 0.0, W as f64, H as f64, SKY);
+}
+
+/// The Plus page behind a DOM card (the JS shot's body).
+fn page(out: &mut Quads) {
+    let c = [14.0 / 255.0, 16.0 / 255.0, 19.0 / 255.0, 1.0];
+    draw_rect(out, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, 0.0, 0.0, W as f64, H as f64, c);
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -47,6 +53,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rows = vec![BoxRow::centred("Name your horse."), BoxRow::centred("It will answer to it.")];
     InputMessageBox::new(rows, "Name : ", "Brenna").draw(&mut q, Some(&boxes), m, &s.f3);
     shots.push(("inputbox", q));
+
+    let mut q = Quads::new();
+    sky(&mut q);
+    let rows = vec!["Sell the horse for 120 gold?".to_string(), "It cannot be bought back.".to_string()];
+    YesNoBox::new(rows, false).draw(&mut q, Some(&boxes), m, &s.f3);
+    shots.push(("yesno", q));
+
+    let mut q = Quads::new();
+    sky(&mut q);
+    WaitWindow::new("Time passes...", 4.0).draw(&mut q, Some(&boxes), m, &s.f3);
+    shots.push(("wait", q));
 
     let mut q = Quads::new();
     sky(&mut q);
@@ -85,7 +102,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..Comparison::default()
     };
     let lines = compare_lines(&wear, true).ok_or("no comparison")?;
-    draw_block(&mut q, card_m, &s.f3, 160.0, 100.0, 160.0, &lines, None);
+    page(&mut q);
+    // the .card at CSS (320, 200), 320 wide; the .cmp's rule 8 CSS px under the card's padding
+    let mut frame_q = Quads::new();
+    let r = draw_block(
+        &mut frame_q,
+        card_m,
+        &s.f3,
+        160.0 + CARD_INSET,
+        100.0 + CARD_INSET + 4.0 - PAD,
+        160.0 - 2.0 * CARD_INSET,
+        &lines,
+        None,
+    );
+    card_frame(&mut q, card_m, [160.0, 100.0, 160.0, r[1] + r[3] - PAD + 4.0 + CARD_INSET - 100.0]);
+    q.extend(frame_q);
     shots.push(("armour", q));
 
     let mut q = Quads::new();
@@ -126,7 +157,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sleep: Some("sets only work online".into()),
         ..SetView::default()
     };
-    draw_block(&mut q, card_m, &s.f3, 150.0, 75.0, 180.0, &set_card_lines(&set, false), None);
+    page(&mut q);
+    // the .card at CSS (300, 150), 360 wide; the .setbox inside its padding
+    let mut box_q = Quads::new();
+    let r = draw_set_box(&mut box_q, card_m, &s.f3, 160.0, 88.0, 160.0, &set, false);
+    card_frame(&mut q, card_m, [150.0, 75.0, 180.0, r[1] + r[3] + CARD_INSET - 75.0]);
+    q.extend(box_q);
     shots.push(("set", q));
 
     let player = |id: &str, name: &str, line: &str, level: Option<&str>, px: f64, py: f64| FlatPlayer {
