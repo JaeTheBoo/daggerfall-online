@@ -3,4 +3,5 @@
 pub mod automap;
 pub mod guild;
 pub mod hud;
+pub mod quest;
 pub mod top;

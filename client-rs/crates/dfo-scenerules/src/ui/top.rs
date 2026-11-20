@@ -4,6 +4,7 @@ pub mod bank_act_ask;
 pub mod boat_marks;
 pub mod event_map_marks;
 pub mod hit_numbers;
+pub mod home_transfer_window;
 pub mod iliac_table_hud;
 pub mod lode_map_mark;
 pub mod node_marks;
