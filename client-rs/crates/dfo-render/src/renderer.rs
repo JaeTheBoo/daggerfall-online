@@ -195,12 +195,7 @@ pub struct Renderer {
 }
 
 pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
-    let src = [
-        include_str!("shaders/frame.wgsl"),
-        include_str!("shaders/fog.wgsl"),
-        body,
-    ]
-    .join("\n");
+    let src = [include_str!("shaders/frame.wgsl"), include_str!("shaders/fog.wgsl"), body].join("\n");
     device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some(label),
         source: wgpu::ShaderSource::Wgsl(src.into()),
@@ -236,10 +231,7 @@ pub(crate) fn uniform_group(
     let bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: None,
         layout,
-        entries: &[wgpu::BindGroupEntry {
-            binding: 0,
-            resource: buf.as_entire_binding(),
-        }],
+        entries: &[wgpu::BindGroupEntry { binding: 0, resource: buf.as_entire_binding() }],
     });
     (buf, bg)
 }
@@ -255,11 +247,7 @@ pub(crate) struct PipeDesc<'a> {
     pub(crate) blend: Option<wgpu::BlendState>,
 }
 
-pub(crate) fn pipeline(
-    device: &wgpu::Device,
-    format: wgpu::TextureFormat,
-    d: PipeDesc,
-) -> wgpu::RenderPipeline {
+pub(crate) fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat, d: PipeDesc) -> wgpu::RenderPipeline {
     let layouts: Vec<Option<&wgpu::BindGroupLayout>> = d.layouts.iter().map(|l| Some(*l)).collect();
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some(d.label),
@@ -293,11 +281,7 @@ pub(crate) fn pipeline(
             module: d.module,
             entry_point: Some("fs_main"),
             compilation_options: Default::default(),
-            targets: &[Some(wgpu::ColorTargetState {
-                format,
-                blend: d.blend,
-                write_mask: wgpu::ColorWrites::ALL,
-            })],
+            targets: &[Some(wgpu::ColorTargetState { format, blend: d.blend, write_mask: wgpu::ColorWrites::ALL })],
         }),
         multiview_mask: None,
         cache: None,
@@ -314,8 +298,7 @@ impl Renderer {
         let sky_layout = sky_layout(device);
         let textures = TextureStore::new(device, &gpu.queue);
         let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default());
-        let (frame_buf, frame_bg) =
-            uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
+        let (frame_buf, frame_bg) = uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
 
         let world_mod = shader(device, "world", include_str!("shaders/world.wgsl"));
         let world = pipeline(
@@ -436,8 +419,7 @@ impl Renderer {
         rgba: &[u8],
         emission: Option<&[u8]>,
     ) {
-        self.textures
-            .insert(gpu, key, width, height, rgba, emission);
+        self.textures.insert(gpu, key, width, height, rgba, emission);
     }
 
     pub fn has_texture(&self, key: TexKey) -> bool {
@@ -490,25 +472,12 @@ impl Renderer {
             verts.extend_from_slice(&mesh.uvs[i * 2..i * 2 + 2]);
         }
         let device = &gpu.device;
-        let (_, model) =
-            uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&mesh.model));
+        let (_, model) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&mesh.model));
         self.meshes.push(GpuMesh {
-            vbuf: buffer(
-                device,
-                bytemuck::cast_slice(&verts),
-                wgpu::BufferUsages::VERTEX,
-            ),
-            ibuf: buffer(
-                device,
-                bytemuck::cast_slice(&mesh.indices),
-                wgpu::BufferUsages::INDEX,
-            ),
+            vbuf: buffer(device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX),
+            ibuf: buffer(device, bytemuck::cast_slice(&mesh.indices), wgpu::BufferUsages::INDEX),
             model,
-            draws: mesh
-                .draws
-                .iter()
-                .map(|d| (d.first_index..d.first_index + d.index_count, d.texture))
-                .collect(),
+            draws: mesh.draws.iter().map(|d| (d.first_index..d.first_index + d.index_count, d.texture)).collect(),
         });
         Ok(())
     }
@@ -556,12 +525,7 @@ impl Renderer {
         self.water.set_frame(&gpu.queue, frame);
     }
 
-    fn upload_batch(
-        &self,
-        gpu: &Gpu,
-        batch: &BillboardBatch,
-        blend: Option<FlatBlend>,
-    ) -> Option<GpuBatch> {
+    fn upload_batch(&self, gpu: &Gpu, batch: &BillboardBatch, blend: Option<FlatBlend>) -> Option<GpuBatch> {
         if batch.bases.is_empty() {
             return None;
         }
@@ -584,12 +548,9 @@ impl Renderer {
         // billboard.wgsl's Batch: the size, uSpectral, uConceal.
         let (spectral, conceal) = match blend {
             Some(FlatBlend::Spectral) => (1.0, [0.0; 4]),
-            Some(FlatBlend::Conceal {
-                mode,
-                opacity,
-                seconds,
-                phase,
-            }) => (0.0, [mode as i32 as f32, opacity, seconds, phase]),
+            Some(FlatBlend::Conceal { mode, opacity, seconds, phase }) => {
+                (0.0, [mode as i32 as f32, opacity, seconds, phase])
+            }
             None => (0.0, [0.0; 4]),
         };
         #[rustfmt::skip]
@@ -600,16 +561,8 @@ impl Renderer {
         ];
         let (_, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&block));
         Some(GpuBatch {
-            vbuf: buffer(
-                device,
-                bytemuck::cast_slice(&verts),
-                wgpu::BufferUsages::VERTEX,
-            ),
-            ibuf: buffer(
-                device,
-                bytemuck::cast_slice(&idx),
-                wgpu::BufferUsages::INDEX,
-            ),
+            vbuf: buffer(device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX),
+            ibuf: buffer(device, bytemuck::cast_slice(&idx), wgpu::BufferUsages::INDEX),
             index_count: idx.len() as u32,
             size,
             texture: batch.texture,
@@ -631,11 +584,7 @@ impl Renderer {
         if !matches!(self.depth, Some((_, w, h)) if w == width && h == height) {
             let tex = device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("depth"),
-                size: wgpu::Extent3d {
-                    width,
-                    height,
-                    depth_or_array_layers: 1,
-                },
+                size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
                 mip_level_count: 1,
                 sample_count: 1,
                 dimension: wgpu::TextureDimension::D2,
@@ -645,19 +594,14 @@ impl Renderer {
             });
             self.depth = Some((tex.create_view(&Default::default()), width, height));
         }
-        gpu.queue.write_buffer(
-            &self.frame_buf,
-            0,
-            bytemuck::bytes_of(&FrameUniform::new(cam, light)),
-        );
+        gpu.queue.write_buffer(&self.frame_buf, 0, bytemuck::bytes_of(&FrameUniform::new(cam, light)));
         #[rustfmt::skip]
         let sky: [f32; 12] = [
             self.sky_fill[0], self.sky_fill[1], self.sky_fill[2], light.sky_fog_mix,
             cam.yaw, cam.pitch, (cam.fov_y_rad / 2.0).tan(), cam.aspect,
             self.sky_span, 0.0, 0.0, 0.0,
         ];
-        gpu.queue
-            .write_buffer(&self.sky_buf, 0, bytemuck::cast_slice(&sky));
+        gpu.queue.write_buffer(&self.sky_buf, 0, bytemuck::cast_slice(&sky));
         self.fx.prepare(gpu, &self.textures, width, height);
 
         let mut enc = device.create_command_encoder(&Default::default());
@@ -681,10 +625,7 @@ impl Renderer {
                 })],
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                     view: &self.depth.as_ref().expect("made above").0,
-                    depth_ops: Some(wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(1.0),
-                        store: wgpu::StoreOp::Store,
-                    }),
+                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store }),
                     stencil_ops: None,
                 }),
                 timestamp_writes: None,
@@ -719,11 +660,7 @@ impl Renderer {
             }
             if !self.blended.is_empty() {
                 // Back to front, so a translucent foe behind another shows through it.
-                let d2 = |b: &GpuBatch| {
-                    (0..3)
-                        .map(|k| (b.centre[k] - cam.eye[k]).powi(2))
-                        .sum::<f32>()
-                };
+                let d2 = |b: &GpuBatch| (0..3).map(|k| (b.centre[k] - cam.eye[k]).powi(2)).sum::<f32>();
                 let mut order: Vec<&GpuBatch> = self.blended.iter().collect();
                 order.sort_by(|a, b| d2(b).total_cmp(&d2(a)));
                 pass.set_pipeline(&self.flats_blended);
@@ -743,20 +680,9 @@ impl Renderer {
     }
 
     /// Draw one frame offscreen and read it back: RGBA8, rows top-down (PNG order; GL's readPixels is bottom-up).
-    pub fn render_to_rgba(
-        &mut self,
-        gpu: &Gpu,
-        width: u32,
-        height: u32,
-        cam: &Camera,
-        light: &Lighting,
-    ) -> Vec<u8> {
+    pub fn render_to_rgba(&mut self, gpu: &Gpu, width: u32, height: u32, cam: &Camera, light: &Lighting) -> Vec<u8> {
         let device = &gpu.device;
-        let size = wgpu::Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        };
+        let size = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
         let tex = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("offscreen"),
             size,
@@ -767,17 +693,9 @@ impl Renderer {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
         });
-        self.render(
-            gpu,
-            &tex.create_view(&Default::default()),
-            width,
-            height,
-            cam,
-            light,
-        );
+        self.render(gpu, &tex.create_view(&Default::default()), width, height, cam, light);
         let row = width * 4;
-        let padded =
-            row.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+        let padded = row.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let buf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("readback"),
             size: (padded * height) as u64,
@@ -800,12 +718,7 @@ impl Renderer {
         gpu.queue.submit([enc.finish()]);
         let slice = buf.slice(..);
         slice.map_async(wgpu::MapMode::Read, |r| r.expect("readback map"));
-        device
-            .poll(wgpu::PollType::Wait {
-                submission_index: None,
-                timeout: None,
-            })
-            .expect("device poll");
+        device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None }).expect("device poll");
         let data = slice.get_mapped_range().expect("readback range");
         let mut out = Vec::with_capacity((row * height) as usize);
         for r in 0..height {
@@ -817,11 +730,7 @@ impl Renderer {
 }
 
 pub(crate) fn buffer(device: &wgpu::Device, contents: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
-    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: None,
-        contents,
-        usage,
-    })
+    device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: None, contents, usage })
 }
 
 fn sky_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
@@ -877,18 +786,9 @@ fn sky_bind_group(
         label: Some("sky"),
         layout,
         entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::TextureView(&view),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: wgpu::BindingResource::Sampler(&sampler),
-            },
-            wgpu::BindGroupEntry {
-                binding: 2,
-                resource: buf.as_entire_binding(),
-            },
+            wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&sampler) },
+            wgpu::BindGroupEntry { binding: 2, resource: buf.as_entire_binding() },
         ],
     })
 }

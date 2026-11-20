@@ -18,8 +18,7 @@ use dfo_assets::snd::{SndFile, SAMPLE_RATE};
 use crate::dynamics::Compressor;
 use crate::head::Head;
 use crate::mix::{
-    distance_gain, limit_amplitude, pcm8_to_f32, voice_room, Rolloff, VoiceLevel, REAL_VOICES,
-    VOICE_FADE_S,
+    distance_gain, limit_amplitude, pcm8_to_f32, voice_room, Rolloff, VoiceLevel, REAL_VOICES, VOICE_FADE_S,
 };
 use crate::music::MusicService;
 use crate::packs::{decode_audio, sound_entry, SOUND_REPLACEMENTS, SOUND_SWITCHES};
@@ -36,12 +35,7 @@ pub struct SoundBank {
 impl SoundBank {
     pub fn from_snd(snd: &SndFile) -> Self {
         let clips = (0..snd.count())
-            .map(|i| {
-                snd.sound(i).map_or_else(
-                    || Arc::from(Vec::new()),
-                    |s| Arc::from(pcm8_to_f32(s.wave_data)),
-                )
-            })
+            .map(|i| snd.sound(i).map_or_else(|| Arc::from(Vec::new()), |s| Arc::from(pcm8_to_f32(s.wave_data))))
             .collect();
         Self {
             clips,
@@ -63,8 +57,7 @@ impl SoundBank {
             let index = SOUND_REPLACEMENTS.iter().find(|r| r.1 == clip).unwrap().0;
             // shortcut: a stereo file plays as mono (a voice is one channel); keep its channels if a flat stereo bed needs them
             if let Some(d) = decode_audio(bytes, Some("wav")) {
-                self.replacements
-                    .insert(index, (Arc::from(d.mono()), d.sample_rate));
+                self.replacements.insert(index, (Arc::from(d.mono()), d.sample_rate));
             }
         }
         covered.len()
@@ -116,11 +109,7 @@ pub struct Play3d {
 
 impl Default for Play3d {
     fn default() -> Self {
-        Self {
-            rolloff: Rolloff::default(),
-            pitch: 1.0,
-            far: false,
-        }
+        Self { rolloff: Rolloff::default(), pitch: 1.0, far: false }
     }
 }
 
@@ -208,24 +197,12 @@ impl AudioEngine {
     /// `sample_rate`, played flat from `at` at `volume`, resampled linearly. A start already past plays at once, as a
     /// late `start(when)` does. It goes to the output after the limiter, past the SoundVolume master and the reverb, as
     /// the JS's VID sources go straight to the speakers; `volume` carries the setting.
-    pub fn schedule_clip(
-        &mut self,
-        samples: impl Into<Arc<[f32]>>,
-        sample_rate: f64,
-        at: f64,
-        volume: f64,
-    ) {
+    pub fn schedule_clip(&mut self, samples: impl Into<Arc<[f32]>>, sample_rate: f64, at: f64, volume: f64) {
         // a rate that cannot advance would hold the clip pending for good
         if !(sample_rate > 0.0 && sample_rate.is_finite() && at.is_finite()) {
             return;
         }
-        self.clips.push(Scheduled {
-            samples: samples.into(),
-            rate: sample_rate,
-            at,
-            volume,
-            pos: 0.0,
-        });
+        self.clips.push(Scheduled { samples: samples.into(), rate: sample_rate, at, volume, pos: 0.0 });
     }
     /// Scheduled clips not yet played to their end.
     pub fn pending_clips(&self) -> usize {
@@ -261,12 +238,7 @@ impl AudioEngine {
     /// `scaled`: every one-shot made inside `f` plays at `gain` times its volume; scopes nest by multiplying.
     pub fn scaled<R>(&mut self, gain: f64, f: impl FnOnce(&mut Self) -> R) -> R {
         let was = self.scale;
-        self.scale = was
-            * if gain.is_finite() && gain >= 0.0 {
-                gain
-            } else {
-                1.0
-            };
+        self.scale = was * if gain.is_finite() && gain >= 0.0 { gain } else { 1.0 };
         let r = f(self);
         self.scale = was;
         r
@@ -296,13 +268,7 @@ impl AudioEngine {
         if !self.voice_take(level, false) {
             return None;
         }
-        let far = o.far.then(|| {
-            [
-                pos[0] - self.ear[0],
-                pos[1] - self.ear[1],
-                pos[2] - self.ear[2],
-            ]
-        });
+        let far = o.far.then(|| [pos[0] - self.ear[0], pos[1] - self.ear[1], pos[2] - self.ear[2]]);
         Some(self.push(clip, gain, o.pitch, Some(pos), far, o.rolloff, level))
     }
 
@@ -313,13 +279,7 @@ impl AudioEngine {
     }
 
     /// `loop3d`: a looping positional source; `Rolloff::LOOP` is the JS default (a torch).
-    pub fn loop_3d(
-        &mut self,
-        index: usize,
-        pos: [f64; 3],
-        volume: f64,
-        rolloff: Rolloff,
-    ) -> Option<LoopId> {
+    pub fn loop_3d(&mut self, index: usize, pos: [f64; 3], volume: f64, rolloff: Rolloff) -> Option<LoopId> {
         let clip = self.bank.as_ref()?.voice_clip(index)?;
         let id = LoopId(self.next_loop);
         self.next_loop += 1;
@@ -365,10 +325,7 @@ impl AudioEngine {
             .collect();
         let levels: Vec<VoiceLevel> = live
             .iter()
-            .map(|&i| VoiceLevel {
-                level: self.voices[i].level,
-                flat: self.voices[i].pos.is_none(),
-            })
+            .map(|&i| VoiceLevel { level: self.voices[i].level, flat: self.voices[i].pos.is_none() })
             .collect();
         let (play, steal) = voice_room(&levels, level, REAL_VOICES, flat);
         if let Some(s) = steal {
@@ -445,10 +402,8 @@ impl AudioEngine {
                 } else {
                     0.0
                 };
-                let s = (v.clip[i] as f64 * (1.0 - x) + next as f64 * x)
-                    * v.gain
-                    * self.sound_volume
-                    * fade_at(v.fade, t);
+                let s =
+                    (v.clip[i] as f64 * (1.0 - x) + next as f64 * x) * v.gain * self.sound_volume * fade_at(v.fade, t);
                 let (l, r) = match v.head.as_mut() {
                     Some(h) => h.process(s * d, (k + 1) as f64 / frames),
                     None => (s, s),
@@ -462,38 +417,23 @@ impl AudioEngine {
         self.now = t0 + (n / 2) as f64 * dt;
         let now = self.now;
         self.voices.retain(|v| {
-            let ended = if v.looped.is_some() {
-                false
-            } else {
-                v.at >= v.clip.len() as f64
-            };
+            let ended = if v.looped.is_some() { false } else { v.at >= v.clip.len() as f64 };
             !ended && v.fade.is_none_or(|(_, to)| to > now)
         });
         self.music.render(&mut self.mu);
         let wet = self.reverb.active();
-        for (k, ((o, fx), mu)) in out
-            .chunks_exact_mut(2)
-            .zip(self.fx.chunks_exact(2))
-            .zip(self.mu.chunks_exact(2))
-            .enumerate()
+        for (k, ((o, fx), mu)) in
+            out.chunks_exact_mut(2).zip(self.fx.chunks_exact(2)).zip(self.mu.chunks_exact(2)).enumerate()
         {
             let (l, r) = (fx[0] + mu[0], fx[1] + mu[1]);
-            let (wl, wr) = if wet {
-                self.reverb.process(l, r, t0 + k as f64 * dt)
-            } else {
-                (0.0, 0.0)
-            };
+            let (wl, wr) = if wet { self.reverb.process(l, r, t0 + k as f64 * dt) } else { (0.0, 0.0) };
             let (cl, cr) = self.compressor.process(l + wl, r + wr);
             o[0] = limit_amplitude(cl as f64) as f32;
             o[1] = limit_amplitude(cr as f64) as f32;
         }
         for c in &mut self.clips {
             let step = c.rate / self.sample_rate;
-            let first = if c.pos == 0.0 {
-                ((c.at - t0) * self.sample_rate).ceil().max(0.0) as usize
-            } else {
-                0
-            };
+            let first = if c.pos == 0.0 { ((c.at - t0) * self.sample_rate).ceil().max(0.0) as usize } else { 0 };
             for frame in out.chunks_exact_mut(2).skip(first) {
                 let i = c.pos as usize;
                 let Some(&a) = c.samples.get(i) else { break };
@@ -530,9 +470,8 @@ mod tests {
 
     /// A bank of made clips (no game data): every record is a 3 kHz tone of 0.2 s at 11025 Hz.
     fn bank() -> SoundBank {
-        let tone: Arc<[f32]> = (0..2205)
-            .map(|i| (i as f32 * 3000.0 * std::f32::consts::TAU / 11025.0).sin() * 0.5)
-            .collect();
+        let tone: Arc<[f32]> =
+            (0..2205).map(|i| (i as f32 * 3000.0 * std::f32::consts::TAU / 11025.0).sin() * 0.5).collect();
         SoundBank {
             clips: vec![Arc::clone(&tone); 120],
             ids: (0..120).map(Some).collect(),
@@ -557,9 +496,7 @@ mod tests {
     }
 
     fn energy(s: &[f32]) -> (f64, f64) {
-        s.chunks_exact(2).fold((0.0, 0.0), |(l, r), f| {
-            (l + (f[0] as f64).powi(2), r + (f[1] as f64).powi(2))
-        })
+        s.chunks_exact(2).fold((0.0, 0.0), |(l, r), f| (l + (f[0] as f64).powi(2), r + (f[1] as f64).powi(2)))
     }
 
     #[test]
@@ -603,11 +540,7 @@ mod tests {
             e.play_3d(3, pos, 1.0, Play3d::default()).unwrap();
             energy(&run(&mut e, 0.3))
         };
-        let (ahead, behind, right) = (
-            at([0.0, 0.0, 2.0]),
-            at([0.0, 0.0, -2.0]),
-            at([2.0, 0.0, 0.0]),
-        );
+        let (ahead, behind, right) = (at([0.0, 0.0, 2.0]), at([0.0, 0.0, -2.0]), at([2.0, 0.0, 0.0]));
         assert!((ahead.0 - ahead.1).abs() < 1e-9 * ahead.0);
         assert!(behind.0 < 0.9 * ahead.0, "{ahead:?} {behind:?}");
         assert!(right.1 > 2.0 * right.0, "{right:?}");
@@ -620,30 +553,17 @@ mod tests {
         assert!((classic - 0.2).abs() < 1e-9);
         let crickets = wav(&[vec![0.25; 44100]], 44100);
         let bank = e.bank.as_mut().unwrap();
-        let files = vec![
-            ("Sound/AmbientCrickets.wav".to_string(), crickets),
-            ("readme.txt".to_string(), vec![1]),
-        ];
-        let files = files
-            .into_iter()
-            .chain([("b/AmbientCrickets.WAV".to_string(), vec![0])])
-            .collect();
+        let files = vec![("Sound/AmbientCrickets.wav".to_string(), crickets), ("readme.txt".to_string(), vec![1])];
+        let files = files.into_iter().chain([("b/AmbientCrickets.WAV".to_string(), vec![0])]).collect();
         assert_eq!(bank.set_replacements(files), 1, "clips covered, not files");
         assert_eq!(e.play_one_shot(6, 1.0, 1.0), Some(1.0));
-        assert_eq!(
-            e.play_one_shot(7, 1.0, 1.0),
-            Some(classic),
-            "other clips stay classic"
-        );
+        assert_eq!(e.play_one_shot(7, 1.0, 1.0), Some(classic), "other clips stay classic");
         let bank = e.bank.as_mut().unwrap();
         assert!(bank.set_sound_switch("nightCrickets", false));
         assert!(!bank.set_sound_switch("unknown", false));
         assert_eq!(e.play_one_shot(6, 1.0, 1.0), None);
         assert!(e.loop_3d(6, [0.0; 3], 1.0, Rolloff::LOOP).is_none());
-        e.bank
-            .as_mut()
-            .unwrap()
-            .set_sound_switch("nightCrickets", true);
+        e.bank.as_mut().unwrap().set_sound_switch("nightCrickets", true);
         assert_eq!(e.play_one_shot(6, 1.0, 1.0), Some(1.0));
     }
 

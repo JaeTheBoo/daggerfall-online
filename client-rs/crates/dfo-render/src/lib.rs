@@ -22,8 +22,8 @@ pub use fx::{spell_flat, FxFrame, SpellFlat};
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
 pub use renderer::{Fog, Lighting, PointLight, Renderer};
 pub use scene::{
-    BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, MeshData, MeshDraw, PuddleMask,
-    SceneData, ScenePasses, WaterFrame, WaterSheet, IDENTITY,
+    BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, MeshData, MeshDraw, PuddleMask, SceneData, ScenePasses,
+    WaterFrame, WaterSheet, IDENTITY,
 };
 pub use sky::{NetRandom, SkyPanorama};
 pub use textures::TexKey;

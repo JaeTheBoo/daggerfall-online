@@ -3,8 +3,7 @@
 //! convertTile. A tile byte is [flip 128 | rotate 64 | record 0..55], the RMB layout.
 
 use crate::sampler::{
-    octave_noise, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_BEACH_ELEVATION,
-    SCALED_OCEAN_ELEVATION,
+    octave_noise, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_BEACH_ELEVATION, SCALED_OCEAN_ELEVATION,
 };
 
 pub const WORLD_MAP_TILE_DIM: usize = 128;
@@ -42,15 +41,7 @@ fn make_lookup(index: u8, rotate: bool, flip: bool) -> u8 {
     index + if rotate { 64 } else { 0 } + if flip { 128 } else { 0 }
 }
 
-fn add_lookup_range(
-    t: &mut [u8; 64],
-    base_start: u8,
-    base_end: u8,
-    shape: u8,
-    saddle: u8,
-    reverse: bool,
-    o: usize,
-) {
+fn add_lookup_range(t: &mut [u8; 64], base_start: u8, base_end: u8, shape: u8, saddle: u8, reverse: bool, o: usize) {
     let m = make_lookup;
     let row = if reverse {
         [
@@ -115,8 +106,7 @@ fn tile_data_at(height: f32, x: usize, y: usize, px: i32, py: i32) -> u8 {
     }
     let latitude = px as i64 * WORLD_MAP_TILE_DIM as i64 + x as i64;
     let longitude = MAX_WORLD_TILE_COORD_Z - py as i64 * WORLD_MAP_TILE_DIM as i64 + y as i64;
-    let weight =
-        octave_noise(latitude as f64, longitude as f64, 0.05, 0.9, 0.4, 3, SEED).clamp(-1.0, 1.0);
+    let weight = octave_noise(latitude as f64, longitude as f64, 0.05, 0.9, 0.4, 3, SEED).clamp(-1.0, 1.0);
     if weight < 0.5 {
         DIRT
     } else if weight > 0.95 {
@@ -148,12 +138,7 @@ pub fn assign_tiles(tile_data: &[u8], tilemap: &mut [u8]) {
             continue;
         }
         let i = index % t + index / t * td;
-        let (b0, b1, b2, b3) = (
-            tile_data[i],
-            tile_data[i + 1],
-            tile_data[i + td],
-            tile_data[i + td + 1],
-        );
+        let (b0, b1, b2, b3) = (tile_data[i], tile_data[i + 1], tile_data[i + td], tile_data[i + td + 1]);
         let shape = (b0 & 1) | (b1 & 1) << 1 | (b2 & 1) << 2 | (b3 & 1) << 3;
         let ring = (b0 as usize + b1 as usize + b2 as usize + b3 as usize) >> 2;
         *tile = table[shape as usize | ring << 4];
@@ -175,10 +160,7 @@ mod tests {
     #[test]
     fn lookup_ends_are_whole_classes() {
         let t = lookup_table();
-        assert_eq!(
-            (t[0], t[15], t[16], t[31], t[47], t[63]),
-            (0, 1, 2, 1, 3, 3)
-        );
+        assert_eq!((t[0], t[15], t[16], t[31], t[47], t[63]), (0, 1, 2, 1, 3, 3));
         assert!(t.iter().all(|&b| b & 63 < 56));
     }
 

@@ -106,7 +106,9 @@ impl HudArt {
         let mut one = |name: &str| -> Result<Art, String> {
             let bytes = read(name).ok_or_else(|| format!("{name} is missing"))?;
             let img = ImgFile::load(&bytes, name, Some(palette.clone())).map_err(|e| format!("{name}: {e}"))?;
-            let pic = img_rgba(&img).filter(|p| p.width > 0 && p.height > 0).ok_or_else(|| format!("{name} has no picture"))?;
+            let pic = img_rgba(&img)
+                .filter(|p| p.width > 0 && p.height > 0)
+                .ok_or_else(|| format!("{name} has no picture"))?;
             let tex = ui.upload(gpu, pic.width, pic.height, &pic.rgba);
             Ok(Art { tex, w: pic.width as f64, h: pic.height as f64 })
         };
@@ -130,14 +132,24 @@ pub fn draw_hud(out: &mut Quads, art: &HudArt, state: &dyn HudState, width: f64,
     let s = hud_scale(width, height);
     let bottom = height - HUD_BORDER;
     let mut x = HUD_BORDER;
-    for (img, (cur, max)) in [(art.health, state.health()), (art.fatigue, state.fatigue()), (art.magicka, state.magicka())] {
+    for (img, (cur, max)) in
+        [(art.health, state.health()), (art.fatigue, state.fatigue()), (art.magicka, state.magicka())]
+    {
         let (rw, rh) = (img.w * s, img.h * s);
         let a = cur / max;
         let a = if a.is_nan() { 0.0 } else { a.clamp(0.0, 1.0) };
         if a > 0.0 {
             // VerticalProgress rounds the drawn height to whole window pixels; the source window is not rounded
             let h = mathf_round(rh * a);
-            out.push(Quad { tex: Some(img.tex), x, y: bottom - h, w: rw, h, uv: [0.0, 1.0 - a, 1.0, 1.0], color: crate::WHITE });
+            out.push(Quad {
+                tex: Some(img.tex),
+                x,
+                y: bottom - h,
+                w: rw,
+                h,
+                uv: [0.0, 1.0 - a, 1.0, 1.0],
+                color: crate::WHITE,
+            });
         }
         x += HUD_BAR_STRIDE * s;
     }
@@ -299,7 +311,10 @@ mod tests {
         assert_eq!(q[0].uv, [0.0, 0.5, 1.0, 1.0]);
         // the strip inset 2 px in the flush corner box, scrolled 64 texels (a quarter of 258), then the box
         let (strip, box_) = (q[1], q[2]);
-        assert_eq!((strip.tex, strip.x, strip.y, strip.w, strip.h), (Some(TexId(4)), 960.0 - 207.0 + 6.0, 600.0 - 51.0 + 6.0, 207.0 - 12.0, 39.0));
+        assert_eq!(
+            (strip.tex, strip.x, strip.y, strip.w, strip.h),
+            (Some(TexId(4)), 960.0 - 207.0 + 6.0, 600.0 - 51.0 + 6.0, 207.0 - 12.0, 39.0)
+        );
         assert_eq!(strip.uv, [64.0 / 322.0, 0.0, 128.0 / 322.0, 1.0]);
         assert_eq!((box_.tex, box_.x, box_.y, box_.w, box_.h), (Some(TexId(5)), 753.0, 549.0, 207.0, 51.0));
         // the crosshair: two solid arms 12 px each way, 3 px thick, about the centre

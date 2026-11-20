@@ -29,7 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let out = std::env::args().nth(1).ok_or("usage: hud <out.png>")?;
     let arena2 = dfo_assets::arena2_path().ok_or("no ARENA2 (sh tools/fetch-data.sh, or set ARENA2_PATH)")?;
     let read = |name: &str| -> Option<Vec<u8>> {
-        let hit = std::fs::read_dir(&arena2).ok()?.flatten().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name))?;
+        let hit = std::fs::read_dir(&arena2)
+            .ok()?
+            .flatten()
+            .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name))?;
         std::fs::read(hit.path()).ok()
     };
     let (w, h) = (960u32, 600u32);
@@ -48,7 +51,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let target = offscreen_target(&gpu, w, h);
     let view = target.create_view(&Default::default());
-    Renderer::new(&gpu, OFFSCREEN_FORMAT).render(&gpu, &view, w, h, &Camera::new(w as f32 / h as f32), &Lighting::default());
+    Renderer::new(&gpu, OFFSCREEN_FORMAT).render(
+        &gpu,
+        &view,
+        w,
+        h,
+        &Camera::new(w as f32 / h as f32),
+        &Lighting::default(),
+    );
     let mut quads = Quads::new();
     draw_hud(&mut quads, &art, &Sample, w as f64, h as f64);
     popup.draw(&mut quads, w as f64, h as f64, &font);

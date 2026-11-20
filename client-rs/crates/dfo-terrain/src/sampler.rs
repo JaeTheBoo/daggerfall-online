@@ -20,19 +20,17 @@ pub const SCALED_OCEAN_ELEVATION: f64 = (3.4f32 * 8.0) as f64;
 pub const SCALED_BEACH_ELEVATION: f64 = (5.0f32 * 8.0) as f64;
 
 const PERM: [u8; 256] = [
-    151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69,
-    142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148, 247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219,
-    203, 117, 35, 11, 32, 57, 177, 33, 88, 237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175,
-    74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83, 111, 229, 122, 60, 211, 133, 230,
-    220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54, 65, 25, 63, 161, 1, 216, 80, 73, 209, 76,
-    132, 187, 208, 89, 18, 169, 200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173,
-    186, 3, 64, 52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212, 207, 206,
-    59, 227, 47, 16, 58, 17, 182, 189, 28, 42, 223, 183, 170, 213, 119, 248, 152, 2, 44, 154, 163,
-    70, 221, 153, 101, 155, 167, 43, 172, 9, 129, 22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232,
-    178, 185, 112, 104, 218, 246, 97, 228, 251, 34, 242, 193, 238, 210, 144, 12, 191, 179, 162,
-    241, 81, 51, 145, 235, 249, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157, 184, 84, 204,
-    176, 115, 121, 50, 45, 127, 4, 150, 254, 138, 236, 205, 93, 222, 114, 67, 29, 24, 72, 243, 141,
-    128, 195, 78, 66, 215, 61, 156, 180,
+    151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240,
+    21, 10, 23, 190, 6, 148, 247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32, 57, 177, 33, 88,
+    237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175, 74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83,
+    111, 229, 122, 60, 211, 133, 230, 220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54, 65, 25, 63, 161, 1, 216,
+    80, 73, 209, 76, 132, 187, 208, 89, 18, 169, 200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173, 186,
+    3, 64, 52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212, 207, 206, 59, 227, 47, 16, 58, 17,
+    182, 189, 28, 42, 223, 183, 170, 213, 119, 248, 152, 2, 44, 154, 163, 70, 221, 153, 101, 155, 167, 43, 172, 9, 129,
+    22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232, 178, 185, 112, 104, 218, 246, 97, 228, 251, 34, 242, 193, 238,
+    210, 144, 12, 191, 179, 162, 241, 81, 51, 145, 235, 249, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157, 184,
+    84, 204, 176, 115, 121, 50, 45, 127, 4, 150, 254, 138, 236, 205, 93, 222, 114, 67, 29, 24, 72, 243, 141, 128, 195,
+    78, 66, 215, 61, 156, 180,
 ];
 
 fn p(i: usize) -> usize {
@@ -73,11 +71,7 @@ pub fn perlin_noise(x: f64, y: f64) -> f64 {
     let n = lerp(
         v,
         lerp(u, grad(p(a), x, y), grad(p(b), x - 1.0, y)),
-        lerp(
-            u,
-            grad(p(a + 1), x, y - 1.0),
-            grad(p(b + 1), x - 1.0, y - 1.0),
-        ),
+        lerp(u, grad(p(a + 1), x, y - 1.0), grad(p(b + 1), x - 1.0, y - 1.0)),
     );
     (n + 1.0) / 2.0
 }
@@ -120,12 +114,7 @@ pub struct Kernel {
 
 impl Kernel {
     pub fn new(ground: &impl HeightSource, px: i32, py: i32) -> Kernel {
-        Kernel {
-            shm: ground.small_window(px - 2, py - 2, 4),
-            lhm: ground.large_window(px - 1, py, 3),
-            px,
-            py,
-        }
+        Kernel { shm: ground.small_window(px - 2, py - 2, 4), lhm: ground.large_window(px - 1, py, 3), px, py }
     }
 
     fn shm(&self, r: usize, c: usize) -> f64 {
@@ -139,15 +128,7 @@ impl Kernel {
     fn base(&self, x: f64, y: f64) -> f64 {
         let span = (HEIGHTMAP_DIMENSION - 1) as f64;
         let (fx, fy) = (x / span, y / span);
-        let row = |c| {
-            cubic(
-                self.shm(0, c),
-                self.shm(1, c),
-                self.shm(2, c),
-                self.shm(3, c),
-                fx,
-            )
-        };
+        let row = |c| cubic(self.shm(0, c), self.shm(1, c), self.shm(2, c), self.shm(3, c), fx);
         cubic(row(3), row(2), row(1), row(0), fy)
     }
 
@@ -191,10 +172,7 @@ impl Kernel {
 pub fn generate_samples(ground: &impl HeightSource, px: i32, py: i32) -> Vec<f32> {
     let k = Kernel::new(ground, px, py);
     let d = HEIGHTMAP_DIMENSION as i32;
-    (0..d)
-        .flat_map(|x| (0..d).map(move |y| (x, y)))
-        .map(|(x, y)| k.sample(x, y) as f32)
-        .collect()
+    (0..d).flat_map(|x| (0..d).map(move |y| (x, y))).map(|(x, y)| k.sample(x, y) as f32).collect()
 }
 
 /// ghostSampler: a coordinate past the pixel's edge answered by the neighbour's kernel (map Y runs south, so y < 0
@@ -208,12 +186,7 @@ pub struct Ghost<'a, G: HeightSource> {
 
 impl<'a, G: HeightSource> Ghost<'a, G> {
     pub fn new(ground: &'a G, px: i32, py: i32) -> Self {
-        Ghost {
-            ground,
-            px,
-            py,
-            kernels: Vec::new(),
-        }
+        Ghost { ground, px, py, kernels: Vec::new() }
     }
 
     pub fn sample(&mut self, mut x: i32, mut y: i32) -> f64 {
@@ -236,10 +209,7 @@ impl<'a, G: HeightSource> Ghost<'a, G> {
         let i = match self.kernels.iter().position(|(k, _)| *k == (dx, dy)) {
             Some(i) => i,
             None => {
-                self.kernels.push((
-                    (dx, dy),
-                    Kernel::new(self.ground, self.px + dx, self.py + dy),
-                ));
+                self.kernels.push(((dx, dy), Kernel::new(self.ground, self.px + dx, self.py + dy)));
                 self.kernels.len() - 1
             }
         };

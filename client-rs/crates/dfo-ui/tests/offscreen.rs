@@ -54,7 +54,10 @@ fn quads_draw_with_the_classic_art_law() {
     let grey = px(&img, 2, 6);
     assert!(grey[0] == 200 && grey[1].abs_diff(100) <= 1 && grey[2] == 200, "tinted grey: {grey:?}");
     let half = px(&img, 20, 4);
-    assert!(half[0].abs_diff(128) <= 1 && half[1].abs_diff(128) <= 1 && half[2] == 255, "half white over blue: {half:?}");
+    assert!(
+        half[0].abs_diff(128) <= 1 && half[1].abs_diff(128) <= 1 && half[2] == 255,
+        "half white over blue: {half:?}"
+    );
     assert_eq!(rgb(px(&img, 28, 12)), [255, 255, 255], "bottom-right");
     assert_eq!(rgb(px(&img, 28, 4)), [0, 0, 255], "above it");
     // drawing again with no clear keeps what the target holds

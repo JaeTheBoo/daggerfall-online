@@ -201,11 +201,7 @@ pub enum Pick {
 
 /// `selectSong`: the song's name and its index in the list, or `None` for an empty list. `game_days` wraps through u32
 /// as C#'s cast does.
-pub fn select_song(
-    list: &'static [&'static str],
-    game_days: i64,
-    pick: Pick,
-) -> Option<(&'static str, usize)> {
+pub fn select_song(list: &'static [&'static str], game_days: i64, pick: Pick) -> Option<(&'static str, usize)> {
     if list.is_empty() {
         return None;
     }
@@ -309,10 +305,7 @@ const TEMPLE_ALIGNMENTS: [Alignment; 8] = [
 /// GetTempleIndex: the faction id's low byte in the temple list, else in the god list.
 pub fn temple_index(faction_id: i64) -> Option<usize> {
     let b = faction_id & 0xff;
-    TEMPLE_FACTIONS
-        .iter()
-        .position(|&f| f == b)
-        .or_else(|| GOD_FACTIONS.iter().position(|&f| f == b))
+    TEMPLE_FACTIONS.iter().position(|&f| f == b).or_else(|| GOD_FACTIONS.iter().position(|&f| f == b))
 }
 
 pub fn temple_alignment(faction_id: i64) -> Option<Alignment> {
@@ -347,8 +340,8 @@ pub fn environment_for_building(
 ) -> Option<Environment> {
     use building::*;
     Some(match building_type {
-        ALCHEMIST | ARMORER | BANK | BOOKSELLER | CLOTHING_STORE | FURNITURE_STORE | GEM_STORE
-        | GENERAL_STORE | LIBRARY | PAWN_SHOP | WEAPON_SMITH => Environment::Shop,
+        ALCHEMIST | ARMORER | BANK | BOOKSELLER | CLOTHING_STORE | FURNITURE_STORE | GEM_STORE | GENERAL_STORE
+        | LIBRARY | PAWN_SHOP | WEAPON_SMITH => Environment::Shop,
         TAVERN => Environment::Tavern,
         PALACE => Environment::Palace,
         GUILD_HALL if faction_id == MAGES_GUILD_FACTION => Environment::MagesGuild,
@@ -418,27 +411,18 @@ pub fn music_environment(p: &Place) -> Option<Environment> {
             return Some(Environment::Wilderness);
         }
         return Some(match p.location_type {
-            DUNGEON_KEEP | DUNGEON_LABYRINTH | DUNGEON_RUIN | COVEN | HOME_POOR => {
-                Environment::DungeonExterior
-            }
+            DUNGEON_KEEP | DUNGEON_LABYRINTH | DUNGEON_RUIN | COVEN | HOME_POOR => Environment::DungeonExterior,
             GRAVEYARD => Environment::Graveyard,
-            HOME_FARMS | HOME_WEALTHY | TAVERN | TOWN_CITY | TOWN_HAMLET | TOWN_VILLAGE
-            | RELIGION_TEMPLE => Environment::City,
+            HOME_FARMS | HOME_WEALTHY | TAVERN | TOWN_CITY | TOWN_HAMLET | TOWN_VILLAGE | RELIGION_TEMPLE => {
+                Environment::City
+            }
             _ => Environment::Wilderness,
         });
     }
     if p.inside_dungeon {
-        return Some(if p.inside_dungeon_castle {
-            Environment::Castle
-        } else {
-            Environment::DungeonInterior
-        });
+        return Some(if p.inside_dungeon_castle { Environment::Castle } else { Environment::DungeonInterior });
     }
-    environment_for_building(
-        p.building_type,
-        p.faction_id,
-        temple_alignment(p.faction_id),
-    )
+    environment_for_building(p.building_type, p.faction_id, temple_alignment(p.faction_id))
 }
 
 /// `holdEnvironment`: DFU's no-op leaves the previous environment standing (wilderness when there is none).
@@ -535,19 +519,11 @@ impl SongManager {
         let changed = self.last.is_none_or(|l| !context_equals(&ctx, &l));
         if changed || (song_ended && self.play_song) {
             let day_changed = self.last.is_none_or(|l| l.game_days != ctx.game_days);
-            let location_changed = self
-                .last
-                .is_none_or(|l| l.location_index != ctx.location_index);
+            let location_changed = self.last.is_none_or(|l| l.location_index != ctx.location_index);
             let first = self.last.is_none();
             self.last = Some(ctx);
             let last_playlist = self.current_playlist;
-            let list = playlist_for_environment(
-                Some(ctx.environment),
-                ctx.arrested,
-                ctx.night,
-                ctx.weather,
-                self.fm,
-            );
+            let list = playlist_for_environment(Some(ctx.environment), ctx.arrested, ctx.night, ctx.weather, self.fm);
             self.current_playlist = Some(list);
             if Some(list) != last_playlist || day_changed || location_changed || first {
                 self.play_another_song();
@@ -614,11 +590,7 @@ impl SongManager {
 
     /// PlayNextSong: wraps at the end.
     pub fn play_next_song(&mut self) {
-        let Some(list) = self
-            .current_playlist
-            .map(Playlist::songs)
-            .filter(|l| !l.is_empty())
-        else {
+        let Some(list) = self.current_playlist.map(Playlist::songs).filter(|l| !l.is_empty()) else {
             return;
         };
         self.current_song_index += 1;
@@ -631,17 +603,10 @@ impl SongManager {
 
     /// PlayPreviousSong: wraps at the start.
     pub fn play_previous_song(&mut self) {
-        let Some(list) = self
-            .current_playlist
-            .map(Playlist::songs)
-            .filter(|l| !l.is_empty())
-        else {
+        let Some(list) = self.current_playlist.map(Playlist::songs).filter(|l| !l.is_empty()) else {
             return;
         };
-        self.current_song_index = self
-            .current_song_index
-            .checked_sub(1)
-            .unwrap_or(list.len() - 1);
+        self.current_song_index = self.current_song_index.checked_sub(1).unwrap_or(list.len() - 1);
         self.current_song = Some(list[self.current_song_index]);
         self.play_current_song(false);
     }

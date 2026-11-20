@@ -14,16 +14,11 @@ pub struct Output {
 
 /// Opens the default output and starts it. `make` builds the engine at the device's sample rate.
 pub fn open(make: impl FnOnce(f64) -> AudioEngine) -> Result<Output, String> {
-    let device = cpal::default_host()
-        .default_output_device()
-        .ok_or("no audio output device")?;
+    let device = cpal::default_host().default_output_device().ok_or("no audio output device")?;
     let supported = device.default_output_config().map_err(|e| e.to_string())?;
     if supported.sample_format() != cpal::SampleFormat::F32 {
         // shortcut: f32 output only; convert in the callback if a device without it turns up
-        return Err(format!(
-            "audio output wants {:?} samples, not f32",
-            supported.sample_format()
-        ));
+        return Err(format!("audio output wants {:?} samples, not f32", supported.sample_format()));
     }
     let config = supported.config();
     let channels = config.channels as usize;
@@ -42,10 +37,7 @@ pub fn open(make: impl FnOnce(f64) -> AudioEngine) -> Result<Output, String> {
                 } else {
                     stereo.fill(0.0);
                 }
-                for (out, lr) in data
-                    .chunks_exact_mut(channels.max(1))
-                    .zip(stereo.chunks_exact(2))
-                {
+                for (out, lr) in data.chunks_exact_mut(channels.max(1)).zip(stereo.chunks_exact(2)) {
                     match out.len() {
                         1 => out[0] = (lr[0] + lr[1]) * 0.5,
                         _ => {
@@ -61,8 +53,5 @@ pub fn open(make: impl FnOnce(f64) -> AudioEngine) -> Result<Output, String> {
         )
         .map_err(|e| e.to_string())?;
     stream.play().map_err(|e| e.to_string())?;
-    Ok(Output {
-        engine,
-        _stream: stream,
-    })
+    Ok(Output { engine, _stream: stream })
 }

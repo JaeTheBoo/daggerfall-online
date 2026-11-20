@@ -163,7 +163,11 @@ pub fn puddle_masks(layers: &[dfo_assets::baseimage::Rgba]) -> Option<Vec<dfo_re
             })
             .collect();
         clean_mask(&mut wet, size, size, MIN_PATCH_TEXELS);
-        out.push(dfo_render::PuddleMask { record: rec, size: size as u32, alpha: wet.iter().map(|&v| v * 255).collect() });
+        out.push(dfo_render::PuddleMask {
+            record: rec,
+            size: size as u32,
+            alpha: wet.iter().map(|&v| v * 255).collect(),
+        });
     }
     Some(out)
 }

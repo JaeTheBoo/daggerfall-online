@@ -16,32 +16,12 @@ fn every_sound_matches_the_js_reader() {
     for (i, w) in want.iter().enumerate() {
         let id = f.record_id(i).unwrap();
         assert_eq!(id as u64, w["id"].as_u64().unwrap(), "#{i}");
-        assert_eq!(
-            f.record_index(id).map_or(-1, |x| x as i64),
-            w["indexOfId"].as_i64().unwrap(),
-            "#{i}"
-        );
+        assert_eq!(f.record_index(id).map_or(-1, |x| x as i64), w["indexOfId"].as_i64().unwrap(), "#{i}");
         let s = f.sound(i).unwrap();
         assert_eq!(s.name, w["name"].as_str().unwrap(), "#{i}");
-        assert_eq!(
-            s.wave_data.len() as u64,
-            w["size"].as_u64().unwrap(),
-            "#{i}"
-        );
-        assert_eq!(
-            common::fnv(&s.wave_header),
-            w["header"].as_str().unwrap(),
-            "#{i}"
-        );
-        assert_eq!(
-            common::fnv(s.wave_data),
-            w["data"].as_str().unwrap(),
-            "#{i}"
-        );
-        assert_eq!(
-            common::fnv(&f.stream(i).unwrap()),
-            w["stream"].as_str().unwrap(),
-            "#{i}"
-        );
+        assert_eq!(s.wave_data.len() as u64, w["size"].as_u64().unwrap(), "#{i}");
+        assert_eq!(common::fnv(&s.wave_header), w["header"].as_str().unwrap(), "#{i}");
+        assert_eq!(common::fnv(s.wave_data), w["data"].as_str().unwrap(), "#{i}");
+        assert_eq!(common::fnv(&f.stream(i).unwrap()), w["stream"].as_str().unwrap(), "#{i}");
     }
 }

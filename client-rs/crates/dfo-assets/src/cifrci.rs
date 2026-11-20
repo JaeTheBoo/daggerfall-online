@@ -4,7 +4,7 @@
 //! Departure from the JS: frames decode on each [`CifRciFile::bitmap`] call instead of into a cache.
 
 use crate::baseimage::{
-    alloc, read_img_file_header, read_rle_data, set_at, subarray, u16_at, i16_at, DfBitmap, ImgFileHeader,
+    alloc, i16_at, read_img_file_header, read_rle_data, set_at, subarray, u16_at, DfBitmap, ImgFileHeader,
     RLE_COMPRESSED, UNCOMPRESSED,
 };
 use crate::palette::DfPalette;
@@ -68,7 +68,8 @@ impl<'a> CifRciFile<'a> {
         if !upper.ends_with(".CIF") && !upper.ends_with(".RCI") {
             return Err(FormatError(format!("{file_name} is not a CIF or RCI file.")));
         }
-        let mut f = Self { bytes, file_name: file_name.to_string(), records: Vec::new(), palette: palette.unwrap_or_default() };
+        let mut f =
+            Self { bytes, file_name: file_name.to_string(), records: Vec::new(), palette: palette.unwrap_or_default() };
         if file_name.ends_with(".RCI") || file_name == "FACES.CIF" {
             f.read_rci();
         } else if file_name.contains("WEAPO") {
