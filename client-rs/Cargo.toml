@@ -29,6 +29,7 @@ members = [
     "crates/dfo-seats",
     "crates/dfo-sheet",
     "crates/dfo-society",
+    "crates/dfo-sysa",
     "crates/dfo-tail",
     "crates/dfo-terrain",
     "crates/dfo-trades",

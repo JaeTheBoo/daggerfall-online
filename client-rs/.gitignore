@@ -26,3 +26,4 @@ conformance/fixtures/loot/
 conformance/fixtures/realm/
 conformance/fixtures/netrest/
 conformance/fixtures/actors/
+conformance/fixtures/sysa/*.arena2.json

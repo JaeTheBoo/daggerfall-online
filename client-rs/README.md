@@ -298,3 +298,7 @@ becomes plain structs, and object identity becomes the host's ids. `src/js.rs` i
 number rules, `mulberry32`, `jsmath`). `conformance/sysb.fixture.mjs` runs each `conformance/sysb/<part>.mjs` against
 the real JS and writes `fixtures/sysb/<part>.json` (no ARENA2 data); `cargo test -p dfo-sysb` holds every case to it.
 `data/*.json` are tables the fixture parts write from the JS (the signature spells, the stock classes).
+`dfo-sysa` ports the client rules of the remaining game systems (src/systems, acquireWatch.js to mysticism.js): what
+the client shows and the intents it sends; drawing and sound are the second track's. `conformance/sysa.fixture.mjs`
+runs each `conformance/sysa/<part>.mjs` against the real JS and writes `fixtures/sysa/<part>.json`; `cargo test -p
+dfo-sysa` holds every case to it. `src/js.rs` holds the JS number and string rules the modules share.
