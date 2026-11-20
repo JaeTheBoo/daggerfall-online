@@ -107,8 +107,10 @@ pub fn set_card_lines(v: &SetView, full: bool) -> Vec<Line> {
         if let (false, Some(r)) = (full, t.recover) {
             spans.push((format!("{r}s"), Ink::Dim));
         }
-        spans.push((if full { t.text.clone() } else { t.brief.clone() }, ink));
         out.push(Line { spans, ..Line::default() });
+        // the tier's words sit on their own line under its name, beside the number badge, as the JS's body does
+        let words = if full { t.text.clone() } else { t.brief.clone() };
+        out.push(Line { spans: vec![("  ".into(), ink), (words, ink)], ..Line::default() });
     }
     out
 }

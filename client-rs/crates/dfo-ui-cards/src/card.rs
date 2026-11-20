@@ -6,6 +6,7 @@ use dfo_ui::native::{draw_rect, Metrics, DEFAULT_TEXT_COLOR};
 use dfo_ui::page::{fit, BAD_COLOR, BAR_BG, DIM_COLOR, GOOD_COLOR, TITLE_COLOR};
 use dfo_ui::text::{measure_text, shadow_text, Font, Label};
 use dfo_ui::Quads;
+use dfo_ui_enhanced::sheet::fold_typography;
 
 pub const LINE_H: f64 = 9.0;
 pub const PAD: f64 = 3.0;
@@ -143,7 +144,7 @@ pub fn draw_block(
                 if room <= 0.0 {
                     break;
                 }
-                let t = fit(font, t, room);
+                let t = fit(font, &fold_typography(t), room);
                 let lab = Label { color: ink.color(), ..Label::default() };
                 lx += shadow_text(out, font, &t, m, lx, ly, lab) + measure_text(&font.fnt, " ");
             }
@@ -171,7 +172,7 @@ pub fn thousands(n: i64) -> String {
     let s = n.unsigned_abs().to_string();
     let mut out = String::from(if n < 0 { "-" } else { "" });
     for (i, c) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i) % 3 == 0 {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);

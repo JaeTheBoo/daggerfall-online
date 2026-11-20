@@ -8,6 +8,8 @@ description = "DFO Online's small windows, cards and doors (armour, set, sigil a
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+# The card text folds the JS's arrows and dots to the FNT faces' ASCII with the enhanced sheet's own fold.
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 # The map marks paint on the world maps' CPU ink canvas.
 dfo-ui-world = { path = "../dfo-ui-world" }
 # The picked guild logo is written as a PNG for the service.

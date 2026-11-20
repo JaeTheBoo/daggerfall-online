@@ -22,8 +22,9 @@ pub const OWN: [u8; 3] = [74, 92, 70];
 pub const OTHER: [u8; 3] = [36, 40, 38];
 /// `FLAT_PICK_PX`: how near a press must land to a dot.
 pub const FLAT_PICK_PX: f64 = 10.0;
-pub const LIST_W: f64 = 240.0;
-pub const HEAD_H: f64 = 28.0;
+/// The list's 240 px and its 8 px padding each side.
+pub const LIST_W: f64 = 256.0;
+pub const HEAD_H: f64 = 32.0;
 /// The text's scale in window pixels (the JS's 13 px pixel font).
 pub const TEXT_SCALE: f64 = 2.0;
 pub const URGENT: &str = "Most urgent";
@@ -118,7 +119,8 @@ fn inside([x, y, w, h]: [f64; 4], px: f64, py: f64) -> bool {
     px >= x && py >= y && px < x + w && py < y + h
 }
 
-const ROW_H: f64 = 2.0 * 9.0 * TEXT_SCALE / 2.0 + 6.0;
+/// Two 14 px lines, 3 px padding above and below and the 1 px rule, as the JS row measures.
+const ROW_H: f64 = 35.0;
 
 /// The sheet inset 4% of the window; the head's buttons; the map; the list on the right.
 pub fn flat_layout(v: &FlatView, width: f64, height: f64, font: &Font) -> FlatLayout {
@@ -238,7 +240,7 @@ pub fn draw_flat_map(out: &mut Quads, font: &Font, v: &FlatView, l: &FlatLayout,
     for (p, (_, r)) in v.players.iter().zip(&l.rows) {
         text(out, &fit(font, &p.name, r[2] / TEXT_SCALE), r[0], r[1], NAME);
         let words = p.line.as_deref().unwrap_or(NO_FLAG);
-        text(out, &fit(font, words, r[2] / TEXT_SCALE), r[0], r[1] + r[3] / 2.0 - 2.0, dot_color(p.level.as_deref()));
+        text(out, &fit(font, words, r[2] / TEXT_SCALE), r[0], r[1] + 14.0, dot_color(p.level.as_deref()));
         draw_rect(out, m, r[0], r[1] + r[3] - 2.0, r[2], 1.0, [RULE[0], RULE[1], RULE[2], 0.1]);
     }
     if v.players.is_empty() {

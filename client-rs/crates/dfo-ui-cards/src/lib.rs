@@ -25,6 +25,7 @@ pub mod profile_body;
 pub mod scrollbar;
 pub mod set_card;
 pub mod sigil_card;
+pub mod sigil_rune;
 pub mod sockets;
 pub mod staff_flat_map;
 pub mod temperature;

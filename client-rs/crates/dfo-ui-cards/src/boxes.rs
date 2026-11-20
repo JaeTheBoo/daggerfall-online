@@ -139,7 +139,7 @@ impl InputMessageBox {
                 }
             }
             _ => {
-                let Some(mut ch) = typed.filter(|c| !c.is_control()) else { return None };
+                let mut ch = typed.filter(|c| !c.is_control())?;
                 if self.len() >= self.max {
                     return None;
                 }
