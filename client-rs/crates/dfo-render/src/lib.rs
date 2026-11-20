@@ -33,7 +33,7 @@ pub use banner::Banner;
 pub use camera::Camera;
 pub use fx::{spell_flat, FxFrame, SpellFlat};
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
-pub use renderer::{Fog, Lighting, PointLight, Renderer};
+pub use renderer::{Fog, Lighting, NoPasses, PointLight, Renderer, Stage, WorldPasses};
 pub use scene::{
     BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, MeshData, MeshDraw, PuddleMask, SceneData, ScenePasses,
     WaterFrame, WaterSheet, IDENTITY,

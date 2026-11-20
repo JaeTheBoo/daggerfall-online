@@ -171,8 +171,33 @@ struct GpuBatch {
     centre: [f32; 3],
 }
 
+/// Where in the frame a host's own pass draws, in the JS world frame's order: after the opaque world (terrain, town,
+/// cloth), after the sky, after the water, after the flats (cut-out and blended), and last (after the effects, before
+/// the screen layer). The frame's group 0 is bound when a stage is called.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stage {
+    Opaque,
+    Sky,
+    Water,
+    Flats,
+    Last,
+}
+
+/// The passes a scene host owns beside the renderer's own (the Starfall, the Spire's, the rockets ...).
+pub trait WorldPasses {
+    fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>);
+}
+
+/// No passes of a host's own.
+pub struct NoPasses;
+
+impl WorldPasses for NoPasses {
+    fn draw(&self, _stage: Stage, _pass: &mut wgpu::RenderPass<'_>) {}
+}
+
 pub struct Renderer {
     frame_buf: wgpu::Buffer,
+    frame_layout: wgpu::BindGroupLayout,
     frame_bg: wgpu::BindGroup,
     draw_layout: wgpu::BindGroupLayout,
     textures: TextureStore,
@@ -407,6 +432,7 @@ impl Renderer {
         let sky_bg = sky_bind_group(gpu, &sky_layout, &sky_buf, &pano);
         Renderer {
             frame_buf,
+            frame_layout,
             frame_bg,
             draw_layout,
             textures,
@@ -643,6 +669,11 @@ impl Renderer {
         })
     }
 
+    /// The frame's group 0 layout, for a host's own pass ([`WorldPasses`]) to build its pipelines on.
+    pub fn frame_layout(&self) -> &wgpu::BindGroupLayout {
+        &self.frame_layout
+    }
+
     /// Draw one frame into `target` (`width` x `height`, the format given to `new`).
     pub fn render(
         &mut self,
@@ -652,6 +683,21 @@ impl Renderer {
         height: u32,
         cam: &Camera,
         light: &Lighting,
+    ) {
+        self.render_with(gpu, target, width, height, cam, light, &NoPasses);
+    }
+
+    /// [`Renderer::render`], with a host's own passes drawn at their [`Stage`]s.
+    #[allow(clippy::too_many_arguments)]
+    pub fn render_with(
+        &mut self,
+        gpu: &Gpu,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        cam: &Camera,
+        light: &Lighting,
+        extra: &dyn WorldPasses,
     ) {
         let device = &gpu.device;
         if !matches!(self.depth, Some((_, w, h)) if w == width && h == height) {
@@ -728,13 +774,21 @@ impl Renderer {
             }
             // Opaque cloth, depth written, after the town it hangs on.
             self.banners.draw(&mut pass, &self.textures);
+            let frame_bg = &self.frame_bg;
+            let stage = |pass: &mut wgpu::RenderPass<'_>, s: Stage| {
+                extra.draw(s, pass);
+                pass.set_bind_group(0, frame_bg, &[]);
+            };
+            stage(&mut pass, Stage::Opaque);
             if self.inside_clear.is_none() {
                 pass.set_pipeline(&self.sky);
                 pass.set_bind_group(1, &self.sky_bg, &[]);
                 pass.draw(0..3, 0..1);
             }
+            stage(&mut pass, Stage::Sky);
             // The water before every flat, as the JS hosts draw it: a flat standing in it is not tinted by it.
             self.water.draw(&mut pass);
+            stage(&mut pass, Stage::Water);
             pass.set_pipeline(&self.flats);
             for b in self.batches.iter().chain(&self.fx_flats) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
@@ -757,8 +811,10 @@ impl Renderer {
                     pass.draw_indexed(0..b.index_count, 0, 0..1);
                 }
             }
+            stage(&mut pass, Stage::Flats);
             // After every world pass, as the JS hosts draw the fall and the kill effects; the screen last.
             self.fx.draw_world(&mut pass);
+            stage(&mut pass, Stage::Last);
             self.fx.draw_screen(&mut pass, &self.textures);
         }
         gpu.queue.submit([enc.finish()]);
