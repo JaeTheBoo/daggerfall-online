@@ -1,1 +1,8 @@
 //! The rules of `src/scenes`: one module per source folder.
+// `!(x > 0.0)` is the JS's own test: it holds for NaN as the JS's does.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
+pub mod elite_gates;
+pub mod living_world;
+pub mod quest;
+pub mod super_dungeon;

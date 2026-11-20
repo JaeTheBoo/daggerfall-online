@@ -844,13 +844,16 @@ version = "0.1.0"
 dependencies = [
  "dfo-actors",
  "dfo-arena",
+ "dfo-events",
  "dfo-items",
  "dfo-loot",
  "dfo-magic",
  "dfo-motor",
  "dfo-netrest",
  "dfo-realm",
+ "dfo-society",
  "dfo-sysb",
+ "dfo-worldrules",
  "serde_json",
 ]
 
