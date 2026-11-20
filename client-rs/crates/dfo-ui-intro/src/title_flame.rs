@@ -221,7 +221,7 @@ fn put(v: f64) -> u8 {
 
 /// `c` laid over the pixel at `at` with cover `a`, unpremultiplied.
 fn over(data: &mut [u8], at: usize, c: [f64; 3], a: f64) {
-    if !(a > 0.0) {
+    if a.is_nan() || a <= 0.0 {
         return;
     }
     let fa = a.min(1.0);

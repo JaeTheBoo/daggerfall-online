@@ -7,7 +7,10 @@
 pub mod character_slots;
 pub mod front;
 pub mod intro_cue;
+pub mod intro_landscape;
 pub mod intro_map;
+pub mod intro_screen;
+pub mod intro_sky;
 pub mod leveling;
 pub mod menu_pad;
 pub mod pack_pages;

@@ -31,6 +31,8 @@ pub enum Stroke {
 }
 
 /// `STROKES`, in cut order: eltheric, mouth, throat, head, ilessan, tigonus, abibon.
+// the JS's own numbers; one happens to sit near 1/pi
+#[allow(clippy::approx_constant)]
 pub const STROKES: [Stroke; 7] = [
     Stroke::West { x: 0.15, wobble: 0.055, period: 2.3 },
     Stroke::Capsule { x0: 0.1, y0: 0.5, x1: 0.42, y1: 0.48, r0: 0.23, r1: 0.15 },
@@ -108,10 +110,8 @@ pub fn ridged(n: &Noise, x: f64, y: f64, oct: u32) -> f64 {
 /// `capsuleDist`: negative inside.
 pub fn capsule_dist(px: f64, py: f64, [x0, y0, x1, y1, r0, r1]: [f64; 6]) -> f64 {
     let (dx, dy) = (x1 - x0, y1 - y0);
-    let len2 = match dx * dx + dy * dy {
-        l if l == 0.0 => 1e-9,
-        l => l,
-    };
+    let l = dx * dx + dy * dy;
+    let len2 = if l == 0.0 { 1e-9 } else { l };
     let t = (((px - x0) * dx + (py - y0) * dy) / len2).clamp(0.0, 1.0);
     let (cx, cy) = (x0 + dx * t, y0 + dy * t);
     (px - cx).hypot(py - cy) - (r0 + (r1 - r0) * t)

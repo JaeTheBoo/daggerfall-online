@@ -10,8 +10,9 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+dfo-render = { path = "../dfo-render" }
 
 [dev-dependencies]
-dfo-render = { path = "../dfo-render" }
+naga = { version = "30", features = ["wgsl-in"] }
 png = "0.18"
 serde_json.workspace = true

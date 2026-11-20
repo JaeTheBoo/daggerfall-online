@@ -73,8 +73,8 @@ pub fn enclosed_remainder(claimed: &[u8], coast: &[u8], w: usize, h: usize) -> O
     let n = w * h;
     let seed: Vec<bool> = (0..n).map(|i| claimed[i] != 0 || coast[i] != 0).collect();
     let mut barrier = seed.clone();
-    for i in 0..n {
-        if seed[i] {
+    for (i, _) in seed.iter().enumerate().filter(|(_, s)| **s) {
+        {
             for k in n4(i, w, h).into_iter().flatten() {
                 barrier[k] = true;
             }
@@ -335,10 +335,10 @@ mod tests {
         // a 7x7 picture: a ring of race 1 round an empty middle
         let (w, h) = (7, 7);
         let mut claimed = vec![0u8; 49];
-        for i in 0..49 {
+        for (i, c) in claimed.iter_mut().enumerate() {
             let (x, y) = (i % 7, i / 7);
             if (1..=5).contains(&x) && (1..=5).contains(&y) && !((2..=4).contains(&x) && (2..=4).contains(&y)) {
-                claimed[i] = 1;
+                *c = 1;
             }
         }
         // the 3x3 middle beats each 5-cell strip of the grown barrier along the edge
