@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use crate::action::Kind;
 use crate::quest::{Ctx, Host, NoHost, Quest};
 use crate::table::QuestTables;
 use crate::text::{err, QResult, QuestError};
@@ -73,6 +74,8 @@ impl Host for Others<'_> {
     }
 
     fn tombstone(&mut self, uid: u64, world: &mut dyn World) {
+        // The quest's own `run quest` children end with it, down every level (NoHost cannot reach them).
+        let mut children = Vec::new();
         if let Some(q) = self
             .before
             .iter_mut()
@@ -80,7 +83,21 @@ impl Host for Others<'_> {
             .chain(self.to_invoke.iter_mut())
             .find(|q| q.uid == uid)
         {
+            children.extend(q.tasks.iter().flat_map(|t| &t.actions).filter_map(
+                |a| match &a.kind {
+                    Kind::RunQuest(r) => r.quest_uid,
+                    _ => None,
+                },
+            ));
             tombstone(q, &mut NoHost, world);
+        }
+        for child in children {
+            if self
+                .quest_outcome(child)
+                .is_some_and(|(complete, _)| !complete)
+            {
+                self.tombstone(child, world);
+            }
         }
     }
 }

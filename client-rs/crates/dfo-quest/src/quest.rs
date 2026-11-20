@@ -791,7 +791,9 @@ impl Quest {
                 continue;
             };
             let resources = &self.resources;
-            let list = &mut self.marker_lists[handle];
+            let Some(list) = self.marker_lists.get_mut(handle) else {
+                continue;
+            };
             if let Some(i) = list
                 .iter()
                 .position(|s| *s == *symbol && resources.iter().any(|r| r.symbol.name == s.name))
@@ -813,7 +815,9 @@ impl Quest {
             self.marker_lists.push(Vec::new());
             self.marker_lists.len() - 1
         });
-        self.marker_lists[handle].push(symbol.clone());
+        if let Some(list) = self.marker_lists.get_mut(handle) {
+            list.push(symbol.clone());
+        }
     }
 
     /// `assignQuestResource`: pins a resource to a marker at the Place's site.

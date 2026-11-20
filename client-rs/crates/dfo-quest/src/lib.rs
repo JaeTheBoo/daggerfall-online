@@ -273,6 +273,8 @@ pub trait World {
     fn carries_quest_item(&self, uid: u64, symbol: &str) -> bool {
         false
     }
+    /// A `give pc` reward waits for the next rest or fast travel to be handed over.
+    fn offer_pending(&mut self, uid: u64, symbol: &str) {}
     /// The quest lets go of an item: it is the player's now.
     fn release_quest_item(&mut self, uid: u64, symbol: &str) {}
     /// Held copies of the item stay when the quest ends.

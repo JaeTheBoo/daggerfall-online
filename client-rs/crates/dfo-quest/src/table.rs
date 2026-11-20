@@ -40,7 +40,10 @@ impl Table {
                 continue;
             }
             let text = text.split("//").next().unwrap_or("");
-            if text.len() >= 7 && text[..7].eq_ignore_ascii_case("schema:") {
+            if text
+                .get(..7)
+                .is_some_and(|h| h.eq_ignore_ascii_case("schema:"))
+            {
                 table.load_schema(text)?;
                 have_schema = true;
                 continue;

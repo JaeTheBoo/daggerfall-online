@@ -2671,6 +2671,7 @@ fn give_pc(a: &mut GivePc, q: &mut Quest, ctx: &mut Ctx) -> bool {
         if a.waiting_for_town {
             a.ticks_until_fire = 40 + (q.draw("actions.update") * 461.0).floor() as i32;
             a.waiting_for_town = false;
+            ctx.world.offer_pending(uid, &a.item_symbol.name);
         }
     }
     if a.ticks_until_fire > 0 {
@@ -2713,6 +2714,10 @@ fn offer_with_quest_complete(q: &mut Quest, item: Option<&str>, ctx: &mut Ctx) {
     q.success = true;
     q.show_message_popup(QUEST_COMPLETE_MESSAGE, false, false, ctx.world);
     if let Some(name) = item {
+        // The reward is the player's for good: the quest's end must not take it back (makeItemPermanent).
+        if let Some(it) = q.resource_mut(name).and_then(Resource::item_mut) {
+            it.quest_linked = false;
+        }
         ctx.world.release_quest_item(q.uid, name);
         ctx.world.offer_reward(q.uid, name);
     }

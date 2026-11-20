@@ -348,9 +348,28 @@ fn state_of(q: &Quest) -> String {
 
 /// The harness's FNV-1a 64 digest of a value: a string as itself, anything else as JSON with sorted keys.
 fn digest(v: &Value) -> String {
+    // Keys sorted by hand: a workspace crate turning on serde_json's preserve_order must not change the digest.
+    fn canonical(v: &Value) -> String {
+        match v {
+            Value::Array(a) => format!(
+                "[{}]",
+                a.iter().map(canonical).collect::<Vec<_>>().join(",")
+            ),
+            Value::Object(o) => {
+                let mut keys: Vec<&String> = o.keys().collect();
+                keys.sort();
+                let fields: Vec<String> = keys
+                    .into_iter()
+                    .map(|k| format!("{}:{}", Value::String(k.clone()), canonical(&o[k])))
+                    .collect();
+                format!("{{{}}}", fields.join(","))
+            }
+            _ => v.to_string(),
+        }
+    }
     let text = match v {
         Value::String(s) => s.clone(),
-        _ => v.to_string(),
+        _ => canonical(v),
     };
     let h = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
         (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)

@@ -95,3 +95,50 @@ fn a_shown_prompt_waits_for_its_answer_and_a_clock_runs_out() {
         .is_some_and(|t| t.triggered));
     assert!(world.gold.is_empty(), "gold paid once is not paid again");
 }
+
+/// A quest that runs `child` and waits on it.
+fn parent(name: &str, child: &str) -> Vec<String> {
+    format!(
+        "Quest: {name}\nQRC:\n\nMessage:  1011\nHello.\n\nQBN:\n\n--\tstart\n\trun quest {child} then _won_ or _lost_\n\n_won_ task:\n\tend quest\n\n_lost_ task:\n\tend quest\n"
+    )
+    .lines()
+    .map(str::to_string)
+    .collect()
+}
+
+struct Nest;
+
+impl World for Nest {
+    fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
+        match name {
+            "QB" => Some(parent("QB", "QC")),
+            "QC" => Some(
+                "Quest: QC\nQRC:\n\nMessage:  1011\nHello.\n\nQBN:\nClock _c_ 01:00\n\n--\tstart\n\tstart timer _c_\n"
+                    .lines()
+                    .map(str::to_string)
+                    .collect(),
+            ),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn ending_a_quest_ends_the_quests_it_runs_down_every_level() {
+    let tables = QuestTables::from_dir(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests/Tables"),
+    )
+    .expect("tables");
+    let mut machine = Machine::new(tables, Box::new(|_| Box::new(Half)));
+    let mut world = Nest;
+    let quest = machine
+        .parse(&parent("QA", "QB"), 0, &mut world, Box::new(Half))
+        .expect("parse");
+    let a = machine.start(quest, &mut world).expect("start");
+    for _ in 0..4 {
+        machine.tick(&mut world);
+    }
+    assert_eq!(machine.quests().len(), 3, "{:?}", machine.faults);
+    machine.tombstone_quest(a, &mut world);
+    assert!(machine.quests().iter().all(|q| q.tombstoned));
+}

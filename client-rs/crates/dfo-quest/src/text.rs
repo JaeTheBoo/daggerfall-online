@@ -111,7 +111,7 @@ pub fn parse_int(text: Option<&str>) -> QResult<i32> {
 /// `customParseInt` (place.js): a `0x` hex number (the prefix's case is ignored, its removal is not - C#'s quirk) or
 /// a decimal `int.Parse`.
 pub fn custom_parse_int(value: &str) -> QResult<i64> {
-    if value.len() >= 2 && value[..2].eq_ignore_ascii_case("0x") {
+    if value.get(..2).is_some_and(|h| h.eq_ignore_ascii_case("0x")) {
         let hex = value.replacen("0x", "", 1);
         if hex.is_empty() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             return err(format!("int.Parse failed on '{value}'"));
