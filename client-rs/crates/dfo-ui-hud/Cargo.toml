@@ -10,6 +10,8 @@ dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 # the gate boss bar the dragon's bar rides
 dfo-ui-world = { path = "../dfo-ui-world" }
+# the name layer the still name plate draws through
+dfo-ui-social = { path = "../dfo-ui-social" }
 # the combat feel readout reads dfo-combat's snapshot, a JSON value
 serde_json.workspace = true
 # The HD pad glyphs are vector drawings, painted with tiny-skia.

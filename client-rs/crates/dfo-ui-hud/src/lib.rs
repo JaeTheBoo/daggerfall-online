@@ -18,6 +18,7 @@ pub mod kit;
 pub mod layout;
 pub mod mode_icons;
 pub mod mode_wheel;
+pub mod name_plate;
 pub mod pad_glyphs;
 pub mod pixel_dial;
 pub mod quickslot_tags;
