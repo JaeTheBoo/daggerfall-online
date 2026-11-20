@@ -339,6 +339,7 @@ pub struct GatherEar {
     last: std::collections::HashMap<&'static str, &'static str>,
     said_at: std::collections::HashMap<&'static str, f64>,
     landed: std::collections::HashMap<u64, i64>,
+    voices: std::collections::HashSet<String>,
 }
 
 fn finite3(v: Option<[f64; 3]>) -> Option<[f64; 3]> {
@@ -384,6 +385,9 @@ impl GatherEar {
         match at {
             Some(p) if say.at != Where::Ear => {
                 let r = if say.at == Where::Net { NET_REF_M } else { NODE_REF_M };
+                if let Some(v) = &voice {
+                    self.voices.insert(v.clone());
+                }
                 out.push(Cue::Play3d {
                     clip: Clip::key(key),
                     pos: p,
@@ -529,9 +533,13 @@ impl GatherEar {
         self.queue(b, finite3(at), of, voice, on, d, &mut out);
         out
     }
-    /// A node's going taken back: the sound kept under its key fades and stops.
-    pub fn hush(&mut self, voice: &str) -> Cue {
-        Cue::Hush(voice.to_string())
+    /// A node's going taken back: the sound kept under its key fades and stops (None: nothing sounds under it).
+    pub fn hush(&mut self, voice: &str) -> Option<Cue> {
+        self.voices.remove(voice).then(|| Cue::Hush(voice.to_string()))
+    }
+    /// The engine says a kept sound ended: its key is let go.
+    pub fn voice_ended(&mut self, voice: &str) {
+        self.voices.remove(voice);
     }
     /// An act let go before its end: its beats in the air go with it.
     pub fn stop(&mut self, act: Option<u64>) {

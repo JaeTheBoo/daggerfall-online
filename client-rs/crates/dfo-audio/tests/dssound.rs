@@ -447,3 +447,136 @@ fn immersive_footsteps_walk_as_the_js() {
         }
     }
 }
+
+#[test]
+fn better_footsteps_step_as_the_js() {
+    use dfo_audio::better_ambience::{BetterFootsteps, Frame, Settings};
+    let fx = fixture_or_skip!("dssound");
+    let b = &fx["betterFootsteps"];
+    let present: std::collections::HashSet<&str> = b["present"].as_array().unwrap().iter().map(s).collect();
+    let mut bf = BetterFootsteps::default();
+    bf.apply_footsteps(&|n| present.contains(n));
+    let settings = Settings {
+        footstep_volume: f(&b["settings"]["footstepVolume"]),
+        armor_volume: f(&b["settings"]["armorVolume"]),
+        ..Settings::default()
+    };
+    bf.load_settings(&settings);
+    let snow_free = |c: i32| c == 225 || c == 229;
+    let mut d = Mulberry32::new(606);
+    for (i, st) in b["steps"].as_array().unwrap().iter().enumerate() {
+        let m = &st["m"];
+        let p = m["pos"].as_array().unwrap();
+        let a = st["armor"].as_array().unwrap();
+        let frame = Frame {
+            load_in_progress: m["loadInProgress"].as_bool().unwrap(),
+            winter: m["winter"].as_bool().unwrap(),
+            climate: m["climateIndex"].as_i64().unwrap() as i32,
+            inside: m["inside"].as_bool().unwrap(),
+            in_building: m["inBuilding"].as_bool().unwrap(),
+            in_dungeon: m["inDungeon"].as_bool().unwrap(),
+            on_exterior_water: m["onExteriorWater"].as_bool().unwrap(),
+            on_exterior_path: m["onExteriorPath"].as_bool().unwrap(),
+            on_static_geometry: m["onStaticGeometry"].as_bool().unwrap(),
+            water_surface_y: m["waterSurfaceY"].as_f64(),
+            centre_y: f(&m["centreY"]),
+            swimming: m["swimming"].as_bool().unwrap(),
+            motor_swimming: m["motorSwimming"].as_bool().unwrap(),
+            levitating: m["levitating"].as_bool().unwrap(),
+            on_foot: m["onFoot"].as_bool(),
+            on_exterior_water_any: m["onExteriorWaterAny"].as_bool().unwrap(),
+            grounded: m["grounded"].as_bool().unwrap(),
+            standing_still: m["standingStill"].as_bool().unwrap(),
+            running: m["isRunning"].as_bool().unwrap(),
+            slow: m["movingLessThanHalfSpeed"].as_bool().unwrap(),
+            pos: [f(&p[0]), f(&p[1]), f(&p[2])],
+            armor: (a[0].as_i64().map(|x| x as i32), a[1].as_i64().map(|x| x as i32)),
+            paused: false,
+        };
+        if st["rebase"].as_bool().unwrap() {
+            bf.rebase();
+        }
+        let out: Vec<String> = bf.update(&frame, &snow_free, &mut d).iter().map(Cue::line).collect();
+        assert_eq!(out, lines(&st["out"]), "step {i}");
+        assert_eq!(bf.current.name(), s(&st["list"]), "step {i}");
+    }
+}
+
+#[test]
+fn the_gathering_ear_hears_as_the_js() {
+    use dfo_audio::gather::{Act, ActState, GatherEar};
+    const SAYS: [&str; 9] = ["fall", "logs", "rubble", "clean", "haul", "rank", "chop", "creak", "nothing"];
+    let fx = fixture_or_skip!("dssound");
+    let mut ear = GatherEar::default();
+    let mut d = Mulberry32::new(515);
+    let p3 = |v: &Value| v.as_array().map(|a| [f(&a[0]), f(&a[1]), f(&a[2])]);
+    let mask = |l: String| match l.find(" voice=") {
+        Some(k) => format!("{} voice=*", &l[..k]),
+        None if l.starts_with("hush ") => "hush".to_string(),
+        None => l,
+    };
+    for fr in fx["gather"].as_array().unwrap() {
+        let i = fr["i"].as_u64().unwrap();
+        let on = fr["on"].as_bool().unwrap();
+        let mut out = vec![];
+        for c in fr["calls"].as_array().unwrap() {
+            if s(&c["t"]) == "stop" {
+                ear.stop(None);
+            }
+        }
+        let st = fr["act"].as_object().map(|a| {
+            let x = &a["state"];
+            (
+                a["id"].as_u64().unwrap(),
+                f(&a["landsIn"]),
+                ActState {
+                    kind: s(&x["kind"]).into(),
+                    chops: x["chops"].as_i64().unwrap(),
+                    last: s(&x["last"]).into(),
+                    creaked: x["creaked"].as_bool().unwrap(),
+                    done: x["done"].as_bool().unwrap(),
+                    strikes: x["strikes"].as_i64().unwrap(),
+                    bruised: x["bruised"].as_bool().unwrap(),
+                    spot: x["spot"].as_i64().unwrap(),
+                    hits: x["hits"].as_array().unwrap().iter().map(|h| h.as_bool().unwrap()).collect(),
+                    gentle: x["gentle"].as_bool().unwrap(),
+                    tracing: x["tracing"].as_bool().unwrap(),
+                    reached: x["reached"].as_i64().unwrap(),
+                    points: x["points"].as_u64().map(|n| n as usize),
+                    slips: x["slips"].as_i64().unwrap(),
+                    phase: s(&x["phase"]).into(),
+                    cancelled: x["cancelled"].as_bool().unwrap(),
+                    throw_m: f(&x["throwM"]),
+                    weight: f(&x["weight"]),
+                    band_at: f(&x["bandAt"]),
+                    band_w: f(&x["bandW"]),
+                    landed: x["landed"].as_i64().unwrap(),
+                },
+            )
+        });
+        let act = st.as_ref().map(|(id, lands_in, state)| Act { id: *id, state, lands_in: *lands_in });
+        out.extend(ear.frame(f(&fr["dt"]), act, p3(&fr["at"]), p3(&fr["eye"]), on, &mut d));
+        for c in fr["calls"].as_array().unwrap() {
+            match s(&c["t"]) {
+                "say" => {
+                    let name = SAYS.iter().find(|n| **n == s(&c["name"])).unwrap();
+                    let of = c["of"].as_u64().map(|id| (id, st.as_ref().unwrap().1));
+                    out.extend(ear.say(
+                        name,
+                        p3(&c["at"]),
+                        f(&c["delay"]),
+                        of,
+                        c["voice"].as_str().map(String::from),
+                        on,
+                        &mut d,
+                    ));
+                }
+                "hush" => out.extend(ear.hush(s(&c["voice"]))),
+                "rebase" => ear.rebase(p3(&c["offset"]).unwrap()),
+                _ => {}
+            }
+        }
+        let got: Vec<String> = out.iter().map(Cue::line).map(mask).collect();
+        assert_eq!(got, lines(&fr["out"]), "frame {i}");
+    }
+}

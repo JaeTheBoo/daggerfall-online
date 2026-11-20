@@ -14,13 +14,15 @@ import { buildImpactSound } from '../../../src/systems/spell/spellImpactSound.js
 import { createHorseVoice, hoofClipFor } from '../../../src/systems/horse/horseVoice.js';
 import { TECH_FX, kickFx, stepTechniqueFx, techniqueView, techniqueHands, resetTechniqueFx } from '../../../src/combat/technique/techniqueFx.js';
 import { createWindfallEffects } from '../../../src/systems/windfallEffects.js';
-import { CameraShaker, damageShake, shakeView, dungeonFogFor, dungeonGameObjectName } from '../../../src/systems/betterAmbience.js';
+import { createBetterFootsteps, baClipNames, MISSING_CLIPS, CameraShaker, damageShake, shakeView, dungeonFogFor, dungeonGameObjectName } from '../../../src/systems/betterAmbience.js';
 import { midiMessage, scaledVolume, nextMidiOut, stateKey, channelResetMessages, channelQuietMessages } from '../../../src/systems/midiOut.js';
 import { egHallReverb, egReverbZoneAt } from '../../../src/systems/eliteGates/egReverb.js';
 import { createLockEar } from '../../../src/systems/lockpick/lockpickSounds.js';
 import { createAnimalAmbience } from '../../../src/systems/animalAmbience.js';
 import { srand, rand as dfRand } from '../../../src/formats/dfRandom.js';
 import { mulberry32 } from '../../../src/systems/soundscape/bedDsp.js';
+import { createGatherEar } from '../../../src/systems/gatherSounds.js';
+import { PROF_CUES } from '../../../src/systems/professions/profSounds.js';
 import { createImmersiveFootsteps } from '../../../src/systems/immersiveFootsteps.js';
 import { rriNativeMaterialValue } from '../../../src/systems/roleplayRealismItems/rriItems.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -505,8 +507,186 @@ async function immersive() {
   return runs;
 }
 
+/** Better Ambience's Better Footsteps over a scripted walk (the camera and the fog are view()'s). */
+function betterFootsteps() {
+  const out = [];
+  const audio = { playOneShot: (c, v, p) => out.push(one(c, v, p ?? 1)) };
+  const snowFree = (c) => c === 225 || c === 229;
+  const bf = createBetterFootsteps({ audio, random: mulberry32(606), snowFree });
+  const missing = new Set([...MISSING_CLIPS, 'sfx_footstep_snow_002']);
+  const present = new Set(baClipNames().filter((n) => !missing.has(n)));
+  bf.applyFootsteps(present);
+  const settings = { footstepVolume: 0.9, armorVolume: 0.7 };
+  bf.loadSettings(settings);
+  const script = mulberry32(607);
+  const pos = [0, 0, 0];
+  const steps = [];
+  for (let i = 0; i < 3000; i++) {
+    out.length = 0;
+    const phase = Math.floor(i / 150) % 10;
+    const running = script() < 0.4;
+    const still = phase === 6 || script() < 0.05;
+    if (!still) pos[0] += running ? 0.3 : 0.15;
+    pos[1] = script();
+    const armor = [[null, null], [0x100, null], [2, 2], [null, 0x200]][Math.floor(i / 300) % 4];
+    const entity = { equip: { slots: [] } };
+    if (armor[0] !== null) entity.equip.slots[EQUIP_SLOTS.ChestArmor] = { material: armor[0], templateIndex: 102 };
+    if (armor[1] !== null) entity.equip.slots[EQUIP_SLOTS.LegsArmor] = { material: armor[1], templateIndex: 103 };
+    const water = phase === 4 ? 0.5 : phase === 5 ? 2 : null;
+    const m = {
+      loadInProgress: i % 500 === 7,
+      winter: Math.floor(i / 700) % 2 === 1,
+      climateIndex: 223 + ((phase + Math.floor(i / 70)) % 10),
+      inside: phase === 3 || phase === 4 || phase === 5,
+      inBuilding: phase === 3,
+      inDungeon: phase === 4 || phase === 5,
+      onExteriorWater: phase === 7 && script() < 0.5,
+      onExteriorPath: phase === 8,
+      onStaticGeometry: phase === 9,
+      waterSurfaceY: water,
+      centreY: 1 + script() * 0.4,
+      swimming: phase === 5 && script() < 0.5,
+      motorSwimming: phase === 5 && script() < 0.4,
+      levitating: script() < 0.02,
+      onFoot: script() < 0.97,
+      onExteriorWaterAny: phase === 7,
+      grounded: script() < 0.93,
+      standingStill: still,
+      isRunning: running,
+      movingLessThanHalfSpeed: !running && script() < 0.3,
+      pos: [pos[0], pos[1], pos[2]],
+      entity,
+    };
+    let rebase = false;
+    if (i % 911 === 0) {
+      rebase = true;
+      bf.rebase();
+    }
+    bf.update(m);
+    steps.push({ m: { ...m, entity: undefined }, armor, rebase, out: [...out], list: bf.status().list });
+  }
+  return { present: [...present], settings, steps };
+}
+
+const v3s = (p) => p.map(num).join(' ');
+
+/** gatherSounds.js's ear over scripted acts of every kind, said beats, stops and hushes, the switch on and off. */
+function gather() {
+  const out = [];
+  const audio = {
+    playOneShot: (k, v, p) => out.push(one(k, v, p ?? 1)),
+    play3d: (k, at, v, o) => out.push(`3d ${k} ${v3s(at)} v=${num(v)} ref=${num(o.refDistance)} p=${num(o.pitch)}`),
+    play3dVoice: (k, at, v, o) => {
+      out.push(`3d ${k} ${v3s(at)} v=${num(v)} ref=${num(o.refDistance)} p=${num(o.pitch)} voice=*`);
+      return { stop: () => out.push('hush') };
+    },
+  };
+  const rand = mulberry32(515);
+  const cue = (name) => {
+    const c = PROF_CUES[name];
+    if (!c) return false;
+    const clip = c.clips[Math.min(c.clips.length - 1, Math.floor(rand() * c.clips.length))];
+    out.push(one(clip, c.volume));
+    return true;
+  };
+  let on = true;
+  const ear = createGatherEar({ audio, on: () => on, rand, cue, install: false });
+  const script = mulberry32(516);
+  const kinds = ['chop', 'mine', 'steady', 'hand', 'basket', 'trace', 'fish'];
+  const SAYS = ['fall', 'logs', 'rubble', 'clean', 'haul', 'rank', 'chop', 'creak', 'nothing'];
+  const frames = [];
+  let act = null,
+    id = 0;
+  const eye = [0, 1.6, 0];
+  let at = [4, 0, 3];
+  for (let i = 0; i < 4200; i++) {
+    out.length = 0;
+    const f = { i, calls: [] };
+    on = !(i >= 2800 && i < 3300);
+    if (i % 300 === 0) {
+      id++;
+      const kind = kinds[(i / 300) % kinds.length];
+      act = {
+        id,
+        landsIn: 0,
+        state: {
+          kind, chops: 0, last: '', creaked: false, done: false, strikes: 0, bruised: false, spot: -1, hits: [],
+          gentle: script() < 0.3, tracing: false, reached: 0, points: [0, 1, 2, 3, 4], slips: 0, phase: 'wind',
+          cancelled: false, throwM: 6, weight: 0.5, bandAt: 0.4, bandW: 0.2, landed: 0,
+        },
+      };
+      at = [script() * 10 - 5, script(), script() * 10 - 5];
+    }
+    const st = act?.state;
+    const t = i % 300;
+    if (st) {
+      act.landsIn = script() < 0.5 ? 0.15 : 0;
+      if ((st.kind === 'chop' || st.kind === 'mine') && script() < 0.04 && !st.done) {
+        if (st.kind === 'chop') st.chops++;
+        else st.strikes++;
+        st.last = script() < 0.3 ? (st.kind === 'chop' ? 'clean' : 'glint') : 'hit';
+        if (st.chops >= 3) st.creaked = true;
+        if (st.chops + st.strikes >= 7) st.done = true;
+      }
+      if (st.landed < st.chops + st.strikes && script() < 0.1) st.landed++;
+      if (st.kind === 'steady' && t === 120) st.bruised = true;
+      if ((st.kind === 'hand' || st.kind === 'steady' || st.kind === 'trace') && t === 250) st.done = true;
+      if (st.kind === 'basket') {
+        if (t === 40) st.spot = 2;
+        if (script() < 0.02) st.hits = [...st.hits, script() < 0.5];
+      }
+      if (st.kind === 'trace') {
+        if (t === 30) st.tracing = true;
+        if (st.tracing && script() < 0.03 && st.reached < 4) st.reached++;
+        if (script() < 0.01) st.slips++;
+      }
+      if (st.kind === 'fish') {
+        st.phase = ['wind', 'fly', 'wait', 'wait', 'tug', 'haul', 'haul', 'haul'][Math.floor(t / 37)] ?? 'haul';
+        st.weight = script();
+        if (t === 290) {
+          st.done = true;
+          st.cancelled = script() < 0.3;
+        }
+      }
+    }
+    if (i % 300 === 299 && script() < 0.5) {
+      f.calls.push({ t: 'stop' });
+      ear.stop();
+      act = null;
+    }
+    const dt = [1 / 60, 1 / 30, 0.05][i % 3];
+    const eyeNow = script() < 0.02 ? null : eye;
+    ear.frame(dt, act, at, eyeNow);
+    f.dt = dt;
+    f.on = on;
+    f.act = act ? { id: act.id, landsIn: act.landsIn, state: { ...act.state, points: act.state.points.length } } : null;
+    f.at = at;
+    f.eye = eyeNow;
+    if (script() < 0.01) {
+      const name = SAYS[Math.floor(script() * SAYS.length)];
+      const c = { t: 'say', name, at: script() < 0.5 ? [1, 2, 3] : null, delay: script() < 0.5 ? 0 : 0.3, of: act && script() < 0.5 ? act.id : null, voice: script() < 0.4 ? `v${i % 3}` : null };
+      f.calls.push(c);
+      ear.say(name, c.at, { delay: c.delay, of: c.of != null ? act : null, voice: c.voice });
+    }
+    if (script() < 0.004) {
+      const voice = `v${Math.floor(script() * 3)}`;
+      f.calls.push({ t: 'hush', voice });
+      ear.hush(voice);
+    }
+    if (i === 2000) {
+      f.calls.push({ t: 'rebase', offset: [10, 0, -5] });
+      ear.rebase([10, 0, -5]);
+    }
+    f.out = [...out];
+    frames.push(f);
+  }
+  return frames;
+}
+
 export default async function () {
   return {
+    gather: gather(),
+    betterFootsteps: betterFootsteps(),
     immersive: await immersive(),
     songs: songs(),
     sea: seaLaw(),
