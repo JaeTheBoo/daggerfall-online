@@ -296,6 +296,7 @@ fn no_secret_value_is_in_the_fixture() {
 fn js_rules_at_the_edges() {
     // Number.isSafeInteger: 1.0 parses as 1; 2^53 and fractions are not safe
     assert_eq!(safe_int(Some(&serde_json::json!(1.0))), Some(1));
+    assert_eq!(safe_int(Some(&serde_json::json!(i64::MIN))), None);
     assert_eq!(
         safe_int(Some(&serde_json::json!(9_007_199_254_740_992_i64))),
         None

@@ -451,3 +451,22 @@ fn the_pure_functions_are_the_js_functions() {
         );
     }
 }
+
+/// Edges the mutants do not reach, each answer taken from node on the JS function.
+#[test]
+fn the_edges_read_as_js_reads_them() {
+    // JS `e.type >= 0` coerces: a string type counts.
+    let carried = json!({"rangeType": 0, "element": 0, "effects": [{"type": "1"}]});
+    assert_eq!(pure::spell_key(&carried), 1_822_300_681);
+    // Number::toString's exponent forms, and a number inside an array.
+    let odd = json!({"rangeType": 1e-7, "element": 1e21, "effects": [{"type": null, "chanceBase": [1.5, 2.0]}]});
+    assert_eq!(pure::spell_key(&odd), 3_406_518_880);
+    // TextDecoder drops a byte-order mark: base64url of EF BB BF "[0,0,0,0,5]".
+    assert_eq!(pure::pass_expiry("77u_WzAsMCwwLDAsNV0.sig"), Some(5.0));
+    // U+0085 is no whitespace to JS's trim.
+    assert!(up::read_up(&json!({"t": "pull", "id": "\u{85}"})).is_ok());
+    assert_ne!(pure::reach_of("\u{85}all"), "all");
+    // V8's Math.hypot reads this aim as exactly 1.5, past the cast's bound.
+    let aim = json!([0.6429636701745228, 0.9611474871526476, -0.9554021283082104]);
+    assert!(up::read_up(&json!({"t": "cast", "n": 1, "h": 1, "k": 0, "d": aim})).is_err());
+}

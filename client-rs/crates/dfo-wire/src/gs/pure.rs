@@ -34,22 +34,12 @@ pub fn roll_code(name: &str) -> u32 {
         .map_or(0, |i| i as u32 + 1)
 }
 
-/// A number's text as JS writes it, for the values a spell's key reads (whole numbers and short decimals).
-fn js_number(n: f64) -> String {
-    if n.fract() == 0.0 && n.abs() < 1e21 {
-        format!("{}", n as i64)
-    } else {
-        format!("{n}")
-    }
-}
-
 /// gsWire.js `spellKey`: FNV-1a over the spell's range, element and each real effect's numbers.
 pub fn spell_key(spell: &Value) -> u32 {
     let mut hash: u32 = 0x811c_9dc5;
     let mut mix = |v: Option<&Value>| {
         let text = match v {
             None | Some(Value::Null) => String::new(),
-            Some(Value::Number(n)) => js_number(n.as_f64().unwrap_or(0.0)),
             other => js::js_string(other),
         };
         for unit in text.encode_utf16().chain(";".encode_utf16()) {
@@ -63,7 +53,9 @@ pub fn spell_key(spell: &Value) -> u32 {
         .into_iter()
         .flatten()
     {
-        if !num(get(e, "type")).is_some_and(|t| t >= 0.0) {
+        // `!e || !(e.type >= 0)`: JS coerces the type, so "1", null and [] pass.
+        let t = js::to_number(get(e, "type"));
+        if !js::truthy(Some(e)) || t.is_nan() || t < 0.0 {
             continue;
         }
         for k in SPELL_EFFECT_KEYS {
@@ -343,7 +335,9 @@ pub fn pass_expiry(pass: &str) -> Option<f64> {
     }
     let body = &pass[..pass.find('.').unwrap_or(0)];
     let bytes = unb64u(body)?;
-    let fields: Value = serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()?;
+    // TextDecoder drops a leading byte-order mark.
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+    let fields: Value = serde_json::from_str(&String::from_utf8_lossy(bytes)).ok()?;
     let e = fields.as_array()?.get(4);
     js::safe_integer(e).then(|| num(e)).flatten()
 }

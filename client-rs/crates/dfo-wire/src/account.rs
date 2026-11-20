@@ -219,27 +219,14 @@ fn safe_int(v: Option<&Value>) -> Option<i64> {
         }
         f as i64
     };
-    (i.abs() <= MAX_SAFE_INTEGER).then_some(i)
+    (i.unsigned_abs() <= MAX_SAFE_INTEGER as u64).then_some(i)
 }
 
 fn string(v: Option<&Value>) -> Option<String> {
     v?.as_str().map(str::to_owned)
 }
 
-/// The characters JS `String.prototype.trim` and `\s` take as whitespace (WhiteSpace and LineTerminator).
-fn js_whitespace(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
-    )
-}
+use crate::gs::js::js_space as js_whitespace;
 
 /// The first `max` UTF-16 units of `s`. A pair that would be split is left out whole: JS keeps its lone first half,
 /// which a Rust string cannot hold.

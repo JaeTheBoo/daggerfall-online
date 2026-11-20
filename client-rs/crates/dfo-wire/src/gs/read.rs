@@ -528,7 +528,7 @@ pub(crate) fn cast(f: &Value) -> bool {
         return false;
     };
     let [x, y, z] = [0, 1, 2].map(|i| aim[i].as_f64().unwrap_or(0.0));
-    let len = x.hypot(y).hypot(z);
+    let len = js_hypot(&[x, y, z]);
     if !(len > 0.5 && len < 1.5) {
         return false;
     }
@@ -631,7 +631,7 @@ pub(crate) fn shot(f: &Value) -> bool {
         return false;
     };
     let [x, y, z] = [0, 1, 2].map(|i| d[i].as_f64().unwrap_or(0.0));
-    if (x.hypot(y).hypot(z) - 1.0).abs() > AIM_LENGTH_SLACK {
+    if (js_hypot(&[x, y, z]) - 1.0).abs() > AIM_LENGTH_SLACK {
         return false;
     }
     if !num(g("dr")).is_some_and(|d| d >= 0.0) || !template_pair(g("w")) {
