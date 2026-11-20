@@ -23,6 +23,7 @@ members = [
     "crates/dfo-powers",
     "crates/dfo-quest",
     "crates/dfo-realm",
+    "crates/dfo-replay",
     "crates/dfo-render",
     "crates/dfo-scene",
     "crates/dfo-sea",

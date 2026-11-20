@@ -308,3 +308,10 @@ arrivals at a place, gates' clearings and spew, the Sky-Ketch's states, the sea 
 delve sites, the Abyss's rule parts and the rest. `conformance/wrules.fixture.mjs` runs each `conformance/wrules/<part>.mjs`
 against the real JS and writes `fixtures/wrules/<part>.json`; `cargo test -p dfo-worldrules` holds every case to it.
 `crates/dfo-worldrules/README.md` lists what was ported, skipped and left to the client (CLIENT-DECIDES).
+## Recorded game traffic (`dfo-replay`)
+`conformance/replay.fixture.mjs` stands this repo's own servers up locally: the account service's Worker over SQLite in
+memory, the relay's Room over `test/fakeRoom.mjs`, and the game server on 127.0.0.1. It never reaches a live host. The
+real JS client signs in, joins a dungeon room with a second page in it, takes its game server seat, walks, chats both
+ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
+goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. `cargo test -p dfo-replay`
+feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
