@@ -333,7 +333,7 @@ impl FindIndex {
                 all.iter().map(|e| FoundRow { entry: e.clone(), way: String::new() }).collect();
             if all.len() > 1 && all.iter().any(|e| e.past_bay) {
                 let away = |e: &FindEntry| me.map_or(0.0, |(x, y)| (e.pixel.0 as f64 - x).hypot(e.pixel.1 as f64 - y));
-                entries.sort_by(|a, b| away(&a.entry).total_cmp(&away(&b.entry)));
+                dfo_js::sort_by(&mut entries, |a, b| away(&a.entry) - away(&b.entry));
                 if let Some(me) = me {
                     entries.iter_mut().for_each(|r| r.way = way_words(me, r.entry.pixel));
                 }

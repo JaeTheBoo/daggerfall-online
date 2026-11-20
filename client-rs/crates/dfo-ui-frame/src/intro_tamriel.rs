@@ -260,7 +260,7 @@ pub fn fill_ring(out: &mut [u8], w: usize, h: usize, ring: &[[f64; 2]], value: u
             }
             j = i;
         }
-        xs.sort_by(f64::total_cmp);
+        dfo_js::sort_by(&mut xs, |p, q| p - q);
         for pair in xs.chunks_exact(2) {
             let x0 = (pair[0] * px - 0.5).ceil().max(0.0);
             let x1 = (pair[1] * px - 0.5).floor().min(w as f64 - 1.0);

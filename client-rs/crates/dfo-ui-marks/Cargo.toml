@@ -6,6 +6,7 @@ publish.workspace = true
 description = "DFO Online's map marks and world plaques: the inked dungeon map, the automap's beacons, the quest lens, rail and marks, the plaque under the crosshair, heraldry, the province and quad maps and the event, node, boat, ore and fissure marks, drawn with dfo-ui."
 
 [dependencies]
+dfo-js = { path = "../dfo-js" }
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-world = { path = "../dfo-ui-world" }

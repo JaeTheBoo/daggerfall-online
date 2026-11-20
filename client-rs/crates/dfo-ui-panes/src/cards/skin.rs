@@ -197,7 +197,7 @@ impl SkinCard {
         let modes = [(false, "Skins"), (true, "Layered Gearing (WIP)")];
         let widths: Vec<f64> = modes.iter().map(|(_, n)| v.measure.width(Face::Small, n) + 26.0).collect();
         let look_w = v.measure.width(Face::Body, "Look");
-        let total = look_w + 10.0 + widths.iter().sum::<f64>() + 6.0;
+        let total = look_w + 10.0 + dfo_js::sum(widths.iter().copied()) + 6.0;
         // its 10px top margin folds into the note's 16px above it
         let y = f.y;
         let mut x = (f.x + (f.w - total) / 2.0).round();

@@ -558,7 +558,7 @@ impl HudEditor {
         // labels at their words, as the flex row does
         let max_w = (view.0 - 24.0).min(view.0 / 2.0).max(200.0).round();
         let labels = Self::buttons(prefs);
-        let one_line: f64 = labels.iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 30.0).sum();
+        let one_line: f64 = dfo_js::sum(labels.iter().map(|(_, l)| text_w(font, l, BANNER_SIZE) + 30.0));
         let words_full = text_w(font, &self.banner_text(), BANNER_SIZE);
         let tight = 28.0 + one_line + words_full.min(200.0) > max_w;
         let labels: Vec<(BannerButton, String)> =
@@ -567,7 +567,7 @@ impl HudEditor {
             .iter()
             .map(|(_, l)| (l.lines().map(|x| text_w(font, x, BANNER_SIZE)).fold(0.0, f64::max) + 22.0).round())
             .collect();
-        let buttons_w = bw.iter().map(|w| w + 10.0).sum::<f64>();
+        let buttons_w = dfo_js::sum(bw.iter().map(|w| w + 10.0));
         let words_w = (max_w - 28.0 - buttons_w).max(80.0);
         let lines = crate::kit::wrap(font, &self.banner_text(), BANNER_SIZE, words_w.max(80.0));
         let h = (lines.len() as f64 * 17.0).max(24.0) + 17.0;

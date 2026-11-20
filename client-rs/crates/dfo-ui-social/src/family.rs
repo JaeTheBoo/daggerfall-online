@@ -561,7 +561,7 @@ impl FamilyWindow {
             let ps: Vec<_> = parents.iter().filter_map(|id| at(*id)).collect();
             let cs: Vec<_> = children.iter().filter_map(|id| at(*id)).collect();
             let (Some(p0), Some(c0)) = (ps.first(), cs.first()) else { continue };
-            let mx = ps.iter().map(|p| cx(p)).sum::<f64>() / ps.len() as f64;
+            let mx = dfo_js::sum(ps.iter().map(|p| cx(p))) / ps.len() as f64;
             let bar = top(c0) - (TREE_ROW_H - TREE_NODE_H) / 2.0 * k;
             vline(&mut q, mx, top(p0) + TREE_NODE_H * k, bar);
             let xs: Vec<f64> = cs.iter().map(|c| cx(c)).collect();

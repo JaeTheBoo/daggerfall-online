@@ -138,7 +138,7 @@ pub fn isle_of_cell(cx: i32, cy: i32) -> Option<Isle> {
         Kind::Port
     } else {
         // pick: the weights' keys in order, u clamped under 1
-        let total: f64 = band.kinds.iter().sum();
+        let total: f64 = dfo_js::sum(band.kinds.iter().copied());
         let mut x = r.next().clamp(0.0, 0.999999) * total;
         let all = [Kind::Port, Kind::Wild, Kind::Ruin, Kind::Rock];
         let mut out = Kind::Rock;

@@ -286,7 +286,7 @@ pub fn rocket_flights(at: f64, cycle: f64) -> Vec<Flight> {
         let start = ROCKET_FOALS_AT + i as f64 * ROCKET_FOALS_EVERY;
         out.push(flight(Kind::Foal, start, ROCKET_FOALS_S, bearing, dir * ROCKET_HORSE_SWEEP, elev, len, coat, seed));
     }
-    let frenzy_at: f64 = ROCKET_PHASES[..3].iter().map(|p| p.1).sum();
+    let frenzy_at: f64 = dfo_js::sum(ROCKET_PHASES[..3].iter().map(|p| p.1));
     let frenzy_s = ROCKET_PHASES[3].1;
     let (mut i, mut start) = (0, frenzy_at + 0.5);
     while start < frenzy_at + frenzy_s {

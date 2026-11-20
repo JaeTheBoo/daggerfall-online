@@ -109,7 +109,7 @@ impl SiegeHud {
         if let Some(wk) = m.works.as_deref().filter(|s| !s.is_empty()) {
             lines.push((f.small, wk, c("#e8c890")));
         }
-        let bar_h = 6.0 + lines.iter().map(|l| l.0.line_h).sum::<f64>() + 2.0 * (lines.len() - 1) as f64;
+        let bar_h = 6.0 + dfo_js::sum(lines.iter().map(|l| l.0.line_h)) + 2.0 * (lines.len() - 1) as f64;
         frame(out, [x, y, w, bar_h], c("rgba(220,190,120,0.55)"), c("rgba(10,8,6,0.55)"));
         for (i, tex) in arms.iter().enumerate() {
             if let Some(t) = tex {

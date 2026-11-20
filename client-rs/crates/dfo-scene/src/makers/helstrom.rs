@@ -193,7 +193,7 @@ pub fn build_palisade() -> MeshBuilder {
         let (ux, uz) = ((q[0] - p[0]) / len, (q[1] - p[1]) / len);
         let mut gaps: Vec<[f64; 2]> =
             open.iter().filter(|o| o.0 == i).map(|&(_, at, w)| [at - w / 2.0, at + w / 2.0]).collect();
-        gaps.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        dfo_js::sort_by(&mut gaps, |a, b| a[0] - b[0]);
         gaps.push([len, len]);
         let mut s0 = 0.0f64;
         for [g0, g1] in gaps {

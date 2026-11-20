@@ -181,7 +181,14 @@ pub fn foot_targets(b: [f64; 6], x: f64, z: f64) -> Vec<[f64; 2]> {
             (a, (a - toward).sin().atan2((a - toward).cos()).abs())
         })
         .collect();
-    sides.sort_by(|p, q| p.1.total_cmp(&q.1).then(p.0.total_cmp(&q.0)));
+    dfo_js::sort_by(&mut sides, |p, q| {
+        let d = p.1 - q.1;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            p.0 - q.0
+        }
+    });
     std::iter::once([x, z]).chain(sides.into_iter().map(|(a, _)| [cx + a.cos() * far, cz + a.sin() * far])).collect()
 }
 

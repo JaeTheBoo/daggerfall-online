@@ -199,7 +199,7 @@ pub fn deadlands_air_events(from: f64, to: f64) -> Vec<AirEvent> {
             lift: -8.0,
         });
     }
-    out.sort_by(|a, b| a.t.total_cmp(&b.t));
+    dfo_js::sort_by(&mut out, |a, b| a.t - b.t);
     out
 }
 

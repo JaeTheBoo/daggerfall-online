@@ -449,7 +449,7 @@ impl TwoHands {
             let rect = Rect { y: placed.y + (under(&placed) - placed.y) * (1.0 - k), ..placed };
             drawn.push((p.s, hand, rect, self.mirror_of(hand, self.painted(run_pump::ARM_STATE))));
         }
-        drawn.sort_by(|a, b| a.0.total_cmp(&b.0));
+        dfo_js::sort_by(&mut drawn, |a, b| a.0 - b.0);
         drawn.into_iter().map(|(_, h, r, m)| (h, r, m)).collect()
     }
 }

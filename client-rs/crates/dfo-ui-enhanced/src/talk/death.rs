@@ -179,7 +179,7 @@ pub fn sheet(v: &View, d: &DeathData) -> Sheet<DeathRequest> {
                 16.0 + v.measure.width(Face::Small, &k.key.to_uppercase()) + 9.0 + v.measure.width(Face::Body, k.word)
             })
             .collect();
-        let total = widths.iter().sum::<f64>() + 26.0 * (keys.len() - 1) as f64;
+        let total = dfo_js::sum(widths.iter().copied()) + 26.0 * (keys.len() - 1) as f64;
         let mut x = (cx - total / 2.0).floor();
         for (k, w) in keys.iter().zip(widths) {
             let cap_w = 16.0 + v.measure.width(Face::Small, &k.key.to_uppercase());

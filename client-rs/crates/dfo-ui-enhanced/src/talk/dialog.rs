@@ -143,11 +143,11 @@ fn window(v: &View, rows: &[DialogRow], presses: &[Press], live: bool) -> Sheet<
     let widths: Vec<f64> = presses.iter().map(|p| act_w(v, p.key.as_deref(), &p.label)).collect();
     let words = |r: &DialogRow| if r.cells.is_empty() { r.text.clone() } else { r.cells.join("   ") };
     let text_w = rows.iter().map(|r| v.measure.width(Face::Body, &words(r))).fold(0.0, f64::max);
-    let acts_w = widths.iter().sum::<f64>() + 12.0 * widths.len().saturating_sub(1) as f64 + 40.0;
+    let acts_w = dfo_js::sum(widths.iter().copied()) + 12.0 * widths.len().saturating_sub(1) as f64 + 40.0;
     let w = (text_w + 56.0).max(acts_w).clamp(min_w, max_w);
     let inner = w - 56.0;
     let lines: Vec<Vec<String>> = rows.iter().map(|r| v.measure.wrap(Face::Body, &words(r), inner)).collect();
-    let body_h = 40.0 + lines.iter().map(|l| l.len().max(1) as f64 * lh).sum::<f64>();
+    let body_h = 40.0 + dfo_js::sum(lines.iter().map(|l| l.len().max(1) as f64 * lh));
     let (_, acts_h) = wrap_centred(&widths, w - 40.0, 12.0, 44.0, 0.0, 0.0);
     let h = body_h + 26.0 + acts_h;
     let win = modal(v, &mut s, w, h);

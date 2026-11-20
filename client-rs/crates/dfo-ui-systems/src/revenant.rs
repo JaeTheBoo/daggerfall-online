@@ -424,11 +424,17 @@ pub fn revenants_view(font: &Font, s: &dyn RevenantsState) -> PageView {
     let (now, held) = (s.now(), s.held());
     let all = s.revenants();
     let mut living: Vec<&Revenant> = all.iter().filter(|r| !r.defeated && r.sworn.is_none()).collect();
-    living.sort_by(|a, b| b.rank.cmp(&a.rank).then(a.due_at.total_cmp(&b.due_at)));
+    dfo_js::sort_by(&mut living, |a, b| {
+        if b.rank != a.rank {
+            f64::from(b.rank) - f64::from(a.rank)
+        } else {
+            a.due_at - b.due_at
+        }
+    });
     let mut sworn: Vec<&Revenant> = all.iter().filter(|r| r.sworn.is_some() && !r.defeated).collect();
     sworn.sort_by_key(|r| std::cmp::Reverse(r.rank));
     let mut fallen: Vec<&Revenant> = all.iter().filter(|r| r.defeated).collect();
-    fallen.sort_by(|a, b| b.defeated_at.unwrap_or(0.0).total_cmp(&a.defeated_at.unwrap_or(0.0)));
+    dfo_js::sort_by(&mut fallen, |a, b| b.defeated_at.unwrap_or(0.0) - a.defeated_at.unwrap_or(0.0));
     let hunting = living.iter().filter(|r| !r.dread).count();
     let mut rows = Vec::new();
     if living.is_empty() {

@@ -901,7 +901,7 @@ pub fn draw_eg_hud(out: &mut Quads, font: &Font, hud: Hud, m: &EgHud) -> f64 {
         lines.push((p.into(), 0.85, hex(STONE_TEXT, 1.0)));
     }
     let lh = |s: f64| hud.line_h(font, s) + hud.u;
-    let h = lines.iter().map(|l| lh(l.1)).sum::<f64>() + hud.css(14.0);
+    let h = dfo_js::sum(lines.iter().map(|l| lh(l.1))) + hud.css(14.0);
     let mut y = hud.css(120.0);
     hud.rect(out, x, y, w, h, STONE_BG);
     hud.frame(out, [x, y, w, h], 1.0, STONE_EDGE);

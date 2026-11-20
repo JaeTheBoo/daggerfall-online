@@ -258,7 +258,7 @@ pub fn mount_anatomy(
         }
     }
     let mut lights: Vec<f64> = hide_at.iter().map(|&i| light_of(src[i * 4], src[i * 4 + 1], src[i * 4 + 2])).collect();
-    lights.sort_by(|a, b| a.total_cmp(b));
+    dfo_js::sort_by(&mut lights, |a, b| a - b);
     let m = lights.len() as f64;
     let lo = if lights.is_empty() { 0.0 } else { lights[(m * 0.05).floor() as usize] };
     let hi = if lights.is_empty() { 1.0 } else { lights[(m * 0.95).floor() as usize] };

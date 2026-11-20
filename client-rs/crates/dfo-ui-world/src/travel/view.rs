@@ -228,7 +228,14 @@ pub fn declutter_travellers(placed: Vec<Placed>, feet: (f64, f64)) -> Vec<Placed
             out.push((i, q));
         }
     }
-    trav.sort_by(|a, b| near(&a.1).total_cmp(&near(&b.1)).then_with(|| a.1.mark.key.cmp(&b.1.mark.key)));
+    dfo_js::sort_by(&mut trav, |a, b| {
+        let d = near(&a.1) - near(&b.1);
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            f64::from(dfo_js::utf16_cmp(&a.1.mark.key, &b.1.mark.key) as i8)
+        }
+    });
     struct Group {
         held: bool,
         x: f64,
@@ -263,8 +270,8 @@ pub fn declutter_travellers(placed: Vec<Placed>, feet: (f64, f64)) -> Vec<Placed
         let (x, y) = if g.held {
             (lead.x, lead.y)
         } else {
-            let sx: f64 = g.members.iter().map(|m| m.1.x).sum();
-            let sy: f64 = g.members.iter().map(|m| m.1.y).sum();
+            let sx: f64 = dfo_js::sum(g.members.iter().map(|m| m.1.x));
+            let sy: f64 = dfo_js::sum(g.members.iter().map(|m| m.1.y));
             (js_round(sx / n as f64), js_round(sy / n as f64))
         };
         let ship = g.members.iter().all(|m| is_ship_kind(&m.1.mark.kind));

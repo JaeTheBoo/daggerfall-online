@@ -75,7 +75,7 @@ pub fn carving_picture(n: usize, paint: i64, paints: &[[f64; 3]], width: u32) ->
             tris.push((pts, depth, fill));
         }
     }
-    tris.sort_by(|a, b| a.1.total_cmp(&b.1));
+    dfo_js::sort_by(&mut tris, |a, b| a.1 - b.1);
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
     for (pts, _, _) in &tris {
         for (x, y) in pts {

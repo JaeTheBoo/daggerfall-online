@@ -62,7 +62,14 @@ pub fn pick_loading_shot(list: &[ShotRecord], roll: f64) -> Option<&ShotRecord> 
 
 /// `sortShots`: newest first by `at`, then by id.
 pub fn sort_shots(list: &mut [ShotRecord]) {
-    list.sort_by(|a, b| b.at.total_cmp(&a.at).then(b.id.cmp(&a.id)));
+    dfo_js::sort_by(list, |a, b| {
+        let d = b.at - a.at;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            b.id as f64 - a.id as f64
+        }
+    });
 }
 
 /// What keeping a shot came to.

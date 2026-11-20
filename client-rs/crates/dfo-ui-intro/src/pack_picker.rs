@@ -444,7 +444,7 @@ impl<I> PackPicker<'_, I> {
             // the page's select draws at least 110 wide with its arrow
             let menu_w: Vec<f64> =
                 self.menus.iter().map(|(_, t)| (v.measure.width(Face::Small, t) + 28.0).max(110.0)).collect();
-            let find_w = (rest.w - menu_w.iter().map(|w| w + BAR_GAP).sum::<f64>()).max(160.0);
+            let find_w = (rest.w - dfo_js::sum(menu_w.iter().map(|w| w + BAR_GAP))).max(160.0);
             let find = Rect::new(rest.x, y, find_w, bar_h);
             field(&mut sheet, find);
             let (word, ink) = if self.sift.query.is_empty() {

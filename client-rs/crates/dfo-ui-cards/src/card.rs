@@ -145,7 +145,7 @@ pub fn delta(d: f64, digits: usize) -> (String, Ink) {
 
 /// The block's box at `(x, y)`, `w` wide.
 pub fn block_rect(x: f64, y: f64, w: f64, lines: &[Line]) -> [f64; 4] {
-    [x, y, w, lines.iter().map(Line::height).sum::<f64>() + PAD * 2.0]
+    [x, y, w, dfo_js::sum(lines.iter().map(Line::height)) + PAD * 2.0]
 }
 
 /// Draws a block; answers its box.

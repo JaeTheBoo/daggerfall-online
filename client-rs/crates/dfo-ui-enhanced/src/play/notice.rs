@@ -183,7 +183,7 @@ pub fn sheet(v: &View, d: &NoticeData) -> Sheet<NoticeRequest> {
         boxes.push((r, p, rows, hint_h));
     }
     let gap = if narrow { 6.0 } else { 10.0 };
-    let total: f64 = boxes.iter().map(|b| b.0.h).sum::<f64>() + gap * boxes.len().saturating_sub(1) as f64;
+    let total: f64 = dfo_js::sum(boxes.iter().map(|b| b.0.h)) + gap * boxes.len().saturating_sub(1) as f64;
     let mut y = match d.block_foot_top {
         Some(top) => (top - 12.0 - total).max(8.0),
         None => ((v.h - total) / 2.0).floor().max(8.0),

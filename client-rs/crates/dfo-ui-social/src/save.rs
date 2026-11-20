@@ -175,7 +175,7 @@ impl SaveWindow {
     /// The character's saves, newest first.
     pub fn rows(&self, s: &dyn SaveState) -> Vec<SaveRow> {
         let mut rows = s.saves(&self.character);
-        rows.sort_by(|a, b| b.real_time.total_cmp(&a.real_time));
+        dfo_js::sort_by(&mut rows, |a, b| b.real_time - a.real_time);
         rows
     }
 
