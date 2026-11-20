@@ -32,6 +32,7 @@ pub mod own;
 pub mod places;
 pub mod rdb;
 pub mod rmb;
+pub mod sd;
 pub mod ships;
 
 pub use build::{
