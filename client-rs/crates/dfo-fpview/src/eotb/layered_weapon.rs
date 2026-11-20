@@ -33,6 +33,23 @@ pub struct RigFrame {
     pub wx: Option<f64>,
     /// offRigOf's depth is taken as written (settleDepth's fist rule skipped).
     pub raw_depth: bool,
+    /// LAYERED-SHIELD: the free arm's outlines in a swing frame (`sa`), the shield's grip [x, y, squeeze?] (`sh`).
+    pub sa: Option<Polys>,
+    pub sh: Option<Vec<f64>>,
+    /// The idle frame whose arm is grafted back: (frame, dx, dy, shoulder too) (`sg`).
+    pub sg: Option<(String, f64, f64, bool)>,
+    /// DONOR-FILL: (frame, dx, dy, outlines kept to) (`sd`).
+    pub sd: Option<(String, f64, f64, Option<Polys>)>,
+    /// An idle frame's free arm and shoulder outlines (`sp`, `ss`).
+    pub sp: Option<Polys>,
+    pub ss: Option<Polys>,
+}
+
+/// Outlines: each a polygon of [x, y] points.
+pub type Polys = Vec<Vec<[f64; 2]>>;
+
+fn polys(v: &Value) -> Option<Polys> {
+    v.as_array().map(|ps| ps.iter().map(|p| p.as_array().unwrap().iter().filter_map(f2).collect()).collect())
 }
 
 pub struct Rig {
@@ -82,6 +99,26 @@ fn frame_of(v: &Value) -> Option<RigFrame> {
         cv: f2(&v["cv"]),
         wx: v["wx"].as_f64(),
         raw_depth: false,
+        sa: polys(&v["sa"]),
+        sh: nums(&v["sh"]),
+        sg: v["sg"].as_array().map(|a| {
+            (
+                a[0].as_str().unwrap().to_string(),
+                a[1].as_f64().unwrap(),
+                a[2].as_f64().unwrap(),
+                a.len() > 3 && a[3].as_f64().is_some_and(|x| x != 0.0),
+            )
+        }),
+        sd: v["sd"].as_array().map(|a| {
+            (
+                a[0].as_str().unwrap().to_string(),
+                a[1].as_f64().unwrap(),
+                a[2].as_f64().unwrap(),
+                a.get(3).and_then(polys),
+            )
+        }),
+        sp: polys(&v["sp"]),
+        ss: polys(&v["ss"]),
     })
 }
 
