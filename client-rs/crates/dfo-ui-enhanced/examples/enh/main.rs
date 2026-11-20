@@ -8,6 +8,7 @@ use dfo_ui::{Quads, TexId};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
 use dfo_ui_enhanced::sheet::{Fonts, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
+use dfo_ui_enhanced::webfont::WebFaces;
 
 mod goods;
 mod menu;
@@ -40,11 +41,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let tex = ui.upload(&gpu, w, h, &rgba);
         Ok((Font { fnt, tex }, scale))
     };
-    let fonts = Fonts {
-        title: font("FONT0000.FNT", 2.0)?,
-        body: font("FONT0003.FNT", 2.0)?,
-        small: font("FONT0003.FNT", 1.0)?,
+    let mut fonts_with = |web: Option<WebFaces>| -> Result<Fonts, Box<dyn std::error::Error>> {
+        Ok(Fonts {
+            title: font("FONT0000.FNT", 2.0)?,
+            body: font("FONT0003.FNT", 2.0)?,
+            small: font("FONT0003.FNT", 1.0)?,
+            web,
+        })
     };
+    let plain_fonts = fonts_with(None)?;
+    let mut plus_fonts = fonts_with(None)?;
+    plus_fonts.web = Some(WebFaces::load(&mut |i| ui.upload(&gpu, i.width, i.height, &i.rgba)));
     let n = FRAME_N as u32;
     let frame = ui.upload(&gpu, n, n, &frame_rgba());
     let art = KitArt { frame };
@@ -65,7 +72,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for skin in [Skin::Enhanced, Skin::EnhancedPlus] {
         let theme = std::env::var("PLUS_THEME").ok();
         let dress = Dress::new(skin, theme.as_deref());
-        let view = View::new(W as f64, H as f64, dress, &fonts);
+        let fonts = if skin == Skin::EnhancedPlus { &plus_fonts } else { &plain_fonts };
+        let view = View::new(W as f64, H as f64, dress, fonts);
         let kit = Kit::new(dress, Some(art));
         let tag = if skin == Skin::EnhancedPlus { "plus" } else { "enh" };
         let mut shots: Vec<Shot> = vec![("kit".into(), kit_gallery(&view))];
@@ -75,7 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         shots.extend(talk::shots(&view, &shot_art));
         for (name, sheet) in shots.into_iter().filter(|(n, _)| n.contains(&filter)) {
             let mut quads = Quads::new();
-            sheet.draw(&kit, &fonts, &mut quads);
+            sheet.draw(&kit, fonts, &mut quads);
             let target = offscreen_target(&gpu, W, H);
             let view_tex = target.create_view(&Default::default());
             ui.draw(&gpu, &view_tex, W, H, &quads, Some(dfo_render::wgpu::Color { r: 0.05, g: 0.05, b: 0.06, a: 1.0 }));

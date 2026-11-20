@@ -2,8 +2,9 @@
 //! dfo-ui quads. The JS screens are DOM trees laid out by CSS; here each screen states its boxes in window pixels
 //! from the same CSS numbers, and the kit paints them.
 //!
-//! Text departure: the JS dresses words in web fonts (Pixelify Sans and Silkscreen under Plus, Cormorant and Barlow
-//! under plain Enhanced). Those are not ARENA2 data, so the words are drawn in Daggerfall's own FNT faces, scaled.
+//! Text: the JS dresses words in web fonts (Pixelify Sans and Silkscreen under Plus, Cormorant and Barlow under plain
+//! Enhanced). Plus's faces are vendored and drawn as they are (`webfont`, when `Fonts::web` holds them); plain
+//! Enhanced's are not, so its words are drawn in Daggerfall's own FNT faces, scaled.
 
 use dfo_ui::text::{draw_text, measure_text, wrap_text, Font};
 use dfo_ui::{Quad, Quads, TexId};
@@ -11,6 +12,7 @@ use dfo_ui::{Quad, Quads, TexId};
 use crate::kit::{Ink, Kit, Look, Rect, Role};
 use crate::skin::Dress;
 use crate::tones::Rgba;
+use crate::webfont::{WebFace, WebFaces};
 
 /// A type size. Each maps to an FNT face and a scale (`Fonts`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -32,11 +34,12 @@ pub trait Measure {
     fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String>;
 }
 
-/// The drawing faces: an FNT font and a scale per `Face`.
+/// The drawing faces: an FNT font and a scale per `Face`, or the Plus skin's own faces where `web` holds them.
 pub struct Fonts {
     pub title: (Font, f64),
     pub body: (Font, f64),
     pub small: (Font, f64),
+    pub web: Option<WebFaces>,
 }
 
 impl Fonts {
@@ -47,18 +50,34 @@ impl Fonts {
             Face::Small => &self.small,
         }
     }
+    fn web_of(&self, face: Face) -> Option<&WebFace> {
+        self.web.as_ref().map(|w| match face {
+            Face::Title => &w.title,
+            Face::Body => &w.body,
+            Face::Small => &w.small,
+        })
+    }
 }
 
 impl Measure for Fonts {
     fn width(&self, face: Face, text: &str) -> f64 {
+        if let Some(w) = self.web_of(face) {
+            return w.width(text);
+        }
         let (f, s) = self.of(face);
         measure_text(&f.fnt, &fold_typography(text)) * s
     }
     fn line_h(&self, face: Face) -> f64 {
+        if let Some(w) = self.web_of(face) {
+            return w.line_h;
+        }
         let (f, s) = self.of(face);
         (f.fnt.fixed_height as f64 + 3.0) * s
     }
     fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String> {
+        if self.web.is_some() {
+            return greedy_wrap(text, max_w, |t| self.width(face, t));
+        }
         let (f, s) = self.of(face);
         fold_typography(text)
             .split('\n')
@@ -73,6 +92,25 @@ impl Measure for Fonts {
             })
             .collect()
     }
+}
+
+/// `text` broken at spaces into lines no wider than `max_w` by `width` (a word wider than that stands alone); every
+/// paragraph keeps at least one line.
+fn greedy_wrap(text: &str, max_w: f64, width: impl Fn(&str) -> f64) -> Vec<String> {
+    let mut lines = Vec::new();
+    for para in text.split('\n') {
+        let mut line = String::new();
+        for word in para.split(' ').filter(|w| !w.is_empty()) {
+            let next = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
+            if !line.is_empty() && width(&next) > max_w {
+                lines.push(std::mem::replace(&mut line, word.to_string()));
+            } else {
+                line = next;
+            }
+        }
+        lines.push(line);
+    }
+    lines
 }
 
 /// A fixed-pitch stand-in for tests: every glyph `glyph` pixels wide.
@@ -337,6 +375,15 @@ impl<R: Clone> Sheet<R> {
                 Item::Image { r, tex, uv, tint } => {
                     out.push(Quad { tex: Some(*tex), x: r.x, y: r.y, w: r.w, h: r.h, uv: *uv, color: *tint })
                 }
+                Item::Text { x, y, text, face, ink, align } if fonts.web.is_some() => {
+                    let w = fonts.width(*face, text);
+                    let x = match align {
+                        Align::Left => *x,
+                        Align::Centre => (x - w / 2.0).floor(),
+                        Align::Right => x - w,
+                    };
+                    draw_web_words(out, fonts.web_of(*face).expect("web faces"), text, x, *y, *ink);
+                }
                 Item::Text { x, y, text, face, ink, align } => {
                     let text = &fold_typography(text);
                     let (font, s) = fonts.of(*face);
@@ -376,6 +423,8 @@ pub fn fold_typography(text: &str) -> String {
             '\u{2039}' => vec!['<'],
             '\u{203a}' => vec!['>'],
             '\u{2212}' => vec!['-'],
+            '\u{2713}' => vec!['v'],
+            '\u{25c6}' | '\u{25c7}' | '\u{25c8}' => vec!['*'],
             c => vec![c],
         })
         .collect()
@@ -394,6 +443,20 @@ fn draw_words(out: &mut Quads, font: &Font, s: f64, text: &str, x: f64, y: f64, 
         }
     }
     draw_text(out, font, text, x, y, s, ink.color);
+}
+
+/// Words in a web face with the dress's shadow, as `draw_words` gives the FNT faces theirs.
+fn draw_web_words(out: &mut Quads, face: &WebFace, text: &str, x: f64, y: f64, ink: Ink) {
+    if let Some(shadow) = ink.shadow {
+        face.draw(out, text, x + 1.0, y + 1.0, shadow);
+    }
+    if ink.outline {
+        let dark = crate::tones::c(crate::tones::frame::OUTLINE);
+        for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
+            face.draw(out, text, x + dx, y + dy, dark);
+        }
+    }
+    face.draw(out, text, x, y, ink.color);
 }
 
 #[cfg(test)]
