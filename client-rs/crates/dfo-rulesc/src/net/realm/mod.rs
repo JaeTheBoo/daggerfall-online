@@ -48,3 +48,5 @@ pub mod leap_law;
 pub mod own_seats;
 // proofBook.js (the page's half)
 pub mod proof_book;
+// lawBook.js (the page's half)
+pub mod law_book;

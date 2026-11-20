@@ -10,7 +10,7 @@ pub const RENOWN_PARTY_COUNT_MAX: f64 = 8.0;
 /// `KILL_REGION_NONE`.
 pub const KILL_REGION_NONE: f64 = -1.0;
 // shortcut: REGION_NAMES.length (71, regions 0..70) inlined so the crate needs no ARENA2 reader; the fixture holds it.
-const REGIONS: f64 = 71.0;
+pub(crate) const REGIONS: f64 = 71.0;
 
 /// `seatRegionOk` (townSeatLaw.js): a region of REGION_NAMES.
 pub fn seat_region_ok(r: Option<&Value>) -> bool {

@@ -20,3 +20,5 @@ pub mod sea;
 pub mod step_say;
 // boardLaw.js (the page's half)
 pub mod board_law;
+// loneSleep.js (the pure part)
+pub mod lone_sleep;
