@@ -853,6 +853,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesd"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-events",
+ "dfo-intent",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
