@@ -131,7 +131,8 @@ pub struct Page {
     pub scroll: usize,
 }
 
-fn cell_rect(row_y: f64, cell: usize, cells: usize) -> [f64; 4] {
+/// A row's cell `cell` of `cells`, right-aligned in the content (virtual pixels).
+pub fn cell_rect(row_y: f64, cell: usize, cells: usize) -> [f64; 4] {
     let right = CONTENT[0] + CONTENT[2] - 2.0;
     let x = right - (cells - cell) as f64 * (CELL_W + CELL_GAP) + CELL_GAP;
     [x, row_y + 1.0, CELL_W, ROW_H - 2.0]

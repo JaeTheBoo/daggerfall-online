@@ -391,8 +391,8 @@ fn read_dragon(upload: &mut Vec<TextureData>) -> Option<Art> {
     Some(Art { sizes: RecordSizes(sizes), frames, native })
 }
 
-/// The town's sample: the siege at the gate (a guard, a rebel and the Rebel Captain a few metres ahead) and the
-/// Dwarven Dragon landed beyond them.
+/// The town's sample: the siege at the gate (a guard, a rebel and the Rebel Captain ahead and to the right) and the
+/// Dwarven Dragon landed far down the street.
 pub fn stage_town(rows: &mut SectionRows, eye: [f64; 3]) {
     let fighter = |id: &str, kind: &str, dx: f64, dz: f64| {
         let (x, z) = (eye[0] + dx, eye[2] + dz);
@@ -412,9 +412,10 @@ pub fn stage_town(rows: &mut SectionRows, eye: [f64; 3]) {
             hurt_at: 0.0,
         }
     };
+    // to the right of the staged foes, and the dragon well down the street to the left, so neither hides the others
     rows.siege =
-        vec![fighter("n1", "guard", -3.0, 6.0), fighter("n2", "rebel", 3.0, 7.0), fighter("n3", "captain", 0.0, 10.0)];
-    let feet = [eye[0] - 2.0, eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2] + 16.0];
+        vec![fighter("n1", "guard", 4.0, 14.0), fighter("n2", "rebel", 6.5, 16.0), fighter("n3", "captain", 5.0, 19.0)];
+    let feet = [eye[0] - 9.0, eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2] + 42.0];
     rows.dragon =
         Some(DragonRow { feet, yaw: std::f64::consts::PI, moving: false, blow: None, hurt_at: f64::NEG_INFINITY });
 }
