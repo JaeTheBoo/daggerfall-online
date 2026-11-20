@@ -49,11 +49,13 @@ impl Shots {
         self.ui.upload(&self.gpu, p.width, p.height, &p.rgba)
     }
 
-    /// Draws `quads` and writes `<dir>/<name>.png`; refuses to overwrite (every try takes a new name).
+    /// Draws `quads` and writes `<dir>/<name>.png`, never over an older try: a taken name becomes `v2_<name>`, `v3_`...
     pub fn save(&mut self, name: &str, quads: &Quads) -> Result<(), Box<dyn std::error::Error>> {
-        let path = format!("{}/{name}.png", self.dir);
-        if std::path::Path::new(&path).exists() {
-            return Err(format!("{path} exists: pick a new name").into());
+        let mut path = format!("{}/{name}.png", self.dir);
+        let mut v = 2;
+        while std::path::Path::new(&path).exists() {
+            path = format!("{}/v{v}_{name}.png", self.dir);
+            v += 1;
         }
         let target = offscreen_target(&self.gpu, W, H);
         let view = target.create_view(&Default::default());

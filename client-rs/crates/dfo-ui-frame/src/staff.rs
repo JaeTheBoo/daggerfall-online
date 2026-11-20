@@ -42,6 +42,17 @@ fn fill(out: &mut Quads, r: [f64; 4], col: [f64; 4]) {
     out.push(Quad { tex: None, x: r[0], y: r[1], w: r[2], h: r[3], uv: FULL_UV, color: col });
 }
 
+/// A 1px border round `r` with `ground` inside it, so a see-through ground never stacks on its own edge.
+fn boxed(out: &mut Quads, r: [f64; 4], edge: [f64; 4], ground: [f64; 4]) {
+    let [x, y, w, h] = r;
+    for e in
+        [[x, y, w, 1.0], [x, y + h - 1.0, w, 1.0], [x, y + 1.0, 1.0, h - 2.0], [x + w - 1.0, y + 1.0, 1.0, h - 2.0]]
+    {
+        fill(out, e, edge);
+    }
+    fill(out, [x + 1.0, y + 1.0, w - 2.0, h - 2.0], ground);
+}
+
 fn inside(r: Option<[f64; 4]>, x: f64, y: f64) -> bool {
     r.is_some_and(|r| x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3])
 }
@@ -174,8 +185,7 @@ impl StaffFollowBar {
         let h = face.line_h + 6.0;
         let x = ((width - w) / 2.0).round();
         let edge = [127.0 / 255.0, 227.0 / 255.0, 240.0 / 255.0];
-        fill(out, [x, 10.0, w, h], [edge[0], edge[1], edge[2], 0.35]);
-        fill(out, [x + 1.0, 11.0, w - 2.0, h - 2.0], c(STAFF_PLATE));
+        boxed(out, [x, 10.0, w, h], [edge[0], edge[1], edge[2], 0.35], c(STAFF_PLATE));
         let shadowed = |out: &mut Quads, t: &str, tx: f64, col: [f64; 4]| {
             face.draw(out, t, tx + 2.0, 13.0 + 2.0, [0.0, 0.0, 0.0, 0.85]);
             face.draw(out, t, tx, 13.0, col);
@@ -184,8 +194,7 @@ impl StaffFollowBar {
         let mut bx = x + 10.0 + face.width(&line) + 8.0;
         let mut button = |out: &mut Quads, t: &str, edge_c: [f64; 4], ground: [f64; 4]| {
             let r = [bx, 11.5, bw(t), h - 3.0];
-            fill(out, r, edge_c);
-            fill(out, [r[0] + 1.0, r[1] + 1.0, r[2] - 2.0, r[3] - 2.0], ground);
+            boxed(out, r, edge_c, ground);
             shadowed(out, t, r[0] + 8.0, c(STAFF_PLAIN));
             bx += r[2] + 8.0;
             r
