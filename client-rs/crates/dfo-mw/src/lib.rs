@@ -25,6 +25,7 @@ pub mod mesh;
 pub mod mirror_rig;
 pub mod nif;
 pub mod npc;
+pub mod own_assets;
 pub mod partclock;
 pub mod particles;
 pub mod place;

@@ -18,6 +18,8 @@ serde = { workspace = true }
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 # lantern_swing: the hip lantern's pendulum, which the sprite body's lantern drives.
 dfo-scene = { path = "../dfo-scene" }
+# The climb's gaits, wall frame, tremble and parkour numbers the climbing hands read, and V8's Math.
+dfo-motor = { path = "../dfo-motor" }
 
 [dev-dependencies]
 # Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.

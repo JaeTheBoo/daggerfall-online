@@ -2,9 +2,9 @@
 //! feeds): whether the layer runs on this body, what the clip keeps (`busy`), the blow's section and the pair's guard,
 //! and the gait input read off the word and the body's measured leg.
 //!
-//! shortcut: createBodyMotion (the carry, the blows and the solve on the skeleton: carry.js, melee.js, bodySolve.js
-//! and combat/climbRig.js, about 2,500 lines outside this file list) is not ported; the gait it drives is
-//! (super::gait). Port it with climbRig and the Morrowind skeleton pose in dfo-mw.
+//! shortcut: createBodyMotion (the layer's frame that feeds the blows - melee.js - and the carry into the solve) is
+//! not ported; the gait it drives is (super::gait), and so are the carry (super::carry) and the solve on the skeleton
+//! (super::body_solve). Port the frame with melee.js when dfo-app stands Morrowind bodies in third person.
 
 use super::body_kit::{body_kind_of, BodyKind};
 use super::gait::{GaitInput, Stance};

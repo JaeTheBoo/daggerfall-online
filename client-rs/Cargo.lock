@@ -656,6 +656,7 @@ name = "dfo-fpview"
 version = "0.1.0"
 dependencies = [
  "dfo-assets",
+ "dfo-motor",
  "dfo-mw",
  "dfo-render",
  "dfo-scene",
@@ -747,7 +748,9 @@ dependencies = [
  "dfo-js",
  "dfo-mw",
  "dfo-render",
+ "dfo-society",
  "png",
+ "regex",
  "serde",
  "serde_json",
 ]
@@ -1171,6 +1174,7 @@ dependencies = [
  "dfo-magic",
  "dfo-motor",
  "dfo-quest",
+ "dfo-scene",
  "dfo-sheet",
  "dfo-society",
  "dfo-travel",
