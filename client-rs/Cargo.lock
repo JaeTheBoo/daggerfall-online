@@ -707,7 +707,6 @@ name = "dfo-motor"
 version = "0.1.0"
 dependencies = [
  "libm",
- "serde",
  "serde_json",
 ]
 
@@ -878,7 +877,6 @@ dependencies = [
  "dfo-trades",
  "dfo-travel",
  "regex",
- "serde",
  "serde_json",
  "unicode-segmentation",
 ]
@@ -915,7 +913,6 @@ dependencies = [
  "dfo-items",
  "dfo-motor",
  "dfo-sea",
- "serde",
  "serde_json",
 ]
 

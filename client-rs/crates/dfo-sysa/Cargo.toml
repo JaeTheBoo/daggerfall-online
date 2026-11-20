@@ -29,7 +29,6 @@ dfo-sheet = { path = "../dfo-sheet" }
 # part c: the item record (a JSON map) and the trade window's Identify roll
 dfo-economy = { path = "../dfo-economy" }
 regex = "1"
-serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
