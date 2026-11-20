@@ -153,7 +153,7 @@ pub const STAR_MASTER_TABLE: [[&str; 3]; 3] =
 /// The master of star `k` in `band`: the Coven Mother a province coven's own leader.
 pub fn star_master_of(band: f64, k: f64, coven: Option<&Coven>) -> Master {
     let i = star_index_of(f64::from(to_int32(k)).max(0.0)).clamp(0.0, 2.0) as usize;
-    let m = star_master(STAR_MASTER_TABLE[band_ok(band) - 1][i]).unwrap_or_else(|| unreachable_master());
+    let m = star_master(STAR_MASTER_TABLE[band_ok(band) - 1][i]).unwrap_or_else(unreachable_master);
     match coven.and_then(|c| c.leader) {
         Some(leader) if m.id == "mother" => Master {
             id: "leader",

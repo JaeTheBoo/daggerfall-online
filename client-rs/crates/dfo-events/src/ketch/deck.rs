@@ -330,7 +330,7 @@ pub const KT_SECTIONS: f64 = 8.0;
 pub fn section_at(x: f64, z: f64) -> f64 {
     let (dx, dz) = (x - KT_BRIDGE.x, z - KT_BRIDGE.z);
     let d = hypot(dx, dz);
-    if d < KT_BRIDGE.core || d > KT_BRIDGE.r + 0.5 {
+    if !d.is_nan() && !(KT_BRIDGE.core..=KT_BRIDGE.r + 0.5).contains(&d) {
         return -1.0;
     }
     let a = atan2(-dx, -dz) + PI;
@@ -614,7 +614,7 @@ pub fn deck_zone_at(x: f64, y: f64, z: f64) -> Option<&'static str> {
     let (tx, tz, tr, ty) = KT_MAIN_TOP;
     if near(y, ty)
         && (hypot(x - tx, z - tz) <= tr + 0.5
-            || (x >= KT_YARD.x0 - 0.5 && x <= KT_YARD.x1 + 0.5 && (z - KT_YARD.z).abs() <= KT_YARD.half_w + 0.5))
+            || ((KT_YARD.x0 - 0.5..=KT_YARD.x1 + 0.5).contains(&x) && (z - KT_YARD.z).abs() <= KT_YARD.half_w + 0.5))
     {
         return Some("top");
     }

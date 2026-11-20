@@ -439,4 +439,299 @@ const json = (v) => JSON.parse(JSON.stringify(v, (_k, x) => (x === undefined ? n
     add('dv.line', [tn, k, 4, 2], tn === 'hold' && k === 'wave' ? fn(2, 4) : fn(4));
 }
 
+// ─────────────────────────────── THE SEA SERPENT ───────────────────────────────
+{
+  const L = await import('../../../src/net/serpent/serpentLaw.js');
+  const HL = await import('../../../src/net/serpent/serpentHoardLaw.js');
+  const BD = await import('../../../src/net/serpent/serpentBody.js');
+  const BR = await import('../../../src/net/serpent/serpentBrain.js');
+  const ST = await import('../../../src/systems/serpent/serpentStrike.js');
+  const SI = await import('../../../src/systems/serpent/serpentSite.js');
+  const OM = await import('../../../src/systems/serpent/serpentOmen.js');
+  const SP = await import('../../../src/systems/serpent/serpentSpoils.js');
+  const SS = await import('../../../src/systems/serpent/serpentSounds.js');
+  const RC = await import('../../../src/net/serpent/serpentReceipt.js');
+  const CL = await import('../../../src/net/serpent/serpentClaims.js');
+  const LK = await import('../../../src/net/serpent/serpentLink.js');
+  const r2 = (v) => Math.round(v * 100) / 100;
+
+  // The law and the clock.
+  const t0 = L.serpentTimes(10001);
+  const nows = [t0.omenAt - 1, t0.omenAt, t0.riseAt - 1, t0.riseAt, t0.riseAt + 11999, t0.riseAt + 12000, t0.sealAt, t0.soundAt - 1, t0.soundAt,
+    t0.soundAt + 14999, t0.soundAt + 15000, 0, 1_792_454_400_000, NaN, Infinity];
+  for (let i = 0; i < 30; i++) nows.push(Math.round(1_792_000_000_000 + rnd() * 40 * 86_400_000));
+  for (const now of nows) {
+    const t = Number.isFinite(now) ? L.serpentAt(now) : null;
+    const ph = L.serpentPhase(t, now);
+    const cd = L.serpentCountdown(t, now);
+    add('sp.at', [now], [L.serpentDayAt(now), t, ph, L.serpentSwims(ph), L.serpentMarked(ph), cd, L.serpentCountdownWords(cd)]);
+  }
+  for (const fell of [null, t0.riseAt, t0.riseAt + 60000, t0.soundAt, t0.riseAt - 1, NaN])
+    for (const dt of [0, 59_999, 60_000, 74_999, 75_000, 9e5])
+      add('sp.phase', [t0, t0.riseAt + dt, fell], L.serpentPhase(t0, t0.riseAt + dt, fell));
+  add('sp.phase', [null, 5, null], L.serpentPhase(null, 5));
+  for (const d of [0, 1, 2, 3, 10001, -1, 1.5, NaN, 2 ** 53 + 1]) add('sp.isDay', [d], L.isSerpentDay(d));
+  for (const dt of [-1, 0, 1000, t0.soundAt - t0.riseAt - 1, t0.soundAt - t0.riseAt, t0.soundAt - t0.riseAt + 14999, t0.soundAt - t0.riseAt + 15000])
+    for (const day of [10001, 10002]) add('sp.admits', [day, L.serpentTimes(day).riseAt + dt], [L.serpentAdmits(day, L.serpentTimes(day).riseAt + dt), L.serpentHolds(day, L.serpentTimes(day).riseAt + dt)]);
+  for (const ms of [0, 1, 999, 1000, 1001, 59_000, 59_001, 60_000, 247_000, 3_600_000, -5, NaN, Infinity]) add('sp.clock', [ms], L.serpentClock(ms));
+  for (const day of [0, 1, 9999, 10001, 123457, -3]) {
+    const sx = (rnd() - 0.5) * 2e7, sz = (rnd() - 0.5) * 2e7, ka = Math.floor(rnd() * 2 ** 28), kb = Math.floor(rnd() * 2 ** 28);
+    add('sp.rolls', [day, sx, sz, ka, kb], [[0, 1, 5, 7, 8, 9].map((k) => L.serpentRoll(day, k)), L.serpentRiseYaw(day), L.serpentBossOf(day).id,
+      L.serpentLaneScore(day, ka, kb), L.serpentAlongAt(day, ka, kb), L.serpentRing(day, sx, sz)]);
+  }
+  for (const [x, z] of [[0, 0], [-0.4, 0.5], [1.5, -2.5], [123456.49, -7.5], [NaN, 1]]) add('sp.siteKey', [x, z], L.serpentSiteKey(x, z));
+  for (const [a, b] of [[[1, 2], [1.2, 2.4]], [[1, 2], [1.6, 2]], [[NaN, 2], [NaN, 2]], [null, [1, 2]]])
+    add('sp.sameSite', [a, b], L.sameSerpentSite(a && { sx: a[0], sz: a[1] }, b && { sx: b[0], sz: b[1] }));
+  add('sp.bosses', [], [L.SERPENT_BOSSES, L.serpentBossById('nope').id, L.serpentBossById('sethrakul').id]);
+  add('sp.lines', [], [L.sightingLine({ near: 'Sentinel', at: '14:32', boss: 'Sethrakul' }), L.risingLine({ near: 'Wayrest', boss: 'Sethrakul', left: '4m 07s' }),
+    L.sealLine({ near: 'Alinor', boss: 'Sethrakul', at: '15:00' }), L.soundLine({ near: 'Sentinel', boss: 'Sethrakul' })]);
+  for (const [near, top] of [['Sentinel', ['Ama', 'Bel', 'Cor']], ['', ['Ama']], ['X', []], ['Y', ['', 3, 'Bo', 'Cy']], ['Z', null]])
+    add('sp.slain', [near, top], L.slainLine({ near, boss: 'Sethrakul', top }));
+  add('sp.consts', [], [L.SERPENT_SURFACE_MS, L.SERPENT_DIVE_MS, L.SERPENT_LANE_TRIES, L.SERPENT_SITE_LAW, L.SERPENT_BRAIN_V, L.SERPENT_BRAIN_MIN, HL.SERPENT_EMBERS, L.SERPENT_PHASES]);
+
+  // The body.
+  for (const s of [-1, 0, 2, 4, 6.5, 9, 30, 90, 150, 168, 200, NaN]) add('sp.radius', [s], BD.radiusAt(s));
+  const legs = [];
+  let at = 1000, x = 10, z = -20, yw = 0.3;
+  for (let i = 0; i < 9; i++) {
+    const arc = rnd() < 0.5;
+    const L0 = { k: arc ? 1 : 0, at, x: r2(x), z: r2(z), yw: Math.round(yw * 1e4) / 1e4, v: pick([1, 11, 14, 34]) };
+    if (arc) { L0.r = pick([30, 60, 120]); L0.sd = pick([1, -1]); }
+    if (i === 5) L0.j = 1;
+    legs.push(L0);
+    at += Math.round(800 + rnd() * 4000);
+    const h = BD.legAt(L0, at);
+    x = h.x; z = h.z; yw = h.yw;
+  }
+  const ts = [0, 999, 1000, 3000, legs[4].at + 10, legs[8].at + 5000, 60000];
+  for (const L0 of legs) for (const t of [L0.at - 5, L0.at, L0.at + 2500]) add('sp.legAt', [L0, t], BD.legAt(L0, t));
+  for (const t of ts) {
+    add('sp.headAt', [legs, t], BD.headAt(legs, t));
+    for (const s of [0, 7, 50, 168, 400]) add('sp.spine', [legs, t, s], BD.spinePoint(legs, t, s));
+    add('sp.legFrom', [legs, t], [BD.legFrom(legs, t, 0, 11), BD.legFrom(legs, t, 1, 14, 60, -1), BD.legFrom(legs, t, 1, 14, 60, 0)]);
+    const f = { legs: legs.map((l) => ({ ...l })) };
+    BR.pruneLegs(f, t);
+    add('sp.prune', [legs, t], legs.length - f.legs.length);
+  }
+  add('sp.headAt', [[], 5], BD.headAt([], 5));
+  add('sp.spine', [[], 5, 9], BD.spinePoint([], 5, 9));
+  const longLegs = Array.from({ length: 30 }, (_, i) => ({ k: 0, at: i * 100, x: 0, z: i, yw: 0, v: 2 }));
+  add('sp.prune', [longLegs, 2000], longLegs.length - (() => { const f = { legs: longLegs.map((l) => ({ ...l })) }; BR.pruneLegs(f, 2000); return f.legs.length; })());
+  for (const [list, e] of [[legs.slice(0, 4), legs[2]], [legs.slice(0, 4), { ...legs[3], v: 99 }], [legs.slice(0, 4), legs[3]], [[], legs[0]]]) {
+    const l = list.map((q) => ({ ...q }));
+    add('sp.timeline', [list, e], [BD.onTimeline(l, e, BD.sameLeg), l]);
+  }
+  const modes = [{ at: 1000, m: 1 }, { at: 3000, m: 2 }, { at: 5000, m: 3 }, { at: 9000, m: 5 }];
+  for (const [list, e] of [[modes, { at: 4000, m: 2 }], [modes, { at: 6000, m: 3 }], [modes, { at: 2000, m: 1 }], [modes, { at: 9500, m: 0 }]]) {
+    const l = list.map((q) => ({ ...q }));
+    add('sp.modeTimeline', [list, e], [BD.onTimeline(l, e, BD.sameMode), l]);
+  }
+  for (const m of [0, 1, 2, 3, 4, 5, 9]) for (const s of [0, 20, 100]) for (const t of [0, 4321]) add('sp.depthOf', [m, s, t, 1000], BD.depthOf(m, s, t, 1000));
+  for (const t of [0, 1000, 1700, 2500, 3000, 3600, 5100, 9000, 10000, 30000]) for (const s of [0, 35])
+    add('sp.depthAt', [modes, s, t], [BD.depthAt(modes, s, t), BD.modeAt(modes, t)]);
+  add('sp.depthAt', [[], 10, 50], [BD.depthAt([], 10, 50), BD.modeAt([], 50)]);
+  const coils = [{ x: 5, z: -3, th: 0.4, at: 2000, off: 0 }, { x: 5, z: -3, th: 0.4, at: 2000, off: 6000 }, { x: 0, z: 0, th: -2, at: 2000, w: 3000 }, { x: 1, z: 1, th: 1, at: 2000, w: 1000, off: 2500 }];
+  for (const c of coils) {
+    for (const t of [1000, 2500, 3800, 5000, 7000, 9000]) add('sp.coil', [c, t], [BD.coilAngleAt(c, t), BD.coilWeight(c, t)]);
+    for (const s of [0, 11, 22, 60, 140, 168]) add('sp.coilPoint', [c, s], BD.coilPoint(c, s));
+  }
+  add('sp.coil', [null, 5], [null, BD.coilWeight(null, 5)]);
+  const bodies = [{ legs, modes, coil: null }, { legs, modes: [{ at: 0, m: 2 }], coil: coils[0] }, { legs: [], modes: [], coil: null }, { legs, modes: [{ at: 0, m: 3 }], coil: coils[2] }];
+  for (const b of bodies) for (const t of [2600, 5200, 8000]) {
+    const pts = BD.bodyAt(b, t);
+    const rp = pts.map((p) => ({ ...p }));
+    add('sp.body', [b, t], { pts: rp, any: BD.anyExposed(pts), head: BD.headExposed(b, pts, t), headStun: BD.headExposed(b, pts, t, true),
+      near: BD.nearestExposed(pts, pts[3].x + 4, pts[3].z - 2), box: BD.segmentBox(pts, 2, -0.5), boxF: BD.segmentBox(pts, 5, 0, (a, c) => [a * 2, c - 1]) });
+  }
+  add('sp.bodyConsts', [], [BD.BODY_LEN, BD.RADII, BD.MODE_NAMES, BD.MODES_KEPT, BD.LEGS_KEPT, BD.EXPOSED_M]);
+
+  // The brain's reads.
+  add('sp.attacks', [], BR.SERPENT_ATTACK_BY_ID);
+  for (const hl of [-1, 0, 1, 2, 3, 4, 5, 1.5, NaN]) add('sp.hull', [hl], [BR.clampHull(hl), BR.refOf(hl)]);
+  for (const a of [0, 3.2, -3.2, Math.PI, -Math.PI, 7, -7, 100, NaN]) add('sp.wrapYaw', [a], BR.serpentWrapYaw(a));
+  for (const c of [...coils, null]) for (const t of [1000, 2000, 7000]) add('sp.coilHolds', [c, t], BR.coilHolds({ coil: c }, t));
+  const players = { a: { share: 10 }, b: { share: 5, retired: true }, c: { share: 0 }, d: { share: 3, retired: false } };
+  add('sp.shipsFighting', [{ players }], BR.serpentShipsFighting({ players }));
+  for (const p of [{ on: 2 }, { on: -1, hl: 3 }, { hl: -1 }, { hl: 0 }, {}, { on: null, hl: 1 }]) add('sp.onShip', [p], BR.serpentOnShip(p));
+  add('sp.brainConsts', [], [BR.ARENA_R, BR.ENGAGE_R, BR.ADMIT_R, BR.FAN_R, BR.CRUISE_V, BR.RAM_V, BR.SERPENT_DRAWN_MS, BR.SHIP_REF, BR.SERPENT_HIT_CAP_X,
+    BR.SERPENT_HAND_REF, BR.ZONES, BR.SERPENT_PHASE_AT, BR.SERPENT_SHIELD_MS, BR.SERPENT_PHASE_NAMES, BR.SERPENT_POOL_TICK_MS, BR.ramLen(), BR.ramReach(),
+    BR.SPIT_FLIGHT_MS, BR.CRUSH, BR.GRIP, BR.MAEL_R, BR.MAEL_EYE_R, BR.MAEL_PULL, BR.MAEL_SWIRL, BR.MAEL_GRIND, BR.SERPENT_HAND_SHARE]);
+
+  // The blows.
+  const boats = [];
+  for (let i = 0; i < 6; i++) boats.push({ x: r2((rnd() - 0.5) * 300), z: r2((rnd() - 0.5) * 300), yw: r2(rnd() * 6), hl: pick([4, 9, 14]), hw: pick([1.5, 3, 4.5]) });
+  boats.push({ x: 0, z: 0, yw: 0, hl: 5, hw: 2 });
+  const atks = [];
+  for (let a = 0; a < 9; a++) for (let j = 0; j < 3; j++) {
+    const cx = r2((rnd() - 0.5) * 200), cz = r2((rnd() - 0.5) * 200);
+    const tg = j === 2 ? [[0, 0]] : [[cx, cz], [r2(cx + (rnd() - 0.5) * 300), r2(cz + (rnd() - 0.5) * 300)]];
+    atks.push({ a, at: 10000, x: r2(cx - 20), z: r2(cz + 10), yw: r2(rnd() * 6 - 3), tg });
+  }
+  atks.push({ a: 0, at: 0, tg: [] }, { a: 1, at: 0, x: 0, z: 0, yw: 0, tg: [[0, 0], [0, 0]] });
+  for (const atk of atks) {
+    for (const bt of boats) add('sp.meets', [atk, bt, 12000], [ST.shapeMeets(atk, bt, 12000), ST.shapeMeets(atk, bt, 10000), ST.shoveOf(atk, bt)]);
+    add('sp.ramHead', [atk], [9999, 10000, 11000, 14400, 14401].map((t) => ST.ramHead(atk, t)));
+    add('sp.glob', [atk], [9000, 9099, 9500, 10000, 10001].map((t) => ST.globAt(atk, t)).concat([ST.globAt(atk, 9500, 3)]));
+    if (atk.a === 3 && atk.tg.length) {
+      const p = ST.poolOf(atk);
+      add('sp.pool', [atk], [p, ST.poolBites(p, p.x + 5, p.z, 12000), ST.poolBites(p, p.x + 14, p.z, 12000), ST.poolBites(p, p.x, p.z, 19000), ST.poolBites(p, p.x, p.z, 9999)]);
+    }
+  }
+  for (const n of [0, 1, 2, 3]) add('sp.fleetShare', [n], ST.fleetShare(n));
+  const wholes = [{ maxHull: 400, maxSail: 100 }, { maxHull: 37, maxSail: 13 }, { maxHull: 0, maxSail: 0 }];
+  for (const key of ['lash', 'ram', 'breach', 'spit', 'roar']) for (const wh of wholes) for (const k of [1, 2 / 3]) {
+    const carry = { hull: 0.3, sail: -0.2, crew: 0.45, venom: 0 };
+    const h = ST.shipHurt(BR.SERPENT_ATTACK_TABLE[key], wh, k, carry);
+    const h2 = ST.shipHurt(BR.SERPENT_ATTACK_TABLE[key], wh, k, null);
+    add('sp.hurt', [key, wh, k], [h, carry, h2]);
+  }
+  for (const wh of wholes) for (const k of [1, 2 / 3]) {
+    const carry = { hull: 0.1, sail: 0, crew: 0, venom: 0.4 };
+    add('sp.crush', [wh, k], [ST.crushHurt(wh, k, carry), ST.venomHurt(7, k, carry), ST.venomHurt(7, k), carry]);
+    for (const dt of [0.25, 1, 3.3]) add('sp.grip', [wh, dt, k], [ST.gripHurt(wh, dt, { hull: 0.5, crew: 0.9 }, k), ST.grindHurt(wh, dt, 0.7, k)]);
+  }
+  for (const mh of [0, 50, 1000, -5]) add('sp.venomBite', [mh], ST.venomBite(BR.SERPENT_ATTACK_TABLE.spit.pool, mh));
+  for (const age of [0, 1, 2.5, 3]) add('sp.shoveLeft', [[4, -2], age], ST.shoveLeft([4, -2], age));
+  const mael = { at: 5000, x: 10, z: 20 };
+  for (const [px, pz] of [[10, 20], [10, 50], [100, 100], [300, 20], [10, 249], [10, 250.5]]) for (const t of [4000, 5000, 7000, 12000])
+    add('sp.mael', [mael, px, pz, t], ST.maelPull(mael, px, pz, t));
+  add('sp.mael', [null, 0, 0, 0], ST.maelPull(null, 0, 0, 0));
+  add('sp.strikeConsts', [], [ST.SERPENT_PAIR_SHARE, ST.SERPENT_THROW_X, ST.SERPENT_CANVAS_X, ST.SHOVE_S, ST.MAEL_GROW_MS]);
+
+  // The site.
+  const N = 32768;
+  const lanes = [];
+  for (let i = 0; i < 40; i++) {
+    const far = i % 4 === 3; // past the Bay
+    const ax = Math.floor((rnd() - 0.5) * (far ? 3000 : 900)), ay = Math.floor((rnd() - 0.5) * (far ? 3000 : 900));
+    const bx = ax + Math.floor((rnd() - 0.5) * 40), by = ay + Math.floor((rnd() - 0.5) * 40);
+    const port = (px, py, j) => ({ px, py, name: pick(['Sentinel', 'Wayrest', '', 'Alinor']), region: pick([0, 17, 20, 64, 70, 99]), road: { x: px + j, y: py - j } });
+    lanes.push({ key: `L${i}`, a: port(ax, ay, 1), b: port(bx, by, -1) });
+  }
+  lanes.push({ key: 'bad', a: { px: 1.5, py: 0, name: 'X', region: 0, road: { x: 0, y: 0 } }, b: { px: 9000, py: 0, name: 'Y', region: 0, road: { x: 0, y: 0 } } });
+  const wayOf = (lane) => {
+    const p = (q) => ({ x: (q.px + 0.5) * N, z: (499 - q.py + 0.5) * N });
+    const a = p(lane.a), b = p(lane.b), m = { x: (a.x + b.x) / 2 + N * 2, z: (a.z + b.z) / 2 };
+    const pts = [a, m, b];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+    return { len, pts };
+  };
+  const open = (px, py) => (((px * 31 + py * 17) % 7) + 7) % 7 !== 0;
+  for (const day of [1, 3, 10001, 10003, 54321]) {
+    add('sp.tries', [day, lanes], SI.serpentLaneTries(day, lanes).map((t) => [t.i, t.ends, t.score]));
+    add('sp.findSite', [day, lanes], json(SI.findSerpentSite(day, { lanes, wayOf, open })));
+  }
+  add('sp.findSite', [1, []], SI.findSerpentSite(1, { lanes: [], wayOf, open }));
+  for (const [x, z] of [[0, 0], [-1, -1], [N * 3.5, N * -2.2], [1e7, 3e7]]) add('sp.pixel', [x, z], SI.sitePixelOfNative(x, z));
+  for (const k of [0, 0.3, 0.5, 1, 2]) add('sp.along', [wayOf(lanes[0]), k], SI.pointAlong(wayOf(lanes[0]), k));
+  add('sp.siteOfWord', [7, 1e6, -2e6, 'Off Hegathe'], json(SI.siteOfWord(7, { sx: 1e6, sz: -2e6, pl: 'Off Hegathe' })));
+  const ring = L.serpentRing(7, 1e6, -2e6);
+  for (const [px, py] of [[30, 560], [Math.floor(ring.cx), Math.floor(ring.cy)], [Math.floor(ring.cx) + 3, Math.floor(ring.cy)], [Math.floor(ring.cx) + 4, Math.floor(ring.cy)]])
+    add('sp.inRing', [ring, px, py], [OM.insideSerpentRing(ring, px, py), OM.insideSerpentRing(ring, px, py, 0)]);
+  add('sp.inRing', [null, 0, 0], [OM.insideSerpentRing(null, 0, 0), false]);
+
+  // The omen, frame by frame.
+  for (const [settle, fellDays, siteless] of [[0, [], -1], [1500, [10001], -1], [0, [], 10001]]) {
+    let now = 0;
+    const said = [];
+    const site = (day) => (day === siteless ? null : SI.siteOfWord(day, { sx: 1e6 + day, sz: -2e6, pl: `Port ${day}` }));
+    const fellAt = (day) => (fellDays.includes(day) ? L.serpentTimes(day).riseAt + 60_000 : null);
+    const localTime = (m) => `T${m % 1440}`;
+    const om = OM.createSerpentOmen({ now: () => now, site, say: (l) => said.push(l), localTime, fellAt, settleMs: settle });
+    const steps = [];
+    for (const day of [10001, 10003]) {
+      const t = L.serpentTimes(day);
+      for (const n of [t.omenAt - 10, t.omenAt, t.omenAt + 1000, t.omenAt + 2000, t.riseAt + 5, t.riseAt + 20000, t.riseAt + 70000, t.sealAt + 1, t.soundAt + 1, t.soundAt + 20000])
+        steps.push(n);
+    }
+    const out = [];
+    for (const n of steps) {
+      now = n;
+      said.length = 0;
+      const c = om.frame();
+      out.push(json([c ? c.phase : null, [...said], om.mapMark(), om.swimming()]));
+    }
+    add('sp.omen', [settle, fellDays, siteless, steps], out);
+  }
+
+  // The hoard, the sounds, the receipt and the claims.
+  for (const [seed, lv, e] of [[0, 1, 'dealt'], [12345, 30, 'stood'], [0xffffffff, NaN, 'dealt'], [-7, 0, 'stood'], [99, 2.7, 'x'], [5, -3, 'dealt']])
+    add('sp.gold', [seed, lv, e], SP.rollSerpentSpoils(seed, lv, e).gold);
+  const boss = L.SERPENT_BOSSES[0];
+  add('sp.spoilsText', [], [SP.SERPENT_SPOILS_TEXT.granted(boss), SP.SERPENT_SPOILS_TEXT.recovered, SP.SERPENT_SPOILS_TEXT.kept('Ama', boss), SP.SERPENT_SPOILS_TEXT.kept('', boss),
+    SP.SERPENT_SPOILS_KEYS, SP.SERPENT_SPOILS_RECORDS_MAX, SP.serpentSpoilsDay(10001), SP.SERPENT_SPOILS_GOLD_PER_LEVEL, SP.STOOD_GOLD, SP.SERPENT_SPOILS_LEGENDARY, SP.SERPENT_SPOILS_SOURCE]);
+  add('sp.sounds', [], [SS.SERPENT_SOUNDS, SS.SERPENT_VOICE_ROWS]);
+  const good = { d: 10001, b: 'sethrakul', s: 'acc_12345678', c: 77, x: 'dealt', h: 2, l: 30, i: 1000, e: 1000 + 86400 };
+  const rcs = [`l1.${b64(good)}.sig`, `l1.${b64(good)}.`, `l1.${b64({ ...good, m: [1, 2, 3, 4, 1, 6] })}.s`, `l1.${b64({ ...good, m: [1, 2, 3, 4, 2, 6] })}.s`,
+    `l1.${b64({ ...good, n: 1 })}.s`, `l1.${b64({ ...good, o: 1 })}.s`, `l1.${b64({ ...good, x: 'stood', h: -1 })}.s`, `l1.${b64({ ...good, h: 5 })}.s`, `l1.${b64({ ...good, h: 1.5 })}.s`,
+    `l1.${b64({ ...good, b: 'Seth' })}.s`, `l1.${b64({ ...good, b: '' })}.s`, `l1.${b64({ ...good, d: -1 })}.s`, `l1.${b64({ ...good, l: 1000 })}.s`, `l1.${b64({ ...good, e: 1000 })}.s`,
+    `l1.${b64({ ...good, e: 1000 + 7 * 86400 + 1 })}.s`, `l1.${b64({ ...good, s: 'a b' })}.s`, `l1.${b64({ ...good, m: null })}.s`, `l1.${b64({ ...good, x: 'won' })}.s`,
+    `y1.${b64(good)}.s`, `l1.${b64(good)}`, 'l1.!!.s', `l1.${b64({ ...good, pad: 'x'.repeat(500) })}.s`, 42, null];
+  for (const r of rcs) add('sp.receipt', [r], RC.readSerpentReceipt(r));
+  add('sp.receiptConsts', [], [RC.SERPENT_RECEIPT_V, RC.SERPENT_RECEIPT_TTL_S, RC.SERPENT_RECEIPT_MAX, RC.SERPENT_EARNED, RC.SERPENT_RECEIPT_LV_MAX]);
+  add('sp.claimText', [], [CL.SERPENT_CLAIM_TEXT.recorded(3, 120, boss), CL.SERPENT_CLAIM_TEXT.recorded(1, 0, boss), CL.SERPENT_CLAIM_TEXT.guest, CL.SERPENT_CLAIM_TEXT.title(), CL.SERPENT_CLAIM_TEXT.aura(),
+    CL.SERPENT_HONOUR_KEYS, CL.SERPENT_CLAIM_MENDABLE, CL.SERPENT_CLAIMS_KEY, CL.SERPENT_SETTLED_KEY, CL.SERPENT_SETTLED_MAX, CL.SERPENT_CLAIMS_MAX, CL.SERPENT_CLAIM_RETRY_MS, CL.SERPENT_ME_POLL_MS]);
+  for (const a of [{ ok: true, data: {} }, { ok: true, data: { why: 'guest' } }, { ok: false, error: 'renown-character' }, { ok: false, error: 'receipt', why: 'signature' },
+    { ok: false, error: 'receipt', why: 'expired' }, { ok: false, error: 'network' }, {}, null])
+    add('sp.verdict', [a], CL.serpentClaimVerdict(a));
+  for (const r of [{ slain: 3 }, { slain: 0 }, { slain: -1 }, { slain: 1.5 }, {}, null, 'x']) add('sp.record', [r], CL.serpentRecordText(r));
+
+  // The link: the fold, then the link's own keeping.
+  const site = { day: 10001, sx: 1_000_123.4, sz: -2_000_456.6 };
+  const leg = (at, xx) => ({ k: 0, at, x: xx, z: 0, yw: 0, v: 11 });
+  const words = [
+    { k: 'hp', h: 5, m: 9 },
+    { k: 'st', d: 10001, b: 'sethrakul', sx: site.sx, sz: site.sz, ph: 1, h: 900, m: 1000, legs: [leg(1000, 0)], modes: [{ at: 0, m: 1 }], coil: null, mael: null, atk: null, sh: 0, su: 0, sa: 0, n: 2, op: 1, fell: null, gone: null, bb: 1 },
+    { k: 'sw', l: leg(2000, 11), sx: site.sx, sz: site.sz },
+    { k: 'sw', l: leg(2000, 11), sx: site.sx, sz: site.sz },
+    { k: 'sw', l: leg(1500, 5), sx: site.sx, sz: site.sz },
+    { k: 'dv', at: 3000, m: 2, sx: site.sx, sz: site.sz },
+    { k: 'dv', at: 3500, m: 2, sx: site.sx, sz: site.sz },
+    { k: 'atk', i: 1, a: 3, at: 4000, x: 1, z: 2, yw: 0.5, tg: [[3, 4]], s: 'acc1', sx: site.sx, sz: site.sz },
+    { k: 'atk', i: 2, a: 0, at: 4100, x: 1, z: 2, yw: 0.5, tg: [[3, 4]], sx: site.sx, sz: site.sz },
+    { k: 'hp', h: 800, m: 1000, sx: site.sx, sz: site.sz },
+    { k: 'hp', h: 700, m: 1000, n: 3, sx: site.sx, sz: site.sz },
+    { k: 'coil', i: 1, s: 'acc1', x: 5, z: 6, th: 0.3, at: 5000, until: 29000, h: 60, m: 60, sx: site.sx, sz: site.sz },
+    { k: 'ch', i: 1, h: 40, sx: site.sx, sz: site.sz },
+    { k: 'ch', i: 2, h: 10, sx: site.sx, sz: site.sz },
+    { k: 'cb', i: 1, at: 7000, su: 16000, n: 'Ama', sx: site.sx, sz: site.sz },
+    { k: 'coil', i: 1, s: 'acc1', x: 5, z: 6, th: 0.3, at: 5000, w: 5200, until: 29000, h: 60, m: 60, sx: site.sx, sz: site.sz },
+    { k: 'coil', i: 2, s: 'acc2', x: 5, z: 6, th: 0.3, at: 8000, until: 32000, h: 60, m: 60, off: 9000, sx: site.sx, sz: site.sz },
+    { k: 'ph', n: 2, until: 12000, sx: site.sx, sz: site.sz },
+    { k: 'coil', i: 3, s: 'acc2', x: 5, z: 6, th: 0.3, at: 8000, until: 32000, h: 60, m: 60, sx: site.sx, sz: site.sz },
+    { k: 'cr', i: 3, at: 9000, sx: site.sx, sz: site.sz },
+    { k: 'cx', i: 3, at: 9100, sx: site.sx, sz: site.sz },
+    { k: 'mael', at: 10000, x: 1, z: 1, sx: site.sx, sz: site.sz },
+    { k: 'no', m: 'reload' }, { k: 'no', m: 'reload' }, { k: 'no', m: 'something new' },
+    { k: 'at', d: 10001, sx: 5, sz: 6, pl: 'Hegathe' }, { k: 'at', d: 9999, sx: 1, sz: 1, pl: 'Old' },
+    { k: 'rcpt', r: rcs[0] }, { k: 'rcpt', r: rcs[1] }, { k: 'rcpt', r: 'bad' },
+    { k: 'fell', d: 10003, at: 11000, top: ['X'], n: 1, sx: site.sx, sz: site.sz },
+    { k: 'fell', at: 12000, top: ['Ama', 'Bel'], n: 2, sx: site.sx, sz: site.sz },
+    { k: 'fell', at: 12500, top: ['Ama'], n: 1, dm: [1, 2, 3, 4, 0, 6], sx: site.sx, sz: site.sz },
+    { k: 'fell', d: 10001, at: 12000, top: ['Q'], n: 1, sx: 5, sz: 5 },
+    { k: 'gone', at: 20000, sx: site.sx, sz: site.sz },
+    { k: 'zz', sx: site.sx, sz: site.sz },
+    { k: 'st', d: 10003, b: 'sethrakul', sx: site.sx, sz: site.sz, ph: 1, h: 1, m: 1, legs: [], modes: [], coil: { i: 9, x: 0, z: 0 }, mael: null, atk: null, sh: 0, su: 0, sa: 0, n: 1, op: 0, fell: { at: 1, top: [], n: 0 }, gone: null },
+    null,
+  ];
+  let s = LK.SERPENT_STATE_EMPTY;
+  const folds = [];
+  for (let i = 0; i < words.length; i++) { s = LK.foldSerpent(s, words[i], 100 + i); folds.push(json(s)); }
+  add('sp.fold', [words], folds);
+  add('sp.noText', [], LK.SERPENT_NO_TEXT);
+  let now = 0;
+  const heard = [];
+  const lk = LK.createSerpentLink({ now: () => now, say: (l) => heard.push(['say', l]), onFell: (d, f, at) => heard.push(['fell', d, f, at]), onReceipt: (r) => heard.push(['rcpt', r]), site: () => site });
+  const steps = [];
+  for (let i = 0; i < words.length; i++) {
+    now = 500 + i;
+    heard.length = 0;
+    lk.word(words[i]);
+    steps.push(json([[...heard], lk.state(), lk.served(), lk.fellAt(10001, site), lk.fellAt(10003, site), lk.receipt(10001), lk.toldAt(10001)]));
+    if (i === words.length - 3) lk.leave();
+  }
+  add('sp.link', [words, site], steps);
+}
+
 console.log(`seaevents: ${write('seaevents.json')} cases`);

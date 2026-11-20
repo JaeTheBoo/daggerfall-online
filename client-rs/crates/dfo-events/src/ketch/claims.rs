@@ -47,9 +47,7 @@ pub fn claim_verdict(answer: &Value, mendable: &[&str], taken_words: &[&str]) ->
     }
     let error = answer.get("error").and_then(Value::as_str);
     let why = answer.get("why").and_then(Value::as_str);
-    if error == Some("receipt") && !why.is_some_and(|w| mendable.contains(&w)) {
-        "done"
-    } else if error == Some("not-yours") {
+    if (error == Some("receipt") && !why.is_some_and(|w| mendable.contains(&w))) || error == Some("not-yours") {
         "done"
     } else {
         "keep"

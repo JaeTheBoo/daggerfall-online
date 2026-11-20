@@ -129,8 +129,7 @@ pub fn star_ok(n: f64, k: f64) -> bool {
     crate::js::is_safe_integer(n)
         && n > 0.0
         && crate::js::is_integer(k)
-        && k >= 0.0
-        && k < STAR_PER_NIGHT * STAR_LANES
+        && (0.0..STAR_PER_NIGHT * STAR_LANES).contains(&k)
         && site_event_lane_open(star_lane_of(k))
 }
 

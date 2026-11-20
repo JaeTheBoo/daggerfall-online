@@ -6,6 +6,9 @@ use serde_json::{json, Value};
 
 use dfo_events::delve::{law as dl, words as dw};
 use dfo_events::ketch::{brain, claims, constructs, deck, law, link, receipt, spoils, warden, words};
+use dfo_events::serpent::{
+    body as pb, brain as pbr, law as pl, link as pk, receipt as prc, site as psi, spoils as psp, strike as pk_strike,
+};
 use dfo_events::starfall::{
     client as sc, coven as cv, law as sl, night as sn, receipt as sr, sites as ss, spoils as sp, words as sw,
 };
@@ -421,12 +424,470 @@ fn delve(name: &str, a: &[Value]) -> Option<Value> {
     })
 }
 
+fn opt_f(v: &Value) -> Option<f64> {
+    (!v.is_null()).then(|| f(v))
+}
+fn sp_times(v: &Value) -> Option<pl::SerpentTimes> {
+    v.is_object().then(|| pl::SerpentTimes {
+        day: f(&v["day"]),
+        omen_at: f(&v["omenAt"]),
+        rise_at: f(&v["riseAt"]),
+        seal_at: f(&v["sealAt"]),
+        sound_at: f(&v["soundAt"]),
+    })
+}
+fn sp_legs(v: &Value) -> Vec<pb::Leg> {
+    v.as_array().map(|a| a.iter().map(pk::leg_of).collect()).unwrap_or_default()
+}
+fn sp_modes(v: &Value) -> Vec<pb::Mode> {
+    v.as_array().map(|a| a.iter().map(pk::mode_of).collect()).unwrap_or_default()
+}
+fn sp_coil(v: &Value) -> Option<pb::Coil> {
+    v.is_object().then(|| pb::Coil {
+        x: f(&v["x"]),
+        z: f(&v["z"]),
+        th: f(&v["th"]),
+        at: f(&v["at"]),
+        off: v.get("off").map(f),
+        w: v.get("w").map(f),
+    })
+}
+fn sp_body(v: &Value) -> pb::Body {
+    pb::Body { legs: sp_legs(&v["legs"]), modes: sp_modes(&v["modes"]), coil: sp_coil(&v["coil"]) }
+}
+fn leg_val(l: &pb::Leg) -> Value {
+    let mut o = json!({ "k": num(l.k), "at": num(l.at), "x": num(l.x), "z": num(l.z), "yw": num(l.yw), "v": num(l.v) });
+    if l.k == pb::LEG_ARC {
+        o["r"] = num(l.r);
+        o["sd"] = num(l.sd);
+    }
+    o
+}
+fn sp_atk(v: &Value) -> pk_strike::Atk {
+    let tg = v["tg"].as_array().map(|a| a.iter().map(|p| [f(&p[0]), f(&p[1])]).collect()).unwrap_or_default();
+    pk_strike::Atk { a: f(&v["a"]), at: f(&v["at"]), x: f(&v["x"]), z: f(&v["z"]), yw: f(&v["yw"]), tg }
+}
+fn sp_boat(v: &Value) -> pk_strike::Boat {
+    pk_strike::Boat { x: f(&v["x"]), z: f(&v["z"]), yw: f(&v["yw"]), hl: f(&v["hl"]), hw: f(&v["hw"]) }
+}
+fn sp_whole(v: &Value) -> pk_strike::Whole {
+    pk_strike::Whole { max_hull: f(&v["maxHull"]), max_sail: f(&v["maxSail"]) }
+}
+fn sp_lanes(v: &Value) -> Vec<psi::Lane> {
+    let port = |p: &Value| psi::Port {
+        px: f(&p["px"]),
+        py: f(&p["py"]),
+        name: s(&p["name"]).into(),
+        region: f(&p["region"]),
+        road: [f(&p["road"]["x"]), f(&p["road"]["y"])],
+    };
+    v.as_array()
+        .map(|a| a.iter().map(|l| psi::Lane { key: s(&l["key"]).into(), a: port(&l["a"]), b: port(&l["b"]) }).collect())
+        .unwrap_or_default()
+}
+fn sp_way_of(l: &psi::Lane) -> Option<psi::Way> {
+    let n = 32768.0;
+    let p = |q: &psi::Port| [(q.px + 0.5) * n, (499.0 - q.py + 0.5) * n];
+    let (a, b) = (p(&l.a), p(&l.b));
+    let m = [(a[0] + b[0]) / 2.0 + n * 2.0, (a[1] + b[1]) / 2.0];
+    let pts = vec![a, m, b];
+    let len = pts.windows(2).map(|w| dfo_motor::jsmath::hypot2(w[1][0] - w[0][0], w[1][1] - w[0][1])).sum();
+    Some(psi::Way { len, pts })
+}
+fn sp_open(px: f64, py: f64) -> bool {
+    (((px * 31.0 + py * 17.0) % 7.0) + 7.0) % 7.0 != 0.0
+}
+fn xz(p: [f64; 2]) -> Value {
+    json!({ "x": num(p[0]), "z": num(p[1]) })
+}
+fn hurt_val(h: &pk_strike::Hurt) -> Value {
+    to(h)
+}
+
+struct OmenScript {
+    now: f64,
+    said: Vec<String>,
+    fell_days: Vec<f64>,
+    siteless: f64,
+}
+impl psi::OmenWorld for OmenScript {
+    fn now(&self) -> f64 {
+        self.now
+    }
+    fn site(&mut self, day: f64) -> Option<psi::SerpentSite> {
+        (day != self.siteless)
+            .then(|| psi::site_of_word(day, 1e6 + day, -2e6, &format!("Port {}", dfo_events::js::num_str(day))))
+    }
+    fn fell_at(&self, day: f64, _site: &psi::SerpentSite) -> Option<f64> {
+        self.fell_days.contains(&day).then(|| pl::serpent_times(day).rise_at + 60_000.0)
+    }
+    fn local_time(&self, m: f64) -> Option<String> {
+        Some(format!("T{}", dfo_events::js::num_str(m % 1440.0)))
+    }
+    fn say(&mut self, line: String) {
+        self.said.push(line);
+    }
+}
+struct LinkScript {
+    site: (f64, f64, f64),
+    heard: Vec<Value>,
+}
+impl pk::LinkWorld for LinkScript {
+    fn site(&self) -> Option<(f64, f64, f64)> {
+        Some(self.site)
+    }
+    fn say(&mut self, line: String) {
+        self.heard.push(json!(["say", line]));
+    }
+    fn on_fell(&mut self, day: f64, fall: &Value, at: (f64, f64)) {
+        self.heard.push(json!(["fell", num(day), fall, { "sx": num(at.0), "sz": num(at.1) }]));
+    }
+    fn on_receipt(&mut self, r: &str) {
+        self.heard.push(json!(["rcpt", r]));
+    }
+}
+
+fn serpent(name: &str, a: &[Value]) -> Option<Value> {
+    let n = |i: usize| f(&a[i]);
+    let pt = |p: Option<[f64; 2]>| p.map_or(Value::Null, |p| nums(&p));
+    Some(match name {
+        "sp.at" => {
+            let now = n(0);
+            let t = pl::serpent_at(now);
+            let ph = pl::serpent_phase(t.as_ref(), now, None);
+            let cd = pl::serpent_countdown(t.as_ref(), now, None);
+            json!([
+                num(pl::serpent_day_at(now)),
+                to(t),
+                ph,
+                pl::serpent_swims(ph),
+                pl::serpent_marked(ph),
+                to(cd),
+                pl::serpent_countdown_words(cd.as_ref())
+            ])
+        }
+        "sp.phase" => json!(pl::serpent_phase(sp_times(&a[0]).as_ref(), n(1), opt_f(&a[2]))),
+        "sp.isDay" => json!(pl::is_serpent_day(n(0))),
+        "sp.admits" => json!([pl::serpent_admits(n(0), n(1)), pl::serpent_holds(n(0), n(1))]),
+        "sp.clock" => json!(pl::serpent_clock(n(0))),
+        "sp.rolls" => {
+            let (day, sx, sz, ka, kb) = (n(0), n(1), n(2), n(3), n(4));
+            let rolls: Vec<u32> = [0.0, 1.0, 5.0, 7.0, 8.0, 9.0].iter().map(|k| pl::serpent_roll(day, *k)).collect();
+            json!([
+                rolls,
+                num(pl::serpent_rise_yaw(day)),
+                pl::serpent_boss_of(day).id,
+                pl::serpent_lane_score(day, ka, kb),
+                num(pl::serpent_along_at(day, ka, kb)),
+                to(pl::serpent_ring(day, sx, sz))
+            ])
+        }
+        "sp.siteKey" => json!(pl::serpent_site_key(n(0), n(1))),
+        "sp.sameSite" => {
+            let p = |v: &Value| v.as_array().map(|q| (f(&q[0]), f(&q[1])));
+            json!(pl::same_serpent_site(p(&a[0]), p(&a[1])))
+        }
+        "sp.bosses" => {
+            json!([to(pl::SERPENT_BOSSES), pl::serpent_boss_by_id("nope").id, pl::serpent_boss_by_id("sethrakul").id])
+        }
+        "sp.lines" => json!([
+            pl::sighting_line("Sentinel", "14:32", "Sethrakul"),
+            pl::rising_line("Wayrest", "Sethrakul", "4m 07s"),
+            pl::seal_line("Alinor", "Sethrakul", "15:00"),
+            pl::sound_line("Sentinel", "Sethrakul")
+        ]),
+        "sp.slain" => json!(pl::slain_line(s(&a[0]), "Sethrakul", &a[1])),
+        "sp.consts" => json!([
+            num(pl::SERPENT_SURFACE_MS),
+            num(pl::SERPENT_DIVE_MS),
+            pl::SERPENT_LANE_TRIES,
+            num(pl::SERPENT_SITE_LAW),
+            num(pl::SERPENT_BRAIN_V),
+            num(pl::SERPENT_BRAIN_MIN),
+            num(pl::SERPENT_EMBERS),
+            pl::SERPENT_PHASES
+        ]),
+        "sp.radius" => num(pb::radius_at(n(0))),
+        "sp.legAt" => to(pb::leg_at(&pk::leg_of(&a[0]), n(1))),
+        "sp.headAt" => to(pb::head_at(&sp_legs(&a[0]), n(1))),
+        "sp.spine" => to(pb::spine_point(&sp_legs(&a[0]), n(1), n(2))),
+        "sp.legFrom" => {
+            let (legs, t) = (sp_legs(&a[0]), n(1));
+            json!([
+                leg_val(&pb::leg_from(&legs, t, 0.0, 11.0, 0.0, 1.0)),
+                leg_val(&pb::leg_from(&legs, t, 1.0, 14.0, 60.0, -1.0)),
+                leg_val(&pb::leg_from(&legs, t, 1.0, 14.0, 60.0, 0.0))
+            ])
+        }
+        "sp.prune" => json!(pbr::prune_legs(&sp_legs(&a[0]), n(1))),
+        "sp.timeline" | "sp.modeTimeline" => {
+            let mut list = a[0].as_array().cloned().unwrap_or_default();
+            let at = |v: &Value| f(&v["at"]);
+            let changed = if name == "sp.timeline" {
+                pb::on_timeline(&mut list, a[1].clone(), at, |x, y| pb::same_leg(&pk::leg_of(x), &pk::leg_of(y)))
+            } else {
+                pb::on_timeline(&mut list, a[1].clone(), at, |x, y| pb::same_mode(&pk::mode_of(x), &pk::mode_of(y)))
+            };
+            json!([changed, list])
+        }
+        "sp.depthOf" => num(pb::depth_of(n(0), n(1), n(2), n(3))),
+        "sp.depthAt" => {
+            let m = sp_modes(&a[0]);
+            nums(&[pb::depth_at(&m, n(1), n(2)), pb::mode_at(&m, n(2))])
+        }
+        "sp.coil" => {
+            let c = sp_coil(&a[0]);
+            let angle = c.as_ref().map_or(Value::Null, |c| num(pb::coil_angle_at(c, n(1))));
+            json!([angle, num(pb::coil_weight(c.as_ref(), n(1)))])
+        }
+        "sp.coilPoint" => {
+            let c = sp_coil(&a[0])?;
+            let [x, y, z] = pb::coil_point(&c, n(1), c.th);
+            json!({ "x": num(x), "y": num(y), "z": num(z) })
+        }
+        "sp.body" => {
+            let (b, t) = (sp_body(&a[0]), n(1));
+            let pts = pb::body_at(&b, t);
+            let near = pb::nearest_exposed(&pts, pts[3].x + 4.0, pts[3].z - 2.0)
+                .map_or(Value::Null, |(d, i)| json!({ "d": num(d), "i": i }));
+            json!({
+                "pts": to(&pts), "any": pb::any_exposed(&pts), "head": pb::head_exposed(&b, &pts, t, false),
+                "headStun": pb::head_exposed(&b, &pts, t, true), "near": near,
+                "box": to(pb::segment_box(&pts, 2, -0.5, &|x, z| (x, z))),
+                "boxF": to(pb::segment_box(&pts, 5, 0.0, &|x, z| (x * 2.0, z - 1.0))),
+            })
+        }
+        "sp.bodyConsts" => json!([
+            num(pb::BODY_LEN),
+            to(pb::radii()),
+            pb::MODE_NAMES,
+            pb::MODES_KEPT,
+            pb::LEGS_KEPT,
+            num(pb::EXPOSED_M)
+        ]),
+        "sp.attacks" => to(pbr::SERPENT_ATTACK_BY_ID),
+        "sp.hull" => nums(&[pbr::clamp_hull(n(0)), pbr::ref_of(n(0))]),
+        "sp.wrapYaw" => num(pbr::serpent_wrap_yaw(n(0))),
+        "sp.coilHolds" => json!(pbr::coil_holds(sp_coil(&a[0]).as_ref(), n(1))),
+        "sp.shipsFighting" => num(pbr::serpent_ships_fighting(&a[0])),
+        "sp.onShip" => json!(pbr::serpent_on_ship(&a[0])),
+        "sp.brainConsts" => {
+            let zones: serde_json::Map<String, Value> =
+                pbr::ZONES.iter().map(|(k, v)| ((*k).into(), num(*v))).collect();
+            json!([
+                num(pbr::ARENA_R), num(pbr::ENGAGE_R), num(pbr::ADMIT_R), num(pbr::FAN_R), num(pbr::CRUISE_V), num(pbr::RAM_V),
+                num(pbr::SERPENT_DRAWN_MS), nums(&pbr::SHIP_REF), num(pbr::SERPENT_HIT_CAP_X), num(pbr::SERPENT_HAND_REF), zones,
+                nums(&pbr::SERPENT_PHASE_AT), num(pbr::SERPENT_SHIELD_MS), pbr::SERPENT_PHASE_NAMES, num(pbr::SERPENT_POOL_TICK_MS),
+                num(pbr::ram_len()), num(pbr::ram_reach()), num(pbr::SPIT_FLIGHT_MS), to(pbr::CRUSH),
+                { "hull": pbr::GRIP.hull, "base": pbr::GRIP.base, "crew": pbr::GRIP.crew },
+                num(pbr::MAEL_R), num(pbr::MAEL_EYE_R), nums(&pbr::MAEL_PULL), num(pbr::MAEL_SWIRL),
+                { "hull": pbr::MAEL_GRIND[0], "base": pbr::MAEL_GRIND[1] }, num(pbr::SERPENT_HAND_SHARE)
+            ])
+        }
+        "sp.meets" => {
+            let (atk, bt) = (sp_atk(&a[0]), sp_boat(&a[1]));
+            json!([
+                pk_strike::shape_meets(&atk, &bt, n(2)),
+                pk_strike::shape_meets(&atk, &bt, atk.at),
+                nums(&pk_strike::shove_of(&atk, &bt))
+            ])
+        }
+        "sp.ramHead" => {
+            let atk = sp_atk(&a[0]);
+            Value::Array(
+                [9999.0, 10000.0, 11000.0, 14400.0, 14401.0]
+                    .iter()
+                    .map(|t| pt(pk_strike::ram_head(&atk, *t)))
+                    .collect(),
+            )
+        }
+        "sp.glob" => {
+            let atk = sp_atk(&a[0]);
+            let g = |t: f64, j: f64| pk_strike::glob_at(&atk, t, j).map_or(Value::Null, |p| nums(&p));
+            let mut v: Vec<Value> = [9000.0, 9099.0, 9500.0, 10000.0, 10001.0].iter().map(|t| g(*t, 14.0)).collect();
+            v.push(g(9500.0, 3.0));
+            Value::Array(v)
+        }
+        "sp.pool" => {
+            let p = pk_strike::pool_of(&sp_atk(&a[0]))?;
+            let b = |x: f64, z: f64, t: f64| pk_strike::pool_bites(&p, x, z, t);
+            json!([
+                to(p),
+                b(p.x + 5.0, p.z, 12000.0),
+                b(p.x + 14.0, p.z, 12000.0),
+                b(p.x, p.z, 19000.0),
+                b(p.x, p.z, 9999.0)
+            ])
+        }
+        "sp.fleetShare" => num(pk_strike::fleet_share(n(0))),
+        "sp.hurt" => {
+            let blow = pk_strike::blow_of(pbr::attack(s(&a[0]))?);
+            let wh = sp_whole(&a[1]);
+            let mut carry = pk_strike::Carry { hull: 0.3, sail: -0.2, crew: 0.45, venom: 0.0 };
+            let h = pk_strike::ship_hurt(&blow, &wh, n(2), Some(&mut carry));
+            json!([hurt_val(&h), to(carry), hurt_val(&pk_strike::ship_hurt(&blow, &wh, n(2), None))])
+        }
+        "sp.crush" => {
+            let (wh, k) = (sp_whole(&a[0]), n(1));
+            let mut carry = pk_strike::Carry { hull: 0.1, venom: 0.4, ..Default::default() };
+            let c = pk_strike::crush_hurt(&wh, k, Some(&mut carry));
+            let v = pk_strike::venom_hurt(7.0, k, Some(&mut carry));
+            json!([hurt_val(&c), num(v), num(pk_strike::venom_hurt(7.0, k, None)), to(carry)])
+        }
+        "sp.grip" => {
+            let (wh, dt, k) = (sp_whole(&a[0]), n(1), n(2));
+            let (h, (ch, cc)) = pk_strike::grip_hurt(&wh, dt, (0.5, 0.9), k);
+            let (g, gc) = pk_strike::grind_hurt(&wh, dt, 0.7, k);
+            json!([{ "hurt": hurt_val(&h), "carry": { "hull": num(ch), "crew": num(cc) } }, { "hurt": hurt_val(&g), "carry": num(gc) }])
+        }
+        "sp.venomBite" => {
+            let p = pbr::attack("spit")?.pool?;
+            num(pk_strike::venom_bite(p.pct, p.base, n(0)))
+        }
+        "sp.shoveLeft" => nums(&pk_strike::shove_left([f(&a[0][0]), f(&a[0][1])], n(1))),
+        "sp.mael" => {
+            let m =
+                a[0].is_object().then(|| pk_strike::Mael { at: f(&a[0]["at"]), x: f(&a[0]["x"]), z: f(&a[0]["z"]) });
+            to(pk_strike::mael_pull(m.as_ref(), n(1), n(2), n(3)))
+        }
+        "sp.strikeConsts" => nums(&[
+            pk_strike::SERPENT_PAIR_SHARE,
+            pk_strike::SERPENT_THROW_X,
+            pk_strike::SERPENT_CANVAS_X,
+            pk_strike::SHOVE_S,
+            pk_strike::MAEL_GROW_MS,
+        ]),
+        "sp.tries" => {
+            let lanes = sp_lanes(&a[1]);
+            Value::Array(
+                psi::serpent_lane_tries(n(0), &lanes).iter().map(|(i, e, sc)| json!([i, nums(e), sc])).collect(),
+            )
+        }
+        "sp.findSite" => to(psi::find_serpent_site(n(0), &sp_lanes(&a[1]), &sp_way_of, &sp_open)),
+        "sp.pixel" => nums(&psi::site_pixel_of_native(n(0), n(1))),
+        "sp.along" => {
+            let pts = a[0]["pts"].as_array()?.iter().map(|p| [f(&p["x"]), f(&p["z"])]).collect();
+            xz(psi::point_along(&psi::Way { len: f(&a[0]["len"]), pts }, n(1)))
+        }
+        "sp.siteOfWord" => to(psi::site_of_word(n(0), n(1), n(2), s(&a[3]))),
+        "sp.inRing" => {
+            let r = &a[0];
+            let ring =
+                r.is_object().then(|| pl::Ring { cx: f(&r["cx"]), cy: f(&r["cy"]), r: f(&r["r"]), gx: 0.0, gy: 0.0 });
+            json!([
+                psi::inside_serpent_ring(ring.as_ref(), n(1), n(2), 1.0),
+                psi::inside_serpent_ring(ring.as_ref(), n(1), n(2), 0.0)
+            ])
+        }
+        "sp.omen" => {
+            let mut om = psi::SerpentOmen::new(n(0));
+            let fell_days = a[1].as_array()?.iter().map(f).collect();
+            let mut w = OmenScript { now: 0.0, said: Vec::new(), fell_days, siteless: n(2) };
+            let mut out = Vec::new();
+            for step in a[3].as_array()? {
+                w.now = f(step);
+                w.said.clear();
+                let phase = om.frame(&mut w).map(|c| c.phase);
+                out.push(json!([phase, w.said, to(om.map_mark(w.now)), to(om.swimming(&w))]));
+            }
+            Value::Array(out)
+        }
+        "sp.gold" => num(psp::serpent_spoils_gold(n(0), n(1), s(&a[2]))),
+        "sp.spoilsText" => {
+            let boss = &pl::SERPENT_BOSSES[0];
+            json!([
+                psp::spoils_granted(boss), psp::SPOILS_RECOVERED, psp::spoils_kept("Ama", boss), psp::spoils_kept("", boss),
+                { "store": psp::SERPENT_SPOILS_STORE_KEY, "day": psp::SERPENT_SPOILS_DAY_KEY }, num(psp::SERPENT_SPOILS_RECORDS_MAX),
+                psp::serpent_spoils_day(10001.0), num(psp::SERPENT_SPOILS_GOLD_PER_LEVEL), num(psp::STOOD_GOLD),
+                num(psp::SERPENT_SPOILS_LEGENDARY),
+                { "boss": psp::SERPENT_SPOILS_SOURCE.0, "tier": psp::SERPENT_SPOILS_SOURCE.1, "luck": psp::SERPENT_SPOILS_SOURCE.2 }
+            ])
+        }
+        "sp.sounds" => {
+            let cues: serde_json::Map<String, Value> =
+                psp::SERPENT_SOUNDS.iter().map(|(k, c)| ((*k).into(), to(c))).collect();
+            let rows: serde_json::Map<String, Value> =
+                psp::SERPENT_VOICE_ROWS.iter().map(|(k, r)| ((*k).into(), num(*r))).collect();
+            json!([cues, rows])
+        }
+        "sp.receipt" => opt(prc::read_serpent_receipt(&a[0])),
+        "sp.receiptConsts" => json!([
+            prc::SERPENT_RECEIPT_V,
+            num(prc::SERPENT_RECEIPT_TTL_S),
+            prc::SERPENT_RECEIPT_MAX,
+            prc::SERPENT_EARNED,
+            num(prc::SERPENT_RECEIPT_LV_MAX)
+        ]),
+        "sp.claimText" => {
+            let boss = &pl::SERPENT_BOSSES[0];
+            let honour: serde_json::Map<String, Value> =
+                prc::SERPENT_HONOUR_KEYS.iter().map(|(k, v)| ((*k).into(), json!(v))).collect();
+            json!([
+                prc::serpent_claim_recorded(3.0, 120.0, boss),
+                prc::serpent_claim_recorded(1.0, 0.0, boss),
+                prc::SERPENT_CLAIM_GUEST,
+                prc::SERPENT_CLAIM_TITLE,
+                prc::SERPENT_CLAIM_AURA,
+                honour,
+                prc::SERPENT_CLAIM_MENDABLE,
+                prc::SERPENT_CLAIMS_KEY,
+                prc::SERPENT_SETTLED_KEY,
+                num(prc::SERPENT_SETTLED_MAX),
+                num(prc::SERPENT_CLAIMS_MAX),
+                num(prc::SERPENT_CLAIM_RETRY_MS),
+                num(prc::SERPENT_ME_POLL_MS)
+            ])
+        }
+        "sp.verdict" => json!(prc::serpent_claim_verdict(&a[0])),
+        "sp.record" => opt(prc::serpent_record_text(&a[0])),
+        "sp.fold" => {
+            let mut st = pk::serpent_state_empty();
+            let mut out = Vec::new();
+            for (i, w) in a[0].as_array()?.iter().enumerate() {
+                st = pk::fold_serpent(&st, w, 100.0 + i as f64);
+                out.push(st.clone());
+            }
+            Value::Array(out)
+        }
+        "sp.noText" => Value::Object(pk::SERPENT_NO_TEXT.iter().map(|(k, v)| ((*k).into(), json!(v))).collect()),
+        "sp.link" => {
+            let site = &a[1];
+            let mut w = LinkScript { site: (f(&site["day"]), f(&site["sx"]), f(&site["sz"])), heard: Vec::new() };
+            let (sx, sz) = (w.site.1, w.site.2);
+            let mut lk = pk::SerpentLink::new();
+            let words = a[0].as_array()?;
+            let mut out = Vec::new();
+            for (i, word) in words.iter().enumerate() {
+                w.heard.clear();
+                lk.word(word, 500.0 + i as f64, &mut w);
+                let told = lk
+                    .told_at(10001.0)
+                    .map_or(Value::Null, |t| json!({ "d": num(t.d), "sx": num(t.sx), "sz": num(t.sz), "pl": t.pl }));
+                out.push(json!([
+                    w.heard,
+                    lk.state(),
+                    lk.served(),
+                    opt(lk.fell_at(10001.0, sx, sz)),
+                    opt(lk.fell_at(10003.0, sx, sz)),
+                    opt(lk.receipt(10001.0)),
+                    told
+                ]));
+                if i + 3 == words.len() {
+                    lk.leave();
+                }
+            }
+            Value::Array(out)
+        }
+        _ => return None,
+    })
+}
+
 type Runner = fn(&str, &[Value]) -> Option<Value>;
-const RUNNERS: &[Runner] = &[ketch, starfall, delve];
+const RUNNERS: &[Runner] = &[ketch, starfall, delve, serpent];
 
 #[test]
 fn seaevents() {
-    check("seaevents.json", 6200, |name, a| {
+    check("seaevents.json", 7000, |name, a| {
         RUNNERS.iter().find_map(|r| r(name, a)).unwrap_or_else(|| panic!("no case runner for {name}"))
     });
 }

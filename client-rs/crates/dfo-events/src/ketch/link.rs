@@ -106,7 +106,7 @@ pub fn kt_blow_done(b: &Value, now: f64) -> bool {
 
 /// Is a body number the Warden's or a fork's?
 pub fn kt_boss_id(o: f64) -> bool {
-    o == KW_ID || (o >= KW_FORK_ID0 && o < KW_FORK_ID0 + 16.0)
+    o == KW_ID || (KW_FORK_ID0..KW_FORK_ID0 + 16.0).contains(&o)
 }
 
 fn body_of(b: &Value) -> Value {
