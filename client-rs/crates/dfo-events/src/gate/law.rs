@@ -308,7 +308,11 @@ pub fn pick_gate_region(day: f64, regions: &[f64]) -> Option<f64> {
     if bag[0] == shuffled_round(round - 1.0, 11.0, n)[n - 1] {
         bag.swap(0, 1);
     }
-    regions.get(bag[at as usize]).copied()
+    // Past 2^53 the float step can land `at` outside the round; the JS reads undefined there.
+    if !(0.0..n as f64).contains(&at) {
+        return None;
+    }
+    bag.get(at as usize).and_then(|&i| regions.get(i)).copied()
 }
 /// `pickGatePixel`: one of the region's `pixels`, by the day's roll.
 pub fn pick_gate_pixel(day: f64, pixels: &[f64]) -> Option<f64> {

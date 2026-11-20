@@ -283,8 +283,33 @@ fn s(x: &str) -> Option<String> {
     Some(x.into())
 }
 
+/// An Abyss Dungeon record read field by field, as the JS reads it: a field it does not read never drops the record.
 fn sd_rec(v: Option<&Value>) -> Option<SdRecord> {
-    v.filter(|r| r.is_object()).and_then(|r| serde_json::from_value(r.clone()).ok())
+    let r = v.filter(|r| r.is_object())?;
+    let n = |k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(f64::NAN);
+    let o = |k: &str| r.get(k).and_then(Value::as_f64);
+    Some(SdRecord {
+        s: n("s"),
+        ph: r.get("ph").and_then(Value::as_str).unwrap_or("").into(),
+        r: n("r"),
+        at: n("at"),
+        until: n("until"),
+        next: n("next"),
+        found_at: o("foundAt"),
+        in_at: o("inAt"),
+        fell_at: o("fellAt"),
+        ..SdRecord::default()
+    })
+}
+
+/// A strict number field: `Number.isFinite`/`Number.isInteger` see no number in a string, null or boolean.
+fn strict(v: Option<&Value>) -> f64 {
+    v.and_then(Value::as_f64).unwrap_or(f64::NAN)
+}
+
+/// A non-empty string at a pointer.
+fn text_at(v: &Value, p: &str) -> Option<String> {
+    text(v.pointer(p))
 }
 
 /// The Sky-Ketch's row: a voyage, the same instants for everyone.
@@ -341,7 +366,7 @@ fn sd_lane_rows(src: &Value, now: f64, rows: &mut Rows, host: &dyn TimerHost) {
             continue;
         }
         let lname = text(l.get("name")).unwrap_or_else(|| "An Abyss Dungeon".into());
-        let lplace = l.pointer("/site/cityName").and_then(Value::as_str).map(String::from);
+        let lplace = text_at(l, "/site/cityName");
         let province = match text(l.get("province")) {
             Some(p) => host.province_name(num(l.get("lane")), Some(&p)),
             None => String::new(),
@@ -468,7 +493,7 @@ pub fn event_timer_rows(src: &Value, host: &dyn TimerHost) -> Vec<TimerRow> {
         rows.0.extend(front_timer_rows(now, host));
     }
     for g in src.get("gates").and_then(Value::as_array).into_iter().flatten() {
-        let lane = num(g.get("lane"));
+        let lane = strict(g.get("lane"));
         let Some(gp) = text(g.get("place")) else { continue };
         if !is_integer(lane) || lane <= 0.0 {
             continue;
@@ -521,11 +546,11 @@ pub fn event_timer_rows(src: &Value, host: &dyn TimerHost) -> Vec<TimerRow> {
     let sd = sd_rec(src.pointer("/sd/rec"));
     let sd_now = sd_phase(sd.as_ref(), now);
     let sd_name = text(src.pointer("/sd/name")).unwrap_or_else(|| "The Abyss Dungeon".into());
-    let sd_place = src
-        .pointer("/sd/place")
-        .and_then(Value::as_str)
-        .or_else(|| src.pointer("/sd/site/cityName").and_then(Value::as_str))
-        .map(String::from);
+    // `place ?? site.cityName`: an empty place stays empty and says no place.
+    let sd_place = match src.pointer("/sd/place").filter(|p| !p.is_null()) {
+        Some(p) => text(Some(p)),
+        None => text_at(src, "/sd/site/cityName"),
+    };
     let sd_where = sd_place.map(|p| format!("Near {p}"));
     if let Some(r) = &sd {
         let id = |n: f64| format!("sd:{}", num_str(n));
@@ -574,13 +599,13 @@ pub fn event_timer_rows(src: &Value, host: &dyn TimerHost) -> Vec<TimerRow> {
     // The Sky-Ketch, and the station of the province I stand in.
     ketch_rows(now, &mut rows, 0.0);
     let pixel = src.get("pixel").filter(|p| p.is_object());
-    if let Some(lane) = pixel.and_then(|p| host.ketch_station_here(num(p.get("x")), num(p.get("y")))) {
+    if let Some(lane) = pixel.and_then(|p| host.ketch_station_here(strict(p.get("x")), strict(p.get("y")))) {
         ketch_rows(now, &mut rows, lane);
     }
 
     // An Elite Breach: the company's alone.
     if let Some(el) = src.get("elite").filter(|e| e.is_object()) {
-        let op = num(el.get("op"));
+        let op = strict(el.get("op"));
         if op.is_finite() && !el.get("end").is_some_and(truthy) {
             let tm = eg_times(&BreachRec { opened_at: op, end_at: f64::NAN, why: None, woke_at: f64::NAN });
             let what = if el.get("rh").is_some_and(truthy) { "Rehearsal" } else { "Elite Breach" };
@@ -649,17 +674,38 @@ pub fn event_timer_rows(src: &Value, host: &dyn TimerHost) -> Vec<TimerRow> {
     seat_rows(src, now, seats_open, &mut rows);
 
     let mut out = rows.0;
-    out.sort_by(|a, b| {
-        use std::cmp::Ordering::*;
-        if a.live == b.live {
-            (a.at - b.at).partial_cmp(&0.0).unwrap_or(Equal)
-        } else if a.live {
-            Less
-        } else {
-            Greater
-        }
-    });
+    js_sort(&mut out, |a, b| by_time(a.live, a.at, b.live, b.at));
     out
+}
+
+/// Live first (soonest end first), then coming (soonest first), as the JS's comparator answers it.
+pub(crate) fn by_time(a_live: bool, a_at: f64, b_live: bool, b_at: f64) -> f64 {
+    if a_live == b_live {
+        a_at - b_at
+    } else if a_live {
+        -1.0
+    } else {
+        1.0
+    }
+}
+
+/// `Array.prototype.sort` with a comparator, as V8 sorts a short array: a stable binary insertion sort that reads
+/// the comparator's number (NaN as 0). It never panics on a comparator that is no total order (the JS's mix
+/// distance and time).
+/// shortcut: V8 switches to merging runs past 22 entries; the rows here stay well under that.
+pub(crate) fn js_sort<T>(v: &mut [T], cmp: impl Fn(&T, &T) -> f64) {
+    for i in 1..v.len() {
+        let (mut left, mut right) = (0, i);
+        while left < right {
+            let mid = left + ((right - left) >> 1);
+            if cmp(&v[i], &v[mid]) < 0.0 {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        v[left..=i].rotate_right(1);
+    }
 }
 
 /// The town raids: the player's own region's listed whole, the rest one row, the soonest, and how many more.
@@ -795,10 +841,13 @@ fn seat_rows(src: &Value, now: f64, seats_open: bool, rows: &mut Rows) {
                     Some("revolt") => format!("Revolt at {name}"),
                     _ => format!("Siege of {name}"),
                 };
-                let side = |g: Option<&Value>| match g {
-                    Some(o @ Value::Object(m)) if m.get("name").is_some_and(truthy) => Some(seat::guild_words(o)),
-                    Some(Value::String(x)) => Some(x.clone()),
-                    _ => None,
+                let side = |g: Option<&Value>| {
+                    match g {
+                        Some(o @ Value::Object(m)) if m.get("name").is_some_and(truthy) => Some(seat::guild_words(o)),
+                        Some(Value::String(x)) => Some(x.clone()),
+                        _ => None,
+                    }
+                    .filter(|x| !x.is_empty())
                 };
                 let a = side(b.get("guild"));
                 let d = side(b.get("against")).or_else(|| side(st.pointer("/holder/guild")));
@@ -873,14 +922,20 @@ fn civil(ms: f64) -> (i64, usize, i64, usize, i64, i64) {
 pub fn local_when_text(wall_ms: f64, today_ms: f64, offset_min: f64) -> String {
     const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    if !wall_ms.is_finite() || !today_ms.is_finite() {
-        return "NaN:NaN".into();
+    // A Date past 8.64e15 ms (or NaN) is invalid: its parts read NaN and its names undefined.
+    let valid = |ms: f64| ms.abs() <= 8.64e15;
+    if !valid(wall_ms) {
+        return if wall_ms - today_ms < 6.0 * DAY_MS { "undefined NaN:NaN" } else { "undefined NaN undefined NaN:NaN" }
+            .into();
     }
     let shift = offset_min * 60_000.0;
     let (y, mo, d, wd, h, mi) = civil(wall_ms + shift);
-    let (ty, tmo, td, ..) = civil(today_ms + shift);
     let hm = format!("{h:02}:{mi:02}");
-    if (y, mo, d) == (ty, tmo, td) {
+    let same_day = valid(today_ms) && {
+        let (ty, tmo, td, ..) = civil(today_ms + shift);
+        (y, mo, d) == (ty, tmo, td)
+    };
+    if same_day {
         hm
     } else if wall_ms - today_ms < 6.0 * DAY_MS {
         format!("{} {hm}", WEEKDAYS[wd])

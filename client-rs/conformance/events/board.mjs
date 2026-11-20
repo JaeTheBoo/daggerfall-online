@@ -202,6 +202,17 @@ for (const [i, now] of nows.entries()) {
       { name: 'Gone', region: 'Daggerfall', startMs: now, endMs: now + 1, done: true },
     ],
   };
+  if (i % 5 === 4) {
+    // odd shapes the JS reads strictly: no number in null, an empty city, an empty side, a lane record with no next
+    src.pixel = { x: null, y: null };
+    src.sd.place = null;
+    src.sd.site.cityName = '';
+    src.sd.lanes[0].site.cityName = '';
+    src.sd.lanes[1].rec = { s: 200000004, ph: 'gone', until: now - 1, n: 'x' };
+    src.elite = { op: null, h: 2, until: now + 1000 };
+    src.seats[0].battle.against = '';
+    src.raids[0].key = 17;
+  }
   const host = { gateFell, serpentFell, door: v !== 3 };
   const full = { ...src, gate: { ...src.gate, fellAt: (d) => gateFell[d] ?? null }, serpent: { ...src.serpent, fellAt: (d) => serpentFell[d] ?? null }, doors: host.door ? { board: () => null } : null };
   const rows = et.eventTimerRows(full);
@@ -213,5 +224,6 @@ for (const [i, now] of nows.entries()) {
 }
 for (const [w, t] of [[Date.UTC(2026, 9, 18, 18, 0), Date.UTC(2026, 9, 18, 9, 30)], [Date.UTC(2026, 9, 20, 7, 5), Date.UTC(2026, 9, 18, 23, 59)], [Date.UTC(2026, 10, 3, 0, 0), Date.UTC(2026, 9, 18)], [Date.UTC(2027, 0, 1, 0, 0), Date.UTC(2026, 11, 31, 23, 0)], [Date.UTC(2028, 1, 29, 12, 0), Date.UTC(2028, 1, 1)]])
   add('localWhen', [w, t, -new Date(w).getTimezoneOffset()], et.localWhenText(w, t));
+for (const [w, t] of [[9e15, 0], [1e27, 0], [Date.UTC(2026, 9, 18), 9e15]]) add('localWhen', [w, t, 0], et.localWhenText(w, t));
 
 console.log(`events board: ${write('board.json')} cases`);

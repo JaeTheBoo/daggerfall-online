@@ -74,7 +74,7 @@ impl EventNotices {
         shown: &dyn Fn(&str) -> bool,
         now_ms: f64,
     ) -> NoticeRoute {
-        let s = text.trim();
+        let s = text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
         if s.is_empty() {
             return NoticeRoute::Empty;
         }

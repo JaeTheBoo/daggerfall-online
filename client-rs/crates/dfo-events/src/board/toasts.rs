@@ -145,7 +145,7 @@ impl EventToasts {
 
     /// An event's line (`note(kind, text, nowMs, id)`): none for an empty line or the same line again too soon.
     pub fn note(&mut self, kind: &str, text: &str, now_ms: f64, id: Option<&str>) -> Option<u64> {
-        let s = text.trim();
+        let s = text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
         if s.is_empty() {
             return None;
         }

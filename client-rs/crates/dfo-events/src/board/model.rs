@@ -5,7 +5,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::kinds::{event_board_kinds, event_kind_text};
-use super::timers::{event_timer_rows, fin, js_str, num, text, truthy, TimerHost, TimerRow};
+use super::timers::{by_time, event_timer_rows, fin, js_sort, js_str, num, text, truthy, TimerHost, TimerRow};
 use super::toasts::AnnounceRow;
 use super::way::{board_text as bt, event_way, party_text, Way};
 use crate::gate::law::{gate_lane_of, gate_times};
@@ -76,9 +76,11 @@ impl Default for BoardOptions {
     }
 }
 
+/// A pair of number fields; anything else is NaN (`Number.isFinite` sees no number in null, a string or a boolean).
 fn pixel_of(v: Option<&Value>, x: &str, y: &str) -> Option<(f64, f64)> {
     let v = v.filter(|v| v.is_object())?;
-    Some((num(v.get(x)), num(v.get(y))))
+    let n = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(f64::NAN);
+    Some((n(x), n(y)))
 }
 
 /// A finite `{ px, py }` pair (`isPixel`).
@@ -127,8 +129,8 @@ fn raid_row(r: &Value, now: f64, src: &Value, soon_ms: f64) -> BoardRow {
         None => region.is_some() && region == text(src.get("region")),
     };
     BoardRow {
-        id: match text(r.get("key")) {
-            Some(k) => format!("raid:{k}"),
+        id: match r.get("key").filter(|k| truthy(k)) {
+            Some(k) => format!("raid:{}", js_str(Some(k))),
             None => format!("raid:{name}:{}", js_str(r.get("startMs"))),
         },
         kind: "raid".into(),
@@ -275,29 +277,18 @@ pub fn event_board_model(
         })
         .map(|r| raid_row(r, now, src, o.soon_ms))
         .collect();
-    raid_rows.sort_by(|a, b| {
-        let d = match (&a.way, &b.way) {
-            (Some(x), Some(y)) => x.m - y.m,
-            _ => a.at - b.at,
-        };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+    // the nearest where the player's place is known, else the soonest
+    js_sort(&mut raid_rows, |a, b| match (&a.way, &b.way) {
+        (Some(x), Some(y)) => x.m - y.m,
+        _ => a.at - b.at,
     });
-    let by_time = |a: &BoardRow, b: &BoardRow| {
-        use std::cmp::Ordering::*;
-        if a.live == b.live {
-            (a.at - b.at).partial_cmp(&0.0).unwrap_or(Equal)
-        } else if a.live {
-            Less
-        } else {
-            Greater
-        }
-    };
+    let by_time = |a: &BoardRow, b: &BoardRow| by_time(a.live, a.at, b.live, b.at);
     let mut every: Vec<BoardRow> = timers.iter().chain(&raid_rows).cloned().collect();
-    every.sort_by(by_time);
+    js_sort(&mut every, by_time);
     let on = |r: &&BoardRow| shown(&r.kind);
     let mut rows: Vec<BoardRow> =
         timers.iter().filter(on).chain(raid_rows.iter().filter(on).take(o.raids)).cloned().collect();
-    rows.sort_by(by_time);
+    js_sort(&mut rows, by_time);
     let all: Vec<BoardRow> = every.iter().filter(on).cloned().collect();
     let more = all.len() - o.max.min(rows.len());
     rows.truncate(o.max);

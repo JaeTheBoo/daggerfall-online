@@ -201,6 +201,7 @@ pub struct Ring {
 }
 pub fn serpent_ring(day: f64, sx: f64, sz: f64) -> Ring {
     let gx = sx / (PIXEL_M * SERPENT_NATIVE_PER_M);
+    // BAY-OWN: the serpent sails the Bay's own map, its y flipped about the Bay's 500 rows.
     let gy = 500.0 - sz / (PIXEL_M * SERPENT_NATIVE_PER_M);
     let a = unit(day, 8.0) * 2.0 * std::f64::consts::PI;
     let r = sqrt(unit(day, 9.0)) * SERPENT_RING_SHIFT_PIXELS;

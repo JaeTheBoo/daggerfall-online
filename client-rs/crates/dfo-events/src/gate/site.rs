@@ -116,6 +116,7 @@ impl GateScanner {
             let base = maps.base_location_count(r).map_or(table.len(), |b| table.len().min(b));
             for (i, row) in table.iter().take(base).enumerate() {
                 let id = (crate::js::to_uint32(row.map_id) & 0xfffff) as usize;
+                // BAY-OWN: MAPS.BSA's map id keys the Bay's own pixels as y * 1000 + x.
                 let (px, py) = (id % 1000, id / 1000);
                 if px >= W || py >= H {
                     continue;
@@ -257,6 +258,7 @@ pub struct GateSite {
 pub fn find_gate_site(day: f64, scan: &GateScan, region_names: &[&str]) -> Option<GateSite> {
     let region = pick_gate_region(day, &gate_regions(scan))?;
     let id = pick_gate_pixel(day, scan.by_region.get(&(region as i64))?)?;
+    // BAY-OWN: the Bay's scan keys its pixels as y * W + x.
     let (px, py) = (id % W as f64, (id / W as f64).floor());
     let town =
         scan.town_at.get(id as usize).and_then(|&t| usize::try_from(t).ok()).and_then(|t| scan.towns.get(t)).cloned();

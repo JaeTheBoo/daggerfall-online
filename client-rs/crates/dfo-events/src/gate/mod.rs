@@ -2,12 +2,8 @@
 //! omen on this screen, its site on the map, the court's floors, the Warden's arsenal and what it strikes, his host,
 //! the rite, the crowd, the score, the receipts and the spoils' rows.
 //!
-//! JS sources: `src/net/gate/gateLaw.js` (`law`), `gateMods.js` (`mods`), `gateBrain.js` (`brain`, its client-read
-//! constants and pure helpers), `gateStrike.js` (`strike`), `gateRite.js` (`rite`), `gateCrowd.js` (`crowd`),
-//! `gateClaims.js` (`claims`), `gateCourts.js` (`courts`), `gateLink.js` (`link`), `gateReceipt.js` and
-//! `titheReceipt.js` (`receipt`); `src/systems/gate/gateOmen.js` (`omen`), `gateSite.js` and `theatreGateSite.js`
-//! (`site`), `gateScore.js` (`score`), `gateSpoils.js` (`spoils`); `src/systems/activateGate.js` (`activate`) and
-//! `src/systems/gainGate.js` (`gain`). The shared clock and the provinces' turns they read are in `clock`.
+//! Each module names its JS source in `src/net/gate/`, `src/systems/gate/`, `activateGate.js` or `gainGate.js`; the
+//! shared clock and the provinces' turns they read are in `clock`.
 
 // The JS's `!(x > 0)` reads NaN as false; the port keeps that shape.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
