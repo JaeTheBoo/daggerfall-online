@@ -260,7 +260,9 @@ pub fn create_faction_rep(base: &[Value], province: &[Value], custom: &[Value]) 
 /// `attachFactionRep(entity, factionDict)`: the fresh store, a parked save's columns replayed onto it
 /// (`savedFactionRep`), then the pending reputation changes drained with propagation (the biography's `rf` lines).
 pub fn attach_faction_rep(entity: &mut Value, mut dict: Vec<Value>) -> Vec<Value> {
-    if let Some(saved) = entity.as_object_mut().and_then(|o| o.remove("savedFactionRep")).filter(|v| !v.is_null()) {
+    // `if (entity.savedFactionRep)`: a falsy one (0, "", false) is no save, and stays parked
+    let parked = crate::js::truthy(entity.get("savedFactionRep"));
+    if let Some(saved) = entity.as_object_mut().filter(|_| parked).and_then(|o| o.remove("savedFactionRep")) {
         let mut by_id: dfo_realm::save::FactionDict =
             dict.iter().filter_map(|f| Some((f.get("id")?.as_f64()? as i64, f.as_object()?.clone()))).collect();
         dfo_realm::save::restore_faction_rep(&mut by_id, &saved);
@@ -275,7 +277,8 @@ pub fn attach_faction_rep(entity: &mut Value, mut dict: Vec<Value>) -> Vec<Value
         let mut store =
             FactionRep::new(dict.iter().filter_map(|f| serde_json::from_value::<RepFaction>(f.clone()).ok()));
         for p in &pending {
-            let (id, amount) = (num(p.get("id")), num(p.get("amount")));
+            // `store.dict.get(id)`: a Map key, so only a number finds a faction ("5" misses 5)
+            let (id, amount) = (p.get("id").and_then(Value::as_f64).unwrap_or(f64::NAN), num(p.get("amount")));
             if id.fract() == 0.0 && id.is_finite() {
                 store.change_reputation(id as i64, amount, true);
             }

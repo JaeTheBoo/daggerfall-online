@@ -95,6 +95,12 @@ own yield until dfo-sysa reads the classic row.
   mixes on its own pack. Online the judge runs CRAFT_RULES cook and potionMix; offline nothing referees the spend.
 - `src/systems/smithItems.js:461` temperItem and `:522` reforgeItem: the page lays the service's answer on its own copy
   of the piece. The service already decides the quality and the seed; the home must lay the piece itself.
+- `src/systems/loot/lootCurse.js:58` liftCurse (`systems::item::item_acts` curseLift): offline the page lifts the
+  curse and takes the gold from its own purse. Online the judge runs CRAFT_RULES curseLift; offline nothing referees it.
+- `src/systems/loot/lootImprint.js:65` imprintPieceOf (`item_acts` imprint): offline the page spends its own shards
+  and gold and lays the record. Online the judge runs CRAFT_RULES imprint with the codex it holds.
+- `src/systems/fletching.js:26` fletchYield and `:35` fletch (`item_acts` fletch, dfo-sysa fletching): offline the
+  page takes the wood and adds the arrows it counts. Online the judge runs CRAFT_RULES fletch.
 
 ## quest and questlines (src/systems/quest, src/systems/questlines, topicTree)
 

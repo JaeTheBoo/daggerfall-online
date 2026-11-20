@@ -65,10 +65,14 @@ for (const minute of [600000, 151 * 1440 + 33]) {
   setServiceClock(() => minute + 0.5);
   for (const wx of [null, 'rain', 'thunder']) {
     setServiceWeather(() => wx);
-    for (const at of [undefined, 'hall', 'cave', 'town', 'nowhere']) for (const [t, d, q, gold] of [[40, 3, 3, 2e6], [40, 3, 0, 2e6], [419, 0, 1, 2e6], [419, 5, 1, 5000], [100, 7, 1, 10], [40, 8, 2, 3e6], [40, 3, 1, 2e6], [40, 10, 1, 2e6]]) {
+    for (const at of [undefined, 'hall', 'cave', 'town', 'nowhere']) for (const [t, d, q, gold] of [[40, 3, 3, 2e6], [40, 3, 0, 2e6], [419, 0, 1, 2e6], [419, 5, 1, 5000], [100, 7, 1, 10], [40, 8, 2, 3e6], [40, 3, 1, 2e6], [40, 10, 1, 2e6],
+      // the quest bits as ToInt32 reads them, a string prince, and a prince past the table (the rule throws)
+      [40, 3, 1e20, 2e6], [40, 3, -1, 2e6], [40, 3, 2 ** 32 + 1, 2e6], [40, '3', 1, 2e6], [419, '3', 1, 2e6], [419, 3, 1, 2e6], [40, 99, 1, 2e6], [419, 99, 1, 2e6]]) {
       const e = base({ goldPieces: gold, savedFactionRep: { ids: [40, 419, DAEDRA_FID(d)], rep: [30, 10, 40], flags: [0, 0, rng() < 0.3 ? 64 : 0] } });
       const a = { t, d, q, r: (rng() * 1e9 | 0).toString(16), ...(at ? { at } : {}) };
-      const r = SERVICE_RULES.summon(e, a);
+      // a rule that throws is the realm's refusal (the act fails)
+      let r;
+      try { r = SERVICE_RULES.summon(e, a); } catch { r = { ok: false, text: 'The realm refused this change. Try again later.' }; }
       add('summon', [clone(base({ goldPieces: gold, savedFactionRep: e.savedFactionRep })), a, PLACES[at] ?? null, minute, wx], [r, e]);
     }
   }
@@ -83,7 +87,7 @@ for (const at of [undefined, 'hall', 'inn', 'town', 'nowhere']) for (const [g, g
 setServiceClock(() => 600000);
 const rooms = [{ name: 'Inn', mapId: 12, buildingKey: 34, allocatedBedIndex: 0, expiryMinutes: 3000, nights: 2, heldEnd: 900 }, { mapId: 77, buildingKey: 16777216, expiryMinutes: 500 }];
 const knights = [null, { guild: `Order:${order}`, rank: 5 }, { guild: `Order:${order}`, rank: 1 }, { guild: 'Order:nobody', rank: 9 }];
-for (const at of [undefined, 'inn', 'inn2', 'hall', 'nowhere']) for (const [m, b, d, q, h, k] of [[12, 34, 2, 5, 100, 0], [12, 34, '3', undefined, 0, 1], [77, 16777216, 1, 20, 2000, 0], [12, 35, 1, 5, 0, 0], [12, 34, 400, 5, 0, 0], [12, 34, 0, 5, 0, 0], [4294967308, 34, 1, 5, 0, 0]]) for (const kn of knights) for (const gold of [5000, 3]) {
+for (const at of [undefined, 'inn', 'inn2', 'hall', 'nowhere']) for (const [m, b, d, q, h, k] of [[12, 34, 2, 5, 100, 0], [12, 34, '3', undefined, 0, 1], [77, 16777216, 1, 20, 2000, 0], [12, 35, 1, 5, 0, 0], [12, 34, 400, 5, 0, 0], [12, 34, 0, 5, 0, 0], [4294967308, 34, 1, 5, 0, 0], [1e19, 34, 1, 5, 0, 0], [-4294967284, 34, 1, 5, 0, 0]]) for (const kn of knights) for (const gold of [5000, 3]) {
   const mem = kn ? { mortal: { 9: kn }, vampire: {} } : { mortal: {}, vampire: {} };
   const e = base({ goldPieces: gold, rentedRooms: clone(rooms), guildMemberships: mem, skills: Array(35).fill(40), stats: { personality: 55 } });
   const a = { m, b, d, q, h, k, r: `room${m}${d}`, ...(at ? { at } : {}) };
