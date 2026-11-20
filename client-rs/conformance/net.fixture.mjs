@@ -308,5 +308,6 @@ await import('./net.relay3.mjs');
 await import('./net.relay4.mjs');
 await import('./net.account2.mjs');
 await import('./net.gshosts.mjs');
+await import('./net.sky.mjs');
 
 console.info = realInfo; console.warn = realWarn; console.error = realError; Date.now = realNow;
