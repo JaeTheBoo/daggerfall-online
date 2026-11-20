@@ -283,6 +283,6 @@ pub fn sea_flags_of(entries: &[FlagEntry], at: [f64; 3]) -> Vec<(usize, Flag, f6
             sea_flag_of(&e.who, &e.colours).map(|f| (i, f, e.seed, d))
         })
         .collect();
-    out.sort_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a.3 - b.3);
     out
 }

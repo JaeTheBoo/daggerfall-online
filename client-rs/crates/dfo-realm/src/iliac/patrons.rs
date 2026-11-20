@@ -371,7 +371,7 @@ pub fn patron_plays(st: &GameState, p: usize, temper: &str, grade: f64, unit: &m
             options.push((next, score));
         }
         let mut better: Vec<(Vec<Play>, f64)> = options.into_iter().filter(|o| o.1 > best + 1e-9).collect();
-        better.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut better, |a, b| b.1 - a.1);
         if better.is_empty() {
             break;
         }

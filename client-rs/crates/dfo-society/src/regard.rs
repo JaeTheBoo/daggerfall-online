@@ -232,10 +232,13 @@ impl Relations {
             .filter(|(id, _)| id != keep)
             .map(|(id, e)| (id.clone(), e.eased(day).abs(), e.seen))
             .collect();
-        order.sort_by(|a, b| {
+        dfo_js::sort_by(&mut order, |a, b| {
             let d = a.1 - b.1;
-            let d = if d == 0.0 || d.is_nan() { a.2 - b.2 } else { d };
-            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            if d == 0.0 || d.is_nan() {
+                a.2 - b.2
+            } else {
+                d
+            }
         });
         for (id, _, _) in order {
             if self.people.len() <= RELATIONS_MAX {

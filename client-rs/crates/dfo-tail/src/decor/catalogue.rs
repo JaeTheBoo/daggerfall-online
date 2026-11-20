@@ -445,12 +445,12 @@ pub fn filter_decor<'a>(
                 x
             }
         };
-        out.sort_by(|a, b| {
-            let (pa, pb) = (p(a), p(b));
-            if pa == pb {
-                name_cmp(&name(a), &name(b))
+        dfo_js::sort_by(&mut out, |a, b| {
+            let d = p(a) - p(b);
+            if d != 0.0 && !d.is_nan() {
+                d
             } else {
-                pa.partial_cmp(&pb).unwrap_or(Ordering::Equal)
+                f64::from(name_cmp(&name(a), &name(b)) as i8)
             }
         });
     }

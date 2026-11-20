@@ -253,7 +253,7 @@ fn counted_rate(e: &Character) -> f64 {
     };
     let by_value_desc = |list: &[JsNum], keep: usize| {
         let mut v: Vec<(JsNum, f64)> = list.iter().map(at).collect();
-        v.sort_by(|x, y| y.1.partial_cmp(&x.1).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut v, |x, y| y.1 - x.1);
         v.truncate(keep);
         v
     };

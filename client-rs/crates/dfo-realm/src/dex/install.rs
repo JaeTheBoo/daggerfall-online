@@ -89,7 +89,7 @@ impl DexRead {
     /// dexInstall.js `dexEnemyIds`: the fifty's ids, ascending.
     pub fn enemy_ids(&self) -> Vec<f64> {
         let mut v: Vec<f64> = self.enemies.enemies.iter().map(|(k, _)| *k).collect();
-        v.sort_by(f64::total_cmp);
+        dfo_js::sort_by(&mut v, |a, b| a - b);
         v
     }
 

@@ -288,7 +288,12 @@ pub fn start_lair_sites(
             }
         }
     }
-    found.sort_by(|a, b| a.2.total_cmp(&b.2).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));
+    dfo_js::sort_by(&mut found, |a, b| {
+        [a.2 - b.2, (a.1 - b.1) as f64, (a.0 - b.0) as f64]
+            .into_iter()
+            .find(|d| *d != 0.0 && !d.is_nan())
+            .unwrap_or(0.0)
+    });
     let mut taken = vec![false; found.len()];
     let mut out = Vec::new();
     for (i, w) in start.lair.iter().enumerate() {

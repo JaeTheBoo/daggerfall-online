@@ -186,12 +186,12 @@ pub fn undercroft_population(blocks: &[LaidBlock]) -> UndercroftHall {
     let s = start.unwrap_or(marks[0]);
     let d = |m: &Mark| jsmath::hypot3(m.x - s.x, m.y - s.y, m.z - s.z);
     let mut order = marks.clone();
-    order.sort_by(|a, b| {
+    dfo_js::sort_by(&mut order, |a, b| {
         let c = d(a) - d(b);
         if c != 0.0 && !c.is_nan() {
-            c.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            c
         } else {
-            a.k.cmp(&b.k)
+            a.k as f64 - b.k as f64
         }
     });
     let mut seed = 0.0;

@@ -258,7 +258,7 @@ pub fn wild_hall_picks(mask: &WildMask, free: &dyn Fn(f64, f64) -> bool, day: f6
                 if best.is_empty() {
                     break;
                 }
-                best.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+                dfo_js::sort_by(&mut best, |a, b| b.1 - a.1);
                 best.truncate(3);
                 picked.push(best[m::floor(rand() * best.len() as f64) as usize].0);
             }

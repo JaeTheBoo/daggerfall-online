@@ -81,9 +81,13 @@ impl<W> Notify<W> {
     /// The live presenters' indices, in asking order.
     fn order(&self) -> Vec<usize> {
         let mut o: Vec<usize> = (0..self.presenters.len()).filter(|&i| self.presenters[i].1.active()).collect();
-        o.sort_by(|&a, &b| {
-            let (pa, pb) = (self.presenters[a].1.priority(), self.presenters[b].1.priority());
-            pb.partial_cmp(&pa).unwrap_or(std::cmp::Ordering::Equal).then(b.cmp(&a))
+        dfo_js::sort_by(&mut o, |&a, &b| {
+            let d = self.presenters[b].1.priority() - self.presenters[a].1.priority();
+            if d != 0.0 && !d.is_nan() {
+                d
+            } else {
+                b as f64 - a as f64
+            }
         });
         o
     }

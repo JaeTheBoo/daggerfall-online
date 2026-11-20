@@ -52,10 +52,13 @@ pub fn waiting_houses(families: &[Value], played: &dyn Fn(&str) -> bool, setting
                 !(jsv::truthy(cid) && played(&jsv::s_raw(cid)))
             })
             .collect();
-        heirs.sort_by(|&a, &b| {
+        dfo_js::sort_by(&mut heirs, |&a, &b| {
             let d = jsv::i(g(Some(&people[a]), "gen")) as f64 - jsv::i(g(Some(&people[b]), "gen")) as f64;
-            let d = if d == 0.0 { jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id")) } else { d };
-            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            if d == 0.0 {
+                jsv::n(g(Some(&people[a]), "id")) - jsv::n(g(Some(&people[b]), "id"))
+            } else {
+                d
+            }
         });
         let fallen = jsv::person_ix(family, fid);
         let newborn = newborn_offered(fallen.map(|i| &people[i]), settings);

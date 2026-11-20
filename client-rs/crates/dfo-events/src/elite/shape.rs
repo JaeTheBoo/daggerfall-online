@@ -559,13 +559,13 @@ pub fn eg_shape_order<'a>(
         ]
     };
     let mut keyed: Vec<(&Blow, [f64; 5])> = blows.iter().map(|b| (b, key(b))).collect();
-    keyed.sort_by(|x, y| {
+    dfo_js::sort_by(&mut keyed, |x, y| {
         for i in 0..5 {
             if x.1[i] != y.1[i] {
-                return (x.1[i] - y.1[i]).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal);
+                return x.1[i] - y.1[i];
             }
         }
-        std::cmp::Ordering::Equal
+        0.0
     });
     keyed.into_iter().take(max).map(|e| e.0).collect()
 }

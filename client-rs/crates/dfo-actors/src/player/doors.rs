@@ -78,8 +78,7 @@ fn closest(points: &[[f64; 3]], p: [f64; 3]) -> Option<usize> {
 /// `byDistance`: indices nearest first, stable.
 fn by_distance(points: &[[f64; 3]], p: [f64; 3]) -> Vec<usize> {
     let mut v: Vec<(usize, f64)> = points.iter().enumerate().map(|(i, q)| (i, d2(*q, p))).collect();
-    // a total order, so a NaN distance cannot break the sort; finite distances order as the JS's do
-    v.sort_by(|a, b| a.1.total_cmp(&b.1));
+    dfo_js::sort_by(&mut v, |a, b| a.1 - b.1);
     v.into_iter().map(|e| e.0).collect()
 }
 

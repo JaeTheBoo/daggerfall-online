@@ -690,6 +690,7 @@ dependencies = [
  "dfo-combat",
  "dfo-events",
  "dfo-items",
+ "dfo-js",
  "dfo-magic",
  "dfo-motor",
  "dfo-sheet",
@@ -702,6 +703,7 @@ dependencies = [
 name = "dfo-magic"
 version = "0.1.0"
 dependencies = [
+ "dfo-js",
  "dfo-sheet",
  "serde",
  "serde_json",
@@ -870,6 +872,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-motor",
  "dfo-wire",
  "regex",
@@ -976,6 +979,7 @@ dependencies = [
  "dfo-arena",
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-magic",
  "dfo-motor",
  "dfo-quest",

@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The loot ladder (src/systems/loot) and the world events' leftovers: every spoils' item pieces, the gate, Elite and delve folds, and the Elite hall generator."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-events = { path = "../dfo-events" }

@@ -33,7 +33,7 @@ pub fn star_bounds() -> &'static BTreeMap<&'static str, (f64, f64)> {
         by.into_iter()
             .map(|(k, vs)| {
                 let mut up: Vec<f64> = vs.iter().copied().filter(|v| *v > 0.0).collect();
-                up.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+                dfo_js::sort_by(&mut up, |a, b| b - a);
                 let lo = vs.iter().filter(|v| **v < 0.0).fold(0.0, |n, v| n + v);
                 let hi = up.iter().take(points).fold(0.0, |n, v| n + v);
                 (k, (lo, hi))

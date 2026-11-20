@@ -282,7 +282,7 @@ pub fn site_candidates(blocks: &[Block], grid_m: f64) -> Vec<Candidate> {
         }
         let water = block_water_y(lay);
         let mut ys: Vec<f64> = lay.markers.iter().filter(|m| m.archive.is_none()).map(|m| m.y).collect();
-        ys.sort_by(|a, c| a.partial_cmp(c).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut ys, |a, c| a - c);
         if ys.is_empty() {
             ys.push(0.0);
         }

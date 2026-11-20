@@ -113,12 +113,9 @@ pub fn sign_off_order(hands: &[Hand], away: &dyn Fn(&str) -> bool) -> Vec<usize>
         ]
     };
     let mut out: Vec<usize> = (0..hands.len()).filter(|&i| !away(&hands[i].name)).collect();
-    out.sort_by(|&a, &b| {
+    dfo_js::sort_by(&mut out, |&a, &b| {
         let (x, y) = (worth(a), worth(b));
-        x.iter()
-            .zip(&y)
-            .find(|(p, q)| p != q)
-            .map_or(std::cmp::Ordering::Equal, |(p, q)| (p - q).partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal))
+        x.iter().zip(&y).find(|(p, q)| p != q).map_or(0.0, |(p, q)| p - q)
     });
     out
 }

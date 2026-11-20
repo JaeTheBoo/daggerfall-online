@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Trades and their kin: professions, hunting, lockpicks, bounties, festivals, the battle pass, horses, wagons and upkeep."
 
 [dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-motor = { path = "../dfo-motor" }
