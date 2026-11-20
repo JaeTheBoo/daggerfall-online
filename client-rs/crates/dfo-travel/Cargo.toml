@@ -6,6 +6,8 @@ publish.workspace = true
 description = "Time, travel and survival rules: the calendar and clocks, fast travel, wagons, needs, rest, foraging, weather."
 
 [dependencies]
+dfo-items = { path = "../dfo-items" }
+dfo-sheet = { path = "../dfo-sheet" }
 serde.workspace = true
 serde_json.workspace = true
 dfo-motor = { path = "../dfo-motor" }

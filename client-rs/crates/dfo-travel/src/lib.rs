@@ -13,11 +13,13 @@
 
 pub mod autopilot;
 pub mod clock;
+pub mod felt;
 pub mod foraging;
 pub mod held;
 pub mod journey;
 pub mod js;
 pub mod options;
+pub mod needs;
 pub mod rest;
 pub mod route;
 pub mod steer;
