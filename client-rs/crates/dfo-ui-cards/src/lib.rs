@@ -4,17 +4,23 @@
 //! state through plain structs or a small trait, and answers presses as a request enum for the app to send on.
 //! Nothing here decides an outcome, a price or a chance.
 
+pub mod armory_text;
 pub mod armour;
+pub mod bank_ask;
 pub mod boxes;
 pub mod card;
+pub mod chat_link;
 pub mod daedra;
 pub mod guild;
+pub mod hall_of_records;
 pub mod history;
 pub mod loot_panel;
 pub mod magic_item;
+pub mod map_marks;
 pub mod page_window;
 pub mod panel;
 pub mod peer_bind;
+pub mod profile_body;
 pub mod scrollbar;
 pub mod set_card;
 pub mod sigil_card;

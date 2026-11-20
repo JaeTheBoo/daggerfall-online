@@ -8,6 +8,8 @@ description = "DFO Online's small windows, cards and doors (armour, set, sigil a
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
 dfo-ui = { path = "../dfo-ui" }
+# The map marks paint on the world maps' CPU ink canvas.
+dfo-ui-world = { path = "../dfo-ui-world" }
 # The picked guild logo is written as a PNG for the service.
 png = "0.18"
 
