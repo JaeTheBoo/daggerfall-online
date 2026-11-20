@@ -1,6 +1,21 @@
 [workspace]
 resolver = "2"
-members = ["crates/dfo-wire", "crates/dfo-motor", "crates/dfo-assets", "crates/dfo-render", "crates/dfo-app", "crates/dfo-terrain", "crates/dfo-mobiles", "crates/dfo-ui", "crates/dfo-scene", "crates/dfo-audio", "crates/dfo-video", "crates/dfo-intent", "crates/dfo-hosts", "crates/dfo-mw"]
+members = [
+    "crates/dfo-app",
+    "crates/dfo-assets",
+    "crates/dfo-audio",
+    "crates/dfo-hosts",
+    "crates/dfo-intent",
+    "crates/dfo-mobiles",
+    "crates/dfo-motor",
+    "crates/dfo-mw",
+    "crates/dfo-render",
+    "crates/dfo-scene",
+    "crates/dfo-terrain",
+    "crates/dfo-ui",
+    "crates/dfo-video",
+    "crates/dfo-wire",
+]
 
 [workspace.package]
 edition = "2021"
