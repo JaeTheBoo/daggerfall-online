@@ -91,6 +91,10 @@ pub struct Client {
     hud_rate: Rate,
     mobiles_rate: Rate,
     lights_rate: Rate,
+    /// The scene hosts' passes and lights beside the renderer's (world/frame.rs).
+    pub world: world::frame::WorldFrame,
+    /// A place no place of the world names (the offline Elite Gate hall), shown while the source names none.
+    pub staged: Option<Loaded>,
 }
 
 impl Client {
@@ -142,6 +146,8 @@ impl Client {
             hud_rate: Rate::new(HUD_STATUS_HZ),
             mobiles_rate: Rate::new(MOBILES_HZ),
             lights_rate: Rate::new(LIGHTS_HZ),
+            world: world::frame::WorldFrame::new(format),
+            staged: None,
         }
     }
 
@@ -152,8 +158,10 @@ impl Client {
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
-        let (mut loaded, demo) = match self.load(&want) {
-            Ok(l) => (l, want.is_none()),
+        let staged = want.as_ref().map_or_else(|| self.staged.take(), |_| None);
+        let was_staged = staged.is_some();
+        let (mut loaded, demo) = match staged.map_or_else(|| self.load(&want), Ok) {
+            Ok(l) => (l, want.is_none() && !was_staged),
             Err(e) if self.shown.is_some() => {
                 eprintln!("dfo-app: {want:?} did not load ({e}); the demo shows");
                 (world::demo(), true)
@@ -432,7 +440,11 @@ impl Client {
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
-        self.renderer.render(gpu, target, width, height, &self.cam, &self.lighting);
+        // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
+        let weather = self.source.view().weather.clone();
+        let layout = self.renderer.frame_layout();
+        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height));
+        self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &self.world);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         let bars = !self.skin().is_enhanced();
         match &self.hud {

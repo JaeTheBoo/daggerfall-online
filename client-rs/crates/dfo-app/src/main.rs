@@ -85,6 +85,8 @@ struct Args {
     skin: Option<String>,
     /// `--dress grimoire|none`: the Plus dress for this run.
     dress: Option<String>,
+    /// `--scene town|dungeon|sea|elite|wilds`: a place with what the world frame's hosts show in it.
+    scene: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -136,8 +138,19 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.place = Some(Place::Interior { block: block.to_owned(), record });
         places += 1;
     }
+    if let Some(v) = value("--scene")? {
+        let (place, ground) = world::scenes::place(v)
+            .ok_or_else(|| format!("--scene takes one of {}", world::scenes::NAMES.join(", ")))?;
+        if v == "elite" {
+            out.pose = Some(world::scenes::elite_entry());
+        }
+        out.place = place;
+        out.ground = ground;
+        out.scene = Some(v.to_owned());
+        places += 1;
+    }
     if places > 1 {
-        return Err("give one of --block, --town, --place, --dungeon, --interior".into());
+        return Err("give one of --block, --town, --place, --dungeon, --interior, --scene".into());
     }
     if let Some(v) = value("--pose")? {
         let n: Vec<f32> = v
@@ -198,6 +211,23 @@ fn source(args: &Args) -> OfflineViewer {
     }
 }
 
+/// `--scene elite`: the hall no place of the world names, shown while the source names none.
+fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
+    if args.scene.as_deref() == Some("elite") {
+        let arena2 = dfo_assets::arena2_path().ok_or("--scene elite needs ARENA2 (set ARENA2_PATH)")?;
+        client.staged = Some(world::scenes::elite_hall(&arena2)?);
+    }
+    Ok(())
+}
+
+/// `--scene`: what the world frame's hosts show, round where the eye stands after the place's first frame.
+fn stage_scene(client: &mut Client, args: &Args) {
+    if let Some(name) = &args.scene {
+        let eye = client.source.view().pose.eye.map(f64::from);
+        client.world.scene = world::scenes::stage(name, eye, 0.0);
+    }
+}
+
 fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::error::Error>> {
     let gpu = Gpu::headless()?;
     let format = dfo_render::OFFSCREEN_FORMAT;
@@ -212,7 +242,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
         Client::new(&gpu, format, Box::new(viewer), dfo_assets::arena2_path(), args.ground, w as f32 / h as f32);
     client.skin_override = args.skin.clone();
     client.dress_override = args.dress.clone();
+    stage_hall(&mut client, args)?;
     client.frame(&gpu, 0.0)?;
+    stage_scene(&mut client, args);
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
     }
@@ -363,8 +395,10 @@ impl App {
         client.sample_feed(&gpu);
         client.skin_override = self.args.skin.clone();
         client.dress_override = self.args.dress.clone();
+        stage_hall(&mut client, &self.args)?;
         if intro.is_none() {
             client.frame(&gpu, 0.0)?;
+            stage_scene(&mut client, &self.args);
         } else {
             // The title and the start menu follow the splash, as in the JS.
             client.screens.open(Screen::Title, &Ctx::of(&*client.source));
