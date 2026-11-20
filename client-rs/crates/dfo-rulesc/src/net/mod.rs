@@ -1,1 +1,5 @@
-//! src/net.
+//! src/net: the laws the relay, the homes and the game server share with the page. The page reads them to show a
+//! frame or a save the way the server will judge it, and to shape the intents it sends.
+
+pub mod realm;
+pub mod v;
