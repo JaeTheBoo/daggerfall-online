@@ -105,17 +105,7 @@ pub struct Carry {
     pub crew: f64,
     pub venom: f64,
 }
-/// `Math.round` with its sign: -0.5..0 rounds to -0, which a hurt's wire number keeps (`crate::js::round` gives +0).
-fn js_round(x: f64) -> f64 {
-    let r = round(x);
-    if r == 0.0 && x.is_sign_negative() {
-        -0.0
-    } else {
-        r
-    }
-}
 fn shared(x: f64, k: f64, carry: Option<&mut f64>) -> f64 {
-    let round = js_round;
     match carry {
         Some(c) if k != 1.0 => {
             let v = x * k + *c;

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use common::{cases, check, f};
 use serde_json::{json, Value};
 
-use dfo_events::board::{chapter, ground, kill_law, kinds, toasts, way};
+use dfo_events::board::{chapter, ground, kill_law, kinds, model, timers, toasts, way};
 
 fn to(v: impl serde::Serialize) -> Value {
     serde_json::to_value(v).unwrap()
@@ -29,6 +29,48 @@ impl chapter::ResidentNames for Names {
     fn resident_name(&self, seed: u32, region: f64, female: bool) -> String {
         let key = format!("{seed}:{region}:{}", u8::from(female));
         self.0.get(&key).cloned().unwrap_or_else(|| panic!("no name drawn for {key}"))
+    }
+}
+
+/// The host's facts as the fixture handed them: the kills' words by day, the boards' door, the provinces' names.
+struct Host {
+    gate: Value,
+    serpent: Value,
+    door: bool,
+    provinces: Vec<String>,
+}
+impl Host {
+    fn new(h: &Value) -> Self {
+        static PROVINCES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+        let provinces = PROVINCES
+            .get_or_init(|| {
+                let all = cases("board.json");
+                let row = all.iter().find(|c| c[0] == "provinceNames").unwrap();
+                row[2].as_array().unwrap().iter().map(|n| s(n).to_string()).collect()
+            })
+            .clone();
+        Self { gate: h["gateFell"].clone(), serpent: h["serpentFell"].clone(), door: h["door"] == true, provinces }
+    }
+}
+fn fell(m: &Value, day: f64) -> Option<f64> {
+    m.get(dfo_events::js::num_str(day)).and_then(Value::as_f64)
+}
+impl timers::TimerHost for Host {
+    fn gate_fell_at(&self, day: f64) -> Option<f64> {
+        fell(&self.gate, day)
+    }
+    fn serpent_fell_at(&self, day: f64) -> Option<f64> {
+        fell(&self.serpent, day)
+    }
+    fn board_door(&self) -> bool {
+        self.door
+    }
+    fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
+        None
+    }
+    // The fixture runs with no localized region list, so the JS answers the fallback.
+    fn province_name(&self, lane: f64, fallback: Option<&str>) -> String {
+        fallback.map_or_else(|| self.provinces.get(lane as usize).cloned().unwrap_or_default(), String::from)
     }
 }
 
@@ -103,6 +145,26 @@ fn board() {
         "seasonLines" => to(chapter::chapter_season_lines(&names, f(&a[0]), f(&a[1]), &a[2])),
         "backChoices" => to(chapter::chapter_back_choices(&names, f(&a[0]), f(&a[1]), &a[2])),
         "backedLine" => to(chapter::chapter_backed_line(&names, f(&a[0]), f(&a[1]), &a[2], f(&a[3]))),
+        "provinceNames" => cases("board.json").iter().find(|c| c[0] == "provinceNames").unwrap()[2].clone(),
+        "timerText" => to(timers::timer_text(f(&a[0]))),
+        "groupOf" => to(timers::timer_group_of(s(&a[0]))),
+        "timerRows" => to(timers::event_timer_rows(&a[0], &Host::new(&a[1]))),
+        "timerGroups" => to(timers::timer_groups(&timers::event_timer_rows(&a[0], &Host::new(&a[1])))),
+        "boardModel" => {
+            let o = &a[2];
+            let off: Vec<String> =
+                o["off"].as_array().map(|v| v.iter().map(|k| s(k).to_string()).collect()).unwrap_or_default();
+            let mut opts = model::BoardOptions::default();
+            if o.is_object() {
+                opts = model::BoardOptions {
+                    soon_ms: f(&o["soonMs"]),
+                    max: f(&o["max"]) as usize,
+                    raids: f(&o["raids"]) as usize,
+                };
+            }
+            to(model::event_board_model(&a[0], &Host::new(&a[1]), opts, &|k| !off.iter().any(|x| x == k)))
+        }
+        "localWhen" => to(timers::local_when_text(f(&a[0]), f(&a[1]), f(&a[2]))),
         "names" => cases("board.json").iter().find(|c| c[0] == "names").unwrap()[2].clone(),
         _ => panic!("unknown case {name}"),
     });

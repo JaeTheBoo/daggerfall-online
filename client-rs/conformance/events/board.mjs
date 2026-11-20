@@ -7,6 +7,13 @@ import * as ce from '../../../src/net/chapterEvents.js';
 import { gateHash } from '../../../src/net/gate/gateLaw.js';
 import { chapterTitleKey, ROLL_FACTIONS } from '../../../src/net/npcChapterLaw.js';
 import { EVENT_KINDS, EVENT_KIND_ORDER, eventKindPref } from '../../../src/systems/features.js';
+import * as et from '../../../src/systems/eventTimers.js';
+import { gateAt } from '../../../src/net/gate/gateLaw.js';
+import { serpentAt } from '../../../src/net/serpent/serpentLaw.js';
+import { starNightAt } from '../../../src/net/starfall/starfallLaw.js';
+import { ONLINE_EPOCH_MS } from '../../../src/net/wire.js';
+import { regionOfTheatre, REGION_NAMES } from '../../../src/formats/mapsTables.js';
+import { getLocalizedRegionName } from '../../../src/systems/textManager.js';
 
 const { add, write } = eventCases();
 const clone = (o) => JSON.parse(JSON.stringify(o ?? null));
@@ -135,5 +142,76 @@ for (const c of seasons)
     for (const side of [0, 1, 2, 3]) add('backedLine', [f, r, c, side], ce.chapterBackedLine(f, r, c, side));
   }
 add('names', [], [...names.entries()]);
+
+// ---- the timers and the board's model ----
+add('provinceNames', [], Array.from({ length: 10 }, (_, lane) => { const r = regionOfTheatre(lane); return getLocalizedRegionName(r, () => REGION_NAMES[r] ?? ''); }));
+for (const ms of [0, 999, 1000, 59_000, 61_001, 3_600_000, 3_599_999, 86_400_000, 90_061_000, 1e10, -5, NaN, '12000'])
+  add('timerText', [ms], et.timerText(ms));
+for (const g of ['gate', 'serpent', 'elite', 'raid', 'seat', 'battle', 'reset', 'front', 'nope']) add('groupOf', [g], et.timerGroupOf(g));
+const day = 86_400_000;
+const nows = [];
+for (let i = 0; i < 60; i++) nows.push(ONLINE_EPOCH_MS + 7 * day + i * 4_801_337 * 7);
+for (let i = 0; i < 60; i++) nows.push(1_792_454_400_000 + i * 2_903_111);
+for (let i = 0; i < 20; i++) nows.push(ONLINE_EPOCH_MS + 40 * day + i * 61_000);
+const guild = { name: 'The Iron Hand', tag: 'IRN' };
+for (const [i, now] of nows.entries()) {
+  const v = i % 4;
+  const g = gateAt(now);
+  const gateFell = v === 1 ? { [g.day]: g.openAt + 60_000 } : {};
+  const s = serpentAt(now);
+  const serpentFell = v === 2 && s ? { [s.day]: s.riseAt + 30_000 } : {};
+  const pixel = { x: 400 + (i * 37) % 900, y: 300 + (i * 53) % 700 };
+  const n = starNightAt(now);
+  const stars = v === 3 ? [] : [
+    { id: `star:${n}.0`, kind: 'star', title: 'A star', where: 'Near X', detail: 'd', live: true, at: now + 120_000, until: now + 120_000, px: pixel.x + 3, py: pixel.y - 2 },
+    { id: `star:${n}.1`, kind: 'star', title: 'A star', where: i % 2 ? null : 'Near Y', detail: null, live: false, at: now + 500_000, until: null, ...(i % 2 ? {} : { px: 10, py: 20 }) },
+  ];
+  const ph = ['found', 'risen', 'found', 'gone'][v];
+  const rec = { s: 3 + v, ph, r: 1, at: now - 1000, until: now + 600_000 * (v + 1), next: now + 3_600_000, ...(v === 1 ? { fellAt: now - 60_000 } : {}), ...(v === 2 ? { foundAt: now - 200_000 } : {}) };
+  const src = {
+    now,
+    pixel: v === 3 ? null : pixel,
+    gate: { place: v ? 'Wayrest' : null, site: { px: pixel.x + 9, py: pixel.y + 1, day: g.day } },
+    gates: [{ lane: 1, place: 'Solitude', site: { px: 2000, py: 400, day: gateAt(now, 1).day } }, { lane: 2, place: null }, { lane: 0, place: 'Bad' }],
+    fronts: v !== 0,
+    serpent: { place: 'Sentinel', site: { px: pixel.x - 40, py: pixel.y + 30 } },
+    sd: { rec, name: v ? 'The Shattered Hour' : null, place: v === 2 ? null : 'Daggerfall', site: { cityName: 'Glenpoint', px: pixel.x, py: pixel.y },
+      lanes: [
+        { rec: { s: 100000001, ph: 'found', r: 1, at: now, until: now + 900_000, next: now + 2 * day, foundAt: now - 5000 }, lane: 1, province: 'Skyrim', mine: false, name: 'The Frost Hollow', site: { cityName: 'Windhelm', px: 2100, py: 300 } },
+        { rec: { s: 200000004, ph: 'gone', r: 1, at: now, until: now - 1, next: now + 7_200_000 }, lane: 2, province: 'Morrowind', mine: true, name: null, site: null },
+        { rec: { s: 300000002, ph: 'found', r: 1, at: now, until: now + 900_000, next: now, fellAt: now - 1000 }, lane: 3, province: 'Cyrodiil', mine: false },
+      ] },
+    stars,
+    elite: [{ op: now - 30_000 }, { op: now - 200_000, rh: 1 }, { op: now - 1000, h: 2, until: now + 400_000 }, { op: now, end: 'won' }][v],
+    seatsOpen: v % 2 === 0,
+    zero: v === 0 ? 2 : v === 1 ? null : 0,
+    region: v === 3 ? null : 'Daggerfall',
+    seats: [
+      { name: 'Daggerfall', key: 'df', tier: 'crown', battle: { state: 'scheduled', kind: 'siege', startsAt: Math.floor(now / 1000) + 600, guild, against: { name: 'Bloodfall', tag: 'BLD' } } },
+      { key: 'wr', tier: 'palace', battle: { state: 'scheduled', kind: 'revolt', startsAt: Math.floor(now / 1000) - 600 }, holder: { guild, edict: 'royal-tourney' } },
+      { name: 'Sentinel', battle: { state: 'scheduled', kind: 'tourney', startsAt: Math.floor(now / 1000) - 60_000, endsAt: Math.floor(now / 1000) - 10 } },
+      { name: 'Anvil', battle: { state: 'done', kind: 'siege', startsAt: 1 }, holder: { guild: 'the Old Guard' } },
+    ],
+    raids: [
+      { name: 'Ripwych', region: 'Daggerfall', type: 'orcs', startMs: now - 60_000, endMs: now + 1_800_000, key: '17:3:9', n: 4, tg: 10, px: pixel.x + 1, py: pixel.y },
+      { name: 'Gothway', region: 'Daggerfall', type: 'bandits', startMs: now + 300_000, endMs: now + 2_000_000, px: pixel.x + 60, py: pixel.y },
+      { name: 'Ebon', region: 'Wayrest', type: 'knights', startMs: now - 10, endMs: now + 100_000, obj: 'Save the mill', kind: 'Burning', n: 12, tg: 10, home: false },
+      { name: 'Far', region: 'Skyrim', type: 'pirates', startMs: now + 600_000, endMs: now + 900_000, home: v === 2 },
+      { name: 'Old', region: 'Wayrest', type: 'orcs', startMs: now - 900_000, endMs: now - 1, px: 1, py: 1 },
+      { name: 'Later', region: 'Wayrest', startMs: now + 5_000_000, endMs: now + 6_000_000 },
+      { name: 'Gone', region: 'Daggerfall', startMs: now, endMs: now + 1, done: true },
+    ],
+  };
+  const host = { gateFell, serpentFell, door: v !== 3 };
+  const full = { ...src, gate: { ...src.gate, fellAt: (d) => gateFell[d] ?? null }, serpent: { ...src.serpent, fellAt: (d) => serpentFell[d] ?? null }, doors: host.door ? { board: () => null } : null };
+  const rows = et.eventTimerRows(full);
+  add('timerRows', [src, host], rows);
+  add('timerGroups', [src, host], et.timerGroups(rows));
+  add('boardModel', [src, host, null], eb.eventBoardModel(full));
+  const off = ['raid', 'star'];
+  add('boardModel', [src, host, { off, soonMs: 3_600_000, max: 5, raids: 1 }], eb.eventBoardModel(full, { shown: (k) => !off.includes(k), soonMs: 3_600_000, max: 5, raids: 1 }));
+}
+for (const [w, t] of [[Date.UTC(2026, 9, 18, 18, 0), Date.UTC(2026, 9, 18, 9, 30)], [Date.UTC(2026, 9, 20, 7, 5), Date.UTC(2026, 9, 18, 23, 59)], [Date.UTC(2026, 10, 3, 0, 0), Date.UTC(2026, 9, 18)], [Date.UTC(2027, 0, 1, 0, 0), Date.UTC(2026, 11, 31, 23, 0)], [Date.UTC(2028, 1, 29, 12, 0), Date.UTC(2028, 1, 1)]])
+  add('localWhen', [w, t, -new Date(w).getTimezoneOffset()], et.localWhenText(w, t));
 
 console.log(`events board: ${write('board.json')} cases`);

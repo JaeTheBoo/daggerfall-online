@@ -8,13 +8,13 @@ use serde_json::Value;
 use super::seat_clock as seat;
 use crate::elite::law::{eg_times, BreachRec};
 use crate::gate::clock::wall_ms_for_classic_minutes;
+use crate::gate::clock::{front_day_of_minute, front_lanes, shared_classic_minutes, FRONT_DAY_MINUTES};
 use crate::gate::law::{game_day_at, gate_at, gate_phase, gate_times, GateTimes};
 use crate::gate::law::{GATE_DAY_MINUTES, GATE_EVERY_DAYS};
 use crate::js::{is_integer, is_safe_integer, num_str, round};
 use crate::ketch::law::ketch_voyage_at;
 use crate::ketch::words::ketch_city;
 use crate::serpent::law::{serpent_at, serpent_boss_of, serpent_phase, serpent_times, SERPENT_EVERY_DAYS};
-use crate::gate::clock::{front_day_of_minute, front_lanes, shared_classic_minutes, FRONT_DAY_MINUTES};
 use crate::super_dungeon::law::{sd_phase, sd_rise_not_before, SdRecord, SD_COLLAPSE_MS};
 
 const DAY_MS: f64 = 86_400_000.0;
@@ -42,10 +42,23 @@ pub struct TimerRow {
     /// A schedule, not an event (the fronts).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sched: Option<bool>,
+    /// A star row's own pixel, as the host handed it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub px: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub py: Option<f64>,
 }
 
 impl TimerRow {
-    fn new(id: String, kind: &str, title: String, at: f64, where_: Option<String>, detail: Option<String>, live: bool) -> Self {
+    fn new(
+        id: String,
+        kind: &str,
+        title: String,
+        at: f64,
+        where_: Option<String>,
+        detail: Option<String>,
+        live: bool,
+    ) -> Self {
         Self {
             id,
             kind: kind.into(),
@@ -58,6 +71,8 @@ impl TimerRow {
             door: None,
             shut: None,
             sched: None,
+            px: None,
+            py: None,
         }
     }
 
@@ -76,6 +91,8 @@ impl TimerRow {
             door: None,
             shut: v.get("shut").and_then(Value::as_bool),
             sched: v.get("sched").and_then(Value::as_bool),
+            px: v.get("px").and_then(Value::as_f64),
+            py: v.get("py").and_then(Value::as_f64),
         })
     }
 }
@@ -92,8 +109,9 @@ pub trait TimerHost {
     /// `ketchStationsStanding() && ketchStationHere(x, y)` (`scenes/ketch/ketchStanding.js`): the lane of the station
     /// of the province the pixel stands in, while this screen stands the stations past the Bay.
     fn ketch_station_here(&self, x: f64, y: f64) -> Option<f64>;
-    /// A province's name by its lane (`getLocalizedRegionName(regionOfTheatre(lane), fallback)`).
-    fn province_name(&self, lane: f64, fallback: &str) -> String;
+    /// A province's name by its lane in the player's language (`getLocalizedRegionName(regionOfTheatre(lane), ..)`):
+    /// with no localized list, `fallback`, or the region's canonical name where none is given.
+    fn province_name(&self, lane: f64, fallback: Option<&str>) -> String;
 }
 
 /// `Number(v)` for a JSON value (none and null as the JS reads them: NaN and 0).
@@ -196,7 +214,7 @@ pub fn front_timer_rows(now: f64, host: &dyn TimerHost) -> Vec<TimerRow> {
     let end = front_day_start_ms(day + 1.0);
     let pair = |d: f64| {
         let lanes = front_lanes(d);
-        let name = |i: usize| lanes.get(i).map(|l| host.province_name(*l as f64, "")).unwrap_or_default();
+        let name = |i: usize| lanes.get(i).map(|l| host.province_name(*l as f64, None)).unwrap_or_default();
         (name(0), name(1))
     };
     let id = |d: f64| format!("front:{}", num_str(d));
@@ -232,10 +250,26 @@ pub fn front_timer_rows(now: f64, host: &dyn TimerHost) -> Vec<TimerRow> {
 struct Rows(Vec<TimerRow>);
 
 impl Rows {
-    fn coming(&mut self, id: String, kind: &str, title: String, at: f64, where_: Option<String>, detail: Option<String>) {
+    fn coming(
+        &mut self,
+        id: String,
+        kind: &str,
+        title: String,
+        at: f64,
+        where_: Option<String>,
+        detail: Option<String>,
+    ) {
         self.0.push(TimerRow::new(id, kind, title, at, where_, detail, false));
     }
-    fn live(&mut self, id: String, kind: &str, title: String, until: f64, where_: Option<String>, detail: Option<String>) {
+    fn live(
+        &mut self,
+        id: String,
+        kind: &str,
+        title: String,
+        until: f64,
+        where_: Option<String>,
+        detail: Option<String>,
+    ) {
         self.0.push(TimerRow::new(id, kind, title, until, where_, detail, true));
     }
     fn shut_last(&mut self) {
@@ -297,7 +331,8 @@ fn ketch_rows(now: f64, rows: &mut Rows, theatre: f64) {
 /// Every province's Abyss Dungeon (`sdLaneRows`): found or collapsing, news to every screen; its next rise its own
 /// province's players' alone.
 fn sd_lane_rows(src: &Value, now: f64, rows: &mut Rows, host: &dyn TimerHost) {
-    let lanes: Vec<&Value> = src.pointer("/sd/lanes").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default();
+    let lanes: Vec<&Value> =
+        src.pointer("/sd/lanes").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default();
     let recs: Vec<Option<SdRecord>> = lanes.iter().map(|l| sd_rec(l.get("rec"))).collect();
     for (l, lr) in lanes.iter().zip(&recs) {
         let lp = sd_phase(lr.as_ref(), now);
@@ -308,7 +343,7 @@ fn sd_lane_rows(src: &Value, now: f64, rows: &mut Rows, host: &dyn TimerHost) {
         let lname = text(l.get("name")).unwrap_or_else(|| "An Abyss Dungeon".into());
         let lplace = l.pointer("/site/cityName").and_then(Value::as_str).map(String::from);
         let province = match text(l.get("province")) {
-            Some(p) => host.province_name(num(l.get("lane")), &p),
+            Some(p) => host.province_name(num(l.get("lane")), Some(&p)),
             None => String::new(),
         };
         let lwhere = match (&lplace, province.is_empty()) {
@@ -355,7 +390,8 @@ fn sd_lane_rows(src: &Value, now: f64, rows: &mut Rows, host: &dyn TimerHost) {
     }
 }
 
-fn truthy(v: &Value) -> bool {
+/// JS truthiness of a JSON value.
+pub(crate) fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,
@@ -775,7 +811,8 @@ fn seat_rows(src: &Value, now: f64, seats_open: bool, rows: &mut Rows) {
                 if end > now {
                     let id = format!("battle:{key}");
                     if start > now {
-                        let closes = format!("Rosters close {} minutes before", num_str(round(seat::SIGN_CLOSES_MS / 60_000.0)));
+                        let closes =
+                            format!("Rosters close {} minutes before", num_str(round(seat::SIGN_CLOSES_MS / 60_000.0)));
                         rows.coming(id, "battle", title, start, sides, Some(closes));
                     } else {
                         rows.live(id, "battle", title, end, sides, s("Under way"));
@@ -811,5 +848,43 @@ pub fn timer_text(ms: f64) -> String {
         format!("{}:{}:{}", num_str(h), two(m), two(sec))
     } else {
         format!("{}:{}", num_str(m), two(sec))
+    }
+}
+
+/// A calendar moment: year, month (0-11), day of month, weekday (0 Sunday), hours and minutes.
+fn civil(ms: f64) -> (i64, usize, i64, usize, i64, i64) {
+    let days = (ms / DAY_MS).floor() as i64;
+    let in_day = (ms - days as f64 * DAY_MS) as i64 / 60_000;
+    // Howard Hinnant's days-to-civil.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    (y, (m - 1) as usize, d, (days + 4).rem_euclid(7) as usize, in_day / 60, in_day % 60)
+}
+
+/// `localWhenText(wallMs, todayMs)` in a zone `offset_min` minutes east of UTC (fixed; the JS reads the page's own
+/// zone): "18:00" today, "Sun 18:00" within six days, "Sun 18 Oct 18:00" beyond.
+pub fn local_when_text(wall_ms: f64, today_ms: f64, offset_min: f64) -> String {
+    const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    if !wall_ms.is_finite() || !today_ms.is_finite() {
+        return "NaN:NaN".into();
+    }
+    let shift = offset_min * 60_000.0;
+    let (y, mo, d, wd, h, mi) = civil(wall_ms + shift);
+    let (ty, tmo, td, ..) = civil(today_ms + shift);
+    let hm = format!("{h:02}:{mi:02}");
+    if (y, mo, d) == (ty, tmo, td) {
+        hm
+    } else if wall_ms - today_ms < 6.0 * DAY_MS {
+        format!("{} {hm}", WEEKDAYS[wd])
+    } else {
+        format!("{} {d} {} {hm}", WEEKDAYS[wd], MONTHS[mo])
     }
 }

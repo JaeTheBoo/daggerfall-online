@@ -7,7 +7,7 @@ use dfo_motor::jsmath::hypot2;
 pub const EVENT_GROUND_M: f64 = 40.0;
 
 /// `groundNear(feet, p, r)`: the first of `feet` (scene `[x, y, z]`) within `r` of `p` on the ground (x and z).
-pub fn ground_near<'a>(feet: &'a [[f64; 3]], p: [f64; 3], r: f64) -> Option<&'a [f64; 3]> {
+pub fn ground_near(feet: &[[f64; 3]], p: [f64; 3], r: f64) -> Option<&[f64; 3]> {
     feet.iter().find(|f| hypot2(f[0] - p[0], f[2] - p[2]) <= r)
 }
 
