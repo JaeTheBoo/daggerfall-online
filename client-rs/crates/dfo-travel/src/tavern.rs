@@ -1,7 +1,7 @@
 //! The tavern's menu (src/systems/survival/tavernMenu.js): Climates & Calories' regional menus, the meal, the drink,
 //! the water, the blackout and the house's refusals.
 //!
-//! The window, the gold and the fill's own law (items.js `drinkAtSource`) are the host's.
+//! The window, the gold and the fill's own law (src/systems/survival/items.js `drinkAtSource`) are the host's.
 
 use crate::clock::day_of_year_from_minutes;
 use crate::journey::essential_price;
@@ -106,7 +106,7 @@ pub const MEAL_MINUTES: f64 = 30.0;
 pub const DRINK_MINUTES: f64 = 15.0;
 pub const SOFT_DRINK_FATIGUE: f64 = 5.0;
 pub const BLACKOUT_WAKE_HOUR: f64 = 6.0;
-/// DFU's fatigue points to the pool's units (statMods.js FATIGUE_MULTIPLIER).
+/// DFU's fatigue points to the pool's units (src/systems/statMods.js FATIGUE_MULTIPLIER).
 pub const FATIGUE_MULTIPLIER: f64 = 64.0;
 /// A drink from the sixth on that costs over ten is free on Harvest's End and New Life.
 pub const FREE_DRINK_FROM: usize = 5;
@@ -365,7 +365,7 @@ pub struct TavernMenu {
 fn priced(price: f64, name: &str) -> String {
     format!("{:>2} gold   {name}", num_str(price))
 }
-/// Harvest's End or New Life on the world's classic minute (holidays.js `getHolidayId`): days 237 and 1, both kept in
+/// Harvest's End or New Life on the world's classic minute (src/systems/holidays.js `getHolidayId`): days 237 and 1, both kept in
 /// every region.
 pub fn free_drink_day(minutes: f64) -> bool {
     let day = day_of_year_from_minutes(minutes);

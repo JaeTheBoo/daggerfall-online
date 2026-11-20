@@ -1,5 +1,5 @@
 //! A resident's walk from one place to another in a town (`src/systems/livingWorld/townPaths.js`): an A* over the
-//! town's navgrid (world/city/cityNavigation.js: 1.6 m cells, a building's footprint weight 0), four neighbours as
+//! town's navgrid (src/world/city/cityNavigation.js: 1.6 m cells, a building's footprint weight 0), four neighbours as
 //! the walkers step, each step's cost by its tile's weight, so a resident keeps to the streets. Only the static
 //! weight is read, so a path is the same path on every client.
 //!
@@ -11,7 +11,7 @@ use crate::lw_math::{atan2, hypot2};
 use dfo_sheet::js::{max, min};
 use std::collections::{HashMap, VecDeque};
 
-/// A navgrid cell's side (m): world/city/cityNavigation.js `NAV_CELL` (4096 * 0.025 / 64).
+/// A navgrid cell's side (m): src/world/city/cityNavigation.js `NAV_CELL` (4096 * 0.025 / 64).
 pub const NAV_CELL: f64 = 4096.0 * 0.025 / 64.0;
 /// Half a cell (m).
 pub const HALF_CELL: f64 = NAV_CELL / 2.0;

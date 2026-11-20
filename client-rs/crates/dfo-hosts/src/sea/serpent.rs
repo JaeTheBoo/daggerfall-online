@@ -174,7 +174,7 @@ pub fn shield_share(warded_until: f64, t: f64) -> f64 {
     }
 }
 
-/// serpentHost.js WAKE_MS: a dash's wake splashes at most this often (the fight's clock).
+/// src/scenes/serpentHost.js WAKE_MS: a dash's wake splashes at most this often (the fight's clock).
 pub const WAKE_MS: f64 = 150.0;
 
 /// Whether a wake's splash is due at `t`, the last at `last`.

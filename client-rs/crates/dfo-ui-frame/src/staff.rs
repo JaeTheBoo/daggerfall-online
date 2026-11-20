@@ -4,7 +4,7 @@
 //! - the staff follow bar (`src/ui/staffFollowBar.js`): a staff member's line (following someone, hidden or shown),
 //!   with Hide me / Show myself and, while following, Unlock.
 //!
-//! The freeze's words for the time and the invite's check are the net's (staffChat.js `untilText`, `inviteOf`).
+//! The freeze's words for the time and the invite's check are the net's (src/net/staffChat.js `untilText`, `inviteOf`).
 
 use dfo_ui::{Quad, Quads, FULL_UV};
 use dfo_ui_enhanced::tones::c;
@@ -23,7 +23,7 @@ pub fn staff_invite(url: &str) -> String {
 }
 pub const COPY: &str = "Copy";
 
-/// `STAFF_TAG_COLORS` the bar wears (staffTags.js).
+/// `STAFF_TAG_COLORS` the bar wears (src/ui/staffTags.js).
 pub const STAFF_NAME: &str = "#7FE3F0";
 pub const STAFF_PLATE: &str = "rgba(16,19,23,0.86)";
 pub const STAFF_HIGH: &str = "#e0503c";

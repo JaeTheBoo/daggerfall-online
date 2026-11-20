@@ -1,5 +1,5 @@
 //! THE ELITE BREACH'S RECEIPT as the client reads it, ported from `src/net/eliteGates/egReceipt.js` (`readEgReceipt`,
-//! `egReceiptValid`, the company's tag), and the hub's signature over an arch's call (`egCallSig.js`: `egCallBytes`
+//! `egReceiptValid`, the company's tag), and the hub's signature over an arch's call (`src/net/eliteGates/egCallSig.js`: `egCallBytes`
 //! and the client's check, `verifyEgCall`, on ed25519-dalek).
 //!
 //! The relay mints a receipt and the account service verifies its Ed25519 signature; the client only reads the claims
@@ -44,9 +44,9 @@ pub const EG_MEASURE_MAX: f64 = 999_999.0;
 pub const EG_CO_TAG_HEX: usize = 12;
 /// `EG_CALL_SIG_V`: the version leading the call's signed bytes.
 pub const EG_CALL_SIG_V: &str = "ec1";
-/// identityToken.js `SIG_BYTES`: an Ed25519 signature's length.
+/// src/net/identityToken.js `SIG_BYTES`: an Ed25519 signature's length.
 pub const SIG_BYTES: usize = 64;
-/// wire.js `EG_CALL_SG_RE`'s length: a signature in base64url, unpadded.
+/// src/net/wire.js `EG_CALL_SG_RE`'s length: a signature in base64url, unpadded.
 pub const EG_CALL_SG_LEN: usize = 86;
 
 /// `egCompanyTag(subs)`: how many accounts, and the first 12 hex of a 64-bit FNV-1a over them sorted and joined.
@@ -242,7 +242,7 @@ pub fn eg_call_bytes(b: &str, os: &str, o: &str, op: f64, ew: Option<f64>, s: &C
     )
 }
 
-/// wire.js `EG_CALL_SG_RE` (`/^[A-Za-z0-9_-]{86}$/`): a call's signature's shape on the wire.
+/// src/net/wire.js `EG_CALL_SG_RE` (`/^[A-Za-z0-9_-]{86}$/`): a call's signature's shape on the wire.
 pub fn eg_call_sg_ok(sg: &str) -> bool {
     sg.len() == EG_CALL_SG_LEN && sg.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
 }
@@ -267,7 +267,7 @@ pub struct EgCall {
 }
 
 /// `verifyEgCall(c, publicKey)`: whether `c.sg` is the hub's Ed25519 signature over `c`'s arch fields, under the
-/// relay's raw 32-byte public key. A key that is not 32 bytes or not a point verifies nothing, as identityToken.js
+/// relay's raw 32-byte public key. A key that is not 32 bytes or not a point verifies nothing, as src/net/identityToken.js
 /// `importPublicKey` gives null for it. Never panics.
 pub fn verify_eg_call(c: &EgCall, public_key: Option<&[u8]>) -> bool {
     let Some(key) = public_key else { return false };

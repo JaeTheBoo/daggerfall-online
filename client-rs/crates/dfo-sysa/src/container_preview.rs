@@ -12,7 +12,7 @@ pub struct PeekBag {
     pub unborn: bool,
 }
 
-/// `containerPreviewItems(key, containers, bag)`: `needs_restock(c)` is `shopStock.js` needsRestock at today.
+/// `containerPreviewItems(key, containers, bag)`: `needs_restock(c)` is `src/systems/shopStock.js` needsRestock at today.
 pub fn container_preview_items<'a>(
     key: &str,
     containers: &'a Value,

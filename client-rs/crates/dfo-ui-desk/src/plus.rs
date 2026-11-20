@@ -1,4 +1,4 @@
-//! The Enhanced Plus kit's stone-and-brass roles (ui/enhanced/enhancedFrame.js) as the desk windows wear them: a
+//! The Enhanced Plus kit's stone-and-brass roles (src/ui/enhanced/enhancedFrame.js) as the desk windows wear them: a
 //! raised panel or button, a sunk well, a tile, a light chip. Each role is a 2 px bevel inside a 1 px dark ring.
 
 use dfo_ui::Quads;

@@ -1,4 +1,4 @@
-//! The leap law's page half (`net/realm/leapLaw.js`): a lawful map pixel pair and the leap book that rides the held
+//! The leap law's page half (`src/net/realm/leapLaw.js`): a lawful map pixel pair and the leap book that rides the held
 //! clock (`lp`): where the character last stood, its anchor, and when each journey, portal and death ended.
 
 use serde_json::{json, Map, Value};

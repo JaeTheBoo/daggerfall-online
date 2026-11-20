@@ -2,10 +2,10 @@
 
 use crate::js::jsmath::hypot2;
 
-/// peerPace.js `JUMP_UNITS`: a drawn pose farther than this from the last (scene units) is a jump; the pace resets.
+/// src/net/peer/peerPace.js `JUMP_UNITS`: a drawn pose farther than this from the last (scene units) is a jump; the pace resets.
 pub const JUMP_UNITS: f64 = 5.0;
 
-/// peerPace.js `stepPeerPace`: one frame of the pace, eased toward the feet's travel over `dt`; a jump, a travel
+/// src/net/peer/peerPace.js `stepPeerPace`: one frame of the pace, eased toward the feet's travel over `dt`; a jump, a travel
 /// that is not a number, a pace that is not one, or no last frame starts it over at 0.
 pub fn step_peer_pace(speed: f64, from: Option<[f64; 3]>, to: [f64; 3], dt: f64) -> f64 {
     let Some(from) = from else { return 0.0 };

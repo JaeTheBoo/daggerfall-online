@@ -1,8 +1,8 @@
-//! scenes/delve/delvePieces.js: a Delve site's marks on its floor, drawn through the gate's telegraph pass in its lit
+//! src/scenes/delve/delvePieces.js: a Delve site's marks on its floor, drawn through the gate's telegraph pass in its lit
 //! grammar (a bright line, filled where the mark is live), and the vault's chest (Daggerfall's model 41811) stood on
 //! the floor. The site's plan and its ledger are the server's (dfo-events `delve::law`); this says what they look like.
 //!
-//! The pass itself (render/gate/gateTelegraph.js) and the chest's mesh and collider entry are dfo-render's and the
+//! The pass itself (src/render/gate/gateTelegraph.js) and the chest's mesh and collider entry are dfo-render's and the
 //! host's: the shapes here are its input.
 
 use dfo_events::delve::law::{
@@ -38,13 +38,13 @@ const RING_W: f64 = 0.14;
 /// A mark's own clock never reaches its wind-up's end: its line throbs, nothing lands (ms).
 pub const MARK_SPAN_S: f64 = 1000.0;
 
-/// delveLitany.js PLATE_LOOK: a Litany plate dark, shown, lit or wrong.
+/// src/scenes/delve/delveLitany.js PLATE_LOOK: a Litany plate dark, shown, lit or wrong.
 pub const PLATE_DARK: u8 = 0;
 pub const PLATE_SHOWN: u8 = 1;
 pub const PLATE_LIT: u8 = 2;
 pub const PLATE_WRONG: u8 = 3;
 
-/// gateTelegraph.js TELEGRAPH_KIND: the two shapes a site uses.
+/// src/render/gate/gateTelegraph.js TELEGRAPH_KIND: the two shapes a site uses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MarkKind {
     Disc = 1,
@@ -67,7 +67,7 @@ pub struct Mark {
     pub since: f64,
 }
 
-/// The ledger's phase number of `name` (delveLaw.js DP).
+/// The ledger's phase number of `name` (src/net/delve/delveLaw.js DP).
 fn dp(name: &str) -> f64 {
     dfo_events::delve::law::DP.iter().find(|(n, _)| *n == name).map_or(f64::NAN, |(_, v)| *v)
 }
@@ -264,7 +264,7 @@ pub fn chest_matrix(at: Spot, yaw: f64, positions: &[f32]) -> Mat4 {
 mod tests {
     use super::*;
 
-    /// Sites and ledgers pinned from Node runs of delvePieces.js (testdata/delve_pieces.mjs).
+    /// Sites and ledgers pinned from Node runs of src/scenes/delve/delvePieces.js (testdata/delve_pieces.mjs).
     #[test]
     fn matches_the_js() {
         let cases: Value = serde_json::from_str(include_str!("testdata/delve_pieces.json")).unwrap();

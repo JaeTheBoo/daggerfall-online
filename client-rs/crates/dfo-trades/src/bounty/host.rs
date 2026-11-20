@@ -2,8 +2,8 @@
 //! the party's word read, the pack's stand asked for and its kills counted, the purse asked of the home, the quest
 //! log's and the map's rows. It reaches the world only through [`BountyDeps`], as the JS host does through its deps.
 //!
-//! CLIENT-DECIDES: a pack's kills are counted off the page's own foes (bountyHost.js:463 `packTick`), and a mate's
-//! clear pays the page (bountyHost.js:420 `partyTick`); the home pays the purse on the kills the game server saw
+//! CLIENT-DECIDES: a pack's kills are counted off the page's own foes (src/scenes/bountyHost.js:463 `packTick`), and a mate's
+//! clear pays the page (src/scenes/bountyHost.js:420 `partyTick`); the home pays the purse on the kills the game server saw
 //! (`spoil` with `w`), so the server would need each kill of the hunt's pack and the party's holders.
 
 use std::collections::{HashMap, HashSet, VecDeque};

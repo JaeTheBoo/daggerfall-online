@@ -1,5 +1,5 @@
-//! The Come Sail Away boats' drawn side (scenes/comeSailAway/comeSailAwayPool.js, deckFittingsHost.js and
-//! shipFigurehead.js's pure parts): a boat's root pose, her lanterns' switch and reach, the night twins of her stern
+//! The Come Sail Away boats' drawn side (src/scenes/comeSailAway/comeSailAwayPool.js, src/scenes/comeSailAway/deckFittingsHost.js and
+//! src/scenes/comeSailAway/shipFigurehead.js's pure parts): a boat's root pose, her lanterns' switch and reach, the night twins of her stern
 //! glass, the box of a classic model, where her deck fittings stand in her tree, and the carving's mount on her stem.
 //! The boat's tree, its batching and its bakes are the pool's engine work and stay in dfo-app's wiring.
 
@@ -34,7 +34,7 @@ pub fn boat_root_matrix(position: [f64; 3], yaw: f64) -> [f32; 16] {
     out
 }
 
-/// mat4.js quatToMat4's numbers in f64 (the caller stores them as f32).
+/// src/world/mat4.js quatToMat4's numbers in f64 (the caller stores them as f32).
 fn quat_matrix(q: [f64; 4]) -> [f64; 16] {
     let [x, y, z, w] = q;
     let (xx, yy, zz) = (x * x, y * y, z * z);

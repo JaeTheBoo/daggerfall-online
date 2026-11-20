@@ -9,7 +9,7 @@
 use crate::canvas::{Canvas, Pt};
 use crate::ink::{mark_kind, pen, round_corners, spaced_name, to_paper, View};
 
-/// The Bay's own map: MAPS.BSA's 1000x500 grid (tamrielFrame.js BAY_W, BAY_H).
+/// The Bay's own map: MAPS.BSA's 1000x500 grid (src/world/tamriel/tamrielFrame.js BAY_W, BAY_H).
 pub const BAY_W: f64 = 1000.0;
 pub const BAY_H: f64 = 500.0;
 

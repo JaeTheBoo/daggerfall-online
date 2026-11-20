@@ -41,15 +41,15 @@ pub const SPELL_CUT_MOST: f64 = 50.0;
 pub const CAST_SPEED_CAP: f64 = 30.0;
 /// All the leech a weapon's lines and gems sum to, at most (%).
 pub const LEECH_CAP: f64 = 10.0;
-/// All the potency a wearer's pieces sum to, at most (%) (`powerBlows.js`).
+/// All the potency a wearer's pieces sum to, at most (%) (`src/systems/powerBlows.js`).
 pub const POTENCY_CAP: f64 = 30.0;
-/// All a damage spell's loot power, at most (%) (`powerBlows.js`).
+/// All a damage spell's loot power, at most (%) (`src/systems/powerBlows.js`).
 pub const SPELL_POWER_MOST: f64 = 50.0;
 /// All the wellspring a wearer's pieces sum to, at most (% of the magicka a kill).
 pub const WELLSPRING_CAP: f64 = 10.0;
 /// How long after its shot landed a foe's fall is the shot's (seconds); the Undertow's kill heal reads it too.
 pub const TOLL_REFUND_S: f64 = 1.0;
-/// How far up or down a reach power reaches (metres; `sigilSetPowers.js` REACH_RISE_M).
+/// How far up or down a reach power reaches (metres; `src/systems/sigil/sigilSetPowers.js` REACH_RISE_M).
 pub const REACH_RISE_M: f64 = 2.5;
 /// The registry name every answer registers under.
 pub const LOOT_POWERS: &str = "lootPowers";
@@ -91,7 +91,7 @@ pub struct Tolerance {
     pub critical_weakness: f64,
 }
 
-/// `careerTolerance(career, flag)` (`spellcast.js`): the first of resistant, immune, low tolerance and critical
+/// `careerTolerance(career, flag)` (`src/systems/spellcast.js`): the first of resistant, immune, low tolerance and critical
 /// weakness whose byte holds the flag, else normal.
 pub fn career_tolerance(c: &Tolerance, flag: i32) -> &'static str {
     let has = |b: f64| js::to_int32(b) & flag == flag;
@@ -274,7 +274,7 @@ pub struct Broadside {
     pub until: f64,
 }
 
-/// The heal and magicka fractions carried to the next gift (`systems/playerHeal.js`); the sets and the paths share it.
+/// The heal and magicka fractions carried to the next gift (`src/systems/playerHeal.js`); the sets and the paths share it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct HealCarry {
     pub heal_owed: f64,
@@ -1125,7 +1125,7 @@ impl PowersState {
         power_kind(ctx, me, "absorb").map_or(0.0, |p| p.power.get("chance").and_then(Value::as_f64).unwrap_or(0.0))
     }
 
-    /// `lootRound(entity)`: the magic round - Hist-Sap's regeneration (through `regen_share`, `courtRules.js
+    /// `lootRound(entity)`: the magic round - Hist-Sap's regeneration (through `regen_share`, `src/systems/courtRules.js
     /// regenShare(n, 'hist', me)`), the Wellspring of Artaeum's magicka, and "ready again" for a recovery run out.
     pub fn round(&mut self, ctx: &Ctx, me: &mut Me, regen_share: &mut dyn FnMut(f64) -> f64, out: &mut Vec<Out>) {
         if !me.here() {

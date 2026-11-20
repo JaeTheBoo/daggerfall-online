@@ -5,7 +5,7 @@
 //! list pickers, the editor's spinners and description, the "how to alter" Edit / Delete box and the boxes the maker
 //! answers with.
 //!
-//! The maker's law (systems/spell/spellMaker.js: the effects allowed, the costs, the settings' steps and ranges, the
+//! The maker's law (src/systems/spell/spellMaker.js: the effects allowed, the costs, the settings' steps and ranges, the
 //! purchase checks) and the realm's `spellMake` act are the rules crate's: it hands the window a [`MakerView`] (and
 //! an [`EditorView`] while an effect is edited) and gets every press back as a [`MakerRequest`]. The window keeps
 //! only what is on screen: the open picker, editor, box or name field, and the tip.

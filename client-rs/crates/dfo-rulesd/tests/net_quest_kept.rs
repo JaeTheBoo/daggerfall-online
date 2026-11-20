@@ -1,4 +1,4 @@
-//! questBook.js's reads and questKept.js against the JS: conformance/fixtures/rulesd/net_quest_kept.json.
+//! src/net/realm/questBook.js's reads and src/net/realm/questKept.js against the JS: conformance/fixtures/rulesd/net_quest_kept.json.
 
 mod common;
 

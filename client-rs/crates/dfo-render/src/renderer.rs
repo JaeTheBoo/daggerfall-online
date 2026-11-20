@@ -1,6 +1,6 @@
 //! The frame: the JS Renderer's world passes in its order (src/render/renderer.js), on wgpu. Opaque world meshes
-//! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (skyRenderer.js), then the optional
-//! passes: the water sheets (waterSurface.js) and the blended flats (BB_FS's spectral and concealed phase, farthest
+//! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (src/render/skyRenderer.js), then the optional
+//! passes: the water sheets (src/render/waterSurface.js) and the blended flats (BB_FS's spectral and concealed phase, farthest
 //! first), then the frame's effects (`fx.rs`: the spell flats with the cut-out flats, the fall, the kill effects, the
 //! first-person sprites and the screen's tints), into one colour target and one depth buffer.
 
@@ -23,7 +23,7 @@ use crate::water::WaterPass;
 
 pub(crate) const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 
-/// The lights and fog a frame draws with: the uniforms renderer.js uploads to its world programs.
+/// The lights and fog a frame draws with: the uniforms src/render/renderer.js uploads to its world programs.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lighting {
     pub light_dir: [f32; 3],
@@ -220,7 +220,7 @@ pub struct Renderer {
     sky_clear: [f32; 3],
     sky_fill: [f32; 3],
     sky_span: f32,
-    /// Inside (a dungeon, a building): no sky, the frame clears to this (renderer.js setClearColor(INTERIOR_CLEAR)).
+    /// Inside (a dungeon, a building): no sky, the frame clears to this (src/render/renderer.js setClearColor(INTERIOR_CLEAR)).
     inside_clear: Option<[f32; 3]>,
     meshes: Vec<GpuMesh>,
     batches: Vec<GpuBatch>,
@@ -228,7 +228,7 @@ pub struct Renderer {
     /// The frame's effects (`fx.rs`), and its spell flats, drawn with the cut-out flats.
     fx: FxPass,
     fx_flats: Vec<GpuBatch>,
-    /// The world program again, its emission maps wearing the window style (renderer.js uEmissionColor), for the
+    /// The world program again, its emission maps wearing the window style (src/render/renderer.js uEmissionColor), for the
     /// textures in `window_textures`. The JS marks the white ones instead; here white stays what `add_texture`'s
     /// emission map has always meant, so a window must be marked.
     world_glass: wgpu::RenderPipeline,
@@ -313,7 +313,7 @@ pub(crate) fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat, d: Pi
             buffers: d.buffers,
         },
         primitive: wgpu::PrimitiveState {
-            // HANDEDNESS: the mirrored projection turns the world's front faces clockwise (renderer.js frontFace(CW)).
+            // HANDEDNESS: the mirrored projection turns the world's front faces clockwise (src/render/renderer.js frontFace(CW)).
             front_face: wgpu::FrontFace::Cw,
             cull_mode: d.cull,
             ..Default::default()
@@ -350,7 +350,7 @@ impl Renderer {
         let (frame_buf, frame_bg) = uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
 
         // Two builds of the world program: an emission map wears the window style (a window mask's glass), or white
-        // (an auto-emissive record's own glow), as renderer.js picks uEmissionColor a sub-mesh.
+        // (an auto-emissive record's own glow), as src/render/renderer.js picks uEmissionColor a sub-mesh.
         let world_pipe = |label: &str, emission_color: &str| {
             let body = include_str!("shaders/world.wgsl").replace("EMISSION_COLOR", emission_color);
             let module = shader(device, label, &body);
@@ -394,7 +394,7 @@ impl Renderer {
                 blend: None,
             },
         );
-        // The blended phase: the same program, alpha blended, no depth writes (renderer.js drawBillboards).
+        // The blended phase: the same program, alpha blended, no depth writes (src/render/renderer.js drawBillboards).
         let flats_blended = pipeline(
             device,
             format,
@@ -486,7 +486,7 @@ impl Renderer {
     }
 
     /// The window style's emission for the frames that follow (dfo-hosts' street `window_emission`); black at
-    /// first, as renderer.js starts.
+    /// first, as src/render/renderer.js starts.
     pub fn set_window_emission(&mut self, rgb: [f32; 3]) {
         self.window_emission = rgb;
     }
@@ -567,13 +567,13 @@ impl Renderer {
         Ok(())
     }
 
-    /// Put a mesh the hosts move by `key` (renderer.js createMesh), replacing any under it; its own `model` is where a
+    /// Put a mesh the hosts move by `key` (src/render/renderer.js createMesh), replacing any under it; its own `model` is where a
     /// view without a matrix stands it. An empty mesh drops the key.
     pub fn put_mesh(&mut self, gpu: &Gpu, key: u64, mesh: &MeshData) -> Result<(), String> {
         self.movers.put(gpu, &self.draw_layout, key, mesh)
     }
 
-    /// New positions and normals over a put mesh (renderer.js updateMeshVertices: a bake never changes the count).
+    /// New positions and normals over a put mesh (src/render/renderer.js updateMeshVertices: a bake never changes the count).
     pub fn move_vertices(&mut self, gpu: &Gpu, key: u64, positions: &[f32], normals: &[f32]) -> Result<(), String> {
         self.movers.move_vertices(gpu, key, positions, normals)
     }
@@ -960,7 +960,7 @@ fn sky_bind_group(
     pano: &SkyPanorama,
 ) -> wgpu::BindGroup {
     let view = upload_rgba(&gpu.device, &gpu.queue, pano.width, pano.height, &pano.rgba);
-    // skyRenderer.js: REPEAT round the horizon, CLAMP_TO_EDGE up and down, NEAREST both ways.
+    // src/render/skyRenderer.js: REPEAT round the horizon, CLAMP_TO_EDGE up and down, NEAREST both ways.
     let sampler = gpu.device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("sky"),
         address_mode_u: wgpu::AddressMode::Repeat,

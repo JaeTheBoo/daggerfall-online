@@ -27,7 +27,7 @@ pub const GAMBIT_PURSES_NAMES_MAX: usize = 6;
 /// `GAMBIT_LOG_MAX`.
 pub const GAMBIT_LOG_MAX: usize = 12;
 
-// shortcut: private copy of render/cardFaces.js SUIT_CROWNS' crowns, lowercased (owned by module card), dedupe at merge.
+// shortcut: private copy of src/render/cardFaces.js SUIT_CROWNS' crowns, lowercased (owned by module card), dedupe at merge.
 /// `GAMBIT_CROWNS`: the crowns a king is chosen from, in the Bay deck's suit order.
 pub const GAMBIT_CROWNS: [&str; 4] = ["orsinium", "sentinel", "wayrest", "daggerfall"];
 /// `GAMBIT_CROWN_FIRST`.
@@ -50,7 +50,7 @@ pub fn stake_of(tier: &GambitTier, mult: f64) -> f64 {
     }
 }
 
-/// `regularCrown(seed, mine)` (gambitTableGame.js): the regular's seed's crown, the next round when it is the player's.
+/// `regularCrown(seed, mine)` (src/scenes/gambitTableGame.js): the regular's seed's crown, the next round when it is the player's.
 pub fn regular_crown(seed: i64, mine: &str) -> &'static str {
     let i = (seed as u32 % GAMBIT_CROWNS.len() as u32) as usize;
     GAMBIT_CROWNS[if GAMBIT_CROWNS[i] == mine { (i + 1) % GAMBIT_CROWNS.len() } else { i }]
@@ -67,7 +67,7 @@ pub struct RegularChair {
     pub chair: i64,
 }
 
-/// `gambitRegulars(regulars)` (gambitTableGame.js): each regular at its tier, in tier order, then by chair.
+/// `gambitRegulars(regulars)` (src/scenes/gambitTableGame.js): each regular at its tier, in tier order, then by chair.
 pub fn gambit_regulars(regulars: &[RegularChair]) -> Vec<(RegularChair, &'static GambitTier)> {
     let mut out: Vec<_> = regulars.iter().map(|r| (r.clone(), tier_for(r.seed))).collect();
     let rank = |t: &GambitTier| GAMBIT_TIERS.iter().position(|x| x.key == t.key).unwrap_or(0);

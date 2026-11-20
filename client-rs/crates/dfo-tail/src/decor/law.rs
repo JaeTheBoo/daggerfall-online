@@ -45,7 +45,7 @@ pub const DECOR_FURNITURE_GROUP: f64 = 8.0;
 pub const DECOR_WEAPONS_GROUP: f64 = 3.0;
 pub const DECOR_ARMOR_GROUP: f64 = 2.0;
 pub const DECOR_ARROW_TEMPLATE: f64 = 131.0;
-/// `trophyLaw.js` TROPHY_TEMPLATE.
+/// `src/net/trophyLaw.js` TROPHY_TEMPLATE.
 pub const TROPHY_TEMPLATE: f64 = 601.0;
 pub const DECOR_MOUNT_LIFT: f64 = 0.02;
 pub const DECOR_NAME_MAX: usize = 32;
@@ -56,14 +56,14 @@ pub const DECOR_YARD_HIGH: f64 = 8.0;
 /// The yard's height refusal, the decorator's and the service's one sentence.
 pub const DECOR_YARD_HIGH_WHY: &str = "Too high. Yard decorations can be at most 8 m above the ground.";
 
-/// `npcFlatArchives.js` NPC_FLAT_ARCHIVES: a flat in one of these is a person.
+/// `src/world/npcFlatArchives.js` NPC_FLAT_ARCHIVES: a flat in one of these is a person.
 pub const NPC_FLAT_ARCHIVES: [f64; 13] =
     [334.0, 346.0, 357.0, 175.0, 176.0, 177.0, 178.0, 179.0, 180.0, 181.0, 182.0, 183.0, 184.0];
 /// `isNpcFlat(archive)`: a person's archive (the number itself, as a Set's `has`).
 pub fn is_npc_flat(archive: Option<&Value>) -> bool {
     fin(archive).is_some_and(|a| NPC_FLAT_ARCHIVES.contains(&a))
 }
-/// `natureArchives.js` isNatureArchive: 500 to 511 (a string is read as a number, as `>=` reads it).
+/// `src/world/natureArchives.js` isNatureArchive: 500 to 511 (a string is read as a number, as `>=` reads it).
 pub fn is_nature_archive(archive: Option<&Value>) -> bool {
     let a = js_number(archive);
     (500.0..=511.0).contains(&a)
@@ -131,7 +131,7 @@ pub fn decor_id_ok(s: &str) -> bool {
 pub fn decor_txn_ok(s: &str) -> bool {
     (16..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
-/// `recipeLaw.js` PROVENANCE_RE: sixteen lowercase hex digits.
+/// `src/net/recipeLaw.js` PROVENANCE_RE: sixteen lowercase hex digits.
 pub fn provenance_ok(s: &str) -> bool {
     s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }

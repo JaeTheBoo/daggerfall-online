@@ -1,9 +1,9 @@
-//! The arena's world rules. world/arena/arenaUndercroft.js: the fighters' hall under the colosseum - who stands at its
+//! The arena's world rules. src/world/arena/arenaUndercroft.js: the fighters' hall under the colosseum - who stands at its
 //! markers (the pit master, the keeper of the Hall of Champions, the fighters and keepers at rest, the chained beasts),
 //! where the deep cellars' foes stand again past the hall's reach, the training pit's ring and the beasts' chain tag.
-//! And world/arena/arenaFloor.js's location record and the stands' rail.
+//! And src/world/arena/arenaFloor.js's location record and the stands' rail.
 //!
-//! Left out: arenaFloor.js's block, ground, banners, exit doors and crowd seats (dfo-scene's `arena::floor`), and the
+//! Left out: src/world/arena/arenaFloor.js's block, ground, banners, exit doors and crowd seats (dfo-scene's `arena::floor`), and the
 //! chain tag's hooks (`hurt`, `floor`, `intrude`: the host's callbacks).
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's `!(a > b)` reads NaN as false; kept as written
@@ -374,7 +374,7 @@ pub fn chain_tag(n: f64) -> ChainTag {
     }
 }
 
-/// arenaFloor.js: the made location's id, the sand's radius, the ring the motor keeps a fighter in, and how far over
+/// src/world/arena/arenaFloor.js: the made location's id, the sand's radius, the ring the motor keeps a fighter in, and how far over
 /// the sand a watcher stands before the rail keeps them off it.
 pub const ARENA_FLOOR_LOCATION_ID: f64 = 2_147_479_808.0; // 0x7ffff100
 pub const ARENA_FLOOR_BLOCK: &str = "ARENAFLR.RDB";

@@ -1,18 +1,18 @@
-//! The jungle's floor (scenes/jungleFloorHost.js): a second grass field about the eye wearing the floor's plants
+//! The jungle's floor (src/scenes/jungleFloorHost.js): a second grass field about the eye wearing the floor's plants
 //! (archive 500), made the first time the jungle comes within `JUNGLE_FLOOR.near` of the eye and kept. Where the floor
-//! claims a point the meadow's own grass keeps out. The field itself (render/labGrass.js) is the grass pass's; this is
+//! claims a point the meadow's own grass keeps out. The field itself (src/render/labGrass.js) is the grass pass's; this is
 //! when it is made, its density and seed, and which points it claims.
 
-/// render/jungleFloorArt.js JUNGLE_FLOOR_ARCHIVE.
+/// src/render/jungleFloorArt.js JUNGLE_FLOOR_ARCHIVE.
 pub const JUNGLE_FLOOR_ARCHIVE: u32 = 500;
-/// Plants a square metre where the floor is whole (jungleFloorArt.js JUNGLE_FLOOR_PLANTS_M2, from a Node run).
+/// Plants a square metre where the floor is whole (src/render/jungleFloorArt.js JUNGLE_FLOOR_PLANTS_M2, from a Node run).
 pub const JUNGLE_FLOOR_PLANTS_M2: f64 = 3.185573696145125;
 /// The floor field's seed ('JFLR'), never the meadow's.
 pub const JUNGLE_FLOOR_SEED: u32 = 0x4a46_4c52;
 /// How far outside the jungle's line (m) the eye comes before the floor is made: LAB_GRASS.range (300) +
 /// JUNGLE_EDGE.out (60) + 400.
 pub const JUNGLE_FLOOR_NEAR: f64 = 760.0;
-/// grassMeadow.js MEADOW_BLADES_PER_TUFT and labGrass.js LAB_GRASS.densitySpan.
+/// src/render/grassMeadow.js MEADOW_BLADES_PER_TUFT and src/render/labGrass.js LAB_GRASS.densitySpan.
 pub const MEADOW_BLADES_PER_TUFT: f64 = 3.0;
 pub const LAB_GRASS_DENSITY_SPAN: f64 = 210.0;
 

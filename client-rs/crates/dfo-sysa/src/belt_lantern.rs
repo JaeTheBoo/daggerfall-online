@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 
-/// Handheld Torches' and DFU's lantern template (`playerTorch.js` LANTERN_TEMPLATE).
+/// Handheld Torches' and DFU's lantern template (`src/systems/playerTorch.js` LANTERN_TEMPLATE).
 pub const LANTERN_TEMPLATE: f64 = 248.0;
 
 /// `isLanternItem`.
@@ -11,7 +11,7 @@ pub fn is_lantern_item(item: &Value) -> bool {
     item.get("templateIndex").and_then(Value::as_f64) == Some(LANTERN_TEMPLATE)
 }
 
-/// `playerTorch.js` lanternAtWaist: a lantern hangs at the waist when marked, or when the mod's waist switch is on
+/// `src/systems/playerTorch.js` lanternAtWaist: a lantern hangs at the waist when marked, or when the mod's waist switch is on
 /// (`waist_switch`: Handheld Torches enabled and its Handling.LanternsAtWaist).
 pub fn lantern_at_waist(item: &Value, waist_switch: bool) -> bool {
     if !is_lantern_item(item) {

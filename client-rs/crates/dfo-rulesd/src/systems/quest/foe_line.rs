@@ -1,5 +1,5 @@
 //! `src/systems/quest/questFoeLine.js`: the plaque line under a quest foe's name ("Quest: <title>"), and the
-//! journal's title for a quest (`questTitleOf`, ui/quest/questRail.js), which the line reads.
+//! journal's title for a quest (`questTitleOf`, src/ui/quest/questRail.js), which the line reads.
 //!
 //! A quest that has written no entry, has ended or has no display name says nothing.
 

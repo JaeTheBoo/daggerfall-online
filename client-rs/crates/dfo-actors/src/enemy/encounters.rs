@@ -1,7 +1,7 @@
 //! The random encounter tables (src/characters/encounterTables.js, DFU's RandomEncounters.EncounterTables) and the
 //! door a mod's tables stand on (src/characters/encounterTableDoor.js).
 //!
-//! CLIENT-DECIDES: a page that spawns its own encounter rolls the table here (encounterTableDoor.js:39); the server
+//! CLIENT-DECIDES: a page that spawns its own encounter rolls the table here (src/characters/encounterTableDoor.js:39); the server
 //! would need the place and its own die.
 
 /// The 45 tables of 20 MobileTypes ids, in DFU's order. Table 19 is Underwater.

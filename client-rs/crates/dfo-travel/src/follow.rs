@@ -19,7 +19,7 @@ use crate::paths::{
     target_pixel, LOC_PAUSE_ENTER, MID_LO, P_SIZE,
 };
 
-/// The follow journey's words (travelOptionsText.js).
+/// The follow journey's words (src/systems/travel/travelOptionsText.js).
 pub const MSG_NO_PATH: &str = "There's no path here to follow in that direction.";
 pub const MSG_ARRIVED_JUNC: &str = "You've arrived at a junction.";
 pub const MSG_FOLLOW_ROAD: &str = "Following a road.";

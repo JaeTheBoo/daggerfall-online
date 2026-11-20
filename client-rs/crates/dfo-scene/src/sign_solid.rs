@@ -7,7 +7,7 @@ use crate::mesh::ModelMesh;
 
 /// How far over its foot (metres, the model's own frame) a sign's triangle must stand, every corner, to hang.
 pub const SIGN_HANG_M: f64 = 1.0;
-/// ARCH3D's shop signs (houseSigns.js SHOP_SIGN_FIRST_MODEL..=SHOP_SIGN_LAST_MODEL).
+/// ARCH3D's shop signs (src/world/houseSigns.js SHOP_SIGN_FIRST_MODEL..=SHOP_SIGN_LAST_MODEL).
 pub const SHOP_SIGN_MODELS: std::ops::RangeInclusive<u32> = 43700..=43799;
 
 /// signHungMarks: a mark a triangle in the mesh's order, 1 for one whose every corner stands SIGN_HANG_M or more over

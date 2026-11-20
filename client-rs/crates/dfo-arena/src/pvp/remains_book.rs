@@ -64,9 +64,9 @@ pub trait RemainsHost {
     fn me(&mut self) -> Option<String>;
     /// A wire record to an item (`mint([r])[0]`), or None.
     fn mint(&mut self, rec: &Value) -> Option<ItemId>;
-    /// Is a record a coin pile (inventory.js `isGoldPieces`).
+    /// Is a record a coin pile (src/systems/inventory.js `isGoldPieces`).
     fn is_gold(&mut self, rec: &Value) -> bool;
-    /// A coin pile of `n` (inventory.js `goldStack`).
+    /// A coin pile of `n` (src/systems/inventory.js `goldStack`).
     fn gold_stack(&mut self, n: f64) -> ItemId;
     /// An item's `stackCount`, None where it has none.
     fn count(&mut self, item: ItemId) -> Option<f64>;
@@ -74,9 +74,9 @@ pub trait RemainsHost {
     fn set_count(&mut self, item: ItemId, n: f64);
     /// Is an item coin (`group === 'Currency'`).
     fn is_currency(&mut self, item: ItemId) -> bool;
-    /// What `n` of an item weighs (inventory.js `pieceKg`).
+    /// What `n` of an item weighs (src/systems/inventory.js `pieceKg`).
     fn piece_kg(&mut self, item: ItemId, n: f64) -> f64;
-    /// What `n` of a wire record weighs (inventory.js `pieceKg`).
+    /// What `n` of a wire record weighs (src/systems/inventory.js `pieceKg`).
     fn record_kg(&mut self, rec: &Value, n: f64) -> f64;
     /// Stand a pile of `items` at `feet` in `pool` (the pool's `seedPile`, the sack's icon, unsaved, owner 'wild'),
     /// wearing `tag`.
@@ -95,13 +95,13 @@ pub trait RemainsHost {
     fn pack(&mut self) -> Vec<ItemId>;
     /// Take an item out of my pack (`list.splice`).
     fn pack_remove(&mut self, item: ItemId);
-    /// The pack's stack rule (inventory.js `stacksWith`).
+    /// The pack's stack rule (src/systems/inventory.js `stacksWith`).
     fn stacks_with(&mut self, held: ItemId, item: ItemId) -> bool;
     /// Take a piece off before it leaves the pack (`unequip`).
     fn unequip(&mut self, item: ItemId);
     /// Take `n` gold back out of the purse; how much was there (`unpurse`).
     fn unpurse(&mut self, n: f64) -> f64;
-    /// Add an item to my pack (inventory.js `addItem`, which stacks).
+    /// Add an item to my pack (src/systems/inventory.js `addItem`, which stacks).
     fn add_item(&mut self, item: ItemId);
     /// Say a line (`say`).
     fn say(&mut self, line: String);
@@ -206,7 +206,7 @@ impl WildRemains {
         self.recs.iter().position(|x| x.r == r)
     }
 
-    /// What my takes in flight weigh (inventory.js `claimedCarryKg`'s keeper): None once none is in flight, 0 for
+    /// What my takes in flight weigh (src/systems/inventory.js `claimedCarryKg`'s keeper): None once none is in flight, 0 for
     /// another entity's pack (`my_pack` false).
     pub fn claimed_kg(&self, my_pack: bool) -> Option<f64> {
         if self.asked.is_empty() {
@@ -499,7 +499,7 @@ impl WildRemains {
         }
     }
 
-    /// The room's word (net/wire.js validWildOut), `from` the room that said it, None for the one room I hold
+    /// The room's word (src/net/wire.js validWildOut), `from` the room that said it, None for the one room I hold
     /// (`onWord`).
     pub fn on_word(&mut self, h: &mut impl RemainsHost, w: &Value, from: Option<Option<&str>>) {
         let from = match from {

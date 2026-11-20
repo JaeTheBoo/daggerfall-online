@@ -1,5 +1,5 @@
 //! What other players of the room wear, as the game server tells it (`src/net/gsWear.js` readGsKit), with each row
-//! held to wire.js validLookItem (dfo-wire `relay::law::core::valid_look_item`). `readGsWear`, `readGsWorn` and the
+//! held to src/net/wire.js validLookItem (dfo-wire `relay::law::core::valid_look_item`). `readGsWear`, `readGsWorn` and the
 //! refusal's words are dfo-net `gs_hosts::wear` and dfo-wire `gs::read`.
 //!
 //! Left out: `kitOf` lays the server's own copy of a character into rows (game-server/src/seatWear.js).
@@ -10,13 +10,13 @@ use dfo_wire::relay::law::core::valid_look_item;
 
 /// `GS_KITS_MAX`: the kits one frame may carry.
 pub const GS_KITS_MAX: usize = 64;
-/// wire.js `MAX_LOOK_ITEMS`: the rows one kit may carry.
+/// src/net/wire.js `MAX_LOOK_ITEMS`: the rows one kit may carry.
 pub const MAX_LOOK_ITEMS: usize = 27;
 
 /// One player's kit: their id and their rows, or None when the server holds none for them.
 pub type Kit = (String, Option<Vec<Value>>);
 
-/// wire.js `whoIdOf({ id })`: `/^[A-Za-z0-9_-]{4,40}$/`.
+/// src/net/wire.js `whoIdOf({ id })`: `/^[A-Za-z0-9_-]{4,40}$/`.
 fn who_id(v: &Value) -> Option<String> {
     let s = v.as_str()?;
     ((4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-'))

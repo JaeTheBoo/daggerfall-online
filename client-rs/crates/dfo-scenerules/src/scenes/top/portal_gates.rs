@@ -1,6 +1,6 @@
 //! The Portal Stone's pool (`src/scenes/portalGates.js` `createPortalGates`) as a plain struct: my portal and the
 //! peers' it believes, their run-out and grounding, a step in through one and my portal on the wire. The vortexes
-//! (portalFx.js) are the drawing thread's; the host answers the frames and the places through [`PortalWorld`].
+//! (src/scenes/portalFx.js) are the drawing thread's; the host answers the frames and the places through [`PortalWorld`].
 
 use dfo_sysb::nr::portal_stone::{
     portal_step_in, portal_wire, valid_portal_record, Gate, PORTAL_OPEN_MS, PORTAL_PEER_REACH, PORTAL_REGROUND,
@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::js::jsmath;
 
-/// portalFx.js `PORTAL_MS.close`: a portal sealing this long before its end takes nobody.
+/// src/scenes/portalFx.js `PORTAL_MS.close`: a portal sealing this long before its end takes nobody.
 pub const PORTAL_CLOSE_MS: f64 = 420.0;
 
 /// What the host answers the pool: its frames, a pixel's place, the ground and an event's gate's ground.

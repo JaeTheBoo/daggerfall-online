@@ -207,22 +207,22 @@ fn value(d: &[u8]) -> u64 {
     d.iter().fold(0u64, |a, c| a.saturating_mul(10).saturating_add(u64::from(c - b'0')))
 }
 
-/// wire.js `ID_RE` (identityToken.js's own): `^[A-Za-z0-9_-]{4,40}$`.
+/// src/net/wire.js `ID_RE` (src/net/identityToken.js's own): `^[A-Za-z0-9_-]{4,40}$`.
 fn id_re(s: &str) -> bool {
     all(s, 4, 40, id_char)
 }
 
-/// wire.js `idOf`.
+/// src/net/wire.js `idOf`.
 fn id_of(v: Option<&Value>) -> Option<&str> {
     st(v).filter(|s| id_re(s))
 }
 
-/// `\.i[0-9a-f]{16}\.[0-9a-f]{8}` (instanceRoom.js INSTANCE_TAG_SOURCE).
+/// `\.i[0-9a-f]{16}\.[0-9a-f]{8}` (src/net/instanceRoom.js INSTANCE_TAG_SOURCE).
 fn instance_tag(c: &mut Cur) -> bool {
     c.lit(".i") && c.run(16, 16, hex) && c.lit(".") && c.run(8, 8, hex)
 }
 
-/// wire.js `isWorldRoom`'s pattern.
+/// src/net/wire.js `isWorldRoom`'s pattern.
 fn world_room(s: &str) -> bool {
     let mut c = Cur::new(s);
     if c.lit("dungeon:m") {
@@ -246,7 +246,7 @@ fn world_room(s: &str) -> bool {
         && (c.end() || (instance_tag(&mut c) && c.end()))
 }
 
-/// wire.js `isCellRoom`'s pattern: `^world:-?\d{1,3},-?\d{1,3}$`.
+/// src/net/wire.js `isCellRoom`'s pattern: `^world:-?\d{1,3},-?\d{1,3}$`.
 fn cell_room(s: &str) -> bool {
     let mut c = Cur::new(s);
     c.lit("world:")
@@ -262,7 +262,7 @@ fn cell_room(s: &str) -> bool {
         && c.end()
 }
 
-/// instanceRoom.js `isInstanceRoom`.
+/// src/net/instanceRoom.js `isInstanceRoom`.
 fn instance_room(s: &str) -> bool {
     let mut c = Cur::new(s);
     let base = if c.lit("dungeon:m") {
@@ -273,7 +273,7 @@ fn instance_room(s: &str) -> bool {
     base && instance_tag(&mut c) && c.end()
 }
 
-/// instanceRoom.js `instanceOfWord`'s pattern: `^[0-9a-f]{16}\.[0-9a-f]{8}$`.
+/// src/net/instanceRoom.js `instanceOfWord`'s pattern: `^[0-9a-f]{16}\.[0-9a-f]{8}$`.
 fn instance_word(v: Option<&Value>) -> bool {
     st(v).is_some_and(|s| {
         let mut c = Cur::new(s);
@@ -281,14 +281,14 @@ fn instance_word(v: Option<&Value>) -> bool {
     })
 }
 
-/// What privateInterior.js `privateInteriorOf` reads a room as.
+/// What src/net/privateInterior.js `privateInteriorOf` reads a room as.
 enum Private {
     Caravan,
     Boat(f64),
     Room(f64),
 }
 
-/// privateInterior.js `privateInteriorOf`.
+/// src/net/privateInterior.js `privateInteriorOf`.
 fn private_interior_of(s: &str) -> Option<Private> {
     let mut c = Cur::new(s);
     if c.lit("caravan:") {
@@ -317,28 +317,28 @@ fn standing_room(v: Option<&Value>) -> bool {
     world_room(&s) || cell_room(&s) || st(v).and_then(private_interior_of).is_some()
 }
 
-// ---------------------------------------------------------------- wire.js's shared helpers
+// ---------------------------------------------------------------- src/net/wire.js's shared helpers
 
 const B: f64 = lim::WORLD_PIXEL_BOUND as f64;
 const POSE_BOUND: f64 = lim::POSE_BOUND as f64;
 const POSE_Y_BOUND: f64 = lim::POSE_Y_BOUND as f64;
 
-/// wire.js `worldPixelOk`.
+/// src/net/wire.js `worldPixelOk`.
 fn world_pixel_ok(v: Option<&Value>) -> bool {
     is_int(v).is_some_and(|f| f.abs() < B)
 }
 
-/// wire.js `worldPixelIn`: clamped into the world.
+/// src/net/wire.js `worldPixelIn`: clamped into the world.
 fn world_pixel_in(v: Option<&Value>) -> Option<f64> {
     numf(v).map(|f| f.floor().clamp(1.0 - B, B - 1.0))
 }
 
-/// wire.js `uint`.
+/// src/net/wire.js `uint`.
 fn uint(v: Option<&Value>, max: f64) -> Option<f64> {
     nonneg(v).map(|f| f.floor().min(max))
 }
 
-/// wire.js `stampOf`.
+/// src/net/wire.js `stampOf`.
 fn stamp(v: Option<&Value>) -> Option<&Value> {
     nonneg(v).and(v)
 }
@@ -353,7 +353,7 @@ fn sanitize_name(v: Option<&Value>) -> Value {
     super::core::sanitize_name(v.unwrap_or(&Value::Null))
 }
 
-/// wire.js `sanitizeLabel`: printable ASCII, spaces collapsed, trimmed, cut, filtered unless told not to.
+/// src/net/wire.js `sanitizeLabel`: printable ASCII, spaces collapsed, trimmed, cut, filtered unless told not to.
 fn sanitize_label(v: Option<&Value>, max: usize, filter: bool) -> String {
     let kept: String = coerce(v).chars().filter(|c| (' '..='~').contains(c)).collect();
     let collapsed = kept.split(' ').filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
@@ -392,7 +392,7 @@ const NOTE_CODES: [&str; 9] = [
 ];
 const SOCIAL_KINDS: [&str; 6] = ["state", "presence", "party", "invite", "note", "error"];
 
-/// wire.js `validSocialAct`.
+/// src/net/wire.js `validSocialAct`.
 pub fn valid_social_act(v: &Value) -> Value {
     social_act(v).unwrap_or(Value::Null)
 }
@@ -426,7 +426,7 @@ fn social_act(v: &Value) -> Option<Value> {
     Some(out)
 }
 
-/// wire.js `validSocialRow`.
+/// src/net/wire.js `validSocialRow`.
 fn social_row(r: Option<&Value>) -> Option<Obj> {
     let o = obj(r)?;
     let acct = id_of(o.get("acct"))?;
@@ -448,14 +448,14 @@ fn social_row(r: Option<&Value>) -> Option<Obj> {
     row.as_object().cloned()
 }
 
-/// wire.js `validPendingRow`.
+/// src/net/wire.js `validPendingRow`.
 fn pending_row(r: Option<&Value>) -> Option<Value> {
     let mut row = social_row(r)?;
     row.insert("at".into(), stamp(at(r, "at"))?.clone());
     Some(Value::Object(row))
 }
 
-/// wire.js `validMemberRow`.
+/// src/net/wire.js `validMemberRow`.
 fn member_row(r: Option<&Value>) -> Option<Value> {
     let mut row = social_row(r)?;
     let p = at(r, "p");
@@ -464,7 +464,7 @@ fn member_row(r: Option<&Value>) -> Option<Value> {
     Some(Value::Object(row))
 }
 
-/// wire.js `validPartyView`.
+/// src/net/wire.js `validPartyView`.
 fn party_view(v: Option<&Value>) -> Option<Value> {
     let o = obj(v)?;
     let (id, leader) = (id_of(o.get("id"))?, id_of(o.get("leader"))?);
@@ -479,7 +479,7 @@ fn party_view(v: Option<&Value>) -> Option<Value> {
     Some(json!({ "id": id, "leader": leader, "members": members }))
 }
 
-/// wire.js `validInvite`.
+/// src/net/wire.js `validInvite`.
 fn invite(v: Option<&Value>) -> Option<Obj> {
     let o = obj(v)?;
     let party = id_of(o.get("party"))?;
@@ -512,7 +512,7 @@ fn merged(mut a: Obj, b: Obj) -> Value {
     Value::Object(a)
 }
 
-/// wire.js `validSocialFrame`.
+/// src/net/wire.js `validSocialFrame`.
 pub fn valid_social_frame(v: &Value) -> Value {
     social_frame(v).unwrap_or(Value::Null)
 }
@@ -587,7 +587,7 @@ fn cents(x: f64) -> Value {
     num(round(x * 100.0) / 100.0)
 }
 
-/// wire.js `BOUNTY_POSE_ID_RE`: `^\d{1,7}\.-?\d{1,4}\.-?\d{1,4}\.[0-3]\.\d{1,2}$`.
+/// src/net/wire.js `BOUNTY_POSE_ID_RE`: `^\d{1,7}\.-?\d{1,4}\.-?\d{1,4}\.[0-3]\.\d{1,2}$`.
 fn bounty_id(s: &str) -> bool {
     let mut c = Cur::new(s);
     c.run(1, 7, digit)
@@ -608,7 +608,7 @@ fn bounty_id(s: &str) -> bool {
         && c.end()
 }
 
-/// wire.js `validPartyPose`.
+/// src/net/wire.js `validPartyPose`.
 pub fn valid_party_pose(v: &Value) -> Value {
     party_pose(Some(v)).unwrap_or(Value::Null)
 }
@@ -843,7 +843,7 @@ fn party_pose(pv: Option<&Value>) -> Option<Value> {
     Some(Value::Object(out))
 }
 
-/// wire.js `validPartyFrame`.
+/// src/net/wire.js `validPartyFrame`.
 pub fn valid_party_frame(v: &Value) -> Value {
     let Some(m) = v.as_object().filter(|m| st(m.get("t")) == Some("party")) else {
         return Value::Null;
@@ -856,14 +856,14 @@ pub fn valid_party_frame(v: &Value) -> Value {
 
 // ---------------------------------------------------------------- the party's maps and quests
 
-/// wire.js `validAmapRow`: `^(?:act:)?\d{1,5}:\d{1,10}$`, 24 units at most.
+/// src/net/wire.js `validAmapRow`: `^(?:act:)?\d{1,5}:\d{1,10}$`, 24 units at most.
 fn amap_row(s: &str) -> bool {
     let mut c = Cur::new(s);
     c.lit("act:");
     s.len() <= 24 && c.run(1, 5, digit) && c.lit(":") && c.run(1, 10, digit) && c.end()
 }
 
-/// wire.js `validAmapDungeon`: `^-?\d{1,4}\/[^\u0000-\u001f\u007f]{1,64}$`, 72 units at most.
+/// src/net/wire.js `validAmapDungeon`: `^-?\d{1,4}\/[^\u0000-\u001f\u007f]{1,64}$`, 72 units at most.
 fn amap_dungeon(s: &str) -> bool {
     let mut c = Cur::new(s);
     c.lit("-");
@@ -891,12 +891,12 @@ fn amap(m: Option<&Value>) -> Option<Obj> {
     json!({ "k": k, "r": r }).as_object().cloned()
 }
 
-/// wire.js `amapBody`.
+/// src/net/wire.js `amapBody`.
 pub fn amap_body(v: &Value) -> Value {
     amap(Some(v)).map_or(Value::Null, Value::Object)
 }
 
-/// wire.js `validAmapFrame`.
+/// src/net/wire.js `validAmapFrame`.
 pub fn valid_amap_frame(v: &Value) -> Value {
     let Some(m) = v.as_object().filter(|m| st(m.get("t")) == Some("amap")) else {
         return Value::Null;
@@ -909,7 +909,7 @@ pub fn valid_amap_frame(v: &Value) -> Value {
     merged(head.as_object().cloned().unwrap_or_default(), body)
 }
 
-/// wire.js `validQuestFrame`.
+/// src/net/wire.js `validQuestFrame`.
 pub fn valid_quest_frame(v: &Value) -> Value {
     quest_frame(v).unwrap_or(Value::Null)
 }
@@ -936,7 +936,7 @@ fn quest_frame(v: &Value) -> Option<Value> {
 const TRAV_KEYS: [&str; 7] = ["px", "py", "fx", "fy", "h", "m", "tv"];
 const TRAV_MODES_LEN: f64 = 4.0;
 
-/// wire.js `validTravellerMark`, with the mark's pixel for its words.
+/// src/net/wire.js `validTravellerMark`, with the mark's pixel for its words.
 fn trav_mark(pv: Option<&Value>) -> Option<(Value, f64, f64)> {
     let p = obj(pv)?;
     if p.keys().any(|k| !TRAV_KEYS.contains(&k.as_str())) {
@@ -960,7 +960,7 @@ fn trav_mark(pv: Option<&Value>) -> Option<(Value, f64, f64)> {
     Some((out, px, py))
 }
 
-/// wire.js `OW_BAND_ID_RE` / `OW_RAIDER_ID_RE`: `^<lead>-?\d{1,4}\.-?\d{1,4}\.\d{1,9}$`.
+/// src/net/wire.js `OW_BAND_ID_RE` / `OW_RAIDER_ID_RE`: `^<lead>-?\d{1,4}\.-?\d{1,4}\.\d{1,9}$`.
 fn ow_id(s: &str, lead: &str) -> bool {
     let mut c = Cur::new(s);
     c.lit(lead)
@@ -978,7 +978,7 @@ fn ow_id(s: &str, lead: &str) -> bool {
         && c.end()
 }
 
-/// wire.js `validTravWord`.
+/// src/net/wire.js `validTravWord`.
 fn trav_word(v: Option<&Value>, lead: &str, px: f64, py: f64) -> Option<Vec<Value>> {
     let list = v?.as_array()?;
     if list.len() > lim::TRAV_BANDS_MAX as usize {
@@ -1012,7 +1012,7 @@ fn trav_word(v: Option<&Value>, lead: &str, px: f64, py: f64) -> Option<Vec<Valu
     Some(out)
 }
 
-/// wire.js `validTravWords`.
+/// src/net/wire.js `validTravWords`.
 fn trav_words(m: &Value, px: f64, py: f64) -> Option<Obj> {
     let mut out = Obj::new();
     for (k, lead) in [("bd", "b"), ("sr", "r")] {
@@ -1028,17 +1028,17 @@ fn trav_words(m: &Value, px: f64, py: f64) -> Option<Obj> {
     Some(out)
 }
 
-/// wire.js `validTravellerMark`.
+/// src/net/wire.js `validTravellerMark`.
 pub fn valid_traveller_mark(v: &Value) -> Value {
     trav_mark(Some(v)).map_or(Value::Null, |(p, _, _)| p)
 }
 
-/// wire.js `validTravWords(m, validTravellerMark(m.p))`, null when the mark is refused.
+/// src/net/wire.js `validTravWords(m, validTravellerMark(m.p))`, null when the mark is refused.
 pub fn valid_trav_words(v: &Value) -> Value {
     trav_mark(at(Some(v), "p")).and_then(|(_, px, py)| trav_words(v, px, py)).map_or(Value::Null, Value::Object)
 }
 
-/// wire.js `validTravellerFrame`.
+/// src/net/wire.js `validTravellerFrame`.
 pub fn valid_traveller_frame(v: &Value) -> Value {
     traveller_frame(v).unwrap_or(Value::Null)
 }
@@ -1075,12 +1075,12 @@ const HOME_ORDER_KEYS_MAX: usize = 16;
 const HOME_KEY_MAX: f64 = 16_777_216.0;
 const YARD_WORDS_MAX: usize = 256;
 
-/// homeLaw.js `homeMapIdOk`.
+/// src/net/homeLaw.js `homeMapIdOk`.
 fn home_map_id_ok(v: Option<&Value>) -> bool {
     int_in(v, 1.0, 4_294_967_295.0)
 }
 
-/// wire.js `validHomeWord`.
+/// src/net/wire.js `validHomeWord`.
 fn home_word(w: &Value) -> Option<Value> {
     let o = w.as_object()?;
     if !home_map_id_ok(o.get("m")) || !safe(o.get("i")).is_some_and(|i| i > 0.0) {
@@ -1112,12 +1112,12 @@ fn word_list(v: &Value, max: usize, one: impl Fn(&Value) -> Option<Value>) -> Va
     l.iter().map(one).collect::<Option<Vec<_>>>().map_or(Value::Null, Value::Array)
 }
 
-/// wire.js `validHomeFrame`.
+/// src/net/wire.js `validHomeFrame`.
 pub fn valid_home_frame(v: &Value) -> Value {
     word_list(v, lim::HOME_WORDS_MAX as usize, home_word)
 }
 
-/// yardWordLaw.js `validYardWord`.
+/// src/net/yardWordLaw.js `validYardWord`.
 fn yard_word(w: &Value) -> Option<Value> {
     let [m, c, v] = w.as_array()?.as_slice() else {
         return None;
@@ -1127,19 +1127,19 @@ fn yard_word(w: &Value) -> Option<Value> {
     ok.then(|| json!([m, c, v]))
 }
 
-/// yardWordLaw.js `validYardFrame`.
+/// src/net/yardWordLaw.js `validYardFrame`.
 pub fn valid_yard_frame(v: &Value) -> Value {
     word_list(v, YARD_WORDS_MAX, yard_word)
 }
 
 // ---------------------------------------------------------------- the hub's shards
 
-/// hubShards.js `canon`: written as the number writes itself, and below `n`.
+/// src/net/hubShards.js `canon`: written as the number writes itself, and below `n`.
 fn canon(d: &[u8], n: i64) -> bool {
     !(d.len() > 1 && d.first() == Some(&b'0')) && value(d) < n as u64
 }
 
-/// hubShards.js `isChannelShard(key) || isChannelBus(key)`.
+/// src/net/hubShards.js `isChannelShard(key) || isChannelBus(key)`.
 fn channel_key(key: Option<&Value>) -> bool {
     let s = coerce(key);
     let mut c = Cur::new(&s);
@@ -1162,7 +1162,7 @@ fn channel_key(key: Option<&Value>) -> bool {
         && c.take(1, 2, digit).is_some_and(|k| c.end() && canon(r, lim::REGION_SPLIT) && canon(k, lim::REGION_SHARDS))
 }
 
-/// hubShards.js `hubHopOf`.
+/// src/net/hubShards.js `hubHopOf`.
 pub fn hub_hop_of(v: &Value) -> Value {
     match v.as_object() {
         Some(m) if st(m.get("t")) == Some("hub") && channel_key(m.get("key")) => cv(m.get("key")),
@@ -1194,12 +1194,12 @@ const STAFF_TOWN_INDEX_MIN: f64 = -99_999_999.0;
 const STAFF_RECEIPT_WIRE_MAX: usize = 512;
 const STAFF_EVENT_OUT_KINDS: [&str; 5] = ["ev", "end", "st", "bd", "rc"];
 
-/// staffEventLaw.js `STAFF_EVENT_ID_RE`.
+/// src/net/staffEvent/staffEventLaw.js `STAFF_EVENT_ID_RE`.
 fn staff_event_id(v: Option<&Value>) -> Option<&str> {
     st(v).filter(|s| all(s, 6, 12, |c| c.is_ascii_digit() || c.is_ascii_lowercase()))
 }
 
-/// staffEventLaw.js `worldPx`.
+/// src/net/staffEvent/staffEventLaw.js `worldPx`.
 fn staff_px(v: Option<&Value>) -> bool {
     int_in(v, 1.0 - STAFF_EVENT_PIXEL_BOUND, STAFF_EVENT_PIXEL_BOUND - 1.0)
 }
@@ -1222,7 +1222,7 @@ fn int_or_in(v: Option<&Value>, d: f64, lo: f64, hi: f64) -> bool {
     }
 }
 
-/// staffEventLaw.js `clean`: no control characters and no angle brackets, trimmed, cut.
+/// src/net/staffEvent/staffEventLaw.js `clean`: no control characters and no angle brackets, trimmed, cut.
 fn clean(v: Option<&Value>, max: usize) -> String {
     let Some(s) = st(v) else {
         return String::new();
@@ -1231,12 +1231,12 @@ fn clean(v: Option<&Value>, max: usize) -> String {
     js_slice(js_trim(&kept), max)
 }
 
-/// staffEventLaw.js `staffEventKindOk`.
+/// src/net/staffEvent/staffEventLaw.js `staffEventKindOk`.
 fn staff_kind_ok(v: Option<&Value>) -> bool {
     int_in(v, 0.0, STAFF_EVENT_KIND_MAX) && !numf(v).is_some_and(|t| STAFF_EVENT_KINDS_BARRED.contains(&t))
 }
 
-/// staffEventLaw.js `staffTownPixelOk`.
+/// src/net/staffEvent/staffEventLaw.js `staffTownPixelOk`.
 fn staff_town_pixel_ok(px: Option<&Value>, py: Option<&Value>, loc: f64, rg: Option<&Value>) -> bool {
     let bay = int_in(px, 0.0, 999.0) && int_in(py, 0.0, 499.0);
     if loc >= 0.0 {
@@ -1246,7 +1246,7 @@ fn staff_town_pixel_ok(px: Option<&Value>, py: Option<&Value>, loc: f64, rg: Opt
     }
 }
 
-/// staffEventLaw.js `validStaffEvent` (its `staffEventFault` the refusal).
+/// src/net/staffEvent/staffEventLaw.js `validStaffEvent` (its `staffEventFault` the refusal).
 fn staff_event(ev: &Value) -> Option<Value> {
     let e = ev.as_object()?;
     let g = |k: &str| e.get(k);
@@ -1302,7 +1302,7 @@ fn staff_event(ev: &Value) -> Option<Value> {
     }))
 }
 
-/// staffEventLaw.js `validStaffEventIn`.
+/// src/net/staffEvent/staffEventLaw.js `validStaffEventIn`.
 pub fn valid_staff_event_in(v: &Value) -> Value {
     staff_event_in(v).unwrap_or(Value::Null)
 }
@@ -1326,7 +1326,7 @@ fn staff_event_in(v: &Value) -> Option<Value> {
     })
 }
 
-/// staffEventLaw.js `validStaffBoard`.
+/// src/net/staffEvent/staffEventLaw.js `validStaffBoard`.
 fn staff_board(v: Option<&Value>) -> Option<Value> {
     let top = v?.as_array()?;
     if top.len() > STAFF_EVENT_BOARD_MAX {
@@ -1344,7 +1344,7 @@ fn staff_board(v: Option<&Value>) -> Option<Value> {
         .map(Value::Array)
 }
 
-/// staffEventLaw.js `validStaffEventOut`.
+/// src/net/staffEvent/staffEventLaw.js `validStaffEventOut`.
 pub fn valid_staff_event_out(v: &Value) -> Value {
     staff_event_out(v).unwrap_or(Value::Null)
 }
@@ -1397,44 +1397,44 @@ const STAFF_TP_FALLBACKS: [&str; 2] = ["missing", "mismatch"];
 const GATE_COURTS_MAX: f64 = 16.0;
 const U32_MAX: f64 = 4_294_967_295.0;
 
-/// staffTeleport.js `token`.
+/// src/net/staffTeleport.js `token`.
 fn token(v: Option<&Value>) -> Option<&str> {
     st(v).filter(|s| all(s, 1, 64, id_char))
 }
 
-/// staffTeleport.js `finite`: a number within a billion.
+/// src/net/staffTeleport.js `finite`: a number within a billion.
 fn tp_finite(v: Option<&Value>) -> bool {
     numf(v).is_some_and(|f| f.abs() <= 1e9)
 }
 
-/// staffTeleport.js `integer`.
+/// src/net/staffTeleport.js `integer`.
 fn tp_int(v: Option<&Value>, max: f64) -> bool {
     int_in(v, 0.0, max)
 }
 
-/// staffTeleport.js `point`.
+/// src/net/staffTeleport.js `point`.
 fn point(v: Option<&Value>, len: usize) -> bool {
     v.and_then(Value::as_array).is_some_and(|a| a.len() == len && a.iter().all(|x| tp_finite(Some(x))))
 }
 
-/// staffTeleport.js `pixel`.
+/// src/net/staffTeleport.js `pixel`.
 fn tp_pixel(v: Option<&Value>) -> bool {
     truthy(v) && world_pixel_ok(at(v, "x")) && world_pixel_ok(at(v, "y"))
 }
 
-/// staffTeleport.js `label`.
+/// src/net/staffTeleport.js `label`.
 fn label(v: Option<&Value>) -> Option<&str> {
     st(v).filter(|s| {
         !js_trim(s).is_empty() && js_len(s) <= 64 && !s.chars().any(|c| (c as u32) <= 0x1f || c == '\u{7f}')
     })
 }
 
-/// boatIdentity.js `boatUid`.
+/// src/net/boatIdentity.js `boatUid`.
 fn boat_uid(v: Option<&Value>) -> bool {
     safe(v).is_some_and(|u| u > 0.0)
 }
 
-/// staffTeleport.js `staffLayout`: 'classic', the layout's packs sorted, or null.
+/// src/net/staffTeleport.js `staffLayout`: 'classic', the layout's packs sorted, or null.
 fn staff_layout(v: Option<&Value>) -> Option<String> {
     if nullish(v) || st(v) == Some("classic") {
         return Some("classic".into());
@@ -1464,7 +1464,7 @@ fn staff_layout(v: Option<&Value>) -> Option<String> {
     Some(parts.join("+"))
 }
 
-/// boatIdentity.js `readSailingCabin`.
+/// src/net/boatIdentity.js `readSailingCabin`.
 fn sailing_cabin(v: Option<&Value>) -> Option<Value> {
     let vec3 = |x: Option<&Value>| point(x, 3);
     let hull = at(v, "hull");
@@ -1480,7 +1480,7 @@ fn sailing_cabin(v: Option<&Value>) -> Option<Value> {
     })
 }
 
-/// wire.js `gatePixelOk`.
+/// src/net/wire.js `gatePixelOk`.
 fn gate_pixel_ok(d: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> bool {
     let Some(d) = safe(d).filter(|d| *d >= 0.0) else {
         return false;
@@ -1490,7 +1490,7 @@ fn gate_pixel_ok(d: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> b
     (0.0..=8.0).contains(&lane) && if lane == 0.0 { bay } else { !bay && world_pixel_ok(px) && world_pixel_ok(py) }
 }
 
-/// staffTeleport.js `validStaffDestination`.
+/// src/net/staffTeleport.js `validStaffDestination`.
 fn staff_destination(d: Option<&Value>) -> Option<Value> {
     let g = |k: &str| at(d, k);
     let pixel = g("pixel");
@@ -1650,7 +1650,7 @@ fn staff_destination(d: Option<&Value>) -> Option<Value> {
     Some(out)
 }
 
-/// staffTeleport.js `validStaffTeleportIn`.
+/// src/net/staffTeleport.js `validStaffTeleportIn`.
 pub fn valid_staff_teleport_in(v: &Value) -> Value {
     staff_teleport_in(v).unwrap_or(Value::Null)
 }
@@ -1711,7 +1711,7 @@ fn staff_teleport_in(v: &Value) -> Option<Value> {
     }
 }
 
-/// staffTeleport.js `validStaffTeleportOut`.
+/// src/net/staffTeleport.js `validStaffTeleportOut`.
 pub fn valid_staff_teleport_out(v: &Value) -> Value {
     staff_teleport_out(v).unwrap_or(Value::Null)
 }
@@ -1755,7 +1755,7 @@ fn staff_teleport_out(v: &Value) -> Option<Value> {
 
 const FOLLOW_KINDS: [&str; 5] = ["on", "note", "in", "out", "gone"];
 
-/// staffFollow.js `validFollowOut`.
+/// src/net/staffFollow.js `validFollowOut`.
 pub fn valid_follow_out(v: &Value) -> Value {
     follow_out(v).unwrap_or(Value::Null)
 }
@@ -1775,7 +1775,7 @@ fn follow_out(v: &Value) -> Option<Value> {
             Some(json!({ "k": "note", "sub": sub, "p": p, "ag": ag }))
         }
         _ => {
-            // staffFollow.js validFollowSay, then a room a spectator can stand in
+            // src/net/staffFollow.js validFollowSay, then a room a spectator can stand in
             let room = st(g("room"))
                 .filter(|r| js_len(r) <= 128 && all(r, 1, usize::MAX, |c| word(c) || b":.,#@+-".contains(&c)))?;
             if !standing_room(g("room")) {
@@ -1836,7 +1836,7 @@ fn cfg_value(v: &Value) -> Option<&str> {
     st(at(Some(v), "v")).filter(|s| js_len(s) <= RELAY_CFG_VALUE_MAX)
 }
 
-/// relayCfg.js `validRelayCfgIn`.
+/// src/net/relayCfg.js `validRelayCfgIn`.
 pub fn valid_relay_cfg_in(v: &Value) -> Value {
     let Some(k) = cfg_key(v) else {
         return Value::Null;
@@ -1847,7 +1847,7 @@ pub fn valid_relay_cfg_in(v: &Value) -> Value {
     cfg_value(v).map_or(Value::Null, |s| json!({ "k": k, "v": s }))
 }
 
-/// relayCfg.js `validRelayCfgOut`.
+/// src/net/relayCfg.js `validRelayCfgOut`.
 pub fn valid_relay_cfg_out(v: &Value) -> Value {
     let Some(k) = cfg_key(v) else {
         return Value::Null;
@@ -1887,7 +1887,7 @@ const GRANT_CHAMPION_TRAITS: f64 = 5.0;
 const RENOWN_MAX: f64 = 50.0;
 const CHARACTER_LEVEL_MAX: f64 = 1000.0;
 
-/// grantLaw.js `validGrant`.
+/// src/net/grantLaw.js `validGrant`.
 fn grant(v: &Value) -> Option<Value> {
     let o = v.as_object()?;
     let g = |k: &str| o.get(k);
@@ -1946,7 +1946,7 @@ fn grant(v: &Value) -> Option<Value> {
     Some(out)
 }
 
-/// grantLaw.js `validGrantOut`.
+/// src/net/grantLaw.js `validGrantOut`.
 pub fn valid_grant_out(v: &Value) -> Value {
     grant_out(v).unwrap_or(Value::Null)
 }
@@ -2001,7 +2001,7 @@ const MAUL_PROOF_MAX: usize = 400;
 const MAUL_PROOF_TTL_S: f64 = 3600.0;
 const GS_PASS_MAX: usize = 512;
 
-/// identityToken.js `bytesFromB64url`: base64url without padding, as `atob` reads it (stray low bits ignored).
+/// src/net/identityToken.js `bytesFromB64url`: base64url without padding, as `atob` reads it (stray low bits ignored).
 fn b64url(s: &str) -> Option<Vec<u8>> {
     if s.is_empty() || !s.bytes().all(id_char) || s.len() % 4 == 1 {
         return None;
@@ -2045,7 +2045,7 @@ fn receipt_parts<'a>(r: &'a Value, version: &str, max: usize) -> Option<[&'a str
     (*v == version).then_some([*v, *body, *sig])
 }
 
-/// watchReceipt.js `watchPixelOk`: a world pixel outside the veil.
+/// src/net/watchReceipt.js `watchPixelOk`: a world pixel outside the veil.
 fn watch_pixel_ok(x: Option<&Value>, y: Option<&Value>) -> bool {
     let (Some(x), Some(y)) = (safe(x), safe(y)) else {
         return false;
@@ -2054,7 +2054,7 @@ fn watch_pixel_ok(x: Option<&Value>, y: Option<&Value>) -> bool {
     x.abs() < B && y.abs() < B && !veiled
 }
 
-/// watchReceipt.js `watchReceiptValid`.
+/// src/net/watchReceipt.js `watchReceiptValid`.
 fn watch_valid(c: &Obj) -> bool {
     let g = |k: &str| c.get(k);
     let (i, e) = (safe(g("i")), safe(g("e")));
@@ -2065,7 +2065,7 @@ fn watch_valid(c: &Obj) -> bool {
         && matches!((i, e), (Some(i), Some(e)) if e > i && e - i <= WATCH_RECEIPT_TTL_S)
 }
 
-/// watchReceipt.js `readWatchReceipt`.
+/// src/net/watchReceipt.js `readWatchReceipt`.
 pub fn read_watch_receipt(v: &Value) -> Value {
     let Some([_, body, sig]) = receipt_parts(v, "k1", WATCH_RECEIPT_MAX) else {
         return Value::Null;
@@ -2079,7 +2079,7 @@ pub fn read_watch_receipt(v: &Value) -> Value {
     }
 }
 
-/// maulProof.js `maulProofValid`.
+/// src/net/maulProof.js `maulProofValid`.
 fn maul_valid(c: &Obj) -> bool {
     let g = |k: &str| c.get(k);
     let (i, e) = (safe(g("i")), safe(g("e")));
@@ -2089,7 +2089,7 @@ fn maul_valid(c: &Obj) -> bool {
         && matches!((i, e), (Some(i), Some(e)) if e > i && e - i <= MAUL_PROOF_TTL_S)
 }
 
-/// maulProof.js `readMaulProof`.
+/// src/net/maulProof.js `readMaulProof`.
 pub fn read_maul_proof(v: &Value) -> Value {
     let Some([_, body, sig]) = receipt_parts(v, "o1", MAUL_PROOF_MAX) else {
         return Value::Null;
@@ -2103,7 +2103,7 @@ pub fn read_maul_proof(v: &Value) -> Value {
     }
 }
 
-/// gsPass.js `gsPassOf(m, 'world:12,34')`.
+/// src/net/gsPass.js `gsPassOf(m, 'world:12,34')`.
 pub fn gs_pass_of(v: &Value) -> Value {
     st(at(Some(v), "gp"))
         .filter(|p| js_len(p) <= GS_PASS_MAX)

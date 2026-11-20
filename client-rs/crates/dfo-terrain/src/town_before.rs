@@ -1,6 +1,6 @@
-//! terrain/townBlendBefore.js: a town's ground and blend as they stood before the edge band (the outline's tiles less
+//! src/world/terrain/townBlendBefore.js: a town's ground and blend as they stood before the edge band (the outline's tiles less
 //! those past the sea margin over water; the land's mean eased back over 12 samples, faded out in the pixel's last
-//! four). Kept for a record's move alone (landforms.js) and the yards' ground (terrainGen.js).
+//! four). Kept for a record's move alone (src/world/landforms.js) and the yards' ground (src/world/terrain/terrainGen.js).
 //!
 //! shapeBefore (the outline less its crop fields) is not here: this crate's outline carries no fields, so its shape
 //! is already the one before.

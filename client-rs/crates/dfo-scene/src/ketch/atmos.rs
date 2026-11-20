@@ -1,9 +1,9 @@
-//! `src/world/ketch/ketchAtmos.js` and `ketchShip.js`'s look numbers: the ketch's light by the hour. Night, day and
+//! `src/world/ketch/ketchAtmos.js` and `src/world/ketch/ketchShip.js`'s look numbers: the ketch's light by the hour. Night, day and
 //! the two turns (dawn and dusk, each blended in over its own hours), below decks and in the cabin: the ambient and the
 //! three-way ambient (sky, equator, ground), the sun's colour, share and direction, the night's key light, the fog,
 //! the lamps' strength, the grade and the classic look's scales.
 //!
-//! The world clock (worldClock.js dayFraction, daylightScale) is the hosts' (dfo-hosts clock.rs): it comes in as a
+//! The world clock (src/world/worldClock.js dayFraction, daylightScale) is the hosts' (dfo-hosts clock.rs): it comes in as a
 //! `Clock`. The ship's location and block records (ketchShipLocation, ketchShipBlock) are the dungeon loader's, not
 //! drawing, and are not here.
 
@@ -163,7 +163,7 @@ pub enum Zone {
     Cabin,
 }
 
-/// The world clock the light reads (worldClock.js): the day's fraction at a minute (0 at dawn, 1 at dusk) and the
+/// The world clock the light reads (src/world/worldClock.js): the day's fraction at a minute (0 at dawn, 1 at dusk) and the
 /// daylight's scale.
 pub trait Clock {
     fn day_fraction(&self, minute: f64) -> f64;

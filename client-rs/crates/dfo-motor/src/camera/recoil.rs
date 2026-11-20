@@ -1,4 +1,4 @@
-//! cameraRecoiler.js: DFU's CameraRecoiler. A hit worth more than 2% of health sways the look about a random axis,
+//! src/player/cameraRecoiler.js: DFU's CameraRecoiler. A hit worth more than 2% of health sways the look about a random axis,
 //! dying out over a few turns; the sway is a per-frame offset on the look, never an accumulation.
 
 use super::{Look, DEG};

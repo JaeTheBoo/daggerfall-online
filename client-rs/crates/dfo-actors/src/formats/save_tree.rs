@@ -3,7 +3,7 @@
 //! ids are counted and dropped. Every read past the file's end is an error, where the JS's DataView throws.
 //!
 //! Departure: character (0x03) and spell (0x09) records keep their bytes unparsed; their readers are
-//! `characterRecord.js` and `spellsStd.js`, outside this module.
+//! `src/formats/characterRecord.js` and `src/formats/spellsStd.js`, outside this module.
 
 use super::save_vars::{read_cstring_scan, Le};
 use serde::Serialize;
@@ -14,7 +14,7 @@ pub const SAVE_TREE_HEADER_LENGTH: usize = 19;
 pub const SAVE_TREE_VERSION: i32 = 0x126;
 pub const RECORD_ROOT_LENGTH: usize = 71;
 pub const LIGHT_DATA_LENGTH_MULTIPLIER: usize = 39;
-/// `BUILDING_DATA_SIZE` (blocksFile.js).
+/// `BUILDING_DATA_SIZE` (src/formats/blocksFile.js).
 pub const BUILDING_DATA_SIZE: usize = 26;
 
 /// Record types the reader parses (`RECORD_TYPES`).
@@ -66,7 +66,7 @@ pub struct SaveTreeHeader {
     pub environment: u8,
 }
 
-/// `readBuildingData` (blocksFile.js): one 26-byte BuildingData record.
+/// `readBuildingData` (src/formats/blocksFile.js): one 26-byte BuildingData record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BuildingData {

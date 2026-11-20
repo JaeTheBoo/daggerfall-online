@@ -1,4 +1,4 @@
-//! The chain (`net/chainLaw.js`): a station plans the refining a craft needs. A recipe whose inputs the Stores and the
+//! The chain (`src/net/chainLaw.js`): a station plans the refining a craft needs. A recipe whose inputs the Stores and the
 //! bag lack is offered where the works that make them can be planned from what is held, and the craft runs them first,
 //! each the account service's own work. The page plans and words it; the service does each work.
 

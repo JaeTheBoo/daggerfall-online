@@ -3,7 +3,7 @@
 //! choices, the hours prompt, the illegal-rest confirm, a refusal, the resting readout, the act's channel, the camp's
 //! wait, and the wake-up.
 //!
-//! The law stays RestSession's and restAct.js's (the app runs them and says which card stands); every press goes out
+//! The law stays RestSession's and src/systems/rest/restAct.js's (the app runs them and says which card stands); every press goes out
 //! as a request. Under plain Enhanced the resting card's vitals are one line; under Plus they are three readouts
 //! (the JS's `isEnhancedPlus()` arm).
 

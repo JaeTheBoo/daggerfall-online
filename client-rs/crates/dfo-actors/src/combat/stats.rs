@@ -1,14 +1,14 @@
 //! The stats card's own rules (`src/combat/combatStats.js`): the reference foes, the critical roll as each combat
 //! core plays it, the exact expectation of a swing's hit roll over the struck-part table, and the card's signs.
 //!
-//! `computeCombatStats` itself composes the combat formulas (formulas.js, pcaao.js, the blow modifiers), which
-//! `dfo_combat::damage` holds; it belongs beside them, so this module ports only what combatStats.js adds.
+//! `computeCombatStats` itself composes the combat formulas (src/combat/formulas.js, src/combat/pcaao.js, the blow modifiers), which
+//! `dfo_combat::damage` holds; it belongs beside them, so this module ports only what src/combat/combatStats.js adds.
 
 use crate::shared::jsmath;
 
-/// `STRUCK_BODY_PARTS` (formulas.js): the classic core's part table.
+/// `STRUCK_BODY_PARTS` (src/combat/formulas.js): the classic core's part table.
 pub const STRUCK_BODY_PARTS: [usize; 20] = [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6];
-/// `PCAAO_BODY_PARTS` (pcaao.js): the overhaul's.
+/// `PCAAO_BODY_PARTS` (src/combat/pcaao.js): the overhaul's.
 pub const PCAAO_BODY_PARTS: [usize; 20] = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6];
 
 /// A reference foe: its id and armour (`None` = a class foe in mail).
@@ -36,7 +36,7 @@ pub const SWING_LIST: [(&str, &str); 5] = [
     ("StrikeDown", "Overhead"),
 ];
 
-/// `skillsLevel(level)` (enemyEntity.js): a foe's flat skill, 5 x level + 30, at most 100.
+/// `skillsLevel(level)` (src/characters/enemy/enemyEntity.js): a foe's flat skill, 5 x level + 30, at most 100.
 pub fn skills_level(level: f64) -> f64 {
     let s = level * 5.0 + 30.0;
     if s > 100.0 {
@@ -136,7 +136,7 @@ pub fn signed(n: f64) -> String {
     }
 }
 
-/// The card's hit lines for agility, speed and luck (strength, endurance and willpower read formulas.js).
+/// The card's hit lines for agility, speed and luck (strength, endurance and willpower read src/combat/formulas.js).
 pub fn attribute_hit_effects(agility: f64, speed: f64, luck: f64, overhaul: bool) -> [String; 3] {
     let ag = if overhaul { ((agility - 50.0) / 4.0).trunc() } else { ((agility - 50.0) / 10.0).trunc() };
     [

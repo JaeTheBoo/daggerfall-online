@@ -1,4 +1,4 @@
-//! Worth and condition (`src/systems/item/itemTemplates.js`, `foundMark.js`): an item's base value, its condition
+//! Worth and condition (`src/systems/item/itemTemplates.js`, `src/systems/item/foundMark.js`): an item's base value, its condition
 //! as a share and a percentage, a fresh mint's condition and the mend order.
 
 use std::cmp::Ordering;

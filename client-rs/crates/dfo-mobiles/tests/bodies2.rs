@@ -1,5 +1,5 @@
 //! The carry's arms and the body solve match the JS (conformance/assets/bodies2.mjs): src/characters/bodyMotion/carry.js
-//! over scripted inputs, and bodyKit.js bodyOf, bodySolve.js and carry.js carryHands posed on retail's vendored
+//! over scripted inputs, and src/characters/bodyMotion/bodyKit.js bodyOf, src/characters/bodyMotion/bodySolve.js and src/characters/bodyMotion/carry.js carryHands posed on retail's vendored
 //! skeleton. acos, cos and sin come from the platform (V8 may round one ulp apart) and rotations are f32, so numbers are
 //! compared within a tolerance far below what a screen shows. Without the fixture (`node conformance/run-part.mjs
 //! bodies2` not run) each test passes empty.

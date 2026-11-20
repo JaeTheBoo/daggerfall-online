@@ -77,7 +77,7 @@ impl Node {
     }
 }
 
-/// `quat.js quatToMat4` scaled and placed (`mat4FromQuatPosScale`): each rotation element made in f64 and stored as an
+/// `src/world/quat.js quatToMat4` scaled and placed (`mat4FromQuatPosScale`): each rotation element made in f64 and stored as an
 /// f32, then that f32 times the scale stored again.
 pub fn mat4_from_quat_pos_scale(q: Quat, p: V3, s: V3) -> Mat4 {
     let [x, y, z, w] = q;
@@ -102,7 +102,7 @@ pub fn mat4_from_quat_pos_scale(q: Quat, p: V3, s: V3) -> Mat4 {
     m
 }
 
-/// `quat.js mat4FromQuatPos`: the rotation and the place, no scale.
+/// `src/world/quat.js mat4FromQuatPos`: the rotation and the place, no scale.
 pub fn mat4_from_quat_pos(q: Quat, p: V3) -> Mat4 {
     mat4_from_quat_pos_scale(q, p, [1.0; 3])
 }
@@ -514,7 +514,7 @@ impl PrefabTree {
     }
 }
 
-/// `prefabColliders.js invertAffine`: the inverse of an affine column-major matrix in f64, None when singular.
+/// `src/world/prefabColliders.js invertAffine`: the inverse of an affine column-major matrix in f64, None when singular.
 pub fn invert_affine(m: &Mat4) -> Option<[f64; 16]> {
     let m = m.map(|v| v as f64);
     let (a00, a10, a20, a01, a11, a21, a02, a12, a22) = (m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]);
@@ -548,7 +548,7 @@ pub fn invert_affine(m: &Mat4) -> Option<[f64; 16]> {
     ])
 }
 
-/// `mat4.js multiply(a, b)` over operands already in f64 (an inverse is a plain array in the JS), stored as f32.
+/// `src/world/mat4.js multiply(a, b)` over operands already in f64 (an inverse is a plain array in the JS), stored as f32.
 pub fn multiply64(a: &[f64; 16], b: &[f64; 16]) -> Mat4 {
     let mut r = [0f32; 16];
     for col in 0..4 {
@@ -563,7 +563,7 @@ pub fn multiply64(a: &[f64; 16], b: &[f64; 16]) -> Mat4 {
     r
 }
 
-/// `quat.js quatAngleAxis(deg, axis)`: the axis normalised (a zero axis turns about nothing), V8's fdlibm sin and cos.
+/// `src/world/quat.js quatAngleAxis(deg, axis)`: the axis normalised (a zero axis turns about nothing), V8's fdlibm sin and cos.
 pub fn quat_angle_axis(deg: f64, axis: V3) -> Quat {
     let l = hypot(&axis);
     let a = if l > 0.0 { [axis[0] / l, axis[1] / l, axis[2] / l] } else { [0.0; 3] };

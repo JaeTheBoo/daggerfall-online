@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use crate::js::{to_number, to_uint32};
 
-/// `regionConditions.js REGION_FLAGS`, by name.
+/// `src/systems/region/regionConditions.js REGION_FLAGS`, by name.
 pub const REGION_FLAGS: [(&str, usize); 30] = [
     ("WarBeginning", 0),
     ("WarOngoing", 1),
@@ -77,26 +77,26 @@ pub mod flag {
     pub const PRICES_LOW: usize = 20;
 }
 
-/// `regionConditions.js FLAGS_TO_FLAGS2`: each flag's group.
+/// `src/systems/region/regionConditions.js FLAGS_TO_FLAGS2`: each flag's group.
 pub const FLAGS_TO_FLAGS2: [usize; 30] =
     [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 6, 7, 8, 9, 3, 3, 3, 3, 10, 4, 4, 11, 12, 13, 5, 5, 0, 0, 0, 0];
-/// `regionConditions.js VALUES_WIDTH`.
+/// `src/systems/region/regionConditions.js VALUES_WIDTH`.
 pub const VALUES_WIDTH: usize = 29;
-/// `regionConditions.js FLAGS_WIDTH`.
+/// `src/systems/region/regionConditions.js FLAGS_WIDTH`.
 pub const FLAGS_WIDTH: usize = 29;
-/// `regionConditions.js FLAGS2_WIDTH`.
+/// `src/systems/region/regionConditions.js FLAGS2_WIDTH`.
 pub const FLAGS2_WIDTH: usize = 14;
-/// `regionConditions.js CONDITION_VALUE_MIN`.
+/// `src/systems/region/regionConditions.js CONDITION_VALUE_MIN`.
 pub const CONDITION_VALUE_MIN: [f64; 26] = [
     5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 1.0, 10.0, 10.0, 1.0, 1.0, 1.0, 1.0, 10.0, 10.0, 10.0, 1.0,
     1.0, 1.0, 5.0, 1.0,
 ];
-/// `regionConditions.js CONDITION_VALUE_MAX`.
+/// `src/systems/region/regionConditions.js CONDITION_VALUE_MAX`.
 pub const CONDITION_VALUE_MAX: [f64; 26] = [
     10.0, 10.0, 10.0, 10.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 10.0, 10.0, 100.0, 20.0, 20.0, 1.0, 1.0, 1.0, 100.0,
     20.0, 20.0, 1.0, 1.0, 1.0, 30.0, 1.0,
 ];
-/// `regionConditions.js REGION_COUNT`: every region of Tamriel (`REGION_NAMES.length`).
+/// `src/systems/region/regionConditions.js REGION_COUNT`: every region of Tamriel (`REGION_NAMES.length`).
 pub const REGION_COUNT: usize = dfo_assets::maps::REGION_NAMES.len();
 
 /// One region's condition record.
@@ -148,7 +148,7 @@ fn set_flag(v: &mut Vec<bool>, i: usize, on: bool) {
     v[i] = on;
 }
 
-/// `regionConditions.js createRegionConditions`.
+/// `src/systems/region/regionConditions.js createRegionConditions`.
 pub fn create_region_conditions(count: usize) -> RegionStore {
     vec![RegionRecord::default(); count]
 }
@@ -161,7 +161,7 @@ fn region_at(store: &mut [RegionRecord], region: f64) -> Option<&mut RegionRecor
     }
 }
 
-/// `regionConditions.js turnOnConditionFlag`: the group cleared if lit, a fresh duration rolled (always), the flag and
+/// `src/systems/region/regionConditions.js turnOnConditionFlag`: the group cleared if lit, a fresh duration rolled (always), the flag and
 /// its group lit. `rolls` is the uniform draw.
 pub fn turn_on_condition_flag(store: &mut [RegionRecord], region: f64, flag: usize, rolls: &mut dyn FnMut() -> f64) {
     let Some(r) = region_at(store, region) else { return };
@@ -183,24 +183,24 @@ pub fn turn_on_condition_flag(store: &mut [RegionRecord], region: f64, flag: usi
     set_flag(&mut r.flags2, group, true);
 }
 
-/// `regionConditions.js turnOffConditionFlag`: the flag off and its whole group unlit.
+/// `src/systems/region/regionConditions.js turnOffConditionFlag`: the flag off and its whole group unlit.
 pub fn turn_off_condition_flag(store: &mut [RegionRecord], region: f64, flag: usize) {
     let Some(r) = region_at(store, region) else { return };
     set_flag(&mut r.flags, flag, false);
     set_flag(&mut r.flags2, FLAGS_TO_FLAGS2.get(flag).copied().unwrap_or(0), false);
 }
 
-/// `regionConditions.js conditionFlag`.
+/// `src/systems/region/regionConditions.js conditionFlag`.
 pub fn condition_flag(store: &[RegionRecord], region: f64, flag: usize) -> bool {
     get(store, region).is_some_and(|r| r.flags.get(flag).copied().unwrap_or(false))
 }
 
-/// `regionConditions.js conditionValue`.
+/// `src/systems/region/regionConditions.js conditionValue`.
 pub fn condition_value(store: &[RegionRecord], region: f64, flag: usize) -> u8 {
     get(store, region).and_then(|r| r.values.get(flag).copied()).unwrap_or(0)
 }
 
-/// `regionConditions.js conditionGroupFlag`.
+/// `src/systems/region/regionConditions.js conditionGroupFlag`.
 pub fn condition_group_flag(store: &[RegionRecord], region: f64, group: usize) -> bool {
     get(store, region).is_some_and(|r| r.flags2.get(group).copied().unwrap_or(false))
 }
@@ -213,7 +213,7 @@ fn get(store: &[RegionRecord], region: f64) -> Option<&RegionRecord> {
     }
 }
 
-/// `regionConditions.js resetWarDataForRegion`: a Province with a real region has its war cleared.
+/// `src/systems/region/regionConditions.js resetWarDataForRegion`: a Province with a real region has its war cleared.
 pub fn reset_war_data_for_region(store: &mut [RegionRecord], region: f64, faction_type: i64, province_type: i64) {
     if region == -1.0 || faction_type != province_type {
         return;
@@ -226,7 +226,7 @@ pub fn reset_war_data_for_region(store: &mut [RegionRecord], region: f64, factio
     r.values[flag::WAR_ONGOING] = 0;
 }
 
-/// `regionConditions.js snapshotRegionConditions`: the save's halves.
+/// `src/systems/region/regionConditions.js snapshotRegionConditions`: the save's halves.
 pub fn snapshot_region_conditions(store: &[RegionRecord]) -> Value {
     let bits = |v: &[bool]| v.iter().map(|b| if *b { '1' } else { '0' }).collect::<String>();
     Value::Array(
@@ -274,7 +274,7 @@ fn or_zero(v: Option<&Value>) -> Value {
     }
 }
 
-/// `regionConditions.js restoreRegionConditions`: a store from a save (a pre-S42 save, or a short one, padded blank).
+/// `src/systems/region/regionConditions.js restoreRegionConditions`: a store from a save (a pre-S42 save, or a short one, padded blank).
 pub fn restore_region_conditions(snap: &Value, count: usize) -> RegionStore {
     let mut store = create_region_conditions(count);
     let Some(snap) = snap.as_array() else { return store };

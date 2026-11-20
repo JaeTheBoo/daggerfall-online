@@ -228,7 +228,7 @@ fn offer_id_ok(s: &str) -> bool {
     digits(a) && digits(b)
 }
 
-/// What a character bought, and the day it bought it (sigilBroker.js's `_bought`, made explicit).
+/// What a character bought, and the day it bought it (src/systems/sigil/sigilBroker.js's `_bought`, made explicit).
 #[derive(Debug, Clone, PartialEq)]
 pub struct BrokerBought {
     pub day: f64,

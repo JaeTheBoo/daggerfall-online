@@ -1,4 +1,4 @@
-//! item/knownItemsOnly.js: a save from a newer realm loses the pieces whose template this build does not have.
+//! src/systems/item/knownItemsOnly.js: a save from a newer realm loses the pieces whose template this build does not have.
 //!
 //! Full paths of the JS this module ports: `src/systems/item/knownItemsOnly.js`.
 
@@ -6,7 +6,7 @@ use dfo_items::templates::TemplateBook;
 use dfo_realm::save::{saved_item_lists, ListKind};
 use serde_json::Value;
 
-/// The Roleplay & Realism: Items rows, known whether registered or not (rriItems.js RRI_TEMPLATES).
+/// The Roleplay & Realism: Items rows, known whether registered or not (src/systems/roleplayRealismItems/rriItems.js RRI_TEMPLATES).
 pub const RRI_INDEXES: [f64; 14] =
     [513.0, 514.0, 515.0, 516.0, 517.0, 518.0, 519.0, 520.0, 521.0, 522.0, 523.0, 524.0, 525.0, 526.0];
 

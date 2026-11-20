@@ -1,4 +1,4 @@
-//! infection.js against the JS: conformance/fixtures/rulesf/d_infection.json.
+//! src/systems/infection.js against the JS: conformance/fixtures/rulesf/d_infection.json.
 
 mod common;
 

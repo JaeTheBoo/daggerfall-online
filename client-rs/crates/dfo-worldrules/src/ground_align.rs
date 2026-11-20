@@ -1,4 +1,4 @@
-//! world/groundAlign.js: GameObjectHelper's two ground aligns. The caller casts the ray down from 0.2 above the
+//! src/world/groundAlign.js: GameObjectHelper's two ground aligns. The caller casts the ray down from 0.2 above the
 //! centre and hands in its distance (`None` for no hit); these answer the new centre height.
 
 /// AlignBillboardToGround: on a hit within `distance` (default 2), the hit plus 0.52 of the billboard's height.

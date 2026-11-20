@@ -1,8 +1,8 @@
 //! The law's acts as the home answers them (`src/systems/lawActs.js`): the realm's refusal and whether the home
 //! wrote an act's words, its seat and the seed the court's rolls are drawn on.
 //!
-//! The rules themselves (`lawFine`, `lawPenance`, `lawPardon`) read and write the standing book (standing.js) and
-//! the purse (court.js); they are not ported here.
+//! The rules themselves (`lawFine`, `lawPenance`, `lawPardon`) read and write the standing book (src/systems/standing.js) and
+//! the purse (src/systems/court.js); they are not ported here.
 
 use serde_json::Value;
 
@@ -11,7 +11,7 @@ pub fn law_refused_text() -> String {
     crate::js::t("The realm refused this change. Try again later.", &[])
 }
 
-/// `sessionSeed(v)` (net/realm/actKinds.js): 64 lowercase hex digits.
+/// `sessionSeed(v)` (src/net/realm/actKinds.js): 64 lowercase hex digits.
 pub fn session_seed(v: &Value) -> bool {
     v.as_str().is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }

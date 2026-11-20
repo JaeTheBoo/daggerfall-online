@@ -1,5 +1,5 @@
 //! The tumblers: what a lock is made of and how hard each part is (`src/systems/lockpick/lockpickLaw.js`), and the
-//! machine the lock's window feeds a frame at a time (`lockpickAct.js`). The lockpick item is [`item`]; the rule parts
+//! machine the lock's window feeds a frame at a time (`src/systems/lockpick/lockpickAct.js`). The lockpick item is [`item`]; the rule parts
 //! of the host and the action graph's lockpicking are [`host`].
 //!
 //! DFU rolls the lock's chance once; here that chance is the lock's tolerance: how long the binding pin hangs at the
@@ -50,7 +50,7 @@ pub const LOCKPICK_ACT: ActNumbers = ActNumbers {
     sense_skill: 50.0,
 };
 
-/// The professions' four Agility bands (`professionLaw.js` ACT_BANDS), the acts' own.
+/// The professions' four Agility bands (`src/net/professionLaw.js` ACT_BANDS), the acts' own.
 pub const ACT_BANDS: [f64; 4] = [0.85, 1.0, 1.15, 1.3];
 
 /// `Number(x) || 0`.

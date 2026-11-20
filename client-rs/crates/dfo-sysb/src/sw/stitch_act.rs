@@ -1,7 +1,7 @@
 //! The stitch, Outfitting's act at the loom (src/systems/stitchAct.js): eight presses on a beat. The act is the
 //! client's; its report moves the service's roll by one quality step at most (the service reads `clean`).
 
-/// recipeLaw.js `STITCH_ACT`: eight stitches, a beat every 0.75 s, a band 0.2 wide, 0.25 s between stitches.
+/// src/net/recipeLaw.js `STITCH_ACT`: eight stitches, a beat every 0.75 s, a band 0.2 wide, 0.25 s between stitches.
 pub const STITCHES: usize = 8;
 /// The beat's period in seconds.
 pub const BEAT_S: f64 = 0.75;
@@ -12,12 +12,12 @@ pub const GAP_S: f64 = 0.25;
 /// The most a press is judged past the act's last frame (`PRESS_LEAD_MAX_S`).
 pub const PRESS_LEAD_MAX_S: f64 = 0.1;
 
-/// recipeLaw.js `beatAt(t)`: where the beat stands at `t` seconds, 0 to 1.
+/// src/net/recipeLaw.js `beatAt(t)`: where the beat stands at `t` seconds, 0 to 1.
 pub fn beat_at(t: f64) -> f64 {
     ((t / BEAT_S) % 1.0 + 1.0) % 1.0
 }
 
-/// recipeLaw.js `onBeat(u, w)`.
+/// src/net/recipeLaw.js `onBeat(u, w)`.
 pub fn on_beat(u: f64, w: f64) -> bool {
     u <= w / 2.0 || u >= 1.0 - w / 2.0
 }

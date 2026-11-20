@@ -1,6 +1,6 @@
-//! The hub's social picture as the windows read it: dfo-society's port of `net/social.js` SocialState fed by the
-//! relay's `onSocial` and `onParty` hooks (world.js's social wiring), and a [`SocialView`] of it each frame for the
-//! friends and party panel (`ui/socialPanel.js`) and the party HUD (`ui/partyPanel.js`).
+//! The hub's social picture as the windows read it: dfo-society's port of `src/net/social.js` SocialState fed by the
+//! relay's `onSocial` and `onParty` hooks (src/scenes/world.js's social wiring), and a [`SocialView`] of it each frame for the
+//! friends and party panel (`src/ui/socialPanel.js`) and the party HUD (`src/ui/partyPanel.js`).
 //!
 //! The hub decides every friendship and seat; the view only words what the hub said. The panel's own reads are kept
 //! as the JS's: `inviteState` (a friend's first tab asked through `actionsFor`), `liveInvites`, `partyPoseText`'s
@@ -16,7 +16,7 @@ use dfo_ui_social::social::{
 use serde_json::Value;
 use std::collections::HashMap;
 
-/// `PARTY_LEAD_RELAY_MIN` (net/wire.js): the first relay that knows `party.lead`.
+/// `PARTY_LEAD_RELAY_MIN` (src/net/wire.js): the first relay that knows `party.lead`.
 pub const PARTY_LEAD_RELAY_MIN: u32 = 164;
 
 /// `relaySupportsPartyLead`: a relay `world<N>` at PARTY_LEAD_RELAY_MIN or past it.
@@ -336,7 +336,7 @@ impl PartyHudState for SocialView {
     }
 }
 
-/// The Letters tab's read of the box (`net/mail.js` MailBox, dfo-economy's port) at `now_ms` on the relay's clock
+/// The Letters tab's read of the box (`src/net/mail.js` MailBox, dfo-economy's port) at `now_ms` on the relay's clock
 /// (`mail.now()`): its state worded as the panel words it (`letterWordText`), each letter's age and whether a reply
 /// can reach its sender (`handleShapeOk`).
 pub fn mail_view(b: &MailBox, now_ms: f64) -> MailView {
@@ -370,7 +370,7 @@ pub fn mail_view(b: &MailBox, now_ms: f64) -> MailView {
             .opened
             .iter()
             .map(|(id, l)| {
-                // shortcut: the sender's title key is not worded (playerBadge.js titleBadge's table); add it when the
+                // shortcut: the sender's title key is not worded (src/ui/playerBadge.js titleBadge's table); add it when the
                 // titles' words are ported
                 (id.clone(), OpenLetter { letter: letter(&l.head), title: None, body: l.body.clone() })
             })

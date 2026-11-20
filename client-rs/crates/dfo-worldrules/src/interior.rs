@@ -1,10 +1,10 @@
-//! world/interior/interiorShared.js and interiorRoomLoot.js: a building's room key, its containers' keys, which pieces
+//! src/world/interior/interiorShared.js and src/world/interior/interiorRoomLoot.js: a building's room key, its containers' keys, which pieces
 //! of the room's word land in the reader's view, and the cupboard law's own small decisions (who judges, whose word is
 //! the room's state, how a long verdict list is cut into words).
 //!
 //! Left out: the wiring bag, the composition and landing of the room's memory, and the cupboard state machine
-//! (`createInteriorRoomLoot`). They are the host's network glue over systems/roomLoot.js, systems/loot/claimLedger.js,
-//! systems/peerWord.js and systems/stolenGoods.js, which this crate does not port.
+//! (`createInteriorRoomLoot`). They are the host's network glue over src/systems/roomLoot.js, src/systems/loot/claimLedger.js,
+//! src/systems/peerWord.js and src/systems/stolenGoods.js, which this crate does not port.
 //!
 //! CLIENT-DECIDES: src/world/interior/interiorRoomLoot.js:120 `isSeat` and :296 `judge`: the room's seat (a client)
 //! judges every cupboard take and put. Server: judge claims itself, or the relay checks verdicts.
@@ -12,7 +12,7 @@
 /// The layout mods whose towns get rooms of their own, by bit (a building key is under 2^19).
 pub const LAYOUT_ROOM_MODS: [&str; 2] = ["beautiful-villages", "beautiful-cities"];
 
-/// The most items a container's word may carry (systems/loot/loot.js LOOT_LIST_MAX).
+/// The most items a container's word may carry (src/systems/loot/loot.js LOOT_LIST_MAX).
 pub const LOOT_LIST_MAX: usize = 64;
 
 /// A building's room key in its town's layout: the building key, with the layout mods serving the town in the high
@@ -116,11 +116,11 @@ pub fn landed_stocked_date(own: Option<f64>, day: f64) -> f64 {
 
 /// How often a minter says its birth again while no seat answers (once every [`ROOM_PUT_RESAY_MS`]).
 pub const BIRTH_SAYS_MAX: f64 = 40.0;
-/// How long a put (and a birth) waits before it is said again (systems/roomLoot.js).
+/// How long a put (and a birth) waits before it is said again (src/systems/roomLoot.js).
 pub const ROOM_PUT_RESAY_MS: f64 = 1500.0;
-/// The most claims in one word (systems/roomLoot.js).
+/// The most claims in one word (src/systems/roomLoot.js).
 pub const ROOM_CLAIMS_MAX: usize = 32;
-/// The most verdicts in one word (systems/roomLoot.js).
+/// The most verdicts in one word (src/systems/roomLoot.js).
 pub const ROOM_ANSWERS_KEPT: usize = 32;
 
 /// How long an honest earlier birth can still reach the seat after its mint: its minter says it again every 1.5 s, 40

@@ -7,7 +7,7 @@ pub const DUNGEON_TIER_TEXT: &[(&str, &str)] =
 /// `DUNGEON_SIZE_TEXT`.
 pub const DUNGEON_SIZE_TEXT: &[(&str, &str)] = &[("small", "Small"), ("medium", "Medium"), ("large", "Large")];
 
-/// The tier of a location's dungeon (dungeonTier.js `dungeonTier`, as dfo-events holds it): `None` with no dungeon.
+/// The tier of a location's dungeon (src/systems/dungeon/dungeonTier.js `dungeonTier`, as dfo-events holds it): `None` with no dungeon.
 pub fn dungeon_tier(has_dungeon: bool, super_tier: bool, elite: bool) -> Option<&'static str> {
     if !has_dungeon {
         return None;

@@ -27,7 +27,7 @@ pub struct SpellEffect {
     pub magnitude_per_level: f64,
 }
 
-/// The record fields past `type` and `subType`, in the wire's order (gsWire.js SPELL_EFFECT_KEYS).
+/// The record fields past `type` and `subType`, in the wire's order (src/net/gsWire.js SPELL_EFFECT_KEYS).
 pub const SETTING_KEYS: [&str; 11] = [
     "durationBase",
     "durationMod",
@@ -43,7 +43,7 @@ pub const SETTING_KEYS: [&str; 11] = [
 ];
 
 impl SpellEffect {
-    /// An empty slot: type and subtype -1, every setting 0 (spellMaker.js emptyEffect).
+    /// An empty slot: type and subtype -1, every setting 0 (src/systems/spell/spellMaker.js emptyEffect).
     pub fn empty() -> SpellEffect {
         SpellEffect { kind: -1.0, sub_type: -1.0, ..SpellEffect::default() }
     }
@@ -114,7 +114,7 @@ pub struct SpellRecord {
     /// A mod's index that is no number (a string, null, an object), kept raw as the JS keeps it; `index` is then NaN.
     #[serde(skip)]
     pub index_raw: Option<Value>,
-    /// The arcane path a signature spell carries (arcanePaths.js isSignatureSpell).
+    /// The arcane path a signature spell carries (src/systems/arcanePaths.js isSignatureSpell).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub path: Option<String>,
     /// A spell the maker made.
@@ -173,7 +173,7 @@ pub struct MagicItemEnchantment {
     pub param: i8,
 }
 
-/// A MAGIC.DEF record (magicDef.js readMagicDef): a regular magic item or an artifact.
+/// A MAGIC.DEF record (src/formats/magicDef.js readMagicDef): a regular magic item or an artifact.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MagicItem {
     /// The record's byte offset in the file (the source's stream position).
@@ -191,7 +191,7 @@ pub struct MagicItem {
 
 /// The game's spell files, read by dfo-assets and handed in by the app.
 pub trait SpellFiles {
-    /// SPELLS.STD's records in file order, with the reader's Free Action fix applied (spellsStd.js readSpellsStd).
+    /// SPELLS.STD's records in file order, with the reader's Free Action fix applied (src/formats/spellsStd.js readSpellsStd).
     fn spells_std(&self) -> Vec<SpellRecord>;
     /// MAGIC.DEF's records in file order.
     fn magic_def(&self) -> Vec<MagicItem> {
@@ -229,7 +229,7 @@ fn integer(v: Option<&Value>) -> Option<f64> {
     v.and_then(Value::as_f64).filter(|x| x.is_finite() && x.fract() == 0.0)
 }
 
-/// standardSpells.js effectOf: each field a whole number from the item, else 0.
+/// src/systems/spell/standardSpells.js effectOf: each field a whole number from the item, else 0.
 fn effect_of(item: &Value) -> SpellEffect {
     let mut e = SpellEffect {
         kind: integer(item.get("type")).unwrap_or(0.0),

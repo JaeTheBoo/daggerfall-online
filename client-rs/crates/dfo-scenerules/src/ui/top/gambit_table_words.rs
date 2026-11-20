@@ -4,7 +4,7 @@
 //!
 //! A unit is named by the host's own lookup (the JS's getLocalizedEnemyName: a pack's name for the creature, else the
 //! law's), so every word that names a unit takes that lookup as [`Names`]. A king is "{name}, King of {crown}" off the
-//! Bay deck's crowns (render/cardFaces.js SUIT_CROWNS, each crown's King).
+//! Bay deck's crowns (src/render/cardFaces.js SUIT_CROWNS, each crown's King).
 
 use serde::Serialize;
 use serde_json::{json, Value};

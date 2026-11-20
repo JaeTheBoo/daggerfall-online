@@ -188,7 +188,7 @@ impl DuelFrame {
     }
 }
 
-/// A peer's duel frame, projected by the wire (net/wire.js validDuelData) and addressed to me.
+/// A peer's duel frame, projected by the wire (src/net/wire.js validDuelData) and addressed to me.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct DuelIn {
     /// Its kind.
@@ -206,7 +206,7 @@ pub struct DuelIn {
 /// One fighter's vitality as the referee says it: `[id, hp, max]`.
 pub type DuelVital = (String, i64, i64);
 
-/// The referee's word on my duel (`dref`, projected by net/wire.js validDuelRefOut).
+/// The referee's word on my duel (`dref`, projected by src/net/wire.js validDuelRefOut).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct DuelRefIn {
     /// bout, hp, end or no.

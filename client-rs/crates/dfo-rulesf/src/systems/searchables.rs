@@ -12,7 +12,7 @@
 use dfo_motor::jsmath;
 use serde_json::{json, Value};
 
-/// activate.js `DOOR_ACTIVATION_DISTANCE` (128 classic units) and `RAY_DISTANCE` (3072), in metres.
+/// src/player/activate.js `DOOR_ACTIVATION_DISTANCE` (128 classic units) and `RAY_DISTANCE` (3072), in metres.
 const DOOR_ACTIVATION_DISTANCE: f64 = 128.0 * 0.025;
 const RAY_DISTANCE: f64 = 3072.0 * 0.025;
 /// `SEARCH_REACH`: half a door's reach, from the body.
@@ -250,7 +250,7 @@ pub const SEARCH_UNDEAD: [(i64, f64); 9] =
 pub const SEARCH_UNDEAD_LEVEL_SLACK: f64 = 3.0;
 /// `SEARCH_UNDEAD_FLOOR_LEVEL`.
 pub const SEARCH_UNDEAD_FLOOR_LEVEL: f64 = 11.0;
-/// dungeonEnemies.js `WATER_SPECIES`: Slaughterfish, Dreugh, Lamia.
+/// src/characters/dungeonEnemies.js `WATER_SPECIES`: Slaughterfish, Dreugh, Lamia.
 const WATER_SPECIES: [i64; 3] = [11, 41, 42];
 
 fn pick_index(len: usize, r: f64) -> usize {
@@ -291,7 +291,7 @@ pub const SEARCH_FOES_PER_PLAYER: f64 = 2.0;
 pub const SEARCH_FOE_SPACING: f64 = 0.9;
 pub const SEARCH_DOOR_REACH_M: f64 = 30.0;
 
-/// `rollSearchElite(rolls)`: the die drawn first, then where elites stand (`elites_allowed`, eliteFoes.js
+/// `rollSearchElite(rolls)`: the die drawn first, then where elites stand (`elites_allowed`, src/systems/eliteFoes.js
 /// elitesAllowed) and the searcher's Renown (`renown_open`, eliteRenownOpen), as the host answers them.
 pub fn roll_search_elite(rolls: &mut dyn FnMut() -> f64, elites_allowed: bool, renown_open: bool) -> bool {
     rolls() < SEARCH_ELITE_CHANCE && elites_allowed && renown_open
@@ -306,7 +306,7 @@ pub const SEARCH_GOLD_PER_LEVEL: [f64; 2] = [6.0, 18.0];
 /// The host's minter: `(good, level, rolls)` to a piece, or none when the good mints nothing.
 pub type SearchMint<'a> = dyn FnMut(&str, f64, &mut dyn FnMut() -> f64) -> Option<Value> + 'a;
 
-/// `rollSearchLoot(kind, level, mint, rolls)`: one to four pieces, the first gold (`gold(amount)` is inventory.js
+/// `rollSearchLoot(kind, level, mint, rolls)`: one to four pieces, the first gold (`gold(amount)` is src/systems/inventory.js
 /// goldStack). Each other piece draws a good of the kind (a chest's for none) and asks `mint(good, level, rolls)`;
 /// a good that mints nothing is drawn again, four tries.
 pub fn roll_search_loot(

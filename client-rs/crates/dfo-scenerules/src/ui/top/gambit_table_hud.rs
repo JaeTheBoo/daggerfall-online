@@ -146,7 +146,7 @@ pub fn info_box(st: &GambitState, info: InfoAsk) -> Option<InfoBox> {
     }
 }
 
-/// `GAMBIT_CURSOR_KEYS`: the arrows and the d-pad (ui/plus/plusPad.js DPAD_CODES) to the arrow each steps.
+/// `GAMBIT_CURSOR_KEYS`: the arrows and the d-pad (src/ui/plus/plusPad.js DPAD_CODES) to the arrow each steps.
 pub const GAMBIT_CURSOR_KEYS: [(&str, &str); 8] = [
     ("ArrowLeft", "ArrowLeft"),
     ("ArrowRight", "ArrowRight"),

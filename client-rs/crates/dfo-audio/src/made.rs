@@ -1,5 +1,5 @@
 //! The port's made sounds' shared parts: the seeded die (`src/systems/soundscape/bedDsp.js` mulberry32, the same
-//! generator as `wind/wind.js` seededRng and `arena/arenaLadder.js`), the cookbook's second-order section, and the
+//! generator as `src/systems/wind/wind.js` seededRng and `src/systems/arena/arenaLadder.js`), the cookbook's second-order section, and the
 //! crowd's mixer, noise, one-pole filters and levelling (`src/systems/arena/arenaSound.js`).
 //!
 //! Buffers are `f32` as the JS's Float32Arrays are; the arithmetic is `f64` as the JS's numbers are.
@@ -9,7 +9,7 @@
 
 use std::f64::consts::PI;
 
-/// mulberry32: a small seeded generator, [0, 1) (bedDsp.js mulberry32).
+/// mulberry32: a small seeded generator, [0, 1) (src/systems/soundscape/bedDsp.js mulberry32).
 #[derive(Clone, Debug)]
 pub struct Mulberry32(u32);
 
@@ -54,7 +54,7 @@ pub enum Section {
     Highpass,
 }
 
-/// bedDsp.js section: the audio EQ cookbook's band-pass (0 dB peak), low-pass or high-pass, a0 divided out:
+/// src/systems/soundscape/bedDsp.js section: the audio EQ cookbook's band-pass (0 dB peak), low-pass or high-pass, a0 divided out:
 /// [b0, b1, b2, a1, a2].
 pub fn section(kind: Section, f0: f64, q: f64, fs: f64) -> [f64; 5] {
     let w0 = 2.0 * PI * f0 / fs;
@@ -69,7 +69,7 @@ pub fn section(kind: Section, f0: f64, q: f64, fs: f64) -> [f64; 5] {
     [b[0] / a0, b[1] / a0, b[2] / a0, (-2.0 * cos) / a0, (1.0 - alpha) / a0]
 }
 
-/// arenaSound.js addVoice's options.
+/// src/systems/arena/arenaSound.js addVoice's options.
 #[derive(Clone, Copy)]
 pub struct VoiceOpts<'a> {
     pub ratio: f64,
@@ -97,7 +97,7 @@ impl Default for VoiceOpts<'_> {
     }
 }
 
-/// arenaSound.js addVoice: `src` (at `src_rate`) resampled by `ratio` into `out` (at `rate`) from `offset` s, wrapping
+/// src/systems/arena/arenaSound.js addVoice: `src` (at `src_rate`) resampled by `ratio` into `out` (at `rate`) from `offset` s, wrapping
 /// round it when `wrap`, at `gain`, cut to `take` s with its fades.
 pub fn add_voice(out: &mut [f32], rate: f64, src: Option<&[f32]>, src_rate: f64, o: VoiceOpts) {
     let Some(src) = src.filter(|s| !s.is_empty()) else { return };
@@ -132,12 +132,12 @@ pub fn add_voice(out: &mut [f32], rate: f64, src: Option<&[f32]>, src_rate: f64,
     }
 }
 
-/// arenaSound.js noise: white noise from the die.
+/// src/systems/arena/arenaSound.js noise: white noise from the die.
 pub fn noise(n: usize, rng: &mut Mulberry32) -> Vec<f32> {
     (0..n).map(|_| (rng.next_f64() * 2.0 - 1.0) as f32).collect()
 }
 
-/// arenaSound.js lowpass: a one-pole low-pass at `hz`, in place.
+/// src/systems/arena/arenaSound.js lowpass: a one-pole low-pass at `hz`, in place.
 pub fn lowpass(x: &mut [f32], rate: f64, hz: f64) {
     let a = 1.0 - (-hz * 2.0 * PI / rate).exp();
     let mut y = 0.0f64;
@@ -147,7 +147,7 @@ pub fn lowpass(x: &mut [f32], rate: f64, hz: f64) {
     }
 }
 
-/// arenaSound.js lowpassLoop: the low-pass run on from the state the loop's end leaves, so the seam has no step.
+/// src/systems/arena/arenaSound.js lowpassLoop: the low-pass run on from the state the loop's end leaves, so the seam has no step.
 pub fn lowpass_loop(x: &mut [f32], rate: f64, hz: f64) {
     let a = 1.0 - (-hz * 2.0 * PI / rate).exp();
     let mut y = 0.0f64;
@@ -160,7 +160,7 @@ pub fn lowpass_loop(x: &mut [f32], rate: f64, hz: f64) {
     }
 }
 
-/// arenaSound.js highpass: a one-pole high-pass at `hz`, in place.
+/// src/systems/arena/arenaSound.js highpass: a one-pole high-pass at `hz`, in place.
 pub fn highpass(x: &mut [f32], rate: f64, hz: f64) {
     let a = (-hz * 2.0 * PI / rate).exp();
     let (mut px, mut y) = (0.0f64, 0.0f64);
@@ -171,7 +171,7 @@ pub fn highpass(x: &mut [f32], rate: f64, hz: f64) {
     }
 }
 
-/// arenaSound.js band: noise between `lo` and `hi` Hz.
+/// src/systems/arena/arenaSound.js band: noise between `lo` and `hi` Hz.
 pub fn band(n: usize, rate: f64, rng: &mut Mulberry32, lo: f64, hi: f64) -> Vec<f32> {
     let mut x = noise(n, rng);
     highpass(&mut x, rate, lo);
@@ -179,7 +179,7 @@ pub fn band(n: usize, rate: f64, rng: &mut Mulberry32, lo: f64, hi: f64) -> Vec<
     x
 }
 
-/// arenaSound.js rms.
+/// src/systems/arena/arenaSound.js rms.
 pub fn rms(x: &[f32]) -> f64 {
     if x.is_empty() {
         return 0.0;
@@ -188,7 +188,7 @@ pub fn rms(x: &[f32]) -> f64 {
     (s / x.len() as f64).sqrt()
 }
 
-/// arenaSound.js level: `x` to `target` RMS, its peaks held under 0.98 by a tanh knee over 0.7.
+/// src/systems/arena/arenaSound.js level: `x` to `target` RMS, its peaks held under 0.98 by a tanh knee over 0.7.
 pub fn level(x: &mut [f32], target: f64) {
     let r = rms(x);
     let k = if r > 1e-9 { target / r } else { 0.0 };
@@ -198,7 +198,7 @@ pub fn level(x: &mut [f32], target: f64) {
     }
 }
 
-/// arenaSound.js swell: up over `a` (a share of the whole), held, down over `r`.
+/// src/systems/arena/arenaSound.js swell: up over `a` (a share of the whole), held, down over `r`.
 pub fn swell(a: f64, r: f64) -> impl Fn(f64) -> f64 {
     move |t| {
         if t < a {

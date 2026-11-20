@@ -1,33 +1,33 @@
-//! `regionClockLaw.js`: the regions' clock and their prosperity. A tick is a UTC day; the account service keeps the
+//! `src/net/regionClockLaw.js`: the regions' clock and their prosperity. A tick is a UTC day; the account service keeps the
 //! state, and the town card reads the region's term.
 
 use crate::js::{is_safe_integer, jsmath, to_int32};
 
-/// `regionClockLaw.js` REGION_CLOCK_REGIONS: regions 0..70.
+/// `src/net/regionClockLaw.js` REGION_CLOCK_REGIONS: regions 0..70.
 pub const REGION_CLOCK_REGIONS: f64 = 71.0;
-/// `regionClockLaw.js` REGION_ACTS_SETTLE_DAYS.
+/// `src/net/regionClockLaw.js` REGION_ACTS_SETTLE_DAYS.
 pub const REGION_ACTS_SETTLE_DAYS: f64 = 3.0;
-/// `regionClockLaw.js` REGION_CLOCK_TURN: the regions the rotation steps a tick.
+/// `src/net/regionClockLaw.js` REGION_CLOCK_TURN: the regions the rotation steps a tick.
 pub const REGION_CLOCK_TURN: f64 = 2.0;
-/// `regionClockLaw.js` REGION_CLOCK_MAX_LAG.
+/// `src/net/regionClockLaw.js` REGION_CLOCK_MAX_LAG.
 pub const REGION_CLOCK_MAX_LAG: f64 = 36.0;
-/// `regionClockLaw.js` REGION_HALF_DAYS.
+/// `src/net/regionClockLaw.js` REGION_HALF_DAYS.
 pub const REGION_HALF_DAYS: f64 = 4.0;
-/// `regionClockLaw.js` REGION_IMPULSE_MAX.
+/// `src/net/regionClockLaw.js` REGION_IMPULSE_MAX.
 pub const REGION_IMPULSE_MAX: f64 = 2000.0;
-/// `regionClockLaw.js` REGION_PROSPERITY_MAX.
+/// `src/net/regionClockLaw.js` REGION_PROSPERITY_MAX.
 pub const REGION_PROSPERITY_MAX: f64 = 16000.0;
-/// `regionClockLaw.js` REGION_TERM_MAX.
+/// `src/net/regionClockLaw.js` REGION_TERM_MAX.
 pub const REGION_TERM_MAX: f64 = 6.0;
-/// `regionClockLaw.js` REGION_TERM_HALF.
+/// `src/net/regionClockLaw.js` REGION_TERM_HALF.
 pub const REGION_TERM_HALF: f64 = 600.0;
 
-/// `regionClockLaw.js` `regionClockOk(r)`: a region's number.
+/// `src/net/regionClockLaw.js` `regionClockOk(r)`: a region's number.
 pub fn region_clock_ok(r: f64) -> bool {
     is_safe_integer(r) && (0.0..REGION_CLOCK_REGIONS).contains(&r)
 }
 
-/// `regionClockLaw.js` `regionClockDue(resident, cursor)`: the regions a tick steps, ascending, and the cursor after.
+/// `src/net/regionClockLaw.js` `regionClockDue(resident, cursor)`: the regions a tick steps, ascending, and the cursor after.
 pub fn region_clock_due(resident: &[f64], cursor: f64) -> (Vec<f64>, f64) {
     let mut due: Vec<f64> = Vec::new();
     // a Set's SameValueZero: -0 is 0, NaN is NaN
@@ -49,7 +49,7 @@ pub fn region_clock_due(resident: &[f64], cursor: f64) -> (Vec<f64>, f64) {
     (due, (c + REGION_CLOCK_TURN) % REGION_CLOCK_REGIONS)
 }
 
-/// `regionClockLaw.js` `halvedToward0(v, n)`: halved toward nothing the same either side.
+/// `src/net/regionClockLaw.js` `halvedToward0(v, n)`: halved toward nothing the same either side.
 pub fn halved_toward0(v: f64, n: f64) -> f64 {
     let k = (to_int32(jsmath::min(31.0, jsmath::max(0.0, n))) & 31) as u32;
     if v < 0.0 {
@@ -59,7 +59,7 @@ pub fn halved_toward0(v: f64, n: f64) -> f64 {
     }
 }
 
-/// `regionClockLaw.js` `regionImpulse(acts)`: one day's acts as the prosperity they add (`acts` already `Number()`).
+/// `src/net/regionClockLaw.js` `regionImpulse(acts)`: one day's acts as the prosperity they add (`acts` already `Number()`).
 pub fn region_impulse(acts: f64) -> f64 {
     let n = jsmath::floor(acts);
     if n > 0.0 {
@@ -69,7 +69,7 @@ pub fn region_impulse(acts: f64) -> f64 {
     }
 }
 
-/// `regionClockLaw.js` `regionHalvings(from, to)`: the multiples of REGION_HALF_DAYS in (from, to].
+/// `src/net/regionClockLaw.js` `regionHalvings(from, to)`: the multiples of REGION_HALF_DAYS in (from, to].
 pub fn region_halvings(from: f64, to: f64) -> f64 {
     if to > from {
         jsmath::floor(to / REGION_HALF_DAYS) - jsmath::floor(from / REGION_HALF_DAYS)
@@ -78,13 +78,13 @@ pub fn region_halvings(from: f64, to: f64) -> f64 {
     }
 }
 
-/// `regionClockLaw.js` `regionProsperityStep(v, tick, impulse)`.
+/// `src/net/regionClockLaw.js` `regionProsperityStep(v, tick, impulse)`.
 pub fn region_prosperity_step(v: f64, tick: f64, impulse: f64) -> f64 {
     let h = if tick % REGION_HALF_DAYS == 0.0 { 1.0 } else { 0.0 };
     jsmath::min(REGION_PROSPERITY_MAX, halved_toward0(v, h) + region_impulse(impulse))
 }
 
-/// `regionClockLaw.js` `regionProsperityStepTo(v, from, to, impulseOf)`: a day at a time, or the closed form where
+/// `src/net/regionClockLaw.js` `regionProsperityStepTo(v, from, to, impulseOf)`: a day at a time, or the closed form where
 /// nothing is added.
 pub fn region_prosperity_step_to(v: f64, from: f64, to: f64, impulse_of: Option<&dyn Fn(f64) -> f64>) -> f64 {
     let Some(of) = impulse_of else { return region_prosperity_at(v, from, to) };
@@ -97,13 +97,13 @@ pub fn region_prosperity_step_to(v: f64, from: f64, to: f64, impulse_of: Option<
     s
 }
 
-/// `regionClockLaw.js` `regionProsperityAt(v, from, to)`.
+/// `src/net/regionClockLaw.js` `regionProsperityAt(v, from, to)`.
 pub fn region_prosperity_at(v: f64, from: f64, to: f64) -> f64 {
     let kept = jsmath::min(REGION_PROSPERITY_MAX, jsmath::max(0.0, f64::from(to_int32(v))));
     halved_toward0(kept, region_halvings(from, to))
 }
 
-/// `regionClockLaw.js` `regionTermOf(v)`: what a region's prosperity adds to a town's (`v` already `Number()`).
+/// `src/net/regionClockLaw.js` `regionTermOf(v)`: what a region's prosperity adds to a town's (`v` already `Number()`).
 pub fn region_term_of(v: f64) -> f64 {
     if v > 0.0 && v.is_finite() {
         let m = jsmath::min(v, REGION_PROSPERITY_MAX);

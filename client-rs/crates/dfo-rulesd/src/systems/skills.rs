@@ -1,4 +1,4 @@
-//! A skill use's gain (systems/skills.js skillUseGain, with skillSoftcap.js's real-use and movement weights): the whole
+//! A skill use's gain (src/systems/skills.js skillUseGain, with src/systems/skillSoftcap.js's real-use and movement weights): the whole
 //! uses `amount` adds under the page's rule. Below 100 the use counts as it comes (a pupil's faster); past 100 on a
 //! mastered skill only real use counts (a tough foe, no spam, the ground covered), nothing at 200. The fractions and
 //! counters ride [`UseTally`], the entity's own `skillUseFrac`, `_skillSpam`, `_skillChallenge`, `_pupilFrac`,
@@ -19,7 +19,7 @@ pub const UNCHALLENGED_MAGIC_WEIGHT: f64 = 0.25;
 pub const SPAM_HALF_LIFE_MS: f64 = 60000.0;
 /// The most a movement skill's unspent motion is worth, in uses (`MOVE_CREDIT_CAP`).
 pub const MOVE_CREDIT_CAP: f64 = 2.0;
-/// A pupil's training speed below 100 (mentorMode.js `MENTOR_PUPIL_TALLY`).
+/// A pupil's training speed below 100 (src/systems/mentorMode.js `MENTOR_PUPIL_TALLY`).
 pub const MENTOR_PUPIL_TALLY: f64 = 1.2;
 
 /// A skill's leaky spam counter (`_skillSpam[id]`).

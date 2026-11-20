@@ -199,7 +199,7 @@ pub fn raid_marks_key(marks: &[Value]) -> String {
         .join(";")
 }
 
-/// `readFissureMarksIn(fn, box)` (fissureMapMark.js): the raid reader's marks, a fissure's heart flagged.
+/// `readFissureMarksIn(fn, box)` (src/ui/fissureMapMark.js): the raid reader's marks, a fissure's heart flagged.
 pub fn read_fissure_marks_in(list: &Value, b: MarkBox) -> Vec<Value> {
     let hearts: HashSet<String> = list
         .as_array()

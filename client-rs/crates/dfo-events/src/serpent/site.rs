@@ -29,7 +29,7 @@ pub fn site_pixel_of_native(x: f64, z: f64) -> [f64; 2] {
 fn in_world_grid(px: f64, py: f64) -> bool {
     is_integer(px) && is_integer(py) && px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
-/// `worldGrid.js worldPixelKey`.
+/// `src/world/worldWide/worldGrid.js worldPixelKey`.
 pub fn world_pixel_key(px: f64, py: f64) -> f64 {
     (py + WORLD_PIXEL_SPAN) * (2.0 * WORLD_PIXEL_SPAN) + (px + WORLD_PIXEL_SPAN)
 }

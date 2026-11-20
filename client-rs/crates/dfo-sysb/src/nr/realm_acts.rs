@@ -5,7 +5,7 @@
 use crate::js::{is_js_space, utf16_len};
 use std::collections::BTreeSet;
 
-/// net/realm/actKinds.js `ACT_NOT_KEPT`: the home's short answers that say an act was not kept.
+/// src/net/realm/actKinds.js `ACT_NOT_KEPT`: the home's short answers that say an act was not kept.
 pub const ACT_NOT_KEPT: [&str; 13] = [
     "hello", "shape", "held", "leaving", "busy", "judge", "error", "save", "size", "unkept", "unlanded", "again",
     "sheet",

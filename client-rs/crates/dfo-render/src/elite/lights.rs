@@ -1,4 +1,4 @@
-//! THE LIGHTS (`src/render/eliteGates/egLightPass.js` EgLightPass): what world/eliteGates/egLights.js egSpireLights says
+//! THE LIGHTS (`src/render/eliteGates/egLightPass.js` EgLightPass): what src/world/eliteGates/egLights.js egSpireLights says
 //! stands - the door's beam and the Redoubt's beacon, the pings' and recalls' pillars, the closing's ring and the
 //! witness's marks, the glyphs over them - every vertex written on the CPU a frame, light added over the lines.
 
@@ -11,7 +11,7 @@ use crate::Gpu;
 pub const EG_LIGHT_FLOATS: usize = 10;
 /// The sides of a ring.
 pub const EG_RING_SIDES: usize = 32;
-/// world/eliteGates/egLights.js EG_LIGHTS_MAX.
+/// src/world/eliteGates/egLights.js EG_LIGHTS_MAX.
 pub const EG_LIGHTS_MAX: usize = 48;
 /// The kept buffer's room (vertices): every light a ring's worth.
 pub const EG_LIGHT_VERTS_MAX: usize = EG_LIGHTS_MAX * EG_RING_SIDES * 6;

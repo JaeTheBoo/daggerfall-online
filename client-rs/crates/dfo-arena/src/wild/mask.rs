@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use super::zone::{WILD_NEAR_PX, WILD_RINGS};
 
-/// The most pixels a cell's side may be for the exact pixel law (`wildZone.js` `PIXEL_CELL_MAX`).
+/// The most pixels a cell's side may be for the exact pixel law (`src/systems/wild/wildZone.js` `PIXEL_CELL_MAX`).
 pub const PIXEL_CELL_MAX: i64 = 4;
 
-/// A box of cells, both ends in (`wildZone.js` `box`).
+/// A box of cells, both ends in (`src/systems/wild/wildZone.js` `box`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CellBox {
     pub x0: i64,
@@ -29,7 +29,7 @@ pub struct Pt {
     pub y: f64,
 }
 
-/// The zone's mask (`wildZone.js` `buildWildMask`'s answer).
+/// The zone's mask (`src/systems/wild/wildZone.js` `buildWildMask`'s answer).
 #[derive(Clone, Debug, Default)]
 pub struct WildMask {
     pub width: usize,
@@ -74,7 +74,7 @@ impl WildMask {
     }
 }
 
-/// What `build_wild_mask` takes (`wildZone.js` `buildWildMask`'s options).
+/// What `build_wild_mask` takes (`src/systems/wild/wildZone.js` `buildWildMask`'s options).
 pub struct MaskSpec<'a> {
     pub width: usize,
     pub height: usize,
@@ -96,13 +96,13 @@ impl<'a> MaskSpec<'a> {
     }
 }
 
-/// `wildZone.js` `maskCellOf`: the cell (fractional pixels floored) a world pixel falls in.
+/// `src/systems/wild/wildZone.js` `maskCellOf`: the cell (fractional pixels floored) a world pixel falls in.
 pub fn mask_cell_of(mask: &WildMask, x: f64, y: f64) -> (f64, f64) {
     let c = mask.cell as f64;
     (m::floor((x - mask.ox as f64) / c), m::floor((y - mask.oy as f64) / c))
 }
 
-/// `wildZone.js` `maskWorld`: a (fractional) cell's corner on the world map.
+/// `src/systems/wild/wildZone.js` `maskWorld`: a (fractional) cell's corner on the world map.
 pub fn mask_world(mask: &WildMask, cx: f64, cy: f64) -> (f64, f64) {
     let c = mask.cell as f64;
     (mask.ox as f64 + cx * c, mask.oy as f64 + cy * c)
@@ -116,7 +116,7 @@ fn on_grid(mask: &WildMask, cx: f64, cy: f64) -> Option<usize> {
     }
 }
 
-/// `wildZone.js` `maskWorldBox`: the zone's box in world pixels, both ends in.
+/// `src/systems/wild/wildZone.js` `maskWorldBox`: the zone's box in world pixels, both ends in.
 pub fn mask_world_box(mask: &WildMask) -> Option<CellBox> {
     let b = mask.bbox?;
     let c = mask.cell;
@@ -124,7 +124,7 @@ pub fn mask_world_box(mask: &WildMask) -> Option<CellBox> {
     Some(CellBox { x0, y0, x1: x0 + (b.x1 - b.x0 + 1) * c - 1, y1: y0 + (b.y1 - b.y0 + 1) * c - 1 })
 }
 
-/// `wildZone.js` `ringOfDepth`: the ring (1 the edge .. 4 the heart) of a depth, 0 for none.
+/// `src/systems/wild/wildZone.js` `ringOfDepth`: the ring (1 the edge .. 4 the heart) of a depth, 0 for none.
 pub fn ring_of_depth(mask: &WildMask, d: f64) -> u32 {
     if d == 0.0 || d.is_nan() || mask.max_depth == 0 {
         return 0;
@@ -133,7 +133,7 @@ pub fn ring_of_depth(mask: &WildMask, d: f64) -> u32 {
     m::max(1.0, m::min(f64::from(WILD_RINGS), r)) as u32
 }
 
-/// `wildZone.js` `ringOfCell`: a cell's ring, 0 off the grid or out of the zone.
+/// `src/systems/wild/wildZone.js` `ringOfCell`: a cell's ring, 0 off the grid or out of the zone.
 pub fn ring_of_cell(mask: &WildMask, cx: f64, cy: f64) -> u32 {
     match on_grid(mask, cx, cy) {
         Some(i) => mask.depth.get(i).map_or(0, |d| ring_of_depth(mask, f64::from(*d))),
@@ -141,7 +141,7 @@ pub fn ring_of_cell(mask: &WildMask, cx: f64, cy: f64) -> u32 {
     }
 }
 
-/// `wildZone.js` `fillEnclosed`: fill, in place, every out cell the grid's border cannot reach.
+/// `src/systems/wild/wildZone.js` `fillEnclosed`: fill, in place, every out cell the grid's border cannot reach.
 pub fn fill_enclosed(inside: &mut [u8], width: usize, height: usize) {
     let n = width * height;
     if n == 0 || inside.len() < n {
@@ -185,7 +185,7 @@ pub fn fill_enclosed(inside: &mut [u8], width: usize, height: usize) {
     }
 }
 
-/// `wildZone.js` `pixelBits`: each cell's pixels by the exact law, holes no border reaches filled.
+/// `src/systems/wild/wildZone.js` `pixelBits`: each cell's pixels by the exact law, holes no border reaches filled.
 fn pixel_bits(spec: &MaskSpec, pixel_in: &dyn Fn(i64, i64) -> bool) -> Vec<u16> {
     let (width, height, cell) = (spec.width, spec.height, spec.cell);
     let n = width * height;
@@ -354,7 +354,7 @@ fn pixel_bits(spec: &MaskSpec, pixel_in: &dyn Fn(i64, i64) -> bool) -> Vec<u16> 
     bits.iter().zip(&reached).map(|(&b, &r)| full & (b | !r)).collect()
 }
 
-/// `wildZone.js` `buildWildMask`: the mask of a zone over a grid of cells.
+/// `src/systems/wild/wildZone.js` `buildWildMask`: the mask of a zone over a grid of cells.
 pub fn build_wild_mask(spec: &MaskSpec) -> WildMask {
     let (width, height, cell) = (spec.width, spec.height, spec.cell.max(1));
     let n = width * height;
@@ -505,7 +505,7 @@ fn field_at(mask: &WildMask, field: &[u8], x: f64, y: f64) -> bool {
     on_grid(mask, cx, cy).is_some_and(|i| field.get(i) == Some(&1))
 }
 
-/// `wildZone.js` `wildInside`: is world pixel (x, y) in the zone (the exact law first, when the mask has one).
+/// `src/systems/wild/wildZone.js` `wildInside`: is world pixel (x, y) in the zone (the exact law first, when the mask has one).
 pub fn wild_inside(mask: Option<&WildMask>, x: f64, y: f64) -> bool {
     match mask {
         None => false,
@@ -516,12 +516,12 @@ pub fn wild_inside(mask: Option<&WildMask>, x: f64, y: f64) -> bool {
     }
 }
 
-/// `wildZone.js` `wildNear`: is world pixel (x, y) within the zone's near band.
+/// `src/systems/wild/wildZone.js` `wildNear`: is world pixel (x, y) within the zone's near band.
 pub fn wild_near(mask: Option<&WildMask>, x: f64, y: f64) -> bool {
     mask.is_some_and(|mk| field_at(mk, &mk.near, x, y))
 }
 
-/// `wildZone.js` `wildRingAt`: the ring of world pixel (x, y), 0 out of the zone.
+/// `src/systems/wild/wildZone.js` `wildRingAt`: the ring of world pixel (x, y), 0 out of the zone.
 pub fn wild_ring_at(x: f64, y: f64, mask: Option<&WildMask>) -> u32 {
     let Some(mk) = mask else { return 0 };
     if mk.depth.is_empty() || mk.max_depth == 0 {
@@ -539,7 +539,7 @@ pub fn wild_ring_at(x: f64, y: f64, mask: Option<&WildMask>) -> u32 {
     }
 }
 
-/// `wildZone.js` `linkEdges`: directed unit edges linked into chains, straight runs merged, mapped to the world.
+/// `src/systems/wild/wildZone.js` `linkEdges`: directed unit edges linked into chains, straight runs merged, mapped to the world.
 pub fn link_edges(
     each: impl FnOnce(&mut dyn FnMut(i64, i64, i64, i64)),
     to_world: impl Fn(i64, i64) -> (f64, f64),
@@ -628,7 +628,7 @@ pub fn link_edges(
     chains
 }
 
-/// `wildZone.js` `wildEdgeChains`: the zone's outline (cells `within` alone, when given), as world chains.
+/// `src/systems/wild/wildZone.js` `wildEdgeChains`: the zone's outline (cells `within` alone, when given), as world chains.
 pub fn wild_edge_chains(mask: Option<&WildMask>, within: Option<&dyn Fn(i64, i64) -> bool>) -> Vec<Vec<Pt>> {
     let Some(mk) = mask.filter(|m| m.is_sound()) else { return vec![] };
     let Some(b) = mk.bbox else { return vec![] };
@@ -718,13 +718,13 @@ fn pixel_edge_chains(mk: &WildMask, b: CellBox) -> Vec<Vec<Pt>> {
     )
 }
 
-/// `wildZone.js` `wildRingChains`: the outline of ring `ring` and every deeper one.
+/// `src/systems/wild/wildZone.js` `wildRingChains`: the outline of ring `ring` and every deeper one.
 pub fn wild_ring_chains(mask: Option<&WildMask>, ring: u32) -> Vec<Vec<Pt>> {
     let Some(mk) = mask else { return vec![] };
     wild_edge_chains(mask, Some(&|cx, cy| ring_of_cell(mk, cx as f64, cy as f64) >= ring))
 }
 
-/// A ring's label place (`wildZone.js` `wildRingAnchors`' entries).
+/// A ring's label place (`src/systems/wild/wildZone.js` `wildRingAnchors`' entries).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RingAnchor {
     pub ring: u32,
@@ -732,7 +732,7 @@ pub struct RingAnchor {
     pub y: f64,
 }
 
-/// `wildZone.js` `wildRingAnchors`: where each ring's label goes - the heart's centre, and each outer ring on the line
+/// `src/systems/wild/wildZone.js` `wildRingAnchors`: where each ring's label goes - the heart's centre, and each outer ring on the line
 /// north of it (or the ring's own centre).
 pub fn wild_ring_anchors(mask: Option<&WildMask>) -> Vec<RingAnchor> {
     let Some(mk) = mask.filter(|m| m.is_sound()) else { return vec![] };

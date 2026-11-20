@@ -36,7 +36,7 @@ pub(crate) fn upload_rgba(
     upload_levels(device, queue, &[(w, h, rgba.to_vec())])
 }
 
-/// A world texture with its whole mip chain (renderer.js uploadTexture/uploadEmissionTexture: generateMipmap on every
+/// A world texture with its whole mip chain (src/render/renderer.js uploadTexture/uploadEmissionTexture: generateMipmap on every
 /// numeric archive's picture, DFU's TextureReader `mipMaps = true`).
 pub(crate) fn upload_mipped(
     device: &wgpu::Device,
@@ -128,7 +128,7 @@ impl TextureStore {
             ],
         });
         // Point sampling over the mip chain, repeat: the numeric archives' FilterMode.Point (MaterialReader.cs:104),
-        // renderer.js's NEAREST_MIPMAP_NEAREST min and NEAREST mag. A one-texel line dissolves with distance
+        // src/render/renderer.js's NEAREST_MIPMAP_NEAREST min and NEAREST mag. A one-texel line dissolves with distance
         // instead of shimmering.
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("texture"),

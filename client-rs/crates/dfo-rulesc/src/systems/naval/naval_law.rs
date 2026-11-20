@@ -1,4 +1,4 @@
-//! `systems/naval/navalLaw.js`: the law at sea. Each crown's notoriety for the player (raised by firing first on,
+//! `src/systems/naval/navalLaw.js`: the law at sea. Each crown's notoriety for the player (raised by firing first on,
 //! sinking or boarding a lawful ship, and fading by the day), and what an act against a ship costs or earns.
 
 use crate::js::jsmath;
@@ -13,10 +13,10 @@ pub const NOTORIETY_DECAY_PER_DAY: f64 = 12.0;
 pub const WITNESS_RANGE: f64 = 650.0;
 pub const KNIGHTLY_FACTION: i32 = 844;
 pub const TEMPLE_FACTION: i32 = 450;
-/// crimes.js `CRIMES.Piracy`.
+/// src/systems/crimes.js `CRIMES.Piracy`.
 pub const CRIME_PIRACY: i32 = 10;
 
-/// navalShips.js `CROWNS`: each crown's name and region.
+/// src/systems/naval/navalShips.js `CROWNS`: each crown's name and region.
 pub const CROWNS: [(&str, i32); 3] = [("Daggerfall", 17), ("Wayrest", 23), ("Sentinel", 20)];
 
 /// A crown's region by name, Daggerfall's for any other (`crownRegion`).

@@ -10,7 +10,7 @@ pub const ZONE_EDGE_MS: f64 = 5_000.0;
 /// `ZONE_EDGE.keepMs`.
 pub const ZONE_EDGE_KEEP_MS: f64 = 15_000.0;
 
-/// The edge's memory (`zoneEdge.js`'s module state).
+/// The edge's memory (`src/systems/wild/zoneEdge.js`'s module state).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ZoneEdge {
     out: Option<(f64, f64, f64)>,

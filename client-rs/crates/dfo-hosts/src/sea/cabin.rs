@@ -1,4 +1,4 @@
-//! A ship's cabin stained (scenes/cabinLook.js): every picture of the room built below her deck given a stained twin,
+//! A ship's cabin stained (src/scenes/cabinLook.js): every picture of the room built below her deck given a stained twin,
 //! uploaded under [`CABIN_ARCHIVE`] and set in the room's remap in its place, so her walls, floor, beams and built
 //! furniture are one wood with their grain kept. A window's or a glass picture is left as built. The stain is her Fleet
 //! record's (`cabin`), the server's word.
@@ -12,7 +12,7 @@ pub const CABIN_ARCHIVE: u32 = 38192;
 /// How much of the stain lies over the room's pictures.
 pub const CABIN_STAIN: f64 = 0.55;
 
-/// shipLivery.js SHIP_PAINTS: each paint's colour by its index (0 is none).
+/// src/systems/naval/shipLivery.js SHIP_PAINTS: each paint's colour by its index (0 is none).
 pub const SHIP_PAINTS: [Option<[u8; 3]>; 15] = [
     None,
     Some([118, 34, 27]),
@@ -46,7 +46,7 @@ fn clamp8(v: f64) -> u8 {
     }
 }
 
-/// shipLivery.js `tintPicture`: `paint` laid over an RGBA picture at `strength`, each texel the paint at its lightness
+/// src/systems/naval/shipLivery.js `tintPicture`: `paint` laid over an RGBA picture at `strength`, each texel the paint at its lightness
 /// against the picture's mean (its grain kept), mixed over its own colour. A clear texel stays as it is.
 pub fn tint_picture(rgba: &[u8], paint: [u8; 3], strength: f64) -> Vec<u8> {
     let (mut s, mut n) = (0.0, 0.0);

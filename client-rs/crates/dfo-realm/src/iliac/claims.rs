@@ -10,16 +10,16 @@ use serde_json::Value;
 use super::receipt::read_iliac_receipt;
 use crate::js::truthy;
 
-/// `iliacClaims.js ILIAC_CLAIMS_KEY`.
+/// `src/net/iliac/iliacClaims.js ILIAC_CLAIMS_KEY`.
 pub const ILIAC_CLAIMS_KEY: &str = "cards10.iliacClaims";
-/// `iliacClaims.js ILIAC_CLAIMS_MAX`.
+/// `src/net/iliac/iliacClaims.js ILIAC_CLAIMS_MAX`.
 pub const ILIAC_CLAIMS_MAX: usize = 32;
-/// `iliacClaims.js ILIAC_CLAIM_RETRY_MS`.
+/// `src/net/iliac/iliacClaims.js ILIAC_CLAIM_RETRY_MS`.
 pub const ILIAC_CLAIM_RETRY_MS: f64 = 5.0 * 60.0 * 1000.0;
 // shortcut: private copy of src/net/arena/arenaClaims.js:ARENA_CLAIM_MENDABLE (owned by the arena port), dedupe at merge.
 const ARENA_CLAIM_MENDABLE: [&str; 4] = ["signature", "verify-threw", "future", "clock"];
 
-/// `iliacClaims.js iliacClaimVerdict`: `done` (let it go) or `keep`.
+/// `src/net/iliac/iliacClaims.js iliacClaimVerdict`: `done` (let it go) or `keep`.
 pub fn iliac_claim_verdict(answer: &Value) -> &'static str {
     if truthy(answer.get("ok")) {
         let guest = answer.get("data").and_then(|d| d.get("why")).and_then(Value::as_str) == Some("guest");
@@ -45,7 +45,7 @@ pub enum ClaimNote {
     FoeGuest,
 }
 
-/// `iliacClaims.js createIliacClaims`, without its store: the receipts kept and their offers.
+/// `src/net/iliac/iliacClaims.js createIliacClaims`, without its store: the receipts kept and their offers.
 #[derive(Debug, Default)]
 pub struct IliacClaims {
     memory: Vec<String>,

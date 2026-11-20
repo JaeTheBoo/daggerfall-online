@@ -1,7 +1,7 @@
 //! The arena watches the Remnant (src/scenes/superDungeon/sdArenaWatch.js): each pillar's clock hands point at what
 //! the arena watches (the Remnant's heart, outside time the nearest Echo standing, once it has fallen the way home),
 //! turning on the escapement's tick; the lamps dim through the Reset's wind-up; marks lie under each body standing.
-//! The bodies' poses (scenes/superDungeon/sdRemnant.js remnantPose, echoPose) come in from the caller.
+//! The bodies' poses (src/scenes/superDungeon/sdRemnant.js remnantPose, echoPose) come in from the caller.
 
 use dfo_events::super_dungeon::remnant::sd_blow;
 use dfo_scene::makers::js::{atan2, round};
@@ -20,10 +20,10 @@ pub const SD_RESET_DIM_OUT_MS: f64 = 400.0;
 /// The marks' metals: the Remnant's brass (its Stomp's), the Echoes' gold and silver.
 pub const SD_MARK_REMNANT: [f64; 3] = [1.0, 0.7, 0.26];
 pub const SD_MARK_ECHOES: [[f64; 3]; 2] = [[1.0, 0.8, 0.42], [0.8, 0.86, 1.0]];
-/// The bodies' radii the marks are drawn about (net/superDungeon/sdRemnant.js SD_REM.r, SD_ECHO.r).
+/// The bodies' radii the marks are drawn about (src/net/superDungeon/sdRemnant.js SD_REM.r, SD_ECHO.r).
 pub const SD_REM_R: f64 = 2.2;
 pub const SD_ECHO_R: f64 = 1.7;
-/// How deep a kneeling body stands in the floor (sdRemnant.js SD_KNEEL_M).
+/// How deep a kneeling body stands in the floor (src/scenes/superDungeon/sdRemnant.js SD_KNEEL_M).
 pub const SD_KNEEL_M: f64 = 1.6;
 
 /// The arena's centre (the dungeon's frame).

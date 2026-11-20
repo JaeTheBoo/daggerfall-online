@@ -7,7 +7,7 @@ use dfo_ui::Quads;
 
 use crate::kit::{disc, fill, rgb, text, text_w};
 
-/// The action that opens it (systems/inputActions.js).
+/// The action that opens it (src/systems/inputActions.js).
 pub const MODE_WHEEL_ACTION: &str = "ModeWheel";
 /// The four spokes, clockwise from the top: mode and label.
 pub const MODE_WHEEL_SPOKES: [(&str, &str); 4] =

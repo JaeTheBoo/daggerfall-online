@@ -3,7 +3,7 @@
 
 use crate::js::jsmath;
 
-/// recipeLaw.js `PLANE_ACT`.
+/// src/net/recipeLaw.js `PLANE_ACT`.
 pub mod law {
     pub const TOL: f64 = 0.18;
     pub const MASTER_WIDEN: f64 = 0.5;
@@ -16,12 +16,12 @@ pub mod law {
     pub const STEP: f64 = 0.025;
 }
 
-/// `planeTolerance(rank, band)` (recipeLaw.js).
+/// `planeTolerance(rank, band)` (src/net/recipeLaw.js).
 pub fn plane_tolerance(rank: f64, band: f64) -> f64 {
     law::TOL * band * (1.0 + (law::MASTER_WIDEN * crate::js::max(0.0, crate::js::min(100.0, rank))) / 100.0)
 }
 
-/// `grainAt(x, phase)` (recipeLaw.js): the grain's line, a share of the half-height.
+/// `grainAt(x, phase)` (src/net/recipeLaw.js): the grain's line, a share of the half-height.
 pub fn grain_at(x: f64, phase: f64) -> f64 {
     law::WAVE_A * jsmath::sin(2.0 * std::f64::consts::PI * (law::WAVES * x + phase))
 }

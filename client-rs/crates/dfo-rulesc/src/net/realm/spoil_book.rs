@@ -1,4 +1,4 @@
-//! The spoils book's shape (`net/realm/spoilBookShape.js`) and the kills it counts (`spoilKills.js`): the rolls a
+//! The spoils book's shape (`src/net/realm/spoilBookShape.js`) and the kills it counts (`src/net/realm/spoilKills.js`): the rolls a
 //! character has open and done, the kills the bounty board credits, its errands and its sites.
 //!
 //! Full paths of the JS this module ports: `src/net/realm/spoilKills.js`.

@@ -2,7 +2,7 @@
 //! seat 0 and the regular at seat 1, clocked by the `now` it is handed; and the forfeits' book the save keeps.
 //!
 //! CLIENT-DECIDES: the whole offline game runs on the device - the deal off the table's source, the regular's plays,
-//! and for a game played for keeps the card each side pays (`iliacTableSession.js:117` the stake drawn at the deal,
+//! and for a game played for keeps the card each side pays (`src/systems/iliac/iliacTableSession.js:117` the stake drawn at the deal,
 //! `:131` the regular's card drawn at the end). The host moves that card into or out of the pack.
 
 use serde_json::{json, Map, Value};
@@ -13,13 +13,13 @@ use super::hand::{
 use super::patrons::{forfeit_card, patron_plays};
 use crate::js::{is_safe_integer, to_number, to_uint32};
 
-/// `iliacTableSession.js ILIAC_THINK_MS`.
+/// `src/systems/iliac/iliacTableSession.js ILIAC_THINK_MS`.
 pub const ILIAC_THINK_MS: f64 = 1400.0;
-/// `iliacTableSession.js ILIAC_THINK_SPREAD_MS`.
+/// `src/systems/iliac/iliacTableSession.js ILIAC_THINK_SPREAD_MS`.
 pub const ILIAC_THINK_SPREAD_MS: f64 = 1800.0;
-/// `iliacTableSession.js ILIAC_REVEAL_MS`.
+/// `src/systems/iliac/iliacTableSession.js ILIAC_REVEAL_MS`.
 pub const ILIAC_REVEAL_MS: f64 = 900.0;
-/// `iliacTableSession.js FORFEITS_BOOK_MAX`.
+/// `src/systems/iliac/iliacTableSession.js FORFEITS_BOOK_MAX`.
 pub const FORFEITS_BOOK_MAX: usize = 24;
 
 /// One seat of the evening: the player's or the regular's.
@@ -37,7 +37,7 @@ pub struct SessionSeat {
     pub grade: Value,
 }
 
-/// `iliacTableSession.js IliacTableSession`.
+/// `src/systems/iliac/iliacTableSession.js IliacTableSession`.
 pub struct IliacTableSession {
     /// The player's seat and the regular's.
     pub seats: [SessionSeat; 2],
@@ -278,7 +278,7 @@ pub fn js_keys(m: &Map<String, Value>) -> Vec<&String> {
     out
 }
 
-/// `iliacTableSession.js forfeitsFor`: the regulars at tavern `key` who have paid on `day`.
+/// `src/systems/iliac/iliacTableSession.js forfeitsFor`: the regulars at tavern `key` who have paid on `day`.
 pub fn forfeits_for(book: &Value, key: &str, day: f64) -> Vec<String> {
     let Some(e) = book.get(key).filter(|e| crate::js::truthy(Some(e))) else { return vec![] };
     if e.get("day").and_then(Value::as_f64) != Some(day) {
@@ -297,7 +297,7 @@ fn day_or_0(v: Option<&Value>) -> f64 {
     }
 }
 
-/// `iliacTableSession.js forfeitsAfter`: the book after regular `name` paid at `key` on `day`.
+/// `src/systems/iliac/iliacTableSession.js forfeitsAfter`: the book after regular `name` paid at `key` on `day`.
 pub fn forfeits_after(book: &Value, key: &str, day: f64, name: &str) -> Value {
     let mut paid = forfeits_for(book, key, day);
     if !paid.iter().any(|n| n == name) {
@@ -332,7 +332,7 @@ pub fn forfeits_after(book: &Value, key: &str, day: f64, name: &str) -> Value {
     Value::Object(keys.into_iter().take(FORFEITS_BOOK_MAX).map(|k| (k.clone(), next[&k].clone())).collect())
 }
 
-/// `iliacTableSession.js forfeitsBookRestore`: the book as the save keeps it - only well-formed entries.
+/// `src/systems/iliac/iliacTableSession.js forfeitsBookRestore`: the book as the save keeps it - only well-formed entries.
 pub fn forfeits_book_restore(raw: &Value) -> Value {
     let Some(m) = raw.as_object() else { return json!({}) };
     let mut out = Map::new();

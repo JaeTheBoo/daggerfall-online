@@ -1,4 +1,4 @@
-//! The proof book's page half (`net/realm/proofBook.js`): whether a proof a page sends is one, and the lawful read
+//! The proof book's page half (`src/net/realm/proofBook.js`): whether a proof a page sends is one, and the lawful read
 //! of the book (by kind, the proofs spent and the prover's own book).
 
 use serde_json::{json, Map, Value};

@@ -1,8 +1,8 @@
-//! What the hosts move each frame without reloading the scene (renderer.js createMesh, updateMeshVertices, meshView and
+//! What the hosts move each frame without reloading the scene (src/render/renderer.js createMesh, updateMeshVertices, meshView and
 //! setDissolve): meshes uploaded by key and drawn at a matrix the host hands each frame (Come Sail Away's boats and
 //! their baked sails, the Spire's piece batches), and views of a mesh's own index ranges drawn apart from the rest at
 //! a share of their fragments (the Spire's occluders dithered out, a ship sailing in or out). A view of a scene mesh
-//! hides that mesh's whole draw for the frame, as egOcclude.js takes the circle's draw while pieces dither.
+//! hides that mesh's whole draw for the frame, as src/scenes/eliteGates/egOcclude.js takes the circle's draw while pieces dither.
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};

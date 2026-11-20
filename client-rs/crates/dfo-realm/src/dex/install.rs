@@ -34,7 +34,7 @@ pub fn table_text(name: &str) -> Option<String> {
     tables_json()["dex"].get(name).and_then(Value::as_str).map(String::from)
 }
 
-/// dexInstall.js `dbAssets`: the files of one kind - DEX's, then MUDEX's when it is loaded - named without `.csv`.
+/// src/systems/enemyExpansion/dexInstall.js `dbAssets`: the files of one kind - DEX's, then MUDEX's when it is loaded - named without `.csv`.
 pub fn db_assets(extension: &str, mudex: bool) -> Vec<(String, String)> {
     let mut v = entries("dex");
     if mudex {
@@ -56,7 +56,7 @@ pub struct GameTables<'a> {
     pub classic_name: &'a dyn Fn(f64) -> Option<String>,
 }
 
-/// The mod's read (dexInstall.js `dexRead`): careers, enemies, classic edits, raw spellbooks, quest foes, encounters.
+/// The mod's read (src/systems/enemyExpansion/dexInstall.js `dexRead`): careers, enemies, classic edits, raw spellbooks, quest foes, encounters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DexRead {
     /// The JS record's `careers`.
@@ -81,7 +81,7 @@ impl DexRead {
         DexRead { careers, enemies, encounters }
     }
 
-    /// dexInstall.js `dexProperties`: a classic id's props (only while the mod is `loaded`), a mod id's; else `None`.
+    /// src/systems/enemyExpansion/dexInstall.js `dexProperties`: a classic id's props (only while the mod is `loaded`), a mod id's; else `None`.
     pub fn properties(&self, mobile_id: f64, loaded: bool) -> Option<&Props> {
         if is_classic_enemy_id(mobile_id) {
             return if loaded { self.enemies.classic_of(mobile_id).map(|c| &c.props) } else { None };
@@ -89,14 +89,14 @@ impl DexRead {
         self.enemies.enemy(mobile_id).map(|e| &e.props)
     }
 
-    /// dexInstall.js `dexEnemyIds`: the fifty's ids, ascending.
+    /// src/systems/enemyExpansion/dexInstall.js `dexEnemyIds`: the fifty's ids, ascending.
     pub fn enemy_ids(&self) -> Vec<f64> {
         let mut v: Vec<f64> = self.enemies.enemies.iter().map(|(k, _)| *k).collect();
         dfo_js::sort_by(&mut v, |a, b| a - b);
         v
     }
 
-    /// dexInstall.js `editedClassicRow` / `dexClassicRow`: a classic row as the mod's lines leave it, over `row` as it
+    /// src/systems/enemyExpansion/dexInstall.js `editedClassicRow` / `dexClassicRow`: a classic row as the mod's lines leave it, over `row` as it
     /// stands; `row` unchanged where the mod names no line for `id`.
     pub fn classic_row(&self, id: f64, row: &Row) -> Row {
         let Some(c) = self.enemies.classic_of(id) else { return row.clone() };

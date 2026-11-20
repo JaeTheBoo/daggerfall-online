@@ -1,7 +1,7 @@
-//! travel/travelPaths.js: Travel Options' path following (TravelOptionsMod.cs) - the compass point a yaw falls in,
+//! src/systems/travel/travelPaths.js: Travel Options' path following (TravelOptionsMod.cs) - the compass point a yaw falls in,
 //! the pixel a direction steps to, which of a pixel's path edges the player stands on, and the junction's turn.
 //!
-//! The path data's bytes and its reads (`pathsDataPoint`, `roadsDataPoint`) are the host's (world/road/pathData.js).
+//! The path data's bytes and its reads (`pathsDataPoint`, `roadsDataPoint`) are the host's (src/world/road/pathData.js).
 
 use crate::js::to_int32;
 
@@ -33,7 +33,7 @@ pub const MAX_CIRCUMNAVIGATION_ACCEL: f64 = 15.0;
 /// The Bay's map height in pixels (MapsFile's rows).
 const MAP_H: f64 = 500.0;
 
-/// `sameCompass()`: the road network's eight values are these (roadNetwork.js DIR) - always.
+/// `sameCompass()`: the road network's eight values are these (src/world/road/roadNetwork.js DIR) - always.
 pub fn same_compass() -> bool {
     true
 }

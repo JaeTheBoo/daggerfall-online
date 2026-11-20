@@ -81,7 +81,7 @@ pub const ZONE_TRAVEL: &str =
     "No fast travel and no carriage reaches Cyrodiil or runs inside it: walk or ride, on the Overworld map.";
 pub const ZONE_OFFLINE: &str = "You are offline, so no other player can reach you here. The zone's laws - stronger foes, more loot, what a player's kill takes - hold only online.";
 
-/// The zone's cells (wildZone.js's mask): `cell` world pixels a side, the grid's origin on the world, each cell's
+/// The zone's cells (src/systems/wild/wildZone.js's mask): `cell` world pixels a side, the grid's origin on the world, each cell's
 /// depth into the zone (0 outside) and the deepest.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WildMask {
@@ -315,7 +315,7 @@ pub fn zone_rules(laws: bool) -> Vec<&'static str> {
     }
 }
 
-/// The rings' words: wildZone.js's names and loot lines, which are the game's.
+/// The rings' words: src/systems/wild/wildZone.js's names and loot lines, which are the game's.
 pub trait ZoneWords {
     /// "The Borderlands" .. "The Heart".
     fn ring_name(&self, ring: u8) -> String;

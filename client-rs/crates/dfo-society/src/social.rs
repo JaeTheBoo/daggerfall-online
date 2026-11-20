@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// A party's seats (`PARTY_MAX`), the most requests and invites held (`PENDING_MAX`), and how long an invite stands
-/// once it arrived here (`INVITE_TTL_MS`), all from net/wire.js.
+/// once it arrived here (`INVITE_TTL_MS`), all from src/net/wire.js.
 pub const PARTY_MAX: usize = 8;
 pub const PENDING_MAX: usize = 32;
 pub const INVITE_TTL_MS: f64 = 120_000.0;

@@ -1,4 +1,4 @@
-//! navalDirector.js: the draws, weights, clocks, waters and scripted runs of the director, against the JS.
+//! src/systems/naval/navalDirector.js: the draws, weights, clocks, waters and scripted runs of the director, against the JS.
 
 mod common;
 mod netkit;

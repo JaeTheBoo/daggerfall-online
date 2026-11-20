@@ -14,11 +14,11 @@ use std::sync::OnceLock;
 
 /// A potion's tier by its DFU price: at most 50 is tier 1, ..., at most 250 tier 6, above that tier 7.
 pub const POTION_PRICE_TIERS: [f64; 6] = [50.0, 75.0, 100.0, 125.0, 200.0, 250.0];
-/// The rank each tier opens at (professionLaw.js TIER_RANKS).
+/// The rank each tier opens at (src/net/professionLaw.js TIER_RANKS).
 pub const TIER_RANKS: [f64; 7] = [0.0, 10.0, 25.0, 40.0, 55.0, 70.0, 90.0];
 pub const PROF_RANK_MAX: f64 = 100.0;
 pub const JOURNEYMAN_RANK: f64 = 50.0;
-/// A craft's XP a tier (recipeLaw.js CRAFT_XP_PER_TIER).
+/// A craft's XP a tier (src/net/recipeLaw.js CRAFT_XP_PER_TIER).
 pub const CRAFT_XP_PER_TIER: f64 = 20.0;
 /// The specialisations the brew reads.
 pub const BREWER: &str = "brewer";
@@ -420,7 +420,7 @@ pub fn essence_of(points: f64, disenchanter: bool) -> f64 {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PieceRecipe {
     pub tier: f64,
-    /// Made wholly of the goods a counter sells (recipeLaw.js counterMade).
+    /// Made wholly of the goods a counter sells (src/net/recipeLaw.js counterMade).
     pub counter_made: bool,
 }
 

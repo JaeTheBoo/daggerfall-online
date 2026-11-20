@@ -1,8 +1,8 @@
 //! The two hands: which hand strikes, dual wield and bare fists, the guard and the running pump, a gun in one hand of
 //! a pair, and the free hand that casts.
 //!
-//! Ports `src/combat/twoHands/handsLaw.js`, `twoHands/mixedArm.js` and the rules of `twoHands/spellHand.js`. The
-//! drawing in `twoHands.js` and `mirrorRig.js` is the other thread's. `diverse` ports the sprite-file pick of
+//! Ports `src/combat/twoHands/handsLaw.js`, `src/combat/twoHands/mixedArm.js` and the rules of `src/combat/twoHands/spellHand.js`. The
+//! drawing in `src/combat/twoHands/twoHands.js` and `src/combat/twoHands/mirrorRig.js` is the other thread's. `diverse` ports the sprite-file pick of
 //! `src/combat/diverseWeapons/diverseWeapons.js`. Held to the JS by `conformance/combat_hands.fixture.mjs`.
 //!
 //! JS numbers that can be NaN stay `f64` here and every `Math.min`/`Math.max` goes through `dfo_motor::jsmath`, so
@@ -65,7 +65,7 @@ pub const DUAL_TYPES: [i64; 12] = [0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 pub const DUAL_GUN_TYPES: [i64; 2] = [19, 20];
 /// `ItemHands.Both`.
 const HANDS_BOTH: i64 = 4;
-/// The hand wraps' template (`characters/handWrapsIds.js` HAND_WRAPS_TEMPLATE): the fists' weapon.
+/// The hand wraps' template (`src/characters/handWrapsIds.js` HAND_WRAPS_TEMPLATE): the fists' weapon.
 pub const HAND_WRAPS_TEMPLATE: i64 = 563;
 
 /// What one hand holds, as the hands' law reads it (`HandDesc`).
@@ -79,7 +79,7 @@ pub struct HandDesc {
     pub shield: bool,
     /// The item's `ItemHands` (4 = both hands), if known.
     pub hands: Option<i64>,
-    /// The item's weapon type (`fpsWeapon.js` WEAPON_TYPES), if known.
+    /// The item's weapon type (`src/combat/fpsWeapon.js` WEAPON_TYPES), if known.
     pub weapon_type: Option<i64>,
 }
 
@@ -214,7 +214,7 @@ pub fn hand_on_left(hand: Hand, left_handed: bool) -> bool {
 /// The arm each melee record of the bare hands' art paints, by DFU's state index (`MELEE_PAINTED_ARM`).
 pub const MELEE_PAINTED_ARM: [Hand; 7] = [Hand::R, Hand::L, Hand::R, Hand::L, Hand::R, Hand::R, Hand::L];
 
-/// DFU's state index (`fpsWeapon.js` STATE_INDEX); 0 (Idle) for a name it does not know.
+/// DFU's state index (`src/combat/fpsWeapon.js` STATE_INDEX); 0 (Idle) for a name it does not know.
 pub fn state_index(state: &str) -> usize {
     match state {
         "StrikeDown" => 1,
@@ -227,7 +227,7 @@ pub fn state_index(state: &str) -> usize {
     }
 }
 
-/// The arm a state's record paints (`twoHands.js` painted): the bare hands' own two arms, the right arm for any
+/// The arm a state's record paints (`src/combat/twoHands/twoHands.js` painted): the bare hands' own two arms, the right arm for any
 /// weapon.
 pub fn painted_side(state: &str, fists: bool) -> Hand {
     if fists {
@@ -569,7 +569,7 @@ pub fn run_weight_step(w: f64, wanted: bool, punching: bool, dt: f64) -> f64 {
     }
 }
 
-// ---- mixedArm.js -------------------------------------------------------------------------------------------------
+// ---- src/combat/twoHands/mixedArm.js -------------------------------------------------------------------------------------------------
 
 /// A held piece as the mixed arm reads it: how it is held (`holdAs`) and its weapon type.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -580,7 +580,7 @@ pub struct HeldPiece {
     pub weapon_type: Option<f64>,
 }
 
-/// Whether a piece is held as a gun (`gun/gunHold.js` holdsGun).
+/// Whether a piece is held as a gun (`src/combat/gun/gunHold.js` holdsGun).
 pub fn holds_gun(p: Option<&HeldPiece>) -> bool {
     p.and_then(|p| p.hold_as.as_deref()).is_some_and(|h| h == "rifle" || h == "pistol")
 }
@@ -666,7 +666,7 @@ pub fn muzzle_piece_of(slots: &[&str], hand: Hand) -> Option<usize> {
     (if hand == Hand::L { find("offweapon") } else { None }).or_else(|| find("weapon"))
 }
 
-// ---- spellHand.js ------------------------------------------------------------------------------------------------
+// ---- src/combat/twoHands/spellHand.js ------------------------------------------------------------------------------------------------
 
 /// The weapon hand and the free hand that casts (`spellHandOf`), or `None` when there is no free hand.
 pub fn spell_hand_of(
@@ -690,7 +690,7 @@ pub fn spell_hand_of(
     Some((weapon_hand, spell_hand))
 }
 
-/// The spell hand's live state (`spellHand.js` live), told by the hosts each frame.
+/// The spell hand's live state (`src/combat/twoHands/spellHand.js` live), told by the hosts each frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SpellHandLive {
     /// The spell hand is raised.

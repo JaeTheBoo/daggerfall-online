@@ -1,4 +1,4 @@
-//! net/patronLaw.js against the JS: conformance/fixtures/rulesd/net_patron.json.
+//! src/net/patronLaw.js against the JS: conformance/fixtures/rulesd/net_patron.json.
 
 mod common;
 

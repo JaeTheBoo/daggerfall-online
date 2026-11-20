@@ -2,7 +2,7 @@
 //! by, its site by the slot's rolls (the Bay's scan and a province's), its template's pick and its world map id.
 //!
 //! `sdTemplates` (it reads the spawns' clearance law) and `sdHollowLocation` (it clones a dungeon through
-//! world/spawnedDungeons.js) need the world's own builders; they are not here.
+//! src/world/spawnedDungeons.js) need the world's own builders; they are not here.
 
 use std::collections::HashMap;
 
@@ -14,11 +14,11 @@ use super::law::{sd_lane_of, sd_roll, SD_LANE_SPAN};
 pub const SD_GREAT_CITIES: usize = 8;
 /// A Hollow's template has at least this many blocks ...
 pub const SD_TEMPLATE_MIN_BLOCKS: f64 = 12.0;
-/// ... and is a labyrinth or a keep (formats/mapsFile.js LOCATION_TYPES).
+/// ... and is a labyrinth or a keep (src/formats/mapsFile.js LOCATION_TYPES).
 pub const SD_TEMPLATE_TYPES: [f64; 2] = [4.0, 7.0];
 /// The Hollows' map-id salts sit above this.
 pub const SD_SALT_BASE: f64 = 2048.0;
-/// world/spawnedDungeons.js `SALT_MAX`.
+/// src/world/spawnedDungeons.js `SALT_MAX`.
 const SALT_MAX: f64 = 4095.0;
 /// A slot's map-id salt: 2049..4095.
 pub fn sd_salt(s: f64) -> f64 {
@@ -62,7 +62,7 @@ pub fn city_pixel_of(city: &SdPlace) -> Pixel {
     }
 }
 
-/// systems/region/regionHubs.js `hubClaim`: [kind, named for the region, blocks, buildings, the lower index], or None
+/// src/systems/region/regionHubs.js `hubClaim`: [kind, named for the region, blocks, buildings, the lower index], or None
 /// for a place that is no settlement.
 fn hub_claim(p: &SdPlace, region_name: &str, location_index: f64, buildings: f64) -> Option<[f64; 5]> {
     let kind = match p.location_type {
@@ -81,7 +81,7 @@ fn hub_claim(p: &SdPlace, region_name: &str, location_index: f64, buildings: f64
         -f64::from(crate::js::to_int32(location_index)),
     ])
 }
-/// regionHubs.js `outranks`: the first place two claims differ decides.
+/// src/systems/region/regionHubs.js `outranks`: the first place two claims differ decides.
 fn outranks(a: &[f64], b: &[f64]) -> bool {
     a.iter().zip(b).find(|(x, y)| x != y).is_some_and(|(x, y)| x > y)
 }
@@ -150,7 +150,7 @@ pub fn sd_theatre_cities<'a>(places: &'a [SdPlace], theatre: f64, r: f64, provin
     rows.into_iter().map(|x| x.0).collect()
 }
 
-/// The gate scan of the Bay (systems/gate/gateSite.js): its suitable pixel ids by region, its towns' pixels, and the
+/// The gate scan of the Bay (src/systems/gate/gateSite.js): its suitable pixel ids by region, its towns' pixels, and the
 /// nearest town of each pixel id (no entry: none).
 #[derive(Clone, Debug, Default)]
 pub struct SdBayScan {
@@ -158,7 +158,7 @@ pub struct SdBayScan {
     pub towns: Vec<Pixel>,
     pub town_at: HashMap<i64, f64>,
 }
-/// A province's scan (systems/gate/theatreGateSite.js): its towns' pixels and each suitable world pixel key's town.
+/// A province's scan (src/systems/gate/theatreGateSite.js): its towns' pixels and each suitable world pixel key's town.
 #[derive(Clone, Debug, Default)]
 pub struct SdTheatreScan {
     pub towns: Vec<Pixel>,
@@ -248,7 +248,7 @@ pub fn find_sd_site(
         lane: None,
     })
 }
-/// world/worldWide/worldGrid.js `worldPixelOfKey`.
+/// src/world/worldWide/worldGrid.js `worldPixelOfKey`.
 pub fn world_pixel_of_key(key: f64) -> Pixel {
     const SPAN: f64 = 8192.0;
     const SIDE: f64 = 2.0 * SPAN;

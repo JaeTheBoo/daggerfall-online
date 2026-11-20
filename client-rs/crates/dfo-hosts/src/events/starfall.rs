@@ -1,11 +1,11 @@
-//! The Starfall host's display side (scenes/starfall/starfallHost.js): whether the event stands on this screen, the
+//! The Starfall host's display side (src/scenes/starfall/starfallHost.js): whether the event stands on this screen, the
 //! stone's glow and the landing's flash light, the beacon's strength as the star's light fails or it is held, the
 //! compass mark, the hum near a fallen star, and which star sound a ledger's move plays. The crater and the stone are
 //! dfo-scene's `starfall`; the sky's omen, streak, flash, ring and beacon lists for dfo-render's `starfall` pass are
 //! [`sky_of`].
 //!
 //! Left to the rules (dfo-scenerules): the night's sites, standing and defending the coven, the master's hand-on, the
-//! ledgers, the blows' store, the spoils and the rewards (starRewards.js).
+//! ledgers, the blows' store, the spoils and the rewards (src/scenes/starfall/starRewards.js).
 
 use dfo_events::starfall::law::{starfall_runs, STAR_AFTER_MS, STAR_LIFE_MS};
 use dfo_render::starfall as sf;
@@ -25,7 +25,7 @@ pub const STAR_GROUND_TOL: f64 = 0.01;
 pub const STAR_COARSE_EVERY: u32 = 600;
 /// The crater's floor is drawn this far toward the eye (polygon offset factor and units).
 pub const STAR_FLOOR_OFFSET: [f32; 2] = [-1.0, -4.0];
-/// render/starfall/starfallPass.js STAR_FLASH_MS; net/starfall/starfallLaw.js STAR_LIGHT; starfallClient.js
+/// src/render/starfall/starfallPass.js STAR_FLASH_MS; src/net/starfall/starfallLaw.js STAR_LIGHT; src/systems/starfall/starfallClient.js
 /// STAR_HUD_M and STAR_SHAKE_M.
 pub const STAR_FLASH_MS: f64 = 1600.0;
 pub const STAR_LIGHT: f64 = 100.0;
@@ -102,7 +102,7 @@ pub enum StarPhase {
     Other,
 }
 
-/// The star sounds (systems/starfall/starSounds.js keys) a ledger's move plays at the star, and their volume.
+/// The star sounds (src/systems/starfall/starSounds.js keys) a ledger's move plays at the star, and their volume.
 pub fn ledger_sounds(now: StarPhase, was: StarPhase, light_fell: bool, own: bool) -> Vec<(&'static str, f64)> {
     let mut out = Vec::new();
     let entered = |p| now == p && was != p;
@@ -121,7 +121,7 @@ pub fn ledger_sounds(now: StarPhase, was: StarPhase, light_fell: bool, own: bool
     out
 }
 
-/// A star's moment in the sky, as the host steps it (starfallHost.js `S.phase`).
+/// A star's moment in the sky, as the host steps it (src/scenes/starfall/starfallHost.js `S.phase`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SkyPhase {
     Omen,
@@ -132,7 +132,7 @@ pub enum SkyPhase {
     None,
 }
 
-/// What the sky list reads of one star: its phase, its heart (the scene's), its times (net/starfall/starfallLaw.js
+/// What the sky list reads of one star: its phase, its heart (the scene's), its times (src/net/starfall/starfallLaw.js
 /// starTimes, ms), its fall's bearing (starStreakBearing), whether its landing is known here, its beacon's fade
 /// ([`beacon_fade`]) and whether it is held.
 #[derive(Clone, Debug, PartialEq)]
@@ -148,7 +148,7 @@ pub struct StarInSky {
     pub held: bool,
 }
 
-/// starfallHost.js ringGround: the ground over the heart's at the ring's inner and outer edge (STAR_RING_WIDTH_M
+/// src/scenes/starfall/starfallHost.js ringGround: the ground over the heart's at the ring's inner and outer edge (STAR_RING_WIDTH_M
 /// either side of `r`) at each bearing, the crater's rim on it, in the pass's order. `ground(x, z)` is the host's
 /// terrain (None where nothing stands); the rim is dfo-scene `starfall::model::rim_at`.
 pub fn ring_ground(heart: [f64; 3], r: f64, ground: &dyn Fn(f64, f64) -> Option<f64>) -> [f32; sf::STAR_RING_SEGS * 2] {
@@ -169,7 +169,7 @@ fn f3(v: [f64; 3]) -> [f32; 3] {
     v.map(|x| x as f32)
 }
 
-/// starfallHost.js skyOf: what one star puts in the sky at `t` (ms) for an eye, pushed onto `sky`. Every sky thing
+/// src/scenes/starfall/starfallHost.js skyOf: what one star puts in the sky at `t` (ms) for an eye, pushed onto `sky`. Every sky thing
 /// is clamped about the eye (`sky_clamp`); the ring rides the land (`ground`, see [`ring_ground`]).
 pub fn sky_of(s: &StarInSky, t: f64, eye: [f64; 3], ground: &dyn Fn(f64, f64) -> Option<f64>, sky: &mut sf::StarSky) {
     let color = sf::STAR_FALL_COLOR;

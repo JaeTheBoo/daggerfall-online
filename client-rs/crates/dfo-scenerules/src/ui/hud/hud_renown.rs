@@ -1,5 +1,5 @@
 //! The HUD's renown bar (`src/ui/hud/hudRenown.js` `renownHudView`): the level, how far into it, the XP a pending
-//! award would add, and the bar's words. The curve is dfo-netrest's port of `net/renown.js`.
+//! award would add, and the bar's words. The curve is dfo-netrest's port of `src/net/renown.js`.
 
 use dfo_netrest::laws::renown::{grouped_xp, renown_for_xp, renown_progress, RENOWN_MAX};
 

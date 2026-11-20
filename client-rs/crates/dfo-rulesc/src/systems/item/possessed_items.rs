@@ -1,4 +1,4 @@
-//! item/possessedItems.js: the lists a realm character holds - what the item law judges and the id ledger reads, and
+//! src/systems/item/possessedItems.js: the lists a realm character holds - what the item law judges and the id ledger reads, and
 //! what the client's shelf asks of the last save that landed. Its five own lists, what it set out or stored in a room,
 //! the chests of its deeds' rooms, its rented rooms and its own rooms by name, a boat's hold and cargo, a companion's
 //! pack, a sworn revenant's pack and kit, what it left standing in the world, a tamed dragon's saddlebags.

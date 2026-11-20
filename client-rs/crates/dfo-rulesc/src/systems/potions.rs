@@ -1,4 +1,4 @@
-//! `systems/potions.js`: brewing at a cauldron. A recipe by its key (the realm's own rows over DFU's twenty), the
+//! `src/systems/potions.js`: brewing at a cauldron. A recipe by its key (the realm's own rows over DFU's twenty), the
 //! spell bundle a potion casts, what a cauldron of ingredients mixes, the recipes a player knows, and the ingredients
 //! spent or still missing.
 //!

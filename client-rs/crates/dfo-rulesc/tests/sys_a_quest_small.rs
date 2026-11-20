@@ -1,4 +1,4 @@
-//! quest/onlineGuard.js and quest/castMarkers.js against the JS: conformance/fixtures/rulesc/a_quest_small.json.
+//! src/systems/quest/onlineGuard.js and src/systems/quest/castMarkers.js against the JS: conformance/fixtures/rulesc/a_quest_small.json.
 
 mod common;
 

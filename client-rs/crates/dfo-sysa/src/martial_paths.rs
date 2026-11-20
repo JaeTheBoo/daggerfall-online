@@ -519,7 +519,7 @@ pub fn choose_martial_path(e: &mut MartialEntity, id: &str) -> (bool, String) {
 pub const MARTIAL_DECLINED_TEXT: &str = "You can choose a martial specialization later in your skill screen.";
 pub const MARTIAL_DECLINED_GROWTH_TEXT: &str =
     "You can choose a martial specialization later on the Growth tab of the pause menu.";
-/// `SPEC_RESET_GOLD` (arcanePaths.js): either family's reset.
+/// `SPEC_RESET_GOLD` (src/systems/arcanePaths.js): either family's reset.
 pub const SPEC_RESET_GOLD: f64 = 200_000.0;
 
 /// `nextMartialChoice(entity)`: the first path still owed an ask.

@@ -1,4 +1,4 @@
-//! `revenant.js`'s module state as a struct the caller owns: the list of records, the last day the daily loop ran,
+//! `src/systems/revenant/revenant.js`'s module state as a struct the caller owns: the list of records, the last day the daily loop ran,
 //! the wounds a flight just left and the last kill. The JS's storage mirror (`ensureMirror`, `persist`), its live
 //! bodies and its listeners stay with the caller; each method is the list change the JS makes, in its order.
 //! Every draw is the caller's `rolls`.
@@ -369,8 +369,8 @@ pub fn flee_health(entity: Option<&Value>) -> bool {
     h > 0.0 && h < max * share
 }
 
-/// `revenantLoot(level, rank, rolls, goldMult)`: what a beaten revenant drops. `tiered_gear` is `eliteFoes.js`
-/// tieredGear; `roller_level` and `legendary_gate` are `lootLevelGate.js`'s, read as the JS reads them;
+/// `revenantLoot(level, rank, rolls, goldMult)`: what a beaten revenant drops. `tiered_gear` is `src/systems/eliteFoes.js`
+/// tieredGear; `roller_level` and `legendary_gate` are `src/systems/loot/lootLevelGate.js`'s, read as the JS reads them;
 /// `gold_stack` makes the gold.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn revenant_loot(
@@ -1021,7 +1021,7 @@ impl Registry {
     }
 }
 
-/// `MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS` (`rumorMill.js`): a person's answers.
+/// `MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS` (`src/systems/rumorMill.js`): a person's answers.
 pub const MAX_ANSWERS: i32 = 1;
 
 impl Registry {

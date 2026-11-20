@@ -1,6 +1,6 @@
 //! The sea fight's record readers and the star bounds the judge holds a page's stars to
 //! (src/systems/naval/seaFight.js). The act rules (`seaMeet`, `seaShot`, `seaTake`, `seaCask`, `seaClaim`) are the
-//! judge's (realmActRules.js, run on the server's copy); the client sends the act and shows the answer.
+//! judge's (src/systems/realmActRules.js, run on the server's copy); the client sends the act and shows the answer.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

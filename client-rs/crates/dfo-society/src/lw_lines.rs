@@ -358,7 +358,7 @@ pub fn pick_script(seed: u32, o: &ScriptAsk) -> Script {
 }
 
 // ─── THE TABLES ───────────────────────────────────────────────────────────────────────────────────────────────────────
-// Written out from lines.js; conformance/society_lines.fixture.mjs holds every one to the JS.
+// Written out from src/systems/livingWorld/lines.js; conformance/society_lines.fixture.mjs holds every one to the JS.
 
 /// Any two of the town, any hour.
 pub const TOWN_TALKS: Pool = &[

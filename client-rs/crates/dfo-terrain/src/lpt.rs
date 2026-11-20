@@ -522,12 +522,12 @@ fn find(table: &[(&str, f64)], key: &str) -> Option<f64> {
     table.iter().find(|(k, _)| *k == key).map(|&(_, v)| v)
 }
 
-/// lptCrowns.js LPT_CROWNS[key]: the crown of `<archive>_<record>`, if it is a low-poly tree.
+/// src/world/lptCrowns.js LPT_CROWNS[key]: the crown of `<archive>_<record>`, if it is a low-poly tree.
 pub fn lpt_crown(key: &str) -> Option<f64> {
     find(LPT_CROWNS, key)
 }
 
-/// lptCrowns.js LPT_TRUNKS[key]: the trunk of `<archive>_<record>`, if it is a low-poly tree.
+/// src/world/lptCrowns.js LPT_TRUNKS[key]: the trunk of `<archive>_<record>`, if it is a low-poly tree.
 pub fn lpt_trunk(key: &str) -> Option<f64> {
     find(LPT_TRUNKS, key)
 }

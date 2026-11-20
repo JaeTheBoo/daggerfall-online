@@ -1,6 +1,6 @@
 //! The small combat laws beside the cores: the enemy groups (`src/combat/enemyGroups.js`), friendly fire
-//! (`friendlyFire.js`), a body's health share (`healthShare.js`), the claws' metal cap (`clawMetal.js`) and the tail of
-//! `formulas.js` (pacification, knockback, pickpocketing, the melee hit gate).
+//! (`src/combat/friendlyFire.js`), a body's health share (`src/combat/healthShare.js`), the claws' metal cap (`src/combat/clawMetal.js`) and the tail of
+//! `src/combat/formulas.js` (pacification, knockback, pickpocketing, the melee hit gate).
 //!
 //! Full paths of the JS this module ports: `src/combat/friendlyFire.js`.
 
@@ -65,7 +65,7 @@ pub fn enemy_entity_group(career_index: f64) -> f64 {
 
 pub use dfo_js::round as js_round;
 
-/// What friendly fire reads of a pool's foe (`friendlyFire.js`).
+/// What friendly fire reads of a pool's foe (`src/combat/friendlyFire.js`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Ally {
     /// `deckBoat != null`.
@@ -202,14 +202,14 @@ pub fn calculate_enemy_pacification(
 
 /// `MELEE_HIT_YAW_DEG`.
 pub const MELEE_HIT_YAW_DEG: f64 = 35.156;
-/// `MELEE_DISTANCE` (characters/enemy/enemyMotor.js).
+/// `MELEE_DISTANCE` (src/characters/enemy/enemyMotor.js).
 pub const MELEE_DISTANCE: f64 = 2.25;
 /// `meleeHitConnects`: EnemyAttack.MeleeDamage's gate.
 pub fn melee_hit_connects(dist: f64, in_sight: bool, within_hit_yaw: bool) -> bool {
     in_sight && (dist <= 0.25 || (dist <= MELEE_DISTANCE && within_hit_yaw))
 }
 
-/// `CLASSIC_TO_UNITY_RATIO` (player/motor.js).
+/// `CLASSIC_TO_UNITY_RATIO` (src/player/motor.js).
 pub const CLASSIC_TO_UNITY_RATIO: f64 = 39.5;
 /// `KB_UNIT`.
 pub const KB_UNIT: f64 = CLASSIC_TO_UNITY_RATIO / 10.0;

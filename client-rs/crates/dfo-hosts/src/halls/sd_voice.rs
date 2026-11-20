@@ -1,4 +1,4 @@
-//! scenes/superDungeon/sdVoice.js: the Hour's voice, every line said over the middle of the screen, paced. A line
+//! src/scenes/superDungeon/sdVoice.js: the Hour's voice, every line said over the middle of the screen, paced. A line
 //! stands for its length and is never replaced inside it by a line no more urgent; a line said while another stands
 //! waits its turn by rank (the fight's turns, then the floor's notes, then the readouts), a more urgent one cuts it and
 //! the cut line goes back to be read whole. A line of a thread (`key`) takes the place of its thread's line. Under a
@@ -14,11 +14,11 @@ pub const READOUT: usize = 2;
 pub const SD_VOICE_WAIT_MS: [f64; 3] = [8000.0, 8000.0, 5000.0];
 /// A line cut with less than this left of its time was read (ms); one cut sooner goes back.
 pub const SD_VOICE_READ_MS: f64 = 1000.0;
-/// gateCourt.js COURT_READ_S and COURT_READ_WPS: a line stands its words at this pace, within these seconds.
+/// src/scenes/gate/gateCourt.js COURT_READ_S and COURT_READ_WPS: a line stands its words at this pace, within these seconds.
 pub const COURT_READ_S: [f64; 2] = [1.5, 6.0];
 pub const COURT_READ_WPS: f64 = 3.5;
 
-/// gateCourt.js courtSaySeconds: how long a line stands.
+/// src/scenes/gate/gateCourt.js courtSaySeconds: how long a line stands.
 pub fn court_say_seconds(text: &str) -> f64 {
     let words = text.split_whitespace().count() as f64;
     COURT_READ_S[0].max(COURT_READ_S[1].min(words / COURT_READ_WPS))
@@ -160,7 +160,7 @@ impl SdVoice {
 mod tests {
     use super::*;
 
-    /// A script pinned from a Node run of sdVoice.js (testdata/sd_voice.mjs): every show and the queue after each step.
+    /// A script pinned from a Node run of src/scenes/superDungeon/sdVoice.js (testdata/sd_voice.mjs): every show and the queue after each step.
     #[test]
     fn matches_the_js() {
         let steps: serde_json::Value = serde_json::from_str(include_str!("testdata/sd_voice.json")).unwrap();

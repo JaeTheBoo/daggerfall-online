@@ -3,33 +3,33 @@
 
 use serde_json::Value;
 
-/// crewSignLaw.js `CREW_SIGN_SLOTS`: the sailors a hall has each day.
+/// src/net/crewSignLaw.js `CREW_SIGN_SLOTS`: the sailors a hall has each day.
 pub const CREW_SIGN_SLOTS: f64 = 6.0;
-/// crewSignLaw.js `CREW_SIGN_DAY_SPAN`: the days either side of the shared day a sign may name.
+/// src/net/crewSignLaw.js `CREW_SIGN_DAY_SPAN`: the days either side of the shared day a sign may name.
 pub const CREW_SIGN_DAY_SPAN: f64 = 1.0;
-/// crewSignLaw.js `CREW_SIGN_DAY_MAX`: the most recruits one account holds signed for one day.
+/// src/net/crewSignLaw.js `CREW_SIGN_DAY_MAX`: the most recruits one account holds signed for one day.
 pub const CREW_SIGN_DAY_MAX: u32 = 24;
-/// crewSignLaw.js `CREW_SIGN_KEEP_DAYS`: how long a row is kept past its day.
+/// src/net/crewSignLaw.js `CREW_SIGN_KEEP_DAYS`: how long a row is kept past its day.
 pub const CREW_SIGN_KEEP_DAYS: u32 = 3;
 
-/// wire.js `ONLINE_EPOCH_MS`: Date.UTC(2026, 8, 14).
+/// src/net/wire.js `ONLINE_EPOCH_MS`: Date.UTC(2026, 8, 14).
 const ONLINE_EPOCH_MS: f64 = 1_789_344_000_000.0;
-/// wire.js `ONLINE_EPOCH_MINUTES`.
+/// src/net/wire.js `ONLINE_EPOCH_MINUTES`.
 const ONLINE_EPOCH_MINUTES: f64 = 523_530.0;
-/// wire.js `ONLINE_MINUTES_PER_MS`: twelve classic minutes a real minute.
+/// src/net/wire.js `ONLINE_MINUTES_PER_MS`: twelve classic minutes a real minute.
 const ONLINE_MINUTES_PER_MS: f64 = 12.0 / 60.0 / 1000.0;
 
-/// wire.js `sharedClassicMinutes`: the shared world's classic minute at wall-clock `now_ms`.
+/// src/net/wire.js `sharedClassicMinutes`: the shared world's classic minute at wall-clock `now_ms`.
 pub fn shared_classic_minutes(now_ms: f64) -> f64 {
     ONLINE_EPOCH_MINUTES + (now_ms - ONLINE_EPOCH_MS) * ONLINE_MINUTES_PER_MS
 }
 
-/// crewSignLaw.js `crewDayAt`: the shared world's day at `now_ms`.
+/// src/net/crewSignLaw.js `crewDayAt`: the shared world's day at `now_ms`.
 pub fn crew_day_at(now_ms: f64) -> f64 {
     (shared_classic_minutes(now_ms) / 1440.0).floor()
 }
 
-/// A recruit's id read (crewSignLaw.js `crewSignOf`'s answer).
+/// A recruit's id read (src/net/crewSignLaw.js `crewSignOf`'s answer).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CrewSign {
     /// The town's map id.
@@ -40,7 +40,7 @@ pub struct CrewSign {
     pub slot: f64,
 }
 
-/// crewSignLaw.js `crewSignOf`: `town:day:slot` (1-10, 1-9 and 1 digits), or None.
+/// src/net/crewSignLaw.js `crewSignOf`: `town:day:slot` (1-10, 1-9 and 1 digits), or None.
 pub fn crew_sign_of(id: Option<&Value>) -> Option<CrewSign> {
     let s = id?.as_str()?;
     let p: Vec<&str> = s.split(':').collect();
@@ -56,7 +56,7 @@ pub fn crew_sign_of(id: Option<&Value>) -> Option<CrewSign> {
     Some(CrewSign { town, day, slot })
 }
 
-/// crewSignLaw.js `crewDayOk`: a sign's day near enough the shared day at `now_ms`.
+/// src/net/crewSignLaw.js `crewDayOk`: a sign's day near enough the shared day at `now_ms`.
 pub fn crew_day_ok(day: f64, now_ms: f64) -> bool {
     (day - crew_day_at(now_ms)).abs() <= CREW_SIGN_DAY_SPAN
 }

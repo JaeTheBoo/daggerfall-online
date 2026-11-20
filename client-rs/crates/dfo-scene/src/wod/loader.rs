@@ -23,7 +23,7 @@ pub const WOD_AWAKE_REGION: i32 = 17;
 pub const WOD_REFUSED_REGION: i32 = 31;
 /// The regions whose low tiles (worldHeight <= 2) are sea, asked of the pixel's own region.
 pub const WOD_OCEAN_REGIONS: [i32; 5] = [31, 3, 29, 28, 30];
-/// The kernel's heightmap dimension (terrainSampler.js HEIGHTMAP_DIMENSION).
+/// The kernel's heightmap dimension (src/world/terrain/terrainSampler.js HEIGHTMAP_DIMENSION).
 pub const HEIGHTMAP_DIMENSION: usize = 129;
 /// A sample of the sea: SCALED_OCEAN_ELEVATION (fround(3.4 * 8)) over MAX_TERRAIN_HEIGHT, a float.
 pub const SEA_SAMPLE: f32 = ((3.4f64 * 8.0) as f32 as f64 / 1539.0) as f32;

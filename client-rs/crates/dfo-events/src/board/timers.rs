@@ -106,7 +106,7 @@ pub trait TimerHost {
     fn serpent_fell_at(&self, day: f64) -> Option<f64>;
     /// `src.doors.board` is handed.
     fn board_door(&self) -> bool;
-    /// `ketchStationsStanding() && ketchStationHere(x, y)` (`scenes/ketch/ketchStanding.js`): the lane of the station
+    /// `ketchStationsStanding() && ketchStationHere(x, y)` (`src/scenes/ketch/ketchStanding.js`): the lane of the station
     /// of the province the pixel stands in, while this screen stands the stations past the Bay.
     fn ketch_station_here(&self, x: f64, y: f64) -> Option<f64>;
     /// A province's name by its lane in the player's language (`getLocalizedRegionName(regionOfTheatre(lane), ..)`):
@@ -195,7 +195,7 @@ pub fn timer_groups(rows: &[TimerRow]) -> Vec<TimerGroup> {
         .collect()
 }
 
-/// `frontDayAt(now)` (`systems/frontWords.js`).
+/// `frontDayAt(now)` (`src/systems/frontWords.js`).
 pub fn front_day_at(now: f64) -> f64 {
     front_day_of_minute(shared_classic_minutes(now))
 }
@@ -205,7 +205,7 @@ pub fn front_day_start_ms(day: f64) -> f64 {
     round(wall_ms_for_classic_minutes(day * FRONT_DAY_MINUTES))
 }
 
-/// `frontTimerRows(now)` (`systems/frontWords.js`): today's fronts, live to the day's end, and the next two days'.
+/// `frontTimerRows(now)` (`src/systems/frontWords.js`): today's fronts, live to the day's end, and the next two days'.
 pub fn front_timer_rows(now: f64, host: &dyn TimerHost) -> Vec<TimerRow> {
     if !now.is_finite() {
         return Vec::new();

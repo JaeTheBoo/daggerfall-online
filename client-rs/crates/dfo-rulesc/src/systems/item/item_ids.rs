@@ -1,4 +1,4 @@
-//! item/itemIds.js: which pieces earn a ledger id, a piece's key in the ledger, the keys a character carries, the
+//! src/systems/item/itemIds.js: which pieces earn a ledger id, a piece's key in the ledger, the keys a character carries, the
 //! pieces a set of keys names, and stamping fresh ids on the character's own lists.
 //!
 //! Left out: `tradeHeldNotice` and its words (the trade hold's notice: the player's language and the realm trade

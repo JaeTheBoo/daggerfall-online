@@ -5,10 +5,10 @@
 use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_travel::world::in_bay;
 
-/// The deep lies this many map pixels or more off every port (navalDirector.js `DEEP_PX`).
+/// The deep lies this many map pixels or more off every port (src/systems/naval/navalDirector.js `DEEP_PX`).
 pub const DEEP_PX: f64 = 12.0;
 
-/// The continent's picture past the Bay (tamrielFrame.js, tamrielLand.js), while it stands.
+/// The continent's picture past the Bay (src/world/tamriel/tamrielFrame.js, src/world/tamriel/tamrielLand.js), while it stands.
 pub trait LandPicture {
     /// `tamrielFit().ppu`: picture units a Bay pixel.
     fn ppu(&self) -> f64;

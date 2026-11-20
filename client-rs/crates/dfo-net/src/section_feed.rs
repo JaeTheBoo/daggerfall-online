@@ -1,18 +1,18 @@
-//! The world's sections from the relay's words: the siege's fighters (`onSiege`, folded as net/siege/siegeLink.js
-//! foldSiege does for net/siege/siegeSession.js), the Dwarven Dragon (`onDragon`, folded as net/dragon/dragonLink.js
-//! does, and its row as scenes/dragonHost.js frame() reads it) and the other players' camps (`onFoes` and `onAct` carry
-//! them as `c`; scenes/camps.js applyOwner lands them). dfo-app's `world::sections::SectionRows` draws them; its rows
+//! The world's sections from the relay's words: the siege's fighters (`onSiege`, folded as src/net/siege/siegeLink.js
+//! foldSiege does for src/net/siege/siegeSession.js), the Dwarven Dragon (`onDragon`, folded as src/net/dragon/dragonLink.js
+//! does, and its row as src/scenes/dragonHost.js frame() reads it) and the other players' camps (`onFoes` and `onAct` carry
+//! them as `c`; src/scenes/camps.js applyOwner lands them). dfo-app's `world::sections::SectionRows` draws them; its rows
 //! are filled from [`SectionBook`].
 //!
 //! Frames: a siege fighter stands in the battle's room units (siegeNpcShown); a dragon row stands in its site's frame
 //! (metres about the site's native point, x east, z north, height over the ground), as planAt answers it - the app maps
-//! it to the scene and stands it on the ground, as dragonHost.js scene() and groundY() do; a camp stands where its
-//! owner's word put it (the wire's world frame) - the app maps it as world.js campToScene does.
+//! it to the scene and stands it on the ground, as src/scenes/dragonHost.js scene() and groundY() do; a camp stands where its
+//! owner's word put it (the wire's world frame) - the app maps it as src/scenes/world.js campToScene does.
 //!
-//! Not on the wire: the dragon's site (systems/dragon/dragonSite.js picks it off the map's scans; the app passes it
-//! in), the lighthouses (scenes/portHost.js:256 `sites` are the map's port places, :263 `lit()` the client's lanterns'
-//! hours) and the deck fires' places (a peer ship's word carries only her `fire` flag, systems/naval/navalWire.js:408;
-//! scenes/naval/navalHost.js:2174 puts each fire on her built hull's deck).
+//! Not on the wire: the dragon's site (src/systems/dragon/dragonSite.js picks it off the map's scans; the app passes it
+//! in), the lighthouses (src/scenes/portHost.js:256 `sites` are the map's port places, :263 `lit()` the client's lanterns'
+//! hours) and the deck fires' places (a peer ship's word carries only her `fire` flag, src/systems/naval/navalWire.js:408;
+//! src/scenes/naval/navalHost.js:2174 puts each fire on her built hull's deck).
 
 use std::collections::HashMap;
 
@@ -27,10 +27,10 @@ use serde_json::Value;
 
 use crate::js::{number, truthy};
 
-/// A fight unheard this long (three of its whole states) is left (dragonHost.js DRAGON_HEARD_MS).
+/// A fight unheard this long (three of its whole states) is left (src/scenes/dragonHost.js DRAGON_HEARD_MS).
 const DRAGON_HEARD_MS: f64 = 3.0 * DRAGON_STATE_SEND_MS;
 
-/// The Dwarven Dragon as dragonHost.js frame() rows it, in its site's frame: its feet (x, height over the ground, z),
+/// The Dwarven Dragon as src/scenes/dragonHost.js frame() rows it, in its site's frame: its feet (x, height over the ground, z),
 /// its facing, whether it walks, the blow it gives, and when the room last heard it hurt (the relay's clock, ms). With
 /// `mine` (the fight is this machine's) the fall's fields are its state's, for [`DragonRow::shown`].
 #[derive(Clone, Debug, PartialEq)]
@@ -59,7 +59,7 @@ impl DragonRow {
     }
 }
 
-/// A camp's fire as camps.js lights it: where it stands (the wire's frame) and whether it burns.
+/// A camp's fire as src/scenes/camps.js lights it: where it stands (the wire's frame) and whether it burns.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CampRow {
     pub pos: [f64; 3],
@@ -76,14 +76,14 @@ pub struct SectionBook {
     link: DragonLink,
     /// Each watch's omen seed as its cell told it (None: none near me).
     omens: HashMap<u64, Option<f64>>,
-    /// The site the last frame drew (dragonHost.js `live.site`): the link folds its words alone.
+    /// The site the last frame drew (src/scenes/dragonHost.js `live.site`): the link folds its words alone.
     site: Option<MySite>,
     mem_w: Option<f64>,
     hp_seen: Option<f64>,
     room_at: f64,
-    /// The other players' camps, in the order camps.js stands them.
+    /// The other players' camps, in the order src/scenes/camps.js stands them.
     camps: Vec<Camp>,
-    /// Each owner's last foes frame number (exteriorFoes.js ownerOf).
+    /// Each owner's last foes frame number (src/scenes/exteriorFoes.js ownerOf).
     frame_n: HashMap<String, f64>,
 }
 
@@ -112,7 +112,7 @@ impl SectionBook {
         let a1 = args.get(1).unwrap_or(&Value::Null);
         match on {
             "onSiege" => {
-                // siegeSession.js keeps one battle's room; a word of another room is another battle
+                // src/net/siege/siegeSession.js keeps one battle's room; a word of another room is another battle
                 let room = a1.as_str().map(str::to_string);
                 if room != self.siege_room {
                     self.siege = siege_state_empty();
@@ -122,7 +122,7 @@ impl SectionBook {
             }
             "onDragon" => {
                 if a0.get("k").and_then(Value::as_str) == Some("omen") {
-                    // dragonHost.js omen(): a watch's seed is the host's, never the fight's
+                    // src/scenes/dragonHost.js omen(): a watch's seed is the host's, never the fight's
                     if let Some(w) = a0.get("w").and_then(Value::as_f64) {
                         self.omens.insert(w.to_bits(), a0.get("s").and_then(Value::as_f64));
                     }
@@ -132,7 +132,7 @@ impl SectionBook {
             }
             "onFoes" => {
                 let (Some(from), true) = (a0.as_str(), a1.get("f").is_some_and(Value::is_array)) else { return false };
-                // exteriorFoes.js applyFoes: an owner's frame older than the last heard is dropped
+                // src/scenes/exteriorFoes.js applyFoes: an owner's frame older than the last heard is dropped
                 if let Some(n) = a1.get("n").and_then(Value::as_f64) {
                     let o = self.frame_n.entry(from.to_string()).or_insert(-1.0);
                     if n <= *o {
@@ -155,7 +155,7 @@ impl SectionBook {
         true
     }
 
-    /// The room's memory (`relay::Event::World`): its camps, each with its owner `o` (dungeonContext.js
+    /// The room's memory (`relay::Event::World`): its camps, each with its owner `o` (src/scenes/dungeonContext.js
     /// applyCampMemory). Whether the memory is this place's is the scene's (its `locationKey`).
     pub fn room_memory(&mut self, shared: &Value) {
         let Some(list) = shared.pointer("/world/camps").and_then(Value::as_array) else { return };
@@ -175,7 +175,7 @@ impl SectionBook {
         }
     }
 
-    /// camps.js applyOwner: an owner's word replaces their camps and no one else's; a camp unchanged keeps its place
+    /// src/scenes/camps.js applyOwner: an owner's word replaces their camps and no one else's; a camp unchanged keeps its place
     /// in the list and takes the word's fire, wear and facing.
     fn apply_owner(&mut self, owner: &str, records: &Value) -> bool {
         if owner.is_empty() || Some(owner) == self.me.as_deref() {
@@ -213,7 +213,7 @@ impl SectionBook {
         true
     }
 
-    /// An owner gone from the room takes their camps with them (camps.js sweepOwners).
+    /// An owner gone from the room takes their camps with them (src/scenes/camps.js sweepOwners).
     pub fn owner_gone(&mut self, owner: &str) {
         self.camps.retain(|c| c.owner.as_deref() != Some(owner));
         self.frame_n.remove(owner);
@@ -224,8 +224,8 @@ impl SectionBook {
         &self.camps
     }
 
-    /// The camps' fires at `minutes`, the world's minute (systems/worldTick.js worldMinutes, the shared clock online):
-    /// each camp's spot and whether its fire burns (camp.js fireLit).
+    /// The camps' fires at `minutes`, the world's minute (src/systems/worldTick.js worldMinutes, the shared clock online):
+    /// each camp's spot and whether its fire burns (src/systems/survival/camp.js fireLit).
     pub fn camps(&self, minutes: f64) -> Vec<CampRow> {
         self.camps.iter().map(|c| CampRow { pos: c.pos, lit: fire_lit(c, minutes) }).collect()
     }
@@ -235,34 +235,34 @@ impl SectionBook {
         &self.siege.npcs
     }
 
-    /// The siege's state as its words left it (siegeLink.js foldSiege).
+    /// The siege's state as its words left it (src/net/siege/siegeLink.js foldSiege).
     pub fn siege_state(&self) -> &SiegeState {
         &self.siege
     }
 
-    /// Out of the battle: its state forgotten (siegeSession.js leave).
+    /// Out of the battle: its state forgotten (src/net/siege/siegeSession.js leave).
     pub fn siege_leave(&mut self) {
         self.siege = siege_state_empty();
         self.siege_room = None;
     }
 
-    /// The dragon a screen draws at `t` (dragonHost.js skyWatchAt over the omens its cells told), whose site the app
-    /// finds (dragonSite.js dragonSiteOf over its scans) and hands to [`SectionBook::dragon`].
+    /// The dragon a screen draws at `t` (src/scenes/dragonHost.js skyWatchAt over the omens its cells told), whose site the app
+    /// finds (src/systems/dragon/dragonSite.js dragonSiteOf over its scans) and hands to [`SectionBook::dragon`].
     pub fn dragon_watch(&self, t: f64) -> Option<SkyWatch> {
         sky_watch_at(t, |w| self.omens.get(&w.to_bits()).copied().flatten())
     }
 
-    /// The fight's state as its words left it (dragonLink.js state()).
+    /// The fight's state as its words left it (src/net/dragon/dragonLink.js state()).
     pub fn dragon_state(&self) -> &Value {
         self.link.state()
     }
 
-    /// dragonHost.js frame()'s row at `t` (the relay's clock, ms): `site` the watch's site (None while the scan has
+    /// src/scenes/dragonHost.js frame()'s row at `t` (the relay's clock, ms): `site` the watch's site (None while the scan has
     /// none), `far` how far the eye's feet stand from it (m, infinite when unknown). A fight left (too far, or unheard
     /// DRAGON_HEARD_MS) is forgotten here as the host forgets it. The row's `hurt_at` is the room's word on its hurt;
-    /// the host's own blows' moment (dragonHost.js:212) is the app's to take the later of.
+    /// the host's own blows' moment (src/scenes/dragonHost.js:212) is the app's to take the later of.
     pub fn dragon(&mut self, t: f64, site: Option<MySite>, far: f64) -> Option<DragonRow> {
-        // dragonHost.js ask(t): the omens of any watch but this one and the last let go
+        // src/scenes/dragonHost.js ask(t): the omens of any watch but this one and the last let go
         let about = dragon_watches_about(t);
         self.omens.retain(|w, _| about.contains(&f64::from_bits(*w)));
         self.site = None;
@@ -321,7 +321,7 @@ impl SectionBook {
             md,
             ma: s.get("ma").and_then(Value::as_f64).unwrap_or(0.0),
         };
-        // dragonHost.js tellings: its hurt heard off the state's vitality, after this frame's act
+        // src/scenes/dragonHost.js tellings: its hurt heard off the state's vitality, after this frame's act
         if mine {
             let hp = number(s.get("hp"));
             if self.hp_seen.is_some_and(|seen| hp < seen) {

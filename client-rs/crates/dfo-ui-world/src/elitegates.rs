@@ -1,5 +1,5 @@
 //! The Elite Breach's screens, ported from `src/ui/eliteGates/`: the boards window, the start window, the tracker,
-//! panel and recap (egHud.js), the Spire's HUD and the fall, the party rows, the danger palettes and the arch's ink.
+//! panel and recap (src/ui/eliteGates/egHud.js), the Spire's HUD and the fall, the party rows, the danger palettes and the arch's ink.
 //!
 //! The rules crate reads the breach through the Spire's rule tables and builds each model ([`EgHud`], [`SpireHud`],
 //! [`StartModel`], [`PanelModel`], [`Recap`], [`BoardView`]); this module draws it and turns presses into requests.
@@ -19,7 +19,7 @@ use crate::kit::{Cell, PageHit, PageView, Row, Tone};
 
 // ── Words ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// egLaw.js EG_TEXT: the words the windows say.
+/// src/net/eliteGates/egLaw.js EG_TEXT: the words the windows say.
 pub mod text {
     pub const NAME: &str = "Elite Breach";
     pub const START_HALL: &str = "Hall 1";
@@ -53,7 +53,7 @@ pub mod text {
     pub const FALLEN: &str = "The Spire will not take you back.";
 }
 
-/// egBeats.js EG_PRES_TEXT, the words the windows read.
+/// src/ui/eliteGates/egBeats.js EG_PRES_TEXT, the words the windows read.
 pub mod pres {
     pub const HELD: &str = "Held";
     pub const LAST_WHY: &str = "the last word";
@@ -141,7 +141,7 @@ pub mod pres {
     }
 }
 
-/// egHud.js EG_PANEL_TEXT.
+/// src/ui/eliteGates/egHud.js EG_PANEL_TEXT.
 pub mod panel_text {
     pub const OFFER: &str = "Choose a Vestige";
     pub fn offer_many(n: i64) -> String {
@@ -171,7 +171,7 @@ fn numeral(n: i64) -> String {
     usize::try_from(n).ok().and_then(|i| EG_NUMERALS.get(i)).map_or_else(|| n.to_string(), |s| s.to_string())
 }
 
-/// egLaw.js egCountText: `m:ss`, the seconds rounded up.
+/// src/net/eliteGates/egLaw.js egCountText: `m:ss`, the seconds rounded up.
 pub fn eg_count_text(ms: f64) -> String {
     let s = (ms / 1000.0).ceil().max(0.0) as i64;
     format!("{}:{:02}", s / 60, s % 60)
@@ -287,9 +287,9 @@ pub fn eg_recap_member_line(m: &RecapMember) -> String {
     s
 }
 
-// ── The party rows (egParty.js) ──────────────────────────────────────────────────────────────────────────────
+// ── The party rows (src/ui/eliteGates/egParty.js) ──────────────────────────────────────────────────────────────────────────────
 
-/// egLaw.js EG_ABSENT_TRIAL_MS: how long a member may stand outside a trial's hall.
+/// src/net/eliteGates/egLaw.js EG_ABSENT_TRIAL_MS: how long a member may stand outside a trial's hall.
 pub const EG_ABSENT_TRIAL_MS: f64 = 180_000.0;
 /// EG_ROW_SIGILS: the marks a row names, by mark kind.
 pub const EG_ROW_SIGILS: [(i64, &str); 2] = [(2, "Fire-touched"), (3, "Frost-touched")];
@@ -422,7 +422,7 @@ pub fn eg_party_rows(
         .collect()
 }
 
-// ── Accessibility (egAccess.js) ──────────────────────────────────────────────────────────────────────────────
+// ── Accessibility (src/ui/eliteGates/egAccess.js) ──────────────────────────────────────────────────────────────────────────────
 
 /// A danger palette: the telegraphs' danger, safety and hazard colours, its keyline width and hatch.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -515,13 +515,13 @@ pub fn eg_cvd_distance(a: [f64; 3], b: [f64; 3], kind: Option<&str>) -> f64 {
     ((p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2) + (p[2] - q[2]).powi(2)).sqrt()
 }
 
-/// egArchMapMark.js: an Elite Breach's arch on the held map, the gate's ring's twin in gold.
+/// src/ui/eliteGates/egArchMapMark.js: an Elite Breach's arch on the held map, the gate's ring's twin in gold.
 pub const EG_ARCH_RING_RGB: u32 = 0xffd56a;
 /// `rgba(255, 213, 106, 0.18)`.
 pub const EG_ARCH_FILL: [f64; 4] = [1.0, 213.0 / 255.0, 106.0 / 255.0, 0.18];
 pub const EG_ARCH_LEGEND_TEXT: &str = "Elite Breach";
 
-// ── The Spire's form factors, pad and touch (egSpireHud.js) ──────────────────────────────────────────────────
+// ── The Spire's form factors, pad and touch (src/ui/eliteGates/egSpireHud.js) ──────────────────────────────────────────────────
 
 pub const EG_PHONE_SHORT_PX: f64 = 560.0;
 
@@ -706,7 +706,7 @@ pub fn eg_pad_act(dir: &str, kind: &str, o: PadUp) -> Option<PadAct> {
     None
 }
 
-// ── The fall (egSpireHud.js) ─────────────────────────────────────────────────────────────────────────────────
+// ── The fall (src/ui/eliteGates/egSpireHud.js) ─────────────────────────────────────────────────────────────────────────────────
 
 pub const EG_FALL_SINK_MS: f64 = 1200.0;
 pub const EG_FALL_CARD_MS: f64 = 2500.0;
@@ -845,7 +845,7 @@ pub fn draw_eg_fall(out: &mut Quads, font: &Font, hud: Hud, m: &FallModel) {
     }
 }
 
-// ── The tracker over the world (egHud.js drawEgHud) ──────────────────────────────────────────────────────────
+// ── The tracker over the world (src/ui/eliteGates/egHud.js drawEgHud) ──────────────────────────────────────────────────────────
 
 /// `egHudModel`'s answer: the tracker's lines.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -913,7 +913,7 @@ pub fn draw_eg_hud(out: &mut Quads, font: &Font, hud: Hud, m: &EgHud) -> f64 {
     y + hud.css(7.0)
 }
 
-// ── The Spire's HUD (egSpireHud.js drawEgSpireHud) ───────────────────────────────────────────────────────────
+// ── The Spire's HUD (src/ui/eliteGates/egSpireHud.js drawEgSpireHud) ───────────────────────────────────────────────────────────
 
 /// The count chip (`egCountChip`'s answer).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -1090,7 +1090,7 @@ impl SpireHudView {
     }
 }
 
-// ── The boards window (egBoardWindow.js) ─────────────────────────────────────────────────────────────────────
+// ── The boards window (src/ui/eliteGates/egBoardWindow.js) ─────────────────────────────────────────────────────────────────────
 
 pub const EG_BOARD_TABS: [&str; 6] = ["alone", "few", "company", "depths", "deepest", "runs"];
 
@@ -1262,7 +1262,7 @@ fn short_tab(tab: &str) -> &'static str {
     }
 }
 
-// ── The start window (egStartPanel.js over egStartWindow.js) ─────────────────────────────────────────────────
+// ── The start window (src/ui/eliteGates/egStartPanel.js over src/ui/eliteGates/egStartWindow.js) ─────────────────────────────────────────────────
 
 /// EG_START_TEXT.
 pub mod start_text {
@@ -1299,7 +1299,7 @@ pub const EG_WAGER_FAMILIES: [(&str, &str); 5] = [
     ("covenant", "the Covenant"),
     ("lord", "the lord"),
 ];
-/// egStartLaw.js EG_WAGER_MAX.
+/// src/net/eliteGates/egStartLaw.js EG_WAGER_MAX.
 pub const EG_WAGER_MAX: usize = 3;
 
 /// A place to start (`egStartModel().starts[i]`).
@@ -1548,7 +1548,7 @@ fn wrap_rows<T>(font: &Font, rows: Vec<Row>, acts: Vec<Vec<T>>, tabs: bool) -> (
     (out, out_acts)
 }
 
-// ── The breach's panel: the Vestige offer and the company's questions (egHud.js drawEgPanel) ─────────────────
+// ── The breach's panel: the Vestige offer and the company's questions (src/ui/eliteGates/egHud.js drawEgPanel) ─────────────────
 
 /// An offered card (`egPanelModel().offer.cards[i]`).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -1725,7 +1725,7 @@ impl EgPanel {
     }
 }
 
-// ── The recap (egHud.js egRecapModel's card) ─────────────────────────────────────────────────────────────────
+// ── The recap (src/ui/eliteGates/egHud.js egRecapModel's card) ─────────────────────────────────────────────────────────────────
 
 /// `egRecapModel`'s answer, the parts the card shows.
 #[derive(Debug, Clone, PartialEq, Default)]

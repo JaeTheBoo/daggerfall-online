@@ -20,7 +20,7 @@ pub struct Offer {
     pub useful: bool,
 }
 
-/// The host's prize model (navalHost.js openPrize / leaveShipGate).
+/// The host's prize model (src/scenes/naval/navalHost.js openPrize / leaveShipGate).
 pub trait PlunderState {
     fn name(&self) -> String;
     fn class_line(&self) -> Option<String>;

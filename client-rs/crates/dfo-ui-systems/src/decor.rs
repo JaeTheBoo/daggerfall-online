@@ -4,7 +4,7 @@
 //!
 //! The panel is drawn with the [`page`](dfo_ui::page) kit, its views as the rail; the button, the bar and the hotbar
 //! are small strips drawn here. The surfaces decide nothing: what may be placed, what it costs and where it goes are
-//! the host's (`decorTool.js`), handed in through [`DecorState`]; every press is a [`DecorRequest`].
+//! the host's (`src/scenes/decor/decorTool.js`), handed in through [`DecorState`]; every press is a [`DecorRequest`].
 
 use dfo_ui::hit::{hit, Button};
 use dfo_ui::native::{draw_rect, native_metrics, Metrics, DEFAULT_TEXT_COLOR};
@@ -17,7 +17,7 @@ use crate::collections::{wrap_rows, Built};
 
 /// `DECOR_SORTS`, in order.
 pub const DECOR_SORTS: [(&str, &str); 3] = [("common", "Most common"), ("price", "Cheapest"), ("name", "By name")];
-/// `RENT_PRICE_STEPS` (`homeRent.js`).
+/// `RENT_PRICE_STEPS` (`src/systems/homeRent.js`).
 pub const RENT_PRICE_STEPS: [i32; 4] = [-100, -10, 10, 100];
 pub const DECOR_HOLDS_LINE: &str = "It holds things. Empty it first.";
 pub const DECOR_BASE_EMPTY: &str = "This room has no furniture of its own to take out.";
@@ -262,7 +262,7 @@ pub enum DecorRequest {
     Close,
 }
 
-/// The tabs as `decorPanel.js` lays them.
+/// The tabs as `src/ui/decorPanel.js` lays them.
 pub fn decor_tab_list(t: &DecorTabs) -> Vec<(DecorMode, String)> {
     if t.yard {
         let mut v =

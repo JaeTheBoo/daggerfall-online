@@ -7,19 +7,19 @@ use super::flag::{Skull, PVP_FLAG};
 use super::js::{ceil, js_string, min, to_fixed2};
 use super::text::Text;
 
-/// `PVP_FLAG_SPOT` (pvpHud.js): the flag button `lift` px over the right edge's middle, and its size.
+/// `PVP_FLAG_SPOT` (src/ui/pvpHud.js): the flag button `lift` px over the right edge's middle, and its size.
 pub const PVP_FLAG_SPOT_LIFT: f64 = 64.0;
-/// `PVP_FLAG_SPOT.size` (pvpHud.js).
+/// `PVP_FLAG_SPOT.size` (src/ui/pvpHud.js).
 pub const PVP_FLAG_SPOT_SIZE: f64 = 36.0;
-/// `PVP_RING` (pvpHud.js): the ring's box, radius and stroke, px.
+/// `PVP_RING` (src/ui/pvpHud.js): the ring's box, radius and stroke, px.
 pub const PVP_RING_SIZE: f64 = 52.0;
-/// `PVP_RING.r` (pvpHud.js).
+/// `PVP_RING.r` (src/ui/pvpHud.js).
 pub const PVP_RING_R: f64 = 24.0;
-/// `PVP_RING.stroke` (pvpHud.js).
+/// `PVP_RING.stroke` (src/ui/pvpHud.js).
 pub const PVP_RING_STROKE: f64 = 3.0;
-/// `PVP_RING.hits` (pvpHud.js): the lines the last hits panel keeps.
+/// `PVP_RING.hits` (src/ui/pvpHud.js): the lines the last hits panel keeps.
 pub const PVP_RING_HITS: usize = 3;
-/// `PVP_SAY_S` (pvpHud.js): how long a combat timer's line stands mid-screen, s.
+/// `PVP_SAY_S` (src/ui/pvpHud.js): how long a combat timer's line stands mid-screen, s.
 pub const PVP_SAY_S: f64 = 3.0;
 
 /// Whole seconds left of a lock of `left_ms` (src/ui/pvpHud.js `pvpLockSecs`).

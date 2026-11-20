@@ -1,4 +1,4 @@
-//! `systems/decor/decorRooms.js`: a house's rooms, found in its own walls. The interior's collider is sampled on a
+//! `src/systems/decor/decorRooms.js`: a house's rooms, found in its own walls. The interior's collider is sampled on a
 //! grid across its box: each column is cast down through every surface, a surface with headroom and a ceiling is a
 //! floor, and floors in neighbouring columns a step apart with nothing between them at waist height are one room.
 //! Stepped: a few hundred rays a call. The collider's ray is the host's, handed to each call.

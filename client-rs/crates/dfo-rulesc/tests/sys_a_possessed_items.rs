@@ -1,4 +1,4 @@
-//! item/possessedItems.js and item/itemIds.js against the JS: conformance/fixtures/rulesc/a_possessed_items.json.
+//! src/systems/item/possessedItems.js and src/systems/item/itemIds.js against the JS: conformance/fixtures/rulesc/a_possessed_items.json.
 
 mod common;
 

@@ -16,18 +16,18 @@ use serde_json::{json, Value};
 
 use crate::js::{jsmath, t};
 
-/// gateCourt.js `screenBearing`: a ground direction `dir` (x, z) as a screen bearing in degrees for a camera at `yaw`.
+/// src/scenes/gate/gateCourt.js `screenBearing`: a ground direction `dir` (x, z) as a screen bearing in degrees for a camera at `yaw`.
 pub fn screen_bearing(dir: [f64; 2], yaw: f64) -> f64 {
     let (c, s) = (jsmath::cos(yaw), jsmath::sin(yaw));
     (jsmath::atan2(dir[0] * c - dir[1] * s, dir[0] * s + dir[1] * c) * 180.0) / std::f64::consts::PI
 }
 
-/// `PERIL_*` (gateCourt.js): the way out's bearings, step, reach and the court's rim it keeps off.
+/// `PERIL_*` (src/scenes/gate/gateCourt.js): the way out's bearings, step, reach and the court's rim it keeps off.
 pub const PERIL_BEARINGS: u32 = 24;
 pub const PERIL_STEP_M: f64 = 0.25;
 pub const PERIL_REACH_M: f64 = 20.0;
 pub const PERIL_RIM_M: f64 = 0.4;
-/// `SPEW_RIM_M` (gateCourt.js): how far in from the court's rim the spoils land.
+/// `SPEW_RIM_M` (src/scenes/gate/gateCourt.js): how far in from the court's rim the spoils land.
 pub const SPEW_RIM_M: f64 = 2.0;
 
 /// A way out of a peril: the bearing (x, z) and the metres to safe ground.
@@ -37,7 +37,7 @@ pub struct WayOut {
     pub m: f64,
 }
 
-/// gateCourt.js `wayOut`: the nearest safe ground from (fx, fz) along 24 bearings, inside court `court`'s rim (the
+/// src/scenes/gate/gateCourt.js `wayOut`: the nearest safe ground from (fx, fz) along 24 bearings, inside court `court`'s rim (the
 /// first court for an unknown one); `inside` answers whether a place is in the peril.
 pub fn way_out(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64, court: usize) -> Option<WayOut> {
     let c = COURTS.get(court).unwrap_or(&COURTS[0]);
@@ -62,10 +62,10 @@ pub fn way_out(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64, court: usize
     best
 }
 
-/// `TELEGRAPH_EDGE` (render/gate/gateTelegraph.js): a peril's edge colour.
+/// `TELEGRAPH_EDGE` (src/render/gate/gateTelegraph.js): a peril's edge colour.
 pub const TELEGRAPH_EDGE: [f64; 3] = [1.0, 0.36, 0.05];
 
-/// An order's peril card (gateCourt.js `orderPeril`): its name, share, whether it is now, its colour, the order and the
+/// An order's peril card (src/scenes/gate/gateCourt.js `orderPeril`): its name, share, whether it is now, its colour, the order and the
 /// arrow's bearing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OrderPeril {
@@ -77,7 +77,7 @@ pub struct OrderPeril {
     pub arrow: Option<f64>,
 }
 
-/// gateCourt.js `orderPeril`: an order word `o` as the peril card shows it, the arrow where it names a direction and
+/// src/scenes/gate/gateCourt.js `orderPeril`: an order word `o` as the peril card shows it, the arrow where it names a direction and
 /// the camera's `yaw` is known.
 pub fn order_peril(o: &Value, yaw: Option<f64>) -> Option<OrderPeril> {
     if !crate::js::truthy(Some(o)) {
@@ -106,7 +106,7 @@ pub fn order_peril(o: &Value, yaw: Option<f64>) -> Option<OrderPeril> {
     })
 }
 
-/// Where a court's spoils keep (gateCourt.js `spoilsKeep`): the court's centre in the dungeon, the ring they land in
+/// Where a court's spoils keep (src/scenes/gate/gateCourt.js `spoilsKeep`): the court's centre in the dungeon, the ring they land in
 /// and the floor.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpoilsKeep {
@@ -115,14 +115,14 @@ pub struct SpoilsKeep {
     pub floor_y: f64,
 }
 
-/// gateCourt.js `spoilsKeep`: the spoils' keep of the court nearest (x, z).
+/// src/scenes/gate/gateCourt.js `spoilsKeep`: the spoils' keep of the court nearest (x, z).
 pub fn spoils_keep(x: f64, z: f64) -> SpoilsKeep {
     let c = COURTS[nearest_court(x, z)];
     let centre = court_to_dungeon(c[0], 0.0, c[1]);
     SpoilsKeep { centre, r: COURT_R - SPEW_RIM_M, floor_y: centre[1] }
 }
 
-/// gateSeat.js `gateSeatRegion`: the region gate `d` stands in - a province's lane's region, or (the Bay's lane) the
+/// src/scenes/gate/gateSeat.js `gateSeatRegion`: the region gate `d` stands in - a province's lane's region, or (the Bay's lane) the
 /// region the Bay's site scan finds (`bay_region`, None without a scan). TAMRIEL-WIDE: lanes past the Bay map to
 /// regions 62..70.
 pub fn gate_seat_region(d: f64, bay_region: Option<&dyn Fn(f64) -> Option<f64>>) -> Option<f64> {
@@ -137,13 +137,13 @@ pub fn gate_seat_region(d: f64, bay_region: Option<&dyn Fn(f64) -> Option<f64>>)
     bay_region.and_then(|f| f(d))
 }
 
-/// gateSeat.js `gateClaimWaits`: whether the claim of gate `d` waits for the Bay's scan (`scanned` false while it is
+/// src/scenes/gate/gateSeat.js `gateClaimWaits`: whether the claim of gate `d` waits for the Bay's scan (`scanned` false while it is
 /// not done) - the Bay's lane's alone; a lane past the Bay's region is its number's.
 pub fn gate_claim_waits(d: f64, scanned: bool) -> bool {
     !scanned && !(crate::js::is_safe_integer(d) && gate_lane_of(d) != 0.0)
 }
 
-/// gateVanguard.js `vanguardLine`: the line a Vanguard word (`e` its kind, `s` its stage, `w` its wave) says, or None;
+/// src/scenes/gate/gateVanguard.js `vanguardLine`: the line a Vanguard word (`e` its kind, `s` its stage, `w` its wave) says, or None;
 /// `boss` his name.
 pub fn vanguard_line(w: &Value, boss: &str) -> Option<String> {
     if !crate::js::truthy(Some(w)) {
@@ -167,10 +167,10 @@ pub fn vanguard_line(w: &Value, boss: &str) -> Option<String> {
     }
 }
 
-/// `CAPTIVE_GONE_MS` (gateCaptive.js): how long the Captive stays once his ward is spent.
+/// `CAPTIVE_GONE_MS` (src/scenes/gate/gateCaptive.js): how long the Captive stays once his ward is spent.
 pub const CAPTIVE_GONE_MS: f64 = 1500.0;
 
-/// gateCaptive.js `captiveShown`: whether the Captive still shows at `now` - a night with him, not fallen or in wrath,
+/// src/scenes/gate/gateCaptive.js `captiveShown`: whether the Captive still shows at `now` - a night with him, not fallen or in wrath,
 /// and his ward not spent longer than `CAPTIVE_GONE_MS` ago.
 pub fn captive_shown(cp: Option<&Captive>, atk: Option<&AtkWord>, fell: bool, wrath: bool, now: f64) -> bool {
     let Some(k) = cp else { return false };

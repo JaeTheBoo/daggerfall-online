@@ -13,10 +13,10 @@ use super::tail::build_tail;
 /// A Khajiit fur's coat and belly ramps.
 type CoatBelly<'a> = (&'a [Rgb], &'a [Rgb]);
 
-/// raceCharacter.js MORPHS.
+/// src/characters/raceCharacter.js MORPHS.
 pub const MORPHS: [&str; 4] = ["Human", "Elf", "Khajiit", "Argonian"];
 
-/// raceCharacter.js raceOfArchive: a deterministic spread of a people archive over the four morphologies.
+/// src/characters/raceCharacter.js raceOfArchive: a deterministic spread of a people archive over the four morphologies.
 pub fn race_of_archive(archive: i32) -> &'static str {
     MORPHS[archive.rem_euclid(MORPHS.len() as i32) as usize]
 }
@@ -35,7 +35,7 @@ impl Default for RaceOpts {
     }
 }
 
-/// raceCharacter.js buildRaceCharacter: `boot` is the ramp sampled from the sprite's feet.
+/// src/characters/raceCharacter.js buildRaceCharacter: `boot` is the ramp sampled from the sprite's feet.
 pub fn build_race_character(race: &str, boot: &[Rgb], o: &RaceOpts) -> Vec<Face> {
     let p = palettes();
     let hair_named = || hair_ramp(["brown", "black", "blonde"][o.hair_tone % 3]).unwrap();

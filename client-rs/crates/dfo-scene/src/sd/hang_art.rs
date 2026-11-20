@@ -1,4 +1,4 @@
-//! sdHangArt.js: the two pictures what hangs under the islands wears: the Works' dark brass (record 80, its tip band
+//! src/world/superDungeon/sdHangArt.js: the two pictures what hangs under the islands wears: the Works' dark brass (record 80, its tip band
 //! alight) and the chains' links (record 81).
 
 use super::look::SD_RAMP;

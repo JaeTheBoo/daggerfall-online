@@ -42,9 +42,9 @@ pub const EG_ROUTE_CLIMB_NEAR_M: f64 = 3.0;
 /// `EG_ROUTE_CLIMB_Y_M`: its foot's and lip's heights within this of the link's ends (m).
 pub const EG_ROUTE_CLIMB_Y_M: f64 = 0.6;
 
-/// `egSpanLaw.js EG_FAST_RUN_MPS`: THE FAST BUILD's run (m/s).
+/// `src/net/eliteGates/egSpanLaw.js EG_FAST_RUN_MPS`: THE FAST BUILD's run (m/s).
 pub const EG_FAST_RUN_MPS: f64 = ((100.0 + 150.0) / 39.5) * (1.35 + 100.0 / 200.0) * 1.1;
-/// `egSpanLaw.js EG_JUMP_G`: the law's gravity (m/s/s).
+/// `src/net/eliteGates/egSpanLaw.js EG_JUMP_G`: the law's gravity (m/s/s).
 pub const EG_JUMP_G: f64 = 20.0;
 
 fn fin(v: Option<&Value>) -> Option<f64> {
@@ -90,7 +90,7 @@ fn fast_mantle(_: f64) -> f64 {
     eg_mantle_s(0.0, 100.0)
 }
 
-/// `egSpanLaw.js ROUTE_SPAN`: THE SPAN BUILD on the route's links.
+/// `src/net/eliteGates/egSpanLaw.js ROUTE_SPAN`: THE SPAN BUILD on the route's links.
 pub const ROUTE_SPAN: Build = Build {
     run: dfo_events::elite::span::EG_SPAN_RUN_MPS,
     climb: EG_CLIMB_MPS,
@@ -100,7 +100,7 @@ pub const ROUTE_SPAN: Build = Build {
     g: EG_JUMP_G,
     mantle: span_mantle,
 };
-/// `egSpanLaw.js ROUTE_FAST`: THE FAST BUILD on them, never slower than a body can be.
+/// `src/net/eliteGates/egSpanLaw.js ROUTE_FAST`: THE FAST BUILD on them, never slower than a body can be.
 pub const ROUTE_FAST: Build = Build {
     run: EG_FAST_RUN_MPS,
     climb: EG_FAST_RUN_MPS * EG_FAST_CLIMB_X,

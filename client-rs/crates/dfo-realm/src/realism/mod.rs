@@ -3,7 +3,7 @@
 //! virtuals, weapon damage and the bandage stack (dfo-items rri.rs), the swing times (dfo-combat swing.rs), the riding
 //! terrain ring and look (dfo-motor ride.rs).
 //!
-//! The mods' switches are `modSetting(vendor, key)` in the JS (systems/modSettings.js, which the parent ports into
+//! The mods' switches are `modSetting(vendor, key)` in the JS (src/systems/modSettings.js, which the parent ports into
 //! `settings/`): here each rule takes them as a [`ModSwitches`], the effective values (defaults included).
 
 // the JS's NaN-sensitive `!(a > b)` tests are kept as written; float cases read as guards

@@ -1,4 +1,4 @@
-//! `townEconLaw.js`: a town's Prosperity, what it does to its counters' prices, the players' share, the registry
+//! `src/net/townEconLaw.js`: a town's Prosperity, what it does to its counters' prices, the players' share, the registry
 //! report and the card's own lines. The card's seat lines are the seats' (`seatTipOf`), so `townTipOf` and
 //! `townPanelLinesOf` are left to the seat port; every line they add of their own is here.
 //!
@@ -12,86 +12,86 @@ use super::region_clock::region_term_of;
 use super::util::{kingdom_name, number, text_of, truthy};
 use crate::js::{is_safe_integer, jsmath, num_str, round};
 
-/// `townEconLaw.js` TOWN_ECON_TYPES: TownCity, TownHamlet, TownVillage.
+/// `src/net/townEconLaw.js` TOWN_ECON_TYPES: TownCity, TownHamlet, TownVillage.
 pub const TOWN_ECON_TYPES: [f64; 3] = [0.0, 1.0, 2.0];
-/// `townEconLaw.js` TOWN_BASE.
+/// `src/net/townEconLaw.js` TOWN_BASE.
 pub const TOWN_BASE: f64 = 50.0;
-/// `townEconLaw.js` TOWN_PROSPERITY_MAX.
+/// `src/net/townEconLaw.js` TOWN_PROSPERITY_MAX.
 pub const TOWN_PROSPERITY_MAX: f64 = 100.0;
-/// `townEconLaw.js` TOWN_CYCLE: each wave's amplitude and period in days.
+/// `src/net/townEconLaw.js` TOWN_CYCLE: each wave's amplitude and period in days.
 pub const TOWN_CYCLE: [(f64, f64); 2] = [(12.0, 11.0), (6.0, 29.0)];
-/// `townEconLaw.js` TOWN_STANDING_DIV.
+/// `src/net/townEconLaw.js` TOWN_STANDING_DIV.
 pub const TOWN_STANDING_DIV: f64 = 5.0;
-/// `townEconLaw.js` TOWN_EDICT_TERMS.
+/// `src/net/townEconLaw.js` TOWN_EDICT_TERMS.
 pub const TOWN_EDICT_TERMS: [(&str, f64); 5] =
     [("market-day", 6.0), ("festival", 8.0), ("open-gates", 3.0), ("levy", -6.0), ("curfew", -4.0)];
-/// `townEconLaw.js` TOWN_RAID_TERM.
+/// `src/net/townEconLaw.js` TOWN_RAID_TERM.
 pub const TOWN_RAID_TERM: f64 = -15.0;
-/// `townEconLaw.js` TOWN_PLAYERS_MAX.
+/// `src/net/townEconLaw.js` TOWN_PLAYERS_MAX.
 pub const TOWN_PLAYERS_MAX: f64 = 30.0;
-/// `townEconLaw.js` TOWN_SEA_LANE.
+/// `src/net/townEconLaw.js` TOWN_SEA_LANE.
 pub const TOWN_SEA_LANE: f64 = 2.0;
-/// `townEconLaw.js` TOWN_SEA_LANES_MAX.
+/// `src/net/townEconLaw.js` TOWN_SEA_LANES_MAX.
 pub const TOWN_SEA_LANES_MAX: f64 = 3.0;
-/// `townEconLaw.js` TOWN_BANDS: each band's name and least Prosperity, highest first.
+/// `src/net/townEconLaw.js` TOWN_BANDS: each band's name and least Prosperity, highest first.
 pub const TOWN_BANDS: [(&str, f64); 5] =
     [("Booming", 85.0), ("Thriving", 65.0), ("Steady", 35.0), ("Struggling", 15.0), ("Destitute", 0.0)];
-/// `townEconLaw.js` TOWN_PRICE_SWING.
+/// `src/net/townEconLaw.js` TOWN_PRICE_SWING.
 pub const TOWN_PRICE_SWING: f64 = 0.25;
-/// `townEconLaw.js` TOWN_FACTOR_FLOOR.
+/// `src/net/townEconLaw.js` TOWN_FACTOR_FLOOR.
 pub const TOWN_FACTOR_FLOOR: f64 = 0.7;
-/// `townEconLaw.js` TOWN_DAY_MS.
+/// `src/net/townEconLaw.js` TOWN_DAY_MS.
 pub const TOWN_DAY_MS: f64 = 86_400_000.0;
-/// `townEconLaw.js` TOWN_SALE_MODES.
+/// `src/net/townEconLaw.js` TOWN_SALE_MODES.
 pub const TOWN_SALE_MODES: [&str; 2] = ["Sell", "SellMagic"];
-/// `townEconLaw.js` TOWN_ECON_SOURCES and TOWN_ECON_WEIGHTS.
+/// `src/net/townEconLaw.js` TOWN_ECON_SOURCES and TOWN_ECON_WEIGHTS.
 pub const TOWN_ECON_WEIGHTS: [(&str, f64); 4] = [("watch", 1.0), ("trade", 4.0), ("raid", 20.0), ("sea", 2.0)];
-/// `townEconLaw.js` TOWN_ECON_CAPS.
+/// `src/net/townEconLaw.js` TOWN_ECON_CAPS.
 pub const TOWN_ECON_CAPS: [(&str, f64); 4] = [("watch", 30.0), ("trade", 10.0), ("raid", 1.0), ("sea", 10.0)];
-/// `townEconLaw.js` TOWN_SEA_REACH_PX.
+/// `src/net/townEconLaw.js` TOWN_SEA_REACH_PX.
 pub const TOWN_SEA_REACH_PX: f64 = 1.0;
-/// `townEconLaw.js` TOWN_SEA_TICK_S.
+/// `src/net/townEconLaw.js` TOWN_SEA_TICK_S.
 pub const TOWN_SEA_TICK_S: f64 = 600.0;
-/// `townEconLaw.js` TOWN_ECON_DECAY.
+/// `src/net/townEconLaw.js` TOWN_ECON_DECAY.
 pub const TOWN_ECON_DECAY: f64 = 0.8;
-/// `townEconLaw.js` TOWN_ECON_DAYS.
+/// `src/net/townEconLaw.js` TOWN_ECON_DAYS.
 pub const TOWN_ECON_DAYS: f64 = 14.0;
-/// `townEconLaw.js` TOWN_ECON_HALF.
+/// `src/net/townEconLaw.js` TOWN_ECON_HALF.
 pub const TOWN_ECON_HALF: f64 = 150.0;
-/// `townEconLaw.js` TOWN_ECON_KEPT_S.
+/// `src/net/townEconLaw.js` TOWN_ECON_KEPT_S.
 pub const TOWN_ECON_KEPT_S: f64 = 300.0;
-/// `townEconLaw.js` TOWN_ECON_SHARE_LEAST.
+/// `src/net/townEconLaw.js` TOWN_ECON_SHARE_LEAST.
 pub const TOWN_ECON_SHARE_LEAST: f64 = 1.0;
-/// `townEconLaw.js` TOWN_WATCH_CLAIM_MAX.
+/// `src/net/townEconLaw.js` TOWN_WATCH_CLAIM_MAX.
 pub const TOWN_WATCH_CLAIM_MAX: f64 = 12.0;
-/// `townEconLaw.js` TOWN_WITNESS_KIND.
+/// `src/net/townEconLaw.js` TOWN_WITNESS_KIND.
 pub const TOWN_WITNESS_KIND: &str = "town";
-/// `townEconLaw.js` TOWN_WITNESS_HOUR.
+/// `src/net/townEconLaw.js` TOWN_WITNESS_HOUR.
 pub const TOWN_WITNESS_HOUR: f64 = 12.0;
-/// `townEconLaw.js` TOWN_PLACE_ID_MIN.
+/// `src/net/townEconLaw.js` TOWN_PLACE_ID_MIN.
 pub const TOWN_PLACE_ID_MIN: f64 = 500_000.0;
-/// `townEconLaw.js` TOWN_AUDIT_PAGE.
+/// `src/net/townEconLaw.js` TOWN_AUDIT_PAGE.
 pub const TOWN_AUDIT_PAGE: f64 = 400.0;
-/// `world/capitalLane.js` CAPITAL_LANE, the audit rank's one read.
+/// `src/world/capitalLane.js` CAPITAL_LANE, the audit rank's one read.
 pub const TOWN_AUDIT_CAPITAL_LANE: u32 = 0x341;
-/// `townEconLaw.js` TOWN_TIP_PATRONS_MAX.
+/// `src/net/townEconLaw.js` TOWN_TIP_PATRONS_MAX.
 pub const TOWN_TIP_PATRONS_MAX: usize = 2;
-/// `townEconLaw.js` TOWN_TIP_PATRONS_ROOM.
+/// `src/net/townEconLaw.js` TOWN_TIP_PATRONS_ROOM.
 pub const TOWN_TIP_PATRONS_ROOM: usize = 5;
-/// `townSeatLaw.js` SEAT_PIXEL_SPAN: the world's grid's half span.
+/// `src/net/townSeatLaw.js` SEAT_PIXEL_SPAN: the world's grid's half span.
 pub const SEAT_PIXEL_SPAN: f64 = 8192.0;
 
-/// `townEconLaw.js` `isEconTown(type)`.
+/// `src/net/townEconLaw.js` `isEconTown(type)`.
 pub fn is_econ_town(t: f64) -> bool {
     TOWN_ECON_TYPES.contains(&t)
 }
 
-/// `townEconLaw.js` `townKeyOf(px, py)`: a key that phases the market's waves alone (two towns may share one).
+/// `src/net/townEconLaw.js` `townKeyOf(px, py)`: a key that phases the market's waves alone (two towns may share one).
 pub fn town_key_of(px: f64, py: f64) -> f64 {
     py * 1000.0 + px
 }
 
-/// `townEconLaw.js` `townSeaTerm(lanes)`.
+/// `src/net/townEconLaw.js` `townSeaTerm(lanes)`.
 pub fn town_sea_term(lanes: f64) -> f64 {
     if is_safe_integer(lanes) && lanes > 0.0 {
         jsmath::min(TOWN_SEA_LANES_MAX, lanes) * TOWN_SEA_LANE
@@ -100,12 +100,12 @@ pub fn town_sea_term(lanes: f64) -> f64 {
     }
 }
 
-/// `townEconLaw.js` `townDayOf(ms)`.
+/// `src/net/townEconLaw.js` `townDayOf(ms)`.
 pub fn town_day_of(ms: f64) -> f64 {
     jsmath::floor(ms / TOWN_DAY_MS)
 }
 
-/// FNV-1a over a short string, then a finaliser: `townEconLaw.js`'s `fnv`.
+/// FNV-1a over a short string, then a finaliser: `src/net/townEconLaw.js`'s `fnv`.
 fn fnv(s: &str) -> u32 {
     let mut h: u32 = 0x811c_9dc5;
     for c in s.encode_utf16() {
@@ -120,7 +120,7 @@ fn fnv(s: &str) -> u32 {
     h
 }
 
-/// `townEconLaw.js` `townCycle(key, day)`: a town's own rise and fall on a real day.
+/// `src/net/townEconLaw.js` `townCycle(key, day)`: a town's own rise and fall on a real day.
 pub fn town_cycle(key: f64, day: f64) -> f64 {
     let mut s = 0.0;
     for (i, (amp, days)) in TOWN_CYCLE.iter().enumerate() {
@@ -130,7 +130,7 @@ pub fn town_cycle(key: f64, day: f64) -> f64 {
     s
 }
 
-/// `townEconLaw.js` `townSeatTerm(seat)`: a dressed seat's holder's Standing and Edict, 0 for none.
+/// `src/net/townEconLaw.js` `townSeatTerm(seat)`: a dressed seat's holder's Standing and Edict, 0 for none.
 pub fn town_seat_term(seat: &Value) -> f64 {
     let h = &seat["holder"];
     if !truthy(Some(h)) {
@@ -145,12 +145,12 @@ fn edict_term(e: &str) -> Option<f64> {
     TOWN_EDICT_TERMS.iter().find(|t| t.0 == e).map(|t| t.1)
 }
 
-/// A Prosperity held to the scale, a whole number: `townEconLaw.js`'s `held`.
+/// A Prosperity held to the scale, a whole number: `src/net/townEconLaw.js`'s `held`.
 pub fn held(p: f64) -> f64 {
     jsmath::max(0.0, jsmath::min(TOWN_PROSPERITY_MAX, round(if p.is_finite() { p } else { TOWN_BASE })))
 }
 
-/// `townEconLaw.js` `townProsperity`'s arguments.
+/// `src/net/townEconLaw.js` `townProsperity`'s arguments.
 #[derive(Clone, Debug)]
 pub struct TownState<'a> {
     /// The town's key (townKeyOf).
@@ -171,7 +171,7 @@ pub struct TownState<'a> {
     pub regional: f64,
 }
 
-/// `townEconLaw.js` `townProsperity(t)`: a town's Prosperity on a real day, 0 to 100.
+/// `src/net/townEconLaw.js` `townProsperity(t)`: a town's Prosperity on a real day, 0 to 100.
 pub fn town_prosperity(t: &TownState) -> f64 {
     let share = if t.players.is_nan() { 0.0 } else { jsmath::max(0.0, jsmath::min(TOWN_PLAYERS_MAX, t.players)) };
     let size = [(0.0, 6.0), (1.0, 2.0), (2.0, -2.0)].iter().find(|(k, _)| *k == t.kind).map_or(0.0, |(_, s)| *s);
@@ -187,28 +187,28 @@ pub fn town_prosperity(t: &TownState) -> f64 {
     )
 }
 
-/// `townEconLaw.js` `townBandOf(p)`.
+/// `src/net/townEconLaw.js` `townBandOf(p)`.
 pub fn town_band_of(p: f64) -> &'static str {
     let h = held(p);
     TOWN_BANDS.iter().find(|(_, least)| h >= *least).map_or("Destitute", |b| b.0)
 }
 
-/// `townEconLaw.js` `townBuyFactor(p)`: what the town's counters ask.
+/// `src/net/townEconLaw.js` `townBuyFactor(p)`: what the town's counters ask.
 pub fn town_buy_factor(p: f64) -> f64 {
     1.0 - (TOWN_PRICE_SWING * (held(p) - TOWN_BASE)) / TOWN_BASE
 }
 
-/// `townEconLaw.js` `townSaleFactor(p)`: what they pay, never more than 1.
+/// `src/net/townEconLaw.js` `townSaleFactor(p)`: what they pay, never more than 1.
 pub fn town_sale_factor(p: f64) -> f64 {
     1.0 - (TOWN_PRICE_SWING * (held(p) - TOWN_BASE).abs()) / TOWN_BASE
 }
 
-/// `townEconLaw.js` `townExchangeFactors(p)`: a port's `(ask, pay)`.
+/// `src/net/townEconLaw.js` `townExchangeFactors(p)`: a port's `(ask, pay)`.
 pub fn town_exchange_factors(p: f64) -> (f64, f64) {
     (town_buy_factor(p), town_sale_factor(p))
 }
 
-/// `townEconLaw.js` `townShopFactor(p, mode, seatFactor)`: a counter's factor for a trade window's mode.
+/// `src/net/townEconLaw.js` `townShopFactor(p, mode, seatFactor)`: a counter's factor for a trade window's mode.
 pub fn town_shop_factor(p: f64, mode: &str, seat_factor: f64) -> f64 {
     let ask = jsmath::max(TOWN_FACTOR_FLOOR, town_buy_factor(p) * seat_factor);
     if TOWN_SALE_MODES.contains(&mode) {
@@ -220,7 +220,7 @@ pub fn town_shop_factor(p: f64, mode: &str, seat_factor: f64) -> f64 {
     ask
 }
 
-/// `townEconLaw.js` `townActivity(rows, today)`: the rows (`{ day, src, n }`) weighed by source and by age.
+/// `src/net/townEconLaw.js` `townActivity(rows, today)`: the rows (`{ day, src, n }`) weighed by source and by age.
 pub fn town_activity(rows: &Value, today: f64) -> f64 {
     let mut a = 0.0;
     for r in rows.as_array().into_iter().flatten() {
@@ -260,7 +260,7 @@ fn decay(age: f64) -> f64 {
     }
 }
 
-/// `townEconLaw.js` `townPlayersShare(a)`: half the most at TOWN_ECON_HALF, never the most.
+/// `src/net/townEconLaw.js` `townPlayersShare(a)`: half the most at TOWN_ECON_HALF, never the most.
 pub fn town_players_share(a: f64) -> f64 {
     if a > 0.0 && a.is_finite() {
         (TOWN_PLAYERS_MAX * a) / (a + TOWN_ECON_HALF)
@@ -271,17 +271,17 @@ pub fn town_players_share(a: f64) -> f64 {
     }
 }
 
-/// `townEconLaw.js` `townShareShown(share)`: one decimal.
+/// `src/net/townEconLaw.js` `townShareShown(share)`: one decimal.
 pub fn town_share_shown(share: f64) -> f64 {
     round(share * 10.0) / 10.0
 }
 
-/// `townEconLaw.js` `townPixelIdOf(map)`: a map id's low 20 bits.
+/// `src/net/townEconLaw.js` `townPixelIdOf(map)`: a map id's low 20 bits.
 pub fn town_pixel_id_of(map: f64) -> f64 {
     f64::from(crate::js::to_uint32(map) & 0x000f_ffff)
 }
 
-/// A town's registry report: `townEconLaw.js` `townReportOf`'s answer.
+/// A town's registry report: `src/net/townEconLaw.js` `townReportOf`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TownReport {
     /// Its unsigned map id.
@@ -296,7 +296,7 @@ pub struct TownReport {
     pub location: f64,
 }
 
-/// `townEconLaw.js` `townReportOf(raw)`: a canonical report, or None. Past the Bay a town is on the world's grid, its
+/// `src/net/townEconLaw.js` `townReportOf(raw)`: a canonical report, or None. Past the Bay a town is on the world's grid, its
 /// map id a place of the port's own, its index negative.
 pub fn town_report_of(raw: &Value) -> Option<TownReport> {
     let o = raw.as_object()?;
@@ -321,7 +321,7 @@ pub fn town_report_of(raw: &Value) -> Option<TownReport> {
     Some(TownReport { map: m, px: px?, py: py?, region: region?, location: location? })
 }
 
-/// `townEconLaw.js` `townAuditRank(map, location)`: 0 the Bay's, 1 a capital's slice, 2 any other's past the Bay.
+/// `src/net/townEconLaw.js` `townAuditRank(map, location)`: 0 the Bay's, 1 a capital's slice, 2 any other's past the Bay.
 pub fn town_audit_rank(map: f64, location: f64) -> f64 {
     if location >= 0.0 {
         0.0
@@ -332,12 +332,12 @@ pub fn town_audit_rank(map: f64, location: f64) -> f64 {
     }
 }
 
-/// `townEconLaw.js` `townReportText(t)`: a report as world_witness keeps it.
+/// `src/net/townEconLaw.js` `townReportText(t)`: a report as world_witness keeps it.
 pub fn town_report_text(t: &TownReport) -> String {
     format!("[{},{},{},{},{}]", num_str(t.map), num_str(t.px), num_str(t.py), num_str(t.region), num_str(t.location))
 }
 
-/// `townEconLaw.js` `parseTownReport(s)`: a kept report read back, or None.
+/// `src/net/townEconLaw.js` `parseTownReport(s)`: a kept report read back, or None.
 pub fn parse_town_report(s: &str) -> Option<TownReport> {
     let v: Value = serde_json::from_str(s).ok()?;
     let a = v.as_array().filter(|a| a.len() == 5)?;
@@ -345,7 +345,7 @@ pub fn parse_town_report(s: &str) -> Option<TownReport> {
     town_report_of(&raw).filter(|t| town_report_text(t) == s)
 }
 
-/// `townEconLaw.js` `townTrendWord(p, prev)`.
+/// `src/net/townEconLaw.js` `townTrendWord(p, prev)`.
 pub fn town_trend_word(p: f64, prev: f64) -> &'static str {
     if p > prev {
         "rising"
@@ -356,7 +356,7 @@ pub fn town_trend_word(p: f64, prev: f64) -> &'static str {
     }
 }
 
-/// `townEconLaw.js` `townEconomyLine(p, prev)`: "Economy: Steady (50/100). Market flat." (the English).
+/// `src/net/townEconLaw.js` `townEconomyLine(p, prev)`: "Economy: Steady (50/100). Market flat." (the English).
 pub fn town_economy_line(p: f64, prev: f64) -> String {
     let trend = match town_trend_word(held(p), held(prev)) {
         "rising" => "Market rising.",
@@ -370,7 +370,7 @@ fn pct_of(f: f64) -> f64 {
     round((1.0 - f).abs() * 100.0 + 1e-9)
 }
 
-/// `townEconLaw.js` `townPriceLine(p, seatFactor)`: what the town's counters ask everyone and pay.
+/// `src/net/townEconLaw.js` `townPriceLine(p, seatFactor)`: what the town's counters ask everyone and pay.
 pub fn town_price_line(p: f64, seat_factor: f64) -> String {
     let ask_f = town_shop_factor(p, "Buy", seat_factor);
     let (ask, pay) = (pct_of(ask_f), pct_of(town_shop_factor(p, "Sell", seat_factor)));
@@ -392,7 +392,7 @@ pub fn town_price_line(p: f64, seat_factor: f64) -> String {
     }
 }
 
-/// `townEconLaw.js` TOWN_REASONS: why a town stands where it does.
+/// `src/net/townEconLaw.js` TOWN_REASONS: why a town stands where it does.
 pub fn town_reason(id: &str) -> Option<&'static str> {
     Some(match id {
         "raid" => "A raid at its gates is hurting trade.",
@@ -407,7 +407,7 @@ pub fn town_reason(id: &str) -> Option<&'static str> {
     })
 }
 
-/// `townEconLaw.js` `townReasonLine({ raided, edict, players, lanes })`: the strongest reason, or None.
+/// `src/net/townEconLaw.js` `townReasonLine({ raided, edict, players, lanes })`: the strongest reason, or None.
 pub fn town_reason_line(raided: bool, edict: Option<&str>, players: f64, lanes: f64) -> Option<&'static str> {
     if raided {
         return town_reason("raid");
@@ -425,7 +425,7 @@ pub fn town_reason_line(raided: bool, edict: Option<&str>, players: f64, lanes: 
     }
 }
 
-/// `townEconLaw.js` `townAreaLine(area)`: the seat whose bailiwick a town is in and its holder (`area` a dressed seat or
+/// `src/net/townEconLaw.js` `townAreaLine(area)`: the seat whose bailiwick a town is in and its holder (`area` a dressed seat or
 /// null).
 pub fn town_area_line(area: &Value) -> String {
     if !truthy(Some(area)) {
@@ -452,12 +452,12 @@ pub fn town_area_line(area: &Value) -> String {
     }
 }
 
-/// A `t()` argument: `textManager.js formatMessage` keeps the placeholder for an undefined one.
+/// A `t()` argument: `src/systems/textManager.js formatMessage` keeps the placeholder for an undefined one.
 fn arg_of(v: Option<&Value>, name: &str) -> String {
     v.map_or_else(|| format!("{{{name}}}"), |v| text_of(Some(v)))
 }
 
-/// `townEconLaw.js` `townPatronsLine(patrons)`: the region's chapters' patrons, two by name and the rest a count.
+/// `src/net/townEconLaw.js` `townPatronsLine(patrons)`: the region's chapters' patrons, two by name and the rest a count.
 pub fn town_patrons_line(patrons: &[Value]) -> Option<String> {
     let list = patrons
         .iter()

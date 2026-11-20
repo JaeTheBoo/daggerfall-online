@@ -1,15 +1,15 @@
-//! `oneSeat.js`: one tab of a browser online at a time. The channel every tab hears is the host's; this is the lock's
+//! `src/net/oneSeat.js`: one tab of a browser online at a time. The channel every tab hears is the host's; this is the lock's
 //! law - every claim stamped, the newer claim holds, a tie to the page's nonce.
 //!
 //! Full paths of the JS this module ports: `src/net/oneSeat.js`.
 
-/// `oneSeat.js` SEAT_CHANNEL.
+/// `src/net/oneSeat.js` SEAT_CHANNEL.
 pub const SEAT_CHANNEL: &str = "dagger.online.seat";
-/// `oneSeat.js` SEAT_NOTICE.
+/// `src/net/oneSeat.js` SEAT_NOTICE.
 pub const SEAT_NOTICE: &str = "You went online in another tab, window or device, so this one is now offline. Click \"Play online here\" to play here instead.";
-/// `oneSeat.js` SEAT_MID_TEXT.
+/// `src/net/oneSeat.js` SEAT_MID_TEXT.
 pub const SEAT_MID_TEXT: &str = "Online in another tab or device. This one is offline.";
-/// `oneSeat.js` PLAY_HERE_LABEL.
+/// `src/net/oneSeat.js` PLAY_HERE_LABEL.
 pub const PLAY_HERE_LABEL: &str = "Play online here";
 
 /// A claim on the channel: `{ t: 'seat', n, at }`.
@@ -32,7 +32,7 @@ pub enum SeatHeard {
     Lost,
 }
 
-/// `oneSeat.js` `createSeatLock`: the browser's arm of the seat.
+/// `src/net/oneSeat.js` `createSeatLock`: the browser's arm of the seat.
 #[derive(Clone, Debug)]
 pub struct SeatLock {
     nonce: String,

@@ -14,7 +14,7 @@ pub const GS_SHEET_STATS: [Stat; 3] = [Stat::Strength, Stat::Agility, Stat::Luck
 pub const GS_SHEET_SKILLS: usize = 4;
 /// `GS_SHEET_MATERIAL_MAX`: Daedric, the last material the formula's table knows.
 pub const GS_SHEET_MATERIAL_MAX: f64 = 9.0;
-/// `DUEL_TEMPLATE_MAX` (wire.js).
+/// `DUEL_TEMPLATE_MAX` (src/net/wire.js).
 pub const DUEL_TEMPLATE_MAX: f64 = 65535.0;
 
 /// The weapon in the right hand as the claim names it. Hand Wraps strike as a bare hand, so the caller passes

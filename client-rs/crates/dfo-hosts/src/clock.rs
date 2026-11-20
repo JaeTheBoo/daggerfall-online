@@ -1,4 +1,4 @@
-//! The street's light by the clock (world/worldClock.js): SunlightManager's daylight curve, the sun's direction, the
+//! The street's light by the clock (src/world/worldClock.js): SunlightManager's daylight curve, the sun's direction, the
 //! exterior ambient, the key and indirect lights' scales, the city lights' hours and the sky frame. f64 throughout,
 //! as the JS (a minute may carry a fraction); the hosts narrow to f32 where dfo-render takes the numbers.
 
@@ -143,7 +143,7 @@ pub fn view_out_light(minute: f64, night_scale: f64, weather_sun: f64, sun_facto
     (exterior_ambient(minute, night_scale, w), sun_scale(minute) * w * c)
 }
 
-/// MaterialReader's window styles (render/windowEmission.js).
+/// MaterialReader's window styles (src/render/windowEmission.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowStyle {
     Day,

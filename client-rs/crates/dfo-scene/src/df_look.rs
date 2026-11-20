@@ -1,4 +1,4 @@
-//! dfLook.js: the port's own painted pictures in Daggerfall's own colours. Each texel is GRAINED (its light jittered,
+//! src/world/dfLook.js: the port's own painted pictures in Daggerfall's own colours. Each texel is GRAINED (its light jittered,
 //! half by the texel and half by its 2 x 2 block) and then SNAPPED to the nearest colour of the player's ART_PAL.COL
 //! (indices 1..255; 0 is a record's clear texel), nearest in OKLab with hue weighed above light. A clear texel and
 //! every texel's alpha are left as they are. The grain is a hash of the picture's seed and the texel's place, so every

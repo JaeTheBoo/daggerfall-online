@@ -14,7 +14,7 @@ pub const SETTLEMENT_TYPES: [i64; 3] = [0, 1, 2];
 const NATIVE_PIXEL: f64 = 32768.0;
 const WORLD_MAP_RMB_DIM: f64 = 4096.0;
 
-/// A location's world rectangle (`streamingWorld.js` `locationWorldRect`).
+/// A location's world rectangle (`src/world/streamingWorld.js` `locationWorldRect`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LocRect {
     #[serde(rename = "minX")]
@@ -41,13 +41,13 @@ pub fn is_settlement(loc: Option<&ZoneLoc>) -> bool {
     loc.is_some_and(|l| l.has_exterior && l.location_type.is_some_and(|t| SETTLEMENT_TYPES.contains(&t)))
 }
 
-/// `streamingWorld.js` `worldCoordToMapPixel`.
+/// `src/world/streamingWorld.js` `worldCoordToMapPixel`.
 // shortcut: private copy of src/world/streamingWorld.js:worldCoordToMapPixel (owned by the world crate), dedupe at merge.
 pub fn world_coord_to_map_pixel(world_x: f64, world_z: f64) -> (f64, f64) {
     (m::floor(world_x / NATIVE_PIXEL), 499.0 - m::floor(world_z / NATIVE_PIXEL))
 }
 
-/// `streamingWorld.js` `isInLocationRect`: within a city block of the rectangle.
+/// `src/world/streamingWorld.js` `isInLocationRect`: within a city block of the rectangle.
 // shortcut: private copy of src/world/streamingWorld.js:isInLocationRect (owned by the world crate), dedupe at merge.
 pub fn is_in_location_rect(world_x: f64, world_z: f64, rect: Option<&LocRect>) -> bool {
     let Some(r) = rect else { return false };

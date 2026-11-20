@@ -1,4 +1,4 @@
-//! A sea fight's smoke and spray (systems/naval/navalEffects.js): gun smoke that rides the wind, muzzle flashes,
+//! A sea fight's smoke and spray (src/systems/naval/navalEffects.js): gun smoke that rides the wind, muzzle flashes,
 //! splashes and their spouts and foam, splinters, canvas scraps, embers, a battery's glints, planks afloat, a battered
 //! hull's smolder and a sinking one's boil, each load's own picture, all held under a particle budget. Particles as
 //! numbers: [`NavalFx::draw_list`] is what the pass draws. The random source is the caller's, so a seed replays.
@@ -8,7 +8,7 @@
 
 use dfo_mw::jsmath::{hypot, js_round, v8math};
 
-/// navalEffects.js PARTICLE_BUDGET.
+/// src/systems/naval/navalEffects.js PARTICLE_BUDGET.
 pub const PARTICLE_BUDGET: usize = 900;
 pub const TIMBER_LIFE: f64 = 18.0;
 pub const SMOLDER_RATE: f64 = 3.0;

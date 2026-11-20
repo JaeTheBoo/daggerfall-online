@@ -187,7 +187,7 @@ impl DungeonCam {
         self.yaw_deg += deg;
     }
 
-    /// One DUNGEON_ACTIONS verb over `dt` seconds (the top-view arms of automapCamera.js).
+    /// One DUNGEON_ACTIONS verb over `dt` seconds (the top-view arms of src/ui/automap/automapCamera.js).
     pub fn run_verb(&mut self, verb: &str, dt: f64, player: [f64; 3]) -> MapAct {
         let (right, up) = self.basis();
         let mv = |p: &mut [f64; 3], d: (f64, f64), s: f64| {

@@ -1,6 +1,6 @@
 //! The holes in Daggerfall's own models, closed (`src/world/arch3dSeams.js`): a table of rules per ARCH3D model, each
 //! moving the corners of a stair's treads, a post's foot or a vault's rim onto the face it was meant to meet. Applied
-//! to a copy of the mesh where a model is built (`build`, as `scenes/dataPipeline.js`); the reader is untouched. A moved
+//! to a copy of the mesh where a model is built (`build`, as `src/scenes/dataPipeline.js`); the reader is untouched. A moved
 //! corner keeps its texture coordinates.
 
 use dfo_assets::arch3d::Mesh;

@@ -16,15 +16,15 @@ use crate::js::jsmath;
 
 /// `MeshReader.GlobalScale`.
 const GLOBAL_SCALE: f64 = 0.025;
-/// `RDB_SIDE` (world/rdbLayout.js): one dungeon block's side.
+/// `RDB_SIDE` (src/world/rdbLayout.js): one dungeon block's side.
 pub const RDB_SIDE: f64 = 2048.0 * GLOBAL_SCALE;
-/// `STATIC_NPC_ACTIVATION_DISTANCE` (player/activate.js).
+/// `STATIC_NPC_ACTIVATION_DISTANCE` (src/player/activate.js).
 pub const STATIC_NPC_ACTIVATION_DISTANCE: f64 = 256.0 * GLOBAL_SCALE;
-/// `DEFAULT_ACTIVATION_DISTANCE` (player/activate.js).
+/// `DEFAULT_ACTIVATION_DISTANCE` (src/player/activate.js).
 pub const DEFAULT_ACTIVATION_DISTANCE: f64 = 128.0 * GLOBAL_SCALE;
-/// `MARKER_TYPES.QuestSpawn` (place.js).
+/// `MARKER_TYPES.QuestSpawn` (src/systems/quest/place.js).
 pub const MARKER_QUEST_SPAWN: i32 = 11;
-/// `MARKER_TYPES.QuestItem` (place.js).
+/// `MARKER_TYPES.QuestItem` (src/systems/quest/place.js).
 pub const MARKER_QUEST_ITEM: i32 = 18;
 
 /// `getFlatData`: a faction flat as `(archive, record)`.
@@ -251,7 +251,7 @@ pub fn scene_marker_of(blocks: &[Vec<LayoutMarker>], marker_id: i64) -> Option<(
     found
 }
 
-/// A quest flat the host stood (worldModes.js standQuestFlatIn's record), as these laws read it.
+/// A quest flat the host stood (src/scenes/worldModes.js standQuestFlatIn's record), as these laws read it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct QuestStand {
     /// Its placed base.
@@ -465,7 +465,7 @@ pub fn beside_spot(at: [f64; 3], ray: Ray<'_>, lift: f64, w: f64, crowd: &[Crowd
 pub type FreeFeet<'a> = &'a mut dyn FnMut(&mut [f64; 3], f64) -> bool;
 
 /// `freeQuestStand`: the feet a dungeon quest Person stands at. `free_lodged_feet(feet, height)` frees feet lodged in
-/// a model and answers whether it moved them (characters/foeSpacing.js `freeLodgedFeet`, the host's collider); `None`
+/// a model and answers whether it moved them (src/characters/foeSpacing.js `freeLodgedFeet`, the host's collider); `None`
 /// where there is no collider.
 pub fn free_quest_stand(free_lodged_feet: Option<FreeFeet<'_>>, feet: [f64; 3], height: f64) -> [f64; 3] {
     let mut f = feet;

@@ -278,7 +278,7 @@ pub struct JourneyAct {
     pub rider_paid: bool,
 }
 impl JourneyAct {
-    /// The act's fields as journeyAct.js reads them; none where `to` is no lawful pixel.
+    /// The act's fields as src/systems/travel/journeyAct.js reads them; none where `to` is no lawful pixel.
     pub fn from_json(a: &Value) -> Option<JourneyAct> {
         let one = |k: &str| a.get(k).and_then(Value::as_f64) == Some(1.0);
         let way = match a.get("w").and_then(Value::as_f64) {

@@ -22,7 +22,7 @@ use dfo_terrain::{in_bay, TERRAIN_SIZE};
 use crate::exterior::Ground;
 use crate::world::TextureData;
 
-/// The renderer's point-light slots (renderer.js MAX_POINT_LIGHTS).
+/// The renderer's point-light slots (src/render/renderer.js MAX_POINT_LIGHTS).
 const MAX_POINT_LIGHTS: usize = dfo_render::renderer::MAX_POINT_LIGHTS;
 /// dfo-scene's daylight ambient for a town (build.rs DAYLIGHT_AMBIENT), for bare ground past the Bay.
 const DAYLIGHT_AMBIENT: f32 = 0.45;
@@ -118,8 +118,8 @@ impl Loaded {
     }
 
     /// The lights and fog seen from `eye`, the player facing `yaw` with a white light of `torch` metres in hand (it
-    /// rides first, before the place's own). A dungeon: dungeon.js's frame (its block lights round the eye, black
-    /// fog). A room: worldModes.js's (its own lamps' colours, the nearest). Outside: the day's sun.
+    /// rides first, before the place's own). A dungeon: src/scenes/dungeon.js's frame (its block lights round the eye, black
+    /// fog). A room: src/scenes/worldModes.js's (its own lamps' colours, the nearest). Outside: the day's sun.
     pub fn lighting(&self, eye: [f32; 3], yaw: f32, torch: f32) -> Lighting {
         let feet = [eye[0], eye[1] - EYE_HEIGHT as f32, eye[2]];
         let hand = player_torch_light(feet, yaw, torch, TORCH_OFFSET, [1.0; 3]);
@@ -183,7 +183,7 @@ pub fn exterior_lighting(ambient: [f32; 3]) -> Lighting {
 }
 
 /// Load `place` from ARENA2. `ground` puts a town on its map pixel's terrain; without it the town stands alone
-/// (`--town`). A place of the world is found by its world pixel (worldPlaces.js): on the Bay the game's own row on it,
+/// (`--town`). A place of the world is found by its world pixel (src/world/worldWide/worldPlaces.js): on the Bay the game's own row on it,
 /// past the Bay its lair or its bare ground.
 pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String> {
     match place {
@@ -280,7 +280,7 @@ fn bay_town(
     Ok((town, laid, grid, own))
 }
 
-/// A town on world pixel (px, py) laid, for a neighbour in the ground's ring (pixelBuild.js builds each streamed
+/// A town on world pixel (px, py) laid, for a neighbour in the ground's ring (src/scenes/pixelBuild.js builds each streamed
 /// pixel's place): the town, the row its stamp reads, its own blocks and a capital slice's centre pixel. None where no
 /// town stands.
 pub(crate) fn town_on(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<RingPlace>, String> {
@@ -301,7 +301,7 @@ pub(crate) type RingPlace = (Loaded, Location, OwnBake, Option<(i32, i32)>);
 
 /// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
 /// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
-/// kind on the pixel's lair cell (lairs stand past the Bay only, tamrielPlacesHost.js lairAt).
+/// kind on the pixel's lair cell (lairs stand past the Bay only, src/scenes/tamrielPlacesHost.js lairAt).
 // shortcut: the dungeons of the capitals, Arena places and countryside are not laid out; add them when dfo-scene
 // builds them.
 fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
@@ -387,7 +387,7 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
     loc.climate = grid.climate;
     // shortcut: a capital's slice and an Arena place clear as a city (3 tiles), and a capital's rim tiles shared with
-    // the next slice are stamped as any other; take tamrielCapitals.js's rim rule when the seams show.
+    // the next slice are stamped as any other; take src/world/tamrielCapitals.js's rim rule when the seams show.
     loc.map_table_data.location_type = match stand {
         Stand::Country { kind, .. } => kind,
         _ => 0,

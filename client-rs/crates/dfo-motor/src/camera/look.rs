@@ -1,4 +1,4 @@
-//! lookFilter.js: DFU's mouse-look smoothing (PlayerMouseLook.ApplySmoothing), kept as the residual still owed to
+//! src/player/lookFilter.js: DFU's mouse-look smoothing (PlayerMouseLook.ApplySmoothing), kept as the residual still owed to
 //! the camera and paid a frame-rate-scaled fraction of each frame, under the pitch clamp.
 //!
 //! The JS reads three things off module state: the smoothing setting, the controller latch and the pitch-floor
@@ -11,7 +11,7 @@ use std::f64::consts::PI;
 
 /// PlayerMouseLook.SmoothingMax.
 pub const SMOOTHING_MAX: f64 = 0.9;
-/// mwCamera.js PITCH_LIMIT: the ceiling, the reference's.
+/// src/player/mwCamera.js PITCH_LIMIT: the ceiling, the reference's.
 pub const PITCH_LIMIT: f64 = PI / 2.0 - 0.000001;
 /// The floor below the horizon: the owner's 75 degrees.
 pub const PITCH_FLOOR: f64 = (75.0 * PI) / 180.0;

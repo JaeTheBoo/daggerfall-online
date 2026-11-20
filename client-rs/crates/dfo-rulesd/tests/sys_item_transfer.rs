@@ -1,4 +1,4 @@
-//! systems/item/itemTransfer.js against the JS: conformance/fixtures/rulesd/sys_item_transfer.json.
+//! src/systems/item/itemTransfer.js against the JS: conformance/fixtures/rulesd/sys_item_transfer.json.
 
 mod common;
 

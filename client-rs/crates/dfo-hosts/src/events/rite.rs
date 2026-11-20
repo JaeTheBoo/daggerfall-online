@@ -1,4 +1,4 @@
-//! The faithful's rite at a breach's circle (scenes/riteHost.js), its display side: the rite's words, the flames on
+//! The faithful's rite at a breach's circle (src/scenes/riteHost.js), its display side: the rite's words, the flames on
 //! the braziers, the altar and the camp's fire (three batches a share of the cycle apart, so the ring never flickers
 //! as one), the circle's two lights, the pillar of smoke from the omen until the breach opens, and the sigil drawn
 //! only for an eye near it. The stone is dfo-scene's `gate::rite`.
@@ -9,7 +9,7 @@
 use dfo_scene::gate::rite::{RITE_ALTAR, RITE_BRAZIER_H, RITE_BRAZIER_R};
 
 pub mod text {
-    /// net/wire.js GATE_TOP_MAX: the breakers named at most.
+    /// src/net/wire.js GATE_TOP_MAX: the breakers named at most.
     pub const GATE_TOP_MAX: usize = 3;
     fn list_of(xs: &[String]) -> String {
         match xs {
@@ -66,12 +66,12 @@ pub const RITE_CHEST_SEED_M: f64 = 40.0;
 /// The circle's lights reach a player this near.
 pub const RITE_LIGHT_REACH_M: f64 = 70.0;
 pub const RITE_GLOW_RANGE: f64 = RITE_BRAZIER_R + 6.0;
-/// systems/survival/camp.js FIRE_FLAT and FIRE_LIGHT_RANGE: the camp fire's flat and its light.
+/// src/systems/survival/camp.js FIRE_FLAT and FIRE_LIGHT_RANGE: the camp fire's flat and its light.
 pub const FIRE_FLAT: (u32, u32) = (210, 1);
 pub const FIRE_LIGHT_RANGE: f64 = 12.0;
 pub const RITE_SMOKE_IN_MS: f64 = 8000.0;
 pub const RITE_SMOKE_OUT_MS: f64 = 30_000.0;
-/// render/riteSmoke.js SMOKE_FADE_MIN: under this the smoke is not drawn.
+/// src/render/riteSmoke.js SMOKE_FADE_MIN: under this the smoke is not drawn.
 pub const SMOKE_FADE_MIN: f64 = 0.001;
 pub const RITE_GROUND_EVERY: u32 = 15;
 pub const RITE_GROUND_TOL: f64 = 0.01;

@@ -1,4 +1,4 @@
-//! The held factions' regard (`net/realm/guildReps.js` and `standingReps.js`): where the server holds the guilds,
+//! The held factions' regard (`src/net/realm/guildReps.js` and `src/net/realm/standingReps.js`): where the server holds the guilds,
 //! twenty-two factions' regard is the home's; where it holds standing too, every faction's is. A checkpoint takes the
 //! store from the page and the held regard over it. A week of the world's calendar gives a standing below zero a
 //! point back, and 112 days take one off a standing above zero.
@@ -14,7 +14,7 @@ pub const GUILD_REP_FACTIONS: [f64; 22] = [
     41.0, 40.0, 42.0, 108.0, 26.0, 21.0, 29.0, 27.0, 35.0, 24.0, 33.0, 22.0, 411.0, 368.0, 410.0, 417.0, 413.0, 409.0,
     415.0, 408.0, 414.0, 416.0,
 ];
-/// `MIN_REPUTATION`, `MAX_REPUTATION` (guildFactions.js).
+/// `MIN_REPUTATION`, `MAX_REPUTATION` (src/systems/guild/guildFactions.js).
 pub const MIN_REPUTATION: f64 = -100.0;
 pub const MAX_REPUTATION: f64 = 100.0;
 /// `STANDING_RECOVERY_MINUTES`: a week.

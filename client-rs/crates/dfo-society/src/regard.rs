@@ -1,8 +1,8 @@
 //! A character's regard of the living world's residents (`src/systems/livingWorld/relations.js`, the people half,
-//! and `regardClock.js`'s day): what each resident thinks of them, how it eases back toward nought with the days
+//! and `src/systems/livingWorld/regardClock.js`'s day): what each resident thinks of them, how it eases back toward nought with the days
 //! apart, and the standing it reads as. The save keeps the record; the People page and the talk window show it.
 //!
-//! CLIENT-DECIDES: the client writes regards into its own save (relations.js `note`, `inherit`); no server checks
+//! CLIENT-DECIDES: the client writes regards into its own save (src/systems/livingWorld/relations.js `note`, `inherit`); no server checks
 //! them. Ported as it is today.
 
 use dfo_sheet::js::{max, min, round};

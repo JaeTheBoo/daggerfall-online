@@ -51,7 +51,7 @@ pub struct Basics {
     pub ranged_attack_anim_frames: Option<Vec<i32>>,
     pub seducer_transform1_frames: Option<Vec<i32>>,
     pub seducer_transform2_frames: Option<Vec<i32>>,
-    /// The row casts no shadow (characters/enemy/foeLook.js setupFoeLook).
+    /// The row casts no shadow (src/characters/enemy/foeLook.js setupFoeLook).
     pub no_shadow: Option<bool>,
 }
 

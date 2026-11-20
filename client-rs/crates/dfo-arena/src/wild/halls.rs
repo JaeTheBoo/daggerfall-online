@@ -18,7 +18,7 @@ pub const WILD_HALL_SPACING: f64 = 3.0;
 /// `WILD_HALL_POOL_MAX`: the most cells of a band, a level or a ring `free` is asked of.
 pub const WILD_HALL_POOL_MAX: usize = 240;
 
-/// mulberry32, the halls' seeded draw (`wildDungeons.js` `rng`).
+/// mulberry32, the halls' seeded draw (`src/systems/wild/wildDungeons.js` `rng`).
 pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
@@ -35,7 +35,7 @@ fn imul(a: i32, b: u32) -> i32 {
     a.wrapping_mul(b as i32)
 }
 
-/// The halls' and giants' integer hash (`wildDungeons.js` / `wildGiants.js` `mix`).
+/// The halls' and giants' integer hash (`src/systems/wild/wildDungeons.js` / `src/systems/wild/wildGiants.js` `mix`).
 pub fn mix(a: f64, b: f64) -> u32 {
     let a = to_int32(a) as u32;
     let b = to_int32(b) as u32;

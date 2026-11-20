@@ -1,4 +1,4 @@
-//! The profile's body preview (profileBody.js): which bodies it may show (the MW model when third person is on, the
+//! The profile's body preview (src/ui/profileBody.js): which bodies it may show (the MW model when third person is on, the
 //! Eye of the Beholder sprite), the sprite's look from the mod's settings, and the key a drawn body is kept by. The
 //! model's stage and the sprite's decode are the renderer's.
 

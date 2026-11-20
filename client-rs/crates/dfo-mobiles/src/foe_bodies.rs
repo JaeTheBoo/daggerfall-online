@@ -2,7 +2,7 @@
 //! its armour, the dyes, and the seed every machine that sees the same foe draws it from.
 //!
 //! shortcut: foeLook, rosterLook, foeActor and the wire look (composeLook, the wardrobe, the province's folk, the
-//! equip tables they read) are not ported (the creature bodies are crate::creature_bodies); port them with characters/wardrobe.js when
+//! equip tables they read) are not ported (the creature bodies are crate::creature_bodies); port them with src/characters/wardrobe.js when
 //! dfo-app stands Morrowind bodies for foes.
 
 pub use dfo_js::to_int32;
@@ -106,7 +106,7 @@ pub fn foe_seed(k: &FoeKey) -> u32 {
     h
 }
 
-/// provinceFolk.js folkRace: a weighted draw from `people` on `seed`, or None without people.
+/// src/characters/provinceFolk.js folkRace: a weighted draw from `people` on `seed`, or None without people.
 pub fn folk_race<'a>(people: &[(&'a str, u32)], seed: u32) -> Option<&'a str> {
     let total: u32 = people.iter().map(|p| p.1).sum();
     if people.is_empty() {

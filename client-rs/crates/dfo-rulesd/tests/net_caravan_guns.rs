@@ -1,4 +1,4 @@
-//! net/caravanVisitLink.js's reads and characters/thunderlockIds.js against the JS:
+//! src/net/caravanVisitLink.js's reads and src/characters/thunderlockIds.js against the JS:
 //! conformance/fixtures/rulesd/net_caravan_guns.json.
 
 mod common;

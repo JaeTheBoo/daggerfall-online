@@ -22,8 +22,8 @@ pub const LAND_CLEAR_M: f64 = 12.0;
 pub const SHARD_REACH: f64 = 1.1;
 pub const SHARD_SPIRE_GAP_M: f64 = 1.6;
 
-/// gateBrain.js COURT_R, WALK_HALF_W, COURTS_HIS; gateArena.js LAVA_Y, SPIRE_BASE_W, COURT_ARCHIVE, COURT_FLOOR_RECORD;
-/// render/deadlands.js SIGIL_TOWER.az and DEAD_CLOCK_PERIOD.
+/// src/net/gate/gateBrain.js COURT_R, WALK_HALF_W, COURTS_HIS; src/world/gate/gateArena.js LAVA_Y, SPIRE_BASE_W, COURT_ARCHIVE, COURT_FLOOR_RECORD;
+/// src/render/deadlands.js SIGIL_TOWER.az and DEAD_CLOCK_PERIOD.
 pub const COURT_R: f64 = 24.0;
 pub const WALK_HALF_W: f64 = 3.2;
 pub const COURTS_HIS: usize = 3;

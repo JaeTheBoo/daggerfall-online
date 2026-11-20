@@ -4,7 +4,7 @@
 //! the hall the eye stands in, and the halos of the lamps and the beams' feet), THE LINES (the edge line, the tracks,
 //! the Gust's streamers, the trail, over the fight) and THE LIGHTS (added over the lines).
 //!
-//! It also holds the parts of `world/eliteGates/egLook.js` and `render/eliteGates/egMotes.js` that say where those
+//! It also holds the parts of `src/world/eliteGates/egLook.js` and `src/render/eliteGates/egMotes.js` that say where those
 //! draw from a circle's specs (the relay's JSON): egCircleEdges, egGustSections, egStreamersAt, egMistSheets(At),
 //! egMoteFloors, egRimMists and egHalosInto.
 //!
@@ -12,8 +12,8 @@
 //! draw in two: each `prep_*` writes this frame's buffers (the JS's `draw*` up to its GL calls) and answers whether
 //! anything will draw; the matching `draw_*` records it inside the world pass, in the JS's order.
 //!
-//! Handed in, not made here: a lane's open ends (world/eliteGates/egHall.js egLaneOpenEnds), the circle's lamps
-//! (egCircleLights - it reads egRuin's columns) and the frame's lights (world/eliteGates/egLights.js egSpireLights).
+//! Handed in, not made here: a lane's open ends (src/world/eliteGates/egHall.js egLaneOpenEnds), the circle's lamps
+//! (egCircleLights - it reads egRuin's columns) and the frame's lights (src/world/eliteGates/egLights.js egSpireLights).
 
 use dfo_events::elite::frag::{eg_mist_at, Hazard};
 use dfo_events::elite::law::eg_band_of_circle;
@@ -31,7 +31,7 @@ use dfo_scene::sd::steps_law::{SD_GUST_EVERY, SD_GUST_FOR, SD_GUST_WARN};
 use serde_json::Value;
 use std::f64::consts::PI;
 
-/// sdRealm.js SD_ISLAND_SIDES: a drawn rim's sides.
+/// src/world/superDungeon/sdRealm.js SD_ISLAND_SIDES: a drawn rim's sides.
 pub const SD_ISLAND_SIDES: usize = 48;
 /// EG_EDGE_LINE.lift: how far over its floor the edge line lies (m).
 pub const EG_EDGE_LIFT: f64 = 0.02;
@@ -241,7 +241,7 @@ pub fn eg_gust_sections(specs: &[Value]) -> Vec<GustSection> {
     out
 }
 
-/// sdSteps.js breathSeen: the way the gust at `t` blows (+1 or -1, 0 when none is due) and how far through its span.
+/// src/world/superDungeon/sdSteps.js breathSeen: the way the gust at `t` blows (+1 or -1, 0 when none is due) and how far through its span.
 pub fn breath_seen(t: f64) -> (f64, f64) {
     let n = ((t + SD_GUST_WARN) / SD_GUST_EVERY).floor();
     let u = t + SD_GUST_WARN - n * SD_GUST_EVERY;

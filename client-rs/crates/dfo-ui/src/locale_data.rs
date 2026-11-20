@@ -8,7 +8,7 @@
 //!
 //! Departures: the files come from the disk, not Vite's globs; the store is a folder, not IndexedDB. The string
 //! tables are patched by the caller into the text core (dfo-items `locale::LocaleText::load_csv`); the language
-//! catalog (systems/localeCatalog.js) is the caller's, asked through [`Catalog`]. Fonts are kept as bytes; making a
+//! catalog (src/systems/localeCatalog.js) is the caller's, asked through [`Catalog`]. Fonts are kept as bytes; making a
 //! face of them is the text renderer's.
 
 use std::collections::BTreeMap;
@@ -196,7 +196,7 @@ pub fn locale_file_of(path: &str) -> Option<(String, String)> {
     (tag_ok && ident(table)).then(|| (tag.to_string(), table.to_string()))
 }
 
-/// The language catalog's word on a tag (systems/localeCatalog.js `catalogLocale`).
+/// The language catalog's word on a tag (src/systems/localeCatalog.js `catalogLocale`).
 pub trait Catalog {
     /// Whether the catalog lists the tag.
     fn listed(&self, code: &str) -> bool;
@@ -331,7 +331,7 @@ pub struct StoredFile {
     pub data: Vec<u8>,
 }
 
-/// `translationStore.js`: the installed packs, one per language, in a folder of this machine:
+/// `src/scenes/translationStore.js`: the installed packs, one per language, in a folder of this machine:
 /// `<root>/<tag>/pack.txt` (the record) and `<root>/<tag>/<kind>-<name>` (each file; no colon, which Windows refuses in a name). Every read answers as if
 /// nothing were installed when the folder cannot be read.
 #[derive(Debug, Clone)]

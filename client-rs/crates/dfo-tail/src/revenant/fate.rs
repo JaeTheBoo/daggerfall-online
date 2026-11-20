@@ -1,4 +1,4 @@
-//! `revenantFate.js`: beaten, a revenant kneels, and the player kills it or spares it; past its rank its last stand
+//! `src/systems/revenant/revenantFate.js`: beaten, a revenant kneels, and the player kills it or spares it; past its rank its last stand
 //! and its will come first. A foe is the pool's record (`f`, a JSON object: `entity`, `ai`, `yielded`, `executing`,
 //! `sparing`, `leaving`, `roaring` ...) and the list is the caller's [`Registry`]. The JS's side effects on the rest of
 //! the game (`clearPlayerHarm`, `noteAct`, `setRetinuePlayer`, `holdSworn`, `swornWitness`) are the caller's, after
@@ -29,10 +29,10 @@ pub const SPARING_MS: f64 = 900.0;
 /// `TEAR_MS`: the tear-away's dissolve.
 pub const TEAR_DELAY_MS: f64 = 120.0;
 pub const TEAR_MS: f64 = 720.0;
-/// `DISSOLVE_EMBER`, `DISSOLVE_ARCANE` (`systems/dissolve.js`).
+/// `DISSOLVE_EMBER`, `DISSOLVE_ARCANE` (`src/systems/dissolve.js`).
 pub const DISSOLVE_EMBER: [f64; 3] = [1.0, 0.42, 0.1];
 pub const DISSOLVE_ARCANE: [f64; 3] = [0.62, 0.4, 1.0];
-/// `REVENANT_RETINUE_MAX` (`revenantCompanions.js`).
+/// `REVENANT_RETINUE_MAX` (`src/systems/revenant/revenantCompanions.js`).
 pub const REVENANT_RETINUE_MAX: usize = 6;
 
 fn rev_id(f: &Value) -> Option<&str> {

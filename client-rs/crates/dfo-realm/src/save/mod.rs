@@ -15,17 +15,17 @@ use crate::js::{is_safe_integer, utf16_len};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 
-/// `save.js SAVE_VERSION`.
+/// `src/systems/save/save.js SAVE_VERSION`.
 pub const SAVE_VERSION: i64 = 1;
-/// `save.js QUICKSAVE_KEY`: the retired single-key quicksave.
+/// `src/systems/save/save.js QUICKSAVE_KEY`: the retired single-key quicksave.
 pub const QUICKSAVE_KEY: &str = "dagger.quicksave";
 
-/// `save.js newSkillsRecentlyRaised`: two 32-bit masks over the 35 skills.
+/// `src/systems/save/save.js newSkillsRecentlyRaised`: two 32-bit masks over the 35 skills.
 pub fn new_skills_recently_raised() -> [u32; 2] {
     [0, 0]
 }
 
-/// `save.js copyEffectEntry`: an activeEffects entry detached from the live one, without its caster (a live scene
+/// `src/systems/save/save.js copyEffectEntry`: an activeEffects entry detached from the live one, without its caster (a live scene
 /// reference DFU does not save either). A non-object copies to `{}`.
 pub fn copy_effect_entry(a: &Value) -> Value {
     let mut c = a.as_object().cloned().unwrap_or_default();
@@ -33,16 +33,16 @@ pub fn copy_effect_entry(a: &Value) -> Value {
     Value::Object(c)
 }
 
-/// `net/bagLaw.js DEPOSIT_MAX` (professionLaw.js WITHDRAW_MAX).
+/// `src/net/bagLaw.js DEPOSIT_MAX` (src/net/professionLaw.js WITHDRAW_MAX).
 /// shortcut: private copy of src/net/bagLaw.js:DEPOSIT_MAX (dfo-trades' ground.rs holds it too), dedupe at merge.
 pub const DEPOSIT_MAX: f64 = 200.0;
 
-/// `net/bagLaw.js depositOrderOk`: one of DEPOSIT_ORDERS' keys.
+/// `src/net/bagLaw.js depositOrderOk`: one of DEPOSIT_ORDERS' keys.
 pub fn deposit_order_ok(o: &Value) -> bool {
     matches!(o.as_str(), Some("all" | "spend" | "work"))
 }
 
-/// `save.js bagTakesSaved`: a deposits' stamps table `{ id: { material, qty, order? } }`, each entry kept to a
+/// `src/systems/save/save.js bagTakesSaved`: a deposits' stamps table `{ id: { material, qty, order? } }`, each entry kept to a
 /// deposit's bounds or dropped.
 pub fn bag_takes_saved(raw: &Value) -> Map<String, Value> {
     let mut out = Map::new();
@@ -66,14 +66,14 @@ pub fn bag_takes_saved(raw: &Value) -> Map<String, Value> {
     out
 }
 
-/// `save.js FACTION_RELATION_COLUMNS`: the relations play changes besides rep, flags and power.
+/// `src/systems/save/save.js FACTION_RELATION_COLUMNS`: the relations play changes besides rep, flags and power.
 pub const FACTION_RELATION_COLUMNS: [&str; 9] =
     ["ally1", "ally2", "ally3", "enemy1", "enemy2", "enemy3", "ruler", "rulerPowerBonus", "rulerNameSeed"];
 
 /// The live factions as `snapshotFactionRep` reads them: each faction's record by its id.
 pub type FactionDict = BTreeMap<i64, Map<String, Value>>;
 
-/// `save.js snapshotFactionRep`: the mutable columns, id-sorted so the arrays line up (a missing field is `null`).
+/// `src/systems/save/save.js snapshotFactionRep`: the mutable columns, id-sorted so the arrays line up (a missing field is `null`).
 pub fn snapshot_faction_rep(dict: &FactionDict) -> Map<String, Value> {
     let ids: Vec<i64> = dict.keys().copied().collect();
     let col = |k: &str| Value::Array(dict.values().map(|f| f.get(k).cloned().unwrap_or(Value::Null)).collect());
@@ -97,7 +97,7 @@ fn put(f: &mut Map<String, Value>, k: &str, v: Option<&Value>) {
     }
 }
 
-/// `save.js restoreFactionRep`: writes a snapshot back into the live factions; an id the file no longer has is
+/// `src/systems/save/save.js restoreFactionRep`: writes a snapshot back into the live factions; an id the file no longer has is
 /// skipped, and each relation column only where the snapshot carries it. Answers false for no snapshot.
 pub fn restore_faction_rep(dict: &mut FactionDict, snap: &Value) -> bool {
     let Some(ids) = snap.get("ids").filter(|v| crate::js::truthy(Some(v))) else { return false };
@@ -118,9 +118,9 @@ pub fn restore_faction_rep(dict: &mut FactionDict, snap: &Value) -> bool {
     true
 }
 
-/// `save.js resolvePendingSpells`: the held spell indices whose records `spells_by_index` now has go to
+/// `src/systems/save/save.js resolvePendingSpells`: the held spell indices whose records `spells_by_index` now has go to
 /// `entity.spells`; the rest stay held. Answers how many came back. (The made-spell counter's reseed,
-/// spellMaker.js seedCustomSpellIndex, is the spell crate's.)
+/// src/systems/spell/spellMaker.js seedCustomSpellIndex, is the spell crate's.)
 pub fn resolve_pending_spells(entity: &mut Value, spells_by_index: &dyn Fn(&Value) -> Option<Value>) -> usize {
     let Some(pending) = entity.get("spellsPending").and_then(Value::as_array).filter(|p| !p.is_empty()).cloned() else {
         return 0;
@@ -147,7 +147,7 @@ pub fn resolve_pending_spells(entity: &mut Value, spells_by_index: &dyn Fn(&Valu
     got
 }
 
-/// `save.js clampMarkersAheadOf`: the effects' "last" markers ahead of the restored clock `own` brought back to it.
+/// `src/systems/save/save.js clampMarkersAheadOf`: the effects' "last" markers ahead of the restored clock `own` brought back to it.
 /// Answers how many moved.
 pub fn clamp_markers_ahead_of(entity: &mut Value, own: f64) -> usize {
     if entity.is_null() || !own.is_finite() {
@@ -193,7 +193,7 @@ pub enum StartDoor {
     Site,
 }
 
-/// `save.js dungeonStartDoorFor`: the saved dungeon's own door (by `dungeon:<locationId>`), then a door of the
+/// `src/systems/save/save.js dungeonStartDoorFor`: the saved dungeon's own door (by `dungeon:<locationId>`), then a door of the
 /// site's group, then the site itself; never a neighbour's door. `None` when there is nothing to enter.
 pub fn dungeon_start_door_for(doors: &[Value], site: Option<&Value>, location_key: Option<&str>) -> Option<StartDoor> {
     if let Some(id) = dungeon_key_id(location_key) {
@@ -218,7 +218,7 @@ pub fn dungeon_start_door_for(doors: &[Value], site: Option<&Value>, location_ke
     site.map(|_| StartDoor::Site)
 }
 
-/// `save.js dungeonPixelFor`: the pixel of the dungeon a pre-pixel save was taken in, found by its id among
+/// `src/systems/save/save.js dungeonPixelFor`: the pixel of the dungeon a pre-pixel save was taken in, found by its id among
 /// `locations`; `to_pixel` is the host's map-table-to-pixel.
 pub fn dungeon_pixel_for(
     location_key: Option<&str>,
@@ -296,7 +296,7 @@ const NAVAL_VENDOR: &str = "NavalCombat";
 const REVENANT_VENDOR: &str = "Revenant";
 const LEGACY_VENDOR: &str = "ProjectLegacy";
 
-/// `net/realm/realmGoldLaw.js stashedItemLists`: every list of the character's own things where liquid wealth can lie
+/// `src/net/realm/realmGoldLaw.js stashedItemLists`: every list of the character's own things where liquid wealth can lie
 /// besides the pack, the wagon and the bag.
 /// shortcut: private port of src/net/realm/realmGoldLaw.js:stashedItemLists (no crate owns realmGoldLaw yet), dedupe
 /// at merge.
@@ -350,7 +350,7 @@ pub fn stashed_item_lists(snap: &Value) -> Vec<ListAt> {
     out
 }
 
-/// `save.js heldItemLists`: every other list of items a save holds (customs never reads them).
+/// `src/systems/save/save.js heldItemLists`: every other list of items a save holds (customs never reads them).
 pub fn held_item_lists(snap: &Value) -> Vec<ListAt> {
     let s = snap;
     let mut out = Vec::new();
@@ -394,7 +394,7 @@ pub fn held_item_lists(snap: &Value) -> Vec<ListAt> {
     out
 }
 
-/// `save.js savedItemLists`: the character's own five lists (`own`'s when a load passes the entity it restores),
+/// `src/systems/save/save.js savedItemLists`: the character's own five lists (`own`'s when a load passes the entity it restores),
 /// then every list customs reads, then every other.
 pub fn saved_item_lists(snap: &Value, own: Option<&Value>) -> Vec<ListAt> {
     let (root, in_own) = match own {
@@ -426,7 +426,7 @@ pub fn items_at<'a>(snap: &'a Value, own: Option<&'a Value>, at: &ListAt) -> Vec
     }
 }
 
-/// `save.js removeOrphanedItems` (DFU's ItemCollection.RemoveOrphanedItems): a quest item goes when its quest is gone
+/// `src/systems/save/save.js removeOrphanedItems` (DFU's ItemCollection.RemoveOrphanedItems): a quest item goes when its quest is gone
 /// or tombstoned, anything else when no name resolves (its own, its short name, its template's). An equipped piece is
 /// taken off the doll first (`unequip` gets its `equipSlot`). Answers how many went.
 pub fn remove_orphaned_items(
@@ -467,7 +467,7 @@ pub fn remove_orphaned_items(
     n
 }
 
-/// `save.js removeAllOrphanedItems`: the pack, the wagon, the bag, the dragon's saddlebags and the repairer's shelf,
+/// `src/systems/save/save.js removeAllOrphanedItems`: the pack, the wagon, the bag, the dragon's saddlebags and the repairer's shelf,
 /// in that order.
 pub fn remove_all_orphaned_items(
     entity: &mut Value,

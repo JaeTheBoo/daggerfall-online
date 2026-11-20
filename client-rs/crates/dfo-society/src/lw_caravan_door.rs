@@ -3,7 +3,7 @@
 //! whose armed are all down while its leader stands yields; a merchant offers the road to an escort and pays it at
 //! the town.
 //!
-//! CLIENT-DECIDES: the counter's purse (`purseOf`, caravanDoor.js:66; `counterOf`, :57), the hold-up (`yields`,
+//! CLIENT-DECIDES: the counter's purse (`purseOf`, src/systems/livingWorld/caravanDoor.js:66; `counterOf`, :57), the hold-up (`yields`,
 //! :96) and the escort's pay (`escortPay`, :120) are decided on the client; the realm's road law checks a payout.
 
 use crate::lw_census::Resident;

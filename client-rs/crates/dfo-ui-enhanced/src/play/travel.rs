@@ -1,10 +1,10 @@
-//! The journey bar (`src/ui/enhanced/enhancedTravelControl.js`, its sheet `enhancedStyle.js` `.travelpanel-*` and
+//! The journey bar (`src/ui/enhanced/enhancedTravelControl.js`, its sheet `src/ui/enhanced/enhancedStyle.js` `.travelpanel-*` and
 //! Plus's `TRAVEL_CSS`, the pace dials of `src/ui/travel/travelPaceControls.js`): where the journey goes and how far,
 //! the time's rate (held, and why), the ground it runs on, the two pace dials, Map, Camp and Exit, the journey's word
 //! under the bar, and the junction map's disc - which outlives the bar at a junction stop.
 //!
 //! Departures, each named:
-//! - The junction map's picture is the app's (`travelPathsOverlay.js` drawMapSection into a texture); the sheet frames
+//! - The junction map's picture is the app's (`src/ui/travel/travelPathsOverlay.js` drawMapSection into a texture); the sheet frames
 //!   it and draws it.
 
 use dfo_ui::TexId;

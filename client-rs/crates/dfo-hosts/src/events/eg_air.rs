@@ -1,4 +1,4 @@
-//! The Elite Spire's air (scenes/eliteGates/egAir.js): four made beds (the void's wind, the band's drone, the band's
+//! The Elite Spire's air (src/scenes/eliteGates/egAir.js): four made beds (the void's wind, the band's drone, the band's
 //! voices laid over themselves, the sleeping lord's breath), mixed by the Spire's moment, and the far events of the
 //! Spire's clock (the legion's horn, drums and roars, each band's own), played from a stand-in out in their quarter.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
@@ -32,7 +32,7 @@ pub mod clips {
 }
 use clips::*;
 
-/// formats/sndFile.js SAMPLE_RATE: DAGGER.SND's rate.
+/// src/formats/sndFile.js SAMPLE_RATE: DAGGER.SND's rate.
 pub const SND_RATE: f64 = 11025.0;
 pub const EG_AIR_RATE: f64 = 22050.0;
 pub const EG_AIR_LOW_RATE: f64 = 11025.0;
@@ -63,7 +63,7 @@ pub const EG_AIR_LORD_BREATH_S: f64 = 6.5;
 pub const EG_AIR_PERIOD: f64 = 720.0;
 pub const EG_AIR_SEED: u32 = 0x5350_4952;
 pub const EG_AIR_FAR: &str = "egAir";
-/// egScore.js SPIRE_END_MS: the end's length after the lord falls.
+/// src/systems/eliteGates/egScore.js SPIRE_END_MS: the end's length after the lord falls.
 pub const SPIRE_END_MS: f64 = dfo_events::elite::spire::SPIRE_END_MS;
 
 /// The mix's gains (EG_AIR_MIX's rows).
@@ -98,7 +98,7 @@ pub fn mix_of(m: Moment) -> Mix {
     }
 }
 
-/// What the air reads of the Spire's place (egClient.js's place): its stage, the hall's kind, the lord asleep, the end.
+/// What the air reads of the Spire's place (src/scenes/eliteGates/egClient.js's place): its stage, the hall's kind, the lord asleep, the end.
 #[derive(Clone, Debug, Default)]
 pub struct SpirePlace {
     pub band: i32,
@@ -390,7 +390,7 @@ pub fn build_spire_drone(band: i32, rate: f64, seconds: f64) -> Vec<f32> {
     out
 }
 
-/// superDungeon/sdAir.js layBed: `voice` laid `n` times round the loop at a spread of pitches, darkened, at the
+/// src/scenes/superDungeon/sdAir.js layBed: `voice` laid `n` times round the loop at a spread of pitches, darkened, at the
 /// voice's own level.
 #[allow(clippy::too_many_arguments)]
 pub fn lay_bed(
@@ -638,7 +638,7 @@ mod tests {
     }
     use crate::events::fnv_f32 as fnv;
 
-    // Pinned from a Node run of egAir.js.
+    // Pinned from a Node run of src/scenes/eliteGates/egAir.js.
     #[test]
     fn events_match_the_js() {
         let e = eg_air_events(0.0, 120.0, 2, 12345);

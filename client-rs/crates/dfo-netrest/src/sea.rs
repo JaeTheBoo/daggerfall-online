@@ -1,5 +1,5 @@
 //! `src/net/sea/seaRef.js` as the client reaches it: the sea referee's numbers (`SEA_REF`), which the client's
-//! broadsides keep within (`scenes/naval/seaBroadsides.js`: a shot word's rate under `hz`, a wreck's boarding window
+//! broadsides keep within (`src/scenes/naval/seaBroadsides.js`: a shot word's rate under `hz`, a wreck's boarding window
 //! `boardMs`).
 //!
 //! The referee itself (`seaHelm`, `seaShot`, `seaBoard`, `seaStep`, `seaCarry`, `seaWreckOf`, `seaGone`) runs on the relay

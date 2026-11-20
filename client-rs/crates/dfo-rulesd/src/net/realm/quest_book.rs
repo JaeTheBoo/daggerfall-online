@@ -1,7 +1,7 @@
-//! The quest book's reading (net/realm/questBook.js): a stored book made whole (`questBookOf`, every take checked
+//! The quest book's reading (src/net/realm/questBook.js): a stored book made whole (`questBookOf`, every take checked
 //! field by field), quest keys, and the steps and gold a take holds. The book's moves (a take, a kill, a payment, an
 //! ending) are the character home's and the judge's; the page reads the book the home answers, so only the reads
-//! questKept.js and the page need are here.
+//! src/net/realm/questKept.js and the page need are here.
 
 use std::collections::HashSet;
 

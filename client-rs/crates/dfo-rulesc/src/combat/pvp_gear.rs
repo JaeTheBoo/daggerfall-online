@@ -46,7 +46,7 @@ pub struct FoeSight {
     pub fighting: bool,
 }
 
-/// The powers' clocks (`pvpGearPowers.js`'s module state).
+/// The powers' clocks (`src/combat/pvpGearPowers.js`'s module state).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PvpGear {
     flow: f64,

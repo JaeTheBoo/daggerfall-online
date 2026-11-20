@@ -240,11 +240,11 @@ pub fn donation_favour(store: &mut FactionRep, divine_faction_id: i64, amount: f
 /// The cure's terms.
 pub const NO_DISEASE_ID: i64 = 30;
 pub const CURE_BASE_COST_PER_DISEASE: f64 = 250.0;
-/// The holidays a temple cures free on, and the one it cures at half price (`holidays.js`).
+/// The holidays a temple cures free on, and the one it cures at half price (`src/systems/holidays.js`).
 pub const FREE_CURE_HOLIDAYS: [i64; 3] = [4, 13, 21];
 pub const HALF_PRICE_CURE_HOLIDAY: i64 = 50;
 
-/// The shop's price rules a cure reads (`shopStock.js`), which another crate owns.
+/// The shop's price rules a cure reads (`src/systems/shopStock.js`), which another crate owns.
 pub trait CurePricing {
     /// `calculateCost(base, quality, priceAdjustment)`.
     fn cost(&self, base: f64, quality: f64, price_adjustment: f64) -> f64;

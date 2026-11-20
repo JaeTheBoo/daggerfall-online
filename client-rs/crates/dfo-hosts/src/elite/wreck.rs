@@ -1,7 +1,7 @@
 //! A band's wreck on this screen (`src/scenes/eliteGates/egWreckLook.js`): every wing of the band batched in one mesh,
 //! a sub-mesh a record, re-laid on the shared clock EG_WRECK_TURN_HZ times a second (each wing leaned by its tilt, then
 //! turned by its spin), moved to the eye's hall's centre by its matrix alone; and the underside hung from the eye at its
-//! scale. The wings themselves are built by the band's vista (world/eliteGates/egVista.js), not here.
+//! scale. The wings themselves are built by the band's vista (src/world/eliteGates/egVista.js), not here.
 
 use dfo_scene::mesh::{ModelMesh, SubMeshDraw};
 

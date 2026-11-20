@@ -1,4 +1,4 @@
-//! What a pose says of its steps (`net/realm/stepLaw.js`'s page half and `net/stepSay.js`): a body placed by the game
+//! What a pose says of its steps (`src/net/realm/stepLaw.js`'s page half and `src/net/stepSay.js`): a body placed by the game
 //! itself (`jp`, a count), the journey's pace (`tv`), and the trail of poses a body can be stepped back along when a
 //! room refuses a step. The host feeds it the live body and the time scale.
 
@@ -44,7 +44,7 @@ struct Trailed {
     at: [f64; 3],
 }
 
-/// The page's step words and trail (`stepSay.js`'s module state).
+/// The page's step words and trail (`src/net/stepSay.js`'s module state).
 #[derive(Clone, Debug, PartialEq)]
 pub struct StepSay {
     placed: f64,

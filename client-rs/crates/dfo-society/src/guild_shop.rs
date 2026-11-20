@@ -1,4 +1,4 @@
-//! The guild shop and a guild's own logo (`src/net/guild/guildShopLaw.js`, `guildLogoLaw.js`): what the shop sells,
+//! The guild shop and a guild's own logo (`src/net/guild/guildShopLaw.js`, `src/net/guild/guildLogoLaw.js`): what the shop sells,
 //! who pays, what each costs, and the logo's shape and address. The account service sells and reviews; the client
 //! shows the window and checks a file before it sends it.
 

@@ -1,4 +1,4 @@
-//! The ruin's pieces laid into the writer (egRuin.js): a spire, the hanging things, the arches and piers, a column with its
+//! The ruin's pieces laid into the writer (src/world/eliteGates/egRuin.js): a spire, the hanging things, the arches and piers, a column with its
 //! capital or fixture or broken top, the entablature and its banner, the plinth and the band's statue, the band's things
 //! among the columns, a plate's arch and a walkway's lamp.
 

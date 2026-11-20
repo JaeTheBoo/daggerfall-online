@@ -599,7 +599,7 @@ pub fn build_wave_mesh(w: &WaveWorld) -> Waves {
     Waves { position, neighbors, mesh: Some(WaveMesh { vertices, uvs, indices: st.tris, normals }) }
 }
 
-/// skinnedBake.js recalculateNormals over one sub-mesh: each vertex the normalised sum of its faces' cross products.
+/// src/world/skinnedBake.js recalculateNormals over one sub-mesh: each vertex the normalised sum of its faces' cross products.
 pub fn recalculate_normals(positions: &[f32], indices: &[u32]) -> Vec<f32> {
     let mut acc = vec![0f64; positions.len()];
     let p = |i: usize, k: usize| positions[i * 3 + k] as f64;

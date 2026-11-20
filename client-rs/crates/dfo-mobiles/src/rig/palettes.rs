@@ -22,7 +22,7 @@ pub struct Fur {
     pub belly: Vec<Rgb>,
 }
 
-/// palettes.js PALETTES: HUMAN_SKINS, ELF_TONES, KHAJIIT_FURS, ARGONIAN_HIDES.
+/// src/characters/palettes.js PALETTES: HUMAN_SKINS, ELF_TONES, KHAJIIT_FURS, ARGONIAN_HIDES.
 #[derive(Debug, Deserialize)]
 pub struct Palettes {
     pub human: Vec<Tone>,

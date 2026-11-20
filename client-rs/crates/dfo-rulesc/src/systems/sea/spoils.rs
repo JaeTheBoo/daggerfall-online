@@ -1,4 +1,4 @@
-//! `systems/sea/seaSpoils.js`: a sea place's loot pile may carry an Eltheric piece. Which band a place lies in, whether
+//! `src/systems/sea/seaSpoils.js`: a sea place's loot pile may carry an Eltheric piece. Which band a place lies in, whether
 //! its pile counts as a vault or a ruin, and the chance a piece is added.
 //!
 //! The piece itself is rolled by the host (dfo-loot `roll_eltheric_piece`), handed in as a closure.
@@ -9,7 +9,7 @@ use serde_json::Value;
 
 const BAND_IDS: [&str; 4] = ["shallows", "reaches", "deep", "abyss"];
 
-/// aetheric.js `ELTHERIC_CHANCE[source][band]`, 0 for any other.
+/// src/systems/aetheric.js `ELTHERIC_CHANCE[source][band]`, 0 for any other.
 pub fn eltheric_chance(source: &str, band: &str) -> f64 {
     match (source, band) {
         ("legend", "deep") | ("vault", "deep") => 0.25,

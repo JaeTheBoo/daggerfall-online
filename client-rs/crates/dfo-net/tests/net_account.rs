@@ -1,4 +1,4 @@
-//! The account client held to the JS: `conformance/net.account.mjs` recorded accountClient.js `call` and
+//! The account client held to the JS: `conformance/net.account.mjs` recorded src/net/accountClient.js `call` and
 //! accountTokenMinter over a fake fetch, storage and clock (fixtures/net/account.json). The same answers go to
 //! [`Account`] and [`Minter`] here, and every request sent, every result, the busy gate, the bookmark, the pass, the
 //! token, the minter's word and its cool must match.

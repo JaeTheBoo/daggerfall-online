@@ -95,8 +95,8 @@ pub fn pass_grant_kind(grant: &str) -> &'static str {
 }
 
 /// `passGrantName(grant)`: an item's name, its key where it has none. `name_of(kind, key)` is the vocabularies'
-/// (playerBadge.js TITLE_TEXT and AURA_TEXT, profileIcons.js ICON_TEXT, enhancedAccount.js GLYPH_LABEL) and, for a
-/// kill effect, a portal skin or a mount look, effectText.js effectName.
+/// (src/ui/playerBadge.js TITLE_TEXT and AURA_TEXT, src/ui/profileIcons.js ICON_TEXT, src/ui/enhanced/enhancedAccount.js GLYPH_LABEL) and, for a
+/// kill effect, a portal skin or a mount look, src/ui/effectText.js effectName.
 pub fn pass_grant_name(grant: &str, name_of: &dyn Fn(&str, &str) -> Option<String>) -> String {
     let (kind, key) = grant_parts(grant);
     match kind.as_str() {

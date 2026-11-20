@@ -2,14 +2,14 @@
 //! line aimed at, a hit when that is the marked one. A Gentle act marks no line. The act's report rides the craft's
 //! intent; the judge rules the craft.
 
-/// `recipeLaw.js` CHISEL_ACT.
+/// `src/net/recipeLaw.js` CHISEL_ACT.
 pub const LINES: i64 = 5;
 pub const STRIKES: f64 = 4.0;
 pub const CARVE_STRIKES: f64 = 7.0;
 pub const MARK_S: f64 = 1.2;
 pub const MASTER_MARK_S: f64 = 2.0;
 pub const GAP_S: f64 = 0.45;
-/// `stitchAct.js` PRESS_LEAD_MAX_S: how far ahead a press may land.
+/// `src/systems/stitchAct.js` PRESS_LEAD_MAX_S: how far ahead a press may land.
 pub const PRESS_LEAD_MAX_S: f64 = 0.1;
 
 /// What the act reports.

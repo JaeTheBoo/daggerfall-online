@@ -1,7 +1,7 @@
 //! The film's set's landmarks (`src/ui/intro/set/capitalImperial.js`): the White-Gold Tower, the walls, the
 //! Colosseum, the Temple of the One, Talos's dragon, the Nine Divines, the Prison, the University, the Waterfront and
 //! Talos Bridge, as the film was shot on them. Grown on dfo-scene's MeshBuilder with its capital shape kit (the set's
-//! `capitalShapes.js` is the game's, less what the game added since), in the JS's order and arithmetic.
+//! `src/ui/intro/set/capitalShapes.js` is the game's, less what the game added since), in the JS's order and arithmetic.
 
 use super::set_city::{self as city, m, polar, P2};
 use dfo_js::jsmath::hypot;
@@ -73,7 +73,7 @@ fn face_normal(a: V3, b: V3, c: V3, hint: V3) -> V3 {
     }
 }
 
-/// capitalShapes.js corner at a fractional index (the kit's takes a whole one).
+/// src/ui/intro/set/capitalShapes.js corner at a fractional index (the kit's takes a whole one).
 fn corner_at(n: f64, i: f64, r: f64, y: f64) -> V3 {
     let a = (i / n) * PI * 2.0;
     [cos(a) * r, y, sin(a) * r]

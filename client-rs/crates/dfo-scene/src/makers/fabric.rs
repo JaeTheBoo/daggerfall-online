@@ -1,4 +1,4 @@
-//! imperialFabric.js: the Imperial City's own streets and buildings. Each neighbourhood (a hood) lays a frame of
+//! src/world/imperialFabric.js: the Imperial City's own streets and buildings. Each neighbourhood (a hood) lays a frame of
 //! streets; each block between them its plots, court, back ranges, yard walls, sheds, wells and dead ends; each cell
 //! gathers the plots near it, and then its stairs up onto the roofs and its bridges between them. Pure in the city's
 //! metres; the caches only save work (their order never changes a result).
@@ -32,7 +32,7 @@ const HALF: f64 = (IMPERIAL_CELLS / 2) as f64;
 const B: f64 = BLOCK_M;
 const SALT: u32 = 0x1c12;
 
-// player/motor.js
+// src/player/motor.js
 pub const JUMP_SPEED: f64 = 4.5;
 pub const GRAVITY: f64 = 20.0;
 pub const CAPSULE_RADIUS: f64 = 0.35;

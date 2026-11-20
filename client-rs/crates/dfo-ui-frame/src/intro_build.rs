@@ -1,4 +1,4 @@
-//! The intro film's build off the main thread (`src/ui/intro/introBuild.js`, `introBuildWorker.js`): the city, then
+//! The intro film's build off the main thread (`src/ui/intro/introBuild.js`, `src/ui/intro/introBuildWorker.js`): the city, then
 //! the continent's field, each handed over the moment it is built; the city always comes first. A worker thread
 //! stands in for the JS Worker. If the thread cannot start or dies, the builds still not handed over run on the
 //! caller's thread at the next poll, so the answer is the same either way.

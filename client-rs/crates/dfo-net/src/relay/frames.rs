@@ -1,4 +1,4 @@
-//! The feature frames a room sends in (online.js `_receive`'s arms past the welcome, and `_directedIn`). Each is held to
+//! The feature frames a room sends in (src/net/online.js `_receive`'s arms past the welcome, and `_directedIn`). Each is held to
 //! the JS's room, sender and rate checks and its wire law, then told to the game as [`Event::Feature`] under the JS
 //! host hook's name with the hook's arguments. The few that only change this session's state change it here.
 
@@ -245,7 +245,7 @@ impl RelaySession {
                     self.room_word("onDelve", law("validDelveOut", m), room);
                 }
             }
-            // maulProof.js reads and keeps the proof itself; the game's own module takes the frame whole.
+            // src/net/maulProof.js reads and keeps the proof itself; the game's own module takes the frame whole.
             "maul" => {
                 if cell {
                     self.tell("hearMaulProof", vec![m.clone()]);
@@ -355,7 +355,7 @@ impl RelaySession {
                     self.tell("onStaffMessage", vec![json!(mi)]);
                 }
             }
-            // restartSoon.js keeps the restart's word and saves the page; the game's own module takes it.
+            // src/net/restartSoon.js keeps the restart's word and saves the page; the game's own module takes it.
             "restart" => {
                 if primary && social {
                     self.tell("restartHeard", vec![m.get("s").cloned().unwrap_or(Value::Null)]);
@@ -412,7 +412,7 @@ impl RelaySession {
                     self.tell(on, vec![f]);
                 }
             }
-            // stepSay.js steps the camera back to the place it names; the game's own module takes it.
+            // src/net/stepSay.js steps the camera back to the place it names; the game's own module takes it.
             "back" => {
                 if primary {
                     self.tell("stepBack", vec![m.get("p").cloned().unwrap_or(Value::Null)]);

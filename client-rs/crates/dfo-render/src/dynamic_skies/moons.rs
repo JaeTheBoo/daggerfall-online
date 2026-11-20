@@ -1,6 +1,6 @@
-//! The moons (dynamicSkies.js ChangeLunarPhases, ApplyOrbitCalculations and the CPU twin of MoonFunctions.cginc):
+//! The moons (src/systems/dynamicSkies/dynamicSkies.js ChangeLunarPhases, ApplyOrbitCalculations and the CPU twin of MoonFunctions.cginc):
 //! each moon's phase and its progress through it, the orbits both take for a date, and where a moon stands on the
-//! dome. The date comes from the classic minute clock (gameDate.js dateFromClassicMinutes).
+//! dome. The date comes from the classic minute clock (src/systems/gameDate.js dateFromClassicMinutes).
 
 use super::material::Material;
 use std::f64::consts::PI;
@@ -9,7 +9,7 @@ const DAYS_PER_MONTH: f64 = 30.0;
 const MONTHS_PER_YEAR: f64 = 12.0;
 const CLASSIC_EPOCH_IN_SECONDS: f64 = 12566016000.0;
 
-/// gameDate.js's date record (year, month and day counted from zero).
+/// src/systems/gameDate.js's date record (year, month and day counted from zero).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GameDate {
     pub year: f64,
@@ -20,7 +20,7 @@ pub struct GameDate {
     pub second: f64,
 }
 
-/// gameDate.js dateFromClassicMinutes.
+/// src/systems/gameDate.js dateFromClassicMinutes.
 pub fn date_from_classic_minutes(minutes: f64) -> GameDate {
     let time = CLASSIC_EPOCH_IN_SECONDS + minutes * 60.0;
     let dayclock = time % 86400.0;
@@ -39,7 +39,7 @@ fn day_of_year(d: &GameDate) -> f64 {
     d.month * DAYS_PER_MONTH + (d.day + 1.0)
 }
 
-/// gameDate.js LUNAR_PHASES (None is -1).
+/// src/systems/gameDate.js LUNAR_PHASES (None is -1).
 pub const NONE: i32 = -1;
 pub const NEW: i32 = 0;
 pub const ONE_WAX: i32 = 1;
@@ -54,7 +54,7 @@ fn moon_ratio(d: &GameDate, masser: bool) -> f64 {
     (day_of_year(d) + d.year * MONTHS_PER_YEAR * DAYS_PER_MONTH + if masser { 3.0 } else { -1.0 }) % 32.0
 }
 
-/// gameDate.js lunarPhase.
+/// src/systems/gameDate.js lunarPhase.
 pub fn lunar_phase(d: &GameDate, masser: bool) -> i32 {
     if d.year < 0.0 {
         return NONE;

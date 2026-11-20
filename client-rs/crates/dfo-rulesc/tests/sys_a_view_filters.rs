@@ -1,4 +1,4 @@
-//! travel/travelViewFilters.js against the JS: conformance/fixtures/rulesc/a_view_filters.json.
+//! src/systems/travel/travelViewFilters.js against the JS: conformance/fixtures/rulesc/a_view_filters.json.
 
 mod common;
 

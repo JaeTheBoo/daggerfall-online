@@ -4,7 +4,7 @@
 //! its word in the title's own paint. At most [`LOOT_BANNERS_MAX`] stand; the rest wait, best tier first.
 //!
 //! The queue ([`BannerQueue`]) and the stack's place ([`banner_layout`]) are ported whole. The tier comes in as state
-//! (the items crate decides it); which tiers announce is `acquireWatch.js`'s (`BANNER_MIN_TIER`, `BANNER_BIG_TIER`),
+//! (the items crate decides it); which tiers announce is `src/systems/acquireWatch.js`'s (`BANNER_MIN_TIER`, `BANNER_BIG_TIER`),
 //! never the loot gate's. A frame's landings answer a [`BannerSound`] for the app to play. Departures: the light's
 //! sweep and the glow's breath are not animated (the slide in and out is); the tier's diamond marks, the Gilded crown
 //! and an honour's star are small squares.

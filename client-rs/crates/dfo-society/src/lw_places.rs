@@ -1,6 +1,6 @@
 //! The town's places (`src/systems/livingWorld/places.js`): where a resident can go, read off the built town (doors
 //! with outward normals, the navgrid, building types). A door is the walkable cell before it on the street net. The
-//! square, block corners, social and market spots, docks and exits follow places.js. The JS spreads these passes
+//! square, block corners, social and market spots, docks and exits follow src/systems/livingWorld/places.js. The JS spreads these passes
 //! over frames; here they run at once, in the same order, to the same places.
 
 use crate::lw_census::has_shop_job;
@@ -126,7 +126,7 @@ pub struct Places {
     quarter_of: Vec<(i32, usize)>,
     quarter_label: Vec<i32>,
     quarter_width: usize,
-    /// The plan's kept reads (dayPlan.js keeps them by the places too).
+    /// The plan's kept reads (src/systems/livingWorld/dayPlan.js keeps them by the places too).
     pub(crate) kinds: OnceCell<Rc<crate::lw_day_plan::DoorKinds>>,
     pub(crate) favourites: RefCell<HashMap<String, Rc<crate::lw_day_plan::Favourites>>>,
 }

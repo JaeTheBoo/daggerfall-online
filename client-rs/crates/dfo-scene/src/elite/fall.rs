@@ -18,7 +18,7 @@ pub const FOV: f64 = std::f64::consts::PI / 3.0;
 pub const NEAR: f64 = 0.5;
 pub const FAR: f64 = 3000.0;
 
-/// egLights.js EG_STAIR_VEIL (egLook.js EG_STAIR.dither each way, the fall's hold): the fall's whole span (s).
+/// src/world/eliteGates/egLights.js EG_STAIR_VEIL (src/world/eliteGates/egLook.js EG_STAIR.dither each way, the fall's hold): the fall's whole span (s).
 pub const FALL_SPAN: f64 = 0.8 + 1.2 + 0.8;
 
 /// egFallDepth: how far the eye has fallen at `t` seconds.

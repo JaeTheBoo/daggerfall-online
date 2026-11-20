@@ -12,7 +12,7 @@ pub const SINK_LIST: f64 = 32.0;
 pub const SINK_PITCH: f64 = 20.0;
 /// A braced deck takes this share.
 pub const BRACE_TAKEN: f64 = 0.5;
-/// `navalShips.js` SHIP_TOUGHNESS and PLAYER_CREW_TOUGHNESS: a man's worth of harm.
+/// `src/systems/naval/navalShips.js` SHIP_TOUGHNESS and PLAYER_CREW_TOUGHNESS: a man's worth of harm.
 pub const SHIP_TOUGHNESS: f64 = 1.6;
 pub const PLAYER_CREW_TOUGHNESS: f64 = 3.2;
 /// A fire's harm a second and its seconds: a ball's, and a barrel's (`BARREL.burnPerSecond`, `BARREL.burn`).

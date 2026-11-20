@@ -1,4 +1,4 @@
-//! map/mapWaypoints.js against the JS: conformance/fixtures/rulesc/a_waypoints.json.
+//! src/systems/map/mapWaypoints.js against the JS: conformance/fixtures/rulesc/a_waypoints.json.
 
 mod common;
 

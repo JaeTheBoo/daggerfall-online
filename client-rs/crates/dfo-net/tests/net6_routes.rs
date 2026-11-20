@@ -278,7 +278,7 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
         let a = UiAsk { screen: screen.into(), verb: verb.into(), args: args.iter().map(|s| s.to_string()).collect() };
         assert!(matches!(route(&a, &mut books), UiRoute::Local(_)), "{a:?}");
     }
-    // the relay's social acts: socialPanel.js's buttons and the chat roster's two (`socialRowActions`)
+    // the relay's social acts: src/ui/socialPanel.js's buttons and the chat roster's two (`socialRowActions`)
     let relay = [
         ("social", "FriendAccept", "aBob1", json!({"k": "friend.accept", "acct": "aBob1"})),
         ("social", "FriendRemove", "aBob1", json!({"k": "friend.remove", "acct": "aBob1"})),
@@ -315,7 +315,7 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
         route(&said("local", "hail :smile:"), &mut books),
         UiRoute::Chat { text: "hail \u{1f604}".into(), ch: None, me: false }
     );
-    // world.js chatSend: no party, no guild - the tab says so and nothing is sent
+    // src/scenes/world.js chatSend: no party, no guild - the tab says so and nothing is sent
     use dfo_net::ui::social::{NO_GUILD_TEXT, NO_PARTY_TEXT};
     assert_eq!(route(&said("party", "/me waves"), &mut books), UiRoute::Local(NO_PARTY_TEXT));
     assert_eq!(route(&said("guild", "muster"), &mut books), UiRoute::Local(NO_GUILD_TEXT));
@@ -329,7 +329,7 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
         route(&said("guild", "muster"), &mut books),
         UiRoute::Chat { text: "muster".into(), ch: Some("guild".into()), me: false }
     );
-    // a roster act social.js actionsFor refuses is off, its reason said; the other act of the row stays open
+    // a roster act src/net/social.js actionsFor refuses is off, its reason said; the other act of the row stays open
     books.social.peer_why.insert("p9".into(), [None, Some("the party is full".into())]);
     assert_eq!(route(&row("1"), &mut books), UiRoute::Local("the party is full"));
     assert_eq!(
@@ -342,7 +342,7 @@ fn the_other_social_presses_route_as_the_js_hands_them() {
 }
 
 /// The enhanced screens' presses the panel hands on (dfo-app `panels/enh.rs`), the hotbar's crossbar and the Spire's
-/// HUD (egClient.js touchAct): each its route kind, as the panel prints its arguments.
+/// HUD (src/scenes/eliteGates/egClient.js touchAct): each its route kind, as the panel prints its arguments.
 #[test]
 fn the_enhanced_screens_presses_route_as_the_js_hands_them() {
     let mut books = UiBooks::default();

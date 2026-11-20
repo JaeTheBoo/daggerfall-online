@@ -1,4 +1,4 @@
-//! A strike's, a claim's and a find's silver as the pickup feed's haul cards (`ui/haulCards.js` silverHaul,
+//! A strike's, a claim's and a find's silver as the pickup feed's haul cards (`src/ui/haulCards.js` silverHaul,
 //! claimHauls, findHaul and haulWords' silver and note cards): `+N silver`, where it came from, the balance the
 //! service answered, and the day's bar (combat silver, or a faucet's finds). The service struck the silver and said the
 //! balance; these only word its answer.
@@ -12,7 +12,7 @@ pub const HAUL_HOLD_MS: f64 = 7200.0;
 pub const HAUL_CAPPED_TEXT: &str = "Daily silver cap reached";
 /// `COMBAT_BAR_TEXT`.
 pub const COMBAT_BAR_TEXT: &str = "Combat today";
-/// `MARKS_COMBAT.perDay`, `MARKS_FAUCETS.find.perDay` and `.gather.perDay` (net/marksLaw.js).
+/// `MARKS_COMBAT.perDay`, `MARKS_FAUCETS.find.perDay` and `.gather.perDay` (src/net/marksLaw.js).
 pub const COMBAT_PER_DAY: f64 = 150.0;
 pub const FIND_PER_DAY: f64 = 20.0;
 pub const GATHER_PER_DAY: f64 = 30.0;

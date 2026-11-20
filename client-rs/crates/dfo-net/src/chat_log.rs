@@ -1,4 +1,4 @@
-//! The chat's book (`net/chat.js` ChatLog): the tabs, each tab's lines (the newest [`CHAT_KEEP`]), the unread and
+//! The chat's book (`src/net/chat.js` ChatLog): the tabs, each tab's lines (the newest [`CHAT_KEEP`]), the unread and
 //! ping counts, the front tab and the closed panel's peek, read by the chat window as its [`ChatState`].
 //!
 //! The relay's lines come in through [`ChatLog::push`] (a line said on a tab) and [`ChatLog::push_all`] (a line the game
@@ -97,7 +97,7 @@ pub struct ChatLog {
     pub tz_minutes: i64,
     /// The accounts the player blocked (`hears`): their lines are not kept.
     pub blocked: std::collections::HashSet<String>,
-    /// The player's staff seat, which a line's menu reads (chatSafetyHost.js `glyphs`, `follow`, `teleport`).
+    /// The player's staff seat, which a line's menu reads (src/scenes/chatSafetyHost.js `glyphs`, `follow`, `teleport`).
     pub safety: crate::chat_safety::SafetySeat,
     now: f64,
 }
@@ -476,7 +476,7 @@ impl ChatLog {
     }
 
     /// Whether any tab holds a stamped line of `sub`, stale or not: a report with nothing to carry is then the
-    /// service's `report-stale`, else `report-no-line` (chatSafetyHost.js report's `heard`).
+    /// service's `report-stale`, else `report-no-line` (src/scenes/chatSafetyHost.js report's `heard`).
     pub fn heard_stamped(&self, sub: &str) -> bool {
         self.tabs.iter().any(|t| t.lines.iter().any(|l| l.sub.as_deref() == Some(sub) && l.sg.is_some()))
     }

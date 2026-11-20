@@ -1,4 +1,4 @@
-//! scenes/world.js `worldPublish` held to the JS: `conformance/net6/publish.mjs` ran its body over a fake session
+//! src/scenes/world.js `worldPublish` held to the JS: `conformance/net6/publish.mjs` ran its body over a fake session
 //! (fixtures/net6/publish/steps.json); the same steps through [`WorldPublish`] over the same fake give the same
 //! answers and sends.
 

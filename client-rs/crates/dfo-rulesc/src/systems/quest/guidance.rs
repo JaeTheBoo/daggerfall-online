@@ -1,4 +1,4 @@
-//! quest/questGuidance.js: the quest guidance tiers, the Exact tier's marks in a dungeon and the compass's pick, and
+//! src/systems/quest/questGuidance.js: the quest guidance tiers, the Exact tier's marks in a dungeon and the compass's pick, and
 //! the Town tier's buildings.
 //!
 //! The skin and the pref are the host's: [`guidance_tier`] takes them.

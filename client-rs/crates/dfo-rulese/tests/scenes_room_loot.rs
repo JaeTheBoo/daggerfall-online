@@ -1,4 +1,4 @@
-//! systems/roomLoot.js's dice against the JS: conformance/fixtures/rulese/scenes_room_loot.json.
+//! src/systems/roomLoot.js's dice against the JS: conformance/fixtures/rulese/scenes_room_loot.json.
 
 mod common;
 

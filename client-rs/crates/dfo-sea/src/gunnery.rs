@@ -1,6 +1,6 @@
 //! The guns: a battery's lay and a volley's balls (`src/systems/naval/navalGunnery.js`, its tables in
-//! `navalShips.js` and `shotKinds.js`). A receiver flies a peer's volley from its word with [`fly_from_word`], as
-//! `navalHost.js` `fireFromWord` does; the balls it flies hit nothing.
+//! `src/systems/naval/navalShips.js` and `src/systems/naval/shotKinds.js`). A receiver flies a peer's volley from its word with [`fly_from_word`], as
+//! `src/scenes/naval/navalHost.js` `fireFromWord` does; the balls it flies hit nothing.
 
 use dfo_motor::jsmath::{asin, atan2, hypot, sqrt, tan};
 
@@ -9,7 +9,7 @@ use crate::ballistics::{
 };
 use crate::wire::Volley;
 
-/// A gun's row (`navalShips.js` GUNS).
+/// A gun's row (`src/systems/naval/navalShips.js` GUNS).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Gun {
     pub speed: f64,
@@ -53,7 +53,7 @@ pub fn gun_of(kind: &str) -> Option<Gun> {
     GUNS.iter().find(|g| g.0 == kind).map(|g| g.1)
 }
 
-/// A load's factors (`shotKinds.js` SHOT): speed, spread, sweep, reload, and its harm to hull, canvas and crew.
+/// A load's factors (`src/systems/naval/shotKinds.js` SHOT): speed, spread, sweep, reload, and its harm to hull, canvas and crew.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Load {
     pub speed: f64,
@@ -123,7 +123,7 @@ pub fn shot_gun(gun_kind: &str, gun: Gun, shot: Option<&str>) -> Gun {
     }
 }
 
-/// The part of a hull's build the guns and the helm read (`navalShips.js` HULL_BUILDS, the port's own hulls).
+/// The part of a hull's build the guns and the helm read (`src/systems/naval/navalShips.js` HULL_BUILDS, the port's own hulls).
 ///
 /// The mod's own builds (MOD_BUILDS) stand in only while a hull's own model failed to load; that switch is the
 /// drawing thread's, and this table is the hulls that stand by default.
@@ -230,7 +230,7 @@ pub fn battery_of(hull: i64, side: &str) -> Option<(&'static str, Vec<[f64; 3]>)
     }
 }
 
-/// `world/quat.js` quatRotate: `v` turned by the unit quaternion `q` ([x, y, z, w]).
+/// `src/world/quat.js` quatRotate: `v` turned by the unit quaternion `q` ([x, y, z, w]).
 pub fn quat_rotate(q: [f64; 4], v: [f64; 3]) -> [f64; 3] {
     let [x, y, z, w] = q;
     let uv = [y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]];
@@ -507,12 +507,12 @@ pub fn volley_launches(
         .collect()
 }
 
-/// `navalAI.js` quatOfYaw: the root's rotation for a yaw about +y.
+/// `src/systems/naval/navalAI.js` quatOfYaw: the root's rotation for a yaw about +y.
 pub fn quat_of_yaw(yaw: f64) -> [f64; 4] {
     [0.0, dfo_motor::jsmath::sin(yaw / 2.0), 0.0, dfo_motor::jsmath::cos(yaw / 2.0)]
 }
 
-/// A peer's volley flown from its word (`navalHost.js` `fireFromWord`), from the word's pose: `v.pos` already in the
+/// A peer's volley flown from its word (`src/scenes/naval/navalHost.js` `fireFromWord`), from the word's pose: `v.pos` already in the
 /// scene frame. `weight` is the broadside's ([`ship_battery_weight`]). The balls hit nothing on this client.
 ///
 /// Not ported: the JS flies from the shooter's drawn copy when it has one (set back by her way over the volley's
@@ -536,7 +536,7 @@ pub fn fly_from_word(v: &Volley, sea_y: f64, weight: f64) -> Vec<Launch> {
     volley_launches(&solution, v.seed as f64, v.skill, Some(v.vel), weight)
 }
 
-/// The broadside counts of the mod's own builds (`navalShips.js` MOD_BUILDS) a port hull stands in for, by hull.
+/// The broadside counts of the mod's own builds (`src/systems/naval/navalShips.js` MOD_BUILDS) a port hull stands in for, by hull.
 const MOD_BROADSIDES: [(i64, f64); 3] = [(1, 3.0), (2, 6.0), (4, 7.0)];
 
 /// The weight of metal each ball of a broadside throws: the mod's broadside over the port hull's ports

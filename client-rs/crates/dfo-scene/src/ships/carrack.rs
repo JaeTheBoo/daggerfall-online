@@ -1,5 +1,5 @@
 //! `src/world/ships/carrackModel.js`: the carrack's parts built on the bench alone (her guns' platforms and her rope
-//! ladders), at her measurements. She wears the galleon's pictures under their numbers (`carrackArt.js` TEX), in
+//! ladders), at her measurements. She wears the galleon's pictures under their numbers (`src/world/ships/carrackArt.js` TEX), in
 //! her own archive. Her hull, houses and shutters come out of the Come Sail Away bake, which this does not read.
 
 use super::bench::{box_, rope, BoxOpts, Geometry, MeshBench};

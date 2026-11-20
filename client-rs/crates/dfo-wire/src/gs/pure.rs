@@ -12,7 +12,7 @@ use super::{door_step, GS_GUARD_REGISTRIES, GS_PICK_SNAPS_MAX, GS_TOLD_WHY, JUMP
 use serde::Serialize;
 use serde_json::Value;
 
-/// gsWire.js `gsDoorRoll`: the roll in [0, 1) a blow's seed `ev` gives the power of code `code` (murmur3's mix).
+/// src/net/gsWire.js `gsDoorRoll`: the roll in [0, 1) a blow's seed `ev` gives the power of code `code` (murmur3's mix).
 pub fn door_roll(seed: u32, code: u32) -> f64 {
     let mut x = seed ^ code.wrapping_add(1).wrapping_mul(0x9e37_79b9);
     x = (x ^ (x >> 16)).wrapping_mul(0x85eb_ca6b);
@@ -20,7 +20,7 @@ pub fn door_roll(seed: u32, code: u32) -> f64 {
     f64::from(x ^ (x >> 16)) / 4_294_967_296.0
 }
 
-/// gsWire.js `gsRollCode`: a registry's code, from 1; the mercy's; 0 for a name it does not know.
+/// src/net/gsWire.js `gsRollCode`: a registry's code, from 1; the mercy's; 0 for a name it does not know.
 pub fn roll_code(name: &str) -> u32 {
     if name == "mercy" {
         return door_step::MERCY as u32;
@@ -28,7 +28,7 @@ pub fn roll_code(name: &str) -> u32 {
     GS_GUARD_REGISTRIES.iter().position(|r| *r == name).map_or(0, |i| i as u32 + 1)
 }
 
-/// gsWire.js `spellKey`: FNV-1a over the spell's range, element and each real effect's numbers.
+/// src/net/gsWire.js `spellKey`: FNV-1a over the spell's range, element and each real effect's numbers.
 pub fn spell_key(spell: &Value) -> u32 {
     let mut hash: u32 = 0x811c_9dc5;
     let mut mix = |v: Option<&Value>| {
@@ -55,7 +55,7 @@ pub fn spell_key(spell: &Value) -> u32 {
     hash
 }
 
-/// The input object PlayerMotor.update takes (gsWire.js `BITS` and the two axes).
+/// The input object PlayerMotor.update takes (src/net/gsWire.js `BITS` and the two axes).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 #[allow(missing_docs)]
 pub struct MotorInput {
@@ -77,14 +77,14 @@ impl MotorInput {
     }
 }
 
-/// gsWire.js `encodeFrame`: one motor update as `[dt, yaw, pitch, forward, strafe, bits]`.
+/// src/net/gsWire.js `encodeFrame`: one motor update as `[dt, yaw, pitch, forward, strafe, bits]`.
 pub fn encode_frame(dt: f64, input: &MotorInput, yaw: f64, pitch: f64) -> [f64; 6] {
     let bits = input.bits().iter().enumerate().fold(0u32, |b, (i, on)| if *on { b | 1 << i } else { b });
     let axis = |v: f64| if v.is_nan() { 0.0 } else { v };
     [dt, yaw, pitch, axis(input.forward), axis(input.strafe), f64::from(bits)]
 }
 
-/// gsWire.js `inputOf`: the input back out of a frame's fields.
+/// src/net/gsWire.js `inputOf`: the input back out of a frame's fields.
 pub fn input_of(forward: f64, strafe: f64, bits: u32) -> MotorInput {
     let on = |i: u32| bits & (1 << i) != 0;
     MotorInput {
@@ -111,7 +111,7 @@ fn after_head<'a>(key: &'a str, heads: &[&str], sep: char) -> Option<&'a str> {
     (digits > 0 && !tail.is_empty() && !tail.contains(line_end)).then_some(tail)
 }
 
-/// gsWire.js `pickFrameOf`: the `pick` frame for a lock the page opened, or None for one the server does not count.
+/// src/net/gsWire.js `pickFrameOf`: the `pick` frame for a lock the page opened, or None for one the server does not count.
 /// `snaps` is the JS `Number(snaps)`: NaN reads as 0.
 pub fn pick_frame_of(key: &str, snaps: f64) -> Option<Pick> {
     let t = snaps.trunc();
@@ -122,7 +122,7 @@ pub fn pick_frame_of(key: &str, snaps: f64) -> Option<Pick> {
     after_head(key, &["d"], '|').filter(|b| pick_box(b)).map(|b| Pick { k: b.into(), sn, b: Some(1) })
 }
 
-/// A damage door's word of a blow (gsWire.js `gsToldWhy`'s `how`).
+/// A damage door's word of a blow (src/net/gsWire.js `gsToldWhy`'s `how`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct How {
@@ -131,7 +131,7 @@ pub struct How {
     pub from_player: bool,
 }
 
-/// gsWire.js `gsToldWhy`: why a page tells its own number for a held foe, or None for the player's own shaft or spell.
+/// src/net/gsWire.js `gsToldWhy`: why a page tells its own number for a held foe, or None for the player's own shaft or spell.
 pub fn told_why(kind: &str, how: How, striker: bool) -> Option<&'static str> {
     if how.round {
         return Some(GS_TOLD_WHY[0]);
@@ -145,7 +145,7 @@ pub fn told_why(kind: &str, how: How, striker: bool) -> Option<&'static str> {
     (kind != "arrow" && kind != "spell").then_some(GS_TOLD_WHY[4])
 }
 
-/// gsDeedLaw.js `deedMarkOf`: a mark held to the deed's law, each UTF-16 unit outside `[\w:.,|-]` made `_`, cut to
+/// src/net/gsDeedLaw.js `deedMarkOf`: a mark held to the deed's law, each UTF-16 unit outside `[\w:.,|-]` made `_`, cut to
 /// DEED_MARK_MAX units; None for an empty one.
 pub fn deed_mark_of(s: &str) -> Option<String> {
     let m: String = s
@@ -156,7 +156,7 @@ pub fn deed_mark_of(s: &str) -> Option<String> {
     (!m.is_empty()).then_some(m)
 }
 
-/// gsAddress.js `gsAddressOf`: a game server's address as the client joins it, its scheme and host alone, or None.
+/// src/net/gsAddress.js `gsAddressOf`: a game server's address as the client joins it, its scheme and host alone, or None.
 pub fn address_of(value: &str) -> Option<String> {
     if value.is_empty() || js::js_len(value) > GS_ADDRESS_MAX || value.contains(['?', '#']) {
         return None;
@@ -174,13 +174,13 @@ pub fn address_of(value: &str) -> Option<String> {
     Some(format!("{}://{host}{port}", url.scheme()))
 }
 
-/// gsReach.js `gsReachOf`: the reach a word names, or `bay`.
+/// src/net/gsReach.js `gsReachOf`: the reach a word names, or `bay`.
 pub fn reach_of(v: &str) -> &'static str {
     let word = v.trim_matches(js::js_space).to_lowercase();
     GS_REACHES.into_iter().find(|r| *r == word).unwrap_or(GS_REACHES[0])
 }
 
-/// gsWire.js `readStats`: a hello's motor stats as the server holds them.
+/// src/net/gsWire.js `readStats`: a hello's motor stats as the server holds them.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[allow(missing_docs)]
 pub struct Stats {
@@ -191,7 +191,7 @@ pub struct Stats {
     pub jump: Option<f64>,
 }
 
-/// gsWire.js `readStats`: each stat held to [0, 1000] or its fallback; `jump` to [1, JUMP_BOOST_MAX] where it is.
+/// src/net/gsWire.js `readStats`: each stat held to [0, 1000] or its fallback; `jump` to [1, JUMP_BOOST_MAX] where it is.
 pub fn read_stats(stats: &Value) -> Stats {
     let stat = |k: &str, fallback: f64| num(get(stats, k)).map_or(fallback, |v| v.clamp(0.0, 1000.0));
     Stats {
@@ -202,7 +202,7 @@ pub fn read_stats(stats: &Value) -> Stats {
     }
 }
 
-/// gsSheet.js `readGsSheet`: a hello's sheet as the server reads it.
+/// src/net/gsSheet.js `readGsSheet`: a hello's sheet as the server reads it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[allow(missing_docs)]
 pub struct SheetRead {
@@ -211,7 +211,7 @@ pub struct SheetRead {
     pub w: Option<[u32; 2]>,
 }
 
-/// gsSheet.js `readGsSheet`: the sheet, or None for none or a malformed one (the hello still stands).
+/// src/net/gsSheet.js `readGsSheet`: the sheet, or None for none or a malformed one (the hello still stands).
 pub fn read_sheet(raw: &Value) -> Option<SheetRead> {
     let whole = |v: &Value, most: f64| js::integer(Some(v)) && num(Some(v)).is_some_and(|n| (0.0..=most).contains(&n));
     let wholes = |k: &str, n: usize, most: f64| {
@@ -232,7 +232,7 @@ pub fn read_sheet(raw: &Value) -> Option<SheetRead> {
     Some(SheetRead { sk: as_u32(sk), st: as_u32(st), w })
 }
 
-/// base64url text to bytes, as gsPass.js `unb64u` reads it (atob refuses a length of 1 mod 4).
+/// base64url text to bytes, as src/net/gsPass.js `unb64u` reads it (atob refuses a length of 1 mod 4).
 fn unb64u(text: &str) -> Option<Vec<u8>> {
     let val = |c: u8| match c {
         b'A'..=b'Z' => Some(c - b'A'),
@@ -255,7 +255,7 @@ fn unb64u(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// gsPass.js `gsPassExpiry`: when a relay's pass runs out, in seconds, as its body says; None for text that is no pass.
+/// src/net/gsPass.js `gsPassExpiry`: when a relay's pass runs out, in seconds, as its body says; None for text that is no pass.
 /// Unchecked: the page reads its own pass only to ask for the next in time.
 pub fn pass_expiry(pass: &str) -> Option<f64> {
     if js::js_len(pass) > GS_PASS_MAX {

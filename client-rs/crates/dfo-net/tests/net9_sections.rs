@@ -1,6 +1,6 @@
-//! The world's sections held to the JS: `conformance/net9sect.fixture.mjs` folded a siege's words (siegeLink.js
-//! foldSiege), stepped the real dragon host through a watch's fight (scenes/dragonHost.js over net/dragon/dragonLink.js)
-//! and landed other players' camps (the real scenes/camps.js applyOwner, off the real exteriorFoes.js applyFoes), into
+//! The world's sections held to the JS: `conformance/net9sect.fixture.mjs` folded a siege's words (src/net/siege/siegeLink.js
+//! foldSiege), stepped the real dragon host through a watch's fight (src/scenes/dragonHost.js over src/net/dragon/dragonLink.js)
+//! and landed other players' camps (the real src/scenes/camps.js applyOwner, off the real src/scenes/exteriorFoes.js applyFoes), into
 //! fixtures/net9sect/sections.json; [`dfo_net::section_feed::SectionBook`] reads the same words to the same rows.
 
 use dfo_events::dragon::link::MySite;

@@ -1,8 +1,8 @@
 //! The Dwarven Dragon's enemy row and frame counts (src/characters/dwarvenDragon.js): the game's own monster, the
 //! Iron Atronach's row made a boss. Its pictures, their palette turn and the install into the texture door are
-//! drawing (dwarvenDragon.js, dwarvenDragonShiny.js) and stay with the second track.
+//! drawing (src/characters/dwarvenDragon.js, src/characters/dwarvenDragonShiny.js) and stay with the second track.
 
-/// dwarvenDragonId.js: its enemy id and picture archive.
+/// src/characters/dwarvenDragonId.js: its enemy id and picture archive.
 pub const DWARVEN_DRAGON_ID: i64 = 512;
 pub const DWARVEN_DRAGON_ARCHIVE: i64 = 1800;
 pub const DWARVEN_DRAGON_NAME: &str = "Dwarven Dragon";

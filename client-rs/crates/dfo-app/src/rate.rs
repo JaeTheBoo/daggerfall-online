@@ -2,12 +2,12 @@
 //! [`Rate`] whether it is due. A rate is in real time: a part runs as often at 60 frames a second as at 144, never
 //! more than once a frame, and its average holds when frames come unevenly.
 
-/// The JS's rate for the HUD's status tiles (frameRates.js RATE_HZ.hudStatus): the HUD's values are read this often.
+/// The JS's rate for the HUD's status tiles (src/systems/frameRates.js RATE_HZ.hudStatus): the HUD's values are read this often.
 pub const HUD_STATUS_HZ: f64 = 10.0;
 /// How often the mobiles' billboards are rebuilt. Not a JS rate: the JS draws its foes every frame, but dfo-render
 /// can only replace its whole scene, so a rebuild re-uploads every mesh.
 pub const MOBILES_HZ: f64 = 20.0;
-/// How often a dungeon's nearest lights are picked again. Not a JS rate (dungeon.js picks them every frame).
+/// How often a dungeon's nearest lights are picked again. Not a JS rate (src/scenes/dungeon.js picks them every frame).
 pub const LIGHTS_HZ: f64 = 5.0;
 
 /// A frame may come this long before a part is owed and still run it (ms): a frame's own jitter is not a missed turn.

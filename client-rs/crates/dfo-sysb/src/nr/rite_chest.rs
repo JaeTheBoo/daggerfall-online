@@ -17,7 +17,7 @@ pub const RITE_REAGENTS: [(f64, &str); 4] = [
 ];
 pub const RITE_REAGENTS_MIN: f64 = 2.0;
 pub const RITE_REAGENTS_MAX: f64 = 4.0;
-/// A Daedra's Heart: professionLaw.js `DAEDRA_HEART`.
+/// A Daedra's Heart: src/net/professionLaw.js `DAEDRA_HEART`.
 pub const RITE_HEART: (f64, &str) = (53.0, "CreatureIngredients1");
 pub const RITE_HEART_CHANCE: f64 = 0.08;
 /// A piece of Dagon's Brand, one chest in this many.

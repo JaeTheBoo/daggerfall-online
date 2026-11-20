@@ -19,7 +19,7 @@ pub struct Drawn {
     pub opaque: Vec<BillboardBatch>,
     pub spectral: Vec<BillboardBatch>,
     /// For each opaque batch, the mobile it alone holds when that mobile shows tells (its own batch, so a struck
-    /// foe's red is its own: renderer.js gives each foe its batch).
+    /// foe's red is its own: src/render/renderer.js gives each foe its batch).
     pub owners: Vec<Option<u64>>,
 }
 
@@ -94,7 +94,7 @@ impl Sprites {
         for r in 0..tex.record_count() {
             for f in 0..tex.frame_count(r) {
                 let Ok(Some(mut bmp)) = tex.bitmap(r, f) else { continue };
-                // dataPipeline.js uploadRecordFrame: a ghost's or wraith's frame takes the spectral remap.
+                // src/scenes/dataPipeline.js uploadRecordFrame: a ghost's or wraith's frame takes the spectral remap.
                 let rgba = if is_spectral_archive(archive as u32) {
                     set_spectral(&mut bmp);
                     get_color32(&bmp, &tex.palette, Some(0), 0, Some(SPECTRAL_EYES_PATCHED), SPECTRAL_ALPHA)

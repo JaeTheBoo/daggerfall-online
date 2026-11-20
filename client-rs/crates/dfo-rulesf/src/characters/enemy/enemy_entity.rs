@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value};
 use dfo_actors::combat::stats::skills_level;
 use dfo_sheet::softcap::{effective_skill, SKILL_HARD_CAP, SKILL_SOFT_CAP};
 
-/// `KNIGHT_CITYWATCH_ID` (mobileTypes.js Knight_CityWatch): the city watch, minted a few levels above the player.
+/// `KNIGHT_CITYWATCH_ID` (src/characters/mobile/mobileTypes.js Knight_CityWatch): the city watch, minted a few levels above the player.
 pub const KNIGHT_CITYWATCH_ID: i64 = 146;
 
 /// A JS number read off a value: missing is `undefined` (NaN), null is 0.
@@ -37,7 +37,7 @@ fn or(v: Option<&Value>, d: f64) -> f64 {
     }
 }
 
-/// `enemyBasics.js enemyEntityType(id)`: "monster" (0..42), "class" (128..146), or a custom enemy's kind, which the
+/// `src/characters/enemy/enemyBasics.js enemyEntityType(id)`: "monster" (0..42), "class" (128..146), or a custom enemy's kind, which the
 /// host names (`custom_is_class`, from the mod's career templates).
 pub fn enemy_entity_type(id: i64, custom_is_class: Option<bool>) -> Option<&'static str> {
     match id {
@@ -47,7 +47,7 @@ pub fn enemy_entity_type(id: i64, custom_is_class: Option<bool>) -> Option<&'sta
     }
 }
 
-/// `enemyBasics.js enemyCareerIndex(id)`: a custom enemy's own id, a class's id less 128, else the id.
+/// `src/characters/enemy/enemyBasics.js enemyCareerIndex(id)`: a custom enemy's own id, a class's id less 128, else the id.
 pub fn enemy_career_index(id: i64, custom_is_class: Option<bool>) -> i64 {
     if custom_is_class.is_some() {
         id
@@ -69,7 +69,7 @@ pub fn roll_enemy_class_max_health(level: f64, hit_points_per_level: f64, roll: 
     max_health
 }
 
-/// `skillSoftcap.js rawSkillForEffective(target)`: the least raw value whose effective value reaches the target.
+/// `src/systems/skillSoftcap.js rawSkillForEffective(target)`: the least raw value whose effective value reaches the target.
 pub fn raw_skill_for_effective(target: f64) -> f64 {
     if target.is_nan() || target <= SKILL_SOFT_CAP {
         return dfo_js::max(0.0, dfo_js::round(target));

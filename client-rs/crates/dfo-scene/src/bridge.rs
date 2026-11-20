@@ -6,7 +6,7 @@ use crate::makers::js::hypot;
 use crate::makers::meshkit::{vanilla_texels, MeshBuilder, Model, Tex, CAPITAL_TEXEL_METRES, V3};
 use crate::makers::paint::CAPITAL_ARCHIVE;
 
-/// capitalShapes.js CAPITAL_ART: the bridge's stone and the track's timber.
+/// src/world/capitalShapes.js CAPITAL_ART: the bridge's stone and the track's timber.
 const STONE: Tex = [CAPITAL_ARCHIVE, 4];
 const TIMBER: Tex = [CAPITAL_ARCHIVE, 8];
 /// The arches' springing over the water (m).
@@ -16,7 +16,7 @@ const ARCH_STEPS: u32 = 8;
 /// A map pixel's side (m).
 const PIXEL_M: f64 = 819.2;
 
-/// One kind's measures (roadBridges.js BRIDGE.road / BRIDGE.track), metres.
+/// One kind's measures (src/world/road/roadBridges.js BRIDGE.road / BRIDGE.track), metres.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Kind {
     pub width: f64,

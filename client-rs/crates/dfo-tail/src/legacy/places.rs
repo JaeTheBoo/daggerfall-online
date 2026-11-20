@@ -13,7 +13,7 @@ pub fn is_town_entry(e: Option<&Value>) -> bool {
     jsv::truthy(e) && g(e, "locationType").and_then(Value::as_f64).is_some_and(|t| TOWN_TYPES.contains(&t))
 }
 
-/// `longitudeLatitudeToMapPixel(longitude, latitude)` (formats/mapsFile.js): `{ x, y }`.
+/// `longitudeLatitudeToMapPixel(longitude, latitude)` (src/formats/mapsFile.js): `{ x, y }`.
 pub fn map_pixel_of(longitude: f64, latitude: f64) -> (f64, f64) {
     ((longitude / 128.0).trunc(), 499.0 - (latitude / 128.0).trunc())
 }

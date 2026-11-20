@@ -1,7 +1,7 @@
 //! The exterior ground of one world map pixel, ported from src/world/terrain: the height samples off WOODS.WLD, the
 //! ground tiles, the height grid (near and far strides) and a textured mesh for dfo-render's scene.
 //!
-//! Past the Bay the ground is the continent's ([`continent::GroundWoods`], tamrielGround.js groundWoods); a location is
+//! Past the Bay the ground is the continent's ([`continent::GroundWoods`], src/world/tamriel/tamrielGround.js groundWoods); a location is
 //! flattened in DFU's way ([`location`]); the nature flats are DFU's scatter ([`nature`]); each tile's water corners
 //! feed the water pass ([`water`]); [`stream::StreamState`] holds the grid of pixels about the player and their rings.
 //!
@@ -16,7 +16,7 @@
 //! Not here yet: the network past the Bay (Arena's roads, the curves, the A* fallback) and the join byte it ORs into
 //! the Bay's own edge pixels (arenaJoinByte, taken as 0), the landforms, a walled round
 //! past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone, and the fixed town's
-//! flat bed (waterBed.js flatGrid).
+//! flat bed (src/world/water/waterBed.js flatGrid).
 
 pub mod arena_roads;
 pub mod bay;
@@ -91,7 +91,7 @@ impl HeightSource for WoodsFile<'_> {
     }
 }
 
-/// A map pixel the world holds lies within this of the Bay's corner on both axes (worldGrid.js WORLD_PIXEL_SPAN).
+/// A map pixel the world holds lies within this of the Bay's corner on both axes (src/world/worldWide/worldGrid.js WORLD_PIXEL_SPAN).
 pub const WORLD_PIXEL_SPAN: i32 = 8192;
 
 /// inWorldGrid: is (px, py) a pixel of the world's grid.
@@ -99,7 +99,7 @@ pub fn in_world_grid(px: i32, py: i32) -> bool {
     px.abs() < WORLD_PIXEL_SPAN && py.abs() < WORLD_PIXEL_SPAN
 }
 
-/// tamrielFrame.js inBay.
+/// src/world/tamriel/tamrielFrame.js inBay.
 pub fn in_bay(px: i32, py: i32) -> bool {
     // BAY-OWN: the Bay's own rectangle
     (0..1000).contains(&px) && (0..500).contains(&py)
@@ -126,7 +126,7 @@ pub fn build_pixel(ground: &impl HeightSource, px: i32, py: i32) -> Result<Pixel
 
 /// generatePixelTerrain with a location in DFU's way: `stamp` is set_location_tiles' tilemap and `rect` its answer.
 /// The samples' mean is the level the rect is flattened to (`level` instead, when given: a capital's every slice takes
-/// its centre's, terrainGen.js flattenAt), the land eased to it, then the tiles run round the stamp.
+/// its centre's, src/world/terrain/terrainGen.js flattenAt), the land eased to it, then the tiles run round the stamp.
 pub fn build_location_pixel(
     ground: &impl HeightSource,
     px: i32,

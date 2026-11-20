@@ -1316,7 +1316,7 @@ pub fn adapt_blow_class(
 }
 
 /// `feudFields(r, { id, mobileType, rank })`: the feud's fields read back from a saved record. `set_item_fields` is
-/// `itemTemplates.js` setItemFields, run on each piece it took.
+/// `src/systems/item/itemTemplates.js` setItemFields, run on each piece it took.
 pub fn feud_fields(
     r: &Value,
     id: &str,

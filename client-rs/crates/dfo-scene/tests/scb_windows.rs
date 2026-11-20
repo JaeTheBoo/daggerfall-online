@@ -1,4 +1,4 @@
-//! The POI editor's box edges against the JS (conformance/assets/scb_windows.mjs: poiEditorHost.js boxLines). Skips
+//! The POI editor's box edges against the JS (conformance/assets/scb_windows.mjs: src/scenes/poiEditorHost.js boxLines). Skips
 //! when the fixture is missing.
 
 use dfo_scene::poi::editor_eye::{box_lines, BOX_POI};

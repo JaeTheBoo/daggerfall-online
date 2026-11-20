@@ -1,5 +1,5 @@
 //! The Imperial City from afar (`src/world/imperialImpostor.js`): the city's silhouette as a few coloured quads a slice -
-//! the White-Gold Tower and the palace (imperialCity.js's coarse LODs), the walls, the landmarks and the lake, and each
+//! the White-Gold Tower and the palace (src/world/imperialCity.js's coarse LODs), the walls, the landmarks and the lake, and each
 //! slice's streets as a handful of masses (its neighbourhoods' heights and colours) - and one slice's mesh in its
 //! pixel's frame for the far ring. The city's metres: x east, z south, y up from its ground.
 
@@ -161,7 +161,7 @@ impl Lay<'_> {
     }
 }
 
-/// imperialCity.js IMPERIAL's measures this reads and imperial_city's `m` lacks.
+/// src/world/imperialCity.js IMPERIAL's measures this reads and imperial_city's `m` lacks.
 mod more {
     pub const TOWER_SIDES_PLINTH_R: f64 = 160.0;
     pub const TOWER_PLINTH_H: f64 = 56.0;

@@ -1,4 +1,4 @@
-//! The felt temperature (temperature.js `feltTemperature`) and the wardrobe's warmth: the world's natural temperature
+//! The felt temperature (src/systems/survival/temperature.js `feltTemperature`) and the wardrobe's warmth: the world's natural temperature
 //! resisted by the body, plus the body's own warmth (race, clothes, armour, a fire, less the wet), and how wet a minute
 //! in the weather makes it. Worn items are dfo-items' `Item` records on the equip table's slots.
 
@@ -25,7 +25,7 @@ pub const CLOTHES_BREATHE_ABOVE: f64 = 10.0;
 const FLAG_FIRE: i32 = 8;
 const FLAG_FROST: i32 = 16;
 
-/// What falls on the player (weatherSim.js `fallingWeather`).
+/// What falls on the player (src/systems/weather/weatherSim.js `fallingWeather`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Falling {
     pub word: Option<String>,
@@ -77,7 +77,7 @@ pub struct RaceFlags {
     pub critical_weakness: f64,
 }
 
-/// The wardrobe's folded channels the felt temperature reads (temperature.js `wardrobeCtx`).
+/// The wardrobe's folded channels the felt temperature reads (src/systems/survival/temperature.js `wardrobeCtx`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Wardrobe {
     pub gear_warmth: f64,

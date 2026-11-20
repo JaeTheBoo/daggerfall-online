@@ -15,14 +15,14 @@ use dfo_trades::professions::materials::{
 };
 use serde_json::{Map, Value};
 
-/// `BAG_KG_LIMIT` (net/bagLaw.js): what the bag may weigh.
+/// `BAG_KG_LIMIT` (src/net/bagLaw.js): what the bag may weigh.
 pub const BAG_KG_LIMIT: f64 = 300.0;
 /// `BAG_WORDS.onlyMaterials`.
 pub const ONLY_MATERIALS_TEXT: &str = "Only crafting materials go in the Materials Bag.";
-/// `DEPOSIT_ORDERS`' names (net/bagLaw.js).
+/// `DEPOSIT_ORDERS`' names (src/net/bagLaw.js).
 pub const DEPOSIT_ORDERS: [&str; 3] = ["all", "spend", "work"];
 
-/// `isBagItem` (net/bagLaw.js): the Materials Bag.
+/// `isBagItem` (src/net/bagLaw.js): the Materials Bag.
 pub fn is_bag_item(it: &Item) -> bool {
     it.template_index() == Some(600.0) && it.str("group") == Some("UselessItems2")
 }

@@ -2,7 +2,7 @@
 //! come in from a town tells what its own town knew when it set out; a courier carries one hop further. Each deed of
 //! the character known in a town moves the regard of its strangers by its repute (read, never stored).
 //!
-//! News items are the towns' own records (`lines.js` reads them), so they stay JSON objects here.
+//! News items are the towns' own records (`src/systems/livingWorld/lines.js` reads them), so they stay JSON objects here.
 
 use crate::lw_day_plan::DAY_MIN;
 use crate::lw_trips::NEWS_DAYS;

@@ -1,4 +1,4 @@
-//! `shopLaw.js`: the shop's wares, what a row holds, a ware's price for a row, the sale and the featured schedule, and
+//! `src/net/shopLaw.js`: the shop's wares, what a row holds, a ware's price for a row, the sale and the featured schedule, and
 //! the shop's card as the account read carries it. The tables are the JS's own, pinned by the fixture; the vocabulary
 //! check (`shopVocabularyOk`) reads the identity token's tables and is the JS's start-up pin, not ported.
 //!
@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::util::{js_len, number};
 use crate::js::{is_safe_integer, jsmath, round, to_int32};
 
-/// One ware: `shopLaw.js`'s `ware(kind, key, price, o)`.
+/// One ware: `src/net/shopLaw.js`'s `ware(kind, key, price, o)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ware {
     /// `kind:key`.
@@ -40,26 +40,26 @@ pub struct Ware {
     pub aurum: f64,
 }
 
-/// `shopLaw.js` SHOP_CURRENCY.
+/// `src/net/shopLaw.js` SHOP_CURRENCY.
 pub const SHOP_CURRENCY: &str = "usd";
-/// `shopLaw.js` SHOP_MIN_CENTS.
+/// `src/net/shopLaw.js` SHOP_MIN_CENTS.
 pub const SHOP_MIN_CENTS: f64 = 50.0;
-/// `shopLaw.js` SHOP_CHECKOUT_MS.
+/// `src/net/shopLaw.js` SHOP_CHECKOUT_MS.
 pub const SHOP_CHECKOUT_MS: f64 = 31.0 * 60_000.0;
-/// `shopLaw.js` SHOP_CATEGORIES, in the window's order.
+/// `src/net/shopLaw.js` SHOP_CATEGORIES, in the window's order.
 pub const SHOP_CATEGORIES: [&str; 10] =
     ["pass", "kills", "portals", "mounts", "names", "icons", "auras", "armory", "bundles", "aurum"];
-/// `shopLaw.js` SHOP_TIERS.
+/// `src/net/shopLaw.js` SHOP_TIERS.
 pub const SHOP_TIERS: [&str; 3] = ["standard", "premium", "exclusive"];
-/// `shopLaw.js` SHOP_PRICE_CAP: US cents.
+/// `src/net/shopLaw.js` SHOP_PRICE_CAP: US cents.
 pub const SHOP_PRICE_CAP: f64 = 3000.0;
-/// `shopLaw.js` SHOP_AURUM_PER_DOLLAR.
+/// `src/net/shopLaw.js` SHOP_AURUM_PER_DOLLAR.
 pub const SHOP_AURUM_PER_DOLLAR: f64 = 100.0;
-/// `shopLaw.js` SHOP_AURUM_CAP.
+/// `src/net/shopLaw.js` SHOP_AURUM_CAP.
 pub const SHOP_AURUM_CAP: f64 = (SHOP_PRICE_CAP / 100.0) * SHOP_AURUM_PER_DOLLAR;
-/// `shopLaw.js` SHOP_MIN_PRICE: the least a giver's share costs, in Aurum.
+/// `src/net/shopLaw.js` SHOP_MIN_PRICE: the least a giver's share costs, in Aurum.
 pub const SHOP_MIN_PRICE: f64 = 50.0;
-/// `shopLaw.js` SHOP_KIND_NAME.
+/// `src/net/shopLaw.js` SHOP_KIND_NAME.
 pub const SHOP_KIND_NAME: [(&str, &str); 10] = [
     ("title", "title"),
     ("glyph", "glyph"),
@@ -73,7 +73,7 @@ pub const SHOP_KIND_NAME: [(&str, &str); 10] = [
     ("aurum", "Aurum"),
 ];
 
-/// `shopLaw.js` SHOP_WARES, in the window's order within each section.
+/// `src/net/shopLaw.js` SHOP_WARES, in the window's order within each section.
 pub const SHOP_WARES: [Ware; 39] = [
     Ware {
         id: "kill:ashen",
@@ -667,7 +667,7 @@ pub const SHOP_WARES: [Ware; 39] = [
         aurum: 3900.0,
     },
 ];
-/// `shopLaw.js` SHOP_WARE_NAME: a ware's English name, for the pages, the checkout line and the receipt.
+/// `src/net/shopLaw.js` SHOP_WARE_NAME: a ware's English name, for the pages, the checkout line and the receipt.
 pub const SHOP_WARE_NAME: [(&str, &str); 34] = [
     ("title:genesis", "Genesis"),
     ("glyph:origin", "Origin"),
@@ -705,12 +705,12 @@ pub const SHOP_WARE_NAME: [(&str, &str); 34] = [
     ("aurum:3900", "3,900 Aurum"),
 ];
 
-/// `shopLaw.js` SHOP_BITS_ALL: every bit once.
+/// `src/net/shopLaw.js` SHOP_BITS_ALL: every bit once.
 pub fn shop_bits_all() -> i32 {
     SHOP_WARES.iter().fold(0, |a, w| a | w.bit)
 }
 
-/// `shopLaw.js` SHOP_HELD_ID_RE: `^[a-z]{3,8}:[a-z0-9]{2,24}$`.
+/// `src/net/shopLaw.js` SHOP_HELD_ID_RE: `^[a-z]{3,8}:[a-z0-9]{2,24}$`.
 pub fn shop_held_id_ok(id: &str) -> bool {
     let Some((k, v)) = id.split_once(':') else { return false };
     (3..=8).contains(&k.len())
@@ -719,13 +719,13 @@ pub fn shop_held_id_ok(id: &str) -> bool {
         && v.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
 }
 
-/// `shopLaw.js` `shopWareById(id)`.
+/// `src/net/shopLaw.js` `shopWareById(id)`.
 pub fn shop_ware_by_id(id: Option<&str>) -> Option<&'static Ware> {
     let id = id?;
     SHOP_WARES.iter().find(|w| w.id == id)
 }
 
-/// `shopLaw.js` `shopRepeatable(w)`: an Aurum pack.
+/// `src/net/shopLaw.js` `shopRepeatable(w)`: an Aurum pack.
 pub fn shop_repeatable(w: Option<&Ware>) -> bool {
     w.is_some_and(|w| w.kind == "aurum")
 }
@@ -734,7 +734,7 @@ fn in_order(has: impl Fn(&str) -> bool) -> Vec<&'static str> {
     SHOP_WARES.iter().filter(|w| has(w.id)).map(|w| w.id).collect()
 }
 
-/// `shopLaw.js` `shopHeldOf(bits)`: the ware ids a row's bits hold (`bits` already `Number()`).
+/// `src/net/shopLaw.js` `shopHeldOf(bits)`: the ware ids a row's bits hold (`bits` already `Number()`).
 pub fn shop_held_of(bits: f64) -> Vec<&'static str> {
     if !is_safe_integer(bits) || bits <= 0.0 {
         return Vec::new();
@@ -747,7 +747,7 @@ fn held_text(row: &Value) -> Option<&str> {
     row.as_object().and_then(|o| o.get("shop_held")).and_then(Value::as_str)
 }
 
-/// `shopLaw.js` `shopHeldDirect(row)`: a row's bits and its held ids (a number is the bits alone).
+/// `src/net/shopLaw.js` `shopHeldDirect(row)`: a row's bits and its held ids (a number is the bits alone).
 pub fn shop_held_direct(row: &Value) -> Vec<&'static str> {
     let bits = match row {
         Value::Object(o) => number(o.get("shop_wares")),
@@ -765,7 +765,7 @@ pub fn shop_held_direct(row: &Value) -> Vec<&'static str> {
     in_order(|x| ids.contains(&x))
 }
 
-/// `shopLaw.js` `shopLostOf(row)`: the wares a row's givers no longer give (`-<id>` in `shop_held`).
+/// `src/net/shopLaw.js` `shopLostOf(row)`: the wares a row's givers no longer give (`-<id>` in `shop_held`).
 pub fn shop_lost_of(row: &Value) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
     for t in held_text(row).unwrap_or("").split(' ') {
@@ -780,7 +780,7 @@ pub fn shop_lost_of(row: &Value) -> Vec<&'static str> {
     out
 }
 
-/// `shopLaw.js` `shopHeldIds(row)`: everything a row holds, through every giver, but a ware it lost.
+/// `src/net/shopLaw.js` `shopHeldIds(row)`: everything a row holds, through every giver, but a ware it lost.
 pub fn shop_held_ids(row: &Value) -> Vec<&'static str> {
     let mut out = shop_held_direct(row);
     let lost = shop_lost_of(row);
@@ -796,7 +796,7 @@ pub fn shop_held_ids(row: &Value) -> Vec<&'static str> {
     in_order(|x| out.contains(&x))
 }
 
-/// `shopLaw.js` `shopClosure(id)`: a ware and every ware it gives.
+/// `src/net/shopLaw.js` `shopClosure(id)`: a ware and every ware it gives.
 pub fn shop_closure(id: Option<&str>) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
     let mut stack: Vec<&'static str> = shop_ware_by_id(id).map(|w| vec![w.id]).unwrap_or_default();
@@ -810,19 +810,19 @@ pub fn shop_closure(id: Option<&str>) -> Vec<&'static str> {
     in_order(|x| out.contains(&x))
 }
 
-/// `shopLaw.js` `shopCreditOf(row, id)`: what of a giver a row holds already.
+/// `src/net/shopLaw.js` `shopCreditOf(row, id)`: what of a giver a row holds already.
 pub fn shop_credit_of(row: &Value, id: Option<&str>) -> Vec<&'static str> {
     let held = shop_held_ids(row);
     shop_closure(id).into_iter().filter(|x| Some(*x) != id && held.contains(x)).collect()
 }
 
-/// `shopLaw.js` `shopKeysOf(row, kind)`: the keys of one kind a row holds, a giver's never.
+/// `src/net/shopLaw.js` `shopKeysOf(row, kind)`: the keys of one kind a row holds, a giver's never.
 pub fn shop_keys_of(row: &Value, kind: &str) -> Vec<&'static str> {
     let held = shop_held_ids(row);
     SHOP_WARES.iter().filter(|w| w.kind == kind && w.gives.is_empty() && held.contains(&w.id)).map(|w| w.key).collect()
 }
 
-/// `shopLaw.js` `shopWorth(id)`: a ware's worth in Aurum.
+/// `src/net/shopLaw.js` `shopWorth(id)`: a ware's worth in Aurum.
 pub fn shop_worth(id: Option<&str>) -> f64 {
     let Some(w) = shop_ware_by_id(id) else { return 0.0 };
     if w.gives.is_empty() {
@@ -841,13 +841,13 @@ fn worth_left(w: Option<&Ware>, held: &[&str]) -> f64 {
     }
 }
 
-/// `shopLaw.js` `shopOwns(row, id)`: a row holds what a ware gives (a pack never).
+/// `src/net/shopLaw.js` `shopOwns(row, id)`: a row holds what a ware gives (a pack never).
 pub fn shop_owns(row: &Value, id: Option<&str>) -> bool {
     let w = shop_ware_by_id(id);
     w.is_some() && !shop_repeatable(w) && worth_left(w, &shop_held_ids(row)) == 0.0
 }
 
-/// `shopLaw.js` `shopPriceFor(row, id)`: a ware's price for a row in Aurum, None when owned and for a pack.
+/// `src/net/shopLaw.js` `shopPriceFor(row, id)`: a ware's price for a row in Aurum, None when owned and for a pack.
 pub fn shop_price_for(row: &Value, id: Option<&str>) -> Option<f64> {
     let w = shop_ware_by_id(id).filter(|w| !shop_repeatable(Some(w)))?;
     let left = worth_left(Some(w), &shop_held_ids(row));
@@ -860,7 +860,7 @@ pub fn shop_price_for(row: &Value, id: Option<&str>) -> Option<f64> {
     Some(jsmath::max(SHOP_MIN_PRICE, jsmath::min(w.price, round((w.price * left) / shop_worth(Some(w.id))))))
 }
 
-/// `shopLaw.js` `shopOnSaleOf(raw)`: the wares the config names on sale, sold alone, in the wares' order.
+/// `src/net/shopLaw.js` `shopOnSaleOf(raw)`: the wares the config names on sale, sold alone, in the wares' order.
 pub fn shop_on_sale_of(raw: Option<&str>) -> Vec<&'static str> {
     let named: Vec<&str> = raw.unwrap_or("").split(',').map(str::trim).filter(|s| !s.is_empty()).collect();
     SHOP_WARES.iter().filter(|w| w.alone && named.contains(&w.id)).map(|w| w.id).collect()
@@ -886,7 +886,7 @@ fn days_in_month(y: i64, m: i64) -> i64 {
     }
 }
 
-/// `shopLaw.js` `shopWhenOf(s, end)`: a day (`2026-11-10`, `end` its last moment) or an exact UTC time
+/// `src/net/shopLaw.js` `shopWhenOf(s, end)`: a day (`2026-11-10`, `end` its last moment) or an exact UTC time
 /// (`2026-11-10T18:00Z`) as epoch ms; NaN for anything else.
 pub fn shop_when_of(s: Option<&str>, end: bool) -> f64 {
     let Some(s) = s else { return f64::NAN };
@@ -926,7 +926,7 @@ pub fn shop_when_of(s: Option<&str>, end: bool) -> f64 {
     ms as f64 + if end && !timed { 86_400_000.0 } else { 0.0 }
 }
 
-/// One entry of the featured schedule: `shopLaw.js` `shopFeaturedOf`'s rows.
+/// One entry of the featured schedule: `src/net/shopLaw.js` `shopFeaturedOf`'s rows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Featured {
     /// The ware's id.
@@ -941,7 +941,7 @@ pub struct Featured {
     pub bad: bool,
 }
 
-/// `shopLaw.js` `shopFeaturedOf(raw)`: an entry a line (or `;`), `<ware> <from> <to> [limited]`.
+/// `src/net/shopLaw.js` `shopFeaturedOf(raw)`: an entry a line (or `;`), `<ware> <from> <to> [limited]`.
 pub fn shop_featured_of(raw: Option<&str>) -> Vec<Featured> {
     let mut out = Vec::new();
     for line in raw.unwrap_or("").split([';', '\n']) {
@@ -960,7 +960,7 @@ pub fn shop_featured_of(raw: Option<&str>) -> Vec<Featured> {
     out
 }
 
-/// `shopLaw.js` `shopFeaturedNow(list, nowMs)`: the entries featured now, a ware once.
+/// `src/net/shopLaw.js` `shopFeaturedNow(list, nowMs)`: the entries featured now, a ware once.
 pub fn shop_featured_now(list: &[Featured], now_ms: f64) -> Vec<Featured> {
     let mut out: Vec<Featured> = Vec::new();
     for e in list {
@@ -971,7 +971,7 @@ pub fn shop_featured_now(list: &[Featured], now_ms: f64) -> Vec<Featured> {
     out
 }
 
-/// `shopLaw.js` `shopSellable(w, onSale, featured, nowMs)`: sold alone, on sale, and inside a limited window if limited.
+/// `src/net/shopLaw.js` `shopSellable(w, onSale, featured, nowMs)`: sold alone, on sale, and inside a limited window if limited.
 pub fn shop_sellable(w: Option<&Ware>, on_sale: &[&str], featured: &[Featured], now_ms: f64) -> bool {
     let Some(w) = w.filter(|w| w.alone && on_sale.contains(&w.id)) else { return false };
     let mine: Vec<&Featured> = featured.iter().filter(|e| e.id == w.id).collect();
@@ -982,7 +982,7 @@ pub fn shop_sellable(w: Option<&Ware>, on_sale: &[&str], featured: &[Featured], 
     limits.is_empty() || limits.iter().any(|e| now_ms >= e.from_ms && now_ms < e.to_ms)
 }
 
-/// `shopLaw.js` `shopDropped(w, featured, nowMs)`: whether a ware may be told now.
+/// `src/net/shopLaw.js` `shopDropped(w, featured, nowMs)`: whether a ware may be told now.
 pub fn shop_dropped(w: Option<&Ware>, featured: &[Featured], now_ms: f64) -> bool {
     let Some(w) = w.filter(|w| w.alone) else { return false };
     let mine: Vec<&Featured> = featured.iter().filter(|e| e.id == w.id).collect();
@@ -991,7 +991,7 @@ pub fn shop_dropped(w: Option<&Ware>, featured: &[Featured], now_ms: f64) -> boo
         && (limits.is_empty() || now_ms >= limits.iter().fold(f64::INFINITY, |a, b| jsmath::min(a, *b)))
 }
 
-/// `shopLaw.js` `shopPriceText(cents)` in en-US: "$5.00", "$1,234.56".
+/// `src/net/shopLaw.js` `shopPriceText(cents)` in en-US: "$5.00", "$1,234.56".
 pub fn shop_price_text(cents: f64) -> String {
     let n = if is_safe_integer(cents) && cents >= 0.0 { cents } else { 0.0 };
     // Intl rounds the double's shortest digits (not its exact value) to two places, half away from zero
@@ -1032,17 +1032,17 @@ fn round_digits(s: &str, places: usize) -> String {
     format!("{}.{}", &text[..cut], &text[cut..])
 }
 
-/// `shopLaw.js` SHOP_ORDER_ID_RE: 24 lower-case hex.
+/// `src/net/shopLaw.js` SHOP_ORDER_ID_RE: 24 lower-case hex.
 pub fn shop_order_id_ok(id: &str) -> bool {
     id.len() == 24 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-/// `shopLaw.js` `shopReceiptBatch(orderId)`.
+/// `src/net/shopLaw.js` `shopReceiptBatch(orderId)`.
 pub fn shop_receipt_batch(order_id: &str) -> String {
     format!("shop-{order_id}")
 }
 
-/// A ware on the shop's card: `shopLaw.js` `shopCardOf`'s rows.
+/// A ware on the shop's card: `src/net/shopLaw.js` `shopCardOf`'s rows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CardWare {
     /// The ware's id.
@@ -1065,7 +1065,7 @@ pub struct CardWare {
     pub limited: bool,
 }
 
-/// The shop's card: `shopLaw.js` `shopCardOf`'s answer.
+/// The shop's card: `src/net/shopLaw.js` `shopCardOf`'s answer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShopCard {
     /// Whether the service takes payments.
@@ -1076,7 +1076,7 @@ pub struct ShopCard {
     pub featured: Vec<&'static str>,
 }
 
-/// `shopLaw.js` `shopCardOf(card)`: the account read's `shop`, checked on the way in, or None.
+/// `src/net/shopLaw.js` `shopCardOf(card)`: the account read's `shop`, checked on the way in, or None.
 pub fn shop_card_of(card: &Value) -> Option<ShopCard> {
     let on = card.as_object()?.get("on")?.as_bool()?;
     let mut wares: Vec<CardWare> = Vec::new();

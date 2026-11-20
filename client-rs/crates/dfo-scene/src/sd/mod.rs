@@ -1,8 +1,8 @@
 //! The Shattered Hour's meshes and pictures (`src/world/superDungeon`): the hall, its stones and orrery, the steps, the
 //! Rift, the Remnant, the islands' hang and the works, and the pictures each wears, all made in code. This module holds
-//! what they share: the realm's frame and stages (`net/superDungeon/sdBrain.js`), the gate's face builder
-//! (`world/gate/gateModel.js` `faces`), the realm's pack and island (`sdRealm.js` `packRealmFaces`, `realmIsland`), the
-//! paint box (`sdPixelKit.js`) and the look (`sdLook.js`).
+//! what they share: the realm's frame and stages (`src/net/superDungeon/sdBrain.js`), the gate's face builder
+//! (`src/world/gate/gateModel.js` `faces`), the realm's pack and island (`src/world/superDungeon/sdRealm.js` `packRealmFaces`, `realmIsland`), the
+//! paint box (`src/world/superDungeon/sdPixelKit.js`) and the look (`src/world/superDungeon/sdLook.js`).
 
 pub mod brass_sky;
 pub mod dungeon;
@@ -33,7 +33,7 @@ use crate::mesh::{js_hypot, ModelMesh, SubMeshDraw};
 pub type V3 = [f64; 3];
 pub type Uv = [f64; 2];
 
-/// sdBrain.js SD_REALM_ORIGIN: the Threshold's centre in the dungeon's frame.
+/// src/net/superDungeon/sdBrain.js SD_REALM_ORIGIN: the Threshold's centre in the dungeon's frame.
 pub const SD_REALM_ORIGIN: V3 = [25.6, 0.0, 25.6];
 
 /// A stage of the realm: a disc about (x, z), radius r (the realm's frame).
@@ -47,34 +47,34 @@ pub struct Disc {
 pub const SD_THRESHOLD: Disc = Disc { x: 0.0, z: 0.0, r: 8.0 };
 pub const SD_ORRERY: Disc = Disc { x: 0.0, z: 42.0, r: 18.0 };
 pub const SD_ARENA: Disc = Disc { x: 0.0, z: 246.0, r: 26.0 };
-/// sdBrain.js SD_WALK.
+/// src/net/superDungeon/sdBrain.js SD_WALK.
 pub const SD_WALK: (f64, f64, f64, f64) = (0.0, 7.0, 25.0, 2.0);
-/// sdBrain.js SD_STEPS (z0, z1).
+/// src/net/superDungeon/sdBrain.js SD_STEPS (z0, z1).
 pub const SD_STEPS: (f64, f64) = (60.0, 220.0);
 pub const SD_PILLAR_R: f64 = 16.0;
 pub const SD_PILLAR_W: f64 = 1.6;
 pub const SD_PILLAR_H: f64 = 14.0;
-/// The stones' count (sdBrain.js SD_STONES).
+/// The stones' count (src/net/superDungeon/sdBrain.js SD_STONES).
 pub const SD_STONE_COUNT: usize = 6;
 pub const SD_STONE_RING_R: f64 = 11.0;
 pub const SD_HOURS: u32 = 12;
 
-/// sdBrain.js realmToDungeon.
+/// src/net/superDungeon/sdBrain.js realmToDungeon.
 pub fn realm_to_dungeon(x: f64, y: f64, z: f64) -> V3 {
     [SD_REALM_ORIGIN[0] + x, SD_REALM_ORIGIN[1] + y, SD_REALM_ORIGIN[2] + z]
 }
 
-/// sdBrain.js SD_STONE_BEARINGS: each stone's bearing from +z, radians.
+/// src/net/superDungeon/sdBrain.js SD_STONE_BEARINGS: each stone's bearing from +z, radians.
 pub fn stone_bearings() -> [f64; SD_STONE_COUNT] {
     [30.0, 90.0, 150.0, 210.0, 270.0, 330.0].map(|d: f64| (d * PI) / 180.0)
 }
 
-/// sdBrain.js SD_STONE_POS: where each stone stands (x, z), the realm's frame.
+/// src/net/superDungeon/sdBrain.js SD_STONE_POS: where each stone stands (x, z), the realm's frame.
 pub fn stone_pos() -> [[f64; 2]; SD_STONE_COUNT] {
     stone_bearings().map(|b| [SD_ORRERY.x + SD_STONE_RING_R * sin(b), SD_ORRERY.z + SD_STONE_RING_R * cos(b)])
 }
 
-// sdRealm.js: the realm's pseudo-archive and its records.
+// src/world/superDungeon/sdRealm.js: the realm's pseudo-archive and its records.
 pub const SD_REALM_ARCHIVE: u32 = 38151;
 pub const SD_REALM_FLOOR_RECORD: u32 = 0;
 pub const SD_REALM_BRASS_RECORD: u32 = 1;
@@ -109,7 +109,7 @@ pub fn cross(a: V3, b: V3) -> V3 {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
-/// gateModel.js norm: a zero vector stays zero (its length read as 1).
+/// src/world/gate/gateModel.js norm: a zero vector stays zero (its length read as 1).
 pub fn norm(v: V3) -> V3 {
     let l = js_hypot(&v);
     let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
@@ -124,7 +124,7 @@ pub struct FaceGroup {
     pub uv: Vec<f64>,
 }
 
-/// gateModel.js faces(): flat-shaded triangles gathered by texture record.
+/// src/world/gate/gateModel.js faces(): flat-shaded triangles gathered by texture record.
 #[derive(Clone, Debug, Default)]
 pub struct Faces {
     pub by_rec: BTreeMap<u32, FaceGroup>,
@@ -152,7 +152,7 @@ impl Faces {
         self.tri(rec, a, c, d, ua, uc, ud);
     }
 
-    /// sdRealm.js packRealmFaces in an archive of the caller's (the realm's by default).
+    /// src/world/superDungeon/sdRealm.js packRealmFaces in an archive of the caller's (the realm's by default).
     pub fn pack_in(&self, archive: u32) -> ModelMesh {
         let mut m = ModelMesh::default();
         let mut v = 0u32;
@@ -168,20 +168,20 @@ impl Faces {
         m
     }
 
-    /// sdRealm.js packRealmFaces: the realm's records, sorted, each a sub-mesh; indices 0..n.
+    /// src/world/superDungeon/sdRealm.js packRealmFaces: the realm's records, sorted, each a sub-mesh; indices 0..n.
     pub fn pack(&self) -> ModelMesh {
         self.pack_in(SD_REALM_ARCHIVE)
     }
 }
 
-/// sdRealm.js tileUv: the floor's tile, SD_FLOOR_TILE_M a repeat.
+/// src/world/superDungeon/sdRealm.js tileUv: the floor's tile, SD_FLOOR_TILE_M a repeat.
 pub fn tile_uv(x: f64, z: f64) -> Uv {
     [x / SD_FLOOR_TILE_M, z / SD_FLOOR_TILE_M]
 }
 
 const UP: V3 = [0.0, 1.0, 0.0];
 
-/// sdRealm.js quadFacing: a quad wound to face `want` whichever way its corners were listed.
+/// src/world/superDungeon/sdRealm.js quadFacing: a quad wound to face `want` whichever way its corners were listed.
 #[allow(clippy::too_many_arguments)]
 pub fn quad_facing(f: &mut Faces, rec: u32, a: V3, b: V3, c: V3, d: V3, ua: Uv, ub: Uv, uc: Uv, ud: Uv, want: V3) {
     let (u, v) = (sub(b, a), sub(c, a));
@@ -208,7 +208,7 @@ impl Default for IslandOpts<'_> {
     }
 }
 
-/// sdRealm.js realmIsland: one island's floor, brass lip, torn edge, edge line and teeth.
+/// src/world/superDungeon/sdRealm.js realmIsland: one island's floor, brass lip, torn edge, edge line and teeth.
 pub fn realm_island(f: &mut Faces, cx: f64, cz: f64, r: f64, rec: u32, o: &IslandOpts) {
     let y0 = o.y;
     let c = |x: f64, y: f64, z: f64| realm_to_dungeon(cx + x, y0 + y, cz + z);
@@ -352,7 +352,7 @@ pub fn realm_island(f: &mut Faces, cx: f64, cz: f64, r: f64, rec: u32, o: &Islan
     }
 }
 
-/// sdRealm.js toothQuads: a tooth's five faces, each with the way it faces.
+/// src/world/superDungeon/sdRealm.js toothQuads: a tooth's five faces, each with the way it faces.
 fn tooth_quads(i: f64, o: f64, hw: f64, at: &dyn Fn(f64, f64, f64) -> V3) -> [([V3; 4], V3); 5] {
     let (t, fo) = (SD_TOOTH_TOP, SD_TOOTH_FOOT);
     let mid = at((i + o) / 2.0, 0.0, (t + fo) / 2.0);

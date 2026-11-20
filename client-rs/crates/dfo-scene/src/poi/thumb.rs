@@ -126,14 +126,14 @@ pub struct ThumbPiece {
     pub materials: Vec<ThumbMaterial>,
 }
 
-/// gltfImport.js applyTextureTransform.
+/// src/poi/gltfImport.js applyTextureTransform.
 pub fn apply_texture_transform(tt: &UvXform, u: f64, v: f64) -> [f64; 2] {
     let (c, s) = (libm::cos(tt.rotation), libm::sin(tt.rotation));
     let (x, y) = (u * tt.scale[0], v * tt.scale[1]);
     [c * x + s * y + tt.offset[0], -s * x + c * y + tt.offset[1]]
 }
 
-/// world/quat.js mat4FromQuatPosScale: Unity's T * R(q) * S, column-major, in float32 as the JS keeps it.
+/// src/world/quat.js mat4FromQuatPosScale: Unity's T * R(q) * S, column-major, in float32 as the JS keeps it.
 fn mat4_from_quat_pos_scale(q: [f64; 4], p: V3, s: V3) -> [f32; 16] {
     let [x, y, z, w] = q;
     let (xx, yy, zz, xy, xz, yz, wx, wy, wz) = (x * x, y * y, z * z, x * y, x * z, y * z, w * x, w * y, w * z);
@@ -441,7 +441,7 @@ fn downsample(rgba: &[f32], w: usize, size: usize) -> ThumbImage {
 // ── the PNG ──
 const PNG_SIGNATURE: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 
-/// systems/save/saveTransfer.js crc32 (the PNG chunks' CRC).
+/// src/systems/save/saveTransfer.js crc32 (the PNG chunks' CRC).
 pub fn crc32(bytes: &[u8]) -> u32 {
     let mut c = 0xffff_ffffu32;
     for &b in bytes {
@@ -493,7 +493,7 @@ pub fn encode_png(img: &ThumbImage) -> Vec<u8> {
     out
 }
 
-/// formats/rawDeflate.js deflateRaw: LZ77 over a 32 KiB window (a hash of three bytes, chains of 32) coded with the
+/// src/formats/rawDeflate.js deflateRaw: LZ77 over a 32 KiB window (a hash of three bytes, chains of 32) coded with the
 /// fixed Huffman tables in one final block, so the same bytes always pack the same way.
 /// shortcut: a private copy of the writer; move it to a shared crate when another port (the snowpack's save) needs it.
 pub fn deflate_raw(input: &[u8]) -> Vec<u8> {

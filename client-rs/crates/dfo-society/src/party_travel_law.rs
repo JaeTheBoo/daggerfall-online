@@ -195,7 +195,7 @@ pub fn leader_trip_of(
     })
 }
 
-/// `worldCoordToMapPixel(x, z)` (formats/mapsFile.js): floored, Tamriel-wide.
+/// `worldCoordToMapPixel(x, z)` (src/formats/mapsFile.js): floored, Tamriel-wide.
 pub fn world_coord_to_map_pixel(x: f64, z: f64) -> (f64, f64) {
     ((x / 32768.0).floor(), 499.0 - (z / 32768.0).floor())
 }

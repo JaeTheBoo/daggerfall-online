@@ -1,6 +1,6 @@
 //! `src/systems/shipyards.js`: the shipyard's hulls, a ship's figures as the shipmaster gives them, her refits' gold,
 //! her worth sold back, the counter's prices both ways and why a ship cannot be sold. The counter's law
-//! (`shopStock.js` calculateCost, `tradeModes.js` getTradePrice and `shopStock.js` calculateTradePrice) is ported
+//! (`src/systems/shopStock.js` calculateCost, `src/systems/tradeModes.js` getTradePrice and `src/systems/shopStock.js` calculateTradePrice) is ported
 //! here for the shipyard's own quality and index; no other crate holds it yet.
 
 use dfo_sea::boat::HULL_PRICES;
@@ -28,7 +28,7 @@ pub const HULL_LINES: [&str; 5] = [
     "A great war galley with sixty oars, a ram on the bow and a huge crew. Too big for any quay.",
     "A three-masted carrack with high castles fore and aft, a deep hold and guns along its sides.",
 ];
-/// `navalShips.js` HULL_BUILDS' crew, hull and canvas points and ram, by hull (the figures `dfo-sea`'s build leaves out).
+/// `src/systems/naval/navalShips.js` HULL_BUILDS' crew, hull and canvas points and ram, by hull (the figures `dfo-sea`'s build leaves out).
 pub const HULL_CREW_HP: [(f64, f64, f64, bool); 5] = [
     (0.0, 96.0, 0.0, false),
     (0.0, 240.0, 96.0, false),
@@ -96,7 +96,7 @@ pub fn ship_spec(hull: i64) -> ShipSpec {
     }
 }
 
-/// `fleet.js` UPGRADE_LINES' ids, BASE_TIERS, ORE_TIERS' gold, UPGRADE_TIERS, TIER_GOLD and HULL_UPGRADE_SCALE.
+/// `src/systems/fleet.js` UPGRADE_LINES' ids, BASE_TIERS, ORE_TIERS' gold, UPGRADE_TIERS, TIER_GOLD and HULL_UPGRADE_SCALE.
 pub const UPGRADE_LINE_IDS: [&str; 4] = ["hold", "rigging", "hull", "guns"];
 pub const BASE_TIERS: f64 = 3.0;
 pub const ORE_TIER_GOLD: [f64; 9] = [6000.0, 9000.0, 13000.0, 18000.0, 24000.0, 32000.0, 42000.0, 55000.0, 70000.0];
@@ -171,7 +171,7 @@ pub struct CounterLaw {
     pub online: bool,
     pub condition_prices: bool,
 }
-/// `shopStock.js` calculateCost(baseValue, shopQuality, priceAdjustment) for a whole piece (condition -1).
+/// `src/systems/shopStock.js` calculateCost(baseValue, shopQuality, priceAdjustment) for a whole piece (condition -1).
 pub fn calculate_cost(base: f64, quality: f64, price_adjustment: f64, law: CounterLaw) -> f64 {
     let mut cost = if law.condition_prices {
         let c = base.trunc();
@@ -201,7 +201,7 @@ fn sar8(x: f64) -> f64 {
 fn shl6(x: f64) -> f64 {
     f64::from(to_int32(x).wrapping_shl(6))
 }
-/// `shopStock.js` ONLINE_HAGGLE_MAX, ONLINE_SALE_SHARE and ONLINE_SALE_SKILL_WEIGHT.
+/// `src/systems/shopStock.js` ONLINE_HAGGLE_MAX, ONLINE_SALE_SHARE and ONLINE_SALE_SKILL_WEIGHT.
 pub const ONLINE_HAGGLE_MAX: f64 = 100.0;
 pub const ONLINE_SALE_SHARE: f64 = 0.5;
 pub const ONLINE_SALE_SKILL_WEIGHT: f64 = 0.5;
@@ -238,7 +238,7 @@ pub fn calculate_trade_price(cost: f64, quality: f64, skills: Skills, selling: b
     let dp = shl6(sar8(k * ((sh8(100.0 - pers) / 200.0).trunc() + 128.0)));
     (((sar8(192.0 * dm) + sar8(dp)) * cost) / 256.0).floor()
 }
-/// `tradeModes.js` MIN_PRICE_PER_PIECE.
+/// `src/systems/tradeModes.js` MIN_PRICE_PER_PIECE.
 pub const MIN_PRICE_PER_PIECE: f64 = 1.0;
 /// `shipBuyPrice(value, skills)`: what the shipyard asks for a ship worth `value`.
 pub fn ship_buy_price(value: f64, skills: Skills, law: CounterLaw) -> f64 {
@@ -333,6 +333,6 @@ pub fn shipyard_sold(name: &str, gold: f64) -> String {
 pub fn shipyard_short(gold: f64) -> String {
     format!("The shipmaster asks {} gold. You don't have enough.", en_us(round(gold)))
 }
-/// `shipyardHost.js` SHIPYARD_PAGES and AT_HAND.
+/// `src/scenes/shipyardHost.js` SHIPYARD_PAGES and AT_HAND.
 pub const SHIPYARD_PAGES: [&str; 5] = ["ships", "fleet", "yard", "refits", "crew"];
 pub const AT_HAND: [&str; 3] = ["here", "sailing", "laidup"];

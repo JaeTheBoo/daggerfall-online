@@ -1,4 +1,4 @@
-//! travelView.js's rules the overworld shows: a wheel's zoom notches, the ship passage's rows, the trip's line, the
+//! src/scenes/travelView.js's rules the overworld shows: a wheel's zoom notches, the ship passage's rows, the trip's line, the
 //! walk's time rate and a route dot's size class.
 
 use crate::js::{jsmath, number_to_string};
@@ -62,7 +62,7 @@ pub struct WalkState {
 }
 
 /// `travelWalkRate`: the clock's rate while the keys walk the overworld (`rate_of` the travel pace's rate on its
-/// ground, systems/timeScale.js travelRateOf), 0 when they do not.
+/// ground, src/systems/timeScale.js travelRateOf), 0 when they do not.
 pub fn travel_walk_rate(s: WalkState, rate_of: impl Fn(bool) -> f64) -> f64 {
     if !s.view_up || s.journey || !s.moving || !s.on_foot || s.paused || !s.travels {
         return 0.0;

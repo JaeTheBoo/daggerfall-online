@@ -4,7 +4,7 @@
 
 use crate::js::to_int32;
 
-/// `QUESTION_TYPE` (systems/topicTree.js).
+/// `QUESTION_TYPE` (src/systems/topicTree.js).
 pub mod question_type {
     pub const NO_QUESTION: f64 = 0.0;
     pub const NEWS: f64 = 1.0;

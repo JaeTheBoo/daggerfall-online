@@ -1,4 +1,4 @@
-//! The front door (`introScreen.js` runCinematicFrontDoor and runIntro) between the splash and the title: the gate,
+//! The front door (`src/ui/intro/introScreen.js` runCinematicFrontDoor and runIntro) between the splash and the title: the gate,
 //! the score-led film and the landed title. The screen's state machine and overlay are dfo-ui-intro's
 //! (`IntroScreen`); this host answers its asks. The score is dfo-audio's theme (theme.mp3, decoded on its own
 //! thread), the city and continent are built on another (`film_build`), and the film draws once both are in. The

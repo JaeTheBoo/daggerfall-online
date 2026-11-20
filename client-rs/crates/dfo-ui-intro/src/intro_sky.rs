@@ -1,4 +1,4 @@
-//! The film's sky pass (`introShaders.js` SKY and the parts of COMMON it reads), ported to WGSL (`intro_sky.wgsl`)
+//! The film's sky pass (`src/ui/intro/introShaders.js` SKY and the parts of COMMON it reads), ported to WGSL (`intro_sky.wgsl`)
 //! with its own wgpu pipeline: one full-screen triangle, tone-mapped as the JS's sky pass writes it. The film's other
 //! passes (continent, ocean, ground, landmarks, houses, trees, birds, cloud deck, post) are not ported; nor is the
 //! bloom and grade the post pass lays over this one.

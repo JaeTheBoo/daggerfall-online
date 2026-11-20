@@ -35,7 +35,7 @@ pub enum SpellFlat {
 }
 
 /// DaggerfallMissile.cs:44-45: the flying missile at 5 frames a second, the one-shot impact at 15
-/// (flatAnimation.js MISSILE_FPS, IMPACT_FPS).
+/// (src/render/flatAnimation.js MISSILE_FPS, IMPACT_FPS).
 pub const MISSILE_FPS: f32 = 5.0;
 pub const IMPACT_FPS: f32 = 15.0;
 
@@ -103,7 +103,7 @@ impl FxPass {
             operation: wgpu::BlendOperation::Add,
         };
         let alpha = Some(wgpu::BlendState { color: over, alpha: over });
-        // precipitation.js: blend src-alpha, depth-tested, no depth writes, both faces.
+        // src/render/precipitation.js: blend src-alpha, depth-tested, no depth writes, both faces.
         let precip_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
         let (precip_ubuf, precip_bg) = uniform_group(device, &precip_layout, &[0u8; 64]);
         let precip_mod = shader(device, "precip", include_str!("shaders/precip.wgsl"));
@@ -129,7 +129,7 @@ impl FxPass {
         let precip_vbuf = buffer(device, bytemuck::cast_slice(&verts), wgpu::BufferUsages::VERTEX);
         let precip_ibuf = buffer(device, bytemuck::cast_slice(&idx), wgpu::BufferUsages::INDEX);
 
-        // killFx.js: both layers depth-tested, never written; premultiplied over, then added.
+        // src/render/killFx.js: both layers depth-tested, never written; premultiplied over, then added.
         let premul = wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING;
         let add = wgpu::BlendComponent {
             src_factor: wgpu::BlendFactor::One,

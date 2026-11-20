@@ -1,6 +1,6 @@
 //! `src/net/peer/peerFx.js`: a blow, a hurt and a kill told on my pose (the sender), and a peer's played back on my
 //! screen (the receiver) - each no faster than a blow can land, only near the peer's own feet, never replayed, and a
-//! splash the foe's owner already drew not drawn twice. The mount look's beat (systems/horse/mountFx.js) and the
+//! splash the foe's owner already drew not drawn twice. The mount look's beat (src/systems/horse/mountFx.js) and the
 //! place's sound scope are the host's and are not ported; the receiver answers what to play.
 
 use std::collections::HashMap;
@@ -11,29 +11,29 @@ use super::util::{finite, get, int_of, jnum, num};
 use crate::js::jsmath::{hypot3, max, min};
 use crate::js::round;
 
-/// peerFx.js `HIT_CLIP_FIRST`: soundClips Hit1.
+/// src/net/peer/peerFx.js `HIT_CLIP_FIRST`: soundClips Hit1.
 pub const HIT_CLIP_FIRST: f64 = 108.0;
-/// peerFx.js `HIT_CLIP_LAST`: Hit5.
+/// src/net/peer/peerFx.js `HIT_CLIP_LAST`: Hit5.
 pub const HIT_CLIP_LAST: f64 = 112.0;
 const U16: f64 = 65535.0;
 const DEDUPE_M: f64 = 1.2;
 const DEDUPE_S: f64 = 0.6;
 const FX_DELAY_S: f64 = 0.18;
-/// peerFx.js `FX_MIN_GAP_S`: the least time between two plays of one peer's blows, or of its hurts.
+/// src/net/peer/peerFx.js `FX_MIN_GAP_S`: the least time between two plays of one peer's blows, or of its hurts.
 pub const FX_MIN_GAP_S: f64 = 0.25;
-/// peerFx.js `PEER_POSE_EASE_M`: how far a peer's drawn feet may trail the pose that told its blow or kill.
+/// src/net/peer/peerFx.js `PEER_POSE_EASE_M`: how far a peer's drawn feet may trail the pose that told its blow or kill.
 pub const PEER_POSE_EASE_M: f64 = 8.0;
-/// peerFx.js `KILL_FX_SAY_M`: my kill is told within my own screen's kill draw (render/killFx.js KFX_FAR_M).
+/// src/net/peer/peerFx.js `KILL_FX_SAY_M`: my kill is told within my own screen's kill draw (src/render/killFx.js KFX_FAR_M).
 pub const KILL_FX_SAY_M: f64 = 45.0;
-/// peerFx.js `KILL_FX_PEER_M`: a peer's kill is believed within that and the ease.
+/// src/net/peer/peerFx.js `KILL_FX_PEER_M`: a peer's kill is believed within that and the ease.
 pub const KILL_FX_PEER_M: f64 = KILL_FX_SAY_M + PEER_POSE_EASE_M;
-/// peerFx.js `BLOW_PEER_M`: a peer's blow is believed within its farthest shaft plus the ease (spellcast.js arrow
+/// src/net/peer/peerFx.js `BLOW_PEER_M`: a peer's blow is believed within its farthest shaft plus the ease (src/systems/spellcast.js arrow
 /// flight over a missile's life at the fastest pierce technique - pinned by the fixture).
 pub const BLOW_PEER_M: f64 = 440.0;
-/// peerFx.js `KILL_FX_RIDE_S`: a kill rides the poses this long (net/online.js GAP_MAX_MS / 1000).
+/// src/net/peer/peerFx.js `KILL_FX_RIDE_S`: a kill rides the poses this long (src/net/online.js GAP_MAX_MS / 1000).
 pub const KILL_FX_RIDE_S: f64 = 1.0;
 
-/// peerFx.js `within`: is `a` within `m` metres of `b` - no `b`, never.
+/// src/net/peer/peerFx.js `within`: is `a` within `m` metres of `b` - no `b`, never.
 fn within(a: [f64; 3], b: Option<[f64; 3]>, m: f64) -> bool {
     b.is_some_and(|b| hypot3(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= m)
 }
@@ -58,12 +58,12 @@ fn bump(n: f64) -> f64 {
     }
 }
 
-/// peerFx.js `isHurtClip`: is this one-shot the "a blow landed on me" ring.
+/// src/net/peer/peerFx.js `isHurtClip`: is this one-shot the "a blow landed on me" ring.
 pub fn is_hurt_clip(clip: f64, volume: f64, player_hit_volume: f64) -> bool {
     (HIT_CLIP_FIRST..=HIT_CLIP_LAST).contains(&clip) && volume == player_hit_volume
 }
 
-/// The sender: my blows, hurts and kill as my pose tells them (peerFx.js's module record `mine`).
+/// The sender: my blows, hurts and kill as my pose tells them (src/net/peer/peerFx.js's module record `mine`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct MyFx {
     hk: f64,
@@ -102,12 +102,12 @@ fn v3(p: [f64; 3]) -> Value {
 }
 
 impl MyFx {
-    /// Nothing told yet (peerFx.js `_resetPeerFxForTests`).
+    /// Nothing told yet (src/net/peer/peerFx.js `_resetPeerFxForTests`).
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// peerFx.js `noteMyBlow`: a blow of mine landed; `wire` is its place mapped to the wire's frame (None when the
+    /// src/net/peer/peerFx.js `noteMyBlow`: a blow of mine landed; `wire` is its place mapped to the wire's frame (None when the
     /// mapping gave nothing). `hit` is `(damage, maxHealth)` when the host knows them.
     pub fn note_my_blow(&mut self, wire: Option<&[f64]>, blood_index: f64, hit: Option<(f64, f64)>) {
         let Some(w) = wire.filter(|w| w.iter().all(|x| x.is_finite())) else { return };
@@ -124,7 +124,7 @@ impl MyFx {
         self.hq = clamp(round(share * 100.0), 0.0, 100.0);
     }
 
-    /// peerFx.js `noteMyHurt`: I was struck, `share` the blow's part of my health when known.
+    /// src/net/peer/peerFx.js `noteMyHurt`: I was struck, `share` the blow's part of my health when known.
     pub fn note_my_hurt(&mut self, share: Option<f64>) {
         self.hu = bump(self.hu);
         self.uq = match share.filter(|s| s.is_finite()) {
@@ -133,7 +133,7 @@ impl MyFx {
         };
     }
 
-    /// peerFx.js `noteMyKill`: my kill where a body fell (`at`, `h` its height in metres), told while it fell within
+    /// src/net/peer/peerFx.js `noteMyKill`: my kill where a body fell (`at`, `h` its height in metres), told while it fell within
     /// KILL_FX_SAY_M of my feet `from`; `now` in seconds. Answers whether it is told.
     pub fn note_my_kill(&mut self, at: &[f64], h: f64, from: Option<[f64; 3]>, now: f64) -> bool {
         if at.len() < 3 || !at.iter().all(|x| x.is_finite()) || !within([at[0], at[1], at[2]], from, KILL_FX_SAY_M) {
@@ -147,7 +147,7 @@ impl MyFx {
         true
     }
 
-    /// peerFx.js `poseFx`: the pose's fields, absent while their counts are 0. `to_wire` maps the kill's scene place
+    /// src/net/peer/peerFx.js `poseFx`: the pose's fields, absent while their counts are 0. `to_wire` maps the kill's scene place
     /// to the wire's frame the first time a pose carries it; `now` in seconds.
     pub fn pose_fx(&mut self, to_wire: Option<&dyn Fn([f64; 3]) -> Option<Vec<f64>>>, now: f64) -> Value {
         let mut out = Map::new();
@@ -182,7 +182,7 @@ impl MyFx {
 /// The host's map from a wire place (and the pose's `fy`) to the scene's.
 pub type ToScene = dyn Fn([f64; 3], Option<&Value>) -> Option<[f64; 3]>;
 
-/// What the receiver plays when it is due (peerFx.js `createPeerFxPlayer`'s queue).
+/// What the receiver plays when it is due (src/net/peer/peerFx.js `createPeerFxPlayer`'s queue).
 #[derive(Clone, Debug, PartialEq)]
 pub enum PeerFxPlay {
     /// A peer's blow: blood and a ring at `at`.
@@ -224,7 +224,7 @@ struct Seen {
     kt: f64,
 }
 
-/// peerFx.js `createPeerFxPlayer`: the receiver, one per screen.
+/// src/net/peer/peerFx.js `createPeerFxPlayer`: the receiver, one per screen.
 #[derive(Clone, Debug, Default)]
 pub struct PeerFxPlayer {
     seen: HashMap<String, Seen>,
@@ -251,7 +251,7 @@ impl PeerFxPlayer {
         Self::default()
     }
 
-    /// peerFx.js `update`: one peer I can see this frame. `kill_look` is the kill effect the peer's kit wears (None:
+    /// src/net/peer/peerFx.js `update`: one peer I can see this frame. `kill_look` is the kill effect the peer's kit wears (None:
     /// none), `to_scene` maps a wire place (and the pose's `fy`) to the scene; `now` in seconds. A peer seen for the
     /// first time (or again after a frame away) is only remembered.
     #[allow(clippy::too_many_arguments)] // the JS update's own arguments, with the host's doors passed in
@@ -321,12 +321,12 @@ impl PeerFxPlayer {
         }
     }
 
-    /// peerFx.js `forget`.
+    /// src/net/peer/peerFx.js `forget`.
     pub fn forget(&mut self, id: &str) {
         self.seen.remove(id);
     }
 
-    /// peerFx.js `splashed`: a splash drawn here, for the dedupe; `now` in seconds.
+    /// src/net/peer/peerFx.js `splashed`: a splash drawn here, for the dedupe; `now` in seconds.
     pub fn splashed(&mut self, pos: [f64; 3], now: f64) {
         self.recent.push((now, pos));
         if self.recent.len() > 32 {
@@ -334,7 +334,7 @@ impl PeerFxPlayer {
         }
     }
 
-    /// peerFx.js `frame`: what is due now, in the order the JS plays it (newest queued first). A blow or hurt a
+    /// src/net/peer/peerFx.js `frame`: what is due now, in the order the JS plays it (newest queued first). A blow or hurt a
     /// recent splash already drew there is dropped; a kill never is.
     pub fn frame(&mut self, now: f64) -> Vec<PeerFxPlay> {
         self.tick += 1;

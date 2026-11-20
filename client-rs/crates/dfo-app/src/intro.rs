@@ -14,7 +14,7 @@ use dfo_ui::native::{draw_img_crop, native_metrics, NATIVE_H, NATIVE_W};
 use dfo_ui::Quads;
 use dfo_video::VideoPlayer;
 
-/// The SoundVolume and MusicVolume settings' defaults (settingsDefaults.js).
+/// The SoundVolume and MusicVolume settings' defaults (src/systems/settings/settingsDefaults.js).
 const DEFAULT_VOLUME: f64 = 0.5;
 
 pub struct Intro {

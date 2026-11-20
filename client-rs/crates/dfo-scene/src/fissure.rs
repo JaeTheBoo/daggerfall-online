@@ -1,4 +1,4 @@
-//! fissureArt.js: a brass fissure's pictures under their own pseudo-archive, painted with the Hour's paint box (the
+//! src/world/fissureArt.js: a brass fissure's pictures under their own pseudo-archive, painted with the Hour's paint box (the
 //! scorched earth, the crack, the slabs) and the Sky-Ketch's painters (the wreckage's brass, cogs, copper and stone).
 
 use crate::ketch::art::{ketch_brass_art, ketch_copper_art, ketch_gear_art, ketch_stone_art};

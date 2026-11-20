@@ -1,6 +1,6 @@
 //! The colours, kept as the JS writes them (CSS strings) so a test can compare them one for one, and parsed to RGBA
 //! when drawn. `FRAME_TONES` is `src/ui/enhanced/enhancedFrame.js`'s; `TOKENS` is `ENHANCED_TOKENS` in
-//! `enhancedStyle.js`; the Plus words are `enhancedPlusStyle.js`'s `STONE_*`.
+//! `src/ui/enhanced/enhancedStyle.js`; the Plus words are `src/ui/enhanced/enhancedPlusStyle.js`'s `STONE_*`.
 
 pub type Rgba = [f64; 4];
 
@@ -69,7 +69,7 @@ pub mod tokens {
     pub const CARD_GROUND: &str = "#12161b";
 }
 
-/// `enhancedPlusStyle.js`: the words on stone.
+/// `src/ui/enhanced/enhancedPlusStyle.js`: the words on stone.
 pub mod plus {
     pub const STONE_DIM: &str = "#e2dccd";
     pub const STONE_WORD: &str = "#fbf8f0";

@@ -1,5 +1,5 @@
-//! Row-major 3x3 and affine helpers shared by the flattener, the skin and the particles (mwAffine.js and the matrix
-//! helpers of mwNifMesh.js). The JS keeps rotations in Float32Array and translations as doubles: products are taken
+//! Row-major 3x3 and affine helpers shared by the flattener, the skin and the particles (src/formats/morrowind/mwAffine.js and the matrix
+//! helpers of src/formats/morrowind/mwNifMesh.js). The JS keeps rotations in Float32Array and translations as doubles: products are taken
 //! in f64 and rotations rounded to f32 where the JS stores them, so results match bit for bit.
 use crate::nif::Xform;
 

@@ -16,7 +16,7 @@ pub const QUEST_TIP_LINES: usize = 5;
 pub const QUEST_TIP_TEXT: usize = 80;
 pub const QUEST_LABEL_MAX: usize = 120;
 
-/// `remainWords(s)` (questRail.js): days and hours, hours and minutes, or minutes (at least one).
+/// `remainWords(s)` (src/ui/quest/questRail.js): days and hours, hours and minutes, or minutes (at least one).
 pub fn remain_words(s: f64) -> String {
     let d = (s / 86400.0).floor();
     let h = ((s % 86400.0) / 3600.0).floor();
@@ -42,7 +42,7 @@ pub fn remain_words(s: f64) -> String {
     t("quest.remain.min", "{m} min", &json!({ "m": crate::js::max(1.0, m) }))
 }
 
-/// `timeLeftWords(s)` (questRail.js): "2 days 3 hours left".
+/// `timeLeftWords(s)` (src/ui/quest/questRail.js): "2 days 3 hours left".
 pub fn time_left_words(s: f64) -> String {
     t("quest.remain.left", "{time} left", &json!({ "time": remain_words(s) }))
 }

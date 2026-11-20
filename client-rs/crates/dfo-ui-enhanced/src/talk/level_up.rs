@@ -3,9 +3,9 @@
 //! refusal, the hint), the star figure (one star per attribute, joined by lines), the choice (the focused
 //! attribute, its arrows and presses, its blurb), the skill ribbon, and the foot (three bars and Ascend).
 //!
-//! The reading is `ui/levelUp/levelUpView.js`'s and the law is the rollout screen's: the app fills `LevelUpFrame`
+//! The reading is `src/ui/levelUp/levelUpView.js`'s and the law is the rollout screen's: the app fills `LevelUpFrame`
 //! from them, and every press goes out as a request. Departures: the sky is the kit's backdrop, not
-//! `pixelGround.js`'s animated night; the star press effects (ring, rising +1, shake) are not drawn; the `✦` gem is a
+//! `src/ui/pixelGround.js`'s animated night; the star press effects (ring, rising +1, shake) are not drawn; the `✦` gem is a
 //! drawn diamond; the ribbon shows the skills that fit around the focused one instead of scrolling.
 
 use crate::kit::Rect;

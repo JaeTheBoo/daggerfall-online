@@ -11,7 +11,7 @@ use std::collections::{BTreeSet, HashMap};
 
 /// A battery stays laid this long (s) after its last word.
 pub const HOLD_S: f64 = 2.5;
-/// Where a gun stands along its own +x (m, from her centreline): galleonModel.js GUN's run-in and run-out.
+/// Where a gun stands along its own +x (m, from her centreline): src/world/ships/galleonModel.js GUN's run-in and run-out.
 pub const RUN_IN_X: f64 = 3.06;
 pub const RUN_OUT_X: f64 = 4.16;
 /// How fast a gun is run out and in (m/s).

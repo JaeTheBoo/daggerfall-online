@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::js::{is_safe_integer, jsmath, locale_en};
 
-/// `deathToll.js` DEATH_GOLD_DIVISOR.
+/// `src/net/realm/deathToll.js` DEATH_GOLD_DIVISOR.
 pub const DEATH_GOLD_DIVISOR: f64 = 10.0;
 pub const DEATH_GOLD_FRACTION: f64 = 1.0 / DEATH_GOLD_DIVISOR;
 /// How long after a respawn the home's toll, if it comes, is said as it comes.
@@ -153,7 +153,7 @@ pub fn death_penalty_text(lost: f64) -> String {
     }
 }
 
-/// `resurrect.js` RESURRECT_TEXT.spared.
+/// `src/systems/resurrect.js` RESURRECT_TEXT.spared.
 pub fn resurrect_spared(n: f64) -> String {
     format!("Death takes none of your gold: the {} it claimed stay in your purse.", locale_en(n))
 }

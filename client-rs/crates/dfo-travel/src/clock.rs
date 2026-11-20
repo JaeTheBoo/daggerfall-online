@@ -338,7 +338,7 @@ pub struct SkySegment {
     pub from_ms: f64,
     pub minutes_per_ms: f64,
 }
-/// The sky's segments (skyLaw.js SKY_SEGMENTS): from 2026-10-03 17:07:30 UTC the sky runs at twice the shared rate.
+/// The sky's segments (src/net/skyLaw.js SKY_SEGMENTS): from 2026-10-03 17:07:30 UTC the sky runs at twice the shared rate.
 pub const SKY_SEGMENTS: [SkySegment; 1] =
     [SkySegment { from_ms: 1_791_047_250_000.0, minutes_per_ms: 24.0 / 60.0 / 1000.0 }];
 
@@ -391,11 +391,11 @@ impl Default for SkyLaw {
     }
 }
 
-/// The sky's minute for an event stamped on the shared clock (skyCalendar.js skyOfEventLaw).
+/// The sky's minute for an event stamped on the shared clock (src/systems/skyCalendar.js skyOfEventLaw).
 pub fn sky_of_event(law: &SkyLaw, event_minutes: f64) -> f64 {
     law.minutes_at(wall_ms_for_classic_minutes(event_minutes))
 }
-/// The shared clock's minute for a sky minute (skyCalendar.js eventOfSkyLaw).
+/// The shared clock's minute for a sky minute (src/systems/skyCalendar.js eventOfSkyLaw).
 pub fn event_of_sky(law: &SkyLaw, sky_minutes: f64) -> f64 {
     shared_classic_minutes(law.wall_ms_at(sky_minutes))
 }

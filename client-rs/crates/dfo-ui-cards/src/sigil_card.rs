@@ -1,4 +1,4 @@
-//! A sigil's card (sigilCard.js): the stage gems, the growth meter and the damage line. `sigilView` and its progress
+//! A sigil's card (src/ui/sigilCard.js): the stage gems, the growth meter and the damage line. `sigilView` and its progress
 //! words are the rules' (dfo-scenerules); the duel sleep of a set's sigil is applied here as the JS does it.
 
 use crate::card::{thousands, Ink, Line, Pip};

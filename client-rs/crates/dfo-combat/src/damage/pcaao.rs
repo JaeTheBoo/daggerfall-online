@@ -798,7 +798,7 @@ pub struct PcaaoOpts {
 /// `pcaaoAttackDamage`, the overhaul's whole blow with the equipment's wear left out (its rolls are drawn after the
 /// damage is known, so the damage is the JS's either way; with `equipment_damage_enhanced` on the JS wears armour before
 /// the reduction reads its condition: hand the worn condition). `blow_share` is a pair's off-hand share
-/// (handsLaw.js offHandDamage). `None` for a blow of a [`SPECIAL_WEAPON_MONSTERS`] monster's natural attack.
+/// (src/combat/twoHands/handsLaw.js offHandDamage). `None` for a blow of a [`SPECIAL_WEAPON_MONSTERS`] monster's natural attack.
 #[allow(clippy::too_many_arguments)]
 pub fn pcaao_attack_damage(
     attacker: &Fighter,

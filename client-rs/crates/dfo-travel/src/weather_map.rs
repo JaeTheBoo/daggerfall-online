@@ -193,14 +193,14 @@ pub const COVER_EDGE: f64 = 0.25;
 pub const APPROACH_M: f64 = 15000.0;
 pub const WIND_SCALE_M: f64 = 240000.0;
 pub const ASH_CEILING_SLACK: f64 = 1e-9;
-/// The volcano's country (tamrielBiomes.js ASH_COUNTRY): each ash zone's climate and ash share.
+/// The volcano's country (src/world/tamriel/tamrielBiomes.js ASH_COUNTRY): each ash zone's climate and ash share.
 pub const ASH_COUNTRY: [(i64, f64); 3] =
     [(climate::MOUNTAIN, 0.3), (climate::MOUNTAIN, 0.5), (climate::MOUNTAIN, 0.15)];
 const KNOWN: [i64; 10] = [223, 224, 225, 226, 227, 228, 229, 230, 231, 232];
 const DAY_BINS: usize = 48;
 const POISSON_CHUNK: f64 = 30.0;
 const STRENGTH_SEED: i32 = 0x5354_5247;
-/// CLOUD_COVER, SKY_WEIGHT and wind.js VIOLENCE by type.
+/// CLOUD_COVER, SKY_WEIGHT and src/systems/wind/wind.js VIOLENCE by type.
 pub const CLOUD_COVER: [f64; 8] = [1.0, 1.0, 1.0, 0.6, 1.0, 0.5, 1.0, 0.4];
 pub const SKY_WEIGHT: [f64; 8] = [1.0, 0.9, 0.85, 0.95, 0.9, 0.6, 0.7, 0.5];
 pub const VIOLENCE: [f64; 9] = [1.0, 0.55, 0.45, 0.95, 0.3, 0.08, 0.3, 0.25, 0.1];
@@ -547,7 +547,7 @@ impl WetFall {
     }
 }
 
-/// The ground law a reader wears the map's words under (weatherSim.js mapGround): the word as it falls at field
+/// The ground law a reader wears the map's words under (src/systems/weather/weatherSim.js mapGround): the word as it falls at field
 /// (x, z) at a minute, and on the air's lane the snow share there (`air_share`, with `has_air`).
 pub trait GroundLaw {
     fn word(&self, word: usize, x: f64, z: f64, minutes: f64) -> usize;
@@ -598,7 +598,7 @@ pub struct Forecast {
 /// The map over a land: its laws and births kept as the JS keeps them (pure, so keeping them changes nothing).
 pub struct WeatherMap<'a> {
     pub land: &'a dyn Land,
-    /// The sky's calendar, when the event clock maps onto a sky of its own (skyCalendar.js).
+    /// The sky's calendar, when the event clock maps onto a sky of its own (src/systems/skyCalendar.js).
     pub sky: Option<SkyLaw>,
     laws: RefCell<HashMap<(usize, usize, u64), Rc<BirthLaw>>>,
     exposures: RefCell<HashMap<(usize, usize), Rc<Vec<f64>>>>,
@@ -938,7 +938,7 @@ pub fn sky_cells(
     }
     out
 }
-/// The wind of the storms drawing near (wind.js VIOLENCE's scale).
+/// The wind of the storms drawing near (src/systems/wind/wind.js VIOLENCE's scale).
 pub fn approach_at(systems: &[Standing], x: f64, z: f64) -> f64 {
     let mut best = 0.0;
     for s in systems {
@@ -966,7 +966,7 @@ impl<'a> WeatherMap<'a> {
             cells: RefCell::default(),
         }
     }
-    /// skyCalendar.js skyMinuteOfEvent.
+    /// src/systems/skyCalendar.js skyMinuteOfEvent.
     pub fn sky_minute(&self, m: f64) -> f64 {
         match &self.sky {
             Some(l) if m.is_finite() => sky_of_event(l, m),

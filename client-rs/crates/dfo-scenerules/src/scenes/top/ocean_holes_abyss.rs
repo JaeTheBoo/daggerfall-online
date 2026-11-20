@@ -1,4 +1,4 @@
-//! Ocean Holes' abyss dungeon (`oceanHolesAbyss.js`): its save data, the Recall binding, the depth the way back
+//! Ocean Holes' abyss dungeon (`src/scenes/oceanHolesAbyss.js`): its save data, the Recall binding, the depth the way back
 //! records, where the swimmer stands on the way up, and the door a dungeon death wakes at. The descent itself (the
 //! template, the teleport, the flood) is the host's: see the crate's report.
 

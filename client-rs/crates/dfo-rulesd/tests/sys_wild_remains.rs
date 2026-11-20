@@ -1,4 +1,4 @@
-//! wildRemainsWaypoint.js: the stored marks and mines read back and written, against the JS.
+//! src/systems/wild/wildRemainsWaypoint.js: the stored marks and mines read back and written, against the JS.
 
 mod common;
 mod netkit;

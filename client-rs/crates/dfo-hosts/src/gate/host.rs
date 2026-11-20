@@ -1,6 +1,6 @@
 //! His host on the court (src/scenes/gate/gateHost.js), the part drawn and said apart from his own look: the lines a
 //! wave says as it rises, its fights' words, and the numbers the shapes and lights are drawn with. The shapes on the
-//! floor (hostShapes) and the bodies' acts read world/gate/gateBoss.js's place, looks and colours, which no crate
+//! floor (hostShapes) and the bodies' acts read src/world/gate/gateBoss.js's place, looks and colours, which no crate
 //! holds yet; the blows' verdicts are dfo-events::gate's.
 
 /// A word heard later than this is neither said nor sounded (ms).
@@ -18,7 +18,7 @@ pub const HOST_HURT_GAP_MS: f64 = 500.0;
 /// The clock a path and a tether seethe by (ms; a whole number of throbs).
 pub const HOST_LANE_CLOCK_MS: f64 = 60_000.0;
 
-/// The host's kinds (net/gate/gateBrain.js HOST).
+/// The host's kinds (src/net/gate/gateBrain.js HOST).
 pub mod kind {
     pub const HARRIER: i64 = 0;
     pub const SAPPER: i64 = 1;

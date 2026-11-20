@@ -1,4 +1,4 @@
-//! combat/weapon/weaponRig.js against the JS: conformance/fixtures/rulesd/combat_weapon_rig.json.
+//! src/combat/weapon/weaponRig.js against the JS: conformance/fixtures/rulesd/combat_weapon_rig.json.
 
 mod common;
 

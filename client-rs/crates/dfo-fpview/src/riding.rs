@@ -2,7 +2,7 @@
 //! mode takes, where the horse's head or the cart's shafts sit on screen, and the four-frame trot with its clop,
 //! fade-out and neighs.
 //!
-//! shortcut: loadRidingArt (the CFA frames dyed by horse/horseCoats.js recolorHorse) is not ported; port it with
+//! shortcut: loadRidingArt (the CFA frames dyed by src/systems/horse/horseCoats.js recolorHorse) is not ported; port it with
 //! the horse coats.
 
 pub const HORSE_TEXTURE: &str = "MRED00I0.CFA";
@@ -19,7 +19,7 @@ pub const SOUND_HORSE_SLOW: &str = "HorseClop";
 pub const SOUND_HORSE_FAST: &str = "HorseClop2";
 pub const SOUND_CART: &str = "HorseAndCart";
 
-/// systems/transport.js TRANSPORT_MODES.
+/// src/systems/transport.js TRANSPORT_MODES.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RideMode {
     Foot,

@@ -1,6 +1,6 @@
 //! The held map (the Enhanced skin's one map, src/ui/map): the world sheet on the TravelMap key, the town sheet on
-//! the AutoMap key in a town and the dungeon sheet on it inside, as travelMapDoor.js, townMapDoor.js and
-//! automapDoor.js open them while `heldMapWorn()`. The same key or Escape lowers the sheet. The art is the JS's own
+//! the AutoMap key in a town and the dungeon sheet on it inside, as src/ui/travel/travelMapDoor.js, src/ui/town/townMapDoor.js and
+//! src/ui/automap/automapDoor.js open them while `heldMapWorn()`. The same key or Escape lowers the sheet. The art is the JS's own
 //! public/art/held-map.png; the ink, the town and the plan come from the feed and the place.
 
 use dfo_intent::Player;
@@ -34,13 +34,13 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     })
 }
 
-/// questMarks.js on the sheet (inkMap.js `paintQuestMark`): one gold diamond a place the journal's quests stand at,
+/// src/ui/quest/questMarks.js on the sheet (src/ui/ink/inkMap.js `paintQuestMark`): one gold diamond a place the journal's quests stand at,
 /// `QUEST_MARK_LIFT` above it and tied to it, filled with the pen's ink for the followed quest.
 fn quest_marks(canvas: &mut Canvas, view: dfo_ui_world::ink::View, f: &Feed) {
     use dfo_ui_world::ink::pen;
     const LIFT: f64 = 17.0;
     const GOLD: [f64; 4] = [0xc9 as f64 / 255.0, 0x96 as f64 / 255.0, 0x2c as f64 / 255.0, 1.0];
-    // world.js questPixel: the Find's own pixel where the rules set one, else the maps' place by name
+    // src/scenes/world.js questPixel: the Find's own pixel where the rules set one, else the maps' place by name
     let pixel_of = |find: &dfo_ui_marks::quest::Find| {
         find.world_pixel.or_else(|| f.find_pixels.iter().find(|(k, _)| k == find).map(|(_, p)| *p))
     };

@@ -1,8 +1,8 @@
 //! The player's own boat at her helm: Come Sail Away's helm and way as the runtime steps them
 //! (`src/systems/comeSailAway/comeSailAway.js` updateSailing, lateUpdateSailing, the bob of lateUpdateBoats, the wind's
-//! UpdateWind and RotateWind, FixedUpdate's current, UpdateBoatCargoMod), its leaves (`ladenRest.js`, `peaceWay.js`,
-//! `helmWay.js` sailFreeGain, `comeSailAwayHulls.js`) and Unity's float32 vector and quaternion arithmetic it runs on
-//! (`comeSailAway.js` vAdd..quatRotateTowards, `world/quat.js`, `world/unityAnimator.js` quatEuler). Bit for bit with the
+//! UpdateWind and RotateWind, FixedUpdate's current, UpdateBoatCargoMod), its leaves (`src/systems/comeSailAway/ladenRest.js`, `src/systems/comeSailAway/peaceWay.js`,
+//! `src/systems/helmWay.js` sailFreeGain, `src/systems/comeSailAway/comeSailAwayHulls.js`) and Unity's float32 vector and quaternion arithmetic it runs on
+//! (`src/systems/comeSailAway/comeSailAway.js` vAdd..quatRotateTowards, `src/world/quat.js`, `src/world/unityAnimator.js` quatEuler). Bit for bit with the
 //! JS.
 //!
 //! The scene stays the caller's: where the hull's five nodes stand on land or water and what her sweeps meet are asked
@@ -28,7 +28,7 @@ const V_BACK: V3 = [0.0, 0.0, -1.0];
 const V_RIGHT: V3 = [1.0, 0.0, 0.0];
 const ZERO: V3 = [0.0; 3];
 
-// ── world/quat.js and unityAnimator.js ──────────────────────────────────────────
+// ── src/world/quat.js and src/world/unityAnimator.js ──────────────────────────────────────────
 
 fn norm3(v: V3) -> V3 {
     let l = hypot(&[v[0], v[1], v[2]]);
@@ -112,7 +112,7 @@ fn normalize_q(q: Quat) -> Quat {
     [q[0] / l, q[1] / l, q[2] / l, q[3] / l]
 }
 
-// ── Unity's float32 vector arithmetic (comeSailAway.js) ─────────────────────────
+// ── Unity's float32 vector arithmetic (src/systems/comeSailAway/comeSailAway.js) ─────────────────────────
 
 const K_EPSILON: f64 = 9.999999747378752e-6; // f(1e-5)
 const RAD2DEG: f64 = 57.295780181884766; // f(57.29578)
@@ -290,18 +290,18 @@ fn forward_of(rot: Quat) -> V3 {
 
 // ── the leaves ──────────────────────────────────────────────────────────────────
 
-/// `ladenRest.js` swingStep: `(rest, toward)`.
+/// `src/systems/comeSailAway/ladenRest.js` swingStep: `(rest, toward)`.
 pub fn swing_step(swing: f64, current: f64, cargo_mod: f64) -> (bool, f64) {
     let against = swing * current < 0.0 && cargo_mod < 1.0;
     (against || swing.abs() < current.abs(), if against { 0.0 } else { swing })
 }
-/// `ladenRest.js` wayRests.
+/// `src/systems/comeSailAway/ladenRest.js` wayRests.
 pub fn way_rests(wanted: f64, was: f64, dot: f64) -> bool {
     wanted < was && (wanted == 0.0 || dot >= f(f(wanted * was) * 0.999))
 }
-/// `peaceWay.js` PEACE_WAY.
+/// `src/systems/comeSailAway/peaceWay.js` PEACE_WAY.
 pub const PEACE_WAY: f64 = 1.15;
-/// `peaceWay.js` peaceShare, of a number the seam handed (none is 1).
+/// `src/systems/comeSailAway/peaceWay.js` peaceShare, of a number the seam handed (none is 1).
 pub fn peace_share(k: f64) -> f64 {
     if k.is_finite() {
         js_max(1.0, js_min(PEACE_WAY, k))
@@ -309,14 +309,14 @@ pub fn peace_share(k: f64) -> f64 {
         1.0
     }
 }
-/// `helmWay.js` HELM_WAY's rates: a sail's way coming on, a coast, a sail's helm coming over.
+/// `src/systems/helmWay.js` HELM_WAY's rates: a sail's way coming on, a coast, a sail's helm coming over.
 pub const HELM_WAY_SAIL_ACCEL: f64 = 3.5;
 pub const HELM_WAY_COAST: f64 = 3.0;
 pub const HELM_WAY_TURN_ACCEL_SAIL: f64 = 2.4;
-/// `helmWay.js` SAIL_FREE.pace and CARGO_HOLD_MISSING.
+/// `src/systems/helmWay.js` SAIL_FREE.pace and CARGO_HOLD_MISSING.
 pub const SAIL_FREE_PACE: f64 = 1.2;
 pub const CARGO_HOLD_MISSING: f64 = 3.0;
-/// `helmWay.js` SAIL_FREE_GAINS, by hull and variant.
+/// `src/systems/helmWay.js` SAIL_FREE_GAINS, by hull and variant.
 pub fn sail_free_gains(hull: i64) -> &'static [f64] {
     match hull {
         1 => &[1.065, 1.159, 2.071, 1.19, 1.233, 1.212, 2.131],
@@ -326,12 +326,12 @@ pub fn sail_free_gains(hull: i64) -> &'static [f64] {
         _ => &[],
     }
 }
-/// `helmWay.js` sailFreeGain: her rig's, her hull's first for a variant it lacks, 1 for none.
+/// `src/systems/helmWay.js` sailFreeGain: her rig's, her hull's first for a variant it lacks, 1 for none.
 pub fn sail_free_gain(hull: i64, variant: i64) -> f64 {
     let g = sail_free_gains(hull);
     usize::try_from(variant).ok().and_then(|v| g.get(v)).or(g.first()).copied().unwrap_or(1.0)
 }
-/// `comeSailAwayHulls.js` HULL_PRICES and HULL_WEIGHTS.
+/// `src/systems/comeSailAway/comeSailAwayHulls.js` HULL_PRICES and HULL_WEIGHTS.
 pub const HULL_PRICES: [f64; 5] = [4000.0, 8000.0, 100000.0, 200000.0, 150000.0];
 pub const HULL_WEIGHTS: [f64; 5] = [30.0, 120.0, 2400.0, 48000.0, 240000.0];
 pub const PACKED_WEIGHT_MAX: f64 = HULL_WEIGHTS[1];

@@ -113,7 +113,7 @@ pub fn lantern_swing_matrix(s: &LanternSwing) -> [f32; 9] {
     [cs, 0.0, -ss, -sf * ss, cf, -sf * cs, cf * ss, sf, cf * cs].map(|v| v as f32)
 }
 
-/// mat4.js wrapAngle: into (-pi, pi].
+/// src/world/mat4.js wrapAngle: into (-pi, pi].
 pub fn wrap_angle(a: f64) -> f64 {
     let tau = 2.0 * std::f64::consts::PI;
     let mut r = a % tau;

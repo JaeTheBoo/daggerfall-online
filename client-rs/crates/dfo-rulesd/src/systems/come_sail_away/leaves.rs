@@ -1,4 +1,4 @@
-//! `comeSailAwayHulls.js` VARIANT_NAMES and `peaceWay.js` peaceWayOf: what dfo-sea's boat leaves out.
+//! `src/systems/comeSailAway/comeSailAwayHulls.js` VARIANT_NAMES and `src/systems/comeSailAway/peaceWay.js` peaceWayOf: what dfo-sea's boat leaves out.
 
 use dfo_sea::boat::PEACE_WAY;
 

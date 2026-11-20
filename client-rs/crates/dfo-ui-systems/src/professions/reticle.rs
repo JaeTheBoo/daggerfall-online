@@ -1,4 +1,4 @@
-//! The act on the crosshair, ported from `src/ui/professions/profReticle.js` with its tones from `profActStyle.js`
+//! The act on the crosshair, ported from `src/ui/professions/profReticle.js` with its tones from `src/ui/professions/profActStyle.js`
 //! (PROF_ACT_CSS): thin marks round the crosshair's middle, the count's pips and one line of hint under it. Each act
 //! wears one set of marks ([`marks_of`]): the rock's points and its glint, the ring closing on the notch, the hold's
 //! arc, the basket's glint, the knife's line, the net's throw, float and haul.
@@ -17,11 +17,11 @@ pub const NOTCH_PX: f64 = 12.0;
 pub const ARC_PX: f64 = 17.0;
 pub const BASKET_SPREAD: [f64; 3] = [110.0, 60.0, 10.0];
 
-/// mineAct.js MINE_POINTS: the rock's five points, `[yaw, pitch]` degrees on its face.
+/// src/systems/mineAct.js MINE_POINTS: the rock's five points, `[yaw, pitch]` degrees on its face.
 pub const MINE_POINTS: [[f64; 2]; 5] = [[0.0, 0.0], [-5.0, 2.5], [5.0, 2.5], [-4.0, -2.5], [4.0, -2.5]];
-/// herbAct.js BASKET_SPOTS: the glint's spots in a unit square.
+/// src/systems/herbAct.js BASKET_SPOTS: the glint's spots in a unit square.
 pub const BASKET_SPOTS: [[f64; 2]; 5] = [[0.18, 0.32], [0.5, 0.2], [0.82, 0.36], [0.3, 0.72], [0.7, 0.7]];
-/// professionLaw.js MINE_ACT.radiusDeg, CHOP_ACT.ringFrom/ringTo, TRACE_ACT.startDeg: what the marks are drawn at.
+/// src/net/professionLaw.js MINE_ACT.radiusDeg, CHOP_ACT.ringFrom/ringTo, TRACE_ACT.startDeg: what the marks are drawn at.
 pub const MINE_RADIUS_DEG: f64 = 2.5;
 pub const CHOP_RING_FROM: f64 = 3.0;
 pub const CHOP_RING_TO: f64 = 0.5;

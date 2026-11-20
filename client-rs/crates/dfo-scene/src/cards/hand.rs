@@ -1,4 +1,4 @@
-//! cardHand.js: the player's own two cards held up before the eye in seat view - fanned, lifted clear of the panel,
+//! src/world/card/cardHand.js: the player's own two cards held up before the eye in seat view - fanned, lifted clear of the panel,
 //! peeked at, squeezed - and the table-top hit tests a dragged chip pile uses.
 
 // The negated comparisons are the JS's own: each is false for NaN, as the JS's is.
@@ -32,7 +32,7 @@ pub const SQUEEZE_PULL: f64 = 0.12;
 pub const SQUEEZE_RISE: f64 = CARD_W * 0.55;
 pub const SQUEEZE_TURN_DEG: f64 = 12.0;
 
-/// mat4.js trs with V8's own cos and sin (crate::mat's uses the platform's): a held card's matrix is the JS's bit for bit.
+/// src/world/mat4.js trs with V8's own cos and sin (crate::mat's uses the platform's): a held card's matrix is the JS's bit for bit.
 fn trs(t: V3, rx_deg: f64, ry_deg: f64, rz_deg: f64) -> Mat4 {
     let d = PI / 180.0;
     let (rx, ry, rz) = (rx_deg * d, ry_deg * d, rz_deg * d);
@@ -61,7 +61,7 @@ pub fn held_fit(aspect: f64) -> f64 {
     }
 }
 
-/// tapRay.js invert4: the inverse of `m`, or None when it has none.
+/// src/player/tapRay.js invert4: the inverse of `m`, or None when it has none.
 pub fn invert4(m: &Mat4) -> Option<Mat4> {
     let a = m.map(|v| v as f64);
     let (a00, a01, a02, a03, a10, a11, a12, a13) = (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
@@ -137,7 +137,7 @@ fn quat_of(m: &Mat4) -> [f64; 4] {
     }
 }
 
-/// mat4.js quatToMat4.
+/// src/world/mat4.js quatToMat4.
 fn quat_to_mat4([x, y, z, w]: [f64; 4]) -> Mat4 {
     let (xx, yy, zz, xy, xz, yz, wx, wy, wz) = (x * x, y * y, z * z, x * y, x * z, y * z, w * x, w * y, w * z);
     #[rustfmt::skip]

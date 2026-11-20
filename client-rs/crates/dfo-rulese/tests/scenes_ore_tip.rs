@@ -1,4 +1,4 @@
-//! oreMapTip.js (its facts here, its lines dfo-ui-marks') against the JS: conformance/fixtures/rulese/scenes_ore_tip.json.
+//! src/ui/oreMapTip.js (its facts here, its lines dfo-ui-marks') against the JS: conformance/fixtures/rulese/scenes_ore_tip.json.
 
 mod common;
 

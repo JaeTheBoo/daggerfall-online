@@ -4,7 +4,7 @@
 //! distances between the picture's centres), the picture's enclosed lakes and the FIT that stands the Bay on the picture.
 //!
 //! The JS keeps the trace and the fit in module state and makes the law's fields a tile at a time; here the caller holds
-//! them and the law is made whole at once (the same values). The Waterfront canal (tamrielGeography.js's authored city)
+//! them and the law is made whole at once (the same values). The Waterfront canal (src/world/tamriel/tamrielGeography.js's authored city)
 //! and the authored fallback with no trace are not here.
 
 use std::collections::HashMap;
@@ -49,11 +49,11 @@ pub struct Fit {
 }
 
 impl Fit {
-    /// tamrielFrame.js bayToPicture.
+    /// src/world/tamriel/tamrielFrame.js bayToPicture.
     pub fn bay_to_picture(&self, x: f64, y: f64) -> (f64, f64) {
         ((x + self.ox) / self.ppu, (y + self.oy) / self.ppu)
     }
-    /// tamrielFrame.js pictureToBay.
+    /// src/world/tamriel/tamrielFrame.js pictureToBay.
     pub fn picture_to_bay(&self, px: f64, py: f64) -> (f64, f64) {
         (px * self.ppu - self.ox, py * self.ppu - self.oy)
     }

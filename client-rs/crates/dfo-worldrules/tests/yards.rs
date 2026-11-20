@@ -1,4 +1,4 @@
-//! world/merchantYards/merchantYardSites.js against the JS: conformance/fixtures/wrules/yards.json.
+//! src/world/merchantYards/merchantYardSites.js against the JS: conformance/fixtures/wrules/yards.json.
 
 mod common;
 

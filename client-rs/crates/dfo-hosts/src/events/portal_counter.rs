@@ -1,8 +1,8 @@
-//! The Portal Stone's counter (scenes/portalCounter.js), its input side: the count's field and the step a keeper's
-//! Portal Stone row raises. The sale (systems/portalStone.js buyPortalStones, portalAsk.js) and its words stay with the
+//! The Portal Stone's counter (src/scenes/portalCounter.js), its input side: the count's field and the step a keeper's
+//! Portal Stone row raises. The sale (src/systems/portalStone.js buyPortalStones, src/systems/portalAsk.js) and its words stay with the
 //! rules; the window is the app's service flow.
 
-/// itemTransfer.js SPLIT_INPUT_MAX: the field holds this many characters.
+/// src/systems/item/itemTransfer.js SPLIT_INPUT_MAX: the field holds this many characters.
 pub const SPLIT_INPUT_MAX: usize = 8;
 
 /// portalCountField: numeric, seeded with one (never the most), labelled with the most (howManyItems).

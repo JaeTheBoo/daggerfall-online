@@ -1,4 +1,4 @@
-//! The script reader's small helpers (`src/systems/quest/parseUtils.js`, `symbol.js`) and the engine's error type.
+//! The script reader's small helpers (`src/systems/quest/parseUtils.js`, `src/systems/quest/symbol.js`) and the engine's error type.
 //!
 //! Full paths of the JS this module ports: `src/systems/quest/symbol.js`.
 
@@ -29,7 +29,7 @@ pub fn err<T>(message: impl Into<String>) -> QResult<T> {
 }
 
 /// A name in a quest script: `original` is the text as written (`_letter_`, `=letter_`), `name` the inner name the
-/// engine keys on. The inner name is the original with `_` trimmed from both ends and nothing else (`symbol.js`).
+/// engine keys on. The inner name is the original with `_` trimmed from both ends and nothing else (`src/systems/quest/symbol.js`).
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Symbol {
     /// The text as the script wrote it.
@@ -45,7 +45,7 @@ impl Symbol {
     }
 }
 
-/// A save keeps a symbol as `{ "original": ... }` (symbol.js `symbolToSaveData`).
+/// A save keeps a symbol as `{ "original": ... }` (src/systems/quest/symbol.js `symbolToSaveData`).
 impl Serialize for Symbol {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let mut map = s.serialize_map(Some(1))?;
@@ -113,7 +113,7 @@ pub fn parse_int(text: Option<&str>) -> QResult<i32> {
     }
 }
 
-/// `customParseInt` (place.js): a `0x` hex number (the prefix's case is ignored, its removal is not - C#'s quirk) or
+/// `customParseInt` (src/systems/quest/place.js): a `0x` hex number (the prefix's case is ignored, its removal is not - C#'s quirk) or
 /// a decimal `int.Parse`.
 pub fn custom_parse_int(value: &str) -> QResult<i64> {
     if value.get(..2).is_some_and(|h| h.eq_ignore_ascii_case("0x")) {

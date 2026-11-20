@@ -1,4 +1,4 @@
-//! The weather's look (world/weather.js, systems/ambientEffects.js, scenes/shared.js outdoorFogColor): the fog a
+//! The weather's look (src/world/weather.js, src/systems/ambientEffects.js, src/scenes/shared.js outdoorFogColor): the fog a
 //! word wears, the sun's scale under it, what falls, which ambience plays. The word itself is the server's (the
 //! weather field is a rule); this only shows it.
 

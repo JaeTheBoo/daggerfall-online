@@ -1,6 +1,6 @@
 //! The songs on a MIDI device, ported from `src/systems/midiOut.js`: the bytes each channel event becomes, the CC7
 //! scaled under the player's volume, a channel's reset and quiet messages, the stall skip's state keys and the
-//! Audio row's next pick. Also the intro theme's clock and level (`introTheme.js`).
+//! Audio row's next pick. Also the intro theme's clock and level (`src/systems/introTheme.js`).
 
 /// One channel event the device may be sent.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -97,7 +97,7 @@ pub fn next_midi_out(current: &str, outputs: &[&str]) -> String {
     }
 }
 
-// ---- introTheme.js ---------------------------------------------------------------------------------------------------
+// ---- src/systems/introTheme.js ---------------------------------------------------------------------------------------------------
 
 pub const INTRO_THEME_GAIN: f64 = 0.82;
 pub const MENU_THEME_GAIN: f64 = 0.26;

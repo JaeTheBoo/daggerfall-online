@@ -5,7 +5,7 @@ use super::{is_object, js_len, safe_int, Body, Pose};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// The live events a dev's token may stage (`LIVE_EVENTS` in wire.js).
+/// The live events a dev's token may stage (`LIVE_EVENTS` in src/net/wire.js).
 pub const LIVE_EVENTS: &[&str] = &["dread", "sunbaby", "rocket", "newera"];
 /// The channels a chat line or a roll may name (`CHAT_LINE_CHANNELS`).
 pub const CHAT_LINE_CHANNELS: &[&str] = &["party", "guild", "staff"];
@@ -211,7 +211,7 @@ pub enum ClientToRelay {
     /// A guild-out order: a member removed, or a guild disbanded.
     #[serde(rename = "guildout")]
     Guildout(Order),
-    /// A yard order (`yardWordLaw.js`).
+    /// A yard order (`src/net/yardWordLaw.js`).
     #[serde(rename = "yard")]
     Yard(Order),
     /// A home order.
@@ -412,7 +412,7 @@ pub enum ClientToRelay {
     /// Automap rows I revealed (`amapBody`).
     #[serde(rename = "amap")]
     Amap(Body),
-    /// A spawn grant asked (`grantLaw.js validGrantAsk`, read by the cell).
+    /// A spawn grant asked (`src/net/grantLaw.js validGrantAsk`, read by the cell).
     #[serde(rename = "grant")]
     Grant(Body),
 }
@@ -458,7 +458,7 @@ fn token_ok(v: Option<&Value>) -> bool {
     parts.len() == 3 && part(parts[0], 1, 8, false) && part(parts[1], 1, 928, true) && part(parts[2], 1, 128, true)
 }
 
-/// The relay's check of one client frame (`parseClient` in wire.js): the frame as the relay keeps it (each kind's
+/// The relay's check of one client frame (`parseClient` in src/net/wire.js): the frame as the relay keeps it (each kind's
 /// own law's projection: a pose clamped, a name and a line cleaned, a look checked), or the refusal in the JS's
 /// words. `has_hello` says whether this socket's hello was taken already.
 pub fn parse_client(text: &str, has_hello: bool) -> Result<ClientToRelay, Refusal> {

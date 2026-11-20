@@ -1,9 +1,9 @@
 //! The captain's level and sky of stars (src/systems/naval/captainTree.js): XP off the log, the level and its points,
 //! the stars a captain holds and what they do to her ship, her crew's drill and her balls.
 //!
-//! The client decides (captainTree.js `starStats` and the seams that read it): the page reads the held stars off its
+//! The client decides (src/systems/naval/captainTree.js `starStats` and the seams that read it): the page reads the held stars off its
 //! own save and scales its ship, guns and boarders. The server would need the captain's log and held stars in the
-//! record (seaFight.js `seaStarHeld` already checks a held star for the judge).
+//! record (src/systems/naval/seaFight.js `seaStarHeld` already checks a held star for the judge).
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
@@ -14,12 +14,12 @@ use serde_json::Value;
 
 use crate::js::round;
 
-/// The world's league in metres (ethericSea.js `LEAGUE_M`).
+/// The world's league in metres (src/world/ethericSea.js `LEAGUE_M`).
 pub const LEAGUE_M: f64 = 4828.0;
 pub const TRADED_GOLD: f64 = 40.0;
 pub const CAPTAIN_LEVEL_MAX: f64 = 30.0;
 pub const RELOAD_LEAST: f64 = 0.5;
-/// Grapeshot's reach (shotKinds.js `GRAPE_FULL_S`, `GRAPE_SPENT_S`).
+/// Grapeshot's reach (src/systems/naval/shotKinds.js `GRAPE_FULL_S`, `GRAPE_SPENT_S`).
 pub const GRAPE_FULL_S: f64 = 1.2;
 pub const GRAPE_SPENT_S: f64 = 2.6;
 
@@ -432,7 +432,7 @@ pub fn stat_scale(stats: Option<&Stats>, key: &str) -> f64 {
     (1.0 + if v.is_nan() { 0.0 } else { v }).max(0.1)
 }
 
-/// Her refits (fleet.js `refitOf`) as her captain's stars better them (`captainRefit`).
+/// Her refits (src/systems/fleet.js `refitOf`) as her captain's stars better them (`captainRefit`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Refit {
     pub cargo: f64,
@@ -497,7 +497,7 @@ pub fn captain_shot(gun_kind: &str, gun: Gun, shot: Option<&str>, stats: Option<
     }
 }
 
-/// Grapeshot's men by its flight `t` (shotKinds.js `shotReach`).
+/// Grapeshot's men by its flight `t` (src/systems/naval/shotKinds.js `shotReach`).
 pub fn shot_reach(shot: Option<&str>, t: f64) -> f64 {
     match shot {
         Some(s) if shot_id(s) == "grape" && t > GRAPE_FULL_S => {

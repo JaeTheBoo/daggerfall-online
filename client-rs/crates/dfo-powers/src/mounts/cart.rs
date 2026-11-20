@@ -1,5 +1,5 @@
 //! The horse cart runtime's rules (src/systems/horse/horseCart.js) and the trailing wagon's cached pose
-//! (trailingPoseCache.js): how a parked wagon sits on its two wheels, how far behind the player a wagon is laid, the
+//! (src/systems/horse/trailingPoseCache.js): how a parked wagon sits on its two wheels, how far behind the player a wagon is laid, the
 //! wagon's run its distances are measured to, where a parked four-wheeler's horse stands, and where a dismount parks.
 //! The runtime's state machine (its scene, items and windows) stays the host's.
 
@@ -98,7 +98,7 @@ pub struct DeploymentPose {
     pub heading: V3,
 }
 
-/// The trailing wagon's cached world pose (trailingPoseCache.js), which a dismount parks from.
+/// The trailing wagon's cached world pose (src/systems/horse/trailingPoseCache.js), which a dismount parks from.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrailingPoseCache {
     pub pose: DeploymentPose,

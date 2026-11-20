@@ -3,7 +3,7 @@
 //! lists, the four labels and the pack's item column.
 //!
 //! The window draws and hit-tests. What is listed, every refusal, both costs and the enchant itself are the host's
-//! (the JS's systems/enchanting.js and enchantmentCatalogue.js), read through [`ItemMakerState`]; a press answers a
+//! (the JS's src/systems/enchanting.js and src/systems/enchantmentCatalogue.js), read through [`ItemMakerState`]; a press answers a
 //! [`MakerRequest`]. The pickers and the rename box are other windows the app opens on the request.
 
 use dfo_ui::hud::Art;

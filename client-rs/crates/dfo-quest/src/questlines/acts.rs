@@ -1,5 +1,5 @@
-//! The acts (`qlActs.js`): what a player did in one of the game's features, heard by every running stamped quest
-//! ([`crate::Machine::questlines_act`]), and the elite foe's act (`qlEliteFoe.js`).
+//! The acts (`src/systems/questlines/qlActs.js`): what a player did in one of the game's features, heard by every running stamped quest
+//! ([`crate::Machine::questlines_act`]), and the elite foe's act (`src/systems/questlines/qlEliteFoe.js`).
 //!
 //! Full paths of the JS this module ports (in part): `src/systems/questlines/qlActs.js`,
 //! `src/systems/questlines/qlEliteFoe.js`.

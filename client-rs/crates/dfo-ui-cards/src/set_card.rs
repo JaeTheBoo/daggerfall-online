@@ -1,4 +1,4 @@
-//! A sigil set's card and the pack's strip of worn sets (setCard.js). The view (`setCardView`, the stage words, the
+//! A sigil set's card and the pack's strip of worn sets (src/ui/setCard.js). The view (`setCardView`, the stage words, the
 //! catch-up and sleep words) is the rules' (dfo-scenerules); this file lays it out in the set's own colour.
 
 use crate::card::{draw_block, hex_color, Ink, Line, Pip, PAD};

@@ -1,7 +1,7 @@
 //! The studio (src/systems/studioArt/studioArt.js): one folder where the game's artists put their pictures, named as
 //! a Daggerfall texture pack names them (`38181_1-0.png`, a label after `--` if the artist likes). Here is the pure
 //! half: a picture read off its path, a listing made one picture a key, and the texture door's own name reading and
-//! key (systems/textureReplacement.js textureEntry and textureKey). Fetching the listing, decoding and wearing the
+//! key (src/systems/textureReplacement.js textureEntry and textureKey). Fetching the listing, decoding and wearing the
 //! pictures are the host's.
 
 /// Where the studio is served under the site's root, and its listing's name.
@@ -11,13 +11,13 @@ pub const STUDIO_INDEX: &str = "index.json";
 pub const STUDIO_LABEL: &str = "--";
 /// How long an archive's first load waits for the studio's listing, ms.
 pub const STUDIO_HOLD_MS: u32 = 3000;
-/// The last classic texture archive (formats/textureFile.js): the studio's pictures past it are the port's own.
+/// The last classic texture archive (src/formats/textureFile.js): the studio's pictures past it are the port's own.
 pub const LAST_CLASSIC_TEXTURE_ARCHIVE: u64 = 511;
 
-/// textureReplacement.js TEXTURE_MAPS.
+/// src/systems/textureReplacement.js TEXTURE_MAPS.
 pub const TEXTURE_MAPS: [&str; 6] = ["Albedo", "Normal", "Height", "Emission", "MetallicGloss", "Mask"];
 
-/// dyes.js DYE_COLORS' names and values.
+/// src/characters/dyes.js DYE_COLORS' names and values.
 const DYE_COLORS: [(&str, u32); 23] = [
     ("Blue", 0),
     ("Grey", 1),

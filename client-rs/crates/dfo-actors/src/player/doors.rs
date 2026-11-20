@@ -5,7 +5,7 @@
 
 use crate::shared::jsmath;
 
-/// motor.js `CAPSULE_RADIUS` and `CAPSULE_HEIGHT`.
+/// src/player/motor.js `CAPSULE_RADIUS` and `CAPSULE_HEIGHT`.
 pub const CAPSULE_RADIUS: f64 = 0.35;
 pub const CAPSULE_HEIGHT: f64 = 1.8;
 pub const ENTER_DOOR_OFFSET: f64 = CAPSULE_RADIUS + 0.4;

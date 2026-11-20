@@ -43,7 +43,7 @@ pub fn blow_effect_of(kind: &str, iron: bool) -> BlowEffect {
     }
 }
 
-/// The player's motor as the effects move it (`player/motor.js`).
+/// The player's motor as the effects move it (`src/player/motor.js`).
 pub trait BlowMotor {
     /// `blowKnockDown(s, drop)`: false when the motor refuses.
     fn knock_down(&mut self, s: f64, drop: f64) -> bool;
@@ -160,7 +160,7 @@ pub fn start_bleed(bleed: &mut Option<Bleed>, health: f64, total: f64, foe: Opti
 }
 
 /// `tickBleed(entity, hurt, now)`: the damage dealt. A heal (health above the bleed's mark) or death ends it.
-/// `hurt(n)` deals `n` and answers the body's health after; `harm(foe)` marks the bleed's foe (harmMark.js).
+/// `hurt(n)` deals `n` and answers the body's health after; `harm(foe)` marks the bleed's foe (src/systems/harmMark.js).
 pub fn tick_bleed(
     bleed: &mut Option<Bleed>,
     mut health: f64,

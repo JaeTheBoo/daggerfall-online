@@ -1,5 +1,5 @@
-//! The cosmetic auras and the Aura Armory's worn pieces (scenes/auraHost.js, and the pure picks of render/auraRing.js
-//! and render/armoryPass.js): which wearers draw this frame, in what order, which pieces lie under a cape, and where a
+//! The cosmetic auras and the Aura Armory's worn pieces (src/scenes/auraHost.js, and the pure picks of src/render/auraRing.js
+//! and src/render/armoryPass.js): which wearers draw this frame, in what order, which pieces lie under a cape, and where a
 //! sprite's painted body stands off its feet. What a player wears is the account service's word; nothing is decided here.
 //!
 //! The looks' meshes and programs (twenty-one of them) are dfo-render's when they are ported; this module hands them
@@ -21,7 +21,7 @@ pub const ARMORY_DRAW_MAX: usize = 24;
 /// The "Others' armory" choice's near reach (m).
 pub const ARMORY_NEAR_M: f64 = 20.0;
 
-/// What an aura hangs on the body beside its ring (auraRing.js AURA_LOOK's `mesh`).
+/// What an aura hangs on the body beside its ring (src/render/auraRing.js AURA_LOOK's `mesh`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AuraMesh {
     None,

@@ -40,7 +40,7 @@ const fn leg(sw: f64, bd: f64) -> LegPose {
     LegPose { sw, bd }
 }
 
-/// poses.js POSES, in its order.
+/// src/characters/poses.js POSES, in its order.
 pub const POSES: [Pose; 4] = [
     // one-handed melee ready, left-handed: the low ready
     Pose {

@@ -4,7 +4,7 @@
 //! clouds' and the steam's billboards, the lit things' lights and halos, the lamps nearest the eye, and the frame's
 //! light by the hour and the zone at the eye. The voyage's state comes in as the page holds it; nothing here decides.
 //!
-//! Matrices are column-major, as the renderer takes them (mat4.js). The collider's buckets are given as translations;
+//! Matrices are column-major, as the renderer takes them (src/world/mat4.js). The collider's buckets are given as translations;
 //! the collider itself is dfo-app's.
 
 use dfo_events::ketch::deck::{
@@ -27,7 +27,7 @@ use dfo_scene::makers::js::{cos, sin};
 
 pub type M4 = [f64; 16];
 
-/// The voyage's stages (net/ketch/ketchLaw.js KT_STAGE).
+/// The voyage's stages (src/net/ketch/ketchLaw.js KT_STAGE).
 pub mod stage {
     pub const WATCH: i64 = 0;
     pub const GALLERY: i64 = 1;
@@ -37,7 +37,7 @@ pub mod stage {
     pub const VAULT: i64 = 5;
 }
 
-/// The world clock (world/worldClock.js) as the ketch's hour light reads it.
+/// The world clock (src/world/worldClock.js) as the ketch's hour light reads it.
 pub struct WorldClock;
 impl Clock for WorldClock {
     fn day_fraction(&self, minute: f64) -> f64 {
@@ -230,7 +230,7 @@ pub fn cloud_seeds() -> Vec<CloudSeed> {
         .collect()
 }
 
-/// The cells as the page holds them (ketchLink.js state `cl`): the hold's cradles charged, the bridge's, the sockets
+/// The cells as the page holds them (src/net/ketch/ketchLink.js state `cl`): the hold's cradles charged, the bridge's, the sockets
 /// fed (1 each), the cells lying loose `[id, x, y, z]`, the cells banked and needed.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Cells {
@@ -323,7 +323,7 @@ pub struct KetchDeck {
 }
 
 impl KetchDeck {
-    /// `arc_frames`: how many frames the arcs' meshes hold (world/ketch/ketchModel.js buildKetchParts `arc`).
+    /// `arc_frames`: how many frames the arcs' meshes hold (src/world/ketch/ketchModel.js buildKetchParts `arc`).
     pub fn new(arc_frames: usize) -> Self {
         let res_of = (0..KT_SECTIONS as usize)
             .map(|k| KT_RESONATORS.iter().position(|r| section_at(r[0], r[1]) == k as f64).map_or(-1, |i| i as i64))
@@ -580,7 +580,7 @@ pub fn lamp_color(zone: &str, g: f64) -> [f64; 3] {
     [c[0] * g, c[1] * g, c[2] * g]
 }
 
-/// The world's moon term (render/enhancedSky.js moonlightTerm): the key's bearing and share.
+/// The world's moon term (src/render/enhancedSky.js moonlightTerm): the key's bearing and share.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Moon {
     pub dir: [f64; 3],
@@ -661,7 +661,7 @@ pub fn ketch_on_lid(x: f64, y: f64, z: f64) -> bool {
 
 /// ketchOnRoof: a body (deck metres) standing on the engine house's roof.
 pub fn ketch_on_roof(x: f64, y: f64, z: f64) -> bool {
-    // KT_HOUSE (world/ketch/ketchModel.js): x 11, z from the quarter wall's + 0.6 to 170, eave 8, ridge 12.5.
+    // KT_HOUSE (src/world/ketch/ketchModel.js): x 11, z from the quarter wall's + 0.6 to 170, eave 8, ridge 12.5.
     let (hx, z0, z1, eave, ridge) = (11.0, KT_QUARTER_WALL.0 + 0.6, 170.0, 8.0, 12.5);
     x.abs() <= hx + 0.4 && z >= z0 - 0.4 && z <= z1 + 0.4 && y >= eave - 0.3 && y <= ridge + 0.6
 }

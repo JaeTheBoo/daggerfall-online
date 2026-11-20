@@ -1,6 +1,6 @@
-//! The wagons against the JS (conformance/assets/wagons.mjs): every picture wagonArt.js paints, built and for each
-//! paint, and each of Mac's three wagons as wagonModels.js builds it - statics, wheels, bogie, boxes and the icon's
-//! model - hash for hash, with shipKit.js's matrix helpers. Skips without the fixture.
+//! The wagons against the JS (conformance/assets/wagons.mjs): every picture src/world/wagonArt.js paints, built and for each
+//! paint, and each of Mac's three wagons as src/world/wagonModels.js builds it - statics, wheels, bogie, boxes and the icon's
+//! model - hash for hash, with src/world/shipKit.js's matrix helpers. Skips without the fixture.
 
 use dfo_scene::makers::meshkit::Model;
 use dfo_scene::makers::paint::Picture;

@@ -1,4 +1,4 @@
-//! travel/travelGovernor.js: the Overworld's load governor - the clock's rate is held down while the ground in the
+//! src/systems/travel/travelGovernor.js: the Overworld's load governor - the clock's rate is held down while the ground in the
 //! view is still being built and climbs back when it is clean; with owed pixels the rate is capped so the traveller
 //! always has a lead of real seconds before the nearest one. Also the view's reach over flat ground.
 //!
@@ -58,7 +58,7 @@ impl Default for GovFrame<'_> {
 }
 
 impl LoadGovernor {
-    /// A governor with its ceiling at `max` (timeScale.js MAX_TIME_SCALE, 100 by default).
+    /// A governor with its ceiling at `max` (src/systems/timeScale.js MAX_TIME_SCALE, 100 by default).
     pub fn new(max: f64) -> Self {
         LoadGovernor { max, ceiling: max, dirty: 0.0, clear: 0.0, settling: false }
     }

@@ -6,20 +6,20 @@ use std::collections::HashSet;
 use super::arrival::{PeerArrival, Placed};
 use crate::js::jsmath::sq;
 
-/// peerRange.js `PEER_RANGE_TIERS`: the Other players card's choices in metres (0: everyone the relay sends).
+/// src/net/peer/peerRange.js `PEER_RANGE_TIERS`: the Other players card's choices in metres (0: everyone the relay sends).
 pub const PEER_RANGE_TIERS: [f64; 4] = [150.0, 300.0, 600.0, 0.0];
-/// peerRange.js `PEER_RANGE_DEFAULT`.
+/// src/net/peer/peerRange.js `PEER_RANGE_DEFAULT`.
 pub const PEER_RANGE_DEFAULT: f64 = 300.0;
-/// peerRange.js `PEER_RANGE_HOLD`: a drawn player is kept until this many times the range away.
+/// src/net/peer/peerRange.js `PEER_RANGE_HOLD`: a drawn player is kept until this many times the range away.
 pub const PEER_RANGE_HOLD: f64 = 1.1;
 
-/// peerRange.js `peerRangeOf`: the range a stored choice stands for - one of the tiers, else the default. `v` is
+/// src/net/peer/peerRange.js `peerRangeOf`: the range a stored choice stands for - one of the tiers, else the default. `v` is
 /// None for anything that is not a number (`includes` is strict).
 pub fn peer_range_of(v: Option<f64>) -> f64 {
     v.filter(|x| PEER_RANGE_TIERS.contains(x)).unwrap_or(PEER_RANGE_DEFAULT)
 }
 
-/// peerRange.js `rangeDrawn`: the ids within `range` of `me` on the ground (one in `was` within `range * hold`),
+/// src/net/peer/peerRange.js `rangeDrawn`: the ids within `range` of `me` on the ground (one in `was` within `range * hold`),
 /// and every one `mate` answers for. No range or no `me` draws every one; a peer with no place is drawn only as a mate.
 pub fn range_drawn(
     peers: &[Placed],
@@ -51,7 +51,7 @@ pub fn range_drawn(
     out
 }
 
-/// peerRange.js `createPeerRange`: the host's range, with the arrival door behind it.
+/// src/net/peer/peerRange.js `createPeerRange`: the host's range, with the arrival door behind it.
 #[derive(Clone, Debug, Default)]
 pub struct PeerRange {
     held: HashSet<String>,
@@ -67,7 +67,7 @@ impl PeerRange {
         Self::default()
     }
 
-    /// peerRange.js `cut`: the ids drawn this frame, in the list's order. Off (`on` false: the travel view), with no
+    /// src/net/peer/peerRange.js `cut`: the ids drawn this frame, in the list's order. Off (`on` false: the travel view), with no
     /// range or no place of mine, every peer (through the door) and the held set forgotten.
     pub fn cut(
         &mut self,
@@ -98,17 +98,17 @@ impl PeerRange {
         self.arrival.admit(&drawn, me, Some(&mut self.gone))
     }
 
-    /// peerRange.js `shows`: false only for a player the last cut left out (for distance, or waiting at the door).
+    /// src/net/peer/peerRange.js `shows`: false only for a player the last cut left out (for distance, or waiting at the door).
     pub fn shows(&self, id: &str) -> bool {
         !self.gone.contains(id)
     }
 
-    /// peerRange.js `held`: the ids drawn by the last live cut.
+    /// src/net/peer/peerRange.js `held`: the ids drawn by the last live cut.
     pub fn held(&self) -> &HashSet<String> {
         &self.held
     }
 
-    /// peerRange.js `live`: whether the last cut was live.
+    /// src/net/peer/peerRange.js `live`: whether the last cut was live.
     pub fn live(&self) -> bool {
         self.live
     }

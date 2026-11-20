@@ -64,7 +64,7 @@ pub fn level_up_hit_native(vx: f64, vy: f64) -> Option<VirtueHit> {
     Some(VirtueHit::Row(((vy - ROW_TOP) / ROW_PITCH) as usize))
 }
 
-/// The mod's rules, from the rules crate (`systems/oblivionLeveling.js`).
+/// The mod's rules, from the rules crate (`src/systems/oblivionLeveling.js`).
 pub trait VirtueRules {
     /// `canRaiseAttribute(key, stats, deltas, purse, settings)`.
     fn can_raise(&self, key: usize, deltas: &[i32; 8], purse: i32) -> bool;

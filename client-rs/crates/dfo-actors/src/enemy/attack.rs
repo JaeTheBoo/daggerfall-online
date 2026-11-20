@@ -1,7 +1,7 @@
-//! A foe's attack and cast choices: the pure rules of src/characters/enemy/enemyAttack.js and enemyCasting.js.
+//! A foe's attack and cast choices: the pure rules of src/characters/enemy/enemyAttack.js and src/characters/enemy/enemyCasting.js.
 //!
 //! CLIENT-DECIDES: a page-hosted foe rolls when to swing (`attack_roll_passes`, `reset_melee_timer`,
-//! enemyAttack.js:57, :67) and which spell to cast (`pick_ranged_spell`, enemyCasting.js:57, :119); the server would
+//! src/characters/enemy/enemyAttack.js:57, :67) and which spell to cast (`pick_ranged_spell`, src/characters/enemy/enemyCasting.js:57, :119); the server would
 //! need the foe's spell list, its live speed and the shared DFRandom stream to roll them. The per-foe drivers
 //! (`EnemyAttack`, `EnemyCaster`) step the host's swing machine and stay with the host port.
 

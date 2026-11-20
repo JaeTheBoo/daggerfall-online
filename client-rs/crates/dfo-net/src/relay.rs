@@ -9,7 +9,7 @@
 //!
 //! What is ported: `join`, `leave`, `supersede`, `resume`, `bar`, `unbar`, `rejoin`, `_open`, `_helloFrame`, the
 //! socket's `open`/`message`/`close`/`error` (`_bind`), `_scheduleRetry`, `_afterMintHold`, `_tokenUnread`, `_send`
-//! (SD-HELLO), `sendPose` with POSE-HZ, the heartbeat, HIBERNATE and LONE-SLEEP (`net/loneSleep.js`), `sendDeath`,
+//! (SD-HELLO), `sendPose` with POSE-HZ, the heartbeat, HIBERNATE and LONE-SLEEP (`src/net/loneSleep.js`), `sendDeath`,
 //! `sendChat`, `tick` (retries, the reconnect wave, pings and the stall clock, the fair `who` round, the seat's ask,
 //! the unconfirmed prune), `_receive`, the second wire's `poses` and `fb`, and the frames `welcome`, `host`, `gp`,
 //! `join`, `leave`, `pose`, `chat`, `n`, `law`, `banned`, `slowed`, `frozen`, `lease`, `yard` and `error`. The halo
@@ -76,13 +76,13 @@ pub const LINE_STALL_MS: f64 = L::PING_MS as f64;
 pub const LAW_IN_HZ_MAX: f64 = (2 * L::MUTE_HZ_MAX + L::CHAT_HZ_MAX) as f64;
 /// `LAW_IN_BURST`.
 pub const LAW_IN_BURST: f64 = 2.0 * LAW_IN_HZ_MAX;
-/// `loneSleep.js` LONE_POSE_MS: the longest a lone session goes without a pose.
+/// `src/net/loneSleep.js` LONE_POSE_MS: the longest a lone session goes without a pose.
 pub const LONE_POSE_MS: f64 = 60_000.0;
-/// `loneSleep.js` LONE_HOLD_MS: a fight's counters hold the pose rate up this long.
+/// `src/net/loneSleep.js` LONE_HOLD_MS: a fight's counters hold the pose rate up this long.
 pub const LONE_HOLD_MS: f64 = 5_000.0;
-/// `loneSleep.js` LONE_FIGHT_KEYS.
+/// `src/net/loneSleep.js` LONE_FIGHT_KEYS.
 pub const LONE_FIGHT_KEYS: [&str; 6] = ["wd", "an", "cn", "ar", "hk", "hu"];
-/// `seatLive.js` SEAT_RELAY_MIN.
+/// `src/net/seatLive.js` SEAT_RELAY_MIN.
 pub const SEAT_RELAY_MIN: i64 = 220;
 
 /// The words a session says to a person (the JS's `t()` defaults).
@@ -323,7 +323,7 @@ pub struct RelaySession {
     wave: Arc<Mutex<ReconnectWave>>,
     /// The wall clock (`Date.now()`), read for the relay's clock offset and the step words.
     wall: Box<dyn FnMut() -> f64 + Send>,
-    /// The step words each pose says (net/stepSay.js): the game tells it each placement of the body
+    /// The step words each pose says (src/net/stepSay.js): the game tells it each placement of the body
     /// ([`StepSay::body_placed`], the motor's `onBodyPlaced`, on the wall clock) and the time scale.
     pub step_say: StepSay,
 
@@ -477,7 +477,7 @@ pub fn pose_hz_for(peers: usize) -> f64 {
     }
 }
 
-/// `wire.js` poseChanged(a, b): a move past 0.01 in place or turn, or any of the body's flags.
+/// `src/net/wire.js` poseChanged(a, b): a move past 0.01 in place or turn, or any of the body's flags.
 pub fn pose_changed(a: Option<&Value>, b: Option<&Value>) -> bool {
     let (Some(a), Some(b)) = (a, b) else {
         return true;
@@ -531,7 +531,7 @@ fn js_strict_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// `wire.js` poseTsDiff: `a - b` on the pose clock's ring.
+/// `src/net/wire.js` poseTsDiff: `a - b` on the pose clock's ring.
 pub fn pose_ts_diff(a: f64, b: f64) -> f64 {
     let m = L::POSE_TS_MOD as f64;
     let d = (((a - b) % m) + m) % m;
@@ -547,7 +547,7 @@ pub fn token_retryable(why: Option<&str>) -> bool {
     why.is_some_and(|w| w != "no-session" && w != "auth" && w != "banned")
 }
 
-/// `gsAddress.js` gsAddressOf: a game server's address as a client may join it, scheme and host alone. The JS reads
+/// `src/net/gsAddress.js` gsAddressOf: a game server's address as a client may join it, scheme and host alone. The JS reads
 /// it through `new URL`; the url crate is the same WHATWG parser.
 pub fn gs_address_of(v: &Value) -> Option<String> {
     let s = v.as_str()?;
@@ -569,7 +569,7 @@ pub fn gs_address_of(v: &Value) -> Option<String> {
     })
 }
 
-/// `gsPass.js` gsPassOf: a welcome's (or a `gp`'s) pass for `room`.
+/// `src/net/gsPass.js` gsPassOf: a welcome's (or a `gp`'s) pass for `room`.
 pub fn gs_pass_of(m: &Value, room: &str) -> Option<(String, String)> {
     let p = m.get("gp")?.as_str()?;
     (dfo_wire::relay::js_len(p) <= 512).then(|| (room.to_string(), p.to_string()))

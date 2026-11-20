@@ -6,13 +6,13 @@
 //!   and an RDB flat's pivot is its centre, so its batch stands half the sprite's height lower; point lights from
 //!   `collectDungeonLights`, each its range and the lantern colour.
 //! - `src/scenes/exterior.js`: model textures through `applyClimate`; flats from `collectBlockFlats` on the block's
-//!   origin (`locationLayout.js`: block (x, y) at (x, y) * RMB_SIDE); the ground's tiles from the climate's ground
-//!   archive at `GROUND_OFFSET`, each tile's picture turned as the terrain shader turns it (renderer.js TERRAIN_FS ROT
+//!   origin (`src/world/locationLayout.js`: block (x, y) at (x, y) * RMB_SIDE); the ground's tiles from the climate's ground
+//!   archive at `GROUND_OFFSET`, each tile's picture turned as the terrain shader turns it (src/render/renderer.js TERRAIN_FS ROT
 //!   and TRANS: transform = rotate + 2 * flip).
-//! - The size a flat draws is `rmbFlats.js` `scaledBillboardSize` over the record's own size and scale.
+//! - The size a flat draws is `src/world/rmbFlats.js` `scaledBillboardSize` over the record's own size and scale.
 //!
 //! - A whole dungeon (`crate::dungeon`): each block at its origin, models through the dungeon's own texture table
-//!   (dungeonContext.js `applyTextureTable(archive, textureTable, climateBaseType)`), the doors RemoveOverlappingDoors
+//!   (src/scenes/dungeonContext.js `applyTextureTable(archive, textureTable, climateBaseType)`), the doors RemoveOverlappingDoors
 //!   took out not drawn (DFU's SetActive(false)), the camera at the start marker.
 //! - An interior (`crate::interior`, `src/scenes/interiorContext.js`): models through `applyClimate` in summer (an
 //!   interior's season is always summer), its action doors closed, flats standing on their points, a light on each
@@ -48,11 +48,11 @@ use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
 
-/// An RMB block's side in metres (locationLayout.js RMB_SIDE).
+/// An RMB block's side in metres (src/world/locationLayout.js RMB_SIDE).
 pub const RMB_SIDE: f64 = RMB_DIMENSION as f64 * GLOBAL_SCALE;
-/// The player's eye over their feet (player/motor.js EYE_HEIGHT).
+/// The player's eye over their feet (src/player/motor.js EYE_HEIGHT).
 pub const EYE_HEIGHT: f64 = 1.7;
-/// The dungeon's lantern colour (dungeonLights.js DUNGEON_LIGHT_COLOR).
+/// The dungeon's lantern colour (src/world/dungeon/dungeonLights.js DUNGEON_LIGHT_COLOR).
 pub const DUNGEON_LIGHT_INTENSITY: f32 = 0.8;
 const EDITOR_FLATS_ARCHIVE: u16 = 199;
 const START_MARKER_RECORD: u16 = 10;
@@ -346,7 +346,7 @@ impl<'p> Builder<'p> {
     }
 }
 
-/// The terrain shader's tile turn (renderer.js TERRAIN_FS: `ROT[t] * tileUV + TRANS[t]`, t = rotate + 2 * flip; the
+/// The terrain shader's tile turn (src/render/renderer.js TERRAIN_FS: `ROT[t] * tileUV + TRANS[t]`, t = rotate + 2 * flip; the
 /// GLSL matrices are column-major).
 pub fn tile_uv(t: GroundTile, u: f32, v: f32) -> [f32; 2] {
     match u8::from(t.rotated) + 2 * u8::from(t.flipped) {
@@ -395,9 +395,9 @@ pub fn load_block(arena2: &Path, name: &str) -> Result<Built, String> {
     Ok(b.finish(Place::Exterior, town_eye(1, 1), 0.0, vec![]))
 }
 
-/// An RDB block's side in metres (rdbLayout.js RDB_SIDE).
+/// An RDB block's side in metres (src/world/rdbLayout.js RDB_SIDE).
 pub const RDB_SIDE: f64 = dungeon::RDB_SIDE;
-/// The dungeon's ambient (dungeonLights.js DUNGEON_AMBIENT).
+/// The dungeon's ambient (src/world/dungeon/dungeonLights.js DUNGEON_AMBIENT).
 pub const DUNGEON_AMBIENT: f32 = 0.12;
 /// The town's fixed daylight ambient (dfo-app's, until the sky drives it).
 const DAYLIGHT_AMBIENT: f32 = 0.45;
@@ -425,7 +425,7 @@ fn town_block(
     Ok(())
 }
 
-/// exterior.js's spawn: 46% across and halfway up the town, on the ground, at eye height.
+/// src/scenes/exterior.js's spawn: 46% across and halfway up the town, on the ground, at eye height.
 fn town_eye(width: u8, height: u8) -> [f32; 3] {
     [
         (width as f64 * RMB_SIDE * 0.46) as f32,
@@ -454,7 +454,7 @@ pub fn load_town_row(arena2: &Path, region: usize, location: usize) -> Result<Bu
 }
 
 /// A Bay town's grid as the world-data door serves it: a city ringed by Daggerfall's walls walled on its outline
-/// (townOutline.js wallBayCity).
+/// (src/world/townOutline.js wallBayCity).
 pub fn bay_town_grid(loc: &dfo_assets::maps::Location) -> TownGrid {
     let ext = &loc.exterior.exterior_data;
     let (w, h) = (ext.width as usize, ext.height as usize);
@@ -526,7 +526,7 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     }
 }
 
-/// A town's grid laid out (locationLayout.js layoutLocation): each cell's block as the port's own makers or
+/// A town's grid laid out (src/world/locationLayout.js layoutLocation): each cell's block as the port's own makers or
 /// BLOCKS.BSA serve it (a name that resolves nowhere stands nothing), in the grid's climate. A walled town's wall
 /// needs its place: `load_place` lays it.
 pub fn lay_grid(arena2: &Path, grid: &TownGrid) -> Result<Built, String> {
@@ -553,7 +553,7 @@ pub fn lay_grid_with(
         for x in 0..grid.width {
             let Some(raw) = grid.block_names.get(y * grid.width + x) else { continue };
             let origin = [x as f64 * RMB_SIDE, y as f64 * RMB_SIDE];
-            // the door's own block answers before BLOCKS.BSA (blocksFile.js getBlockIndex: its assigned index first)
+            // the door's own block answers before BLOCKS.BSA (src/formats/blocksFile.js getBlockIndex: its assigned index first)
             if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
                 town_block(&mut b, &layout_rmb_block(rmb, nature), origin, c.climate_type, ground)?;
                 continue;

@@ -1,7 +1,7 @@
 //! Every world event's spoils with their item pieces: gate, Elite, Super Dungeon, raid, staff event, dragon, ketch,
 //! starfall, delve and serpent.
 //!
-//! Each spoils is rolled from a receipt's seed on mulberry32 (`wind.js seededRng`) with the game's own makers: the
+//! Each spoils is rolled from a receipt's seed on mulberry32 (`src/systems/wind/wind.js seededRng`) with the game's own makers: the
 //! generator (`Gen`) mints the bases, the ladder (`Ladder`) grades them and runs its passes. `kit` holds the mints the
 //! events share (the set pieces, the Gilded pieces, the bosses' cards and gems, the guns, the Starfall Glass).
 //! dfo-events holds each event's gold, keys and words; these modules add the pieces.

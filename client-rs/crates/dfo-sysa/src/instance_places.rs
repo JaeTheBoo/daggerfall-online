@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 
 use crate::js::{finite, to_number, to_uint32, truthy};
 
-/// `SITE_TYPES` (quest/place.js).
+/// `SITE_TYPES` (src/systems/quest/place.js).
 pub mod site_types {
     pub const NONE: f64 = 0.0;
     pub const TOWN: f64 = 1.0;
@@ -29,7 +29,7 @@ static INSTANCE_ROOM: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|_| unreachable!())
 });
 
-/// An instance room's parts (net/instanceRoom.js `instanceOf`).
+/// An instance room's parts (src/net/instanceRoom.js `instanceOf`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Instance {
     pub base: String,

@@ -20,7 +20,7 @@ pub(crate) fn build(pattern: &str) -> Regex {
     Regex::new(&ascii).unwrap_or_else(|e| unreachable!("quest pattern {pattern}: {e}"))
 }
 
-/// `matchFirst` (questResource.js): of several patterns, the match that starts leftmost; a tie goes to the earlier
+/// `matchFirst` (src/systems/quest/questResource.js): of several patterns, the match that starts leftmost; a tie goes to the earlier
 /// pattern.
 pub(crate) fn match_first<'h>(line: &'h str, patterns: &[&Regex]) -> Option<Captures<'h>> {
     let mut best: Option<Captures<'h>> = None;

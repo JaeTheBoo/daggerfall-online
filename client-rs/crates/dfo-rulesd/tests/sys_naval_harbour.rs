@@ -1,4 +1,4 @@
-//! harbourBook.js: the ring's reach, the town order and a town's readiness, against the JS.
+//! src/systems/naval/harbourBook.js: the ring's reach, the town order and a town's readiness, against the JS.
 
 mod common;
 mod netkit;

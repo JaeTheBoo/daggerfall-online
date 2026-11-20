@@ -9,7 +9,7 @@ use super::neutral::ARM_X;
 /// A ramp colour, dark to light. The JS keeps whatever numbers the ramp holds (palette bytes).
 pub type Rgb = [f64; 3];
 
-/// The rig's animation groups (engineRig.js GI: body 0, head 1, armL 2, armR 3, legL 4, legR 5).
+/// The rig's animation groups (src/characters/engineRig.js GI: body 0, head 1, armL 2, armR 3, legL 4, legR 5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Group {
     Body = 0,
@@ -90,7 +90,7 @@ impl Row {
     }
 }
 
-/// pieceLoft.js SEG_DEFAULT.
+/// src/characters/pieces/pieceLoft.js SEG_DEFAULT.
 pub const SEG_DEFAULT: usize = 24;
 
 /// Math.sign(u) * |u|^p: zero keeps its own sign, as the JS's sign does.
@@ -135,7 +135,7 @@ pub(crate) fn sorted(rows: &[Row]) -> Vec<Row> {
     r
 }
 
-/// pieceLoft.js loftPiece: rows lofted round (cx, each row's cz), normals forced outward, end rings capped by fans
+/// src/characters/pieces/pieceLoft.js loftPiece: rows lofted round (cx, each row's cz), normals forced outward, end rings capped by fans
 /// unless the loft is an arc.
 pub fn loft_piece(faces: &mut Vec<Face>, rows: &[Row], o: LoftOpts) {
     let (a0, span) = o.arc.map_or((0.0, std::f64::consts::PI * 2.0), |a| (a[0], a[1] - a[0]));
@@ -190,7 +190,7 @@ pub(crate) fn cross_n(a: [f64; 3], b: [f64; 3], d: [f64; 3]) -> [f64; 3] {
     [nx / l, ny / l, nz / l]
 }
 
-/// pieceLoft.js rampAt: the ramp step for intensity t, clamped to the ends.
+/// src/characters/pieces/pieceLoft.js rampAt: the ramp step for intensity t, clamped to the ends.
 pub fn ramp_at(ramp: &[Rgb], t: f64) -> Rgb {
     let last = ramp.len() as f64 - 1.0;
     ramp[js_round(t * last).min(last).max(0.0) as usize]
@@ -202,7 +202,7 @@ pub(crate) fn key_light(n: &[f64; 3]) -> f64 {
     (n[0] * lx + n[1] * ly + n[2] * lz) / hypot3(lx, ly, lz)
 }
 
-/// pieceLoft.js shadePiece: each face's colour snapped from the ramp by the key light.
+/// src/characters/pieces/pieceLoft.js shadePiece: each face's colour snapped from the ramp by the key light.
 pub fn shade_piece(faces: &mut [Face], ramp: &[Rgb], floor: f64, bias: f64) {
     for f in faces {
         let it = (key_light(&f.n) * 0.9 + bias).max(floor);
@@ -211,15 +211,15 @@ pub fn shade_piece(faces: &mut [Face], ramp: &[Rgb], floor: f64, bias: f64) {
     }
 }
 
-/// pieceLoft.js pushQuad: a flat face with its normal from (b - a) x (d - a).
+/// src/characters/pieces/pieceLoft.js pushQuad: a flat face with its normal from (b - a) x (d - a).
 pub fn push_quad(out: &mut Vec<Face>, a: [f64; 3], b: [f64; 3], c: [f64; 3], d: [f64; 3], g: Group) {
     out.push(Face::new(cat4(a, b, c, d), cross_n(a, b, d), g));
 }
 
-/// pieceLoft.js HSCALE: the rig's vertical compress.
+/// src/characters/pieces/pieceLoft.js HSCALE: the rig's vertical compress.
 pub const HSCALE: f64 = 0.9;
 
-/// pieceLoft.js compress.
+/// src/characters/pieces/pieceLoft.js compress.
 pub fn compress(faces: &mut [Face]) {
     for f in faces {
         for i in 0..4 {
@@ -261,16 +261,16 @@ pub const LEATHER_RAMP: [Rgb; 6] = [
     [176.0, 140.0, 100.0],
 ];
 
-/// pieceLoft.js LEFT_FIST_X, GRIP_Y and SEAT_PITCH: the weapon grip bake's pivot and seat.
+/// src/characters/pieces/pieceLoft.js LEFT_FIST_X, GRIP_Y and SEAT_PITCH: the weapon grip bake's pivot and seat.
 pub const LEFT_FIST_X: f64 = -ARM_X;
 pub const GRIP_Y: f64 = 0.9;
 pub const SEAT_PITCH: f64 = -2.4 + std::f64::consts::PI / 4.0;
 
-/// pieceLoft.js TWO_HAND_GRIP_ROWS.
+/// src/characters/pieces/pieceLoft.js TWO_HAND_GRIP_ROWS.
 pub const TWO_HAND_GRIP_ROWS: [Row; 4] =
     [row(0.72, 0.026, 0.027), row(0.74, 0.028, 0.029), row(0.9, 0.028, 0.029), row(1.058, 0.026, 0.027)];
 
-/// pieceLoft.js pitchAbout: faces (corners and normals) turned in y-z about the line y = pivot_y, z = 0.
+/// src/characters/pieces/pieceLoft.js pitchAbout: faces (corners and normals) turned in y-z about the line y = pivot_y, z = 0.
 pub fn pitch_about(faces: &mut [Face], pivot_y: f64, angle: f64) {
     let (c, s) = (v8math::cos(angle), v8math::sin(angle));
     for f in faces {

@@ -1,4 +1,4 @@
-//! `systems/deepWater/deepWaterPlayer.js`: Deep Waters' player state as its seam publishes it. Whether the player is
+//! `src/systems/deepWater/deepWaterPlayer.js`: Deep Waters' player state as its seam publishes it. Whether the player is
 //! in water, swimming, head under, underwater; a change waits until the frame's flush tells the listeners. The
 //! suppressors' votes (whether outdoor swimming is held off) fold to one flag. Listeners and suppressors are the
 //! host's; this keeps the state and says when to tell them.

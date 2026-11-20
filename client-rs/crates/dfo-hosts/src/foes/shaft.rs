@@ -1,13 +1,13 @@
-//! Where a drawn arrow stops (foeShaft.js drawnShaftStops): a shaft another machine flies and rolls is drawn here
+//! Where a drawn arrow stops (src/scenes/foeShaft.js drawnShaftStops): a shaft another machine flies and rolls is drawn here
 //! until it meets the player's body or a foe's, never the foe that loosed it. Whether it hit and what it did is the
-//! server's; this only ends the drawing. The contact is spellcast.js sphereOverlapsCapsule: the missile's sphere
+//! server's; this only ends the drawing. The contact is src/systems/spellcast.js sphereOverlapsCapsule: the missile's sphere
 //! against the body's capsule axis.
 
-/// spellcast.js MISSILE_COLLIDER_RADIUS (m).
+/// src/systems/spellcast.js MISSILE_COLLIDER_RADIUS (m).
 pub const MISSILE_COLLIDER_RADIUS: f64 = 0.45;
-/// spellcast.js BODY_CAPSULE_RADIUS: a foe's body when it states none (m).
+/// src/systems/spellcast.js BODY_CAPSULE_RADIUS: a foe's body when it states none (m).
 pub const BODY_CAPSULE_RADIUS: f64 = 0.45;
-/// spellcast.js PLAYER_BODY_RADIUS (motor.js CAPSULE_RADIUS, m).
+/// src/systems/spellcast.js PLAYER_BODY_RADIUS (src/player/motor.js CAPSULE_RADIUS, m).
 pub const PLAYER_BODY_RADIUS: f64 = 0.35;
 
 /// A standing body: its feet, its height (1.8 when unknown) and its radius.

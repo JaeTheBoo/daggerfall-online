@@ -7,7 +7,7 @@ use dfo_motor::jsmath::{atan2, hypot2};
 
 use crate::js::{clamp, max, min, num_str};
 
-/// `professionLaw.js` FISH_ACT.
+/// `src/net/professionLaw.js` FISH_ACT.
 pub mod act {
     pub const WIND_MIN_S: f64 = 0.3;
     pub const WIND_MAX_S: f64 = 1.5;
@@ -26,7 +26,7 @@ pub mod act {
     pub const FALL: f64 = 0.7;
     pub const DRIFT: f64 = 0.35;
 }
-/// `professionLaw.js` PROF_RANK_MAX.
+/// `src/net/professionLaw.js` PROF_RANK_MAX.
 pub const PROF_RANK_MAX: f64 = 100.0;
 /// `fishBand`: the tension band's width at a rank - 20% at Novice, 30% at Master.
 pub fn fish_band(rank: f64) -> f64 {
@@ -100,7 +100,7 @@ pub struct FishActOpts {
     pub storm: bool,
     /// Gentle acts: no moment at all.
     pub gentle: bool,
-    /// The Firmament's patient line (firmamentLive.js firmActMult('fishing')).
+    /// The Firmament's patient line (src/systems/firmamentLive.js firmActMult('fishing')).
     pub firm: f64,
 }
 impl Default for FishActOpts {
@@ -352,7 +352,7 @@ pub const SCHOOL_FLATS: usize = 3;
 pub const SCHOOL_SCALE: f64 = 0.5;
 pub const SCHOOL_MARK: (f64, f64) = (4.4, 0.8);
 pub const SCHOOL_PICTURE: (u32, u32) = (211, 9);
-/// `nodeLaw.js` SCHOOL_R: a cast within this of a school is its haul.
+/// `src/net/nodeLaw.js` SCHOOL_R: a cast within this of a school is its haul.
 pub const SCHOOL_R: f64 = 10.0;
 /// `NET_WHERE_WORDS`: the net's words where the ground refuses the cast.
 pub fn net_where_words(w: &str) -> Option<&'static str> {
@@ -373,7 +373,7 @@ pub fn too_tired_for_the_water(swimming: bool, fatigue: f64, max_fatigue: f64) -
 pub fn haul_id(mut rand: impl FnMut() -> f64) -> String {
     (0..12).map(|_| char::from_digit((rand() * 16.0).floor() as u32, 16).unwrap_or('0')).collect()
 }
-/// `nodeLaw.js` haulKey: `haul:<x>:<y>:<day>:<id>`.
+/// `src/net/nodeLaw.js` haulKey: `haul:<x>:<y>:<day>:<id>`.
 pub fn haul_key(x: f64, y: f64, day: f64, id: &str) -> String {
     format!("haul:{}:{}:{}:{id}", num_str(x), num_str(y), num_str(day))
 }
@@ -420,7 +420,7 @@ pub fn cast_at(pos: [f64; 3], dir: [f64; 3]) -> [f64; 3] {
     let rise = clamp((dir[1] / l) * CAST_AHEAD_M, -CAST_RISE_M, CAST_RISE_M);
     [pos[0] + (dir[0] / l) * CAST_AHEAD_M, pos[1] + rise, pos[2] + (dir[2] / l) * CAST_AHEAD_M]
 }
-/// `compassWords.js` COMPASS_WORDS.
+/// `src/systems/compassWords.js` COMPASS_WORDS.
 pub const COMPASS_WORDS: [&str; 8] =
     ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 /// `bearingWord` (`sceneCompassWord`): a bearing's word, scene XZ (+x east, +z north).
@@ -484,7 +484,7 @@ pub fn act_note(rep: Option<&FishReport>) -> &'static str {
         },
     }
 }
-/// `professionLaw.js` FISH_KEY and PEARL's key.
+/// `src/net/professionLaw.js` FISH_KEY and PEARL's key.
 pub const FISH_KEY: &str = "food:fish";
 pub const PEARL_KEY: &str = "gem:pearl";
 /// A haul's goods as the service answers them.

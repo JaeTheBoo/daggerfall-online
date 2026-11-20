@@ -1,4 +1,4 @@
-//! travel/townWalk.js against the JS: conformance/fixtures/rulesc/a_town_walk.json.
+//! src/systems/travel/townWalk.js against the JS: conformance/fixtures/rulesc/a_town_walk.json.
 
 mod common;
 

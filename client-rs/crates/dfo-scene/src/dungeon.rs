@@ -10,7 +10,7 @@
 //!   modes picks; those are a player's video setting, and the classic one is their default).
 //!
 //! Departures, each named: a curated block lays its record's base block, without the record's drops and additions
-//! (`curatedBlocks.js` `curatedBlockOf`, a later item); whether a lair stands on a pixel (its climate's rates, the
+//! (`src/world/dungeon/curatedBlocks.js` `curatedBlockOf`, a later item); whether a lair stands on a pixel (its climate's rates, the
 //! ground, the roads) is the world's roll, so the caller names the cell and its climate.
 
 use std::collections::{HashMap, HashSet};
@@ -23,7 +23,7 @@ use crate::mesh::{js_hypot, DoorType, ModelDoor};
 use crate::rdb::{layout_rdb_block_doors, RdbLayout};
 use crate::GLOBAL_SCALE;
 
-/// An RDB block's side in metres (rdbLayout.js RDB_SIDE).
+/// An RDB block's side in metres (src/world/rdbLayout.js RDB_SIDE).
 pub const RDB_SIDE: f64 = 2048.0 * GLOBAL_SCALE;
 
 /// DFRandom: DFU's classic generator (`src/formats/dfRandom.js`).
@@ -63,7 +63,7 @@ pub fn texture_table_classic(seed: u32, world_climate: i32) -> [i32; 6] {
     table
 }
 
-/// DaggerfallDungeon.IsMainStoryDungeon's fourteen map ids (dungeonTextures.js MAIN_STORY_DUNGEON_IDS).
+/// DaggerfallDungeon.IsMainStoryDungeon's fourteen map ids (src/world/dungeon/dungeonTextures.js MAIN_STORY_DUNGEON_IDS).
 pub const MAIN_STORY_DUNGEON_IDS: [u32; 14] = [
     187853213, 630439035, 1291010263, 6634853, 19021260, 728811286, 701948302, 83032363, 1001, 207828842, 9570447,
     2352284, 336619236, 43196334,
@@ -73,12 +73,12 @@ pub fn is_main_story_dungeon(map_id: u32) -> bool {
     MAIN_STORY_DUNGEON_IDS.contains(&map_id)
 }
 
-/// blockHash.js `hash32` (dfo-js) over 32-bit words.
+/// src/world/blockHash.js `hash32` (dfo-js) over 32-bit words.
 pub fn hash32(ns: &[u32]) -> u32 {
     dfo_js::hash32(&ns.iter().map(|&n| f64::from(n)).collect::<Vec<_>>())
 }
 
-/// wind.js `seededFirst`: mulberry32's first draw for `seed`, in 0..1.
+/// src/systems/wind/wind.js `seededFirst`: mulberry32's first draw for `seed`, in 0..1.
 fn seeded_first(seed: u32) -> f64 {
     let t = seed.wrapping_add(0x6d2b79f5);
     let t = (t ^ (t >> 15)).wrapping_mul(t | 1);
@@ -293,7 +293,7 @@ fn curated_slot(site: &DungeonSite, blocks: &[BlockRef]) -> Option<(usize, Curat
 
 // --- Dungeons past the Bay: the lairs. ---
 
-/// tamrielCountry.js COUNTRY_GRID: the grid's origin and size in world pixels.
+/// src/world/tamrielCountry.js COUNTRY_GRID: the grid's origin and size in world pixels.
 const GRID_X0: i32 = 1024;
 const GRID_Y0: i32 = 1024;
 const GRID_W: i32 = 1 << 13;

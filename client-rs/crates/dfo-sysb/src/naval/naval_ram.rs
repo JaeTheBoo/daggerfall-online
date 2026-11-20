@@ -1,7 +1,7 @@
 //! A ram (src/systems/naval/navalRam.js): where a stem meets a hull, the closing way, the blow and the recoil it
 //! costs the rammer, and the men it takes.
 //!
-//! The client decides (navalRam.js `ramBlow`, `ramMen`): the rammer's client deals the blow and rolls the men. To own
+//! The client decides (src/systems/naval/navalRam.js `ramBlow`, `ramMen`): the rammer's client deals the blow and rolls the men. To own
 //! it the game server would stand both hulls and judge the contact.
 // The JS's own shape: `!(a >= b)` is true for a NaN where `a < b` is not.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]

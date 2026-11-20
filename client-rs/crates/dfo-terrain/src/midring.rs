@@ -97,7 +97,7 @@ pub fn far_field_side(radius: i32) -> usize {
     (2 * radius + 1) as usize
 }
 
-/// landforms.js nodeGround without the lift: the kernel's ground at a byte's own node (the large map by its law of
+/// src/world/landforms.js nodeGround without the lift: the kernel's ground at a byte's own node (the large map by its law of
 /// the small byte), held to the sea and to DFU's ceiling, kernel units.
 pub fn node_ground(byte: f64) -> f64 {
     let h = byte * BASE_HEIGHT_SCALE + large_of_byte(byte) * NOISE_MAP_SCALE;

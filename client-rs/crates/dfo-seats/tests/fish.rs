@@ -1,4 +1,4 @@
-//! The net's act and the cast's rules (fishAct.js, fishHost.js) against the JS (conformance/fixtures/seats/fish.json):
+//! The net's act and the cast's rules (src/systems/fishAct.js, src/scenes/fishHost.js) against the JS (conformance/fixtures/seats/fish.json):
 //! seeded acts over scripted frames, the cast's point and words.
 mod common;
 

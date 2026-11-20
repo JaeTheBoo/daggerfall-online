@@ -3,8 +3,8 @@
 //! not carry yet) and returns data for dfo-render (lights, fog, flats, anchors) and dfo-audio (the ambience preset).
 //! Nothing here decides an outcome: the weather word, a corpse, a find's worth and a seat's holder are the server's.
 //!
-//! - [`clock`]: the street's light by the clock (world/worldClock.js).
-//! - [`weather`]: fog, sun scale, fall and ambience by the weather word (world/weather.js).
+//! - [`clock`]: the street's light by the clock (src/world/worldClock.js).
+//! - [`weather`]: fog, sun scale, fall and ambience by the weather word (src/world/weather.js).
 //! - [`street`]: the exterior and world hosts' per-frame light and sky pick.
 //! - [`marks`]: corpses, blood, the magic candle, loot lines, dropped torches.
 //! - [`banners`]: where guild-hall and seat banners hang.
@@ -14,9 +14,9 @@
 //! - [`ambient`]: which creatures stand round the player and their instance layout.
 //! - [`ambient_motion`]: the creatures' flight, perching, flocks, runners, butterflies and fireflies.
 //! - [`windfall`]: the leaves' sway and picks.
-//! - [`windfall_effects`]: Windfall's wind sounds and leaf and snow flows (systems/windfallEffects.js).
-//! - [`windfall_particles`]: the three particle systems those flows run (render/windfallParticles.js).
-//! - [`ambience_view`]: Better Ambience's camera shake and dungeon fog (systems/betterAmbience.js).
+//! - [`windfall_effects`]: Windfall's wind sounds and leaf and snow flows (src/systems/windfallEffects.js).
+//! - [`windfall_particles`]: the three particle systems those flows run (src/render/windfallParticles.js).
+//! - [`ambience_view`]: Better Ambience's camera shake and dungeon fog (src/systems/betterAmbience.js).
 //! - [`snowfall`]: when snow falls and lies, and the box it builds over.
 //! - [`npc_marks`]: the marks over people who offer a service or a quest.
 //! - [`cart`]: the horse's flat and the wheels' roll.

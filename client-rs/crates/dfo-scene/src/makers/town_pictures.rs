@@ -1,6 +1,6 @@
 //! The town stand-ins' own pictures (`src/world/townPictures.js`): the regions' and the Eight's tapestries and banners,
 //! the decorative hangings, the rugs and a potted plant's leaves, painted from numbers under their own archive. Rows
-//! top-down, opaque. The Daggerfall look (dfLook.js, the palette snap) is the texture door's, applied after.
+//! top-down, opaque. The Daggerfall look (src/world/dfLook.js, the palette snap) is the texture door's, applied after.
 
 use super::js::{atan2, cos, hypot, round, sin, PI};
 use super::paint::{rng, Picture};

@@ -65,7 +65,7 @@ pub fn box_lines(b: [f64; 6], color: [f32; 4]) -> Vec<Line> {
     out
 }
 
-/// decorTool.js lookDir: the look's unit direction.
+/// src/scenes/decor/decorTool.js lookDir: the look's unit direction.
 pub fn look_dir(yaw: f64, pitch: f64) -> [f64; 3] {
     [yaw.sin() * pitch.cos(), pitch.sin(), yaw.cos() * pitch.cos()]
 }

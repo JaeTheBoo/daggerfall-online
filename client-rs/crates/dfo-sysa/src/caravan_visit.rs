@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use dfo_seats::home::{home_entry_ok, home_may_enter, HomeDoor, HOME_ENTRY_DEFAULT};
 use dfo_tail::decor::law::{decor_base_key_ok, decor_piece_of, DECOR_CAP, DECOR_HIDDEN_CAP};
 
-/// `wagon/wagonKinds.js`: the Small Cart's template, every wagon's.
+/// `src/systems/wagon/wagonKinds.js`: the Small Cart's template, every wagon's.
 const TRANSPORT_SMALL_CART: f64 = 93.0;
 
 /// `caravanGuildTag(tag)`: two to four capitals or digits, else None.
@@ -28,7 +28,7 @@ fn is_wagon_item(item: &Value) -> bool {
     item.get("templateIndex").and_then(Value::as_f64) == Some(TRANSPORT_SMALL_CART)
 }
 
-/// `wagonKinds.js` activeWagonItem: the best wagon carried (the highest rank; the first of a rank).
+/// `src/systems/wagon/wagonKinds.js` activeWagonItem: the best wagon carried (the highest rank; the first of a rank).
 pub fn active_wagon_item(items: &[Value]) -> Option<usize> {
     let mut best: Option<(usize, u8)> = None;
     for (i, it) in items.iter().enumerate().filter(|(_, it)| is_wagon_item(it)) {
@@ -90,7 +90,7 @@ pub mod text {
 
 /// The decor document's version.
 pub const CARAVAN_DECOR_V: f64 = 1.0;
-/// The most a decor document may weigh: a relay frame's cap (`wire.js` MAX_FRAME_BYTES) less a margin.
+/// The most a decor document may weigh: a relay frame's cap (`src/net/wire.js` MAX_FRAME_BYTES) less a margin.
 pub const CARAVAN_DECOR_BYTES: usize = 16384 - 512;
 
 fn caravan_hidden_of(raw: Option<&Value>) -> Vec<Value> {

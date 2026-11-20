@@ -1,11 +1,11 @@
-//! The portal skins (scenes/portalSkins.js): what a wearer's portal stands as, painted in code in the art's chunky
+//! The portal skins (src/scenes/portalSkins.js): what a wearer's portal stands as, painted in code in the art's chunky
 //! pixels, each skin's vortex and the pieces that stand about it (the Daedric Stone's iron arch, the Aetheric Stone's
 //! crystals, the Brass Gate's cogs), and where each piece stands as the portal opens, holds and seals. Every frame is
 //! RGBA rows from the bottom up (a world billboard's colour order). Pure.
 
 use std::f64::consts::{PI, TAU};
 
-/// The skins (net/effectLaw.js PORTAL_SKINS).
+/// The skins (src/net/effectLaw.js PORTAL_SKINS).
 pub const PORTAL_SKIN_KEYS: [&str; 4] = ["runic", "daedric", "aetheric", "brass"];
 
 /// A painted frame: its size and its RGBA bytes, bottom row first.
@@ -41,7 +41,7 @@ fn hash(x: f64, y: f64, s: f64) -> f64 {
     h = (h ^ ((h as u32) >> 13) as i32).wrapping_mul(1_274_126_177);
     ((h ^ ((h as u32) >> 16) as i32) as u32) as f64 / 4_294_967_296.0
 }
-/// world/mat4.js wrapAngle: into (-PI, PI].
+/// src/world/mat4.js wrapAngle: into (-PI, PI].
 fn wrap_angle(a: f64) -> f64 {
     let mut r = a % TAU;
     if r > PI {
@@ -326,7 +326,7 @@ pub struct Dress {
 }
 
 /// A skin: its vortex (archive, painter, frames, rate, picture size), its pieces, the burst it opens in, the breath
-/// it gives while it stands (a recipe every `every` s), and its sound (systems/storefrontSounds.js key).
+/// it gives while it stands (a recipe every `every` s), and its sound (src/systems/storefrontSounds.js key).
 pub struct Skin {
     pub archive: &'static str,
     pub paint: Painter,
@@ -481,7 +481,7 @@ mod tests {
     use super::*;
     use crate::events::fnv_bytes;
 
-    // Pinned from a Node run of portalSkins.js: frames 0 and 3 of each vortex, 0 and 2 of each piece.
+    // Pinned from a Node run of src/scenes/portalSkins.js: frames 0 and 3 of each vortex, 0 and 2 of each piece.
     #[test]
     fn frames_match_the_js() {
         let want: [([u32; 2], Option<[u32; 2]>); 4] = [

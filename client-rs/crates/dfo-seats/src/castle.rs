@@ -13,7 +13,7 @@ pub const CASTLE_PRICE: f64 = 120_000.0;
 pub const CASTLE_SALE_SHARE: f64 = HOME_SALE_SHARE;
 /// `CASTLE_LOST_SHARE`: the share back when the region's Charter leaves the guild.
 pub const CASTLE_LOST_SHARE: f64 = 0.5;
-/// `guildLaw.js` GUILD_RANK_MASTER.
+/// `src/net/guild/guildLaw.js` GUILD_RANK_MASTER.
 pub const GUILD_RANK_MASTER: f64 = 0.0;
 /// `castleMay`: the Guildmaster buys (`buy`) and gives up (`sell`) a castle.
 pub fn castle_may(rank: f64, power: &str) -> bool {
@@ -23,7 +23,7 @@ pub fn castle_may(rank: f64, power: &str) -> bool {
 pub fn castle_region_ok(r: f64) -> bool {
     crate::js::is_safe_int(r) && crown_of_region(r as i64).is_some()
 }
-/// `instanceRoom.js` CASTLE_MAP_IDS: the Bay's three crown cities and each province's capital but Cyrodiil's.
+/// `src/net/instanceRoom.js` CASTLE_MAP_IDS: the Bay's three crown cities and each province's capital but Cyrodiil's.
 pub const CASTLE_MAP_IDS: [f64; 9] = [
     6634853.0,
     630439035.0,

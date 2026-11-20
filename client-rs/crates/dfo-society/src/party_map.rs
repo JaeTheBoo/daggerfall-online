@@ -11,7 +11,7 @@ pub const SHARED_CARTOGRAPHY_KEY: &str = "46,255";
 /// The buff's kind name, and the ready-made spell's fixed index.
 pub const SHARED_CARTOGRAPHY_KIND: &str = "sharedCartography";
 pub const SHARED_CARTOGRAPHY_SPELL_INDEX: i64 = -46001;
-/// The most rows a frame carries, and the client's floor between two sends, ms (net/wire.js).
+/// The most rows a frame carries, and the client's floor between two sends, ms (src/net/wire.js).
 pub const AMAP_KEYS_MAX: usize = 128;
 pub const AMAP_SEND_MS: f64 = 6000.0;
 /// How often the sender forgets what it sent and walks its map again, ms.

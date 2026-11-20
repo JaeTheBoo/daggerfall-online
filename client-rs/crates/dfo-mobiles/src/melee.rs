@@ -11,10 +11,10 @@ use serde::Deserialize;
 
 type V3 = [f64; 3];
 
-/// melee.js U: the wind-up ends at `windup`, the blade lands at `hit`.
+/// src/characters/bodyMotion/melee.js U: the wind-up ends at `windup`, the blade lands at `hit`.
 pub const U_WINDUP: f64 = 0.3;
 pub const U_HIT: f64 = 0.5;
-/// melee.js STRENGTH_WIND.lo.
+/// src/characters/bodyMotion/melee.js STRENGTH_WIND.lo.
 pub const STRENGTH_WIND_LO: f64 = 0.65;
 
 /// One key of a choreography (or a carry's hand handed in as a blow's start or end). Every channel the RIGHT hand's,
@@ -47,7 +47,7 @@ pub fn melee() -> &'static BTreeMap<String, BTreeMap<String, Vec<Key>>> {
 fn clamp01(t: f64) -> f64 {
     t.clamp(0.0, 1.0)
 }
-/// bodyKit.js smooth: Hermite's smoothstep, clamped.
+/// src/characters/bodyMotion/bodyKit.js smooth: Hermite's smoothstep, clamped.
 fn smooth(t: f64) -> f64 {
     let x = clamp01(t);
     x * x * (3.0 - 2.0 * x)
@@ -64,7 +64,7 @@ fn dot(a: V3, b: V3) -> f64 {
 fn cross(a: V3, b: V3) -> V3 {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
-/// bodyKit.js norm: a near-zero vector is zero.
+/// src/characters/bodyMotion/bodyKit.js norm: a near-zero vector is zero.
 fn norm(a: V3) -> V3 {
     let l = hypot3(a[0], a[1], a[2]);
     if l > 1e-12 {
@@ -74,7 +74,7 @@ fn norm(a: V3) -> V3 {
     }
 }
 
-/// melee.js meleeFamilyOf: the family a carry class strikes with, None where the clip keeps its own blows.
+/// src/characters/bodyMotion/melee.js meleeFamilyOf: the family a carry class strikes with, None where the clip keeps its own blows.
 pub fn melee_family_of(cls: &str) -> Option<&'static str> {
     match cls {
         "one" | "dual" => Some("one"),
@@ -84,7 +84,7 @@ pub fn melee_family_of(cls: &str) -> Option<&'static str> {
     }
 }
 
-/// melee.js blowName: Daggerfall's StrikeRight is the slash played backward.
+/// src/characters/bodyMotion/melee.js blowName: Daggerfall's StrikeRight is the slash played backward.
 pub fn blow_name(kind: &str, reversed: bool) -> &str {
     if kind == "slash" && reversed {
         "back"
@@ -93,7 +93,7 @@ pub fn blow_name(kind: &str, reversed: bool) -> &str {
     }
 }
 
-/// melee.js blowU: where on u the machine stands, by section (windup, release, follow) and its progress.
+/// src/characters/bodyMotion/melee.js blowU: where on u the machine stands, by section (windup, release, follow) and its progress.
 pub fn blow_u(section: &str, progress: f64) -> f64 {
     let p = clamp01(progress);
     match section {
@@ -107,7 +107,7 @@ fn blow_weight(u: f64) -> f64 {
     smooth(u / 0.1) * (1.0 - smooth((u - 0.8) / 0.2))
 }
 
-/// melee.js spline: Catmull-Rom over non-uniform keys, flat at the ends, the hit's slope the chord from the key before.
+/// src/characters/bodyMotion/melee.js spline: Catmull-Rom over non-uniform keys, flat at the ends, the hit's slope the chord from the key before.
 fn spline(us: &[f64], u: f64, get: impl Fn(usize) -> f64) -> f64 {
     let n = us.len();
     if u <= us[0] {
@@ -143,7 +143,7 @@ fn vec_at(keys: &[Key], us: &[f64], u: f64, ch: fn(&Key) -> Option<V3>) -> Optio
     Some([spline(us, u, g(0)), spline(us, u, g(1)), spline(us, u, g(2))])
 }
 
-/// melee.js quatOf: the rotation whose columns are x, y squared against it, and their cross, as [w, x, y, z].
+/// src/characters/bodyMotion/melee.js quatOf: the rotation whose columns are x, y squared against it, and their cross, as [w, x, y, z].
 fn quat_of(x_in: V3, y_in: V3) -> [f64; 4] {
     let x = norm(x_in);
     let y = norm(sub(y_in, scale(x, dot(y_in, x))));
@@ -165,7 +165,7 @@ fn quat_of(x_in: V3, y_in: V3) -> [f64; 4] {
     }
 }
 
-/// melee.js columnsOf: the quaternion's rotation's first two columns.
+/// src/characters/bodyMotion/melee.js columnsOf: the quaternion's rotation's first two columns.
 fn columns_of(q: [f64; 4]) -> [V3; 2] {
     let l = hypot(&q);
     let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
@@ -176,7 +176,7 @@ fn columns_of(q: [f64; 4]) -> [V3; 2] {
     ]
 }
 
-/// melee.js frameAt: the hand's frame at u, the keys' frames splined as rotations (each in the hemisphere of the
+/// src/characters/bodyMotion/melee.js frameAt: the hand's frame at u, the keys' frames splined as rotations (each in the hemisphere of the
 /// key before it).
 fn frame_at(keys: &[Key], us: &[f64], u: f64, a: fn(&Key) -> Option<V3>, b: fn(&Key) -> Option<V3>) -> Option<[V3; 2]> {
     a(&keys[0])?;
@@ -200,7 +200,7 @@ fn frame_at(keys: &[Key], us: &[f64], u: f64, a: fn(&Key) -> Option<V3>, b: fn(&
     Some(columns_of(q))
 }
 
-/// Where a blow begins and ends in place of the standing stance (melee.js blowPose's `from`).
+/// Where a blow begins and ends in place of the standing stance (src/characters/bodyMotion/melee.js blowPose's `from`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct From {
     pub start: Option<Key>,
@@ -217,7 +217,7 @@ fn pick(key: &Key, at: Option<&Key>) -> Key {
     o
 }
 
-/// The blow at u (melee.js blowPose's answer).
+/// The blow at u (src/characters/bodyMotion/melee.js blowPose's answer).
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlowPose {
     /// Its weight over the carry.
@@ -238,7 +238,7 @@ pub struct BlowPose {
     pub off: Option<V3>,
 }
 
-/// melee.js blowPose: the right hand's blow at u (mirrored when `left`), begun and ended where `from` says. None where
+/// src/characters/bodyMotion/melee.js blowPose: the right hand's blow at u (mirrored when `left`), begun and ended where `from` says. None where
 /// the family has no such blow.
 pub fn blow_pose(family: &str, blow: &str, u: f64, left: bool, from: Option<&From>) -> Option<BlowPose> {
     let table = melee().get(family)?.get(blow)?;
@@ -279,7 +279,7 @@ pub fn blow_pose(family: &str, blow: &str, u: f64, left: bool, from: Option<&Fro
     })
 }
 
-/// melee.js windFor: the strength scales the blow's wind between STRENGTH_WIND.lo and 1 (None is full strength).
+/// src/characters/bodyMotion/melee.js windFor: the strength scales the blow's wind between STRENGTH_WIND.lo and 1 (None is full strength).
 pub fn wind_for(strength: Option<f64>) -> f64 {
     let t = clamp01(strength.unwrap_or(1.0));
     STRENGTH_WIND_LO + (1.0 - STRENGTH_WIND_LO) * t

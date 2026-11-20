@@ -3,22 +3,22 @@
 
 pub mod realm;
 pub mod v;
-// chainLaw.js
+// src/net/chainLaw.js
 pub mod chain_law;
-// bossBody.js
+// src/net/bossBody.js
 pub mod boss_body;
 // eliteGates/
 pub mod elite_gates;
 
-/// `SEA_HOLD_F` (sea/seaPrizeLaw.js): the pack word for a prize's piece taken from a ship's hold.
+/// `SEA_HOLD_F` (src/net/sea/seaPrizeLaw.js): the pack word for a prize's piece taken from a ship's hold.
 pub const SEA_HOLD_F: &str = "hold";
-// raiseWord.js
+// src/net/raiseWord.js
 pub mod raise_word;
 // sea/
 pub mod sea;
-// stepSay.js, with stepLaw.js's page half
+// src/net/stepSay.js, with src/net/realm/stepLaw.js's page half
 pub mod step_say;
-// boardLaw.js (the page's half)
+// src/net/boardLaw.js (the page's half)
 pub mod board_law;
-// loneSleep.js (the pure part)
+// src/net/loneSleep.js (the pure part)
 pub mod lone_sleep;

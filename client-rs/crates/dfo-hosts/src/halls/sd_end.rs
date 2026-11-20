@@ -1,4 +1,4 @@
-//! scenes/superDungeon/sdEnd.js: an Abyss Dungeon's end, the Rift and the Return, as the hall sees them.
+//! src/scenes/superDungeon/sdEnd.js: an Abyss Dungeon's end, the Rift and the Return, as the hall sees them.
 //!
 //! - The Rift: a brass astrolabe on its edge. Its outer gear ticks a tooth a second on the realm's clock, its hour-ring
 //!   ratchets an hour back on each toll of its bell, its studs count how long its Hour stands, its iris's aperture is
@@ -28,7 +28,7 @@ pub const SD_HOME_TITLE: &str = "The Way Home";
 pub const SD_HOME_TO: &str = "To the Abyss Dungeon's door";
 pub const SD_HOME_TAKEN: &str = "The way home carries you out of the Hour, to the Abyss Dungeon's door.";
 pub const SD_HOME_RISES: &str = "The way home stands open.";
-/// sdDungeon.js SD_END_TEXT: the Rift's and the Return's plaques.
+/// src/world/superDungeon/sdDungeon.js SD_END_TEXT: the Rift's and the Return's plaques.
 pub const SD_END_RIFT: &str = "The Rift";
 pub const SD_END_RIFT_TO: &str = "To the Shattered Hour";
 pub const SD_END_RET: &str = "The Return";
@@ -79,7 +79,7 @@ pub const LIGHT_GAIN: f64 = 0.8;
 pub const LIGHT_RET: f64 = 0.6;
 pub const LIGHT_RET_REACH: f64 = 4.5;
 pub const LIGHT_COLUMN: f64 = 1.4;
-/// player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE.
+/// src/player/activate.js RAY_DISTANCE and DEFAULT_ACTIVATION_DISTANCE.
 pub const RAY_DISTANCE: f64 = 3072.0 * 0.025;
 pub const DEFAULT_ACTIVATION_DISTANCE: f64 = 128.0 * 0.025;
 
@@ -229,7 +229,7 @@ pub struct Return {
     pressed: bool,
 }
 
-/// The window, the floor light and the Bay's window as the pass draws them (render/superDungeon/sdRiftPass.js).
+/// The window, the floor light and the Bay's window as the pass draws them (src/render/superDungeon/sdRiftPass.js).
 #[derive(Clone, Debug, PartialEq)]
 pub struct EndLook {
     pub window: Option<RiftWindow>,
@@ -264,7 +264,7 @@ pub struct BayWindow {
     pub clouds: f64,
     pub fade: f64,
 }
-/// A halo (render/superDungeon/sdHalo.js) or a light: where, how big or how far, its colour.
+/// A halo (src/render/superDungeon/sdHalo.js) or a light: where, how big or how far, its colour.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Glow {
     pub at: V3,
@@ -864,7 +864,7 @@ fn assemble(r: &mut Return, k: f64) {
     }
 }
 
-/// The Return's opening for its window (render/superDungeon/sdRiftPass.js archFan): the arch's inner edge about the
+/// The Return's opening for its window (src/render/superDungeon/sdRiftPass.js archFan): the arch's inner edge about the
 /// opening's middle.
 pub fn return_outline() -> Vec<[f64; 2]> {
     let (w, h) = SD_RETURN_SIZE;
@@ -903,7 +903,7 @@ mod tests {
         None
     }
 
-    /// A scripted end pinned from a Node run of sdEnd.js (testdata/sd_end.mjs): the matrices of every part, the look,
+    /// A scripted end pinned from a Node run of src/scenes/superDungeon/sdEnd.js (testdata/sd_end.mjs): the matrices of every part, the look,
     /// the halos and the lights, and the steps handed to the host.
     #[test]
     fn matches_the_js() {

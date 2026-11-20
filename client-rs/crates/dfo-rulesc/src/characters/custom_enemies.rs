@@ -12,7 +12,7 @@ pub struct CustomCareer {
 /// A function that names an enemy id, or answers None.
 pub type EnemyNamer = Box<dyn Fn(f64) -> Option<String>>;
 
-/// The registry (`customEnemies.js`'s module state).
+/// The registry (`src/characters/enemy/customEnemies.js`'s module state).
 #[derive(Default)]
 pub struct CustomEnemies {
     careers: BTreeMap<i64, CustomCareer>,

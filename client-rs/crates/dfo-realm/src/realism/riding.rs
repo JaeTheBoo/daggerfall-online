@@ -1,8 +1,8 @@
-//! Roleplay & Realism's EnhancedRiding (`rrRealism.js` RR_RIDING and its riding rules, `rrRidingHost.js` the trample
+//! Roleplay & Realism's EnhancedRiding (`src/systems/roleplayRealism/rrRealism.js` RR_RIDING and its riding rules, `src/systems/roleplayRealism/rrRidingHost.js` the trample
 //! and charge contacts). The terrain ring and the mount's look are dfo-motor's (ride.rs).
 //!
-//! CLIENT-DECIDES: the charge's blow (`rrChargeDamage`'s roll, rrRidingHost.js:74) lands on a foe from this page, the
-//! trample's crime is set here (`setCrime(CRIMES.Assault)`, rrRidingHost.js:102) and the fatigue spent is this page's;
+//! CLIENT-DECIDES: the charge's blow (`rrChargeDamage`'s roll, src/systems/roleplayRealism/rrRidingHost.js:74) lands on a foe from this page, the
+//! trample's crime is set here (`setCrime(CRIMES.Assault)`, src/systems/roleplayRealism/rrRidingHost.js:102) and the fatigue spent is this page's;
 //! the game server would need the rider's speed and the walker's place to judge a trample and roll the charge.
 //!
 //! Full paths of the JS this module ports: `src/systems/roleplayRealism/rrRidingHost.js`.
@@ -21,8 +21,8 @@ pub const CHARGE_KNOCKBACK: f64 = 100.0;
 pub const CHARGE_FATIGUE_MULTIPLIER: f64 = 15.0;
 /// `RR_TRAMPLE_REACH`.
 pub const RR_TRAMPLE_REACH: f64 = 0.9;
-// shortcut: private copy of statMods.js:FATIGUE_LOSS.Default and FATIGUE_DRAIN_SCALE, riding.js:RIDING_VOLUME_SCALE,
-// soundClips.js:SOUND.Breton*Pain3 and court.js:CRIMES.Assault, dedupe at merge.
+// shortcut: private copy of src/systems/statMods.js:FATIGUE_LOSS.Default and FATIGUE_DRAIN_SCALE, src/systems/riding.js:RIDING_VOLUME_SCALE,
+// src/systems/soundClips.js:SOUND.Breton*Pain3 and src/systems/court.js:CRIMES.Assault, dedupe at merge.
 const FATIGUE_LOSS_DEFAULT: f64 = 11.0;
 const FATIGUE_DRAIN_SCALE: f64 = 0.75;
 /// `RIDING_VOLUME_SCALE`.

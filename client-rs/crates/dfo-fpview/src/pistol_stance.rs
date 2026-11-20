@@ -58,7 +58,7 @@ fn apply(m: &M3, v: V3) -> V3 {
 fn transpose(m: &M3) -> M3 {
     [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]
 }
-/// mwNifMesh.js mat33Mul: f64 products stored in a Float32Array.
+/// src/formats/morrowind/mwNifMesh.js mat33Mul: f64 products stored in a Float32Array.
 fn mul(a: &M3, b: &M3) -> M3 {
     let mut o = [0.0; 9];
     for r in 0..3 {

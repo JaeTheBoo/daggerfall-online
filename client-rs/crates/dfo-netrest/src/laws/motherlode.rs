@@ -1,4 +1,4 @@
-//! `motherlodeLaw.js`: the day's three Motherlodes - where (picked from confirmed ground), when, what ore - and a
+//! `src/net/motherlodeLaw.js`: the day's three Motherlodes - where (picked from confirmed ground), when, what ore - and a
 //! strike's yield and its Watch receipt's window. A pure roll every reader makes alike.
 //!
 //! Full paths of the JS this module ports: `src/net/motherlodeLaw.js`.
@@ -9,57 +9,57 @@ use super::province::{climate, province_ores};
 use super::util::kingdom_of;
 use crate::js::{is_safe_integer, jsmath};
 
-/// `motherlodeLaw.js` MOTHERLODE_SALT.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_SALT.
 pub const MOTHERLODE_SALT: f64 = 0x6d1d as f64;
-/// `motherlodeLaw.js` MOTHERLODES_A_DAY.
+/// `src/net/motherlodeLaw.js` MOTHERLODES_A_DAY.
 pub const MOTHERLODES_A_DAY: usize = 3;
-/// `motherlodeLaw.js` MOTHERLODE_STRIKERS.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_STRIKERS.
 pub const MOTHERLODE_STRIKERS: f64 = 20.0;
-/// `motherlodeLaw.js` MOTHERLODE_SILVER: `marksLaw.js` MARKS_FAUCETS.motherlode.amount.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_SILVER: `src/net/marksLaw.js` MARKS_FAUCETS.motherlode.amount.
 pub const MOTHERLODE_SILVER: f64 = 10.0;
-/// `motherlodeLaw.js` MOTHERLODE_TIER.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_TIER.
 pub const MOTHERLODE_TIER: f64 = 6.0;
-/// `motherlodeLaw.js` MOTHERLODE_RANK.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_RANK.
 pub const MOTHERLODE_RANK: f64 = 25.0;
-/// `motherlodeLaw.js` MOTHERLODE_THIRD_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_THIRD_S.
 pub const MOTHERLODE_THIRD_S: f64 = 8.0 * 3600.0;
-/// `motherlodeLaw.js` MOTHERLODE_RISE_SPREAD_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_RISE_SPREAD_S.
 pub const MOTHERLODE_RISE_SPREAD_S: f64 = 6.0 * 3600.0;
-/// `motherlodeLaw.js` MOTHERLODE_OPEN_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_OPEN_S.
 pub const MOTHERLODE_OPEN_S: f64 = 2.0 * 3600.0;
-/// `motherlodeLaw.js` MOTHERLODE_WARN_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_WARN_S.
 pub const MOTHERLODE_WARN_S: f64 = 600.0;
-/// `motherlodeLaw.js` MOTHERLODE_SENSE_WARN_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_SENSE_WARN_S.
 pub const MOTHERLODE_SENSE_WARN_S: f64 = 1800.0;
-/// `motherlodeLaw.js` MOTHERLODE_WATCH_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_WATCH_S.
 pub const MOTHERLODE_WATCH_S: f64 = 600.0;
-/// `motherlodeLaw.js` MOTHERLODE_WATCH_AHEAD_S.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_WATCH_AHEAD_S.
 pub const MOTHERLODE_WATCH_AHEAD_S: f64 = 30.0;
-/// `motherlodeLaw.js` MOTHERLODE_ORES.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_ORES.
 pub const MOTHERLODE_ORES: [&str; 3] = ["ore:adamantium", "ore:ebony", "ore:orichalcum"];
-/// `motherlodeLaw.js` MOTHERLODE_CLIMATES: the mountains' and the deserts'.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_CLIMATES: the mountains' and the deserts'.
 pub const MOTHERLODE_CLIMATES: [f64; 4] =
     [climate::MOUNTAIN, climate::MOUNTAIN_WOODS, climate::DESERT, climate::DESERT2];
-/// `motherlodeLaw.js` MOTHERLODE_YIELD.
+/// `src/net/motherlodeLaw.js` MOTHERLODE_YIELD.
 pub const MOTHERLODE_YIELD: [f64; 2] = [4.0, 6.0];
-/// `nodeLaw.js` VEIN_TABLES' climates: the ones that hold veins.
+/// `src/net/nodeLaw.js` VEIN_TABLES' climates: the ones that hold veins.
 pub const VEIN_CLIMATES: [f64; 9] = [224.0, 225.0, 226.0, 227.0, 228.0, 229.0, 230.0, 231.0, 232.0];
-/// `wire.js` WORLD_PIXEL_BOUND.
+/// `src/net/wire.js` WORLD_PIXEL_BOUND.
 pub const WORLD_PIXEL_BOUND: f64 = 8192.0;
-/// `watchReceipt.js` WATCH_VEIL_BOX: x0, x1, y0, y1 - past the Veil, where no Watch vouches.
+/// `src/net/watchReceipt.js` WATCH_VEIL_BOX: x0, x1, y0, y1 - past the Veil, where no Watch vouches.
 pub const WATCH_VEIL_BOX: [f64; 4] = [64.0, 8128.0, -7680.0, -2688.0];
 
-/// `motherlodeLaw.js` `motherlodeWatchOk(i, at)`: a Watch receipt issued at `i` stands for a strike ended at `at`.
+/// `src/net/motherlodeLaw.js` `motherlodeWatchOk(i, at)`: a Watch receipt issued at `i` stands for a strike ended at `at`.
 pub fn motherlode_watch_ok(i: f64, at: f64) -> bool {
     is_safe_integer(i) && i >= at - MOTHERLODE_WATCH_S && i <= at + MOTHERLODE_WATCH_AHEAD_S
 }
 
-/// `motherlodeLaw.js` `motherlodeKey(day, k)`.
+/// `src/net/motherlodeLaw.js` `motherlodeKey(day, k)`.
 pub fn motherlode_key(day: f64, k: f64) -> String {
     format!("mlode:{}:{}", crate::js::num_str(day), crate::js::num_str(k))
 }
 
-/// `motherlodeLaw.js` `parseMotherlodeKey(key)`: `(day, k)` in its one spelling, or None.
+/// `src/net/motherlodeLaw.js` `parseMotherlodeKey(key)`: `(day, k)` in its one spelling, or None.
 pub fn parse_motherlode_key(key: &str) -> Option<(f64, f64)> {
     let rest = key.strip_prefix("mlode:")?;
     let (d, k) = rest.split_once(':')?;
@@ -75,7 +75,7 @@ fn unit(day: f64, k: f64, j: f64) -> f64 {
     f64::from(gate_hash(&[MOTHERLODE_SALT, day, k, j])) / 4_294_967_296.0
 }
 
-/// `motherlodeLaw.js` `motherlodeTimes(day, k)`: when the day's `k`th rises and goes, epoch seconds.
+/// `src/net/motherlodeLaw.js` `motherlodeTimes(day, k)`: when the day's `k`th rises and goes, epoch seconds.
 pub fn motherlode_times(day: f64, k: f64) -> (f64, f64) {
     let opens = day * 86400.0
         + k * MOTHERLODE_THIRD_S
@@ -83,7 +83,7 @@ pub fn motherlode_times(day: f64, k: f64) -> (f64, f64) {
     (opens, opens + MOTHERLODE_OPEN_S)
 }
 
-/// `nodeLaw.js` `regionSignature(region)?.ore`: a crown's or a Free Land's signature ore, or a province's own.
+/// `src/net/nodeLaw.js` `regionSignature(region)?.ore`: a crown's or a Free Land's signature ore, or a province's own.
 pub fn region_signature_ore(region: f64) -> Option<&'static str> {
     match kingdom_of(region) {
         Some("daggerfall") => return Some("ore:moonstone"),
@@ -100,7 +100,7 @@ pub fn region_signature_ore(region: f64) -> Option<&'static str> {
     province_ores(region).first().copied()
 }
 
-/// `motherlodeLaw.js` `motherlodeOre(day, k, region)`: the region's signature where it is a tier-6 ore, else the day's
+/// `src/net/motherlodeLaw.js` `motherlodeOre(day, k, region)`: the region's signature where it is a tier-6 ore, else the day's
 /// roll.
 pub fn motherlode_ore(day: f64, k: f64, region: Option<f64>) -> &'static str {
     if let Some(sig) = region.and_then(region_signature_ore).filter(|s| MOTHERLODE_ORES.contains(s)) {
@@ -110,12 +110,12 @@ pub fn motherlode_ore(day: f64, k: f64, region: Option<f64>) -> &'static str {
     MOTHERLODE_ORES[if i >= 0.0 { i as usize } else { 0 }]
 }
 
-/// `motherlodeLaw.js` `motherlodeGround(climate)`: a climate that holds veins.
+/// `src/net/motherlodeLaw.js` `motherlodeGround(climate)`: a climate that holds veins.
 pub fn motherlode_ground(climate: f64) -> bool {
     VEIN_CLIMATES.contains(&climate)
 }
 
-/// `watchReceipt.js` `watchPixelOk(x, y)`: a pixel a Watch receipt can name - on the world's grid, not past the Veil.
+/// `src/net/watchReceipt.js` `watchPixelOk(x, y)`: a pixel a Watch receipt can name - on the world's grid, not past the Veil.
 pub fn watch_pixel_ok(x: f64, y: f64) -> bool {
     let [x0, x1, y0, y1] = WATCH_VEIL_BOX;
     is_safe_integer(x)
@@ -155,7 +155,7 @@ pub struct Site {
     pub closes_at: f64,
 }
 
-/// `motherlodeLaw.js` `motherlodeSites(day, candidates)`: three distinct pixels by the day's hash, the mountains' and
+/// `src/net/motherlodeLaw.js` `motherlodeSites(day, candidates)`: three distinct pixels by the day's hash, the mountains' and
 /// the deserts' first where there are three.
 pub fn motherlode_sites(day: f64, candidates: &[Candidate]) -> Vec<Site> {
     let mut all: Vec<Candidate> =
@@ -190,12 +190,12 @@ pub fn motherlode_sites(day: f64, candidates: &[Candidate]) -> Vec<Site> {
     out
 }
 
-/// `motherlodeLaw.js` `motherlodeOpen(lode, nowS)`: risen and not yet gone.
+/// `src/net/motherlodeLaw.js` `motherlodeOpen(lode, nowS)`: risen and not yet gone.
 pub fn motherlode_open(lode: Option<&Site>, now_s: f64) -> bool {
     lode.is_some_and(|l| now_s >= l.opens_at && now_s < l.closes_at)
 }
 
-/// `motherlodeLaw.js` `motherlodeYield(roll, clean)`: 4 to 6, half again (floored) for a clean act.
+/// `src/net/motherlodeLaw.js` `motherlodeYield(roll, clean)`: 4 to 6, half again (floored) for a clean act.
 pub fn motherlode_yield(roll: f64, clean: bool) -> f64 {
     let span = MOTHERLODE_YIELD[1] - MOTHERLODE_YIELD[0];
     let base = MOTHERLODE_YIELD[0] + jsmath::max(0.0, jsmath::min(span, jsmath::floor(roll)));
@@ -206,7 +206,7 @@ pub fn motherlode_yield(roll: f64, clean: bool) -> f64 {
     }
 }
 
-/// `motherlodeLaw.js` `motherlodeWarnS(sense)`.
+/// `src/net/motherlodeLaw.js` `motherlodeWarnS(sense)`.
 pub fn motherlode_warn_s(sense: bool) -> f64 {
     if sense {
         MOTHERLODE_SENSE_WARN_S

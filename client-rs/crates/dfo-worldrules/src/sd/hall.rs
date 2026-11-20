@@ -1,6 +1,6 @@
-//! world/superDungeon/sdHall.js's rules: whether a point stands before an Ending-stone's face, the stones' handles' and
+//! src/world/superDungeon/sdHall.js's rules: whether a point stands before an Ending-stone's face, the stones' handles' and
 //! the plaques' press boxes (the dungeon's frame), and the floors the Concord adds to the edge's. And
-//! sdOrreryModel.js's `SD_ORRERY_MODE_B`.
+//! src/world/superDungeon/sdOrreryModel.js's `SD_ORRERY_MODE_B`.
 //!
 //! Left out: the hall's meshes and frames (dfo-scene's `sd::hall`), and the orrery's ring poses (`ringPoseInto`,
 //! dfo-scene's `sd::orrery::ring_pose`).
@@ -9,7 +9,7 @@ use dfo_motor::jsmath;
 
 use super::steps::Floor;
 
-/// net/superDungeon/sdBrain.js: the realm's origin in the dungeon's frame, the Orrery's centre and radius, and the
+/// src/net/superDungeon/sdBrain.js: the realm's origin in the dungeon's frame, the Orrery's centre and radius, and the
 /// stones' ring.
 pub const SD_REALM_ORIGIN: [f64; 3] = [25.6, 0.0, 25.6];
 pub const SD_ORRERY: (f64, f64, f64) = (0.0, 42.0, 18.0);
@@ -42,7 +42,7 @@ pub const SD_HALL_FLOORS: [Floor; 2] = [
     Floor::Band { x: SD_BRIDGE_X, z0: SD_BRIDGE_Z0, z1: SD_BRIDGE_Z1, half_w: SD_BRIDGE_HALF_W },
     Floor::Disc { x: SD_FIRST_STEP.0, z: SD_FIRST_STEP.1, r: SD_FIRST_STEP.2 },
 ];
-/// sdOrreryModel.js: whether the rings follow their stones (mode B) - false, mode A ships.
+/// src/world/superDungeon/sdOrreryModel.js: whether the rings follow their stones (mode B) - false, mode A ships.
 pub const SD_ORRERY_MODE_B: bool = false;
 
 /// An activation box, the dungeon's frame.
@@ -62,7 +62,7 @@ fn mul(a: V3, k: f64) -> V3 {
 fn deg(d: f64) -> f64 {
     (d * std::f64::consts::PI) / 180.0
 }
-/// net/superDungeon/sdBrain.js `realmToDungeon`.
+/// src/net/superDungeon/sdBrain.js `realmToDungeon`.
 fn realm_to_dungeon(p: V3) -> V3 {
     [SD_REALM_ORIGIN[0] + p[0], SD_REALM_ORIGIN[1] + p[1], SD_REALM_ORIGIN[2] + p[2]]
 }

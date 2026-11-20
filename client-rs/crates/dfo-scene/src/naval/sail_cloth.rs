@@ -5,7 +5,7 @@
 /// The patterns, in the designer's order (a pattern's place is its number on the wire).
 pub const SAIL_PATTERNS: [&str; 8] =
     ["plain", "stripes", "bands", "quartered", "chevron", "cross", "border", "saltire"];
-/// The last paint a second colour may be (shipLivery.js PAINT_MAX).
+/// The last paint a second colour may be (src/systems/naval/shipLivery.js PAINT_MAX).
 pub const SAIL_SECOND_MAX: i64 = 14;
 /// The emblem's width, of the sail's.
 pub const SAIL_EMBLEM_FRACTION: f64 = 0.46;

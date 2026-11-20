@@ -1,7 +1,7 @@
 //! The sea's word between the players of a cell (`src/systems/naval/navalWire.js`): the `nv` key of a player's foes
 //! frame, and the directed `hit` frame's `nv`.
 //!
-//! The client decides here today: the ships in `s` are stood by one client of the group (`navalHost.js`), which
+//! The client decides here today: the ships in `s` are stood by one client of the group (`src/scenes/naval/navalHost.js`), which
 //! sails them, fights them and lands every blow on them; [`claim_beats`] is how two clients settle who stands one.
 //! The relay reads nothing inside a foes frame. This port keeps the wire as it is today.
 
@@ -39,10 +39,10 @@ pub const SIDE_CODES: [&str; 4] = ["starboard", "port", "bow", "stern"];
 pub const MODE_CODES: [&str; 8] = ["cruise", "engage", "board", "flee", "answer", "struck", "prize", "boarded"];
 const U32: f64 = 4294967295.0;
 
-/// Of two players saying the same ship, whether the first holds her (`navalHost.js` `claimBeats`): the greater
+/// Of two players saying the same ship, whether the first holds her (`src/scenes/naval/navalHost.js` `claimBeats`): the greater
 /// handover count, on a tie the lower id as a string.
 ///
-/// The client decides (`navalHost.js` claimBeats): any page may say `gen` 255 and take every ship near it. To own
+/// The client decides (`src/scenes/naval/navalHost.js` claimBeats): any page may say `gen` 255 and take every ship near it. To own
 /// it the relay or game server would keep each ship's stander and count, and refuse a handover that is not due.
 pub fn claim_beats(gen: f64, id: &str, other_gen: f64, other_id: &str) -> bool {
     gen > other_gen || (gen == other_gen && crate::js::js_str_lt(id, other_id))
@@ -950,9 +950,9 @@ pub fn valid_naval_hit(data: &Value) -> Option<Hit> {
     })
 }
 
-/// Past this share of NAVAL_SHARE_RADIUS a launcher keeps launching (`navalHost.js` SHARE_HYSTERESIS).
+/// Past this share of NAVAL_SHARE_RADIUS a launcher keeps launching (`src/scenes/naval/navalHost.js` SHARE_HYSTERESIS).
 pub const SHARE_HYSTERESIS: f64 = 1.25;
-/// The players within twice this of a harbour stand its moored ships between them (`navalHost.js` HARBOUR_STAND).
+/// The players within twice this of a harbour stand its moored ships between them (`src/scenes/naval/navalHost.js` HARBOUR_STAND).
 pub const HARBOUR_STAND: f64 = 1200.0;
 
 /// A peer this client can place: their id and their feet (x, y, z).
@@ -962,10 +962,10 @@ pub struct PeerFeet {
     pub feet: [f64; 3],
 }
 
-/// Whether this client rolls for the group it stands in (`campEncounters.js` amGroupRollOwner): greedy by id, the
+/// Whether this client rolls for the group it stands in (`src/systems/campEncounters.js` amGroupRollOwner): greedy by id, the
 /// lowest rolls and each next id rolls unless a roller already chosen stands within `radius` of it.
 ///
-/// The client decides (`navalHost.js` launchesTraffic and the harbour's ships): the
+/// The client decides (`src/scenes/naval/navalHost.js` launchesTraffic and the harbour's ships): the
 /// sea's ships are launched and stood by the client this elects. To own it the game server would launch the ships of a
 /// sea its players share and say them, as it does the land's foes.
 pub fn am_group_roll_owner(my_id: Option<&str>, my_feet: Option<[f64; 3]>, peers: &[PeerFeet], radius: f64) -> bool {

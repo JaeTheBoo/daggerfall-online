@@ -1,5 +1,5 @@
-//! The staff's in-game tools, as the JS client has them (src/net/staff*.js, moderation.js, reportLaw.js,
-//! privateReport.js, restartSoon.js, systems/staffGlow.js, staffBossPilot.js). The client parses, shows and asks;
+//! The staff's in-game tools, as the JS client has them (src/net/staff*.js, src/net/moderation.js, src/net/reportLaw.js,
+//! src/net/privateReport.js, src/net/restartSoon.js, src/systems/staffGlow.js, src/systems/staffBossPilot.js). The client parses, shows and asks;
 //! the relay and the account service decide who may. Role checks are ported as the JS has them, never widened.
 
 pub mod boss_pilot;

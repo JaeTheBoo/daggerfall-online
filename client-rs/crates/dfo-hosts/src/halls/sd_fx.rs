@@ -1,5 +1,5 @@
-//! scenes/superDungeon/sdFx.js: the Hour's blows seen. Its landings, turns and fall as bursts of sparks (drawn by the
-//! gate's spark pass, render/gate/gateFx.js), the camera shaken by how near a landing fell, and the floor lit. Also the
+//! src/scenes/superDungeon/sdFx.js: the Hour's blows seen. Its landings, turns and fall as bursts of sparks (drawn by the
+//! gate's spark pass, src/render/gate/gateFx.js), the camera shaken by how near a landing fell, and the floor lit. Also the
 //! rewind where the Hour casts a player back from the Steps' void, and the way back's exhale as one arrives.
 //!
 //! Read off the fight each frame; a fight first seen is taken as it stands (the voice's law). The blows' shapes are
@@ -61,12 +61,12 @@ pub const REWIND_GAP: f64 = 500.0;
 /// The exhale's place: m before the way back's face, m up its ring.
 pub const EXHALE_AHEAD: f64 = 0.8;
 pub const EXHALE_UP: f64 = 2.2;
-/// sdRealm.js SD_WAY_BACK_Z and sdSteps.js SD_VOID_Y.
+/// src/world/superDungeon/sdRealm.js SD_WAY_BACK_Z and sdSteps.js SD_VOID_Y.
 pub const SD_WAY_BACK_Z: f64 = -5.0;
 pub const SD_VOID_Y: f64 = -30.0;
-/// sdRemnant.js SD_REM_SINK_MS: how long the Remnant takes to sink after its fall (ms).
+/// src/scenes/superDungeon/sdRemnant.js SD_REM_SINK_MS: how long the Remnant takes to sink after its fall (ms).
 pub const SD_REM_SINK_MS: f64 = 4000.0;
-/// gateFx.js: a burst's span, the most standing, a landing's light's span (ms).
+/// src/render/gate/gateFx.js: a burst's span, the most standing, a landing's light's span (ms).
 pub const FX_BURST_MS: f64 = 1100.0;
 pub const FX_BURSTS_MAX: usize = 16;
 pub const FX_LIGHT_MS: f64 = 450.0;
@@ -122,7 +122,7 @@ pub const RING_DUST_N: usize = 6;
 pub const RING_DUST_AFTER: f64 = 400.0;
 /// The Hour-Hand's flash stands this far before its body's chest.
 pub const SD_HAND_FLASH_OUT: f64 = 1.2;
-/// sdSpoils.js SD_PILLAR_CLEAR_M: how far clear of a pillar's square a place on the arena's floor is put (m).
+/// src/scenes/superDungeon/sdSpoils.js SD_PILLAR_CLEAR_M: how far clear of a pillar's square a place on the arena's floor is put (m).
 pub const SD_PILLAR_CLEAR_M: f64 = 1.2;
 
 /// The arena's floor (the dungeon's y) and its edge (x, z, radius).
@@ -134,7 +134,7 @@ pub fn fx_edge() -> [f64; 3] {
     [c[0], c[2], SD_ARENA.r]
 }
 
-/// sdSpoils.js clearOfPillars: a place on the arena's floor put out of any pillar's square the shortest way.
+/// src/scenes/superDungeon/sdSpoils.js clearOfPillars: a place on the arena's floor put out of any pillar's square the shortest way.
 pub fn clear_of_pillars(mut x: f64, mut z: f64, margin: f64) -> [f64; 2] {
     let half = SD_PILLAR_W / 2.0 + margin;
     for [px, pz] in sd_pillars() {
@@ -670,7 +670,7 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    /// A scripted fight pinned from a Node run of sdFx.js (testdata/sd_fx.mjs): each frame's standing bursts, lights
+    /// A scripted fight pinned from a Node run of src/scenes/superDungeon/sdFx.js (testdata/sd_fx.mjs): each frame's standing bursts, lights
     /// and shakes.
     #[test]
     fn matches_the_js() {

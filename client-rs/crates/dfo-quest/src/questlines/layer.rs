@@ -1,4 +1,4 @@
-//! The layer (`qlLayer.js`) and the line runner (`qlLineRunner.js`), kept on the machine
+//! The layer (`src/systems/questlines/qlLayer.js`) and the line runner (`src/systems/questlines/qlLineRunner.js`), kept on the machine
 //! ([`crate::Machine::questlines`]). The machine calls it where the JS deps do: a quest's stamp at its start, its
 //! reward at GivePc's moment, its outcome at its `end quest`. The host calls [`crate::Machine::questlines_look`] after
 //! each tick, as the bridge calls `look`, and answers the service's claims with
@@ -966,7 +966,7 @@ impl Machine {
             .max(1);
         layer.generation = self.questlines.as_ref().map_or(0, |l| l.generation) + 1;
         self.restore_lines(&mut layer, data.get("lines").unwrap_or(&Value::Null), world);
-        // After the lines: a quest they drop takes its gold with it (qlLayer.js restore order).
+        // After the lines: a quest they drop takes its gold with it (src/systems/questlines/qlLayer.js restore order).
         for (k, g) in data.get("gold").and_then(Value::as_object).into_iter().flatten() {
             let Ok(uid) = k.parse::<u64>() else { continue };
             let base = safe_int(g.get("base")).filter(|&b| b >= 0);

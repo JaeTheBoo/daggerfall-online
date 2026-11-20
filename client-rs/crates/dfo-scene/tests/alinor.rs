@@ -1,4 +1,4 @@
-//! Alinor's landmarks (dfo_scene::makers::alinor) against capitalAlinor.js (conformance/assets/alinor.mjs): each
+//! Alinor's landmarks (dfo_scene::makers::alinor) against src/world/capitalAlinor.js (conformance/assets/alinor.mjs): each
 //! model as the model door serves it, buffer for buffer, and its measures' helpers. Skips without the fixture.
 
 mod sdcommon;

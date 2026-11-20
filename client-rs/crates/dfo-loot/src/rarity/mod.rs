@@ -371,7 +371,7 @@ pub const PROC_PER_MILLE: PerTier = PerTier { magic: 200.0, rare: 350.0, legenda
 pub const EXALTED_PER_MILLE: f64 = 100.0;
 pub const CURSE_IN: f64 = 12.0;
 
-/// `TECHNIQUE_PER_MILLE` (combat/technique/techniqueRoster.js).
+/// `TECHNIQUE_PER_MILLE` (src/combat/technique/techniqueRoster.js).
 pub fn technique_per_mille() -> PerTier {
     let get = |t: &str| {
         dfo_combat::technique::roster::TECHNIQUE_PER_MILLE.iter().find(|(k, _)| *k == t).map_or(0.0, |(_, v)| *v)

@@ -1,4 +1,4 @@
-//! The welcome gifts (`net/realm/giftBook.js`): what the page reads of them, their kind, group, templates and the
+//! The welcome gifts (`src/net/realm/giftBook.js`): what the page reads of them, their kind, group, templates and the
 //! save marks that say each was given.
 
 /// `GIFT_KIND`.

@@ -1,5 +1,5 @@
-//! The questlines window's words and rows: `opensWords` (`questlines/qlLines.js`) and the runner's `rows` and
-//! `waitingWords` (`questlines/qlLineRunner.js`).
+//! The questlines window's words and rows: `opensWords` (`src/systems/questlines/qlLines.js`) and the runner's `rows` and
+//! `waitingWords` (`src/systems/questlines/qlLineRunner.js`).
 //!
 //! dfo-quest's layer keeps the lines' records and claims; this reads them as the window does. A line's title, lead,
 //! giver and step titles are English here, as dfo-quest keeps them (the host translates them by key). The quests a
@@ -15,7 +15,7 @@ use dfo_quest::questlines::lines::{
 use serde::Serialize;
 use serde_json::Value;
 
-/// `REVENANT_MIN_RENOWN` (revenant/revenant.js): the Renown a revenant comes at.
+/// `REVENANT_MIN_RENOWN` (src/systems/revenant/revenant.js): the Renown a revenant comes at.
 pub const REVENANT_MIN_RENOWN: i64 = 10;
 
 /// A step's need, in words (`NEED_WORDS`).

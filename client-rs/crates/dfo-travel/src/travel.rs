@@ -434,7 +434,7 @@ impl JourneyAsk {
     }
 }
 
-/// Does a journey ask, with the act id `i` the acts layer adds, pass the home's shape check (actKinds.js `journey`)?
+/// Does a journey ask, with the act id `i` the acts layer adds, pass the home's shape check (src/net/realm/actKinds.js `journey`)?
 pub fn journey_ask_ok(a: &Value) -> bool {
     let id = a
         .get("i")

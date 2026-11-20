@@ -137,7 +137,7 @@ pub fn nearest_safe_place(
     best
 }
 
-/// `sdRealm.js` SD_REALM_TEXT.died: the Shattered Hour's own waking.
+/// `src/world/superDungeon/sdRealm.js` SD_REALM_TEXT.died: the Shattered Hour's own waking.
 pub const SD_REALM_DIED: &str = "The Shattered Hour casts you out. You wake before the Abyss Dungeon's door.";
 
 fn flavor(kind: &str) -> &'static [&'static str] {

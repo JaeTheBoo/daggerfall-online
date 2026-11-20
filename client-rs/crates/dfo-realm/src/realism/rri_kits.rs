@@ -3,7 +3,7 @@
 //! draws from `rolls` only for its own choices. The JS interleaves the mint's own draws (createWeapon's, a worn item's
 //! condition, a random potion's): a caller that must follow the JS's stream mints each order as it comes.
 //!
-//! CLIENT-DECIDES: a new character's kit and gold are rolled on the page (`assignSkillItems` rriKits.js:154,
+//! CLIENT-DECIDES: a new character's kit and gold are rolled on the page (`assignSkillItems` src/systems/roleplayRealismItems/rriKits.js:154,
 //! `assignSkillEquipment` :290 - the `Range(5, Luck)` gold, :320); a bandage's heal is applied here (`useBandage`
 //! :370). The server would mint the start kit and judge a bandage's use.
 
@@ -64,8 +64,8 @@ pub mod kit {
     pub const WOMENS_SHORT_SHIRT_CLOSED: i64 = 206;
 }
 
-// shortcut: private copy of characters/weapons.js:WEAPONS and WEAPON_MATERIALS, armorMaterials.js:ARMOR_MATERIAL,
-// specialAdvantages.js:MATERIAL_BITS and the bandage's template, dedupe at merge.
+// shortcut: private copy of src/characters/weapons.js:WEAPONS and WEAPON_MATERIALS, src/systems/armorMaterials.js:ARMOR_MATERIAL,
+// src/systems/specialAdvantages.js:MATERIAL_BITS and the bandage's template, dedupe at merge.
 mod w {
     /// One of the table above, as the JS names it.
     pub const DAGGER: i64 = 113;
@@ -246,8 +246,8 @@ pub fn assign_skill_items(
 
 /// `assignSkillEquipment(entity, { rolls, torchesFromItems })`' own orders, in the JS's order: each primary then major
 /// skill's items, the shirt and pants (put on), the spellbook, `Range(5, Luck)` gold, an iron dagger, six torches and
-/// four candles. The questions' dagger's wear and the survival provisions are other modules' (conditionRepair.js,
-/// startingGear.js).
+/// four candles. The questions' dagger's wear and the survival provisions are other modules' (src/systems/conditionRepair.js,
+/// src/systems/startingGear.js).
 pub fn assign_skill_equipment(
     career: &KitCareer,
     female: bool,
@@ -290,9 +290,9 @@ pub fn assign_skill_equipment(
     out
 }
 
-/// `LOOT_CONTAINER_TYPES.ShopShelves` (sceneCache.js).
+/// `LOOT_CONTAINER_TYPES.ShopShelves` (src/systems/sceneCache.js).
 pub const SHOP_SHELVES: f64 = 4.0;
-/// `BUILDING_TYPES.Alchemist` (buildingNames.js).
+/// `BUILDING_TYPES.Alchemist` (src/world/buildingNames.js).
 pub const ALCHEMIST: f64 = 0.0;
 
 /// A shelf item as the stocking reads it.

@@ -240,7 +240,7 @@ fn need(m: &Option<Model>) -> R<&Model> {
     m.as_ref().ok_or_else(|| "crunch: no delta model".to_string())
 }
 
-/// crunch.js unpackUnityCrunch: one mip level of a Unity crunch stream to DXT blocks.
+/// src/formats/crunch.js unpackUnityCrunch: one mip level of a Unity crunch stream to DXT blocks.
 pub fn unpack_unity_crunch(b: &[u8], level: usize) -> R<Unpacked> {
     let h = read_header(b)?;
     let is_dxt1 = h.format == FMT_DXT1;

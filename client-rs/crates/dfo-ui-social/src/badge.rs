@@ -6,7 +6,7 @@
 //! The tables were taken from the JS modules (`conformance/assets/social_b.mjs` checks them against it). Departures:
 //! the DOM faces' SVG glyph shapes, flame and metal plates and CSS paints are not drawn; the classic face's stand-ins
 //! (a mark per glyph, a gradient a letter at a time) are what this crate draws. A seat or chapter title's words come
-//! worded off its claim by the caller (`townSeatLaw.js` / `npcChapterLaw.js` stay with the society crate).
+//! worded off its claim by the caller (`src/net/townSeatLaw.js` / `src/net/npcChapterLaw.js` stay with the society crate).
 
 use dfo_ui::text::{draw_text, measure_text, Font};
 use dfo_ui::Quads;

@@ -1,7 +1,7 @@
 //! The boat's lane while the player stands in its cabin (`src/net/sailingCabinLink.js`): a second relay session holds
 //! the exterior cell's room so the boat stays seen, standing at the cabin's pose, and says the boat's full record only
 //! while someone is in that cell to see it (at once to a new joiner, else once a second). The sessions themselves
-//! (dfo-net's relay), the halo's rooms (wire.js cellHaloFor) and the foes' sweep are the host's; this is the lane's
+//! (dfo-net's relay), the halo's rooms (src/net/wire.js cellHaloFor) and the foes' sweep are the host's; this is the lane's
 //! decisions, tick by tick.
 
 use serde_json::{json, Value};

@@ -5,9 +5,9 @@ use dfo_sheet::js::{number_to_string, round, to_int32};
 
 /// DFU's Gauntlets template: the one piece a bare-handed fighter's technique rides.
 pub const GAUNTLETS_TEMPLATE: i64 = 103;
-/// The Dwarven Thunderlock's template (characters/thunderlockIds.js).
+/// The Dwarven Thunderlock's template (src/characters/thunderlockIds.js).
 pub const THUNDERLOCK_TEMPLATE: i64 = 560;
-/// The Dwarven Pistolet's template (characters/thunderlockIds.js).
+/// The Dwarven Pistolet's template (src/characters/thunderlockIds.js).
 pub const PISTOLET_TEMPLATE: i64 = 562;
 /// The most a technique moves a body, in metres a second (what a refereed room believes).
 pub const TECHNIQUE_MAX_SPEED: f64 = 12.0;
@@ -56,7 +56,7 @@ impl Family {
     }
 }
 
-/// The skills a weapon swings with, by DFU's skill numbers (systems/skills.js SKILLS).
+/// The skills a weapon swings with, by DFU's skill numbers (src/systems/skills.js SKILLS).
 pub mod skill {
     pub const SHORT_BLADE: i64 = 28;
     pub const LONG_BLADE: i64 = 29;
@@ -67,7 +67,7 @@ pub mod skill {
 }
 
 /// What the family law reads of a piece: its item group (`"Weapons"`, `"Armor"`, ...), its template, and the skill
-/// it swings with (characters/weapons.js weaponSkillUsed, an RRI class's own included; None for none).
+/// it swings with (src/characters/weapons.js weaponSkillUsed, an RRI class's own included; None for none).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PieceRef<'a> {
     pub group: &'a str,

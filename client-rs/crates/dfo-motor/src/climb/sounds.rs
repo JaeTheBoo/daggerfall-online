@@ -5,7 +5,7 @@ use super::feel::{GRIP_LOW, REACH, SHIMMY_SPAN};
 use super::{ClimbEvent, ClimbFrame, EventType, HoldMode, MoveKind};
 use crate::jsmath::{floor, hypot3, max, min};
 
-/// The sounds, in climbSounds.js CLIMB_SFX's order, each with its clips.
+/// The sounds, in src/player/climb/climbSounds.js CLIMB_SFX's order, each with its clips.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Sound {
     Grab,
@@ -81,7 +81,7 @@ pub enum Play {
     Voice { clip: f64, vol: f64, pitch: f64 },
 }
 
-/// The climber's effort voice (hostCombat.js playerClimbStrain): `clip` and the pitch's lift.
+/// The climber's effort voice (src/scenes/hostCombat.js playerClimbStrain): `clip` and the pitch's lift.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Voice {
     pub clip: f64,
@@ -103,7 +103,7 @@ pub trait SoundHost {
 /// A move's cue: `(t, sound, volume, pitch, strain chance)`.
 pub type Cue = (f64, Sound, f64, f64, f64);
 
-/// climbSounds.js climbClip: one of `sound`'s clips, never `prev` while it has another, and the pitch moved.
+/// src/player/climb/climbSounds.js climbClip: one of `sound`'s clips, never `prev` while it has another, and the pitch moved.
 pub fn climb_clip(sound: Sound, prev: Option<usize>, rand: &mut dyn FnMut() -> f64, pitch: f64) -> (usize, f64) {
     let keys = sound.clips();
     let n = keys.len() as f64;
@@ -114,7 +114,7 @@ pub fn climb_clip(sound: Sound, prev: Option<usize>, rand: &mut dyn FnMut() -> f
     (keys[i], pitch * (1.0 + PITCH_JITTER * (2.0 * rand() - 1.0)))
 }
 
-/// climbSounds.js moveCues: a move's cues, sorted by t. `from` the hold it came out of this frame.
+/// src/player/climb/climbSounds.js moveCues: a move's cues, sorted by t. `from` the hold it came out of this frame.
 pub fn move_cues(e: &ClimbEvent, from: Option<HoldMode>) -> Vec<Cue> {
     let split = match e.split {
         Some(s) if s.is_finite() => min(1.0, max(0.0, s)),
@@ -200,7 +200,7 @@ pub fn move_cues(e: &ClimbEvent, from: Option<HoldMode>) -> Vec<Cue> {
     cues
 }
 
-/// climbSounds.js ClimbSounds, less the clips' loading.
+/// src/player/climb/climbSounds.js ClimbSounds, less the clips' loading.
 #[derive(Clone, Debug)]
 pub struct ClimbSounds {
     pub t: f64,

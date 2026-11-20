@@ -1,4 +1,4 @@
-//! iliacCloth.js: Iliac Hand's picture on the cloth - where each holding and each side's cards lie for a viewer, and a
+//! src/world/iliacCloth.js: Iliac Hand's picture on the cloth - where each holding and each side's cards lie for a viewer, and a
 //! card's throw from its owner's edge to its place. The game's state (iliacView) comes in as plain data.
 
 use std::collections::{HashMap, HashSet};

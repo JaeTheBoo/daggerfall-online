@@ -1,4 +1,4 @@
-//! quest/clock.js's leftovers held to the JS (`conformance/rulesd/quest_clock.mjs`).
+//! src/systems/quest/clock.js's leftovers held to the JS (`conformance/rulesd/quest_clock.mjs`).
 
 mod common;
 mod netkit;

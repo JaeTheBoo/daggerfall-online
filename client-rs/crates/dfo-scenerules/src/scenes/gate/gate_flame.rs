@@ -12,7 +12,7 @@ use crate::js::{is_js_space, round, t, to_int32};
 /// `SUNDER_LATE_MS`: a moment is said while it is this fresh.
 pub const SUNDER_LATE_MS: f64 = 2000.0;
 
-/// gateBoss.js `halfName`: half `b`'s name for a boss named `name` (its last word, "Ruhn" for none) under aspect
+/// src/world/gate/gateBoss.js `halfName`: half `b`'s name for a boss named `name` (its last word, "Ruhn" for none) under aspect
 /// `aspect` - the Blade's, or the aspect's fire made flesh.
 pub fn half_name(b: usize, aspect: &str, name: &str) -> String {
     let boss = name.split(is_js_space).rfind(|w| !w.is_empty()).unwrap_or("Ruhn");

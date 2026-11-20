@@ -1,5 +1,5 @@
 //! The professions' work tab words (`src/ui/workTab.js`): where a seat's writ is delivered and how long a writ has
-//! left. `commissionPieceText` waits on a port of net/recipeLaw.js RECIPES (no crate holds the recipes' names yet).
+//! left. `commissionPieceText` waits on a port of src/net/recipeLaw.js RECIPES (no crate holds the recipes' names yet).
 
 use serde_json::json;
 

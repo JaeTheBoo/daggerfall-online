@@ -1,4 +1,4 @@
-//! campEncounters.js: the anchor, the window, the rolls and the groups, against the JS.
+//! src/systems/campEncounters.js: the anchor, the window, the rolls and the groups, against the JS.
 
 mod common;
 mod netkit;

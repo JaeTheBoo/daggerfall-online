@@ -1,4 +1,4 @@
-//! Holds `dfo_actors::enemy::attack` to enemyAttack.js and enemyCasting.js: replays conformance/actors/attack.mjs.
+//! Holds `dfo_actors::enemy::attack` to src/characters/enemy/enemyAttack.js and src/characters/enemy/enemyCasting.js: replays conformance/actors/attack.mjs.
 
 mod common;
 use common::*;

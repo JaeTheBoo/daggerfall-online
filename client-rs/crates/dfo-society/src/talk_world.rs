@@ -159,7 +159,7 @@ pub fn faction_race_key(race: i64) -> Option<&'static str> {
     })
 }
 
-/// NameGen's names (`nameHelper.js`).
+/// NameGen's names (`src/characters/nameHelper.js`).
 pub trait NameBank {
     /// `fullName(getNameBank(race), gender)`: a full name drawn from DFRandom's stream; `gender` 0 male, 1 female.
     fn full_name(&mut self, rng: &mut DfRandom, race: Option<&str>, gender: i64) -> String;

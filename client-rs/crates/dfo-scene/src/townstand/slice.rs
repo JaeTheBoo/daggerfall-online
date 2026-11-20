@@ -1,5 +1,5 @@
 //! The RMB Resource Pack's city-wall piece (53210): the middle of the player's own wall segment (445) cut out and moved
-//! onto the piece's line (townStandIns.js sliceModelX, cityWallFillModel).
+//! onto the piece's line (src/world/townStandIns.js sliceModelX, cityWallFillModel).
 
 use super::U;
 use crate::makers::js::hypot;

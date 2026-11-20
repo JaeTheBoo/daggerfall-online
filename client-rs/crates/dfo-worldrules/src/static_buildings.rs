@@ -1,8 +1,8 @@
-//! world/staticBuildings.js: which town building a ray's hit point falls in (DaggerfallStaticBuildings.HasHit), the
+//! src/world/staticBuildings.js: which town building a ray's hit point falls in (DaggerfallStaticBuildings.HasHit), the
 //! test behind clicking a building's door or face. Each building's box is its mesh's size, inflated by 1.01 and laid
 //! by the layout's matrix.
 
-/// The scene's metres per Daggerfall unit (meshReader.js GLOBAL_SCALE).
+/// The scene's metres per Daggerfall unit (src/world/meshReader.js GLOBAL_SCALE).
 pub const GLOBAL_SCALE: f64 = 0.025;
 
 /// A building's local box: its size and centre (the centre half its height up).

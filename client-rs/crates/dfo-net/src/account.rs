@@ -1,5 +1,5 @@
 //! The account client: `src/net/accountClient.js` `call` - the one door every account route goes through (its headers,
-//! the page's D1 bookmark, the session's pass, the busy gate of `busyLaw.js`, the answer's one shape) - and
+//! the page's D1 bookmark, the session's pass, the busy gate of `src/net/busyLaw.js`, the answer's one shape) - and
 //! `accountTokenMinter` (one token a connect, reused within the minute, stretched through an overload, a failure's
 //! cool, the sign-in line's wait). Both are pure here: [`AccountClient::ask`] says what to send and
 //! [`AccountClient::answered`] / [`AccountClient::failed`] read what came back; [`TokenMinter`] says when to mint and
@@ -19,12 +19,12 @@ pub const DEFAULT_ACCOUNT_SERVICE: &str = "https://daggerfall-accounts.mackcothr
 /// `PRIVATE_NO_SERVICE`: the service on a private run - none (`.invalid` never resolves), so every call fails as an
 /// unreachable service does and nothing of a private server reaches the realm.
 pub const PRIVATE_NO_SERVICE: &str = "https://private.invalid";
-/// `sessionPassLaw.js` SESSION_PASS_HEADER.
+/// `src/net/sessionPassLaw.js` SESSION_PASS_HEADER.
 pub const SESSION_PASS_HEADER: &str = "x-session-pass";
 /// The D1 bookmark's header.
 pub const BOOKMARK_HEADER: &str = "x-d1-bookmark";
 
-/// `busyLaw.js` BUSY_READS: the reads the busy gate holds back, by route and method.
+/// `src/net/busyLaw.js` BUSY_READS: the reads the busy gate holds back, by route and method.
 pub const BUSY_READS: &[(&str, &str)] = &[
     ("/v1/homes/town", "POST"),
     ("/v1/homes/yards/cells", "POST"),
@@ -84,11 +84,11 @@ pub const PASS_MOVES: &[&str] = &[
     "/v1/auth/discord/finish",
 ];
 
-/// `busyLaw.js` BUSY_BASE_MS.
+/// `src/net/busyLaw.js` BUSY_BASE_MS.
 pub const BUSY_BASE_MS: f64 = 5000.0;
-/// `busyLaw.js` BUSY_MAX_MS.
+/// `src/net/busyLaw.js` BUSY_MAX_MS.
 pub const BUSY_MAX_MS: f64 = 60_000.0;
-/// `busyLaw.js` BUSY_HOLD_MS: how long a held read waits before it is answered `server`.
+/// `src/net/busyLaw.js` BUSY_HOLD_MS: how long a held read waits before it is answered `server`.
 pub const BUSY_HOLD_MS: f64 = 250.0;
 /// `TOKEN_REUSE_MS`.
 pub const TOKEN_REUSE_MS: f64 = 60_000.0;
@@ -150,7 +150,7 @@ pub fn service_base(stored: Option<&str>) -> String {
     }
 }
 
-/// `serviceBase` with the page's run known: a private run (`privateServer.js` privateRunOn) reaches no service.
+/// `serviceBase` with the page's run known: a private run (`src/net/privateServer.js` privateRunOn) reaches no service.
 pub fn service_base_for(stored: Option<&str>, private_run: bool) -> String {
     if private_run {
         PRIVATE_NO_SERVICE.to_string()
@@ -160,7 +160,7 @@ pub fn service_base_for(stored: Option<&str>, private_run: bool) -> String {
 }
 
 /// `accountRefusalText`: the English sentence for a refusal word; a word the table has not met is the service's
-/// own trouble (`server`). `banned` is the table's own sentence: the one naming a heard ban's end is `safetyLaw.js`'s.
+/// own trouble (`server`). `banned` is the table's own sentence: the one naming a heard ban's end is `src/net/safety/safetyLaw.js`'s.
 pub fn account_refusal_text(error: &str) -> &'static str {
     let find = |w: &str| refusals::REFUSALS.iter().find(|(k, _)| *k == w).map(|(_, v)| *v);
     find(error).or_else(|| find("server")).unwrap_or_default()

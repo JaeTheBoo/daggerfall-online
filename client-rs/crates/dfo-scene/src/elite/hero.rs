@@ -1,7 +1,7 @@
 //! The Elite Gates' baked hero fragments: `src/world/eliteGates/egHeroFragModel.js` egHeroFragInto, egHeroFragModel
 //! and egHeroFragCollider. Each fragment's mesh half is a JSON bake in the repo (`src/assets/egfrags/*.mesh.json`,
 //! made from the repo's own FBX sources, not game data): its drawn buffers, its sub-meshes by dress record and its
-//! collider proxy. The registry's check against the law half (net/eliteGates/egHeroFrags.js) is the rules thread's.
+//! collider proxy. The registry's check against the law half (src/net/eliteGates/egHeroFrags.js) is the rules thread's.
 
 use std::path::Path;
 

@@ -10,10 +10,10 @@
 
 use serde_json::Value;
 
-/// potionRecipes.js `HEAL_SPELL_POINTS_KEY`.
+/// src/systems/potionRecipes.js `HEAL_SPELL_POINTS_KEY`.
 pub const HEAL_SPELL_POINTS_KEY: &str = "Heal-SpellPoints";
 
-/// effects.js `isHealHealth(e)`: type 10, sub-type 8.
+/// src/systems/effects.js `isHealHealth(e)`: type 10, sub-type 8.
 fn is_heal_health(e: &Value) -> bool {
     e.get("type").and_then(Value::as_f64) == Some(10.0) && e.get("subType").and_then(Value::as_f64) == Some(8.0)
 }

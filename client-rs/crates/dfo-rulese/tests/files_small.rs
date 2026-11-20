@@ -1,4 +1,4 @@
-//! killEffects.js ghostOf, heldOut.js, bookActs.js and cardPackAsk.js against the JS:
+//! src/systems/killEffects.js ghostOf, src/systems/item/heldOut.js, src/systems/spell/bookActs.js and src/systems/card/cardPackAsk.js against the JS:
 //! conformance/fixtures/rulese/files_small.json.
 
 mod common;

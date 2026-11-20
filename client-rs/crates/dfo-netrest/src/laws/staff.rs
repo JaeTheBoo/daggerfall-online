@@ -1,28 +1,28 @@
-//! The staff's panel words the page reads: `staffHook.js` `validTags` (the flags a staff panel shows over players),
-//! `staffMap.js` `regionOf`, and `staffChat.js`'s invite and fixed lines. Their sessions, windows and minters are the
+//! The staff's panel words the page reads: `src/net/staffHook.js` `validTags` (the flags a staff panel shows over players),
+//! `src/net/staffMap.js` `regionOf`, and `src/net/staffChat.js`'s invite and fixed lines. Their sessions, windows and minters are the
 //! host's glue.
 
 use serde_json::Value;
 
 use super::post::id_shape;
 
-/// `staffHook.js` TAGS_MAX.
+/// `src/net/staffHook.js` TAGS_MAX.
 pub const TAGS_MAX: usize = 200;
-/// `staffHook.js` TAG_WHY_MAX.
+/// `src/net/staffHook.js` TAG_WHY_MAX.
 pub const TAG_WHY_MAX: usize = 80;
-/// `staffHook.js` TAG_LEVELS, most first.
+/// `src/net/staffHook.js` TAG_LEVELS, most first.
 pub const TAG_LEVELS: [&str; 3] = ["high", "medium", "low"];
-/// `staffHook.js` NAMEPLATE_DISTS.
+/// `src/net/staffHook.js` NAMEPLATE_DISTS.
 pub const NAMEPLATE_DISTS: [f64; 4] = [50.0, 100.0, 200.0, 350.0];
-/// `staffHook.js` NAMEPLATE_DIST.
+/// `src/net/staffHook.js` NAMEPLATE_DIST.
 pub const NAMEPLATE_DIST: f64 = 100.0;
-/// `staffMap.js` STAFF_MAP_SEND_MS.
+/// `src/net/staffMap.js` STAFF_MAP_SEND_MS.
 pub const STAFF_MAP_SEND_MS: f64 = 1000.0;
-/// `staffChat.js` STAFF_POLL_MS.
+/// `src/net/staffChat.js` STAFF_POLL_MS.
 pub const STAFF_POLL_MS: f64 = 30_000.0;
-/// `staffChat.js` STAFF_TAB.
+/// `src/net/staffChat.js` STAFF_TAB.
 pub const STAFF_TAB: &str = "staff";
-/// `wire.js` CHAT_REGION_COUNT.
+/// `src/net/wire.js` CHAT_REGION_COUNT.
 pub const CHAT_REGION_COUNT: f64 = 71.0;
 
 /// A player's flag: `validTags`' rows.
@@ -53,7 +53,7 @@ fn rank(l: Option<&str>) -> usize {
     l.and_then(|l| TAG_LEVELS.iter().position(|x| *x == l)).unwrap_or(TAG_LEVELS.len())
 }
 
-/// `staffHook.js` `validTags(m)`: the panel's flags read, or None for an answer with no list.
+/// `src/net/staffHook.js` `validTags(m)`: the panel's flags read, or None for an answer with no list.
 pub fn valid_tags(m: &Value) -> Option<Tags> {
     let list = m["list"].as_array()?;
     let mut flags: Vec<(String, Tag)> = Vec::new();
@@ -83,12 +83,12 @@ pub fn valid_tags(m: &Value) -> Option<Tags> {
     Some(Tags { dist, esp: m["esp"] != false, lines: m["lines"] != false, flags })
 }
 
-/// `staffMap.js` `regionOf(r)`: a region index the politic map has (0..70), or None.
+/// `src/net/staffMap.js` `regionOf(r)`: a region index the politic map has (0..70), or None.
 pub fn region_of(r: &Value) -> Option<f64> {
     r.as_f64().filter(|x| crate::js::is_integer(*x) && *x >= 0.0 && *x < CHAT_REGION_COUNT)
 }
 
-/// `staffChat.js` `inviteOf(v)`: the service's invite where it is an https link on one line, at most 200 UTF-16 units.
+/// `src/net/staffChat.js` `inviteOf(v)`: the service's invite where it is an https link on one line, at most 200 UTF-16 units.
 pub fn invite_of(v: &Value) -> Option<&str> {
     v.as_str().filter(|s| {
         super::util::js_len(s) <= 200
@@ -96,23 +96,23 @@ pub fn invite_of(v: &Value) -> Option<&str> {
     })
 }
 
-/// `staffChat.js` frozenTitleText.
+/// `src/net/staffChat.js` frozenTitleText.
 pub const FROZEN_TITLE: &str = "Frozen by staff";
-/// `staffChat.js` frozenBodyText.
+/// `src/net/staffChat.js` frozenBodyText.
 pub const FROZEN_BODY: &str = "You can only look around. Talk to staff in the Staff tab of the chat.";
-/// `staffChat.js` frozenLiftedText.
+/// `src/net/staffChat.js` frozenLiftedText.
 pub const FROZEN_LIFTED: &str = "Staff lifted your freeze. You can move again.";
-/// `staffChat.js` frozenChatText.
+/// `src/net/staffChat.js` frozenChatText.
 pub const FROZEN_CHAT: &str = "While you are frozen you can only talk to staff, in the Staff tab.";
-/// `staffChat.js` staffNameText.
+/// `src/net/staffChat.js` staffNameText.
 pub const STAFF_NAME: &str = "Staff";
 
-/// `staffChat.js` `frozenReasonText(reason)`.
+/// `src/net/staffChat.js` `frozenReasonText(reason)`.
 pub fn frozen_reason_text(reason: Option<&str>) -> String {
     format!("Reason: {}", reason.unwrap_or(""))
 }
 
-/// `staffChat.js` `staffInviteText(url)`.
+/// `src/net/staffChat.js` `staffInviteText(url)`.
 pub fn staff_invite_text(url: &str) -> String {
     format!("Our Discord: {url}")
 }

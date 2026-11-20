@@ -1,8 +1,8 @@
-//! The loot window's filter bar (ui/storeFilter.js): the search and three menus (the pack's pages plus Materials, the
+//! The loot window's filter bar (src/ui/storeFilter.js): the search and three menus (the pack's pages plus Materials, the
 //! rarity tiers the list holds, the metals its armour and weapons are made of), each listing only what the list
 //! holds, with its count. Pure: the app says, per row, its page, whether it is a material, its tier and its metal.
 
-/// `STORE_FILTERS`: All, Materials, then the pack's nine pages (packPages.js `PACK_PAGES`), as (id, label).
+/// `STORE_FILTERS`: All, Materials, then the pack's nine pages (src/ui/packPages.js `PACK_PAGES`), as (id, label).
 pub const STORE_FILTERS: [(&str, &str); 11] = [
     ("all", "All"),
     ("materials", "Materials"),

@@ -1,6 +1,6 @@
 //! The signature spells' records: src/systems/signatureSpells.js (`signatureSpell`, `signatureOffers`).
 //!
-//! Each arcane path's signature spell is the spell maker's own record (spellMaker.js buildCustomSpell over the path's
+//! Each arcane path's signature spell is the spell maker's own record (src/systems/spell/spellMaker.js buildCustomSpell over the path's
 //! slots) with the path it belongs to. The records are fixed, so they are kept as data written from the JS by
 //! conformance/sysb/sw_sig.mjs (data/signature-spells.json); each call hands out a fresh copy.
 

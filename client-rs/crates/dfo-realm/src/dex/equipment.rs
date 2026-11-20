@@ -1,14 +1,14 @@
 //! Daggerfall Enemy Expansion's equipment reads (`src/systems/enemyExpansion/dexEquipment.js`): the class a row's
-//! kit is drawn by and the armor piece its career allows. The arm that mints the kit (combat/rriEnemyEquipment.js
+//! kit is drawn by and the armor piece its career allows. The arm that mints the kit (src/combat/rriEnemyEquipment.js
 //! assignRriEnemyEquipment) is the combat crate's; `createDexEquipmentAssigner` only hands it these reads.
 //!
-//! CLIENT-DECIDES: a page-hosted foe's kit is rolled here (`dex_armor_template_index`'s coin, dexEquipment.js:85).
+//! CLIENT-DECIDES: a page-hosted foe's kit is rolled here (`dex_armor_template_index`'s coin, src/systems/enemyExpansion/dexEquipment.js:85).
 
 use super::enums::{mobile_type, MOBILE_TYPES};
 use super::tables::Props;
 use serde_json::Value;
 
-/// dexEquipment.js `dexClassTable`: the class id a row's kit is drawn by - its own id where it names no table, the
+/// src/systems/enemyExpansion/dexEquipment.js `dexClassTable`: the class id a row's kit is drawn by - its own id where it names no table, the
 /// City Watch for "Guard", a class by its name (any case) - or `None` where the table names no class.
 pub fn dex_class_table(mobile_id: f64, props: Option<&Props>) -> Option<f64> {
     let table = props.and_then(|p| p.equipment_table.as_deref()).filter(|t| !t.is_empty());
@@ -56,7 +56,7 @@ fn piece(t: &[(&str, i64)], slot: &str) -> i64 {
     t.iter().find(|(s, _)| *s == slot).map_or(-1, |(_, v)| *v)
 }
 
-/// dexEquipment.js `dexArmorTemplateIndex`: the slot's piece for a career's `weaponArmorShieldsBitfield`, or -1.
+/// src/systems/enemyExpansion/dexEquipment.js `dexArmorTemplateIndex`: the slot's piece for a career's `weaponArmorShieldsBitfield`, or -1.
 /// `new_armor` is RRI's newArmor (`rriModule('newArmor')`); the coin (`rolls`) is thrown only past the first two tests.
 pub fn dex_armor_template_index(
     slot: &str,

@@ -2,8 +2,8 @@
 //! deaths and the mantle, and the record read back off storage or a save.
 //!
 //! A family is its JSON record, kept and changed as the JS keeps it. Every roll takes the caller's `rng` (a [0, 1)
-//! draw); the name banks (`characters/nameHelper.js`, DFRandom's one stream) are the caller's `NameBanks`; and a
-//! member's look is held to the hello's law (`net/wire.js` validLook) by the caller's `look_law`.
+//! draw); the name banks (`src/characters/nameHelper.js`, DFRandom's one stream) are the caller's `NameBanks`; and a
+//! member's look is held to the hello's law (`src/net/wire.js` validLook) by the caller's `look_law`.
 
 use super::age::start_age_of;
 use super::influence::{read_heard, read_news, read_standing};
@@ -39,7 +39,7 @@ pub type Rng<'a> = dyn FnMut() -> f64 + 'a;
 /// The hello's look law (`validLook`): the look as the wire keeps it, or null.
 pub type LookLaw<'a> = &'a dyn Fn(&Value) -> Value;
 
-/// The name banks on DFRandom's one stream (`characters/nameHelper.js`).
+/// The name banks on DFRandom's one stream (`src/characters/nameHelper.js`).
 pub trait NameBanks {
     /// `setSeed(seed)`, the stream's own seed kept aside to be put back at `end`.
     fn begin(&mut self, seed: f64);

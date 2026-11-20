@@ -17,7 +17,7 @@ pub const CELL_OFF_BG: [f64; 4] = [0.12, 0.10, 0.08, 1.0];
 pub const SELECTED_BG: [f64; 4] = [0.36, 0.24, 0.10, 1.0];
 pub const TITLE_COLOR: [f64; 4] = [0.95, 0.80, 0.45, 1.0];
 pub const DIM_COLOR: [f64; 4] = [0.62, 0.58, 0.50, 1.0];
-/// A disabled button's word (enhancedStyle.js `[disabled]`: #4a463d), well apart from a dim note.
+/// A disabled button's word (src/ui/enhanced/enhancedStyle.js `[disabled]`: #4a463d), well apart from a dim note.
 pub const OFF_TEXT_COLOR: [f64; 4] = [0x4a as f64 / 255.0, 0x46 as f64 / 255.0, 0x3d as f64 / 255.0, 1.0];
 pub const GOOD_COLOR: [f64; 4] = [0.45, 0.85, 0.45, 1.0];
 pub const BAD_COLOR: [f64; 4] = [0.95, 0.40, 0.35, 1.0];

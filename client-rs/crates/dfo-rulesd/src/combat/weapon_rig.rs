@@ -5,11 +5,11 @@
 
 use dfo_motor::jsmath;
 
-/// `WEAPON_REACH` (combat/playerWeapon.js: WeaponManager's 2.25 and the sphere cast's 0.25).
+/// `WEAPON_REACH` (src/combat/playerWeapon.js: WeaponManager's 2.25 and the sphere cast's 0.25).
 pub const WEAPON_REACH: f64 = 2.25 + 0.25;
-/// `RAY_DISTANCE` (player/activate.js: 3072 x GLOBAL_SCALE).
+/// `RAY_DISTANCE` (src/player/activate.js: 3072 x GLOBAL_SCALE).
 pub const RAY_DISTANCE: f64 = 3072.0 * 0.025;
-/// `MUZZLE_FORWARD` (characters/thunderlockIds.js).
+/// `MUZZLE_FORWARD` (src/characters/thunderlockIds.js).
 pub const MUZZLE_FORWARD: f64 = 0.5;
 /// `CLIMB_LOWER_TAU`: the lowering's time constants, down and up.
 pub const CLIMB_LOWER_TAU_DOWN: f64 = 0.07;
@@ -19,7 +19,7 @@ pub const CLIMB_LOWER_GONE: f64 = 0.98;
 /// The classic lane's climbing hands come up at this lowering (`CLIMB_HANDS_AFTER`).
 pub const CLIMB_HANDS_AFTER: f64 = 0.5;
 
-/// fpsWeapon.js WEAPON_TYPES the rig's wiring asks about.
+/// src/combat/fpsWeapon.js WEAPON_TYPES the rig's wiring asks about.
 const BOW: i64 = 14;
 const MELEE: i64 = 15;
 const NONE: i64 = -1;
@@ -30,7 +30,7 @@ fn is_gun_type(t: i64) -> bool {
 /// An axis-aligned box: min and max corners.
 pub type Aabb = ([f64; 3], [f64; 3]);
 
-/// `rayAabb(origin, dir, aabb)` (player/activate.js): the slab test's entry distance, from 0.
+/// `rayAabb(origin, dir, aabb)` (src/player/activate.js): the slab test's entry distance, from 0.
 pub fn ray_aabb(o: [f64; 3], d: [f64; 3], b: &Aabb) -> Option<f64> {
     let (mut t_min, mut t_max) = (0.0, f64::INFINITY);
     for a in 0..3 {
@@ -228,7 +228,7 @@ pub fn muzzle_ray(drawn: Option<&Drawn>, fov_rad: f64, forward: f64) -> Option<[
     let fx = if d.flip { 1.0 - d.muzzle.0 } else { d.muzzle.0 };
     let px = d.rect.x + fx * d.rect.w;
     let py = d.rect.y + d.muzzle.1 * d.rect.h;
-    // tapRay.js worldRectPx: the normalized bottom-left strip in top-left canvas pixels
+    // src/player/tapRay.js worldRectPx: the normalized bottom-left strip in top-left canvas pixels
     let r = match d.viewport {
         None => Rect { x: 0.0, y: 0.0, w: d.canvas_w, h: d.canvas_h },
         Some(v) => {

@@ -1,4 +1,4 @@
-//! The built places' keep (scenes/placeHolds.js): each place (a streamed pixel, an interior, a dungeon) holds the
+//! The built places' keep (src/scenes/placeHolds.js): each place (a streamed pixel, an interior, a dungeon) holds the
 //! meshes, pictures and tile arrays it asks for; a place that goes is kept warm on its kind's shelf, the oldest dropped
 //! past the keep; what nobody holds or pinned is freed at the next sweep, a model first so its pictures go with it.
 //! The freeing itself is the renderer's (the `free` callback).

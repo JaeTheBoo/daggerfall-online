@@ -1,6 +1,6 @@
 //! The foe kinds the revenant rules name (`src/characters/mobile/mobileTypes.js` MOBILE_TYPES), their factions
-//! (`mobileFactions.js` factionOf), DFU's class test (`enemyBasics.js` isClassEnemyId) and each kind's shown name and
-//! portrait textures (`enemyBasics.js` ENEMY_BASICS, enemyDisplayName).
+//! (`src/characters/mobile/mobileFactions.js` factionOf), DFU's class test (`src/characters/enemy/enemyBasics.js` isClassEnemyId) and each kind's shown name and
+//! portrait textures (`src/characters/enemy/enemyBasics.js` ENEMY_BASICS, enemyDisplayName).
 
 use super::data::{ENEMIES, FACTIONS};
 

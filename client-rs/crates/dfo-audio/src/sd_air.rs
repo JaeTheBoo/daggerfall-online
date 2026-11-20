@@ -278,7 +278,7 @@ pub fn sd_air_wind_gain(seconds: f64) -> f64 {
         * std::f64::consts::PI;
     VOID_VOLUME * (1.0 - VOID_DEPTH * (0.5 - 0.5 * u.sin()))
 }
-/// airSourceAt (scenes/deadlandsAir.js): where an event at bearing `az` and height `lift` sounds about the ear.
+/// airSourceAt (src/scenes/deadlandsAir.js): where an event at bearing `az` and height `lift` sounds about the ear.
 pub fn air_source_at(ear: [f64; 3], az: f64, lift: f64) -> [f64; 3] {
     [ear[0] + az.sin() * SOURCE_M, ear[1] + lift, ear[2] - az.cos() * SOURCE_M]
 }

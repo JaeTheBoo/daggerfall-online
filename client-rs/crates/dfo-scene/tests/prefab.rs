@@ -1,4 +1,4 @@
-//! The prefab runtime against Node runs of the JS (world/prefabNode.js, render/staticBatch.js, world/skinnedBake.js):
+//! The prefab runtime against Node runs of the JS (src/world/prefabNode.js, src/render/staticBatch.js, src/world/skinnedBake.js):
 //! `prefab_pins.json` holds what the JS made of the same tree, quads and bones (f32s as their bits, f64s as JS
 //! printed them). No game data.
 

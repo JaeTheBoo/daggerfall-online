@@ -1,4 +1,4 @@
-//! The dungeon's automap sheet (dfo-ui-world's `AutomapSheet`, automapSheet.js) fed from the loaded level: one
+//! The dungeon's automap sheet (dfo-ui-world's `AutomapSheet`, src/ui/automap/automapSheet.js) fed from the loaded level: one
 //! dfo-society `FloorRow` per placed mesh (its own positions, indices and model matrix, as the JS hands the reveal
 //! index's meshes), and a `SheetWorld` the app refreshes each frame with the player's feet and heading.
 
@@ -56,7 +56,7 @@ fn world_box(positions: &[f32], m: &[f64; 16]) -> Option<([f64; 3], [f64; 3])> {
     b
 }
 
-/// `EYE_HEIGHT` (motor.js): the eye stands this far over the feet.
+/// `EYE_HEIGHT` (src/player/motor.js): the eye stands this far over the feet.
 const EYE_HEIGHT: f64 = 1.7;
 
 /// The player's feet (the eye less its height) and heading, for this frame's sheet.

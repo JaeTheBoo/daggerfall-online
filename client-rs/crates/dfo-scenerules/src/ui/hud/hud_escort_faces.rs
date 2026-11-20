@@ -20,7 +20,7 @@ pub const ESCORT_TOUCH_AIR: f64 = 8.0;
 pub const ESCORT_MEASURE_EVERY: u32 = 30;
 /// FactionFile.FactionIDs.Children.
 pub const CHILDREN_FACTION_ID: f64 = 514.0;
-/// `RACES` (systems/races.js), 1-based.
+/// `RACES` (src/systems/races.js), 1-based.
 const RACES: [(&str, f64); 8] = [
     ("Breton", 1.0),
     ("Redguard", 2.0),
@@ -126,7 +126,7 @@ pub fn resolve_face_image(face: &Value) -> FaceImage {
         FACTION_CHILDREN_FACE_FILE.to_string()
     } else {
         let male = face.get("gender").and_then(Value::as_f64) == Some(MALE);
-        // races.js: headsMale FACE0nI0.CIF, headsFemale FACE1nI0.CIF, n the race's art index
+        // src/systems/races.js: headsMale FACE0nI0.CIF, headsFemale FACE1nI0.CIF, n the race's art index
         format!("FACE{}{}I0.CIF", if male { 0 } else { 1 }, if redguard { 1 } else { 0 })
     };
     FaceImage { file, record: or_null(face.get("faceIndex")), special: false }

@@ -1,4 +1,4 @@
-//! dungeonFlora.js: the seabed under a dungeon's water. Daggerfall ships seabed flats (TEXTURE.105 and .106) and
+//! src/world/dungeon/dungeonFlora.js: the seabed under a dungeon's water. Daggerfall ships seabed flats (TEXTURE.105 and .106) and
 //! stands them nowhere; every flooded block grows them on its submerged floors. A spot is in its own block, a metre
 //! under that block's water, on a floor level a metre all round, clear of doors, markers and the layout's flats,
 //! inside a room with space for the plant; the spread takes the least hash first, then the farthest spot, 2.4 m from

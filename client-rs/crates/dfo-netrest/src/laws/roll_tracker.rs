@@ -1,7 +1,7 @@
-//! `npcRollTracker.js`: when the realm's Roll of guild standing stops for this page, and what the player is told. The
-//! tracker itself folds the Roll through `npcChapterLaw.js` (another port's) and is not ported here.
+//! `src/net/npcRollTracker.js`: when the realm's Roll of guild standing stops for this page, and what the player is told. The
+//! tracker itself folds the Roll through `src/net/npcChapterLaw.js` (another port's) and is not ported here.
 
-/// `npcRollTracker.js` ROLL_STOPS: the refusals that end the tracker for this page.
+/// `src/net/npcRollTracker.js` ROLL_STOPS: the refusals that end the tracker for this page.
 pub const ROLL_STOPS: [&str; 10] = [
     "chapters-closed",
     "lease",
@@ -14,7 +14,7 @@ pub const ROLL_STOPS: [&str; 10] = [
     "roll-seed",
     "roll-claim",
 ];
-/// `npcRollTracker.js` ROLL_STOPPED_TEXT.
+/// `src/net/npcRollTracker.js` ROLL_STOPPED_TEXT.
 pub const ROLL_STOPPED_TEXT: &str = "The realm is not hearing your guild standing in this session. What you earn now is kept in your save, and the realm takes it the next time you play this character online.";
 
 /// What the player is told when the Roll stops.
@@ -28,7 +28,7 @@ pub enum RollStopWords {
     Stopped,
 }
 
-/// `npcRollTracker.js` `rollStopText(error)`.
+/// `src/net/npcRollTracker.js` `rollStopText(error)`.
 pub fn roll_stop_text(error: &str) -> RollStopWords {
     match error {
         "chapters-closed" | "lease" | "dead" => RollStopWords::Silent,
@@ -37,7 +37,7 @@ pub fn roll_stop_text(error: &str) -> RollStopWords {
     }
 }
 
-/// `npcRollTracker.js` `rollVampireOf(entity)`: whether the active book is the vampire's (`racialOverride` given as
+/// `src/net/npcRollTracker.js` `rollVampireOf(entity)`: whether the active book is the vampire's (`racialOverride` given as
 /// whether it ended and its racial).
 pub fn roll_vampire_of(ended: bool, racial: Option<&str>) -> bool {
     !ended && racial == Some("vampirism")

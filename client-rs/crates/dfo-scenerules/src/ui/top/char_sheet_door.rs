@@ -1,5 +1,5 @@
 //! The character sheet door's rules (`src/ui/charSheetDoor.js`): which level-up screen a character owes and whether
-//! its fanfare still sounds, the PvP-30 ask that holds it back (`ui/levelUp/pvp30Ask.js`), the sheet page's doors and
+//! its fanfare still sounds, the PvP-30 ask that holds it back (`src/ui/levelUp/pvp30Ask.js`), the sheet page's doors and
 //! the wait's words. The screens and the wait's painting are the drawing thread's.
 
 use serde_json::Value;
@@ -10,7 +10,7 @@ pub const RISEN_WAIT_TEXT: &str = "You have risen.";
 pub const OGHMA_WAIT_TEXT: &str = "The Oghma Infinium.";
 /// How long a paused game may sit blank before the wait is drawn.
 pub const LEVELUP_WAIT_MS: f64 = 120.0;
-/// `PVP_FLAG.level` (systems/wild/pvpFlag.js): the level that opens PvP.
+/// `PVP_FLAG.level` (src/systems/wild/pvpFlag.js): the level that opens PvP.
 pub const PVP_FLAG_LEVEL: f64 = dfo_arena::pvp::flag::PVP_FLAG.level;
 
 /// `pvp30Asks(e)`: an online character about to rise to the PvP level asks first, until it said Yes (`said`).
@@ -36,7 +36,7 @@ pub struct Rollout {
     pub fanfare: bool,
 }
 
-/// levelCap.js `releaseCapLatch(entity)`: a level latched before the cap (`LEVEL_CAP`, `level ?? 1`) is let go at it,
+/// src/systems/levelCap.js `releaseCapLatch(entity)`: a level latched before the cap (`LEVEL_CAP`, `level ?? 1`) is let go at it,
 /// an Oghma level kept. Answers whether one was.
 pub fn release_cap_latch(e: &mut Value) -> bool {
     let level = match e.get("level") {
@@ -132,7 +132,7 @@ mod tests {
 
     #[test]
     fn a_level_latched_past_the_cap_opens_nothing() {
-        // levelCap.js releaseCapLatch: at LEVEL_CAP 45 with no Oghma level the latch is let go before the rollout
+        // src/systems/levelCap.js releaseCapLatch: at LEVEL_CAP 45 with no Oghma level the latch is let go before the rollout
         let mut e = json!({ "readyToLevelUp": true, "level": 45, "pendingLevel": 46, "pendingBonusPool": 3 });
         let mut kept = None;
         assert_eq!(level_up_rollout(&mut e, false, false, true, &mut kept), None);

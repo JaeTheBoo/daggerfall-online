@@ -1,4 +1,4 @@
-//! starArt.js: the star's pictures (its pseudo-archive's records), painted with the Hour's paint box.
+//! src/world/starfall/starArt.js: the star's pictures (its pseudo-archive's records), painted with the Hour's paint box.
 
 use crate::sd::pixel_kit::{image, noise, palette_of, put, quantize, ramp, Img, Rgb};
 
@@ -50,7 +50,7 @@ pub struct Art {
     pub seed: u32,
 }
 
-/// starArt.js painted: texel by texel, then each image held to its palettes.
+/// src/world/starfall/starArt.js painted: texel by texel, then each image held to its palettes.
 fn painted(
     seed: u32,
     paint: impl Fn(f64, f64) -> (Rgb, Rgb),

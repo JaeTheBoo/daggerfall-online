@@ -1,5 +1,5 @@
 //! `src/systems/flightStop.js`: where a missile's step stops and how far it flies - the one law the hosts and the game
-//! server share. The cover's distance (ai/cover.js coverDistance over spellcast.js struckPoints) is the caller's;
+//! server share. The cover's distance (src/ai/cover.js coverDistance over src/systems/spellcast.js struckPoints) is the caller's;
 //! the wall ray and the terrain are read through dfo-combat's `World`.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN reads as the JS's negated compares read it
 
@@ -17,7 +17,7 @@ pub struct Step {
     pub advance: f64,
 }
 
-/// ai/cover.js coverStep: cover met by touch, a wall at the step's reach; `swept` meets a wall by touch too.
+/// src/ai/cover.js coverStep: cover met by touch, a wall at the step's reach; `swept` meets a wall by touch too.
 pub fn cover_step(cov: f64, wall: f64, reach: f64, radius: f64, step_len: f64, swept: bool) -> Step {
     if swept {
         return cover_step(jsmath::min(cov, wall), f64::INFINITY, reach, radius, step_len, false);

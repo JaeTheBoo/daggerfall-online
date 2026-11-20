@@ -178,7 +178,7 @@ pub struct HazeLook {
     pub seconds: f64,
 }
 
-/// heatHaze.js createHeatHaze: HeatHazeMod's per-frame state.
+/// src/systems/heatHaze.js createHeatHaze: HeatHazeMod's per-frame state.
 #[derive(Clone, Debug, Default)]
 pub struct HeatHaze {
     current: f64,

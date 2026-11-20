@@ -1,4 +1,4 @@
-//! The Item Maker's pickers (enchantmentCatalogue.js): the settings a row is made of, a bound soul's forced rows, the
+//! The Item Maker's pickers (src/systems/enchantmentCatalogue.js): the settings a row is made of, a bound soul's forced rows, the
 //! exclusions, the primary list and the secondary choice, a pick with its room check, and a row's removal. The costs,
 //! the soul sets and the window's flags are dfo-items' (`LawData`); the names a secondary list prints and sorts by are
 //! the caller's (`enchantmentParams(type)`: the skill, soul and spell names in the player's language).

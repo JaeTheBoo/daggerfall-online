@@ -8,22 +8,22 @@ use dfo_mw::jsmath::{hypot, hypot3, js_round, v8math};
 
 use super::pieces::{cross_n, key_light, sorted, sq, Face, Group, Rgb, Row};
 
-/// neutralBody.js WRIST_JUNCTION_Y: the wrist joint, pre-HSCALE.
+/// src/characters/neutralBody.js WRIST_JUNCTION_Y: the wrist joint, pre-HSCALE.
 pub const WRIST_JUNCTION_Y: f64 = 0.9875;
-/// neutralBody.js ARM_X: the forearm axis, half-extent.
+/// src/characters/neutralBody.js ARM_X: the forearm axis, half-extent.
 pub const ARM_X: f64 = 0.235;
-/// neutralBody.js HAND_REST_ROLL.
+/// src/characters/neutralBody.js HAND_REST_ROLL.
 pub const HAND_REST_ROLL: f64 = 0.4 * std::f64::consts::PI;
-/// neutralBody.js NECK_PIVOT_Y, pre-HSCALE.
+/// src/characters/neutralBody.js NECK_PIVOT_Y, pre-HSCALE.
 pub const NECK_PIVOT_Y: f64 = 1.655;
-/// neutralBody.js BUILD_MIN and BUILD_MAX: a girth outside them is clamped.
+/// src/characters/neutralBody.js BUILD_MIN and BUILD_MAX: a girth outside them is clamped.
 pub const BUILD_MIN: f64 = 0.6;
 pub const BUILD_MAX: f64 = 1.6;
 const HSCALE: f64 = 0.9;
 const SEG: usize = 28;
 const LEG_X: f64 = 0.082;
 
-/// neutralBody.js BUILD_IDENTITY: per-part girth multipliers, all 1 for the human figure.
+/// src/characters/neutralBody.js BUILD_IDENTITY: per-part girth multipliers, all 1 for the human figure.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Build {
     pub torso: f64,
@@ -148,7 +148,7 @@ fn r(y: f64, rx: f64, rz: f64) -> Row {
     super::pieces::row(y, rx, rz)
 }
 
-/// neutralBody.js buildNeutralBody: the face list, colours baked from `ramps` (`skin`, `boot`, materials).
+/// src/characters/neutralBody.js buildNeutralBody: the face list, colours baked from `ramps` (`skin`, `boot`, materials).
 pub fn build_neutral_body(ramps: &Ramps, opts: &BodyOpts) -> Vec<Face> {
     let bd = opts.build.clamped();
     let mut b = Builder { faces: Vec::new(), boot: Vec::new(), grp: Group::Body };

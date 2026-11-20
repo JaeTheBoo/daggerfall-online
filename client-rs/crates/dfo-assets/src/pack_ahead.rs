@@ -3,7 +3,7 @@
 //! a file over once (`take`). With no worker, one that errors, or one that opens no pack, nothing is held and every
 //! file is made on the caller's thread. The worker is any `PackWorker`; its replies come in through `on_message`.
 //!
-//! shortcut: the worker itself (packAheadWorker.js, which makes the packs' block files) is not ported; port it with
+//! shortcut: the worker itself (src/formats/worldData/packAheadWorker.js, which makes the packs' block files) is not ported; port it with
 //! the world data packs.
 
 use std::collections::{HashMap, HashSet};
@@ -15,7 +15,7 @@ pub const PACK_AHEAD_STALE_MS: f64 = 60000.0;
 /// A worker not ready by this (ms) is let go.
 pub const PACK_AHEAD_READY_MS: f64 = 30000.0;
 
-/// packAheadClient.js packFileKey.
+/// src/formats/worldData/packAheadClient.js packFileKey.
 pub fn pack_file_key(vendor: &str, name: &str) -> String {
     format!("{vendor}|{name}")
 }

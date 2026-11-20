@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 use crate::js::{jsmath, number_to_string, string_to_number};
 
-/// The trail's grid, m (systems/automap/automap.js `TRAIL_CELL`).
+/// The trail's grid, m (src/systems/automap/automap.js `TRAIL_CELL`).
 pub const TRAIL_CELL: f64 = 1.0;
 /// The prefs key (the `dungeon-way-out` Features row).
 pub const WAY_PREF: &str = "dungeonWayOut";

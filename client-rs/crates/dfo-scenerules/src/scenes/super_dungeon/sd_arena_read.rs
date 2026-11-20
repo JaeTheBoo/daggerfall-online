@@ -1,5 +1,5 @@
 //! The peril read of `src/scenes/superDungeon/sdArenaRead.js`: whether my feet stand in a blow still to come, the
-//! way out of it, and the floor's colour each blow is drawn in (sdRemnantBlows.js `sdTint`).
+//! way out of it, and the floor's colour each blow is drawn in (src/scenes/superDungeon/sdRemnantBlows.js `sdTint`).
 
 use dfo_events::super_dungeon::brain::SD_PILLAR_W;
 use dfo_events::super_dungeon::fight::SdFightState;
@@ -16,14 +16,14 @@ use super::{
 use crate::js::jsmath;
 use crate::scenes::gate::screen_bearing;
 
-/// sdArenaRead.js `SD_JUMP_CALL_M`: the Stomp's ring called this far before its front reaches me (m).
+/// src/scenes/superDungeon/sdArenaRead.js `SD_JUMP_CALL_M`: the Stomp's ring called this far before its front reaches me (m).
 pub const SD_JUMP_CALL_M: f64 = 3.0;
-/// gateTelegraph.js `TELEGRAPH_NOW_MS`: a blow this near its landing is "now".
+/// src/render/gate/gateTelegraph.js `TELEGRAPH_NOW_MS`: a blow this near its landing is "now".
 pub const TELEGRAPH_NOW_MS: f64 = 180.0;
-/// sdRemnantBlows.js `SD_TINT_LEAN`: how far an element's colour leans a blow's own.
+/// src/scenes/superDungeon/sdRemnantBlows.js `SD_TINT_LEAN`: how far an element's colour leans a blow's own.
 pub const SD_TINT_LEAN: f64 = 0.35;
 
-/// sdRemnantBlows.js `SD_BLOW_COLOR`: each blow's colour on the floor (linear rgb).
+/// src/scenes/superDungeon/sdRemnantBlows.js `SD_BLOW_COLOR`: each blow's colour on the floor (linear rgb).
 pub fn sd_blow_color(key: &str) -> Option<[f64; 3]> {
     Some(match key {
         "stomp" => [1.0, 0.7, 0.26],
@@ -35,7 +35,7 @@ pub fn sd_blow_color(key: &str) -> Option<[f64; 3]> {
         _ => return None,
     })
 }
-/// sdRemnantBlows.js `SD_ELEMENT_COLOR`: an Ending's element on the floor.
+/// src/scenes/superDungeon/sdRemnantBlows.js `SD_ELEMENT_COLOR`: an Ending's element on the floor.
 pub fn sd_element_color(el: &str) -> Option<[f64; 3]> {
     Some(match el {
         "fire" => [1.0, 0.45, 0.16],
@@ -46,7 +46,7 @@ pub fn sd_element_color(el: &str) -> Option<[f64; 3]> {
         _ => return None,
     })
 }
-/// sdRemnantBlows.js `sdTint`: blow `key`'s colour in element `el` (none: its own).
+/// src/scenes/superDungeon/sdRemnantBlows.js `sdTint`: blow `key`'s colour in element `el` (none: its own).
 pub fn sd_tint(key: &str, el: Option<&str>) -> [f64; 3] {
     let base = sd_blow_color(key).unwrap_or([1.0, 0.7, 0.26]);
     match el.filter(|e| !e.is_empty()).and_then(sd_element_color) {
@@ -55,7 +55,7 @@ pub fn sd_tint(key: &str, el: Option<&str>) -> [f64; 3] {
     }
 }
 
-/// sdArenaRead.js `handSweepHas`: whether (x, z) is in the sweep, and not shaded by a pillar unless it stands `over`.
+/// src/scenes/superDungeon/sdArenaRead.js `handSweepHas`: whether (x, z) is in the sweep, and not shaded by a pillar unless it stands `over`.
 pub fn hand_sweep_has(h: &HandSweep, x: f64, z: f64) -> bool {
     let (dx, dz) = (x - h.ax, z - h.az);
     let d = jsmath::sqrt(dx * dx + dz * dz);
@@ -109,7 +109,7 @@ fn marks(atk: &SdAtk) -> Option<Vec<[f64; 2]>> {
 fn in_marks(tg: &[[f64; 2]], r: f64, x: f64, z: f64) -> bool {
     tg.iter().any(|p| (x - p[0]) * (x - p[0]) + (z - p[1]) * (z - p[1]) <= r * r)
 }
-/// sdArenaRead.js `insideAt`: whether (x, z) is in the blow's ground still to strike at `t`.
+/// src/scenes/superDungeon/sdArenaRead.js `insideAt`: whether (x, z) is in the blow's ground still to strike at `t`.
 fn inside_at(a: &SdBlow, atk: &SdAtk, s: &SdBlow, t: f64, over: bool, x: f64, z: f64) -> bool {
     match a.key {
         "stomp" => {
@@ -120,7 +120,7 @@ fn inside_at(a: &SdBlow, atk: &SdAtk, s: &SdBlow, t: f64, over: bool, x: f64, z:
         _ => marks(atk).is_some_and(|tg| in_marks(&tg, num(s.r), x, z)),
     }
 }
-/// The walk of sdArenaRead.js's `discWay`, `marksWay` and `sweepWay`: the nearest safe ground along 24 bearings.
+/// The walk of src/scenes/superDungeon/sdArenaRead.js's `discWay`, `marksWay` and `sweepWay`: the nearest safe ground along 24 bearings.
 fn walk(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64) -> Option<SdWayOut> {
     let r2 = (SD_ARENA_R - SD_PERIL_RIM_M) * (SD_ARENA_R - SD_PERIL_RIM_M);
     let steps = (SD_PERIL_REACH_M / SD_PERIL_STEP_M + 1e-9).floor() as u32;
@@ -145,7 +145,7 @@ fn walk(inside: impl Fn(f64, f64) -> bool, fx: f64, fz: f64) -> Option<SdWayOut>
     }
     best
 }
-/// sdArenaRead.js `wayOutOf`: the way out of a blow's own ground.
+/// src/scenes/superDungeon/sdArenaRead.js `wayOutOf`: the way out of a blow's own ground.
 fn way_out_of(a: &SdBlow, atk: &SdAtk, s: &SdBlow, t: f64, over: bool, fx: f64, fz: f64) -> Option<SdWayOut> {
     let r = num(s.r);
     match a.key {
@@ -177,7 +177,7 @@ pub struct SdPeril {
     pub jump: bool,
 }
 
-/// sdArenaRead.js `sdPerilAt`: the soonest of the Remnant's and its Echoes' blows whose ground my feet (fx, fz) stand
+/// src/scenes/superDungeon/sdArenaRead.js `sdPerilAt`: the soonest of the Remnant's and its Echoes' blows whose ground my feet (fx, fz) stand
 /// in at `t`, or else the Stomp's ring rolling toward me within SD_JUMP_CALL_M. `yaw` the camera's (None: no
 /// arrow), `over` my feet on or over a pillar's top.
 pub fn sd_peril_at(s: &SdFightState, t: f64, fx: f64, fz: f64, yaw: Option<f64>, over: bool) -> Option<SdPeril> {

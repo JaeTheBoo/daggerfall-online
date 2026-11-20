@@ -16,7 +16,7 @@ use crate::resource::{ParseCtx, QueuedSpell, Resource};
 use crate::text::{custom_parse_int, err, js_trim, js_trim_end, parse_int, QResult, Symbol};
 use crate::{Lesson, ReadySpell};
 
-/// `SKILLS` (skills.js), in enum order.
+/// `SKILLS` (src/systems/skills.js), in enum order.
 pub const SKILLS: [&str; 35] = [
     "Medical",
     "Etiquette",
@@ -55,7 +55,7 @@ pub const SKILLS: [&str; 35] = [
     "CriticalStrike",
 ];
 
-/// `CRIMES` (court.js), in enum order.
+/// `CRIMES` (src/systems/court.js), in enum order.
 pub const CRIMES: [&str; 16] = [
     "None",
     "Attempted_Breaking_And_Entering",
@@ -75,7 +75,7 @@ pub const CRIMES: [&str; 16] = [
     "LoanDefault",
 ];
 
-/// `MOBILE_TEAMS` (enemyTargets.js), in enum order.
+/// `MOBILE_TEAMS` (src/characters/enemy/enemyTargets.js), in enum order.
 pub const MOBILE_TEAMS: [&str; 22] = [
     "PlayerEnemy",
     "PlayerAlly",
@@ -101,7 +101,7 @@ pub const MOBILE_TEAMS: [&str; 22] = [
     "CityWatch",
 ];
 
-/// The songs of MIDI.BSA a quest may name (songFiles.js `SONG_FILES`).
+/// The songs of MIDI.BSA a quest may name (src/systems/song/songFiles.js `SONG_FILES`).
 pub const SONG_FILES: [&str; 133] = [
     "song_none",
     "song_02",
@@ -277,7 +277,7 @@ pub const YOU_RECEIVE_GOLD_PIECES: &str = "You receive %s gold pieces.";
 const LOCATION_TYPE_NONE: i32 = 0xffff;
 const SECONDS_PER_DAY: i64 = 86400;
 
-/// The hour, minute and month of a game time (gameDate.js `dateFromSeconds`: 30-day months, 360-day years).
+/// The hour, minute and month of a game time (src/systems/gameDate.js `dateFromSeconds`: 30-day months, 360-day years).
 fn hour_minute_month(seconds: f64) -> (i64, i64, i64) {
     let t = seconds.floor() as i64;
     let clock = t.rem_euclid(SECONDS_PER_DAY);
@@ -2100,7 +2100,7 @@ impl Action {
             }
             Kind::ChangeReputeWith(a) => {
                 if let Some(p) = person(q, &a.target) {
-                    // ChangeReputeWith also tells the character's home online (questHome.js questRegardTold): the host's
+                    // ChangeReputeWith also tells the character's home online (src/systems/questHome.js questRegardTold): the host's
                     ctx.world.change_reputation(p.faction_id.unwrap_or(0), a.amount, true);
                 }
                 true

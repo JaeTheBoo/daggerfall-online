@@ -1,5 +1,5 @@
 //! A home's rooms to rent as the door and the owner's decorator say them (`src/systems/homeRent.js`), the home's sums
-//! and accounts in words (`homeWords.js`), and the scene an online home's things are kept under (`net/homeScene.js`).
+//! and accounts in words (`src/systems/homeWords.js`), and the scene an online home's things are kept under (`src/net/homeScene.js`).
 //! The service rents, collects and keeps the tenancies; the client words them and asks.
 //!
 //! Full paths of the JS this module ports: `src/systems/homeWords.js`.
@@ -173,7 +173,7 @@ pub fn rent_anchor_of_room(eye: [f64; 3], origin: [f64; 3]) -> Option<[f64; 3]> 
     rent_anchor_of(&serde_json::json!([eye[0] - origin[0], eye[1] - origin[1], eye[2] - origin[2]]))
 }
 
-/// A room the house's walls part it into (decorRooms.js): its id, name and eye.
+/// A room the house's walls part it into (src/systems/decor/decorRooms.js): its id, name and eye.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FoundRoom {
     pub id: f64,

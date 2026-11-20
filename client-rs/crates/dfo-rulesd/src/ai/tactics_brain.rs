@@ -5,7 +5,7 @@
 //! law its `ai::tells`; the live marks its `ai::foe_blows::BlowBoard`. The JS keeps the boards, the noted player and
 //! the marks as module state; here they are one [`TacticsBrain`] a host owns, and `Math.random` is its die.
 //!
-//! CLIENT-DECIDES: the whole brain (tactics.js:497 `tacticsStep`): who strikes, when a telegraphed blow lands and
+//! CLIENT-DECIDES: the whole brain (src/ai/tactics.js:497 `tacticsStep`): who strikes, when a telegraphed blow lands and
 //! whether it hit (`resolveLanding`, :1090), the stagger a blow buys (`windupStruck`, :316). The game server would need
 //! the room's foes, their targets' feet and every blow's weight to decide them; it steps the same law per seat.
 
@@ -117,7 +117,7 @@ pub struct Tac {
     pub chain_key: Option<Key>,
     pub dash: Option<Dash>,
     pub landed: Option<Landed>,
-    /// A puppet's synthetic state (ai/puppetBlows.js).
+    /// A puppet's synthetic state (src/ai/puppetBlows.js).
     pub puppet: bool,
 }
 
@@ -1689,7 +1689,7 @@ pub fn overreached_now(ent: Option<&Vitals>, now: f64) -> bool {
     ent.and_then(|e| e.overreach_until).is_some_and(|u| u.is_finite() && now < u)
 }
 
-/// The two blow-taken mods tactics.js registers ('tell-stagger', 'tell-overreach'), multiplied: what a blow on
+/// The two blow-taken mods src/ai/tactics.js registers ('tell-stagger', 'tell-overreach'), multiplied: what a blow on
 /// `target` is worth more while it is staggered or overreached.
 pub fn tell_taken_mult(target: Option<&Vitals>, now: f64) -> f64 {
     let s = if staggered_now(target, now) { tells::STAGGER_TAKEN } else { 1.0 };

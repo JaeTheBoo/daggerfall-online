@@ -2,7 +2,7 @@
 //! (`src/ui/intro/introMap.js`). One field on the 320x200 picture grid: the albedo with the height in alpha (0 the sea),
 //! the provinces' border mask and each texel's province. Pure and deterministic, so the same continent every boot.
 //!
-//! The authored geography (`world/tamriel/tamrielGeography.js`: the province rings, the mountain ranges, the rivers,
+//! The authored geography (`src/world/tamriel/tamrielGeography.js`: the province rings, the mountain ranges, the rivers,
 //! the cities) is generated into [`crate::tamriel_geography`]; [`geography`] hands it to [`build_tamriel_field`] as a
 //! [`Geography`], and [`tamriel_centre`], [`tamriel_span`], [`river_segments`] and [`city_points`] are the JS's plain
 //! reads of it.
@@ -112,7 +112,7 @@ pub struct Geography {
     pub imperial_city: [f64; 2],
 }
 
-// ── introMap.js: the noise and the authored Bay ──
+// ── src/ui/intro/introMap.js: the noise and the authored Bay ──
 
 /// `lcg`: the one LCG (pixelGround's constants).
 pub fn lcg(seed: u32) -> impl FnMut() -> f64 {
@@ -231,7 +231,7 @@ pub fn sea_distance(nx: f64, ny: f64) -> f64 {
     }
 }
 
-// ── introTamriel.js: the field ──
+// ── src/ui/intro/introTamriel.js: the field ──
 
 /// `segmentDistance`.
 pub fn segment_distance(px: f64, pz: f64, ax: f64, az: f64, bx: f64, bz: f64) -> f64 {

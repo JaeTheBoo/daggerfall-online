@@ -1,4 +1,4 @@
-//! `systems/portBooks.js`: the port's own books (the Burning Doors, the Rourken guns, the Sky-Ketch), written as
+//! `src/systems/portBooks.js`: the port's own books (the Burning Doors, the Rourken guns, the Sky-Ketch), written as
 //! Daggerfall BOOK files so the book reader opens them as any other. Their bytes, and the classic price the reader
 //! gives them (DFRandom seeded with the file's first four bytes).
 

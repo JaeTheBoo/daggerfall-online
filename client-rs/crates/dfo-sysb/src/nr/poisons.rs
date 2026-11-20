@@ -28,9 +28,9 @@ pub const MIN_MINUTES_TO_POISON: [f64; 12] = [4.0, 10.0, 0.0, 5.0, 0.0, 0.0, 2.0
 pub const MAX_MINUTES_TO_POISON: [f64; 12] = [4.0, 10.0, 0.0, 10.0, 0.0, 0.0, 2.0, 0.0, 12.0, 4.0, 12.0, 0.0];
 pub const MIN_ROUNDS_OF_POISON: [f64; 12] = [3.0, 20.0, 1.0, 5.0, 2.0, 1.0, 5.0, 1.0, 2.0, 2.0, 1.0, 5.0];
 pub const MAX_ROUNDS_OF_POISON: [f64; 12] = [10.0, 1000.0, 4.0, 30.0, 10.0, 2.0, 20.0, 3.0, 6.0, 2.0, 4.0, 20.0];
-/// statMods.js `FATIGUE_MULTIPLIER`.
+/// src/systems/statMods.js `FATIGUE_MULTIPLIER`.
 pub const FATIGUE_MULTIPLIER: f64 = 64.0;
-/// diseases.js `YOU_FEEL_SOMEWHAT_BAD`: the alert each active minute says.
+/// src/systems/diseases.js `YOU_FEEL_SOMEWHAT_BAD`: the alert each active minute says.
 pub const YOU_FEEL_SOMEWHAT_BAD: &str = "You feel somewhat bad.";
 
 /// `isDrugType(t)`: Indulcet, Sursum, Quaesto Vil, Aegrotat.

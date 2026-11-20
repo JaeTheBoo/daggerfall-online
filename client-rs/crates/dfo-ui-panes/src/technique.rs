@@ -3,7 +3,7 @@
 //! and how to press it. Asleep (a duel, a bout between players) it is drawn grey with the note that says why.
 //!
 //! The view is the rules' (`techniqueCardView`), handed in; `key_word` is the bound key's word (src/ui/
-//! techniqueKeyWord.js: the Controls page's word for the Weapon technique action, a pad's glyph name under a pad),
+//! src/ui/techniqueKeyWord.js: the Controls page's word for the Weapon technique action, a pad's glyph name under a pad),
 //! which the host reads from its bindings.
 
 use dfo_ui_enhanced::kit::{Ink, Rect};

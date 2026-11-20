@@ -1,4 +1,4 @@
-//! systems/topicTree.js held to the JS (`conformance/rulesd/quest_topic_tree.mjs`): the scripted scenarios step by
+//! src/systems/topicTree.js held to the JS (`conformance/rulesd/quest_topic_tree.mjs`): the scripted scenarios step by
 //! step - the four lists, the save, the flags and what the tree asked of the world.
 
 mod common;

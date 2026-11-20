@@ -32,7 +32,7 @@ fn arr(v: &[f64]) -> Value {
     Value::Array(v.iter().map(|x| jv(*x)).collect())
 }
 
-/// dexTables.js `parseEnum`: a member's name, or an integer string (any integer) as the member it names or the
+/// src/systems/enemyExpansion/dexTables.js `parseEnum`: a member's name, or an integer string (any integer) as the member it names or the
 /// number; white space round either. `ignore_case` for the name. The answer is the name (a JSON string) or the number.
 pub fn parse_enum(names: &[(&str, i64)], token: &str, ignore_case: bool, what: &str) -> Result<Value, String> {
     let v = super::csv::js_trim(token);
@@ -53,11 +53,11 @@ fn indexed(list: &[&'static str]) -> Vec<(&'static str, i64)> {
     list.iter().enumerate().map(|(i, n)| (*n, i as i64)).collect()
 }
 
-/// `TOLERANCE` (dexTables.js).
+/// `TOLERANCE` (src/systems/enemyExpansion/dexTables.js).
 pub const TOLERANCE: &[&str] = &["Normal", "Immune", "Resistant", "LowTolerance", "CriticalWeakness"];
-/// `ATTACK_MODIFIER` (dexTables.js).
+/// `ATTACK_MODIFIER` (src/systems/enemyExpansion/dexTables.js).
 pub const ATTACK_MODIFIER: &[&str] = &["Normal", "Bonus", "Phobia"];
-/// `ENEMY_GENDERS` (dexTables.js).
+/// `ENEMY_GENDERS` (src/systems/enemyExpansion/dexTables.js).
 pub const ENEMY_GENDERS: &[(&str, i64)] = &[("Unspecified", 0), ("Female", 1), ("Male", 2)];
 
 // ---- careers ------------------------------------------------------------------------------------------------------
@@ -69,7 +69,7 @@ const TOLERANCE_BYTE: &[(&str, &str)] = &[
     ("CriticalWeakness", "criticalWeaknessFlags"),
 ];
 
-/// dexTables.js `newCareer`: a fresh DFCareer in the port's career shape.
+/// src/systems/enemyExpansion/dexTables.js `newCareer`: a fresh DFCareer in the port's career shape.
 pub fn new_career(name: &str) -> Row {
     let mut c = Row::new();
     c.insert("name".into(), json!(name));
@@ -114,7 +114,7 @@ fn int_field(c: &Row, k: &str) -> i32 {
     crate::js::to_int32(c.get(k).map_or(0.0, |v| if v.is_null() { 0.0 } else { crate::js::to_number(Some(v)) }))
 }
 
-/// dexTables.js `setTolerance`: the effect's bit cleared from all four bytes, set in the one the tolerance names.
+/// src/systems/enemyExpansion/dexTables.js `setTolerance`: the effect's bit cleared from all four bytes, set in the one the tolerance names.
 pub fn set_tolerance(career: &mut Row, effect: &str, tolerance: &str) {
     let bit = EFFECT_FLAGS.iter().find(|(n, _)| *n == effect).map_or(0, |(_, b)| *b);
     for (_, b) in TOLERANCE_BYTE {
@@ -127,7 +127,7 @@ pub fn set_tolerance(career: &mut Row, effect: &str, tolerance: &str) {
     }
 }
 
-/// dexTables.js `setAttackModifier`: both of the group's bits cleared, the one named set.
+/// src/systems/enemyExpansion/dexTables.js `setAttackModifier`: both of the group's bits cleared, the one named set.
 pub fn set_attack_modifier(career: &mut Row, group: &str, modifier: &str) {
     let g = ENEMY_GROUPS.iter().find(|(n, _)| *n == group).map_or(-1, |(_, v)| *v);
     let Some([bonus, phobia]) = usize::try_from(g).ok().and_then(|i| GROUP_BITS.get(i)).copied() else { return };
@@ -151,7 +151,7 @@ pub enum CareerEdit {
     AttackModifier(&'static str, String),
 }
 
-/// A career spec (dexTables.js `classicCareers` / `readCareerTable`): the classic career it copies, if any, and the
+/// A career spec (src/systems/enemyExpansion/dexTables.js `classicCareers` / `readCareerTable`): the classic career it copies, if any, and the
 /// table's writes on it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CareerSpec {
@@ -186,7 +186,7 @@ impl Careers {
     }
 }
 
-/// dexTables.js `classicCareers`: every MonsterCareers and ClassCareers member, and Guard (CLASS18).
+/// src/systems/enemyExpansion/dexTables.js `classicCareers`: every MonsterCareers and ClassCareers member, and Guard (CLASS18).
 pub fn classic_careers() -> Careers {
     let mut out: Vec<CareerSpec> = Vec::new();
     for (name, id) in MOBILE_TYPES {
@@ -205,7 +205,7 @@ pub fn classic_careers() -> Careers {
     Careers(out)
 }
 
-/// dexTables.js `careerFromSpec`: a fresh career, or a copy of `base_career` (a classic one's), the spec's edits on it.
+/// src/systems/enemyExpansion/dexTables.js `careerFromSpec`: a fresh career, or a copy of `base_career` (a classic one's), the spec's edits on it.
 pub fn career_from_spec(spec: &CareerSpec, base_career: Option<&Row>) -> Row {
     let mut c = match (spec.base, base_career) {
         (Some(_), Some(b)) => b.clone(),
@@ -242,7 +242,7 @@ fn cell_of(tokens: &[String], c: usize) -> Result<&str, String> {
     tokens.get(c).map(String::as_str).ok_or_else(|| OUT_OF_BOUNDS.to_string())
 }
 
-/// dexTables.js `readCareerTable`: one `.cdb.csv` over `careers` (new specs added, existing ones edited in place).
+/// src/systems/enemyExpansion/dexTables.js `readCareerTable`: one `.cdb.csv` over `careers` (new specs added, existing ones edited in place).
 pub fn read_career_table(text: &str, careers: &mut Careers, asset_name: &str, log: Log) {
     let lines = csv_lines(text);
     let fields = split_csv_header(lines.first().map_or("", String::as_str));
@@ -311,7 +311,7 @@ pub fn read_career_table(text: &str, careers: &mut Careers, asset_name: &str, lo
 
 // ---- enemies ------------------------------------------------------------------------------------------------------
 
-/// dexTables.js `isMonsterId`: 0-127 monsters, 128-255 classes, alternating every 128 ids.
+/// src/systems/enemyExpansion/dexTables.js `isMonsterId`: 0-127 monsters, 128-255 classes, alternating every 128 ids.
 pub fn is_monster_id(id: f64) -> bool {
     let q = (id / 128.0).trunc() % 2.0;
     q == 0.0
@@ -334,7 +334,7 @@ const CLASSIC_RANGED: &[&str] = &[
     "Knight",
 ];
 
-/// dexTables.js `classicCareerName`: a classic id's career by its enum name; the watch is Guard.
+/// src/systems/enemyExpansion/dexTables.js `classicCareerName`: a classic id's career by its enum name; the watch is Guard.
 pub fn classic_career_name(id: f64) -> Result<Option<&'static str>, String> {
     if id < 128.0 {
         return Ok(mobile_type_name(id));
@@ -348,7 +348,7 @@ pub fn classic_career_name(id: f64) -> Result<Option<&'static str>, String> {
     Err(format!("Mobile '{}' has unknown career", num_to_string(id)))
 }
 
-/// A `CustomEnemyProperties` (dexTables.js `newCustomProperties`).
+/// A `CustomEnemyProperties` (src/systems/enemyExpansion/dexTables.js `newCustomProperties`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Props {
     /// The JS record's `name`.
@@ -483,7 +483,7 @@ impl Cols {
     }
 }
 
-/// dexTables.js `newMobileEnemy`: a fresh row.
+/// src/systems/enemyExpansion/dexTables.js `newMobileEnemy`: a fresh row.
 pub fn new_mobile_enemy(id: f64) -> Row {
     let mut r = Row::new();
     r.insert("id".into(), jv(id));
@@ -547,7 +547,7 @@ fn truthy_row(r: &Row, k: &str) -> bool {
     crate::js::truthy(r.get(k))
 }
 
-/// dexTables.js `writeEnemyLine`: one line's writes on `mobile` and `props`. `Ok(None)` where the C# hits a
+/// src/systems/enemyExpansion/dexTables.js `writeEnemyLine`: one line's writes on `mobile` and `props`. `Ok(None)` where the C# hits a
 /// `continue`, `Err` where it throws (the caller drops the line).
 pub fn write_enemy_line(
     mobile: &mut Row,
@@ -878,7 +878,7 @@ pub struct ClassicEdit {
     pub lines: Vec<ClassicLine>,
 }
 
-/// dexTables.js `readEnemyTables`' answer; every list in the JS Map's order.
+/// src/systems/enemyExpansion/dexTables.js `readEnemyTables`' answer; every list in the JS Map's order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EnemyRead {
     /// The JS record's `enemies`.
@@ -913,7 +913,7 @@ pub struct EnemyCtx<'a> {
     pub classic_name: &'a dyn Fn(f64) -> Option<String>,
 }
 
-/// dexTables.js `readEnemyTables` over the `.mdb.csv` files (name, text) in order.
+/// src/systems/enemyExpansion/dexTables.js `readEnemyTables` over the `.mdb.csv` files (name, text) in order.
 pub fn read_enemy_tables(files: &[(String, String)], careers: &Careers, ctx: &EnemyCtx, log: Log) -> EnemyRead {
     let mut out = EnemyRead::default();
     for (asset_name, text) in files {
@@ -1015,7 +1015,7 @@ pub fn read_enemy_tables(files: &[(String, String)], careers: &Careers, ctx: &En
 
 // ---- encounter tables ---------------------------------------------------------------------------------------------
 
-/// dexTables.js `DEX_DEFAULT_TABLES`: the 38 default tables' names, by table index.
+/// src/systems/enemyExpansion/dexTables.js `DEX_DEFAULT_TABLES`: the 38 default tables' names, by table index.
 pub fn dex_default_tables() -> Vec<String> {
     let mut v: Vec<String> = DUNGEON_TYPES.iter().map(|n| format!("Default{n}")).collect();
     v.push("DefaultUnderwater".into());
@@ -1038,7 +1038,7 @@ pub struct EncTable {
     pub enemy_ids: Option<Vec<f64>>,
 }
 
-/// dexTables.js `readEncounterTables`' answer: the tables (keyed by upper-cased name, in insertion order) and each
+/// src/systems/enemyExpansion/dexTables.js `readEncounterTables`' answer: the tables (keyed by upper-cased name, in insertion order) and each
 /// index's list of tables (indices into `all`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EncounterRead {
@@ -1086,7 +1086,7 @@ impl EncounterRead {
     }
 }
 
-/// dexTables.js `readEncounterTables` over the `.tdb.csv` files.
+/// src/systems/enemyExpansion/dexTables.js `readEncounterTables` over the `.tdb.csv` files.
 pub fn read_encounter_tables(files: &[(String, String)], log: Log) -> EncounterRead {
     let mut read = EncounterRead::default();
     for (asset_name, text) in files {
@@ -1164,7 +1164,7 @@ pub fn read_encounter_tables(files: &[(String, String)], log: Log) -> EncounterR
     read
 }
 
-/// dexTables.js `addDefaultEncounterTables`: a `Default<type>` table from `vanilla(index)` for each index the mod's
+/// src/systems/enemyExpansion/dexTables.js `addDefaultEncounterTables`: a `Default<type>` table from `vanilla(index)` for each index the mod's
 /// tables did not name.
 pub fn add_default_encounter_tables(read: &mut EncounterRead, vanilla: &dyn Fn(usize) -> Vec<f64>, log: Log) {
     for (index, name) in dex_default_tables().iter().enumerate() {

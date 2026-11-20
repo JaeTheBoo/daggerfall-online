@@ -1,5 +1,5 @@
-//! The sounds and camera shakes of a foe's beats (exteriorFoes.js: a revenant's last stand, tear-away, kneel and
-//! execution, its signature and arts' casts; foeShaft.js: a foe's arrow at the player). Each function answers what
+//! The sounds and camera shakes of a foe's beats (src/scenes/exteriorFoes.js: a revenant's last stand, tear-away, kneel and
+//! execution, its signature and arts' casts; src/scenes/foeShaft.js: a foe's arrow at the player). Each function answers what
 //! the beat plays; that the beat happens, and any damage or kill it carries, is the server's.
 
 /// A clip: DAGGER.SND's record index (audio.play3d) or a sound id the engine resolves first (audio.play3dId).
@@ -26,13 +26,13 @@ pub struct Beat {
     pub shake: Option<f64>,
 }
 
-// soundClips.js SOUND's indices.
+// src/systems/soundClips.js SOUND's indices.
 const BODY_FALL: u32 = 15;
 const SWING_LOW_PITCH: u32 = 105;
 const HIT2: u32 = 109;
 const BURNING: u32 = 420;
 
-/// enemySpells.js SPELL_CAST_SOUND: a cast's sound id by element (fire, cold, poison, shock, magic).
+/// src/systems/enemySpells.js SPELL_CAST_SOUND: a cast's sound id by element (fire, cold, poison, shock, magic).
 pub const SPELL_CAST_SOUND: [u32; 5] = [352, 353, 350, 351, 349];
 
 fn at(clip: Clip, pos: [f64; 3], volume: f64, max_distance: f64) -> Sound {
@@ -79,7 +79,7 @@ pub fn execution_burst(feet: [f64; 3]) -> Beat {
 
 /// A foe's arrow at the player (foeShaftOnPlayer): a hit rings the weapon's hit sound as a one-shot at the player's
 /// hit volume; a miss rings the miss sound at the shooter, a little above its feet. `hit_clip` and `miss_clip` are
-/// soundClips.js hitSoundFor and enemyMissSound of the bow; `dmg` is the server's.
+/// src/systems/soundClips.js hitSoundFor and enemyMissSound of the bow; `dmg` is the server's.
 pub fn shaft(dmg: f64, hit_clip: u32, miss_clip: u32, shooter_feet: Option<[f64; 3]>) -> Option<Sound> {
     if dmg > 0.0 {
         return Some(Sound { clip: Clip::Index(hit_clip), pos: None, volume: 1.0, max_distance: None, pitch: None });
@@ -88,7 +88,7 @@ pub fn shaft(dmg: f64, hit_clip: u32, miss_clip: u32, shooter_feet: Option<[f64;
     Some(at(Clip::Index(miss_clip), [f[0], f[1] + 0.9, f[2]], 1.0, 16.0))
 }
 
-/// The fate window's press over a kneeling revenant (exteriorFoes.js chooseFate): kill or spare, by the foe's id. The
+/// The fate window's press over a kneeling revenant (src/scenes/exteriorFoes.js chooseFate): kill or spare, by the foe's id. The
 /// server plays the execution or the oath, and the beats above follow its word.
 pub fn fate_ask(foe: &str, kill: bool) -> dfo_intent::Intent {
     let verb = if kill { "kill" } else { "spare" };

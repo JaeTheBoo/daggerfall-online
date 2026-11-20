@@ -1,5 +1,5 @@
-//! systems/item/craftAsk.js against the JS: conformance/fixtures/rulese/files_craft_ask.json. The realm's refusal
-//! words (realmActs.js) are taken from the fixture: they are the act queue's, not the press's.
+//! src/systems/item/craftAsk.js against the JS: conformance/fixtures/rulese/files_craft_ask.json. The realm's refusal
+//! words (src/systems/realmActs.js) are taken from the fixture: they are the act queue's, not the press's.
 
 mod common;
 
@@ -24,7 +24,7 @@ fn press(a: &[Value]) -> Value {
         "lift" => Press::Lift,
         _ => Press::Imprint(a[6].as_str().unwrap()),
     };
-    // the act queue's own refusal (realmActs.js ACT_REFUSALS) sends nothing: the fixture says when
+    // the act queue's own refusal (src/systems/realmActs.js ACT_REFUSALS) sends nothing: the fixture says when
     let sent = if gate.is_some() || a[7] == json!(true) {
         Value::Null
     } else {

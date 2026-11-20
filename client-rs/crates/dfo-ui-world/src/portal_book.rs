@@ -1,4 +1,4 @@
-//! The Portal Book's window (`src/scenes/portalBookHost.js`, its words from systems/portalBook.js): the kept spots,
+//! The Portal Book's window (`src/scenes/portalBookHost.js`, its words from src/systems/portalBook.js): the kept spots,
 //! each opened with one Portal Stone outdoors; inside a house, "keep this house"; and a spot forgotten. It is a
 //! dfo-ui [`ChoiceWindow`]. Every press is a request to the server ([`UiAsk`] on screen `portalBook`); whether the
 //! book is full, the house may be kept or a stone is spent is the server's answer, worded by [`refused_line`] and the

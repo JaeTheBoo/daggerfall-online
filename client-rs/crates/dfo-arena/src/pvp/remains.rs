@@ -1,7 +1,7 @@
 //! A fallen's remains as the client reads them: the drop fitted to a remains (src/net/wild/wildLaw.js `remainsFit`,
 //! `recordFits`), the killer's named piece (`remainsNamedFor`), whose remains are mine (src/net/wild/wildRemains.js
 //! `remainsMine`), the pile's look, and who I am in the zone (src/net/wild/wildSelf.js). The room's keeping of remains
-//! and the hub's halls (the rest of wildLaw.js) are the relay's.
+//! and the hub's halls (the rest of src/net/wild/wildLaw.js) are the relay's.
 
 use serde_json::Value;
 
@@ -78,7 +78,7 @@ pub fn remains_mine(
 }
 
 /// My account in the zone (src/net/wild/wildSelf.js `wildSelf`): the hub's word where it seated me, else the signed-in
-/// session's (`session_id`, the id of the session accountClient.js `storedSession` accepts); None for neither.
+/// session's (`session_id`, the id of the session src/net/accountClient.js `storedSession` accepts); None for neither.
 pub fn wild_self(social_acct: Option<&str>, session_id: Option<&str>) -> Option<String> {
     social_acct.filter(|s| !s.is_empty()).or(session_id.filter(|s| !s.is_empty())).map(str::to_owned)
 }

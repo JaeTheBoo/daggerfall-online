@@ -1,8 +1,8 @@
 //! A commission's piece in words (`src/ui/workTab.js` `commissionPieceText`): "an Iron Dagger, Fine or better". The
-//! recipes' names are recipeLaw.js RECIPES', which the host hands in by id (dfo-economy's market reads the same
+//! recipes' names are src/net/recipeLaw.js RECIPES', which the host hands in by id (dfo-economy's market reads the same
 //! list). The rest of the Work tab's rules are dfo-scenerules' (`ui::top::work_tab`).
 
-/// recipeLaw.js `QUALITY_NAMES`.
+/// src/net/recipeLaw.js `QUALITY_NAMES`.
 pub const QUALITY_NAMES: [&str; 5] = ["Crude", "Standard", "Fine", "Superior", "Masterwork"];
 
 /// `commissionPieceText(c)`: the recipe's name (its id where `name_of` knows none) with its article, and the least

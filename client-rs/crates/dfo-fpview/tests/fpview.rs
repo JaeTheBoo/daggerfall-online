@@ -224,7 +224,7 @@ fn the_swing_and_bow_laws_match() {
 }
 
 fn align_name(a: Align) -> i64 {
-    // weaponAlign.js ALIGN: Left 0, Center 1, Right 2.
+    // src/combat/weapon/weaponAlign.js ALIGN: Left 0, Center 1, Right 2.
     match a {
         Align::Left => 0,
         Align::Center => 1,

@@ -1,4 +1,4 @@
-//! A HALL'S RUIN (egRuin.js hallRuin, buildEgRuinParts, egRuinBudget): the foundations and cornices under every disc,
+//! A HALL'S RUIN (src/world/eliteGates/egRuin.js hallRuin, buildEgRuinParts, egRuinBudget): the foundations and cornices under every disc,
 //! the bridges and cornices under every band and lane, the lamps, the arches, the column rings, the statues, the
 //! entablatures and the band's things - each a piece judged against the hall's law as it is laid - packed into one model
 //! in the dungeon's frame with its occluders.

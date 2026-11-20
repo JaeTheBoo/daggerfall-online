@@ -1,7 +1,7 @@
-//! The film's landscape (`introLandscape.js`), its CPU side: the grids and meshes it uploads, the canvas size it
+//! The film's landscape (`src/ui/intro/introLandscape.js`), its CPU side: the grids and meshes it uploads, the canvas size it
 //! renders at, which passes a camera height draws, the cloud deck's cover and order, and `project` for the map's words.
-//! The GPU passes are not ported, save the sky (`intro_sky`); the city and continent builds (`introBuild.js`,
-//! `introCity.js`, `introTamriel.js`) are not this crate's.
+//! The GPU passes are not ported, save the sky (`intro_sky`); the city and continent builds (`src/ui/intro/introBuild.js`,
+//! `src/ui/intro/introCity.js`, `src/ui/intro/introTamriel.js`) are not this crate's.
 
 /// The most pixels the film renders (it scales a big window down, a small one up to 1.25).
 pub const MAX_PIXELS: f64 = 900000.0;

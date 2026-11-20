@@ -1,11 +1,11 @@
-//! The Imperial City on the horizon (scenes/capitalSkyline.js): one far-ring landmark a city slice, stood at the centre
+//! The Imperial City on the horizon (src/scenes/capitalSkyline.js): one far-ring landmark a city slice, stood at the centre
 //! pixel's ground with its masses' feet down to the ring's lowest ground round each slice, while the traveller is within
 //! SKYLINE_REACH of the city. Made a few a frame, the nearest first, each once. The slice meshes are dfo-scene's
 //! (imperial impostor); the ring and its landmark draw are dfo-render's.
 
 use std::collections::HashSet;
 
-/// imperialCity.js IMPERIAL_SPAN and farRing.js RING_RADIUS.
+/// imperialCity.js IMPERIAL_SPAN and src/render/farRing.js RING_RADIUS.
 pub const IMPERIAL_SPAN: i32 = 25;
 pub const RING_RADIUS: i32 = 48;
 /// Chebyshev pixels from the city's centre within which its landmarks stand.

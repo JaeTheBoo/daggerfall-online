@@ -1,4 +1,4 @@
-//! `systems/online/homeMute.js`: a stranger's home hidden for this device's player alone. The list lives on the
+//! `src/systems/online/homeMute.js`: a stranger's home hidden for this device's player alone. The list lives on the
 //! device, keyed by the town, the building and its owner, so a new owner's home is seen again.
 
 use super::homes::{home_votable, HIDE_ROW, SHOW_ROW};
@@ -56,7 +56,7 @@ impl HomeMutes {
         home_mutable(home) && self.keys.contains(&home_mute_key(map_id, home))
     }
 
-    /// `homeDecorShownHere`: the town's vote (`net/homeVoteLaw.js homeDecorShown`, the caller's) and mine.
+    /// `homeDecorShownHere`: the town's vote (`src/net/homeVoteLaw.js homeDecorShown`, the caller's) and mine.
     pub fn decor_shown_here(&self, decor_shown: bool, map_id: &Value, home: Option<&Value>) -> bool {
         decor_shown && !self.muted(map_id, home)
     }

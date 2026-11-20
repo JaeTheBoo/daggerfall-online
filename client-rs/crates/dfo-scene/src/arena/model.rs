@@ -1,4 +1,4 @@
-//! arenaModel.js: the colosseum (model 864102), Kamer's "Daggerfall Arena" half read back off the vendored index and
+//! src/world/arena/arenaModel.js: the colosseum (model 864102), Kamer's "Daggerfall Arena" half read back off the vendored index and
 //! binary (vendor/daggerfall-arena/Models/864102.json and .bin, not game data) plus the classic pieces it lists out of
 //! the player's ARCH3D, composed one sub-mesh a picture; its stair runs and the collider-only ramps over them; and the
 //! seal that cuts its T-junctions and sets back its coplanar overlaps.

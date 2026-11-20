@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-/// `BANK_ACT_OF_TYPE`: DFU's TransactionType (systems/banking.js) to the realm act it asks.
+/// `BANK_ACT_OF_TYPE`: DFU's TransactionType (src/systems/banking.js) to the realm act it asks.
 pub fn bank_act_of_type(transaction: &str) -> Option<&'static str> {
     match transaction {
         "Depositing_gold" => Some("deposit"),

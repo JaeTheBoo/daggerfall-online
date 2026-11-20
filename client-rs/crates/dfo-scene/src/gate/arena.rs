@@ -2,7 +2,7 @@
 //! rune ring, spires, braziers), the bridge in, the walkway slabs rising out of the lava and their poses, the braziers'
 //! lights, the floor's triangles, and the exit's door and box.
 //!
-//! The court's law (net/gate/gateBrain.js) comes in as `CourtLaw` and `CourtPlan`. The dungeon records and the frame's
+//! The court's law (src/net/gate/gateBrain.js) comes in as `CourtLaw` and `CourtPlan`. The dungeon records and the frame's
 //! light list (withCourtLights) are not drawing and are not here.
 
 use super::model::{spike, Faces, GATE_ARCHIVE, GATE_STONE_RECORD};
@@ -42,7 +42,7 @@ const BRIDGE_CLEAR: f64 = 0.35;
 /// The gate's basalt in the court's builder, told apart from the court's own records.
 const STONE: u32 = GATE_STONE_RECORD + 1000;
 
-/// A walkway between two floors (gateBrain.js walkwayOf): its ends at the floors' rims, its direction and length.
+/// A walkway between two floors (src/net/gate/gateBrain.js walkwayOf): its ends at the floors' rims, its direction and length.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Walk {
     pub k: usize,
@@ -57,7 +57,7 @@ pub struct Walk {
     pub len: f64,
 }
 
-/// The court's law (gateBrain.js): its centre in the dungeon, a floor's radius, the boss's reach, how many floors are
+/// The court's law (src/net/gate/gateBrain.js): its centre in the dungeon, a floor's radius, the boss's reach, how many floors are
 /// his, each floor's centre, every walkway, a walkway's half-width and its forming times.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,7 +73,7 @@ pub struct CourtLaw {
     pub walk_form_ms: f64,
 }
 
-/// A night's plan (gateBrain.js nightPlan): its key, the floor fighters arrive on, its floors and its walkways.
+/// A night's plan (src/net/gate/gateBrain.js nightPlan): its key, the floor fighters arrive on, its floors and its walkways.
 #[derive(Clone, Debug, Deserialize)]
 pub struct CourtPlan {
     pub key: String,

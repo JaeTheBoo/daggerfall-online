@@ -1,4 +1,4 @@
-//! What falls and how it looks under the weather (src/systems/weather/weatherFront.js, wetness.js, nightFog.js): the
+//! What falls and how it looks under the weather (src/systems/weather/weatherFront.js, src/systems/weather/wetness.js, src/systems/weather/nightFog.js): the
 //! front's drops filling in and thinning out, an episode's peak and its wander, the world's terms blended on the
 //! arrival, the ear's word, the ground's soak, and the fog lit by the air's light. The drawing reads these numbers.
 //!
@@ -30,7 +30,7 @@ pub fn precip_peak(mode: &str) -> Option<((f64, f64), f64)> {
         _ => None,
     }
 }
-/// world/weather.js precipitationForWeather: the particles a word draws.
+/// src/world/weather.js precipitationForWeather: the particles a word draws.
 pub fn precipitation_for_weather(w: &str) -> Option<&'static str> {
     match w {
         "rain" => Some("rain"),
@@ -41,14 +41,14 @@ pub fn precipitation_for_weather(w: &str) -> Option<&'static str> {
         _ => None,
     }
 }
-/// world/weather.js isDryFall.
+/// src/world/weather.js isDryFall.
 pub fn is_dry_fall(mode: Option<&str>) -> bool {
     matches!(mode, Some("sand") | Some("ash"))
 }
 pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * t
 }
-/// mathf.js smoothstep.
+/// src/systems/mathf.js smoothstep.
 pub fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
     let u = min(1.0, max(0.0, (x - a) / (b - a)));
     u * u * (3.0 - 2.0 * u)
@@ -158,7 +158,7 @@ fn is_wet_word(w: &str) -> bool {
     matches!(w, "rain" | "thunder" | "snow")
 }
 /// The terms under a fall of two phases on the air's lane: the deck's light, the fall's fog walked by its snow share.
-/// `law` whether the air decides what falls, `sys` the word's system (weatherSim.js systemWordOf).
+/// `law` whether the air decides what falls, `sys` the word's system (src/systems/weather/weatherSim.js systemWordOf).
 pub fn phase_terms(
     own: &Terms,
     word: &str,
@@ -350,7 +350,7 @@ impl WeatherFront {
     }
 }
 
-// ---- wetness.js: the ground soaks and dries on the game's clock ----
+// ---- src/systems/weather/wetness.js: the ground soaks and dries on the game's clock ----
 
 pub const WET_SOAK_MIN: f64 = 10.0;
 pub const PUDDLE_FILL_MIN: f64 = 45.0;
@@ -409,7 +409,7 @@ impl Wetness {
     }
 }
 
-// ---- nightFog.js: the fog lit by the light the land is lit by ----
+// ---- src/systems/weather/nightFog.js: the fog lit by the light the land is lit by ----
 
 pub const NIGHT_AIR_ALBEDO: f64 = 0.5;
 pub const NIGHT_AIR_MOON: f64 = 0.5;

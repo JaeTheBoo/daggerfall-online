@@ -1,4 +1,4 @@
-//! Pieces every menu-group screen lays out with, from the enhanced sheet's shared classes (`enhancedStyle.js`): the
+//! Pieces every menu-group screen lays out with, from the enhanced sheet's shared classes (`src/ui/enhanced/enhancedStyle.js`): the
 //! `.px-win` window, the `.act` press and its `.acts` row, the `.card`, the `.stats` pairs, the `.px-meter`, and a
 //! column cursor (`Flow`) that stands in for a scrolling body. Not in the kit because they are layout, not paint.
 

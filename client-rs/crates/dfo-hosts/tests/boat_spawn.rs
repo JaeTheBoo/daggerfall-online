@@ -1,4 +1,4 @@
-//! spawn_into against a node run of comeSailAwayBoat.js spawnBoat over the mod's own prefabs. The pins hold only the
+//! spawn_into against a node run of src/systems/comeSailAway/comeSailAwayBoat.js spawnBoat over the mod's own prefabs. The pins hold only the
 //! built trees' names, positions and counts; the ARENA2 sizes and bounds are made-up closures on both sides.
 
 use dfo_hosts::sea::pool::{BoatKind, BoatPool};

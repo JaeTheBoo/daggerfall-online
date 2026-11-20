@@ -338,7 +338,7 @@ pub fn kit_mend_wagon(item: &mut CarriedItem) -> (bool, String) {
     (true, format!("You spend an hour mending your {word}. It is {}% sound.", js::num_str(pct)))
 }
 
-/// What a wagon upkeep tier turns on (upkeepTiers.js WAGON_UPKEEP_RULES).
+/// What a wagon upkeep tier turns on (src/systems/upkeep/upkeepTiers.js WAGON_UPKEEP_RULES).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WagonUpkeepRules {
     pub id: &'static str,

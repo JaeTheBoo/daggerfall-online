@@ -1,4 +1,4 @@
-//! The Staff Panel's place picker, the game's half (net/staffPlaces.js): a region's named places and where the staff
+//! The Staff Panel's place picker, the game's half (src/net/staffPlaces.js): a region's named places and where the staff
 //! member stands, read off the maps the game loaded. Past the Bay a province's places are the world registry's.
 
 use dfo_assets::maps::{is_province_region, longitude_latitude_to_map_pixel, BAY_REGION_COUNT};
@@ -9,7 +9,7 @@ use crate::js::{is_integer, is_safe_integer, js_slice};
 
 /// `STAFF_PLACES_MAX`: the most places one answer carries.
 pub const STAFF_PLACES_MAX: usize = 2000;
-/// wire.js `CHAT_REGION_COUNT`: the politic map's regions, the Bay's and the provinces'.
+/// src/net/wire.js `CHAT_REGION_COUNT`: the politic map's regions, the Bay's and the provinces'.
 pub const CHAT_REGION_COUNT: f64 = 71.0;
 
 /// `regionOf(r)`: a region index the politic map has, or `None`.
@@ -17,7 +17,7 @@ pub fn region_of(r: f64) -> Option<i32> {
     (is_integer(r) && (0.0..CHAT_REGION_COUNT).contains(&r)).then_some(r as i32)
 }
 
-/// mapsFile.js `LOCATION_TYPES`, by value.
+/// src/formats/mapsFile.js `LOCATION_TYPES`, by value.
 const LOCATION_TYPES: [(f64, &str); 16] = [
     (0.0, "TownCity"),
     (1.0, "TownHamlet"),
@@ -60,7 +60,7 @@ pub struct MapRow {
     pub location_type: f64,
 }
 
-/// One place of the world registry past the Bay (worldPlaces.js), as the picker reads it.
+/// One place of the world registry past the Bay (src/world/worldWide/worldPlaces.js), as the picker reads it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorldPlace {
     pub name: String,

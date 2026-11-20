@@ -52,7 +52,7 @@ pub fn pace_of_sheet(e: &Character) -> Pace {
 /// How often the page reads its pace (`SHEET_WATCH_MS`).
 pub const SHEET_WATCH_MS: f64 = 1_000.0;
 
-/// `sheetWatch.js`'s watch for one home session: the pace key last told, and whether a tell is in flight.
+/// `src/systems/sheetWatch.js`'s watch for one home session: the pace key last told, and whether a tell is in flight.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SheetWatch {
     told: Option<String>,

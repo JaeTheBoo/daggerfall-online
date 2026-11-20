@@ -19,10 +19,10 @@ type V3 = [f64; 3];
 const NATIVE_W: f64 = 320.0;
 const NATIVE_H: f64 = 200.0;
 const DEG: f64 = PI / 180.0;
-/// DFU's own Video/FieldOfView (settingsDefaults.js), the lens a bare law sees through.
+/// DFU's own Video/FieldOfView (src/systems/settings/settingsDefaults.js), the lens a bare law sees through.
 const DFU_FOV_DEG: f64 = 65.0;
 
-// shortcut: private copies of climbPose.js POSE and climbFeel.js FEEL numbers that dfo-motor keeps crate-private;
+// shortcut: private copies of src/player/climb/climbPose.js POSE and src/player/climb/climbFeel.js FEEL numbers that dfo-motor keeps crate-private;
 // dedupe when dfo-motor exports them.
 const POSE_IN_TAU: f64 = 0.05;
 const POSE_OUT_TAU: f64 = 0.12;
@@ -51,7 +51,7 @@ pub struct Art {
 pub const GRIP_ART: Art = Art { file: "art/climb-grip.png", w: 105.0, h: 152.0 };
 pub const REACH_ART: Art = Art { file: "art/climb-reach.png", w: 183.0, h: 114.0 };
 
-/// climbHands.js HANDS: the layout and the motion, in design pixels, seconds and degrees.
+/// src/combat/climbHands.js HANDS: the layout and the motion, in design pixels, seconds and degrees.
 pub mod hands {
     pub const GRIP_H: f64 = 150.0;
     pub const GRIP_APART: f64 = 93.0;
@@ -125,7 +125,7 @@ fn sign(x: f64) -> f64 {
         x
     }
 }
-/// mat4.js wrapAngle: an angle into (-PI, PI].
+/// src/world/mat4.js wrapAngle: an angle into (-PI, PI].
 pub fn wrap_angle(a: f64) -> f64 {
     let mut r = a % (2.0 * PI);
     if r > PI {
@@ -160,7 +160,7 @@ pub struct HandsMove {
     pub wall_normal: Option<V3>,
 }
 
-/// The climb's snapshot as the hands read it (climbPose.js climbRigInput's fields).
+/// The climb's snapshot as the hands read it (src/player/climb/climbPose.js climbRigInput's fields).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HandsClimb {
     pub classic: bool,
@@ -276,7 +276,7 @@ pub struct PxRect {
 }
 
 /// climbLens: the frame's world lens on the design surface. `size` is the layer's width and height, `ui_at` its place
-/// under a pillarbox, `world` the strip the world was drawn into in canvas pixels (tapRay.js worldRectPx, the host's),
+/// under a pillarbox, `world` the strip the world was drawn into in canvas pixels (src/player/tapRay.js worldRectPx, the host's),
 /// `fov` vertical radians, `aspect` the projection's own when it says one. None for no size.
 pub fn climb_lens(
     size: [f64; 2],
@@ -356,7 +356,7 @@ enum Src {
     Mode(Option<HoldMode>),
 }
 
-/// The law (climbHands.js ClimbHands).
+/// The law (src/combat/climbHands.js ClimbHands).
 #[derive(Clone, Debug)]
 pub struct ClimbHands {
     pub present: f64,

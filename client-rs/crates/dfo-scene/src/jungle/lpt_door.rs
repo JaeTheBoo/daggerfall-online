@@ -2,7 +2,7 @@
 //! record, a submesh's alpha, the eye's regather test, the bands an atlas level uploads in, and the sweep that gives
 //! back the far pictures and atlases nobody holds.
 //!
-//! The door's fetches, its GPU buffers and the paint itself (world/lowPolyTrees.js paintAtlas, impostorSteps,
+//! The door's fetches, its GPU buffers and the paint itself (src/world/lowPolyTrees.js paintAtlas, impostorSteps,
 //! gatherNear, cullNear) are not here: the host runs them and keeps its handles and atlases in a [`TreeDoor`].
 
 use std::collections::{HashMap, HashSet};

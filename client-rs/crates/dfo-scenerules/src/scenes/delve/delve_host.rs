@@ -1,4 +1,4 @@
-//! The delve host's rules (`delve/delveHost.js`): which dungeons stand no site, which kinds a dungeon can stand, a
+//! The delve host's rules (`src/scenes/delve/delveHost.js`): which dungeons stand no site, which kinds a dungeon can stand, a
 //! press's site and weight off its key, the lines a site says, and the small geometry its foes are poured by. The
 //! folds are dfo-loot `left::delve_fold`; the words are dfo-events `delve::words`.
 

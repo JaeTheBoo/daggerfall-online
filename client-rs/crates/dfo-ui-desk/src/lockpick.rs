@@ -2,7 +2,7 @@
 //! tension wrench in the keyway, painted on a [`LOCK_W`] x [`LOCK_H`] canvas and scaled to the window, with the
 //! answer's words, the meta line (picks, pins set, skill), Auto attempt and Leave.
 //!
-//! The machine (systems/lockpick/lockpickAct.js: the pins' rise, the binding order, set, false set, slip, snap, the
+//! The machine (src/systems/lockpick/lockpickAct.js: the pins' rise, the binding order, set, false set, slip, snap, the
 //! Auto roll) is the rules crate's: the window reads it as a [`LockView`] and answers every key, click and press as a
 //! [`LockRequest`]; the host hands each machine answer back to [`LockpickWindow::answered`] for its words.
 
@@ -90,7 +90,7 @@ pub fn lock_key_act(code: &str) -> Option<LockAct> {
     })
 }
 
-/// A machine answer (lockpickAct.js's press and auto).
+/// A machine answer (src/systems/lockpick/lockpickAct.js's press and auto).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Answer {
     Lift,
@@ -144,7 +144,7 @@ pub const GENTLE_WORDS: &str =
     "Gentle work is on, so the pins need no timing. Auto attempt rolls your chance. A failed roll snaps a pick.";
 pub const GENTLE_PRESS: &str = "Gentle work is on, so the pins are not lifted one by one. Use Auto attempt.";
 
-/// A pin's phase (lockpickAct.js `PIN`).
+/// A pin's phase (src/systems/lockpick/lockpickAct.js `PIN`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinPhase {
     #[default]
@@ -445,7 +445,7 @@ impl LockpickWindow {
         c.image()
     }
 
-    /// Draws the window centred in `w` x `h` in the Plus dress (enhancedPlusStyle.js's `.lk-*` rules): the head, the
+    /// Draws the window centred in `w` x `h` in the Plus dress (src/ui/enhanced/enhancedPlusStyle.js's `.lk-*` rules): the head, the
     /// lock, the words, the three meta chips, the presses and the keys. Lengths are the sheet's CSS pixels.
     #[allow(clippy::too_many_arguments)]
     pub fn draw(
@@ -567,7 +567,7 @@ mod tests {
 
     #[test]
     fn key_cuts_match_the_js() {
-        // lockpickWindow.js keyLength(1234, 0..3), worked by hand through Math.imul and >>> 0
+        // src/ui/lockpickWindow.js keyLength(1234, 0..3), worked by hand through Math.imul and >>> 0
         let js = |seed: u32, i: u32| {
             let h = ((seed ^ (i + 1).wrapping_mul(0x9e3779b1)) as u64 * 0x85ebca6b) as u32;
             26 + (h >> 8) % 21

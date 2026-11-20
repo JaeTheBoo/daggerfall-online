@@ -164,7 +164,7 @@ pub fn tune_name(key: &str) -> String {
     }
 }
 
-/// A box piece's id (net/decorLaw.js DECOR_ID_RE).
+/// A box piece's id (src/net/decorLaw.js DECOR_ID_RE).
 fn piece_ok(id: &str) -> bool {
     (1..=24).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }

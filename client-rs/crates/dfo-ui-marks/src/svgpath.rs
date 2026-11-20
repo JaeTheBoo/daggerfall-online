@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn a_circle_of_two_arcs_has_its_radius() {
-        // heraldryArt.js circle(50, 50, 10)
+        // src/ui/heraldryArt.js circle(50, 50, 10)
         let s = flatten("M40 50 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z", &|p| p);
         assert_eq!(s.len(), 1);
         for p in &s[0].pts {

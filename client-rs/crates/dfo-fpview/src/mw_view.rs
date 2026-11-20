@@ -309,7 +309,7 @@ impl MwView {
             return out;
         }
         // shortcut: the Morrowind 3D horse under the saddle (COATS3D) is not ported; a rider is always held in the
-        // head as RIDE-POV holds one with no horse rig. Port it with world/horseRig.js.
+        // head as RIDE-POV holds one with no horse rig. Port it with src/world/horseRig.js.
         self.on_dragon = f.dragon > 0.0;
         self.mounted = f.state.riding && !self.on_dragon;
         if self.mounted {

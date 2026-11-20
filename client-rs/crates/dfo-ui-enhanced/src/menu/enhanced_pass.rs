@@ -1,12 +1,12 @@
 //! Ports `src/ui/enhanced/enhancedPass.js`: the shop's Folios (`passSection`) - the season's story and its stages, the
 //! Aurum its deeds found today, two folio covers that open into a spread of pages, each item with its price and its
-//! press (pressed twice to spend), and the stage's challenges. The shop window (enhancedShop.js) is another group's;
+//! press (pressed twice to spend), and the stage's challenges. The shop window (src/ui/enhanced/enhancedShop.js) is another group's;
 //! this section is drawn in the area it gives.
 //!
-//! Departures: the law (`net/battlePassLaw.js`) is the app's. What each item offers comes in as `ItemState` (the JS's
+//! Departures: the law (`src/net/battlePassLaw.js`) is the app's. What each item offers comes in as `ItemState` (the JS's
 //! `passItemState`, worked out by the app from the account's card); this crate only says it. The covers are drawn as
 //! the kit's tiles in the folio's leather and metal (the JS draws an SVG book); an item's picture is its name. The page
-//! flip animation is not drawn. The panel words (`ui/passText.js` PASS_PANEL_TEXT) are copied here, English only.
+//! flip animation is not drawn. The panel words (`src/ui/passText.js` PASS_PANEL_TEXT) are copied here, English only.
 
 use crate::kit::{Look, Rect, Role};
 use crate::menu::parts::{act_w, meter, press, Act, Flow, Tone, ACT_H};
@@ -327,7 +327,7 @@ fn spend_act(d: &PassData, id: &str, w: [String; 3]) -> Act<PassRequest> {
 /// The press an item offers, or none.
 fn item_act(d: &PassData, it: &PassItem) -> Option<Act<PassRequest>> {
     match &it.state {
-        // the shop's own wear words (enhancedShop.js actFor): a look Hide/Show, anything else Take off/Wear
+        // the shop's own wear words (src/ui/enhanced/enhancedShop.js actFor): a look Hide/Show, anything else Take off/Wear
         ItemState::Held => {
             let w = match (it.look, it.worn) {
                 (true, true) => "Hide",

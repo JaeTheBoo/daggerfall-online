@@ -1,4 +1,4 @@
-//! interiorGlass.js: which texels of a building interior's window wall are glass, the data side of the real windows.
+//! src/world/interior/interiorGlass.js: which texels of a building interior's window wall are glass, the data side of the real windows.
 //! A building set's window record is read against its twin (the same wall without the window): the glass index
 //! anywhere, and the glass ramp's colours where the art is new and dense; then only the panes and their edges.
 
@@ -15,7 +15,7 @@ pub struct InteriorWindow {
     pub twin: u32,
 }
 pub const INTERIOR_WINDOW: InteriorWindow = InteriorWindow { record: 2, twin: 1 };
-/// climateSwaps.js BUILDING_INTERIOR_SETS: the Interior_* sets a building is laid out from.
+/// src/world/climateSwaps.js BUILDING_INTERIOR_SETS: the Interior_* sets a building is laid out from.
 const BUILDING_INTERIOR_SETS: [i64; 9] = [11, 16, 28, 37, 40, 44, 60, 63, 66];
 const INTERIOR_BASES: [i64; 4] = [0, 1, 3, 4];
 pub const GLASS_DENSE_RADIUS: i64 = 2;

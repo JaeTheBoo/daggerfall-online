@@ -31,7 +31,7 @@ pub const ROUND_TRIP_EVERY_MS: f64 = 1000.0;
 pub const FRAME_GAP_MAX_MS: f64 = 1000.0;
 /// A record that moves a puppet further than this is drawn as a jump (m).
 pub const SNAP_FAR_M: f64 = 3.0;
-/// ai/puppetBlows.js WIRE_LANDED: the wind-up word's landed bit.
+/// src/ai/puppetBlows.js WIRE_LANDED: the wind-up word's landed bit.
 pub const WIRE_LANDED: i64 = 32;
 
 /// Each measure and its unit, in the JS's order.
@@ -50,10 +50,10 @@ pub const FEEL_MEASURES: [(&str, &str); 10] = [
 
 // ---- the owner's clock and the puppet's lead ---------------------------------------------------------------------------
 
-/// wire.js POSE_TS_MOD: the pose and owner clocks wrap here (ms).
+/// src/net/wire.js POSE_TS_MOD: the pose and owner clocks wrap here (ms).
 pub const POSE_TS_MOD: f64 = 16_777_216.0;
 
-/// wire.js poseTsDiff: `a - b` wrapped into (-MOD/2, MOD/2] (ms).
+/// src/net/wire.js poseTsDiff: `a - b` wrapped into (-MOD/2, MOD/2] (ms).
 pub fn pose_ts_diff(a: f64, b: f64) -> f64 {
     let d = (((a - b) % POSE_TS_MOD) + POSE_TS_MOD) % POSE_TS_MOD;
     if d > POSE_TS_MOD / 2.0 {
@@ -63,7 +63,7 @@ pub fn pose_ts_diff(a: f64, b: f64) -> f64 {
     }
 }
 
-/// ownerClock.js ownerTmDiffS: the owner's time between two of its words (s).
+/// src/net/ownerClock.js ownerTmDiffS: the owner's time between two of its words (s).
 pub fn owner_tm_diff_s(a: f64, b: f64) -> f64 {
     pose_ts_diff(a, b) / 1000.0
 }
@@ -85,7 +85,7 @@ pub const LEAD_SLACK_S: f64 = 0.1;
 /// How much of a shorter interval the observed one takes each word.
 pub const LEAD_GAP_EASE: f64 = 0.25;
 
-/// The lead's memory (puppetLead.js `p._lead`).
+/// The lead's memory (src/scenes/puppetLead.js `p._lead`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lead {
     x: f64,

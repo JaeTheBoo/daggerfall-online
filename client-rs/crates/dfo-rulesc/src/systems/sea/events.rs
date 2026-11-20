@@ -1,4 +1,4 @@
-//! `systems/sea/seaEvents.js`: the sea's timed events. The Aether Storm that drifts through the Deep every two hours
+//! `src/systems/sea/seaEvents.js`: the sea's timed events. The Aether Storm that drifts through the Deep every two hours
 //! (where it is, the wrack it leaves, the strikes it deals) and the treasure fleet that sails each period under its
 //! pirate escort.
 //!
@@ -15,9 +15,9 @@ use std::f64::consts::PI;
 const LEAGUE_M: f64 = 4828.0;
 /// Metres a map pixel (`PX_M`).
 pub const PX_M: f64 = LEAGUE_M / LEAGUE_PX;
-/// ethericSea.js `ETHER_GOODS`.
+/// src/world/ethericSea.js `ETHER_GOODS`.
 pub const ETHER_GOODS: [&str; 3] = ["etheramber", "starglass", "voidsilk"];
-/// net/wire.js `SEA_FLEET_PERIOD_MS`.
+/// src/net/wire.js `SEA_FLEET_PERIOD_MS`.
 pub const SEA_FLEET_PERIOD_MS: f64 = 3.0 * 3_600_000.0;
 
 pub const STORM_PERIOD_MS: f64 = 2.0 * 36e5;
@@ -237,7 +237,7 @@ pub fn fleet_of(n: f64) -> Fleet {
     }
 }
 
-/// net/wire.js `seaFleetSailing`: the sailing a moment falls in.
+/// src/net/wire.js `seaFleetSailing`: the sailing a moment falls in.
 pub fn sea_fleet_sailing(now_ms: f64) -> f64 {
     jsmath::floor(now_ms / SEA_FLEET_PERIOD_MS)
 }

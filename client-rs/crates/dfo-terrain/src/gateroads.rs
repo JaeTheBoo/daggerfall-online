@@ -20,7 +20,7 @@ pub const GATE_TURN: f64 = 0.4;
 /// A gate road's blocks: a house's or the wall's tile, never crossed; a model's or a flat's.
 pub const BLOCK_HARD: u8 = 1;
 pub const BLOCK_SOFT: u8 = 2;
-/// roadPainter.js TILE.road.
+/// src/world/road/roadPainter.js TILE.road.
 const ROAD_TILE: u8 = 46;
 const NO_CHANGE: u8 = 99;
 

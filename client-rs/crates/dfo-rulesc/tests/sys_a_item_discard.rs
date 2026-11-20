@@ -1,4 +1,4 @@
-//! item/itemDiscard.js against the JS: conformance/fixtures/rulesc/a_item_discard.json.
+//! src/systems/item/itemDiscard.js against the JS: conformance/fixtures/rulesc/a_item_discard.json.
 
 mod common;
 

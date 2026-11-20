@@ -1,4 +1,4 @@
-//! Quest message macros (`questMacros.js`): the words a message shows in place of its symbols and `%` tokens.
+//! Quest message macros (`src/systems/quest/questMacros.js`): the words a message shows in place of its symbols and `%` tokens.
 //!
 //! A symbol macro names a quest resource: `_sym_` its name, `__sym_` its building or town, `___sym_` its town,
 //! `____sym_` its region, `=sym_` its details, `==sym_` its faction, `=#sym_` a binding (nothing answers it). The
@@ -257,7 +257,7 @@ impl<F: FnMut(&str) -> i32> MacroSource for StatsMacroSource<F> {
     }
 }
 
-// ---- the calendar (gameDate.js) ----
+// ---- the calendar (src/systems/gameDate.js) ----
 
 const DAY_NAMES: [&str; 7] = ["Sundas", "Morndas", "Tirdas", "Middas", "Turdas", "Fredas", "Loredas"];
 const MONTH_NAMES: [&str; 12] = [

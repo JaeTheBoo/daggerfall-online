@@ -29,7 +29,7 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool) {
     scene.sections.siege = rows.siege;
     // shortcut: the camps keep the wire's world frame; apply campToScene when the app has a scene origin per cell.
     scene.sections.camps = rows.camps.into_iter().map(|c| CampRow { pos: c.pos, lit: c.lit }).collect();
-    // the Rocket's mounds stand round the scene's origin (rocketHost.js anchor); a NaN stage is none
+    // the Rocket's mounds stand round the scene's origin (src/scenes/rocketHost.js anchor); a NaN stage is none
     scene.rocket = rows.scene.rocket_at().filter(|at| at.is_finite()).map(|at_ms| Rocket { at_ms, anchor: [0.0; 2] });
     scene.elite = if eg_hall {
         // shortcut: egCircleLights is not ported, so the circle stands unlit; add its lamps when it is.

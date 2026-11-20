@@ -40,7 +40,7 @@ pub fn is_line_refusal(error: &str) -> bool {
     LINE_REFUSALS.contains(&error)
 }
 
-/// `mergeLines(mine, theirs)` (realmLine.js): the device's copy and the service's as one - the newer by rev, the
+/// `mergeLines(mine, theirs)` (src/systems/legacy/realmLine.js): the device's copy and the service's as one - the newer by rev, the
 /// other's facts taken in, the realm's ids standing.
 pub fn merge_lines(mine: Option<&Value>, theirs: Option<&Value>, look_law: LookLaw) -> Value {
     let mut a = read_family(mine, look_law);
@@ -181,7 +181,7 @@ pub fn hunt_heir(family: &mut Value, fallen_id: &Value, foe: &str) {
     }
 }
 
-/// `goldStack(n)` (systems/inventory.js): a pile of gold pieces.
+/// `goldStack(n)` (src/systems/inventory.js): a pile of gold pieces.
 pub fn gold_stack(rules: &ItemRules, n: f64) -> Value {
     let name = rules.book.of(Some(dfo_items::inventory::GOLD_TEMPLATE as f64)).and_then(|t| t.name.clone());
     json!({
@@ -253,7 +253,7 @@ pub fn mark_estate_paid(p: &mut Value) {
     jsv::set(p, "bequestPaid", json!(n));
 }
 
-/// The remains stand's want (legacyRemainsStand.js `frame`): each row still lying, with items, whose place
+/// The remains stand's want (src/scenes/legacyRemainsStand.js `frame`): each row still lying, with items, whose place
 /// `feet_of` stands in the pool now - `(row id, feet)`.
 pub fn remains_to_stand(
     rows: &[Value],

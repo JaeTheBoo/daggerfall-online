@@ -1,5 +1,5 @@
 //! Delve II's pieces seen and heard, a Festival's lanterns and music, and a room's pieces kept out, against the JS
-//! (conformance/assets/scb_windows.mjs: delveProps.js, delveLitany.js, seatFestival.js, decor/decorBase.js). Bit for
+//! (conformance/assets/scb_windows.mjs: src/scenes/delve/delveProps.js, src/scenes/delve/delveLitany.js, src/scenes/seatFestival.js, src/scenes/decor/decorBase.js). Bit for
 //! bit: nothing here passes through a transcendental. Skips when the fixture is missing.
 
 use dfo_events::delve::law::DelveSite;

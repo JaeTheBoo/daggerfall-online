@@ -57,7 +57,7 @@ pub trait Phys {
     fn sphere_cast_clear(&mut self, origin: V3, radius: f64, dir: V3, distance: f64) -> bool;
     fn threats(&mut self) -> Vec<V3>;
 }
-/// The standing horse the controller drives (horseCart.js StationaryHorseVisual's face).
+/// The standing horse the controller drives (src/systems/horse/horseCart.js StationaryHorseVisual's face).
 pub trait FollowVisual {
     fn is_interactive(&self) -> bool;
     fn try_get_grounded_pose(&self) -> Option<(V3, V3)>;

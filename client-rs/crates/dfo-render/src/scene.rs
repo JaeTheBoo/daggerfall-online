@@ -66,7 +66,7 @@ impl MeshData {
     }
 }
 
-/// How a translucent flat blends (renderer.js BB_FS's blended phase). Every blended flat writes no depth and is
+/// How a translucent flat blends (src/render/renderer.js BB_FS's blended phase). Every blended flat writes no depth and is
 /// drawn after the opaque world, farthest first.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FlatBlend {
@@ -77,7 +77,7 @@ pub enum FlatBlend {
     Conceal { mode: ConcealMode, opacity: f32, seconds: f32, phase: f32 },
 }
 
-/// A foe's tells on its flat batch (systems/hitFlash.js, the batch's uHitFlash, uEliteGlow, uEliteTime, uGlint):
+/// A foe's tells on its flat batch (src/systems/hitFlash.js, the batch's uHitFlash, uEliteGlow, uEliteTime, uGlint):
 /// the struck red 0..1, an elite's glow pulse (0 none; negative a corpse's phase), the embers' clock in seconds, and
 /// a wind-up's glint (rgb, strength; strength 0 none).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -88,7 +88,7 @@ pub struct FlatFx {
     pub glint: [f32; 4],
 }
 
-/// The conceal modes (systems/concealDraw.js), with the shader's numbers.
+/// The conceal modes (src/systems/concealDraw.js), with the shader's numbers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConcealMode {
     /// A slow horizontal ripple across the sprite.
@@ -110,7 +110,7 @@ pub struct BlendedBatch {
     pub blend: FlatBlend,
 }
 
-/// A water surface sheet (render/waterSurface.js WATER_SURFACE_VS + waterSurfaceFs, its classic-lane arm: no copy of
+/// A water surface sheet (src/render/waterSurface.js WATER_SURFACE_VS + waterSurfaceFs, its classic-lane arm: no copy of
 /// the frame under it, the blend shows the ground). The grid is the terrain's, before its bed was carved.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WaterSheet {
@@ -131,7 +131,7 @@ pub struct WaterSheet {
     pub corners: Vec<u8>,
     /// The climate's water texel (ground record 0) averaged to one colour, 0..1.
     pub body_color: [f32; 3],
-    /// The puddle records' art masks (world/puddleMask.js PUDDLE_RECORDS): only the texels the art paints are water.
+    /// The puddle records' art masks (src/world/puddleMask.js PUDDLE_RECORDS): only the texels the art paints are water.
     pub puddles: Vec<PuddleMask>,
     /// The open sea (Deep Waters' top): no tilemap, all water, swelling everywhere. Bake the mod's top colour
     /// (uOpenColor) into `body_color`.
@@ -146,7 +146,7 @@ pub struct PuddleMask {
     pub alpha: Vec<u8>,
 }
 
-/// The frame's water state (waterSurface.js waterUniforms).
+/// The frame's water state (src/render/waterSurface.js waterUniforms).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WaterFrame {
     /// Real seconds (0 is a still sea).

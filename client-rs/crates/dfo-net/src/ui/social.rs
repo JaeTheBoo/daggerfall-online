@@ -287,7 +287,7 @@ fn text(a: &Args, name: &str, i: usize) -> Option<String> {
 
 // ── CHAT ──
 
-/// `chatCommands.js` SHORTCODES.
+/// `src/net/chatCommands.js` SHORTCODES.
 const SHORTCODES: &[(&str, &str)] = &[
     ("100", "\u{1f4af}"),
     ("smile", "\u{1f604}"),
@@ -379,14 +379,14 @@ fn expand_shortcodes(t: &str) -> String {
     out
 }
 
-/// socialPanel.js `NO_PARTY_TEXT`, chat.js `NO_GUILD_TEXT`: chatSend's own refusals, said on the tab.
+/// src/ui/socialPanel.js `NO_PARTY_TEXT`, src/net/chat.js `NO_GUILD_TEXT`: chatSend's own refusals, said on the tab.
 pub const NO_PARTY_TEXT: &str = "You are not in a party.";
 pub const NO_GUILD_TEXT: &str = "You are not in a guild.";
 
-/// social.js `actionsFor`'s reasons a roster act is refused.
+/// src/net/social.js `actionsFor`'s reasons a roster act is refused.
 const ROW_WHY: [&str; 5] = ["that is you", "already friends", "request sent", "in your party", "the party is full"];
 
-/// A line typed on `tab` (`world.js` onSend, then chatSend): a plain line or a `/me` down the tab's own door.
+/// A line typed on `tab` (`src/scenes/world.js` onSend, then chatSend): a plain line or a `/me` down the tab's own door.
 fn chat_send(tab: &str, typed: &str, b: &SocialBooks) -> UiRoute {
     if tab == "staff" {
         return UiRoute::Unported("the Staff tab's line (staffHost.send, the service's staff chat)");
@@ -431,7 +431,7 @@ fn chat(verb: &str, a: &Args, b: &SocialBooks) -> UiRoute {
         "Channel" => UiRoute::Unported("a channel joined or left (world.js optSet: a chat link's join or leave)"),
         // `rowActions`: socialRowActions' two, then a staff member's
         "RowAction" => match (text(a, "peer", 0), a.usize("index", 1)) {
-            // world.js socialRowActions: an act actionsFor refuses is off, its reason said
+            // src/scenes/world.js socialRowActions: an act actionsFor refuses is off, its reason said
             (Some(peer), Some(i @ (0 | 1))) if b.peer_why.get(&peer).is_some_and(|w| w[i].is_some()) => {
                 let why = b.peer_why[&peer][i].as_deref().unwrap_or_default();
                 UiRoute::Local(
@@ -449,23 +449,23 @@ fn chat(verb: &str, a: &Args, b: &SocialBooks) -> UiRoute {
 
 // ── SOCIAL ──
 
-/// `identityToken.js` ID_RE: 4 to 40 of `[A-Za-z0-9_-]`.
+/// `src/net/identityToken.js` ID_RE: 4 to 40 of `[A-Za-z0-9_-]`.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
-/// `wire.js` wordsLine.
+/// `src/net/wire.js` wordsLine.
 fn words_line(line: &str) -> String {
     let seen = visible_text_str(&line.replace('\t', " "));
     mask_text_str(&seen.split(js_space).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "))
 }
 
-/// `letterLaw.js` LINE_BREAK's lines.
+/// `src/net/letterLaw.js` LINE_BREAK's lines.
 fn letter_lines(t: &str) -> Vec<&str> {
     t.split("\r\n").flat_map(|l| l.split(['\r', '\n', '\u{2028}', '\u{2029}'])).collect()
 }
 
-/// `letterLaw.js` letterWords: the subject and body as the service keeps them, or None where the JS refuses them.
+/// `src/net/letterLaw.js` letterWords: the subject and body as the service keeps them, or None where the JS refuses them.
 fn letter_words(subject: &str, body: &str) -> Option<(String, String)> {
     let s = words_line(&letter_lines(subject).join(" "));
     let mut lines: Vec<String> = Vec::new();
@@ -652,7 +652,7 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
             "guilds" => guild_read,
             _ => UiRoute::Refused,
         },
-        // noticeWindow.js's Pin it: `book.pin(map, { subject, body, days, button, character })`
+        // src/ui/noticeWindow.js's Pin it: `book.pin(map, { subject, body, days, button, character })`
         "Pin" => {
             let (Some(map), Some(mut n)) = (b.board_map, draft_note(b, "")) else {
                 return UiRoute::Refused;
@@ -725,7 +725,7 @@ fn notice(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
                 ChapterAct::Back(s) => acct(ar::account_roll_back(&realm, &card.faction, &region, s)),
                 ChapterAct::Patron(marks) => {
                     let (faction, marks) = (card.faction.clone(), json!(marks));
-                    // world.js: a fresh `mintMarksRid()` each bid
+                    // src/scenes/world.js: a fresh `mintMarksRid()` each bid
                     match b.rids.fresh('m') {
                         Some(rid) => acct(ar::account_roll_patron(&realm, &faction, &region, &marks, &st(&rid))),
                         None => UiRoute::Refused,
@@ -747,7 +747,7 @@ fn market_query(s: &str) -> Option<HashMap<&str, &str>> {
 
 const VIEWS: [&str; 7] = ["materials", "crafted", "auctions", "goods", "mine", "orders", "history"];
 
-/// `marketTab.js` q() for the query pressed, after the market book's character and view (`marketBook` read).
+/// `src/ui/marketTab.js` q() for the query pressed, after the market book's character and view (`marketBook` read).
 fn market_read(q: &HashMap<&str, &str>, b: &SocialBooks) -> Option<Value> {
     let view = q.get("view")?.to_ascii_lowercase();
     let view = *VIEWS.iter().find(|v| **v == view)?;
@@ -800,17 +800,17 @@ fn market_read(q: &HashMap<&str, &str>, b: &SocialBooks) -> Option<Value> {
     Some(Value::Object(m))
 }
 
-/// marketBook.js `idFor(key)`: an order's, a fill's, a bid's or a withdrawal's id, its slot's (the character's; AUDIT
+/// src/net/marketBook.js `idFor(key)`: an order's, a fill's, a bid's or a withdrawal's id, its slot's (the character's; AUDIT
 /// 31 B4: another character's press is never answered as this one's), kept `MARKET_ID_MS`.
 fn market_id(b: &mut SocialBooks, key: &str) -> Option<Value> {
     let k = format!("{}|{key}", b.character.as_deref().unwrap_or_default());
     b.rids.once_within('k', &k, b.now_ms, dfo_economy::market_book::MARKET_ID_MS).map(|id| st(&id))
 }
 
-/// `marketLaw.js` AUCTION_BID_MAX (MARKS_MAX).
+/// `src/net/marketLaw.js` AUCTION_BID_MAX (MARKS_MAX).
 const AUCTION_BID_MAX: i64 = dfo_economy::market::AUCTION_BID_MAX as i64;
 
-/// marketTab.js `courierOf(row, units)`: nothing in the board's own region, else the road's fee (a gold row's in
+/// src/ui/marketTab.js `courierOf(row, units)`: nothing in the board's own region, else the road's fee (a gold row's in
 /// gold), None with no road.
 fn courier_of(region: i64, road: Option<f64>, gold: bool, here: i64, units: f64) -> Option<f64> {
     if region == here {
@@ -1002,7 +1002,7 @@ fn seat(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     }
 }
 
-/// `SELLSWORD_FEE_MAX` (townSeatLaw.js).
+/// `SELLSWORD_FEE_MAX` (src/net/townSeatLaw.js).
 const SELLSWORD_FEE_MAX: i64 = dfo_seats::seat_law::SELLSWORD_FEE_MAX as i64;
 
 fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute {
@@ -1081,7 +1081,7 @@ fn broker(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     let ins = a.usize("", 0).and_then(|i| b.insignia.get(i)).cloned();
     match verb {
         "BuyOffer" => UiRoute::Local("the Broker's sale (sigilBroker.js makeBrokerSale)"),
-        // sigilBroker.js insigniaSale, both halves on this client: refused while OWED_MAX sales are owed, the embers
+        // src/systems/sigil/sigilBroker.js insigniaSale, both halves on this client: refused while OWED_MAX sales are owed, the embers
         // taken from the pack first, then the service's sale under a fresh `mintBrokerRid()`, settled if unheard
         "BuyInsignia" => ins.map_or(UiRoute::Refused, |_| {
             UiRoute::Local("the Broker's insignia sale, embers first (sigilBroker.js insigniaSale)")
@@ -1095,7 +1095,7 @@ fn broker(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
                 _ => acct(ar::equip_aura(&want)),
             }
         }),
-        // sigilBroker.js panoplySale: the piece minted and the embers taken here first, as the insignia's
+        // src/systems/sigil/sigilBroker.js panoplySale: the piece minted and the embers taken here first, as the insignia's
         "BuyPanoply" => match a.usize("", 0).and_then(|i| b.panoply.get(i)) {
             Some(_) => UiRoute::Local("the Broker's Panoply sale, piece and embers first (sigilBroker.js panoplySale)"),
             None => UiRoute::Refused,

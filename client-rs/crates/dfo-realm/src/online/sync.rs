@@ -1,4 +1,4 @@
-//! `systems/online/onlineSync.js`: the room's rules copied into the offline stores, and undone. There is no host to
+//! `src/systems/online/onlineSync.js`: the room's rules copied into the offline stores, and undone. There is no host to
 //! ask: the rules are the lane's, the same in every room, so the plan is the lane's tables beside the offline values.
 //! The rows' words (`label`) are the menu's and stay with the UI.
 
@@ -58,7 +58,7 @@ fn same_setting(a: &str, b: &str) -> bool {
 }
 
 /// `onlineSyncPlan`: every rule the room plays by, beside the offline value. `None` on an online page, where every
-/// read answers the room's value. `get_pref` is `uiPrefs.js getPref` offline.
+/// read answers the room's value. `get_pref` is `src/systems/uiPrefs.js getPref` offline.
 pub fn online_sync_plan(
     online_page: bool,
     prefs: &Prefs,

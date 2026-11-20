@@ -1,4 +1,4 @@
-//! The port's pictures (`src/world/portArt.js`), painted in code with the yards' tools (`merchantYardArt.js`
+//! The port's pictures (`src/world/portArt.js`), painted in code with the yards' tools (`src/world/merchantYards/merchantYardArt.js`
 //! YARD_ART_KIT: its seeded rng, tileable value noise, mix, the signboard and its word) - every record the lighthouse
 //! and the shipyard wear under PORT_ARCHIVE, rows top-down.
 
@@ -556,7 +556,7 @@ pub fn port_embers_art(seed: u32) -> Picture {
 
 // ---- the signboards ------------------------------------------------------------------------------------------------
 
-/// The sign-painter's letters the port's boards need (merchantYardArt.js SIGN_GLYPHS): `#` painted.
+/// The sign-painter's letters the port's boards need (src/world/merchantYards/merchantYardArt.js SIGN_GLYPHS): `#` painted.
 fn sign_glyph(ch: char) -> Option<[&'static str; 7]> {
     Some(match ch {
         'C' => [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],

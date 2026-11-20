@@ -1,4 +1,4 @@
-//! cardTables.js: where a card table seats its players - the chairs round its box, the eye a seated player looks from,
+//! src/world/card/cardTables.js: where a card table seats its players - the chairs round its box, the eye a seated player looks from,
 //! the table's own frame (its middle and its long axis), and which chair a player takes.
 
 use crate::doors::transform_point;
@@ -17,10 +17,10 @@ pub const SEAT_FLOOR_PROBE: f64 = 2.0;
 pub const SEAT_SURFACE_MAX: f64 = 0.55;
 /// A seat with another player's seated feet within this of it is theirs.
 pub const SEAT_TAKEN_RADIUS: f64 = 0.3;
-/// seatPose.js: the seated eye (the standing eye less the hips' drop) and the sitter's distance from the edge.
+/// src/player/seatPose.js: the seated eye (the standing eye less the hips' drop) and the sitter's distance from the edge.
 pub const SEATED_EYE_HEIGHT: f64 = 1.7 - 0.48;
 pub const SEAT_OUT: f64 = 0.35;
-/// cardLaw.js: the fewest and the most a hold'em table seats.
+/// src/net/card/cardLaw.js: the fewest and the most a hold'em table seats.
 pub const HOLDEM_SEATS_MIN: usize = 2;
 pub const HOLDEM_SEATS_MAX: usize = 6;
 

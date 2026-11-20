@@ -1,4 +1,4 @@
-//! The quick dial (Enhanced Plus), ported from `src/ui/pixelDial.js` and its sheet (`.px-dial` in enhancedStyle.js): a
+//! The quick dial (Enhanced Plus), ported from `src/ui/pixelDial.js` and its sheet (`.px-dial` in src/ui/enhanced/enhancedStyle.js): a
 //! rose of up to four arms (one a direction) around a diamond knot, a hint under it. Arrows or WASD choose, Enter or
 //! Space opens, Escape or the QuickDial key closes, a click on an arm opens it, a click on the backdrop closes.
 //! Answers [`DialOut`]: the app closes the dial first, then opens the chosen window.

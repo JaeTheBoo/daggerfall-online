@@ -65,7 +65,7 @@ pub struct Material {
     pub contrast: Option<f64>,
     pub fleck: Option<FleckSpec>,
 }
-/// A zone's dress (tamrielLands.js LANDS' `ground`).
+/// A zone's dress (src/world/tamriel/tamrielLands.js LANDS' `ground`).
 #[derive(Clone, Debug, Default)]
 pub struct Dress {
     pub dirt: Option<Material>,

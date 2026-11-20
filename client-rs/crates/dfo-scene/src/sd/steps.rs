@@ -1,4 +1,4 @@
-//! sdStepsModel.js: the Unmoored Steps, made. Each step a bevelled box in its own frame (its top's centre the origin),
+//! src/world/superDungeon/sdStepsModel.js: the Unmoored Steps, made. Each step a bevelled box in its own frame (its top's centre the origin),
 //! one atlas a kind; the riser's rack; the Beat's dissolve; the Drift's pendulums; the Crumble's chunks and grit; the
 //! waystones, the vane, the checkpoints B and C and the breath's streaks. Their collider triangles and box edges too.
 
@@ -631,7 +631,7 @@ pub fn vane_yaw_at(t: f64) -> f64 {
     dir * (PI / 2.0) * if u < span { w } else { 1.0 - w }
 }
 
-/// sdMarks.js SD_ENDINGS' ids, in order (the hall atlas's emblems).
+/// src/net/superDungeon/sdMarks.js SD_ENDINGS' ids, in order (the hall atlas's emblems).
 pub const SD_ENDING_IDS: [&str; 6] = ["daggerfall", "sentinel", "wayrest", "orsinium", "underking", "blades"];
 
 /// buildVaneModel: the vane, its fin wearing the Ending's sign (`ending` an SD_ENDINGS id; none: plain brass).

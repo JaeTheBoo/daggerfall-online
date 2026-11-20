@@ -1,18 +1,18 @@
-//! The stream's bookkeeping past the Bay: the roads' build (scenes/tamrielRoadsHost.js: which regions are laid, whether
-//! a box of pixels is this build's whole) and the sweeps that build a standing pixel again (scenes/tamrielSweepsHost.js:
+//! The stream's bookkeeping past the Bay: the roads' build (src/scenes/tamrielRoadsHost.js: which regions are laid, whether
+//! a box of pixels is this build's whole) and the sweeps that build a standing pixel again (src/scenes/tamrielSweepsHost.js:
 //! Arena's places moved, a capital stands where none did, the Imperial City's near and far views, roads that landed).
 //! The road worker, the region scan and the rebuild queue are the host's; these are the picks.
 
 use std::collections::HashSet;
 
-/// tamrielFrame.js BAY_W and BAY_H.
+/// src/world/tamriel/tamrielFrame.js BAY_W and BAY_H.
 pub const BAY_W: i32 = 1000;
 pub const BAY_H: i32 = 500;
-/// tamrielRoads.js: a region's apron and its core's size, pixels.
+/// src/world/tamrielRoads.js: a region's apron and its core's size, pixels.
 pub const REGION_APRON: i32 = 100;
 pub const REGION_CORE_W: i32 = 800;
 pub const REGION_CORE_H: i32 = 300;
-/// imperialBlocks.js: a capital slice is built near within NEAR_RING of the player, kept near NEAR_SLACK further.
+/// src/world/imperialBlocks.js: a capital slice is built near within NEAR_RING of the player, kept near NEAR_SLACK further.
 pub const NEAR_RING: i32 = 1;
 pub const NEAR_SLACK: i32 = 1;
 

@@ -196,7 +196,7 @@ pub fn damage_shake(
     shaker.shake_once(k, s.roughness, s.fade_in, s.fade_out, r);
 }
 
-/// mat4.js trs (R = Ry * Rx * Rz, then the translation), column-major f32.
+/// src/world/mat4.js trs (R = Ry * Rx * Rz, then the translation), column-major f32.
 fn trs(t: [f64; 3], deg: [f64; 3]) -> Mat4 {
     let d = std::f64::consts::PI / 180.0;
     let (sx, cx) = (deg[0] * d).sin_cos();
@@ -242,7 +242,7 @@ pub fn shake_view(view: &Mat4, pos: [f64; 3], rot_deg: [f64; 3]) -> Mat4 {
     multiply(&rigid_inverse(&trs([pos[0], pos[1], -pos[2]], rot_deg)), view)
 }
 
-/// string.GetHashCode as Mono computes it (formats/netRuntime.js stringHash), over UTF-16 units.
+/// string.GetHashCode as Mono computes it (src/formats/netRuntime.js stringHash), over UTF-16 units.
 pub fn string_hash(s: &str) -> i32 {
     s.encode_utf16().fold(0i32, |h, c| (h << 5).wrapping_sub(h).wrapping_add(c as i32))
 }

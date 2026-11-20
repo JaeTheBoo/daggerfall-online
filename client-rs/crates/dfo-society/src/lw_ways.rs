@@ -1,5 +1,5 @@
 //! The road a town's travellers walk to another town (`src/systems/livingWorld/ways.js`): the Travel Options planner
-//! (systems/travel/travelRoute.js `planRoute`, another group's) on the roads the world draws.
+//! (src/systems/travel/travelRoute.js `planRoute`, another group's) on the roads the world draws.
 //!
 //! A pair of towns is asked once, in one direction (the lower map id first), and the other way is its reverse, so a
 //! party walks out and home on one line and every client walks it alike. A different network is a different road:
@@ -42,7 +42,7 @@ pub trait WayWorld {
     fn plan(&mut self, a: [i64; 2], b: [i64; 2]) -> Option<WayPlan>;
     /// The clock the frame's asking is timed by (milliseconds).
     fn now(&mut self) -> f64;
-    /// The land's pieces fetched for a new network (landPiecesKept.js): a token for the fetch begun, which the
+    /// The land's pieces fetched for a new network (src/systems/travel/landPiecesKept.js): a token for the fetch begun, which the
     /// host hands back to [`WayBook::kept`] when it settles; `None` for none.
     fn keep(&mut self, _net: u64) -> Option<u64> {
         None

@@ -1,6 +1,6 @@
 //! A staff member's line menu, Iliac Hand's log lines and a few scene hosts' lines against the JS
-//! (conformance/assets/scb_windows.mjs: chatSafetyHost.js, iliacTableGame.js, realmHomeHost.js, foragingWait.js,
-//! guildHallPress.js). Skips when the fixture is missing.
+//! (conformance/assets/scb_windows.mjs: src/scenes/chatSafetyHost.js, src/scenes/iliacTableGame.js, src/scenes/realmHomeHost.js, src/scenes/foragingWait.js,
+//! src/scenes/guildHallPress.js). Skips when the fixture is missing.
 
 use dfo_ui_social::chat_safety::{span_text, staff_line_acts};
 use dfo_ui_social::iliac_lines::{

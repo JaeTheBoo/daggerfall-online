@@ -1,4 +1,4 @@
-//! arenaFloor.js: the colosseum's floor as a made level: its centre, the bout's banners hung on Kamer's hang points,
+//! src/world/arena/arenaFloor.js: the colosseum's floor as a made level: its centre, the bout's banners hung on Kamer's hang points,
 //! the made block (ARENADAG.RMB's models and light flats as an RDB block, from vendor/daggerfall-arena, not game data),
 //! the city's ground under it with its collider-only walls, the ways out as exit doors, and the crowd's seats. The
 //! location record and the stands' rail are rules and stay the rule thread's.

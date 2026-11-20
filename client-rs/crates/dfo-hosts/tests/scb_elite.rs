@@ -539,7 +539,7 @@ fn fight_matches_js() {
     }
 }
 
-/// The swap's job (egSwap.js's law, worked by hand: the JS's Worker cannot run in node).
+/// The swap's job (src/scenes/eliteGates/egSwap.js's law, worked by hand: the JS's Worker cannot run in node).
 #[test]
 fn swap_build_one_at_a_time() {
     use dfo_hosts::elite::swap::{BuildAsk, BuildState, CircleBuilder, Swap};

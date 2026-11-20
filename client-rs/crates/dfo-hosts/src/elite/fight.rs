@@ -79,7 +79,7 @@ pub fn eg_element_look(el: Option<&str>) -> (Rgb, u8) {
     }
 }
 
-/// egDurable.js EG_BEAT_TRIAL_MS: the relay's beat in a trial.
+/// src/net/eliteGates/egDurable.js EG_BEAT_TRIAL_MS: the relay's beat in a trial.
 pub const EG_BEAT_TRIAL_MS: f64 = 250.0;
 /// A blow's WIND grace: the beat and the way here for a Spellmaster's image (its blows feint), the way alone else.
 pub const EG_WIND_GRACE_MS: f64 = EG_BEAT_TRIAL_MS + 150.0;
@@ -128,7 +128,7 @@ pub const LINGER_MS: f64 = 350.0;
 pub const EG_GIVEN_UP_M: f64 = 2.4;
 pub const EG_GIVEN_UP_LORD_M: f64 = 5.0;
 
-/// egParty.js EG_NUMERALS.
+/// src/ui/eliteGates/egParty.js EG_NUMERALS.
 pub const EG_NUMERALS: [&str; 9] = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 fn numeral(n: i64) -> String {
@@ -147,7 +147,7 @@ pub fn eg_given_words(ns: &[i64], co: &[(String, i64)]) -> String {
     }
 }
 
-/// egLords.js EG_DUEL_OPEN: the open duel's word.
+/// src/net/eliteGates/egLords.js EG_DUEL_OPEN: the open duel's word.
 pub const EG_DUEL_OPEN: &str = "open";
 
 /// EG_SAY: a beat's words by key (`n` a name, `t` a word the room adds); None for a key it does not know.
@@ -257,7 +257,7 @@ pub fn eg_plate_y(g: &PlateGround, plate: [f64; 2]) -> f64 {
     0.0
 }
 
-/// render/gate/gateTelegraph.js TELEGRAPH_KIND.
+/// src/render/gate/gateTelegraph.js TELEGRAPH_KIND.
 pub mod kind {
     pub const CONE: u8 = 0;
     pub const DISC: u8 = 1;
@@ -273,7 +273,7 @@ pub const TELEGRAPH_POOL_HAVEN: u8 = 3;
 /// TELEGRAPH_EDGE_DAGON and TELEGRAPH_EDGE_SAFE: the two edges a shape is laid with before the palette.
 pub const TELEGRAPH_EDGE_DAGON: Rgb = [1.0, 0.24, 0.28];
 pub const TELEGRAPH_EDGE_SAFE: Rgb = [0.72, 0.95, 1.0];
-/// egLook.js EG_LOOK_BIT and EG_FOG_FLOOR.
+/// src/world/eliteGates/egLook.js EG_LOOK_BIT and EG_FOG_FLOOR.
 pub const EG_LOOK_KEYLINE2: u32 = 1;
 pub const EG_LOOK_HATCH: u32 = 2;
 pub const EG_LOOK_DASH: u32 = 4;
@@ -364,7 +364,7 @@ pub fn fill_stamp(sh: &mut Shape, s: &Stamp) -> bool {
     true
 }
 
-/// The danger palette as the shelf reads it (ui/eliteGates/egAccess.js): its key, danger, safety and hazard colours,
+/// The danger palette as the shelf reads it (src/ui/eliteGates/egAccess.js): its key, danger, safety and hazard colours,
 /// its keyline and hatch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palette {
@@ -422,7 +422,7 @@ pub fn eg_look_shapes(shapes: &mut [Shape], pal: &Palette, fill: f64, stage: &st
     }
 }
 
-/// mobileUnit.js FLY_ANIM_SPEED, PRIMARY_ATTACK_ANIM_SPEED and HURT_ANIM_SPEED.
+/// src/characters/mobile/mobileUnit.js FLY_ANIM_SPEED, PRIMARY_ATTACK_ANIM_SPEED and HURT_ANIM_SPEED.
 pub const FLY_ANIM_SPEED: f64 = 10.0;
 pub const PRIMARY_ATTACK_ANIM_SPEED: f64 = 10.0;
 pub const HURT_ANIM_SPEED: f64 = 4.0;
@@ -578,7 +578,7 @@ pub fn eg_look_of(role: f64, k: f64, pt: f64, flags: u32, sz: Option<f64>, band:
     None
 }
 
-/// gateCourt.js PHASE_NUMERALS.
+/// src/scenes/gate/gateCourt.js PHASE_NUMERALS.
 pub const PHASE_NUMERALS: [&str; 3] = ["I", "II", "III"];
 
 /// A phase card: its numeral, the phase's name and its one order.
@@ -596,7 +596,7 @@ pub fn eg_phase_card(key: &str, ph: f64, c: f64) -> Option<PhaseCard> {
     Some(PhaseCard { kicker, main, sub })
 }
 
-/// egTelegraph.js EG_ECLIPSE_LOOK.deep; the dark's ease (ms).
+/// src/world/eliteGates/egTelegraph.js EG_ECLIPSE_LOOK.deep; the dark's ease (ms).
 pub const EG_ECLIPSE_DEEP: f64 = 0.62;
 pub const EG_DARK_EASE_MS: f64 = 600.0;
 

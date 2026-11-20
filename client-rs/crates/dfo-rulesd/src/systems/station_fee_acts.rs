@@ -8,13 +8,13 @@ use serde_json::{json, Map, Value};
 
 use super::card::card_pack_acts::ActAnswer;
 
-/// homeChange.js `REALM_LETTER_TEMPLATE`: a letter of credit.
+/// src/net/realm/homeChange.js `REALM_LETTER_TEMPLATE`: a letter of credit.
 const LETTER_TEMPLATE: f64 = 275.0;
 
 /// `feeShortText()`: the words for a fee the coin and the pack's letters cannot meet.
 pub const FEE_SHORT_TEXT: &str = "You do not have enough gold for the fee.";
 
-/// `packPaper(save)` (stationLaw.js): the worth of the pack's letters, each a positive safe integer.
+/// `packPaper(save)` (src/net/stationLaw.js): the worth of the pack's letters, each a positive safe integer.
 fn pack_paper(save: &Value) -> f64 {
     let items = save.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
     items
@@ -25,7 +25,7 @@ fn pack_paper(save: &Value) -> f64 {
         .fold(0.0, |n, v| n + v)
 }
 
-/// `feeSplit(who, g)` (stationLaw.js): fee `g` as `(coin, paper)`, coin first; None when the coin and the pack's
+/// `feeSplit(who, g)` (src/net/stationLaw.js): fee `g` as `(coin, paper)`, coin first; None when the coin and the pack's
 /// letters together fall short.
 pub fn fee_split(who: &Value, g: f64) -> Option<(f64, f64)> {
     let c = dfo_motor::jsmath::min(count_gold(who).0, g);

@@ -6,7 +6,7 @@
 use crate::shared::jsmath;
 use std::f64::consts::PI;
 
-/// A blow shape's numbers (blowShapes.js `BLOW`): metres, seconds and the multiplier on the foe's own blow.
+/// A blow shape's numbers (src/ai/blowShapes.js `BLOW`): metres, seconds and the multiplier on the foe's own blow.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Shape {
     pub windup: f64,
@@ -221,7 +221,7 @@ pub fn in_blow(b: &GroundBlow, px: f64, pz: f64) -> bool {
     }
 }
 
-// ---- tells.js -------------------------------------------------------------------------------------------------
+// ---- src/ai/tells.js -------------------------------------------------------------------------------------------------
 
 pub const WEIGHT_MEDIUM: f64 = 200.0;
 pub const WEIGHT_HEAVY: f64 = 700.0;

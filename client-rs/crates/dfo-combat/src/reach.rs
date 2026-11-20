@@ -283,7 +283,7 @@ pub use crate::swing::MAX_GESTURE_SECONDS;
 
 use crate::swing::gesture_direction;
 
-/// `DIRECTION_TO_STRIKE` (`characters/anims.js`): a mouse direction's strike.
+/// `DIRECTION_TO_STRIKE` (`src/characters/anims.js`): a mouse direction's strike.
 pub fn direction_to_strike(direction: &str) -> Option<&'static str> {
     Some(match direction {
         "Down" => "StrikeDown",
@@ -418,7 +418,7 @@ impl Gesture {
     }
 }
 
-/// `MW_WEAPON_TYPE` (`formats/morrowind/mwFirstPerson.js`): Morrowind's weapon types by number.
+/// `MW_WEAPON_TYPE` (`src/formats/morrowind/mwFirstPerson.js`): Morrowind's weapon types by number.
 pub mod mw_weapon_type {
     /// PickProbe.
     pub const PICK_PROBE: i64 = -4;
@@ -539,7 +539,7 @@ pub fn farthest_vertex_index(source: &[f64]) -> i64 {
     best
 }
 
-/// `transformPoint` (`world/mat4.js`): a column-major 4x4 on a point.
+/// `transformPoint` (`src/world/mat4.js`): a column-major 4x4 on a point.
 fn transform_point(m: &[f64; 16], x: f64, y: f64, z: f64) -> [f64; 3] {
     [
         m[0] * x + m[4] * y + m[8] * z + m[12],

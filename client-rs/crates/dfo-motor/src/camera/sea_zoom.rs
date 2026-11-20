@@ -1,4 +1,4 @@
-//! seaZoom.js: the third-person zoom at a helm, reaching out to frame the hull sailed.
+//! src/player/seaZoom.js: the third-person zoom at a helm, reaching out to frame the hull sailed.
 
 use super::pow;
 use crate::jsmath::{max, min};

@@ -1320,7 +1320,7 @@ pub struct Move {
     pub v: f64,
     pub at: f64,
 }
-/// `hostAt` (and gateLink.js `bossAt`, the same law): where a walker stands at `now` - standing at (x, z) without a walk.
+/// `hostAt` (and src/net/gate/gateLink.js `bossAt`, the same law): where a walker stands at `now` - standing at (x, z) without a walk.
 pub fn host_at(x: f64, z: f64, mv: Option<&Move>, now: f64) -> [f64; 2] {
     let Some(m) = mv.filter(|m| m.v > 0.0) else { return [x, z] };
     let len = jsmath::hypot2(m.tx - m.x, m.tz - m.z);

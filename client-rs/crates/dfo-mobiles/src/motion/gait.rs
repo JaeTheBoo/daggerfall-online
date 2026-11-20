@@ -48,7 +48,7 @@ fn or1(x: f64) -> f64 {
     }
 }
 
-/// One style row (gait.js GAIT_STYLES): lengths in the body's legs, angles in degrees.
+/// One style row (src/characters/bodyMotion/gait.js GAIT_STYLES): lengths in the body's legs, angles in degrees.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Style {
     pub stride_max: f64,
@@ -164,7 +164,7 @@ pub const SNEAK: Style = Style {
     arm_abduct: 16.0,
 };
 
-/// gait.js STAND: the standing body.
+/// src/characters/bodyMotion/gait.js STAND: the standing body.
 pub mod stand {
     pub const HEIGHT: f64 = 0.982;
     pub const WIDTH: f64 = 1.0;
@@ -181,7 +181,7 @@ pub mod stand {
     pub const SNEAK_HIP_TILT: f64 = 10.0;
 }
 
-/// gait.js BODY_STYLES: a family's multipliers (1 where unnamed) and its foot bias (degrees).
+/// src/characters/bodyMotion/gait.js BODY_STYLES: a family's multipliers (1 where unnamed) and its foot bias (degrees).
 #[derive(Clone, Copy, Debug)]
 struct Family {
     width: f64,
@@ -233,7 +233,7 @@ fn family(kind: Option<BodyKind>) -> Family {
     }
 }
 
-/// gait.js STEER (degrees).
+/// src/characters/bodyMotion/gait.js STEER (degrees).
 pub mod steer {
     pub const FORWARD: f64 = 0.68;
     pub const MAX: f64 = 60.0;
@@ -242,7 +242,7 @@ pub mod steer {
     pub const BACK_SHARE: f64 = 0.55;
     pub const BACK_MAX: f64 = 40.0;
 }
-/// gait.js GAIT_EASE (seconds; `PHASE` in strides).
+/// src/characters/bodyMotion/gait.js GAIT_EASE (seconds; `PHASE` in strides).
 pub mod gait_ease {
     pub const MOVE_IN: f64 = 0.09;
     pub const MOVE_OUT: f64 = 0.16;
@@ -255,7 +255,7 @@ pub mod gait_ease {
     pub const SLOPE: f64 = 0.25;
     pub const PHASE: f64 = 0.25;
 }
-/// gait.js TURN: turning and settling in place.
+/// src/characters/bodyMotion/gait.js TURN: turning and settling in place.
 pub mod turn {
     pub const STEP: f64 = 26.0;
     pub const DIST: f64 = 0.09;
@@ -267,7 +267,7 @@ pub mod turn {
     pub const RATE: f64 = 9.0;
     pub const QUICK: f64 = 0.16;
 }
-/// gait.js GAIT_LIMITS.
+/// src/characters/bodyMotion/gait.js GAIT_LIMITS.
 pub mod limits {
     pub const ON: f64 = 0.2;
     pub const OFF: f64 = 0.1;
@@ -275,7 +275,7 @@ pub mod limits {
     pub const SLOPE: f64 = 1.2;
     pub const REVERSE: f64 = 150.0;
 }
-/// gait.js SLOPE.
+/// src/characters/bodyMotion/gait.js SLOPE.
 pub mod slope {
     pub const SHORTEN: f64 = 0.5;
     pub const SHIFT: f64 = 0.5;
@@ -401,7 +401,7 @@ pub fn swing_pitch(s: f64, p: &Style) -> f64 {
     lerp(p.swing_toe, p.heel, smooth((s - 0.45) / 0.55))
 }
 
-/// What the gait knows of a body (bodyKit.js bodyOf's fields it reads), in rig units.
+/// What the gait knows of a body (src/characters/bodyMotion/bodyKit.js bodyOf's fields it reads), in rig units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GaitBody {
     /// The mean leg, hip to ankle.
@@ -478,7 +478,7 @@ fn wrap_half(x: f64) -> f64 {
 const OFFSET: [f64; 2] = [0.0, 0.5];
 const LANE: [f64; 2] = [-1.0, 1.0];
 
-/// A carry's stance (carry.js CARRY's `stand`, a blow's step laid on): feet offsets (legs), toe turns (degrees),
+/// A carry's stance (src/characters/bodyMotion/carry.js CARRY's `stand`, a blow's step laid on): feet offsets (legs), toe turns (degrees),
 /// the hips' turn and the trunk's lean (degrees), the hips' shift (legs). [L, R] where paired.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Stance {
@@ -553,7 +553,7 @@ pub struct Foot {
     pub armed: bool,
 }
 
-/// The gait's state (gait.js createGaitState).
+/// The gait's state (src/characters/bodyMotion/gait.js createGaitState).
 #[derive(Clone, Debug, PartialEq)]
 pub struct GaitState {
     pub phase: f64,

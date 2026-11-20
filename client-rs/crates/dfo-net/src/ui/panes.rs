@@ -3,7 +3,7 @@
 //! the world's ask box and the wait page.
 //!
 //! The guild's ranks and a house's offer are the account's requests and are built here. The bank's amounts are realm
-//! acts (bankActAsk.js), and the rest are the JS's own steps on this client: those route to [`UiRoute::Local`].
+//! acts (src/ui/bankActAsk.js), and the rest are the JS's own steps on this client: those route to [`UiRoute::Local`].
 
 use dfo_scenerules::ui::guild::guild_ranks_page::guild_powers_changed;
 use dfo_society::guild_law::{guild_rank_names_of, GUILD_POWERS_EDITABLE, GUILD_RANKS_MIN, GUILD_RANK_NAMES};
@@ -29,7 +29,7 @@ pub struct PaneBooks {
     pub home: Option<(i64, i64, Value)>,
 }
 
-/// homeTransferWindow.js `PRICE_MAX`: the most gold a house is offered for.
+/// src/ui/homeTransferWindow.js `PRICE_MAX`: the most gold a house is offered for.
 const PRICE_MAX: f64 = 100_000_000.0;
 
 const BANK_ACT: &str =
@@ -80,7 +80,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &PaneBooks, character: O
     Some(r)
 }
 
-/// guildRanksPage.js `namesOf(v)`: the guild's own rank names, else the defaults.
+/// src/ui/guild/guildRanksPage.js `namesOf(v)`: the guild's own rank names, else the defaults.
 fn names_of(v: &Value) -> Value {
     match v.get("ranks").and_then(Value::as_array) {
         Some(r) if r.len() as i64 >= GUILD_RANKS_MIN => Value::Array(r.clone()),
@@ -88,7 +88,7 @@ fn names_of(v: &Value) -> Value {
     }
 }
 
-/// guildRanksPage.js `holders(v, p, n)`: the ranks beside the guildmaster that hold `p` in the view's table, as the
+/// src/ui/guild/guildRanksPage.js `holders(v, p, n)`: the ranks beside the guildmaster that hold `p` in the view's table, as the
 /// table lists them.
 fn holders(v: &Value, p: &str, n: usize) -> Value {
     let held = v.pointer(&format!("/powers/{p}")).and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
@@ -110,7 +110,7 @@ fn ranks_page(books: &PaneBooks) -> Option<&Value> {
     (!books.guild_busy && crate::pane_feed::guild_may(v.get("rank"), "renameRanks", v.get("powers"))).then_some(v)
 }
 
-/// guildRanksPage.js's Save ranks, then guildBook.js renameRanks: the names as the page holds them, sent only while the
+/// src/ui/guild/guildRanksPage.js's Save ranks, then src/net/guild/guildBook.js renameRanks: the names as the page holds them, sent only while the
 /// button is enabled (the law takes them and they differ from the guild's own); else nothing leaves the page.
 fn rename_ranks(a: &Args, books: &PaneBooks, character: Option<&str>) -> UiRoute {
     let names = Value::Array((0..a.len()).filter_map(|i| a.at(i)).map(|n| Value::String(n.into())).collect());
@@ -122,9 +122,9 @@ fn rename_ranks(a: &Args, books: &PaneBooks, character: Option<&str>) -> UiRoute
     account(ar::account_guilds_ranks(&json!(c), &names))
 }
 
-/// guildRanksPage.js's Save permissions: the whole grid (`power=1,2` each; a power left out holds none), sent only while
+/// src/ui/guild/guildRanksPage.js's Save permissions: the whole grid (`power=1,2` each; a power left out holds none), sent only while
 /// it differs from the view's table, cut to what differs from the defaults for the guild's rank count
-/// (`guildPowersChanged(d.powers, n)`), then guildBook.js setPowers. No arguments is Use the defaults (`setPowers({})`),
+/// (`guildPowersChanged(d.powers, n)`), then src/net/guild/guildBook.js setPowers. No arguments is Use the defaults (`setPowers({})`),
 /// which waits only on an act out. A disabled button sends nothing.
 fn set_powers(a: &Args, books: &PaneBooks, character: Option<&str>) -> UiRoute {
     let Some(c) = character else { return UiRoute::Refused };
@@ -166,7 +166,7 @@ fn door_id(books: &PaneBooks, op: &str, map_id: i64, building: i64) -> Option<Va
     id.filter(|i| truthy(i)).cloned()
 }
 
-/// homeTransferWindow.js send through onlineHomes.js transfer: the act's body and the character playing. An offer is
+/// src/ui/homeTransferWindow.js send through src/systems/online/onlineHomes.js transfer: the act's body and the character playing. An offer is
 /// the window's questions' answers: the name trimmed and asked again (nothing sent) unless it is an account name, the
 /// price whole gold from 0 to PRICE_MAX, and the goods left only with the furnishings (they are asked only then).
 fn transfer(op: &str, a: &Args, books: &PaneBooks, character: Option<&str>) -> UiRoute {

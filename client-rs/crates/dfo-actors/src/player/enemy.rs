@@ -1,10 +1,10 @@
 //! The pure rules of `src/player/mobileEnemyActivate.js`: the info line's article, whether a peaceful foe passes the
 //! click to the door behind it, and whether a foe is hostile to me. The pick, the talk and the pocket are the host's.
 //!
-//! CLIENT-DECIDES: `activateMobileEnemy`'s pickpocket (mobileEnemyActivate.js:216) rolls the theft and its gold on
+//! CLIENT-DECIDES: `activateMobileEnemy`'s pickpocket (src/player/mobileEnemyActivate.js:216) rolls the theft and its gold on
 //! the page where no server pocket answers; the server would roll it and grant the gold.
 
-/// activate.js `DOOR_ACTIVATION_DISTANCE`: 128 x GLOBAL_SCALE.
+/// src/player/activate.js `DOOR_ACTIVATION_DISTANCE`: 128 x GLOBAL_SCALE.
 pub const DOOR_ACTIVATION_DISTANCE: f64 = 128.0 * 0.025;
 /// `YOU_SEE_A_TEXT`.
 pub const YOU_SEE_A_TEXT: &str = "You see a %s.";

@@ -15,7 +15,7 @@ use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 
-/// `systems/companionSlots.js COMPANION_SLOTS`.
+/// `src/systems/companionSlots.js COMPANION_SLOTS`.
 pub const COMPANION_SLOTS: usize = 3;
 /// `REVENANT_RETINUE_MAX`.
 pub const REVENANT_RETINUE_MAX: usize = 6;

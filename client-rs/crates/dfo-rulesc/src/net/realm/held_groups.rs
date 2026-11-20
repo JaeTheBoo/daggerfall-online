@@ -1,4 +1,4 @@
-//! The held groups (`net/realm/heldGroups.js` with `ownedFields.js`'s `OWN_HELD_GROUPS`): the field groups the relay
+//! The held groups (`src/net/realm/heldGroups.js` with `src/net/realm/ownedFields.js`'s `OWN_HELD_GROUPS`): the field groups the relay
 //! says the server holds for a character (`hg` on its frames), and the page fields and standing that follow.
 
 use serde_json::{json, Value};

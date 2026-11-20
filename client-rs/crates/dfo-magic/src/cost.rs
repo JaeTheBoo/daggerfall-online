@@ -1,7 +1,7 @@
 //! Spell casting costs, from `src/systems/spellcost.js` (DFU FormulaHelper's two cost formulas).
 //!
 //! The caster's skills come in as `skill_of(skill_id)`: the live skill in the school the effect is cast in
-//! (dfo-sheet `skill_value`, after arcanePaths.js pathCastSchool for a signature spell). The port's cost modifiers
+//! (dfo-sheet `skill_value`, after src/systems/arcanePaths.js pathCastSchool for a signature spell). The port's cost modifiers
 //! (sets, Legendary powers, free casts) are the caller's: [`apply_player_cost_mods`].
 
 use crate::record::{SpellEffect, SpellRecord};

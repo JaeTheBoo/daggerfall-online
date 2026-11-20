@@ -502,7 +502,7 @@ pub const STAND_IN_SPRITE_NAMES: [&str; 40] = [
     "doveWing",
 ];
 
-/// STAND_IN_SPRITES: a drawn sprite by name (what world/detStandIns.js's tables point at), or None.
+/// STAND_IN_SPRITES: a drawn sprite by name (what src/world/detStandIns.js's tables point at), or None.
 pub fn stand_in_sprite(name: &str) -> Option<Picture> {
     Some(match name {
         "cherries" => cherries(),

@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use crate::js::{is_safe_integer, jsmath, round};
 
-/// `EG_ARCH_SCALE`: the arch is the gate's stone at this scale. `GATE_HALF_W` (gateModel.js) is its model's own.
+/// `EG_ARCH_SCALE`: the arch is the gate's stone at this scale. `GATE_HALF_W` (src/world/gate/gateModel.js) is its model's own.
 pub const EG_ARCH_SCALE: f64 = 0.62;
 const GATE_HALF_W: f64 = 7.7282;
 pub const EG_ARCH_HALF_W: f64 = GATE_HALF_W * EG_ARCH_SCALE;
@@ -85,7 +85,7 @@ pub fn eg_key_refusal(f: &KeyFacts) -> Option<String> {
     None
 }
 
-/// An angle in (-PI, PI], as egArch.js turns it.
+/// An angle in (-PI, PI], as src/scenes/eliteGates/egArch.js turns it.
 fn wrap_yaw(a: f64) -> f64 {
     jsmath::atan2(jsmath::sin(a), jsmath::cos(a))
 }
@@ -169,7 +169,7 @@ pub fn eg_arch_landing_for(
 fn finite(v: &Value) -> Option<f64> {
     v.as_f64().filter(|x| x.is_finite())
 }
-/// wire.js `egSite`: a site read whole, or None.
+/// src/net/wire.js `egSite`: a site read whole, or None.
 pub fn eg_site(s: &Value) -> Option<ArchSite> {
     let pix = |k: &str| s.get(k).and_then(Value::as_f64).filter(|v| v.fract() == 0.0 && v.abs() < 8192.0);
     let (px, py) = (pix("px")?, pix("py")?);

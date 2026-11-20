@@ -33,13 +33,13 @@ pub const ACT_H: f64 = 44.0;
 /// `.px-win`'s border and its head band (`.sb-top`).
 pub const HEAD_H: f64 = 52.0;
 
-/// `"3 items"` / `"1 item"` (enhancedInventory.js `plural`).
+/// `"3 items"` / `"1 item"` (src/ui/enhanced/enhancedInventory.js `plural`).
 pub fn plural(n: usize, word: &str) -> String {
     format!("{n} {word}{}", if n == 1 { "" } else { "s" })
 }
 
 /// The tile's fallback when an item has no picture: the first letters of its first two words, upper case
-/// (enhancedInventory.js `itemTile`).
+/// (src/ui/enhanced/enhancedInventory.js `itemTile`).
 pub fn initials(name: &str) -> String {
     name.split_whitespace().filter_map(|w| w.chars().next()).take(2).collect::<String>().to_uppercase()
 }
@@ -68,7 +68,7 @@ impl Rarity {
             _ => return None,
         })
     }
-    /// The name's colour (enhancedStyle.js `.itemrow[data-rarity=...]`).
+    /// The name's colour (src/ui/enhanced/enhancedStyle.js `.itemrow[data-rarity=...]`).
     pub fn css(self) -> &'static str {
         match self {
             Rarity::Magic => "#6f9ee8",

@@ -1,26 +1,26 @@
-//! Dynamic Snow's host picks (scenes/snowfallHost.js): whether the mod runs, whether snow may lie on a climate's
+//! Dynamic Snow's host picks (src/scenes/snowfallHost.js): whether the mod runs, whether snow may lie on a climate's
 //! ground, what the frame tells the snowpack (snowing, the player shown), and the map pixels a box of the world
-//! touches, across all of Tamriel. The snowpack itself (systems/snowfallRuntime.js) is `dfo_terrain::snow`: its
+//! touches, across all of Tamriel. The snowpack itself (src/systems/snowfallRuntime.js) is `dfo_terrain::snow`: its
 //! runtime, coverage masks, track field and the roads under the snow.
 //!
-//! shortcut: the snow surface pass (render/snowfallSurface.js: uploading and drawing the runtime's meshes and masks)
+//! shortcut: the snow surface pass (src/render/snowfallSurface.js: uploading and drawing the runtime's meshes and masks)
 //! is not ported; port it in dfo-render over `dfo_terrain::snow::runtime::SnowfallRuntime`.
 
 use crate::weather::{weather_flags, Weather};
 use dfo_intent::WORLD_PIXEL_SPAN;
 
-/// snowfallHost.js snowfallOn: the mod's switch (General.Enabled), and `?snowfall=off` the kill door.
+/// src/scenes/snowfallHost.js snowfallOn: the mod's switch (General.Enabled), and `?snowfall=off` the kill door.
 pub fn snowfall_on(enabled: bool, door: Option<&str>) -> bool {
     enabled && door != Some("off")
 }
 
-/// snowfallHost.js tick: no snow lies on a desert's ground (climate type 0, which wears no winter set) nor on a
-/// winter set a texture pack draws without snow (dfmodTextures.js winterGroundSnowless).
+/// src/scenes/snowfallHost.js tick: no snow lies on a desert's ground (climate type 0, which wears no winter set) nor on a
+/// winter set a texture pack draws without snow (src/systems/dfmodTextures.js winterGroundSnowless).
 pub fn snowless_ground(climate_type: i32, winter_ground_snowless: bool) -> bool {
     climate_type == 0 || winter_ground_snowless
 }
 
-/// What a frame tells the snowpack (snowfallHost.js tick's `frame`), the display half.
+/// What a frame tells the snowpack (src/scenes/snowfallHost.js tick's `frame`), the display half.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SnowFrame {
     /// The mod's switch and its door both on.
@@ -46,12 +46,12 @@ pub struct PixelBox {
     pub y1: i32,
 }
 
-/// mapsFile.js worldCoordToMapPixel on world units (metres x 40).
+/// src/formats/mapsFile.js worldCoordToMapPixel on world units (metres x 40).
 fn map_pixel(world_x: i64, world_z: i64) -> (i64, i64) {
     (world_x.div_euclid(32768), 499 - world_z.div_euclid(32768))
 }
 
-/// snowfallHost.js snowPixelBox: the map pixels a global box in metres touches, clamped to the world's grid (not the
+/// src/scenes/snowfallHost.js snowPixelBox: the map pixels a global box in metres touches, clamped to the world's grid (not the
 /// Bay's 1000 x 500, so snow lies deep and banks its roads past the Bay too).
 pub fn snow_pixel_box(min_x: f64, min_z: f64, max_x: f64, max_z: f64) -> PixelBox {
     let edge = i64::from(WORLD_PIXEL_SPAN - 1);
@@ -85,7 +85,7 @@ mod tests {
         assert!(!snow_frame(true, false, Weather::Rain, false).snowing);
     }
 
-    // Expected values from node: snowfallHost.js snowPixelBox on the JS.
+    // Expected values from node: src/scenes/snowfallHost.js snowPixelBox on the JS.
     #[test]
     fn the_box_on_the_map_reaches_past_the_bay() {
         let b = |a, c, d, e| {

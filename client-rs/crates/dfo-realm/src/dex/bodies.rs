@@ -19,7 +19,7 @@ const fn miss(m: &'static str) -> CreatureMatch {
     CreatureMatch { creature: &[], miss: Some(m), veil: false }
 }
 
-/// dexBodies.js `DEX_CREATURE_MATCH`.
+/// src/systems/enemyExpansion/dexBodies.js `DEX_CREATURE_MATCH`.
 pub const DEX_CREATURE_MATCH: &[(i64, CreatureMatch)] = &[
     (256, hit(&["goblin_grunt"])),
     (257, miss("a flyer - no homunculus flies Morrowind")),
@@ -74,7 +74,7 @@ pub struct PersonFoe {
     pub sprite: Option<&'static str>,
 }
 
-/// dexBodies.js `DEX_PERSON_FOES`.
+/// src/systems/enemyExpansion/dexBodies.js `DEX_PERSON_FOES`.
 pub const DEX_PERSON_FOES: &[(i64, PersonFoe)] = &[
     (258, PersonFoe { race: Some("Argonian"), sprite: None }),
     (259, PersonFoe { race: Some("Argonian"), sprite: None }),

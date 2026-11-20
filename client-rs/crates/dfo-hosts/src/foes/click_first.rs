@@ -1,4 +1,4 @@
-//! The order of the windows a click on a quest's person opens (quest/questClickFirst.js): the quest's words and its
+//! The order of the windows a click on a quest's person opens (src/scenes/quest/questClickFirst.js): the quest's words and its
 //! reward first, then the person's own door (the talk, a guild's or a shop's popup). Whether the click marked a person
 //! of a live quest, and what the quest says, is the quest machine's (dfo-quest); this only holds the door.
 

@@ -103,7 +103,7 @@ fn block_rows(b: &dfo_assets::blocks::RdbBlock) -> Value {
     json!({ "models": models, "objects": objects })
 }
 
-/// arenaCity.js arenaGroundTiles (the city's flagstone, its lay hashed off the tile).
+/// src/world/arena/arenaCity.js arenaGroundTiles (the city's flagstone, its lay hashed off the tile).
 fn ground_tiles() -> Vec<fl::Tile> {
     let mut out = Vec::new();
     for y in 0u32..16 {

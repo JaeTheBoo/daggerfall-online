@@ -8,7 +8,7 @@ use dfo_scene::gate::deadlands::{deadlands_shards, shard_matrix, DeadArena};
 
 /// The collider's bucket for the court's floor.
 pub const COURT_BUCKET: &str = "wb:court";
-/// The name the way home wears (gateArena.js COURT_TEXT.wayHome).
+/// The name the way home wears (src/world/gate/gateArena.js COURT_TEXT.wayHome).
 pub const WAY_HOME: &str = "The way back to Tamriel";
 
 /// What the court stands into a context: each walkway slab's matrix, each shard's, the floor's triangles.

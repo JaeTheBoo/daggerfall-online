@@ -1,4 +1,4 @@
-//! The staff's flat region map (staffFlatMap.js): a sheet over the game with the region's land (own region, other
+//! The staff's flat region map (src/ui/staffFlatMap.js): a sheet over the game with the region's land (own region, other
 //! land, sea), each player with a position as a dot coloured by their flag level and named, the staff member's ring,
 //! and a list of the most urgent players. Drawn in window pixels; a press answers a [`FlatRequest`].
 

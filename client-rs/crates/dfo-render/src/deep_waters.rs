@@ -15,13 +15,13 @@ use crate::camera::Mat4;
 use crate::renderer::DEPTH_FORMAT;
 use crate::textures::{mip_chain, upload_mipped, upload_rgba};
 
-/// deepWaterLook.js SURFACE_TEXTURE_TILING: the surface texture's repeats over a pixel.
+/// src/world/deepWater/deepWaterLook.js SURFACE_TEXTURE_TILING: the surface texture's repeats over a pixel.
 pub const SURFACE_TEXTURE_TILING: f32 = 128.0;
-/// deepWaterLook.js SURFACE_SCROLL: _ScrollX, _ScrollY, repeats a second.
+/// src/world/deepWater/deepWaterLook.js SURFACE_SCROLL: _ScrollX, _ScrollY, repeats a second.
 pub const SURFACE_SCROLL: [f64; 2] = [0.0225, 0.0375];
-/// deepWaterLook.js FLOOR_TEXTURE_WORLD_SCALE.
+/// src/world/deepWater/deepWaterLook.js FLOOR_TEXTURE_WORLD_SCALE.
 pub const FLOOR_TEXTURE_WORLD_SCALE: f32 = 5.0 / 32.0;
-/// deepWaterLook.js FLOOR_SHADER_DEFAULTS shelfMix and depthGamma.
+/// src/world/deepWater/deepWaterLook.js FLOOR_SHADER_DEFAULTS shelfMix and depthGamma.
 pub const FLOOR_SHELF_MIX: f32 = 0.55;
 pub const FLOOR_DEPTH_GAMMA: f32 = 1.4;
 /// UnderwaterDecorationColor: the shader multiplies by its 1.12 (it is a constant in the WGSL).
@@ -55,7 +55,7 @@ pub struct Underside {
     pub column_fog_strength: f32,
 }
 
-/// UNDER-LOOK's uniforms (world/underwater/underwaterLook.js underwaterLookUniforms, dfo-terrain `underwater::look`),
+/// UNDER-LOOK's uniforms (src/world/underwater/underwaterLook.js underwaterLookUniforms, dfo-terrain `underwater::look`),
 /// the sea's height, the shafts' march and the clock.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct UnderLook {
@@ -555,7 +555,7 @@ impl DeepWatersPass {
             pipe("deep sky fog +", "vs_ray", "fs_sky_add", &ray_layouts[..], &[], false, LessEqual, 0, Some(ADD));
         let look_mul = pipe("deep look x", "vs_ray", "fs_look_mul", &ray_layouts[..], &[], false, Always, 0, Some(MUL));
         let look_add = pipe("deep look +", "vs_ray", "fs_look_add", &ray_layouts[..], &[], false, Always, 0, Some(ADD));
-        // Point sampling over the mip chain (renderer.js NEAREST_MIPMAP_NEAREST): repeat for the floor and the surface,
+        // Point sampling over the mip chain (src/render/renderer.js NEAREST_MIPMAP_NEAREST): repeat for the floor and the surface,
         // clamped for a decoration's frames.
         let repeat = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("deep repeat"),

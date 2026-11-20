@@ -64,7 +64,7 @@ pub mod text {
     pub const FOES: &str = "The lightkeeper bars the door while enemies are about.";
 }
 
-/// systems/portPlaces.js PORT_PLACES: a place's title, keeper and trade.
+/// src/systems/portPlaces.js PORT_PLACES: a place's title, keeper and trade.
 pub struct PortPlace {
     pub title: &'static str,
     pub keeper: &'static str,
@@ -160,7 +160,7 @@ pub fn people_of(kind: PortKind, key: &str, keeper: (bool, u32), crewmaster: (bo
     out
 }
 
-/// merchantYardsHost.js yardToScene: a point of a place's frame in the scene.
+/// src/scenes/merchantYardsHost.js yardToScene: a point of a place's frame in the scene.
 pub fn yard_to_scene(at: V3, yaw: f64, x: f64, y: f64, z: f64) -> V3 {
     let a = (yaw * std::f64::consts::PI) / 180.0;
     let (c, s) = (js_cos(a), js_sin(a));

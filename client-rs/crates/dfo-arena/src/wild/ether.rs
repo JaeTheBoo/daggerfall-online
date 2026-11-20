@@ -12,9 +12,9 @@ use super::mask::{wild_ring_at, WildMask};
 use super::zone::WILD_RINGS;
 
 // shortcut: private copy of src/world/ethericSea.js:ETHER_BOX, VEIL_X, LEAGUE_PX and BANDS' `from` (owned by the world crate), dedupe at merge.
-/// `ethericSea.js` `ETHER_BOX`: x0, x1, y0, y1 (x1 and y1 out).
+/// `src/world/ethericSea.js` `ETHER_BOX`: x0, x1, y0, y1 (x1 and y1 out).
 pub const ETHER_BOX: (f64, f64, f64, f64) = (64.0, 8128.0, -7680.0, -2688.0);
-/// `ethericSea.js` `VEIL_X`.
+/// `src/world/ethericSea.js` `VEIL_X`.
 pub const VEIL_X: f64 = ETHER_BOX.1 - 16.0;
 const PIXEL_M: f64 = 819.2;
 const LEAGUE_M: f64 = 4828.0;
@@ -26,15 +26,15 @@ pub const ETHER_PEACE_PX: f64 = 12.0;
 /// `ETHER_RISE_PX`: the first reach a rise looks for a port in.
 pub const ETHER_RISE_PX: f64 = 60.0;
 
-/// `ethericSea.js` `inEther`.
+/// `src/world/ethericSea.js` `inEther`.
 pub fn in_ether(x: f64, y: f64) -> bool {
     x >= ETHER_BOX.0 && x < ETHER_BOX.1 && y >= ETHER_BOX.2 && y < ETHER_BOX.3
 }
-/// `ethericSea.js` `inVeil`.
+/// `src/world/ethericSea.js` `inVeil`.
 pub fn in_veil(x: f64, y: f64) -> bool {
     in_ether(x, y) && x >= VEIL_X
 }
-/// `ethericSea.js` `etherBandAt`'s index: the depth band (0..3) at column `x`.
+/// `src/world/ethericSea.js` `etherBandAt`'s index: the depth band (0..3) at column `x`.
 pub fn ether_band_index(x: f64) -> usize {
     let leagues = m::max(0.0, VEIL_X - x) / (LEAGUE_M / PIXEL_M);
     let mut b = 0;
@@ -55,7 +55,7 @@ pub struct Isle {
 }
 
 /// `etherRisePort(x, y)`: the nearest port isle to a death at sea, looking out from `ETHER_RISE_PX` and doubling;
-/// Veilhaven (`haven`) past it. `isles_near(x, y, reach)` is `ethericSea.js` `islesNear` (nearest first).
+/// Veilhaven (`haven`) past it. `isles_near(x, y, reach)` is `src/world/ethericSea.js` `islesNear` (nearest first).
 pub fn ether_rise_port(x: f64, y: f64, haven: &Isle, isles_near: &mut dyn FnMut(f64, f64, f64) -> Vec<Isle>) -> Isle {
     let far = m::hypot2(haven.px - x, haven.py - y);
     if !far.is_finite() {

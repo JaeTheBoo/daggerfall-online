@@ -5,14 +5,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-/// egBandArt.js EG_DRESS_RECORDS then egKit.js EG_KIT_RECORDS: every record a band's dress puts up.
+/// src/world/eliteGates/egBandArt.js EG_DRESS_RECORDS then src/world/eliteGates/egKit.js EG_KIT_RECORDS: every record a band's dress puts up.
 pub const EG_BAND_RECORDS: [u32; 21] = [0, 1, 2, 4, 31, 32, 33, 56, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 81];
-/// egBandArt.js EG_CUTOUT_RECORDS: the banner and the fixture's pictures have holes.
+/// src/world/eliteGates/egBandArt.js EG_CUTOUT_RECORDS: the banner and the fixture's pictures have holes.
 pub const EG_CUTOUT_RECORDS: [u32; 2] = [64, 67];
 /// The bucket every hall of a circle stands as on the collider.
 pub const EG_BUCKET: &str = "eg:hall";
 
-/// egLaw.js EG_TEXT.wayHome.
+/// src/net/eliteGates/egLaw.js EG_TEXT.wayHome.
 pub const EG_WAY_HOME: &str = "The way home";
 
 /// A Rampart's portcullis: its hall, its moving bucket's offset and whether its draw is hidden.

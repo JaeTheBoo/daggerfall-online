@@ -266,7 +266,7 @@ pub struct HullMesh {
     pub indices: Vec<u32>,
 }
 
-/// What the fit needs of her build (systems/naval/navalShips.js hullBuild).
+/// What the fit needs of her build (src/systems/naval/navalShips.js hullBuild).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HullBuild {
     pub deck: f64,

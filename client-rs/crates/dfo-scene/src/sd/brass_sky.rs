@@ -1,4 +1,4 @@
-//! sdBrassSky.js: the brass air's grade for the land's haze and the sky over it: one ramp, in Rust for the fog and as
+//! src/world/superDungeon/sdBrassSky.js: the brass air's grade for the land's haze and the sky over it: one ramp, in Rust for the fog and as
 //! the GLSL every sky pass includes, generated from the same stops.
 
 /// SD_BRASS_RAMP: the stops (luminance, colour).

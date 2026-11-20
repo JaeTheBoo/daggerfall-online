@@ -1,4 +1,4 @@
-//! A player's private report to the developers: its law (net/reportLaw.js), the one the account service and the
+//! A player's private report to the developers: its law (src/net/reportLaw.js), the one the account service and the
 //! client both read. The form refuses what the service would; the service never trusts the form.
 
 use std::sync::LazyLock;

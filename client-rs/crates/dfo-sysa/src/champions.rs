@@ -9,7 +9,7 @@ pub const CHAMPION_PER_MILLE: u32 = 70;
 pub const CHAMPION_MIN_LEVEL: f64 = 3.0;
 pub const CHAMPION_HEALTH: f64 = 2.0;
 pub const CHAMPION_DAMAGE: f64 = 1.25;
-/// `mobileTypes.js` KNIGHT_CITY_WATCH: the watch is never a champion.
+/// `src/characters/mobile/mobileTypes.js` KNIGHT_CITY_WATCH: the watch is never a champion.
 pub const KNIGHT_CITY_WATCH: f64 = 146.0;
 
 /// One trait.
@@ -206,7 +206,7 @@ pub fn champion_strike(attacker_is_player: bool, attacker_is_peer: bool, target:
     Some(crate::js::jsmath::max(1.0, crate::js::round(damage / thorns)))
 }
 
-/// `championLines(entity)`: what the first blow between them says. `title` is `championName` (`foeTitle.js` over
+/// `championLines(entity)`: what the first blow between them says. `title` is `championName` (`src/systems/foeTitle.js` over
 /// the kind's display name), None where the kind has no name.
 pub fn champion_lines(entity: &Value, title: Option<&str>) -> Option<[String; 2]> {
     let t = champion_of(entity)?;

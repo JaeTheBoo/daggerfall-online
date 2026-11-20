@@ -1,4 +1,4 @@
-//! A placed music box's list (scenes/musicBoxPress.js): the tunes this character holds, the quiet row first, the box's
+//! A placed music box's list (src/scenes/musicBoxPress.js): the tunes this character holds, the quiet row first, the box's
 //! own pick starred and selected. Picking asks to set the box's tune; the list picker window draws it (dfo-ui).
 
 /// The quiet row and the lines the HUD says (MUSIC_BOX_TEXT's English).

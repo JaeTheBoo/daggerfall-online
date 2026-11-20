@@ -7,7 +7,7 @@ use std::f64::consts::{PI, SQRT_2};
 
 use crate::makers::js::{cos, hypot, round, sin};
 
-/// ghostfence.js GHOSTGATE_HALF: the gate's towers' outer faces, metres along the fence from its middle.
+/// src/world/tamriel/ghostfence.js GHOSTGATE_HALF: the gate's towers' outer faces, metres along the fence from its middle.
 pub const GHOSTGATE_HALF: f64 = 17.0;
 /// The pseudo-archive the fence's pictures go up under, and its records.
 pub const GHOSTFENCE_ARCHIVE: u32 = 38331;
@@ -18,7 +18,7 @@ pub const GF_ORB: u32 = 1;
 pub const CURTAIN_FROM: f64 = -4.0;
 pub const CURTAIN_TO: f64 = 20.0;
 
-/// The pylon, metres over its foot (ghostfenceModel.js PYLON).
+/// The pylon, metres over its foot (src/world/tamriel/ghostfenceModel.js PYLON).
 pub mod pylon {
     pub const SINK: f64 = 3.0;
     pub const PLINTH: [f64; 2] = [2.4, 2.1];
@@ -42,7 +42,7 @@ pub mod pylon {
     pub const ORB_R: f64 = 1.25;
 }
 
-/// Ghostgate (ghostfenceModel.js GHOSTGATE): two towers either side of the passage, a lintel over it.
+/// Ghostgate (src/world/tamriel/ghostfenceModel.js GHOSTGATE): two towers either side of the passage, a lintel over it.
 pub mod gate {
     pub const SINK: f64 = 8.0;
     pub const HALF: f64 = super::GHOSTGATE_HALF;

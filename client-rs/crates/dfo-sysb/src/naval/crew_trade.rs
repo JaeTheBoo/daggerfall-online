@@ -1,7 +1,7 @@
 //! Crew at a port's exchange (src/systems/naval/crewTrade.js): what a man costs and fetches, how many may leave her,
 //! the order a headcount sale signs hands off in, and the exchange's words for crew.
 //!
-//! The client shows the row and asks for a deal; where the server holds the fleet, the judge prices it (yardActs.js).
+//! The client shows the row and asks for a deal; where the server holds the fleet, the judge prices it (src/systems/yardActs.js).
 
 use dfo_sea::cargo::{exchange_of, Port, Row, Town};
 use dfo_sea::crew::{player_crew_count, service_of, FIRST_MATE};

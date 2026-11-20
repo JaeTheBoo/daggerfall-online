@@ -1,5 +1,5 @@
-//! The arena's rules against the JS: conformance/fixtures/wrules/arena.json (world/arena/arenaUndercroft.js, and
-//! world/arena/arenaFloor.js's location and rail).
+//! The arena's rules against the JS: conformance/fixtures/wrules/arena.json (src/world/arena/arenaUndercroft.js, and
+//! src/world/arena/arenaFloor.js's location and rail).
 
 mod common;
 

@@ -12,7 +12,7 @@ pub const TRANSPORT_HORSE: f64 = 94.0;
 pub const HORSE_COATS: [&str; 7] = ["bay", "chestnut", "black", "grey", "dun", "buckskin", "palomino"];
 pub const HORSE_PATTERNS: [&str; 5] = ["solid", "pinto", "appaloosa", "dapples", "roan"];
 pub const HORSE_LEGS: [&str; 3] = ["plain", "socks", "stockings"];
-/// net/effectLaw.js MOUNT_LOOKS behind 'none'.
+/// src/net/effectLaw.js MOUNT_LOOKS behind 'none'.
 pub const HORSE_MOUNTS: [&str; 5] = ["none", "warhorse", "spectral", "dawnfire", "automaton"];
 pub const HORSE_SEED_MAX: f64 = 65535.0;
 /// The words each part's choice is called on the Stable card.

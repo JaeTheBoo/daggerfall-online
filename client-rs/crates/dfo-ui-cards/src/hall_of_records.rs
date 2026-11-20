@@ -1,4 +1,4 @@
-//! A seat's Hall of Records (hallOfRecords.js): the Chronicle of the Seats as one book page for dfo-ui's book reader.
+//! A seat's Hall of Records (src/ui/hallOfRecords.js): the Chronicle of the Seats as one book page for dfo-ui's book reader.
 //! The chapters, the chronicle lines and each guild's arms in words are the seat rules' (dfo-seats
 //! `hall_of_records_chapters`, `chronicle_line`, `guild_words`, the heraldry text); this lays them out as the book's
 //! rows.

@@ -1,7 +1,7 @@
 //! A battle as the page holds it and the HUD says it, ported from `src/net/siege/siegeLink.js`: the state, one word
 //! of the referee folded in, the bar, the works, the sides, my own lines, the result card and the Honours' words.
 //!
-//! Each side's heraldry on the HUD (`siegeHudModel`'s `arms`, `fightArmed`) is net/heraldryLaw.js's reading, not in
+//! Each side's heraldry on the HUD (`siegeHudModel`'s `arms`, `fightArmed`) is src/net/heraldryLaw.js's reading, not in
 //! this crate; the host adds it.
 
 use std::collections::BTreeMap;
@@ -472,7 +472,7 @@ pub fn siege_claim_refusal(answer: &Value) -> &'static str {
         _ => "No Honors this battle: your receipt from it could not be read.",
     }
 }
-/// net/marksLaw.js `marksText`: an amount of silver in its words.
+/// src/net/marksLaw.js `marksText`: an amount of silver in its words.
 pub fn marks_text(n: f64) -> String {
     format!("{} silver", grouped(n))
 }

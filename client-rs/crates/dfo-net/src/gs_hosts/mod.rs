@@ -5,7 +5,7 @@
 //! Each host keeps what it heard and says what it wants of the game as events; a frame it sends goes through a
 //! `send` the driver gives (`|f| session.send_frame(f)`), which answers whether it went, as the JS hosts' does. The
 //! game's own objects (the entity, the pools, the dungeon) stay the app's: a host is handed what it reads of them.
-//! [`GsHosts`] bundles the six and routes the session's frames to them as `gsShadowHost.js` onmessage does.
+//! [`GsHosts`] bundles the six and routes the session's frames to them as `src/scenes/gsShadowHost.js` onmessage does.
 
 pub mod foes;
 pub mod led;
@@ -44,7 +44,7 @@ impl Mode {
     }
 }
 
-/// The room's frame (`gsShadowHost.js` roomFrame): its place on the page, or a point of the page told in the open
+/// The room's frame (`src/scenes/gsShadowHost.js` roomFrame): its place on the page, or a point of the page told in the open
 /// world's metres.
 pub enum RoomAt<'a> {
     /// A dungeon's or a building's frame, at this place.
@@ -160,7 +160,7 @@ impl GsHosts {
         self.wear.stop();
     }
 
-    /// One event of the session, routed as `gsShadowHost.js` onmessage routes its frame, then the vitals pump that
+    /// One event of the session, routed as `src/scenes/gsShadowHost.js` onmessage routes its frame, then the vitals pump that
     /// ends every frame.
     pub fn route(&mut self, ev: &GsEvent, ctx: &RouteCtx, game: &mut dyn Game, send: Send) {
         match ev {
@@ -291,7 +291,7 @@ impl GsHosts {
         }
     }
 
-    /// The hosts that pump with the session's own while the socket is open (`gsShadowHost.js` pump: vitals, led,
+    /// The hosts that pump with the session's own while the socket is open (`src/scenes/gsShadowHost.js` pump: vitals, led,
     /// wear), as [`GsSession::after_update_with`] hands them the session.
     pub fn pump(&mut self, at: &led::LedPump, wear_now: &wear::WearNow, game: &mut dyn Game, gs: &mut GsSession) {
         let send = &mut |f: &Value| gs.send_frame(f);

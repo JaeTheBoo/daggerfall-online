@@ -1,4 +1,4 @@
-//! quest/offerFlow.js held to the JS (`conformance/rulesd/quest_offer_flow.mjs`).
+//! src/systems/quest/offerFlow.js held to the JS (`conformance/rulesd/quest_offer_flow.mjs`).
 
 mod common;
 mod netkit;

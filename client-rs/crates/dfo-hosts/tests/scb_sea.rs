@@ -1,7 +1,7 @@
-//! The sea's hosts' display side against the JS (conformance/assets/scb_sea.mjs): navalFeel.js, navalTally.js,
-//! crewAshore.js and passageHelm.js from the fixture (skipped when it is missing); portHost.js, serpentHost.js's cues,
-//! comeSailAwayAboard.js's frames, the ocean pits' records and the flat animation checked by hand against values read
-//! off the JS (portHost.js and comeSailAwayAboard.js need the generated src/firstVisitPins.js to load in node).
+//! The sea's hosts' display side against the JS (conformance/assets/scb_sea.mjs): src/scenes/naval/navalFeel.js, src/scenes/naval/navalTally.js,
+//! src/scenes/crewAshore.js and src/scenes/naval/passageHelm.js from the fixture (skipped when it is missing); src/scenes/portHost.js, src/scenes/serpentHost.js's cues,
+//! src/scenes/comeSailAway/comeSailAwayAboard.js's frames, the ocean pits' records and the flat animation checked by hand against values read
+//! off the JS (src/scenes/portHost.js and src/scenes/comeSailAway/comeSailAwayAboard.js need the generated src/firstVisitPins.js to load in node).
 
 use dfo_events::serpent::brain::attack;
 use dfo_hosts::sea::aboard::{deck_pose, local_of, world_of, Link, Pose};
@@ -178,7 +178,7 @@ fn passenger_keys_pass_only_while_master_sails() {
 
 #[test]
 fn port_by_hand() {
-    // portHost.js stairRefusal
+    // src/scenes/portHost.js stairRefusal
     assert_eq!(port::stair_refusal(true, false, true, false, false), Some(port::text::SHUT_STAIR));
     assert_eq!(port::stair_refusal(false, true, false, true, true), None, "down always");
     assert_eq!(port::stair_refusal(true, true, false, false, false), Some(port::text::RIDING));

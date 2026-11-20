@@ -1,4 +1,4 @@
-//! The DFO Grimoire dress over Enhanced Plus (grimoireDress.js, worn when `plusDress` is `grimoire`, the command
+//! The DFO Grimoire dress over Enhanced Plus (src/ui/grimoireDress.js, worn when `plusDress` is `grimoire`, the command
 //! line's `--dress` over the stored pref): its pieces are cut from the GrimoireUI pack's pictures
 //! (public/art/grimoire-ui/Img) and the two served JPEGs (grimoire-wood.jpg, grimoire-dial-chest.png) by
 //! dfo-ui-systems' `build_grimoire_art`. While it is worn, the painted desk stands behind every Enhanced window.

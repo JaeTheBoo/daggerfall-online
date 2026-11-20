@@ -20,7 +20,7 @@ fn kind_is(a: &Value, k: &str) -> bool {
     a.get("kind").and_then(Value::as_str) == Some(k)
 }
 
-/// `poisons.js` poisonCount(entity).
+/// `src/systems/poisons.js` poisonCount(entity).
 pub fn poison_count(entity: &Value) -> usize {
     effects(entity).iter().filter(|a| kind_is(a, "poison") && !a.get("ended").is_some_and(truthy)).count()
 }

@@ -1,4 +1,4 @@
-//! The hub's and the room's spoken sends (online.js `sendRoll` ... `shareAutomap`), and the held orders - renown,
+//! The hub's and the room's spoken sends (src/net/online.js `sendRoll` ... `shareAutomap`), and the held orders - renown,
 //! guild and home - that wait for a socket whose relay knows them.
 
 use super::{HaloStatus, RelaySession, SockId};
@@ -137,7 +137,7 @@ fn knows_event(v: Option<&str>, kind: &str) -> bool {
     rooms::relay_at_least(v, min)
 }
 
-/// relayCfg.js `relayCfgSupported(v, k)`.
+/// src/net/relayCfg.js `relayCfgSupported(v, k)`.
 fn cfg_knows(v: Option<&str>, k: &str) -> bool {
     let key = match k {
         "gateThread" | "serpentThread" | "sdThread" | "egThread" => 250,

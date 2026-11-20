@@ -1,4 +1,4 @@
-//! The water sheet pass (src/render/waterSurface.js, drawn as renderer.js drawWaterSurfaces draws it: blended, no
+//! The water sheet pass (src/render/waterSurface.js, drawn as src/render/renderer.js drawWaterSurfaces draws it: blended, no
 //! depth writes, both faces, nudged two depth steps toward the eye over the ground it lies on).
 
 use bytemuck::{Pod, Zeroable};
@@ -6,7 +6,7 @@ use wgpu::util::DeviceExt;
 
 use crate::scene::{WaterFrame, WaterSheet};
 
-/// waterSurface.js SWELL_TRAINS: [angle off the wind (radians), wavelength (units), share of the amplitude].
+/// src/render/waterSurface.js SWELL_TRAINS: [angle off the wind (radians), wavelength (units), share of the amplitude].
 pub const SWELL_TRAINS: [[f32; 3]; 3] = [[0.0, 48.0, 0.55], [0.54, 31.0, 0.28], [-0.75, 25.6, 0.17]];
 /// The trains' g, units a second squared.
 pub const SWELL_G: f32 = 9.8;

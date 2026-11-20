@@ -1,5 +1,5 @@
 //! Horse care's law (src/systems/steedCare.js): every horse's four stats off its seed, its bond, its hunger, what it
-//! eats, its breath under a gallop - and the tamed dragon's, on the same law (dragonMount.js's seed). Pure: each
+//! eats, its breath under a gallop - and the tamed dragon's, on the same law (src/systems/dragon/dragonMount.js's seed). Pure: each
 //! function takes the pack and the clock's minute.
 //!
 //! A tier's rules decide what the horse pays; a law handed none runs Hard ([`HORSE_CARE_HARD`]).
@@ -18,7 +18,7 @@ pub const STEED_STAT_CAP: f64 = 100.0;
 pub const STEED_STATS: [&str; 4] = ["speed", "stamina", "endurance", "strength"];
 pub const STEED_STAT_TEXT: [&str; 4] = ["Speed", "Stamina", "Endurance", "Strength"];
 
-// ---- the tamed dragon (dragonMount.js) ----
+// ---- the tamed dragon (src/systems/dragon/dragonMount.js) ----
 
 pub const DRAGON_MOUNT_TEMPLATE: f64 = 1820.0;
 pub fn is_dragon_mount(it: &Item) -> bool {

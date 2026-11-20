@@ -21,7 +21,7 @@ pub const SD_RECEIPT_SLOT_MAX: f64 = 999_999_999.0;
 pub const SD_RECEIPT_LV_MAX: f64 = 999.0;
 
 pub use crate::gate::receipt::b64url_decode;
-/// net/identityToken.js `ID_RE`: an account's id.
+/// src/net/identityToken.js `ID_RE`: an account's id.
 pub fn id_ok(v: &Value) -> bool {
     v.as_str().is_some_and(|s| {
         (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')

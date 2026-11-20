@@ -1,7 +1,7 @@
-//! A town on the world's ground: dfo-terrain's streaming grid about the camera (scenes/world.js's near ring), each
+//! A town on the world's ground: dfo-terrain's streaming grid about the camera (src/scenes/world.js's near ring), each
 //! pixel's ground and nature flats, and the town flattened into its own pixel as DFU places a location. A pixel with
 //! water has its ground carved into the water's bed and a water sheet over it (dfo-terrain's bed.rs). Each neighbour in
-//! the ring stands its own town as well (pixelBuild.js builds every streamed pixel's place), built off the frame's
+//! the ring stands its own town as well (src/scenes/pixelBuild.js builds every streamed pixel's place), built off the frame's
 //! thread one at a time, nearest first, and dropped as its pixel leaves the ring.
 //!
 //! The scene's origin is the town pixel's corner and stays there: the source's pose is in that frame, so the stream's
@@ -95,7 +95,7 @@ struct Builder {
 /// A ground archive's water: its body colour (record 0's average) and its puddle masks.
 type WaterLook = ([f32; 3], Vec<PuddleMask>);
 
-/// A ground archive's grass: the records a blade stands on (labGrass.js grassRecordsOf) and each record's mean colour.
+/// A ground archive's grass: the records a blade stands on (src/render/labGrass.js grassRecordsOf) and each record's mean colour.
 type GrassLook = (Vec<usize>, Vec<[f64; 3]>);
 
 /// An archive read: each record's flat size, its textures, and a ground archive's water and grass.
@@ -134,7 +134,7 @@ pub struct Ground {
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
     queue: Vec<(i32, i32)>,
-    /// The neighbour the builder is on: one at a time, as world.js's pump builds one pixel at a time.
+    /// The neighbour the builder is on: one at a time, as src/scenes/world.js's pump builds one pixel at a time.
     in_flight: Option<(i32, i32)>,
     builder: Option<Builder>,
 }
@@ -157,10 +157,10 @@ fn grid_rect(loc: &Location) -> LocationRect {
 
 /// Stamp location `loc`'s tiles into world pixel `pixel` and move `town` (laid at its own origin) onto the rect
 /// flattened there, in the pixel's frame; the stamped tiles and the rect. A capital's slice (`capital`, its centre
-/// pixel) flattens its whole grid, as terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its
-/// stamped tiles' bounds, to its centre's level so the slices meet level (terrainGen.js flattenAt).
+/// pixel) flattens its whole grid, as src/world/terrain/terrainTiles.js setLocationTiles gives a capital the pixel's rect and not its
+/// stamped tiles' bounds, to its centre's level so the slices meet level (src/world/terrain/terrainGen.js flattenAt).
 // shortcut: a shore capital's sea level and Solitude's relief (flattenAt's sea and relief) take the centre's mean too;
-// port capitalSea.js and capitalRelief.js with the capitals' water.
+// port src/world/terrain/capitalSea.js and src/world/terrain/capitalRelief.js with the capitals' water.
 fn stamp_town(
     ground: &GroundWoods,
     (x, y): (i32, i32),
@@ -429,7 +429,7 @@ impl Ground {
         Some((self.pixels.get(&p)?, x - o[0] as f64, z - o[1] as f64))
     }
 
-    /// The drawn ground's height at scene point (x, z) (terrainSurface.js walkGroundAt), None off the pixels held.
+    /// The drawn ground's height at scene point (x, z) (src/world/terrain/terrainSurface.js walkGroundAt), None off the pixels held.
     pub fn height_at(&self, x: f64, z: f64) -> Option<f64> {
         let (p, lx, lz) = self.held_at(x, z)?;
         Some(walk_ground_at(&p.samples, lx, lz))
@@ -449,7 +449,7 @@ impl Ground {
         Some((byte, self.grass.get(&p.archive)?, p, lx, lz))
     }
 
-    /// world.js frameGrass `keep`: the ground's height where a blade stands at (x, z), None where none does (off a
+    /// src/scenes/world.js frameGrass `keep`: the ground's height where a blade stands at (x, z), None where none does (off a
     /// grass record, a tile with any water corner, under the sea plane).
     // shortcut: a puddle record's dry part, road painters' paths, winter and a star's or a rite's clearing are not
     // asked (the app builds no roads or seasons yet); add them with those.
@@ -465,7 +465,7 @@ impl Ground {
         (h > SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5).then_some(h)
     }
 
-    /// world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
+    /// src/scenes/world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
     pub fn grass_colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
         let (byte, (_, means), ..) = self.grass_tile(x, z)?;
         means.get((byte >> 2) as usize).copied()
@@ -521,7 +521,7 @@ impl Ground {
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
                 }
                 Ok(_) => {}
-                // shortcut: a town that will not build is not asked again (world.js retries on BUILD_RETRY_MS); its
+                // shortcut: a town that will not build is not asked again (src/scenes/world.js retries on BUILD_RETRY_MS); its
                 // pixel stays bare ground until it leaves the ring and comes back.
                 Err(e) => eprintln!("dfo-app: the town at {p:?} did not build ({e})"),
             }

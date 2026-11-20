@@ -3,7 +3,7 @@
 
 use serde_json::{Map, Value};
 
-/// `giftBook.js` GIFT_KIND, GIFT_GROUP and the gifts' marks, in their order.
+/// `src/net/realm/giftBook.js` GIFT_KIND, GIFT_GROUP and the gifts' marks, in their order.
 pub const GIFT_KIND: &str = "gift";
 pub const GIFT_GROUP: &str = "UselessItems2";
 pub const GIFTS: [(&str, &str); 5] = [

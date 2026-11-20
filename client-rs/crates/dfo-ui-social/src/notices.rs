@@ -9,13 +9,13 @@
 //! are the board's service's ([`NoticeState`]); typed text lives in this window's drafts and is edited by the caller
 //! on [`NoticeIntent::Edit`]. Departures: the cork, pins and wax seals are not drawn (a card is a row and its snippet);
 //! the guild banners are not drawn; the Work tab's sift bar, crafting writs, guild writs and commissions
-//! (`workSift.js`, `workTab.js`) are not part of this port; a chapter card's lines come worded by the caller.
+//! (`src/ui/workSift.js`, `src/ui/workTab.js`) are not part of this port; a chapter card's lines come worded by the caller.
 
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
 use dfo_ui::text::{wrap_text, Font};
 use dfo_ui::Quads;
 
-/// `NOTE_DAYS`, `NOTICE_DAYS_MAX` and the letter law's bounds a note keeps (`letterLaw.js`).
+/// `NOTE_DAYS`, `NOTICE_DAYS_MAX` and the letter law's bounds a note keeps (`src/net/letterLaw.js`).
 pub const NOTE_DAYS: [u32; 3] = [1, 3, 7];
 pub const NOTICE_DAYS_MAX: u32 = 14;
 pub const NOTE_SUBJECT_MAX: usize = 60;

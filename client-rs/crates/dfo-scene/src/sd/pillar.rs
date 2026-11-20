@@ -1,4 +1,4 @@
-//! sdPillarModel.js: the arena's four pillars dressed - square clock-tower columns of dark basalt banded in brass, every
+//! src/world/superDungeon/sdPillarModel.js: the arena's four pillars dressed - square clock-tower columns of dark basalt banded in brass, every
 //! face inside the law's square: plinth, chamfered shaft, bands, conduits, collar, clock stage, cornice, an open
 //! lantern and its cap - with the sixteen dials' places and the four lanterns' flames.
 #![allow(clippy::needless_range_loop)] // the loops mirror the JS index for index

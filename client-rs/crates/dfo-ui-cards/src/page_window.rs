@@ -1,4 +1,4 @@
-//! A shared journal page (pageWindow.js): "<name>'s journal", the page's heading and lines, and Keep / Put it away.
+//! A shared journal page (src/ui/pageWindow.js): "<name>'s journal", the page's heading and lines, and Keep / Put it away.
 //! Keeping it is the caller's (the journal's store); this window answers [`PageRequest`]s.
 
 use dfo_ui::native::Metrics;

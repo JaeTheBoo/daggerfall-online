@@ -8,10 +8,10 @@ use super::law::SD_REZ_MS;
 
 /// The page gives up on a raise this long before the realm's window shuts.
 pub const SD_REZ_PAGE_SLACK_MS: f64 = 10_000.0;
-/// world/superDungeon/sdDungeon.js `SD_ENTERED_MAX`: the last this-many slots kept.
+/// src/world/superDungeon/sdDungeon.js `SD_ENTERED_MAX`: the last this-many slots kept.
 pub const SD_ENTERED_MAX: usize = 8;
 
-/// The device's store (systems/appStorage.js's): a refusal is None or a write that does nothing.
+/// The device's store (src/systems/appStorage.js's): a refusal is None or a write that does nothing.
 pub trait SlotStore {
     fn get(&self, key: &str) -> Option<String>;
     fn set(&mut self, key: &str, value: &str);

@@ -1,4 +1,4 @@
-//! The intro film's data, built natively (`src/ui/intro/introCity.js` buildIntroCity and introTamriel.js
+//! The intro film's data, built natively (`src/ui/intro/introCity.js` buildIntroCity and src/ui/intro/introTamriel.js
 //! buildTamrielField): the set's landmarks merged into one mesh, the houses the plan stands on Daggerfall's blocks, the
 //! trees, the ground and the plan as pictures, and the continent's field. Kept in the JS's arithmetic and order, so
 //! every array is the JS's byte for byte (tests/film_build.rs holds it to the JS's dump when that is present).

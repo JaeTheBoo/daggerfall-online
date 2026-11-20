@@ -1,4 +1,4 @@
-//! Whether a skill use was weighed at what the owned record held (`net/realm/ownRead.js` `ownReadTakes`). The read
+//! Whether a skill use was weighed at what the owned record held (`src/net/realm/ownRead.js` `ownReadTakes`). The read
 //! is the JSON the relay keeps (`{ val, ma, ch, rr, loose? }`); a use it drops asks the read again (`rr`).
 
 use serde_json::Value;

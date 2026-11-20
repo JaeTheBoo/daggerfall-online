@@ -1,4 +1,4 @@
-//! A town's ground and blend before the edge band (dfo_terrain::town_before) against terrain/townBlendBefore.js
+//! A town's ground and blend before the edge band (dfo_terrain::town_before) against src/world/terrain/townBlendBefore.js
 //! (conformance/assets/townbefore.mjs) over the same made inputs. Skips without the fixture.
 
 use dfo_terrain::town_before::{blend_shaped_before, town_ground_mask_before};

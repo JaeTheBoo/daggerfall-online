@@ -1,10 +1,10 @@
-//! The Burning Court's display side (scenes/gate/gateCourt.js): the words the fight says and how long they stand,
+//! The Burning Court's display side (src/scenes/gate/gateCourt.js): the words the fight says and how long they stand,
 //! the phase cards, his mark's ember, the court's lights (his fall's white flash, the Wrath's reddening, each crystal
 //! of Oblivion breathing, a landing's glow), and the ground view's peril: the blow still to land on my feet and the
 //! nearest way out as the screen turns it.
 //!
 //! The fight's laws (the attacks, their shapes, the courts) are dfo-events `gate`'s; the boss's look constants of
-//! world/gate/gateBoss.js and render/gate/*.js the court reads are restated here.
+//! src/world/gate/gateBoss.js and render/gate/*.js the court reads are restated here.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
 
 use dfo_events::gate::brain::{
@@ -15,10 +15,10 @@ use dfo_events::gate::strike::{charge_head, in_attack, segment_distance, wheel_s
 use dfo_render::PointLight;
 use std::f64::consts::PI;
 
-// ── world/gate/gateBoss.js and render/gate/*.js, restated ──
-/// His ember (gateBoss.js EMBER_COLOR) and each aspect's own (ASPECT_COLORS' `ember`).
+// ── src/world/gate/gateBoss.js and render/gate/*.js, restated ──
+/// His ember (src/world/gate/gateBoss.js EMBER_COLOR) and each aspect's own (ASPECT_COLORS' `ember`).
 pub const EMBER_COLOR: [f64; 3] = [0.9, 0.32, 0.1];
-/// gateBoss.js emberColor: the ember under aspect `id` (the Burning's is his own).
+/// src/world/gate/gateBoss.js emberColor: the ember under aspect `id` (the Burning's is his own).
 pub fn ember_color(aspect: Option<&str>) -> [f64; 3] {
     match aspect {
         Some("rime") => [0.34, 0.6, 0.95],
@@ -27,16 +27,16 @@ pub fn ember_color(aspect: Option<&str>) -> [f64; 3] {
         _ => EMBER_COLOR,
     }
 }
-/// gateBoss.js FALL_MS, THUD_AT_MS, FALL_SINK_M, CORPSE_SCALE: his fall's length, when his body meets the floor, how far
+/// src/world/gate/gateBoss.js FALL_MS, THUD_AT_MS, FALL_SINK_M, CORPSE_SCALE: his fall's length, when his body meets the floor, how far
 /// it sinks, his corpse's scale.
 pub const FALL_MS: f64 = 2400.0;
 pub const THUD_AT_MS: f64 = 1500.0;
 pub const FALL_SINK_M: f64 = 1.5;
 pub const CORPSE_SCALE: f64 = 3.0;
-/// gateBoss.js BOSS_LOOKS.ruhn: the Warden's mobile and scale.
+/// src/world/gate/gateBoss.js BOSS_LOOKS.ruhn: the Warden's mobile and scale.
 pub const WARDEN_MOBILE: u32 = 31;
 pub const WARDEN_SCALE: f64 = 3.0;
-/// gateBoss.js GLOW_UP_SHARE, FALL_GLOW_K, GLOW_RANGE.landing, LANDING_LIGHT_Y.
+/// src/world/gate/gateBoss.js GLOW_UP_SHARE, FALL_GLOW_K, GLOW_RANGE.landing, LANDING_LIGHT_Y.
 pub const GLOW_UP_SHARE: f64 = 0.55;
 pub const FALL_GLOW_K: f64 = 2.2;
 pub const GLOW_RANGE_LANDING: f64 = 18.0;
@@ -49,12 +49,12 @@ pub struct BossCue {
     pub volume: f64,
     pub reach: f64,
 }
-/// gateBoss.js BOSS_CUES.fall (the Warden's bark, low) and .thud.
+/// src/world/gate/gateBoss.js BOSS_CUES.fall (the Warden's bark, low) and .thud.
 pub const CUE_FALL: BossCue = BossCue { clip: 208, pitch: 0.4, volume: 1.8, reach: 60.0 };
 pub const CUE_THUD: BossCue = BossCue { clip: 15, pitch: 0.26, volume: 2.0, reach: 90.0 };
-/// render/gate/gateFx.js FX_LIGHT_MS: a landing's light fades over this.
+/// src/render/gate/gateFx.js FX_LIGHT_MS: a landing's light fades over this.
 pub const FX_LIGHT_MS: f64 = 450.0;
-/// render/gate/gateTelegraph.js: the danger line's colours and its last moment.
+/// src/render/gate/gateTelegraph.js: the danger line's colours and its last moment.
 pub const TELEGRAPH_EDGE: [f64; 3] = [1.0, 0.36, 0.05];
 pub const TELEGRAPH_EDGE_DAGON: [f64; 3] = [1.0, 0.24, 0.28];
 pub const TELEGRAPH_NOW_MS: f64 = 180.0;
@@ -66,7 +66,7 @@ pub fn telegraph_edge(a: Option<&Attack>) -> [f64; 3] {
         TELEGRAPH_EDGE
     }
 }
-/// world/gate/gateArena.js courtToDungeon.
+/// src/world/gate/gateArena.js courtToDungeon.
 pub fn court_to_dungeon(x: f64, y: f64, z: f64) -> [f64; 3] {
     [COURT_CENTRE[0] + x, COURT_CENTRE[1] + y, COURT_CENTRE[2] + z]
 }
@@ -353,7 +353,7 @@ pub fn peril_at(s: &CourtView, t: f64, p: &Profile, fx: f64, fz: f64, yaw: Optio
     })
 }
 
-/// An order of the arsenal's as the ground view's peril (gateArsenal.js order).
+/// An order of the arsenal's as the ground view's peril (src/scenes/gate/gateArsenal.js order).
 #[derive(Clone, Debug, PartialEq)]
 pub struct OrderPeril {
     pub name: String,
@@ -418,7 +418,7 @@ pub struct CourtLightState {
     pub phase: f64,
 }
 
-/// The court's lights (gateCourt.js `lights`, after his own glow, which [`super::gate_boss::boss_glow`] gives): his
+/// The court's lights (src/scenes/gate/gateCourt.js `lights`, after his own glow, which [`super::gate_boss::boss_glow`] gives): his
 /// fall's white flash, the Wrath reddening then white as it lands, each standing crystal breathing, each landing.
 pub fn court_lights(s: &CourtLightState, t: f64, crystals: &[CrystalDraw], landings: &[Landing]) -> Vec<PointLight> {
     let mut out = Vec::new();
@@ -467,7 +467,7 @@ mod tests {
     use super::*;
     use dfo_events::gate::brain::profile_of;
 
-    // Pinned from a Node run of gateCourt.js.
+    // Pinned from a Node run of src/scenes/gate/gateCourt.js.
     #[test]
     fn words_and_cards_match_the_js() {
         assert_eq!(court_say_seconds("a b c"), 1.5);

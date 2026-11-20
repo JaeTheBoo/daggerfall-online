@@ -1,4 +1,4 @@
-//! comeSailAwayItems.js, comeSailAwayHulls.js VARIANT_NAMES and peaceWay.js peaceWayOf, against the JS.
+//! src/systems/comeSailAway/comeSailAwayItems.js, src/systems/comeSailAway/comeSailAwayHulls.js VARIANT_NAMES and src/systems/comeSailAway/peaceWay.js peaceWayOf, against the JS.
 
 mod common;
 mod netkit;

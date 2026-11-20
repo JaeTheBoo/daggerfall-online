@@ -1,4 +1,4 @@
-//! The living town's street (livingTown.js `where`, `_tick`, `update`): where each resident's day has them this
+//! The living town's street (src/systems/livingWorld/livingTown.js `where`, `_tick`, `update`): where each resident's day has them this
 //! minute, the census read four times a second (who is wanted on the street, the circles and the incidents at the
 //! spots, the places of those alone), and every body laid each frame - walking its path, stepping aside, running
 //! from a monster, held by the politeness gate.

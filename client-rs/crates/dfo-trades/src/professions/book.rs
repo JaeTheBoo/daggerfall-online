@@ -39,7 +39,7 @@ pub const PROF_STATE_READS: usize = 3;
 pub const PROF_CLOSED_RECHECK_MS: f64 = 300_000.0;
 pub const SEAT_REFUSALS: [&str; 2] = ["progress-seat", "trade-held"];
 pub const PROF_SEAT_RETRY_MS: f64 = 5.0 * 60_000.0;
-/// backoff.js `ASK_AGAIN_NOW`: the answers asked again within one press.
+/// src/net/backoff.js `ASK_AGAIN_NOW`: the answers asked again within one press.
 const ASK_AGAIN_NOW: [&str; 2] = ["offline", "server"];
 const RETRY: [&str; 4] = ["offline", "server", "rate", "maintenance"];
 const WAIT: [&str; 3] = ["no-session", "auth", "elsewhere"];
@@ -63,7 +63,7 @@ pub struct Need {
     pub key: String,
     pub n: f64,
 }
-/// What the book reads of a recipe (recipeLaw.js), for the crafts it asks.
+/// What the book reads of a recipe (src/net/recipeLaw.js), for the crafts it asks.
 #[derive(Clone, Debug, Default)]
 pub struct RecipeView {
     pub profession: Option<String>,
@@ -80,7 +80,7 @@ pub struct RecipeView {
     pub counter_made: bool,
     pub temperable: bool,
 }
-/// The crafting laws the book asks (recipeLaw.js, chainLaw.js, alchemyLaw.js, masterLaw.js) - their own groups'.
+/// The crafting laws the book asks (src/net/recipeLaw.js, src/net/chainLaw.js, src/net/alchemyLaw.js, src/net/masterLaw.js) - their own groups'.
 pub trait BookLaws {
     /// `recipeById`.
     fn recipe(&self, id: &str) -> Option<RecipeView>;
@@ -133,7 +133,7 @@ pub trait ProfHost {
     /// One call of the account service's professions door by its JS name, its arguments as the JS passes them.
     /// None where the call threw.
     fn door(&mut self, method: &str, args: Vec<Value>) -> Option<Value>;
-    /// accountClient.js `accountRefusalText`.
+    /// src/net/accountClient.js `accountRefusalText`.
     fn refusal_text(&self, error: Option<&str>) -> String;
     /// The crafting laws.
     fn laws(&self) -> &dyn BookLaws;
@@ -151,9 +151,9 @@ pub trait ProfHost {
     fn mint_withdrawal(&mut self, _material: &Value, _qty: &Value) {}
     /// A craft's or brew's pieces minted, with the kept act.
     fn mint_craft(&mut self, _data: &Value, _kept: &Value) {}
-    /// madeWords.js `madeAnswered`: the service's word on what it made, for the pack watch.
+    /// src/systems/madeWords.js `madeAnswered`: the service's word on what it made, for the pack watch.
     fn made_answered(&mut self, _data: &Value) {}
-    /// qlActs.js `noteAct`.
+    /// src/systems/questlines/qlActs.js `noteAct`.
     fn note_act(&mut self, _kind: &str) {}
 
     // ---- the bag and the pack (a carrying book) ----
@@ -879,7 +879,7 @@ impl ProfBook {
         let c = clamp_carried(&self.carried(m), h.carry_held(m));
         c.own + c.bought + c.gold >= CARRIED_MAX
     }
-    /// professionLaw.js `storesFullIn`: a material's Stores full as the service counts them, every origin alike; a
+    /// src/net/professionLaw.js `storesFullIn`: a material's Stores full as the service counts them, every origin alike; a
     /// carrying book's harvest goes to the bag or the pack, full by `carry_full`.
     pub fn stores_full(&self, h: &dyn ProfHost, m: &str) -> bool {
         if h.carrying() {
@@ -889,7 +889,7 @@ impl ProfBook {
         let cap = self.state.caps.get("stores").filter(|v| !v.is_null()).map_or(STORES_MAX, |v| js_number(Some(v)));
         int_of(s.get("own")) + int_of(s.get("bought")) + int_of(s.get("gold")) >= cap
     }
-    /// professionLaw.js `fullWordsIn`: a node's prompt when its goods have nowhere to go.
+    /// src/net/professionLaw.js `fullWordsIn`: a node's prompt when its goods have nowhere to go.
     pub fn full_words(h: &dyn ProfHost) -> &'static str {
         if h.carrying() {
             "No room in your bag or pack"
@@ -1656,7 +1656,7 @@ impl ProfBook {
 
     // ---- crafts, brews and the other station acts ----
 
-    /// recipeLaw.js `recipeInputs`.
+    /// src/net/recipeLaw.js `recipeInputs`.
     pub fn recipe_inputs(r: &RecipeView, heartwood: bool, joiner: bool, cracked: bool) -> Vec<Need> {
         let mut inputs: Vec<Need> = r
             .inputs
@@ -1686,7 +1686,7 @@ impl ProfBook {
         }
         inputs
     }
-    /// recipeLaw.js `recipeOpen`.
+    /// src/net/recipeLaw.js `recipeOpen`.
     pub fn recipe_open(r: &RecipeView, rank: f64, spec100: Option<&Value>) -> bool {
         !r.later
             && rank >= r.rank
@@ -2751,7 +2751,7 @@ impl ProfBook {
 fn js_str_or_undef(v: Option<&Value>) -> String {
     v.map_or_else(|| "undefined".into(), super::ground::js_string)
 }
-/// chainLaw.js `storesRoom`: what one material's Stores can still take, every origin counted.
+/// src/net/chainLaw.js `storesRoom`: what one material's Stores can still take, every origin counted.
 pub fn stores_room(s: &Value) -> f64 {
     let f = |k: &str| match s.get(k) {
         None | Some(Value::Null) => 0.0,

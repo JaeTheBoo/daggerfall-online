@@ -1,7 +1,7 @@
 //! What the hands hold matches the JS (conformance/assets/heldrigs.mjs): Shield Widget's sprite pick, its settings
 //! reader and the component traced frame by frame (src/combat/shieldWidget.js), the two hands' law
-//! (src/combat/twoHands/handsLaw.js, as twoHands.js reads it) and the Thunderlock's frame (src/combat/gun/
-//! gunViewmodel.js). Bit for bit. Without the fixture (`node conformance/run-part.mjs heldrigs`) each test passes empty.
+//! (src/combat/twoHands/handsLaw.js, as src/combat/twoHands/twoHands.js reads it) and the Thunderlock's frame (src/combat/gun/
+//! src/combat/gun/gunViewmodel.js). Bit for bit. Without the fixture (`node conformance/run-part.mjs heldrigs`) each test passes empty.
 use dfo_fpview::gun as g;
 use dfo_fpview::shield_widget as sw;
 use dfo_fpview::two_hands as th;

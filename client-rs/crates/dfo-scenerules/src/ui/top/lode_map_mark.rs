@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use crate::js::{is_safe_integer, t};
 
-/// `BOUNTY_RING_R` (ui/bounty/bountyMapMark.js): the ring's radius, in map pixels.
+/// `BOUNTY_RING_R` (src/ui/bounty/bountyMapMark.js): the ring's radius, in map pixels.
 pub const BOUNTY_RING_R: f64 = 1.5;
 
 /// `lodeNameText(ore)`.

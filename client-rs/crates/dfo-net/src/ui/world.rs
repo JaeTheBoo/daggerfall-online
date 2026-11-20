@@ -1,8 +1,8 @@
 //! The dfo-ui-world windows' presses on the wire (see [`super`]).
 //!
-//! The journeys, the sea's windows and the fleet are the JS's own hosts' (world.js, navalHost, seaBountyHost, the
+//! The journeys, the sea's windows and the fleet are the JS's own hosts' (src/scenes/world.js, navalHost, seaBountyHost, the
 //! fleet): those route to [`UiRoute::Local`]. The Elite Breach's start window and panel and the POI panels' store reads
-//! and words are built here, as egClient.js and src/poi/poiService.js send them.
+//! and words are built here, as src/scenes/eliteGates/egClient.js and src/poi/poiService.js send them.
 
 use std::collections::HashMap;
 
@@ -16,21 +16,21 @@ use crate::account_routes as ar;
 /// What the dfo-ui-world routes read beyond the press.
 #[derive(Debug, Default)]
 pub struct WorldBooks {
-    /// The request id the next breach open goes under (egClient.js `requestId()`, kept in its opens before it is asked).
+    /// The request id the next breach open goes under (src/scenes/eliteGates/egClient.js `requestId()`, kept in its opens before it is asked).
     pub eg_rq: Option<String>,
-    /// The decrees in the start window's Wager (egStartWindow.js `wager`), as an open sends them.
+    /// The decrees in the start window's Wager (src/ui/eliteGates/egStartWindow.js `wager`), as an open sends them.
     pub eg_wager: Vec<i64>,
-    /// The POIs the editor holds open (poiEditorPanel.js `edit.has(id)`): opening one again only selects it.
+    /// The POIs the editor holds open (src/ui/poi/poiEditorPanel.js `edit.has(id)`): opening one again only selects it.
     pub poi_open: Vec<String>,
-    /// The shelf entry whose Take off the shelf is armed (poiLibraryPanel.js `dropping`).
+    /// The shelf entry whose Take off the shelf is armed (src/ui/poi/poiLibraryPanel.js `dropping`).
     pub poi_dropping: Option<String>,
-    /// The approver's note on each submission, by `"id:rev"` (poiReviewPanel.js `notes`).
+    /// The approver's note on each submission, by `"id:rev"` (src/ui/poi/poiReviewPanel.js `notes`).
     pub poi_notes: HashMap<String, String>,
     /// The document hash the queue gave each submission, by `"id:rev"` (the queue's `docSha`).
     pub poi_doc_sha: HashMap<String, String>,
-    /// The POI whose history is open (poiReviewPanel.js `history.id`).
+    /// The POI whose history is open (src/ui/poi/poiReviewPanel.js `history.id`).
     pub poi_history_id: Option<String>,
-    /// The revision whose Put back is armed (poiReviewPanel.js `puttingBack`).
+    /// The revision whose Put back is armed (src/ui/poi/poiReviewPanel.js `puttingBack`).
     pub poi_putting_back: Option<u32>,
 }
 
@@ -167,7 +167,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<U
     Some(r)
 }
 
-/// A press's world map pixel (`pixel=(px, py)`), on the world's grid past the Bay too (wire.js worldPixelOk).
+/// A press's world map pixel (`pixel=(px, py)`), on the world's grid past the Bay too (src/net/wire.js worldPixelOk).
 pub fn press_pixel(a: &Args) -> Option<(i32, i32)> {
     let inner = a.named("pixel")?.strip_prefix('(')?.strip_suffix(')')?;
     let (x, y) = inner.split_once(',')?;
@@ -175,7 +175,7 @@ pub fn press_pixel(a: &Args) -> Option<(i32, i32)> {
     (dfo_intent::world_pixel_ok(px) && dfo_intent::world_pixel_ok(py)).then_some((px, py))
 }
 
-/// egClient.js open(rh, { ew, wg }): the accountEg door's open under the kept request id.
+/// src/scenes/eliteGates/egClient.js open(rh, { ew, wg }): the accountEg door's open under the kept request id.
 fn eg_open(b: &WorldBooks, rh: bool, ew: i64, wg: &[i64]) -> UiRoute {
     match &b.eg_rq {
         Some(rq) => account(ar::account_eg_open(&s(rq), &json!(rh), &json!({ "ew": ew, "wg": wg }))),
@@ -183,12 +183,12 @@ fn eg_open(b: &WorldBooks, rh: bool, ew: i64, wg: &[i64]) -> UiRoute {
     }
 }
 
-/// online.js sendEg(k, fields), as egClient.js's panel calls it.
+/// src/net/online.js sendEg(k, fields), as src/scenes/eliteGates/egClient.js's panel calls it.
 fn eg(k: &str, fields: Value) -> UiRoute {
     UiRoute::RelaySend { send: "send_eg", arg: json!([k, fields]) }
 }
 
-/// poiReviewPanel.js decideOn: the note trimmed (none is null); a send back with none is refused on the page.
+/// src/ui/poi/poiReviewPanel.js decideOn: the note trimmed (none is null); a send back with none is refused on the page.
 fn review(b: &WorldBooks, id: &str, rev: u32, approve: bool) -> UiRoute {
     let key = format!("{id}:{rev}");
     let note = b.poi_notes.get(&key).map(|n| n.trim()).unwrap_or("");

@@ -1,7 +1,7 @@
 //! The telegraphed blows on the ground: src/ai/foeBlows.js (the shapes and the tell law are `super::tells`).
 //!
 //! The client winds up, draws and resolves the blows of the foes it hosts. CLIENT-DECIDES: `BlowVerdict::connects`
-//! and `blow_scaled` settle whether a page-hosted foe's blow lands and how hard (foeBlows.js:232, :277).
+//! and `blow_scaled` settle whether a page-hosted foe's blow lands and how hard (src/ai/foeBlows.js:232, :277).
 //! The game server keeps one board a room (`withBlowRoom`); the client keeps one, so rooms are not ported.
 
 use super::tells::{self, TellFoe};
@@ -155,7 +155,7 @@ pub struct Drawn {
     pub near_floor: f64,
 }
 
-/// The live blows by foe and the shattering marks (foeBlows.js's `_live` and `_shards`), in the JS Map's order.
+/// The live blows by foe and the shattering marks (src/ai/foeBlows.js's `_live` and `_shards`), in the JS Map's order.
 #[derive(Clone, Debug, Default)]
 pub struct BlowBoard {
     live: Vec<(u64, Blow)>,

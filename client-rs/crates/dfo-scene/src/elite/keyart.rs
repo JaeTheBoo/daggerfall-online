@@ -6,7 +6,7 @@ use crate::ketch::pixel::{image, put_texel, ramp, Rgb};
 use crate::makers::js::hypot;
 use crate::makers::paint::Picture;
 
-/// WEIR_KEY_ART: the archive (pseudoArchives.js EG_ARCH_BLOCK.key) and record it is kept under.
+/// WEIR_KEY_ART: the archive (src/world/eliteGates/pseudoArchives.js EG_ARCH_BLOCK.key) and record it is kept under.
 pub const ARCHIVE: u32 = 38282;
 pub const RECORD: u32 = 0;
 /// EG_KEY_ART_SIZE.
@@ -14,7 +14,7 @@ pub const W: u32 = 32;
 pub const H: u32 = 22;
 /// EG_KEY_OUTLINE: the gold's own shadow, darker.
 pub const OUTLINE: Rgb = [40.0, 26.0, 10.0];
-/// egBandArt.js EG_BAND_RAMPS[0]: the Galleries' gold leaf and Battlemage blue.
+/// src/world/eliteGates/egBandArt.js EG_BAND_RAMPS[0]: the Galleries' gold leaf and Battlemage blue.
 const GOLD: [Rgb; 5] =
     [[140.0, 98.0, 40.0], [172.0, 124.0, 52.0], [196.0, 146.0, 64.0], [228.0, 184.0, 100.0], [246.0, 206.0, 120.0]];
 const BLUE: [Rgb; 5] =
@@ -49,7 +49,7 @@ pub fn key_texel(x: i64, y: i64) -> Option<KeyTexel> {
     (in_box(&SHAFT) || in_box(&COLLAR) || BIT.iter().any(in_box)).then_some(KeyTexel::Gold)
 }
 
-/// sdPixelKit.js quantize: every texel to its nearest colour of `palette` (squared distance; the first of a tie).
+/// src/world/superDungeon/sdPixelKit.js quantize: every texel to its nearest colour of `palette` (squared distance; the first of a tie).
 fn quantize(img: &mut Picture, palette: &[Rgb]) {
     for px in img.rgba.chunks_exact_mut(4) {
         let mut best = palette[0];

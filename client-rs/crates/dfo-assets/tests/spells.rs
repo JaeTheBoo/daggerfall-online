@@ -1,4 +1,4 @@
-//! SPELLS.STD and MAGIC.DEF read the same records as src/formats/spellsStd.js and magicDef.js
+//! SPELLS.STD and MAGIC.DEF read the same records as src/formats/spellsStd.js and src/formats/magicDef.js
 //! (conformance/assets/spells.mjs).
 mod common;
 mod restcommon;

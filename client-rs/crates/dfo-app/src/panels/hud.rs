@@ -230,7 +230,7 @@ impl Layers {
 }
 
 /// Where the junction map stands, window pixels: on the classic HUD the native rect TravelOptions' settings give
-/// (travelJunctionMap.js); under the Enhanced skins the travel panel's disc (`.travelpanel-junction`: 160 px, 22 px in
+/// (src/ui/travel/travelJunctionMap.js); under the Enhanced skins the travel panel's disc (`.travelpanel-junction`: 160 px, 22 px in
 /// from the right, 96 px down; under Plus it stands alone under the compass at `--tp-top`; 108 px on a narrow window).
 fn junction_place(skin: Skin, st: &JunctionSettings, w: f64, h: f64) -> [f64; 4] {
     if !skin.is_enhanced() {

@@ -1,4 +1,4 @@
-//! sdDungeon.js's Rift placement: where an Abyss Dungeon's end stands the Rift (its candidates, its ring sized to its
+//! src/world/superDungeon/sdDungeon.js's Rift placement: where an Abyss Dungeon's end stands the Rift (its candidates, its ring sized to its
 //! hall and swept clear, its face square to the hall's long line), the Return beside it, the landing back from the
 //! Hour, the Way Through ahead of a player, the walk-in test, and the Rift's look by its record. The collider's
 //! answers come in as closures; every client asks the same rays in the same order and stands the same.
@@ -31,7 +31,7 @@ pub const SD_THROUGH_SIZE_M: f64 = SD_RIFT_MIN_M;
 pub const SD_THROUGH_AHEAD_M: f64 = 3.0;
 pub const SD_THROUGH_NEAR_RIFT_M: f64 = 12.0;
 pub const SD_THROUGH_PASS_M: f64 = 0.8;
-/// sdLaw.js SD_COLLAPSE_MS: how long the Hollow stands after the kill.
+/// src/net/superDungeon/sdLaw.js SD_COLLAPSE_MS: how long the Hollow stands after the kill.
 pub const SD_COLLAPSE_MS: f64 = 3.0 * 60.0 * 1000.0;
 
 /// SD_RIFT_TOP: the ring's top over its foot, as a share of its size (it hovers).
@@ -322,7 +322,7 @@ pub fn in_sd_portal(feet: V3, at: V3, reach: f64, height: f64) -> bool {
     dx * dx + dz * dz <= reach * reach && feet[1] >= at[1] - SD_STEP_M && feet[1] <= at[1] + height
 }
 
-/// A Hollow's record as the look reads it (sdLaw.js SdRecord): its slot, phase word, fade time and kill time (ms).
+/// A Hollow's record as the look reads it (src/net/superDungeon/sdLaw.js SdRecord): its slot, phase word, fade time and kill time (ms).
 #[derive(Clone, Debug, PartialEq)]
 pub struct SdRec {
     pub s: u32,
@@ -331,7 +331,7 @@ pub struct SdRec {
     pub fell_at: Option<f64>,
 }
 
-/// sdLaw.js sdPhase: the record's phase at `now` ('gone' once faded or collapsed).
+/// src/net/superDungeon/sdLaw.js sdPhase: the record's phase at `now` ('gone' once faded or collapsed).
 fn sd_phase(rec: &SdRec, now: f64) -> &str {
     if rec.s == 0 || rec.ph == "gone" {
         return "gone";

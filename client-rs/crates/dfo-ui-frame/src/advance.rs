@@ -2,7 +2,7 @@
 //! stars not yet placed. Each tile shows while it has a count; its tip says what to do, and a click on the stars'
 //! tile opens the Firmament page of the pause menu ([`AdvanceOut::OpenPage`]).
 //!
-//! The counts are the rules' (levelNotice.js `skillsImprovable`, firmamentLaw.js `pointsLeft`); the host hands them
+//! The counts are the rules' (src/ui/levelUp/levelNotice.js `skillsImprovable`, src/net/firmament/firmamentLaw.js `pointsLeft`); the host hands them
 //! in. [`BookAsker`] paces the Firmament book's reads as the JS does: once when unread, again when the level rises,
 //! never more than every 15 s.
 

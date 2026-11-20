@@ -1,4 +1,4 @@
-//! quest/questLists.js held to the JS (`conformance/rulesd/quest_lists.mjs`).
+//! src/systems/quest/questLists.js held to the JS (`conformance/rulesd/quest_lists.mjs`).
 
 mod common;
 mod netkit;

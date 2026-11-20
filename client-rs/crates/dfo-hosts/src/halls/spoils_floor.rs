@@ -1,4 +1,4 @@
-//! scenes/spoilsPool.js, its floor's display: the pieces leave on their schedule, fly with the thrown torch's physics
+//! src/scenes/spoilsPool.js, its floor's display: the pieces leave on their schedule, fly with the thrown torch's physics
 //! (dfo-scene gate::spew), clatter and rest; a resting piece is a press target with its name, a Rare-or-better one
 //! lights, and each stands in its tier's loot line. The roll, the device records, the spent word, the pack and the
 //! mailbox are the rule thread's (see the report's flagged list).
@@ -17,7 +17,7 @@ pub const SPOIL_KEY: &str = "spoil:";
 pub const SPOIL_GOLD_KEY: &str = "spoilGold:";
 pub const SPOIL_BOX_HALF_M: f64 = 0.45;
 pub const SPOIL_BOX_MIN_H: f64 = 0.5;
-/// player/activate.js TREASURE_ACTIVATION_DISTANCE: a piece is taken this near.
+/// src/player/activate.js TREASURE_ACTIVATION_DISTANCE: a piece is taken this near.
 pub const TREASURE_ACTIVATION_DISTANCE: f64 = 128.0 * 0.025;
 /// The glow rises over this long once a piece rests (ms).
 pub const SPOILS_RISE_MS: f64 = 400.0;

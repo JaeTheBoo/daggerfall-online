@@ -4,7 +4,7 @@
 /// A foe kind: its id, its shown name, its male and female textures and whether it has an idle record.
 pub type Enemy = (i64, Option<&'static str>, Option<i64>, Option<i64>, bool);
 
-/// The voice lines: each personality's lines for each moment (revenantPersonality.js LINES).
+/// The voice lines: each personality's lines for each moment (src/systems/revenant/revenantPersonality.js LINES).
 pub const LINES: &[(&str, &[(&str, &[&str])])] = &[
     (
         "brutal",
@@ -817,7 +817,7 @@ pub const LINES: &[(&str, &[(&str, &[&str])])] = &[
     ),
 ];
 
-/// A mute kind's body lines, `{manner}` its personality's manner (revenantPersonality.js BEAST).
+/// A mute kind's body lines, `{manner}` its personality's manner (src/systems/revenant/revenantPersonality.js BEAST).
 pub const BEAST: &[(&str, &str)] = &[
     ("taunt_slew", "Circles you {manner}. It remembers the taste of you."),
     ("taunt_fled", "Circles you {manner}, scarred. It knows your scent."),
@@ -1137,6 +1137,6 @@ pub const NAME_BANKS: &[&[&[&str]]] = &[
     ],
 ];
 
-/// `FOLK_RACE_KEYS` (`provinceFolk.js`): the races a person may be born as.
+/// `FOLK_RACE_KEYS` (`src/characters/provinceFolk.js`): the races a person may be born as.
 pub const FOLK_RACE_KEYS: &[&str] =
     &["Breton", "Redguard", "Nord", "Imperial", "HighElf", "WoodElf", "Khajiit", "DarkElf", "Argonian"];

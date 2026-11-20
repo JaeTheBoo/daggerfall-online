@@ -204,7 +204,7 @@ pub struct AudioEngine {
     /// The effects and music buses of the block being rendered.
     fx: Vec<f32>,
     mu: Vec<f32>,
-    /// The intro's score (`introTheme.js`) and the MusicVolume it plays at.
+    /// The intro's score (`src/systems/introTheme.js`) and the MusicVolume it plays at.
     theme: Option<Theme>,
     theme_volume: f64,
 }

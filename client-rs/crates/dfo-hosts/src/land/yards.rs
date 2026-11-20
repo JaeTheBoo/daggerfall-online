@@ -1,7 +1,7 @@
-//! A town's merchant yards as they stand (scenes/merchantYardsHost.js): each yard's frame in the scene, its keeper's
+//! A town's merchant yards as they stand (src/scenes/merchantYardsHost.js): each yard's frame in the scene, its keeper's
 //! and its horses' flats, its wagons on show, the eye's boxes and their names, the Overworld marks and the joinery's
 //! workbench reach. The timber is dfo-scene's `merchant` models; where a yard stands is the site law's
-//! (merchantYardSites.js) and comes in as a site. A press only names the trade the host's window opens: the stock, the
+//! (src/world/merchantYards/merchantYardSites.js) and comes in as a site. A press only names the trade the host's window opens: the stock, the
 //! prices and the mend's cost are the server's.
 
 use dfo_scene::merchant::models::{sign_box_of, yard_points, FOOT_CARPENTER, FOOT_STABLE, FOOT_TRANSPORT};
@@ -19,7 +19,7 @@ pub const KEEPER_HEIGHT: f64 = 1.85;
 pub const YARD_BENCH_RISE: f64 = 2.0;
 /// How far over a yard's ground its Overworld mark stands (m).
 pub const YARD_MARK_LIFT: f64 = 4.0;
-/// horseCartLaw.js HORSE_BOX_SIZE.
+/// src/systems/horse/horseCartLaw.js HORSE_BOX_SIZE.
 pub const HORSE_BOX_SIZE: [f64; 3] = [1.1, 2.2, 2.6];
 
 /// WAGON_SHOW_LINE: what a wagon on show says it carries.

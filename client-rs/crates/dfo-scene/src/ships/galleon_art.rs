@@ -15,7 +15,7 @@ pub type Col = [f64; 3];
 /// Every picture's size, square.
 pub const GALLEON_TEX_SIZE: usize = 64;
 
-/// galleonArt.js TEX: the records, by what wears them. A livery's slices top down (`HULL_SIDE` ..): 0 her rail's.
+/// src/world/ships/galleonArt.js TEX: the records, by what wears them. A livery's slices top down (`HULL_SIDE` ..): 0 her rail's.
 pub mod tex {
     pub const HULL_SIDE: [u32; 4] = [0, 17, 18, 19];
     pub const HULL_BOTTOM: u32 = 1;
@@ -125,7 +125,7 @@ pub fn shade(c: Col, k: f64) -> Col {
     [c[0] * k, c[1] * k, c[2] * k]
 }
 
-/// galleonArt.js noise (paintNoise): tileable value noise over a w x h picture, `cx` by `cy` lattice cells across it.
+/// src/world/ships/galleonArt.js noise (paintNoise): tileable value noise over a w x h picture, `cx` by `cy` lattice cells across it.
 pub fn paint_noise(seed: u32, w: f64, h: f64, cx: i64, cy: i64) -> impl Fn(f64, f64) -> f64 {
     let mut r = rng(seed);
     // the lattice is a Float32Array
@@ -231,7 +231,7 @@ pub fn planks(img: &mut Img, o: Planks) {
     }
 }
 
-/// galleonArt.js sliceOf (liverySlice): a livery's slice `k` (top down), its rows k*64 .. k*64+63.
+/// src/world/ships/galleonArt.js sliceOf (liverySlice): a livery's slice `k` (top down), its rows k*64 .. k*64+63.
 pub fn livery_slice(img: &Img, k: usize) -> Img {
     let s = GALLEON_TEX_SIZE;
     let mut out = picture(s, s);
@@ -239,7 +239,7 @@ pub fn livery_slice(img: &Img, k: usize) -> Img {
     out
 }
 
-/// galleonArt.js band (paintBand): a row band filled with one colour, a little noise on it.
+/// src/world/ships/galleonArt.js band (paintBand): a row band filled with one colour, a little noise on it.
 pub fn paint_band(img: &mut Img, y0: i64, y1: i64, col: Col, seed: u32, amp: f64) {
     let n = paint_noise(seed, img.width as f64, img.height as f64, 8, 8);
     for y in y0..y1 {

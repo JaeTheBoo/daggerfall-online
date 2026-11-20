@@ -1,4 +1,4 @@
-//! questlines/qlLadders.js held to the JS (`conformance/rulesd/quest_ladders.mjs`).
+//! src/systems/questlines/qlLadders.js held to the JS (`conformance/rulesd/quest_ladders.mjs`).
 
 mod common;
 mod netkit;

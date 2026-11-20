@@ -86,7 +86,7 @@ impl PoiChange {
     }
 }
 
-/// `quatMultiply` (world/quat.js): the Hamilton product a * b.
+/// `quatMultiply` (src/world/quat.js): the Hamilton product a * b.
 fn quat_multiply(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
     let [ax, ay, az, aw] = a;
     let [bx, by, bz, bw] = b;

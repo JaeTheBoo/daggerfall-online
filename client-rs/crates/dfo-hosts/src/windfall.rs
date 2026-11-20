@@ -1,23 +1,23 @@
-//! Windfall's look on the enhanced lane (scenes/windfallHost.js, render/windfallSway.js, the pure picks of
-//! systems/windfallEffects.js): the eight numbers the flats lean by, the land's anchor that keeps every flat's sway
+//! Windfall's look on the enhanced lane (src/scenes/windfallHost.js, src/render/windfallSway.js, the pure picks of
+//! src/systems/windfallEffects.js): the eight numbers the flats lean by, the land's anchor that keeps every flat's sway
 //! phase across a floating-origin shift, and which leaves blow. The wind itself (strength, gusts, heading) is
-//! [`windfall_model`](crate::windfall_model)'s (systems/windfall.js); the host hands its frame in as [`WindFrame`].
+//! [`windfall_model`](crate::windfall_model)'s (src/systems/windfall.js); the host hands its frame in as [`WindFrame`].
 //!
-//! shortcut: the particle emitters and the wind audio (systems/windfallEffects.js) are not ported; port them with
+//! shortcut: the particle emitters and the wind audio (src/systems/windfallEffects.js) are not ported; port them with
 //! the particle pass that draws the leaves.
 
 use crate::weather::Weather;
 
-/// windfallSway.js WINDFALL_ANCHOR_PERIOD: 4096 of the mod's 12 m cells. Every hash repeats over it, so a wrap of
+/// src/render/windfallSway.js WINDFALL_ANCHOR_PERIOD: 4096 of the mod's 12 m cells. Every hash repeats over it, so a wrap of
 /// the anchor moves no flat.
 pub const WINDFALL_ANCHOR_PERIOD: f64 = 49152.0;
-/// windfallSway.js WINDFALL_SCALE_MAX: the most of the mod's per-flat multiplier (0.8 + 0.4 x h2).
+/// src/render/windfallSway.js WINDFALL_SCALE_MAX: the most of the mod's per-flat multiplier (0.8 + 0.4 x h2).
 pub const WINDFALL_SCALE_MAX: f64 = 1.2;
-/// windfallSway.js WINDFALL_TURNS: the flat's own two hashes' wavenumbers, whole turns over the period (x, z).
+/// src/render/windfallSway.js WINDFALL_TURNS: the flat's own two hashes' wavenumbers, whole turns over the period (x, z).
 pub const WINDFALL_TURNS_OWN: [[f64; 2]; 2] = [[10248.0, 16976.0], [-21357.0, 7588.0]];
 pub const WINDFALL_TURNS_SHIVER: [[f64; 2]; 2] = [[18853.0, -8840.0], [6493.0, 24016.0]];
 
-/// The model's frame as windfallUniforms reads it (systems/windfall.js tick's answer).
+/// The model's frame as windfallUniforms reads it (src/systems/windfall.js tick's answer).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WindFrame {
     /// The mod's law stands (its switch on) and the player is outdoors.
@@ -33,7 +33,7 @@ pub struct WindFrame {
     pub direction: [f64; 2],
 }
 
-/// windfallSway.js windfallUniforms: [sway x min(S,2), shiver x sat(S) x min(S,2), sway phase, shiver phase,
+/// src/render/windfallSway.js windfallUniforms: [sway x min(S,2), shiver x sat(S) x min(S,2), sway phase, shiver phase,
 /// heading x, heading z, anchor x, anchor z]. No law (off, indoors) is all zero.
 pub fn windfall_uniforms(wf: Option<&WindFrame>, anchor: [f64; 2]) -> [f32; 8] {
     let Some(wf) = wf.filter(|w| w.on && w.outside) else {
@@ -57,17 +57,17 @@ pub fn windfall_uniforms(wf: Option<&WindFrame>, anchor: [f64; 2]) -> [f32; 8] {
     .map(|v| v as f32)
 }
 
-/// windfallSway.js windfallLawOn: the heading is set.
+/// src/render/windfallSway.js windfallLawOn: the heading is set.
 pub fn windfall_law_on(u: &[f32; 8]) -> bool {
     u[4] != 0.0 || u[5] != 0.0
 }
 
-/// windfallSway.js windfallLeanMax: the most the law leans a flat of height `h` at its crown, world units.
+/// src/render/windfallSway.js windfallLeanMax: the most the law leans a flat of height `h` at its crown, world units.
 pub fn windfall_lean_max(u: &[f32; 8], share: f64, h: f64) -> f64 {
     (f64::from(u[0]).abs() + f64::from(u[1]).abs()) * WINDFALL_SCALE_MAX * share * h
 }
 
-/// windfallSway.js windfallAnchorAfterShift: a scene point's land place is the point plus the anchor, so a shift of
+/// src/render/windfallSway.js windfallAnchorAfterShift: a scene point's land place is the point plus the anchor, so a shift of
 /// the floating origin by `offset` moves the anchor back, kept in 0..WINDFALL_ANCHOR_PERIOD.
 pub fn windfall_anchor_after_shift(anchor: [f64; 2], offset: [f64; 3]) -> [f64; 2] {
     let wrap = |v: f64| {
@@ -81,7 +81,7 @@ pub fn windfall_anchor_after_shift(anchor: [f64; 2], offset: [f64; 3]) -> [f64; 
     [wrap(anchor[0] - offset[0]), wrap(anchor[1] - offset[2])]
 }
 
-/// windfallEffects.js leafAvailability: the canopy a climate (MapsFile index 223..232) has to lose.
+/// src/systems/windfallEffects.js leafAvailability: the canopy a climate (MapsFile index 223..232) has to lose.
 pub fn leaf_availability(climate: i32) -> f64 {
     match climate - 223 {
         0 | 9 => 0.9,
@@ -94,7 +94,7 @@ pub fn leaf_availability(climate: i32) -> f64 {
     }
 }
 
-/// windfallEffects.js leafSeasonMultiplier, by DFU's season (Fall 0, Spring 1, Summer 2, Winter 3).
+/// src/systems/windfallEffects.js leafSeasonMultiplier, by DFU's season (Fall 0, Spring 1, Summer 2, Winter 3).
 pub fn leaf_season_multiplier(season: i32) -> f64 {
     match season {
         0 => 1.0,
@@ -105,13 +105,13 @@ pub fn leaf_season_multiplier(season: i32) -> f64 {
     }
 }
 
-/// windfallEffects.js gustParticleResponse: a smoothstep of the gust past 0.3.
+/// src/systems/windfallEffects.js gustParticleResponse: a smoothstep of the gust past 0.3.
 pub fn gust_particle_response(gust: f64) -> f64 {
     let t = ((gust - 0.3) / 0.7).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
-/// The leaf material's sheet (windfallEffects.js SetSeasonalLeafTexture).
+/// The leaf material's sheet (src/systems/windfallEffects.js SetSeasonalLeafTexture).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LeafSheet {
     /// spring_summer_leaves.png
@@ -128,10 +128,10 @@ pub fn leaf_sheet(season: i32) -> LeafSheet {
     }
 }
 
-/// windfallEffects.js WINTER_NATURE: a canopy under snow, which loses no leaves.
+/// src/systems/windfallEffects.js WINTER_NATURE: a canopy under snow, which loses no leaves.
 pub const WINTER_NATURE: [i32; 4] = [505, 507, 509, 511];
 
-/// windfallEffects.js update: leaves blow when the switch is on, it is not snowing, and the climate's nature set
+/// src/systems/windfallEffects.js update: leaves blow when the switch is on, it is not snowing, and the climate's nature set
 /// (dfo_scene::climate::nature_archive for the season) is not a winter one.
 pub fn leaves_on(leaves_enabled: bool, weather: Weather, nature_archive: i32) -> bool {
     leaves_enabled && weather != Weather::Snow && !WINTER_NATURE.contains(&nature_archive)
@@ -141,7 +141,7 @@ pub fn leaves_on(leaves_enabled: bool, weather: Weather, nature_archive: i32) ->
 mod tests {
     use super::*;
 
-    // Expected values from node: windfallSway.js and windfallEffects.js on the JS.
+    // Expected values from node: src/render/windfallSway.js and src/systems/windfallEffects.js on the JS.
     #[test]
     fn the_eight_numbers() {
         let wf = WindFrame {

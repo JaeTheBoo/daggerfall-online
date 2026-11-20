@@ -8,7 +8,7 @@ use super::text::store_locked;
 /// `WILD_STORE_LOCK_MS`.
 pub const WILD_STORE_LOCK_MS: f64 = 60_000.0;
 
-/// The lock's clock (`wildStoreLock.js`'s module state).
+/// The lock's clock (`src/systems/wild/wildStoreLock.js`'s module state).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WildStoreLock {
     blow_at: f64,

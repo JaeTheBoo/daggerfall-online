@@ -1,6 +1,6 @@
 //! The rest loop (src/systems/rest/restSession.js): whether the rest window opens, where a character may sleep, and
 //! the session that ticks the hours, breaks on a foe and says how the rest ended. Also the ailment warning a rest asks
-//! first (restWarning.js) and whether a bed is in reach (restAct.js `bedInReach`).
+//! first (src/systems/rest/restWarning.js) and whether a bed is in reach (src/systems/rest/restAct.js `bedInReach`).
 //!
 //! The window itself is the UI's. The settings (the loiter limit) and the world's answers come in as arguments or
 //! through [`RestDeps`].
@@ -38,7 +38,7 @@ pub fn cannot_loiter_lines(limit: f64) -> [String; 2] {
     ["You cannot loiter more".into(), format!("than {} hours at a time.", num_str(limit))]
 }
 
-/// A rented room's hours left (tavern.js `roomRemainingHours`): rounded up, -1 for no room.
+/// A rented room's hours left (src/systems/tavern.js `roomRemainingHours`): rounded up, -1 for no room.
 pub fn room_remaining_hours(room: Option<&Room>, now_minutes: f64) -> f64 {
     room.map_or(-1.0, |r| ((r.expiry_minutes - now_minutes) / 60.0).ceil())
 }

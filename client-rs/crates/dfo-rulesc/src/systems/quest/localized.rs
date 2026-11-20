@@ -1,4 +1,4 @@
-//! quest/localizedQuest.js: a quest's translation (`<NAME>-LOC.txt`) read into its display name and messages.
+//! src/systems/quest/localizedQuest.js: a quest's translation (`<NAME>-LOC.txt`) read into its display name and messages.
 //!
 //! Left out: parseLocalizedQuestText, localizedQuestDisplayName and localizedQuestMessage, the text manager's cache
 //! and tables (the host's), which take this parse's answer.

@@ -23,7 +23,7 @@ pub const DOORWAY_RAYS_A_STEP: f64 = 400.0;
 pub const DOOR_FIT_GAP: f64 = 0.02;
 pub const DOOR_FILL_SLACK: f64 = 0.2;
 pub const DOORWAY_MARK_HIGH: f64 = 2.4;
-/// `interiorLayout.js` DOOR_MODEL_BASE_ID and DOOR_MODEL_COUNT: the five doors DaggerfallInterior hangs.
+/// `src/world/interior/interiorLayout.js` DOOR_MODEL_BASE_ID and DOOR_MODEL_COUNT: the five doors DaggerfallInterior hangs.
 pub const DOOR_MODEL_BASE_ID: f64 = 9000.0;
 pub const DOOR_MODEL_COUNT: f64 = 5.0;
 

@@ -5,7 +5,7 @@
 //! shared foe takes and deals (`partyFoeLoses`, `partyFoeHits`). The port keeps today's behaviour; the JS keeps each
 //! remainder in a WeakMap by foe or victim, here the caller owns it.
 
-/// The most seats a party has (`PARTY_MAX`, net/wire.js).
+/// The most seats a party has (`PARTY_MAX`, src/net/wire.js).
 pub const PARTY_MAX: f64 = 8.0;
 /// Health a fighter past the first, per cent.
 pub const PARTY_SCALE_HP_PCT: f64 = 50.0;

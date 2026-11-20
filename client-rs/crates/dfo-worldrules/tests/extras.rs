@@ -1,4 +1,4 @@
-//! world/staticBuildings.js, capitalCastles.js's seats and pastBayPlaces.js against the JS:
+//! src/world/staticBuildings.js, src/world/capitalCastles.js's seats and src/world/pastBayPlaces.js against the JS:
 //! conformance/fixtures/wrules/extras.json.
 
 mod common;

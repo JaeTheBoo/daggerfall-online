@@ -1,4 +1,4 @@
-//! stationFeeActs.js, portalActs.js, courtActs.js, serviceActs.js SERVICE_RULES and travel/seaLegsMend.js against the
+//! src/systems/stationFeeActs.js, src/systems/portalActs.js, src/systems/courtActs.js, src/systems/serviceActs.js SERVICE_RULES and src/systems/travel/seaLegsMend.js against the
 //! JS: conformance/fixtures/rulesd/sys_realm_acts.json.
 
 mod common;

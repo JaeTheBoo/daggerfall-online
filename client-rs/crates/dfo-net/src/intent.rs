@@ -40,21 +40,21 @@ pub struct NetWorld {
     /// The hub's social picture: the friends and party panel's and the party HUD's state (`Feed::social`,
     /// `Feed::party`, through [`SocialBook::view`]).
     pub social: SocialBook,
-    /// The letterbox (`net/mail.js` MailBox): the Letters tab's state (`Feed::mail`, through
+    /// The letterbox (`src/net/mail.js` MailBox): the Letters tab's state (`Feed::mail`, through
     /// [`crate::social_book::mail_view`]). The game layer sends its looks and hands their answers to it.
     pub mail: dfo_economy::mail::MailBox,
     /// The bodies the host can place (`peersNear`: each peer's id and feet in the scene's frame) and the player's
     /// feet (`player.feetAt()`), which the game layer sets each frame: a Local line is kept only within earshot.
     pub near: Vec<(String, [f64; 3])>,
     pub here: Option<[f64; 3]>,
-    /// The pickup feed's silver cards (`ui/haulCards.js`): their source and balance, which `Event::Pickup` cannot carry.
+    /// The pickup feed's silver cards (`src/ui/haulCards.js`): their source and balance, which `Event::Pickup` cannot carry.
     hauls: Vec<dfo_ui_social::pickup::PickupEntry>,
     /// The last wall instant the driver gave ([`NetWorld::tick_sky`]), ms.
     wall: f64,
     /// The world frame's relay words: the Starfall's ledgers and holds, the Rocket's stage, the Elite Breach
     /// ([`crate::scene_feed`]).
     pub scene: crate::scene_feed::SceneBook,
-    /// The staff message box (`net/staffMessages.js`): the world's OK box ([`NetWorld::ask_box`]). Its requests go
+    /// The staff message box (`src/net/staffMessages.js`): the world's OK box ([`NetWorld::ask_box`]). Its requests go
     /// out through [`NetWorld::take_account_asks`] and come back through [`NetWorld::heard_account`]; its Staff tab
     /// copies land in [`NetWorld::chat`].
     pub staff: crate::pane_feed::StaffBox,
@@ -68,15 +68,15 @@ pub struct NetWorld {
     /// The siege's fighters, the Dwarven Dragon's fight and the camps ([`crate::section_feed`]). The game layer sets
     /// `sections.me` (this page's id) and asks `sections.dragon(relay_now, site, far)` with the dragon's site.
     pub sections: crate::section_feed::SectionBook,
-    /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through automap.js
+    /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
     halos: Vec<String>,
-    /// The dungeon the player stands in: its place key, which an act names (dungeonContext.js `_locationKey`), and its
-    /// automap record's key (automap.js `liveDungeonAutomapKey`) ([`NetWorld::set_dungeon`]).
+    /// The dungeon the player stands in: its place key, which an act names (src/scenes/dungeonContext.js `_locationKey`), and its
+    /// automap record's key (src/systems/automap/automap.js `liveDungeonAutomapKey`) ([`NetWorld::set_dungeon`]).
     dungeon_key: Option<String>,
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
@@ -93,8 +93,8 @@ impl NetWorld {
         Self::default()
     }
 
-    /// The motor's input for this tick: the keys as `moveAxes.js` reads them without acceleration.
-    // shortcut: no MovementAcceleration ramp (moveAxes.js update); port it with the motor when that setting is wired
+    /// The motor's input for this tick: the keys as `src/player/moveAxes.js` reads them without acceleration.
+    // shortcut: no MovementAcceleration ramp (src/player/moveAxes.js update); port it with the motor when that setting is wired
     pub fn motor_input(&self) -> MotorInput {
         let k = &self.keys;
         let forward = axis(k.forward, k.back);
@@ -172,7 +172,7 @@ impl NetWorld {
         self.view.overworld = open;
     }
 
-    /// The lit light in the player's hand by its item template (None: no light): `playerTorch.js` torchRange, the
+    /// The lit light in the player's hand by its item template (None: no light): `src/systems/playerTorch.js` torchRange, the
     /// template's capacityOrTarget.
     pub fn set_light(&mut self, book: &dfo_items::TemplateBook, template: Option<f64>) {
         let range = book.of(template).and_then(|t| t.capacity_or_target).unwrap_or(0.0);
@@ -226,7 +226,7 @@ impl NetWorld {
     }
 
     /// The world's bounty marks and the revenant lairs heard of, as the JS hands the maps them
-    /// ([`crate::window_fields::map_marks`]) over the box of the sheet shown (heldMap.js _marksBox: the Bay's own
+    /// ([`crate::window_fields::map_marks`]) over the box of the sheet shown (src/ui/heldMap.js _marksBox: the Bay's own
     /// sheet, [`crate::window_fields::BAY_SHEET`], or the continent's frame past the Bay): the travel map's circles.
     pub fn set_map_marks(
         &mut self,
@@ -241,7 +241,7 @@ impl NetWorld {
     }
 
     /// The request a DFO window's press makes (`ui::route`), read against the rows the window was shown. `links`: the
-    /// relay rooms this page holds now, whose peers a line menu's TP reads (chatSafetyHost.js `allLinks`).
+    /// relay rooms this page holds now, whose peers a line menu's TP reads (src/scenes/chatSafetyHost.js `allLinks`).
     pub fn route_ui(&mut self, ask: &UiAsk, links: &[&relay::RelaySession]) -> UiRoute {
         if ask.screen == "chatSafety" {
             let a = ui::args::Args::new(&ask.args);
@@ -256,7 +256,7 @@ impl NetWorld {
                 }
             };
         }
-        // the staff box's one button is its OK (staffMessageBox.js: only that button closes it): the OK-only box says
+        // the staff box's one button is its OK (src/ui/staffMessageBox.js: only that button closes it): the OK-only box says
         // `OK`, an older one `Yes`; a No, or any other word, is another box's
         if ask.screen == "askbox"
             && matches!(ask.verb.as_str(), "OK" | "Yes")
@@ -269,7 +269,7 @@ impl NetWorld {
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
-    /// staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
+    /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
         self.staff.take_asks()
     }
@@ -280,7 +280,7 @@ impl NetWorld {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         match ask.route {
-            // chatSafetyHost.js adoptList: the block list as the service holds it now
+            // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
                 crate::chat_safety::adopt_blocks(&mut self.chat, data);
                 return true;
@@ -299,7 +299,7 @@ impl NetWorld {
         heard
     }
 
-    /// A token's issued identity (world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
+    /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
     /// the line menus' staff rows follow the glyphs the service issued, every one held (one worn off is paint alone),
     /// and none for an identity that names none.
     pub fn adopt_issued(&mut self, who: &serde_json::Value) {
@@ -307,8 +307,8 @@ impl NetWorld {
         self.chat.safety.glyphs = glyphs.into_iter().flatten().filter_map(|g| g.as_str()).map(str::to_string).collect();
     }
 
-    /// chatSafetyHost.js `carry`, for each order the service's answers carried since the last call: sent to every
-    /// room this page holds (`links`) as its kind's order (safetyLaw.js orderKindOf), a staff cut first letting the
+    /// src/scenes/chatSafetyHost.js `carry`, for each order the service's answers carried since the last call: sent to every
+    /// room this page holds (`links`) as its kind's order (src/net/safety/safetyLaw.js orderKindOf), a staff cut first letting the
     /// minter's held token go (`forget`: [`crate::account_io::Minter::forget`]). How many rooms took each order, in
     /// order (an order of no kind is taken by none).
     pub fn carry_orders(&mut self, links: &mut [&mut relay::RelaySession], forget: &dyn Fn(), now: f64) -> Vec<usize> {
@@ -327,7 +327,7 @@ impl NetWorld {
         out
     }
 
-    /// The rows party mates revealed in dungeon `key` (automap.js mergePartyAutomap's input): the live dungeon's
+    /// The rows party mates revealed in dungeon `key` (src/systems/automap/automap.js mergePartyAutomap's input): the live dungeon's
     /// record takes those its model holds. None for a dungeon the player does not stand in.
     pub fn party_reveals(&self, key: &str) -> Vec<String> {
         if self.automap_key.as_deref() != Some(key) {
@@ -337,7 +337,7 @@ impl NetWorld {
     }
 
     /// The room this page joined (`online.room`, None outside one) and the halos' rooms it holds across the seam.
-    /// A room changed, but for a step across a cell's seam, lets the other clients' foes go (world.js: exteriorFoes
+    /// A room changed, but for a step across a cell's seam, lets the other clients' foes go (src/scenes/world.js: exteriorFoes
     /// clearPuppets on `online.room !== _foesRoom`).
     pub fn set_room(&mut self, room: Option<String>, halos: Vec<String>) {
         if room != self.room {
@@ -350,7 +350,7 @@ impl NetWorld {
         self.halos = halos;
     }
 
-    /// world.js's pruneOwners: the open world's peers now (`ownerIds`, every client in the cell room) - an owner
+    /// src/scenes/world.js's pruneOwners: the open world's peers now (`ownerIds`, every client in the cell room) - an owner
     /// gone takes its foes with it.
     pub fn prune_owners(&mut self, alive: &[&str]) {
         self.foes.prune(alive);
@@ -366,7 +366,7 @@ impl NetWorld {
         self.automap_key = automap_key;
     }
 
-    /// exteriorFoes.js applyFoes' room test: a frame keyed (`k`) to a room other than mine and the halos' is not the
+    /// src/scenes/exteriorFoes.js applyFoes' room test: a frame keyed (`k`) to a room other than mine and the halos' is not the
     /// world.
     fn foes_here(&self, data: &serde_json::Value) -> bool {
         match data.get("k") {
@@ -375,8 +375,8 @@ impl NetWorld {
         }
     }
 
-    /// The place words other handlers hear too (world.js online.onFoes, online.onAct): a foes frame's foes and camps
-    /// past the room test, and an act's camps when it names the dungeon I stand in (dungeonContext.js applyActions).
+    /// The place words other handlers hear too (src/scenes/world.js online.onFoes, online.onAct): a foes frame's foes and camps
+    /// past the room test, and an act's camps when it names the dungeon I stand in (src/scenes/dungeonContext.js applyActions).
     fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
         let data = args.get(1).unwrap_or(&serde_json::Value::Null);
         let relay = self.sky.relay_now(self.wall);
@@ -420,7 +420,7 @@ impl NetWorld {
     fn staff_copies(&mut self) {
         let copies = self.staff.take_copies();
         if !copies.is_empty() {
-            // staffChat.js STAFF_TAB_ROW, which the staff chat adds to the log
+            // src/net/staffChat.js STAFF_TAB_ROW, which the staff chat adds to the log
             self.chat.add_tab("staff", "Staff", "Only you and the game staff", true, true);
         }
         for line in copies {
@@ -523,7 +523,7 @@ impl NetWorld {
                     self.chat.push("local", &Said::of_relay(line), false);
                 }
             }
-            // a roll at the table is heard as a line is (world.js online.onRoll)
+            // a roll at the table is heard as a line is (src/scenes/world.js online.onRoll)
             relay::Event::Feature { on: "onRoll", args } => {
                 if let Some(line) = args.first().filter(|l| local_line_heard(l, &self.near, self.here, CHAT_SAY_RANGE))
                 {
@@ -535,7 +535,7 @@ impl NetWorld {
                 self.staff_copies();
             }
             relay::Event::Feature { on, args } if self.scene.heard(on, args, self.wall) => {}
-            // world.js: the court room's word (online.onGate) and the hub's (the SOCIAL_ROOM link's), no other room's
+            // src/scenes/world.js: the court room's word (online.onGate) and the hub's (the SOCIAL_ROOM link's), no other room's
             relay::Event::Feature { on: "onGate", args } => {
                 let room = args.get(1).and_then(|r| r.as_str());
                 if room.is_some_and(|r| r == dfo_wire::relay::limits::SOCIAL_ROOM || self.room.as_deref() == Some(r)) {
@@ -545,7 +545,7 @@ impl NetWorld {
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
             }
-            // world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
+            // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
                 let key = args.get(2).and_then(|k| k.as_str());

@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use super::hubs::{settlement_rank, RegionHubs};
 use crate::js::{to_number, to_uint32};
 
-/// `marketHubs.js PROVINCE_HUB_REGIONS`: regions 62..70 (`regionOfTheatre(1..9)`).
+/// `src/systems/region/marketHubs.js PROVINCE_HUB_REGIONS`: regions 62..70 (`regionOfTheatre(1..9)`).
 pub fn province_hub_regions() -> Vec<i64> {
     (1..=9).map(dfo_travel::world::region_of_theatre).collect()
 }
@@ -23,7 +23,7 @@ pub struct SeatsBook {
     pub version: Option<f64>,
 }
 
-/// `marketHubs.js provinceHubOf`: a province region's hub pixel `[x, y]` - its crown seat's, else its largest listed
+/// `src/systems/region/marketHubs.js provinceHubOf`: a province region's hub pixel `[x, y]` - its crown seat's, else its largest listed
 /// city's - or `None`. `places` is the world registry's rows (`{mapId, px, py, type, region, blocks}`).
 pub fn province_hub_of(region: f64, seats: Option<&SeatsBook>, places: Option<&[Value]>) -> Option<Value> {
     if !province_hub_regions().iter().any(|r| *r as f64 == region) {
@@ -69,7 +69,7 @@ pub fn province_hub_of(region: f64, seats: Option<&SeatsBook>, places: Option<&[
     best.map(|b| json!([b.get("px").cloned().unwrap_or(Value::Null), b.get("py").cloned().unwrap_or(Value::Null)]))
 }
 
-/// `marketHubs.js marketHubsOf`: `{region: [x, y]}` - the Bay's hubs and each province's this client stands.
+/// `src/systems/region/marketHubs.js marketHubsOf`: `{region: [x, y]}` - the Bay's hubs and each province's this client stands.
 pub fn market_hubs_of(region_hubs: Option<&RegionHubs>, seats: Option<&SeatsBook>, places: Option<&[Value]>) -> Value {
     let mut out = Map::new();
     for (_, h) in region_hubs.map_or(&[][..], |h| h.by_region.as_slice()) {
@@ -84,7 +84,7 @@ pub fn market_hubs_of(region_hubs: Option<&RegionHubs>, seats: Option<&SeatsBook
     Value::Object(out)
 }
 
-/// `marketHubs.js createMarketHubs`: the hubs, made again only when the seats' `version` or the registry's
+/// `src/systems/region/marketHubs.js createMarketHubs`: the hubs, made again only when the seats' `version` or the registry's
 /// `generation` moved.
 #[derive(Clone, Debug, Default)]
 pub struct MarketHubs {

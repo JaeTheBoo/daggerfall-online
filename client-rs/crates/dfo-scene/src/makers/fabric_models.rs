@@ -1,4 +1,4 @@
-//! imperialFabricModels.js: a fabric cell's model - its plots' walls and roofs, its stairs, bridges, yard walls, sheds,
+//! src/world/imperialFabricModels.js: a fabric cell's model - its plots' walls and roofs, its stairs, bridges, yard walls, sheds,
 //! wells, fountains, statues and the sewers' covers in its streets. Built as the JS's MeshBuilder lays it: W negates
 //! z itself, and the model is neither re-textured nor turned north.
 

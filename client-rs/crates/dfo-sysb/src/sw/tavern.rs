@@ -1,8 +1,8 @@
 //! The tavern's law (src/systems/tavern.js, DaggerfallTavernWindow, FormulaHelper.CalculateRoomCost): room rental
 //! and the food-and-drink menu. The window is the drawing crates'. Rooms are the save's records as JSON.
 //!
-//! CLIENT-DECIDES: `rentRoom` rolls the bed a fresh room is given (tavern.js:207); online the home's rentRoom act
-//! (serviceActs.js) prices and books the room, so the server would only need to roll the bed index too.
+//! CLIENT-DECIDES: `rentRoom` rolls the bed a fresh room is given (src/systems/tavern.js:207); online the home's rentRoom act
+//! (src/systems/serviceActs.js) prices and books the room, so the server would only need to roll the bed index too.
 
 use dfo_economy::trade_modes::{calculate_trade_price, essential_price, holiday_id, Skills};
 use serde_json::{json, Value};
@@ -45,9 +45,9 @@ pub const HEARTS_DAY: f64 = 46.0;
 pub const ROOM_COST_PER_DAY: f64 = 7.0;
 /// Four game hours between meals (`EAT_INTERVAL_MINUTES`).
 pub const EAT_INTERVAL_MINUTES: f64 = 240.0;
-/// holidays.js HOLIDAYS.Harvest_End.
+/// src/systems/holidays.js HOLIDAYS.Harvest_End.
 const HARVEST_END: f64 = 37.0;
-/// holidays.js HOLIDAYS.New_Life.
+/// src/systems/holidays.js HOLIDAYS.New_Life.
 const NEW_LIFE: f64 = 1.0;
 
 /// `tavernMenuPrice(index, { online })`: the row's price, online the essentials' half.
@@ -99,13 +99,13 @@ pub fn room_remaining_hours(room: Option<&Value>, now: f64) -> f64 {
 }
 
 /// `removeExpiredRooms(rooms, now)`: the rooms with an hour or more left. The host drops each removed room's
-/// permanent scene (sceneCache.js) itself.
+/// permanent scene (src/systems/sceneCache.js) itself.
 pub fn remove_expired_rooms(rooms: &[Value], now: f64) -> Vec<Value> {
     rooms.iter().filter(|r| room_remaining_hours(Some(r), now) >= 1.0).cloned().collect()
 }
 
 /// `findRentedRoom(rooms, mapId, buildingKey, inn)`: this inn's room by map and building, while its layout stands
-/// (`stands`, layoutPins.js recordStands); else, at an inn, a room in this town whose building no longer stands.
+/// (`stands`, src/systems/layoutPins.js recordStands); else, at an inn, a room in this town whose building no longer stands.
 pub fn find_rented_room(
     rooms: &[Value],
     map_id: &Value,
@@ -202,7 +202,7 @@ pub fn renew_room(room: &mut Value, days: f64) {
 }
 
 /// `rentRoom`'s fresh record: a bed of `bed_count` picked by `roll01`. The host stamps the inn's layout
-/// (layoutPins.js stampLayout) and adds the room's permanent scene.
+/// (src/systems/layoutPins.js stampLayout) and adds the room's permanent scene.
 pub fn fresh_room(
     name: &Value,
     map_id: &Value,

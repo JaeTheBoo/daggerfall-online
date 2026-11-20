@@ -3,7 +3,7 @@
 //! rows (a mod's group while the mod is on), the fixed keys, and a closing Confirm. A key in use asks beside its row
 //! (Yes, No, and Use for both where a share is possible); Defaults asks in the head.
 //!
-//! Departures: the staging (`systems/controlsConfig.js`) is the app's and comes in as data, each row with its key's
+//! Departures: the staging (`src/systems/controlsConfig.js`) is the app's and comes in as data, each row with its key's
 //! words and its marks already worked out; the capture of the next key or button is the app's once `Arm` is
 //! answered. The clear press draws "X" (the FNT faces have no ✕). The player-menu bind card (`peerMenuBindCard`) is
 //! another file's and is not drawn here.
@@ -26,7 +26,7 @@ pub const UNSAVED_ROW: &str = "Not saved yet. Press Confirm.";
 /// `FIXED_KEYS_HEAD`, `FIXED_KEYS_NOTE`.
 pub const FIXED_KEYS_HEAD: &str = "Fixed keys";
 pub const FIXED_KEYS_NOTE: &str = "These keys are listed for reference and cannot be changed.";
-/// `SHARE_KEY_LABEL` (controlsConfig.js).
+/// `SHARE_KEY_LABEL` (src/systems/controlsConfig.js).
 pub const SHARE_KEY_LABEL: &str = "Use for both";
 const ARMED_WORDS: &str = "PRESS A KEY OR BUTTON";
 
@@ -321,7 +321,7 @@ fn card_h(v: &View, w: f64, lines: &[&str]) -> f64 {
     40.0 + v.measure.line_h(Face::Title) + 4.0 + body
 }
 
-/// Escape with a question standing answers No (enhancedMenu.js onKey: `dismissControlsPrompt`).
+/// Escape with a question standing answers No (src/ui/enhanced/enhancedMenu.js onKey: `dismissControlsPrompt`).
 pub fn key(d: &ControlsData, escape: bool) -> Option<ControlsRequest> {
     (escape && d.prompt.is_some() && d.armed.is_none()).then_some(ControlsRequest::Answer(Answer::No))
 }

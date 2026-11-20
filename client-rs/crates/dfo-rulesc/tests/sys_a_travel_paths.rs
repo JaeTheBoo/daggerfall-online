@@ -1,4 +1,4 @@
-//! travel/travelPaths.js against the JS: conformance/fixtures/rulesc/a_travel_paths.json.
+//! src/systems/travel/travelPaths.js against the JS: conformance/fixtures/rulesc/a_travel_paths.json.
 
 mod common;
 

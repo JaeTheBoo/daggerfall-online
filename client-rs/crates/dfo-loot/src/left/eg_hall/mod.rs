@@ -1,6 +1,6 @@
-//! The Elite hall generator and the hall law around it (`src/net/eliteGates`): the route (`egRoute.js`), the route's
-//! proofs (`egRouteProof.js`), the span solver and its bridges (`egSpanLaw.js`), the fair trail's support readers
-//! (`egFair.js`) and the Molten Rim (`egLaw.js`).
+//! The Elite hall generator and the hall law around it (`src/net/eliteGates`): the route (`src/net/eliteGates/egRoute.js`), the route's
+//! proofs (`src/net/eliteGates/egRouteProof.js`), the span solver and its bridges (`src/net/eliteGates/egSpanLaw.js`), the fair trail's support readers
+//! (`src/net/eliteGates/egFair.js`) and the Molten Rim (`src/net/eliteGates/egLaw.js`).
 //!
 //! A hall spec is the JSON the JS lays (metres, the hall's own frame); every reader here takes it as a
 //! `serde_json::Value` and reads it as the JS does, a missing number as JS `undefined` would read.

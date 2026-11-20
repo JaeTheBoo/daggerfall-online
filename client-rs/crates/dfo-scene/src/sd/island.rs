@@ -1,4 +1,4 @@
-//! sdIslandModel.js: what each island of the Hour hangs on and what hangs from it: the roots (a skirt of rock, jagged
+//! src/world/superDungeon/sdIslandModel.js: what each island of the Hour hangs on and what hangs from it: the roots (a skirt of rock, jagged
 //! spires cut through with strata, gear rims half sunk in them), the chains that swing on each tick, and the far
 //! islands turning about the course.
 
@@ -13,7 +13,7 @@ use crate::makers::js::{round, PI};
 use crate::makers::paint::rng;
 use crate::mesh::{js_hypot, ModelMesh};
 
-/// The chains' record (the realm's archive, sdHangArt.js).
+/// The chains' record (the realm's archive, src/world/superDungeon/sdHangArt.js).
 pub const SD_CHAIN_RECORD: u32 = 81;
 /// SD_HANG: the skirt's top, its fall, its foot's share of the island's radius.
 pub const SD_HANG_TOP: f64 = -SD_LIP;

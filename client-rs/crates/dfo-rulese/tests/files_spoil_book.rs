@@ -1,4 +1,4 @@
-//! net/realm/spoilBook.js against the JS: conformance/fixtures/rulese/files_spoil_book.json.
+//! src/net/realm/spoilBook.js against the JS: conformance/fixtures/rulese/files_spoil_book.json.
 
 mod common;
 

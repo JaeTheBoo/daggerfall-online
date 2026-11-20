@@ -1,8 +1,8 @@
-//! The journey's small asks: travel/pastBayTravel.js (a journey's and a teleport's verdict past the Bay),
-//! travel/journeyLine.js (the way ahead of the autopilot driving now) and travel/seaAsk.js (a moored boat taken only
+//! The journey's small asks: src/systems/travel/pastBayTravel.js (a journey's and a teleport's verdict past the Bay),
+//! src/systems/travel/journeyLine.js (the way ahead of the autopilot driving now) and src/systems/travel/seaAsk.js (a moored boat taken only
 //! where the route puts to sea, and the planner's sea ask).
 //!
-//! Left out: `portalLandAt` (pastBayTravel.js) reads the land's own law past the Bay (tamrielLand.js
+//! Left out: `portalLandAt` (src/systems/travel/pastBayTravel.js) reads the land's own law past the Bay (src/world/tamriel/tamrielLand.js
 //! provinceKeyBeyondBay), which no crate ports; `setJourneyAutopilot` is the host's registration.
 //!
 //! Full paths of the JS this module ports: `src/systems/travel/journeyLine.js`, `src/systems/travel/pastBayTravel.js`,

@@ -3,9 +3,9 @@
 
 use serde_json::{json, Value};
 
-/// `realm/actKinds.js` SERVICE_PIECES_MOST.
+/// `src/net/realm/actKinds.js` SERVICE_PIECES_MOST.
 pub const SERVICE_PIECES_MOST: usize = 16;
-/// `tradeActs.js` SERVICE_ACTS: the trade mode and the act it asks.
+/// `src/systems/tradeActs.js` SERVICE_ACTS: the trade mode and the act it asks.
 pub const SERVICE_ACTS: [(&str, &str); 2] = [("Repair", "repair"), ("Identify", "identify")];
 /// The refusal when a piece has no realm uid yet.
 pub const UNNAMED_TEXT: &str = "The realm does not hold one of those pieces yet. Try again in a moment.";
@@ -58,7 +58,7 @@ pub fn service_parts(open: &[Value], price: f64, cost_of: impl Fn(&[Value]) -> f
         .collect()
 }
 
-/// A realm uid (`pieceBookShape.js` PIECE_UID_RE): 16 lower-case hex digits.
+/// A realm uid (`src/net/realm/pieceBookShape.js` PIECE_UID_RE): 16 lower-case hex digits.
 pub fn piece_uid_ok(v: &Value) -> bool {
     v.as_str().is_some_and(|s| s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }

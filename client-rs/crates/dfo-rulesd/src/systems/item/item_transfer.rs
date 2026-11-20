@@ -1,4 +1,4 @@
-//! A piece moved between the pack and a container (systems/item/itemTransfer.js): the plans that say whether a take,
+//! A piece moved between the pack and a container (src/systems/item/itemTransfer.js): the plans that say whether a take,
 //! a store or a gold drop goes through and how much of it, the split-amount box, the quest-item twin and refusal
 //! tests, and the move itself. Each plan answers the JS's own shape (`{ ok, refusal, amount, ... }`) as JSON.
 //!
@@ -6,7 +6,7 @@
 //! weight it already carries besides the bag (gold and pending claims), whether a list is the room's shared one
 //! (`isRoomCarried`), a remains list's owner (`REMAINS_LIST`), and the quest machine's answer for a quest item
 //! (`questTransferRefused` over `getQuest`, which also marks the quest's item). A split that mints a new piece
-//! (inventory.js splitStack: a painting's message, a card's worth) is the host's closure in [`apply_transfer`].
+//! (src/systems/inventory.js splitStack: a painting's message, a card's worth) is the host's closure in [`apply_transfer`].
 
 use dfo_items::inventory::{can_hold_amount, is_gold_pieces, is_summoned, GOLD_PIECE_WEIGHT_KG};
 use dfo_items::{Item, ItemRules};
@@ -107,7 +107,7 @@ fn is_template(item: &Item, t: f64) -> bool {
 fn group_is(item: &Item, g: &str) -> bool {
     item.get("group").and_then(Value::as_str) == Some(g)
 }
-/// useItem.js `isMap`: template 287 in MiscItems or Maps.
+/// src/systems/useItem.js `isMap`: template 287 in MiscItems or Maps.
 pub fn is_map(item: &Item) -> bool {
     (group_is(item, "MiscItems") || group_is(item, "Maps")) && is_template(item, MAP_TEMPLATE)
 }
@@ -136,7 +136,7 @@ fn others<'a>(l: &ListRef<'a>) -> impl Iterator<Item = &'a Item> + 'a {
     l.items.iter().enumerate().filter(move |(i, _)| Some(*i) != skip).map(|(_, x)| x)
 }
 
-/// bagLaw.js `holdsOtherBag(lists, item)`: a Materials Bag other than the one moving.
+/// src/net/bagLaw.js `holdsOtherBag(lists, item)`: a Materials Bag other than the one moving.
 pub fn holds_other_bag(lists: &[ListRef]) -> bool {
     lists.iter().any(|l| others(l).any(is_bag_item))
 }
@@ -209,7 +209,7 @@ pub fn quest_transfer_refused(
     (false, mark, q.made_permanent)
 }
 
-/// A companion or a bag the pack's store goes into (inventorySession.js storeCapacityOf's shape).
+/// A companion or a bag the pack's store goes into (src/systems/inventorySession.js storeCapacityOf's shape).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Capacity {
     pub kg: f64,
@@ -486,13 +486,13 @@ pub fn split_required(item: Option<&Item>, amount: f64, control_down: bool) -> b
     stack > 1.0 && (amount < stack || control_down)
 }
 
-/// inventory.js splitStack: the part of the piece at the index, minted as a new piece and the rest left behind (the
+/// src/systems/inventory.js splitStack: the part of the piece at the index, minted as a new piece and the rest left behind (the
 /// stack's count lowered). The host may push the part onto the list as splitStack does; a caller that keeps the part
 /// in the list checks the length and never pushes it twice. None: no minted part, the caller splits plainly.
 pub type SplitStack<'a> = dyn FnMut(&mut Vec<Item>, usize, f64) -> Option<Item> + 'a;
 
 /// `_applyTransfer`'s move (the non-gold path): `plan_amount` of the piece at `at` in `from` lands in `to`, merged
-/// into a stack unless `to` is `unstacked`; a quest piece goes to the front. `split` is inventory.js splitStack,
+/// into a stack unless `to` is `unstacked`; a quest piece goes to the front. `split` is src/systems/inventory.js splitStack,
 /// which may mint the part as a new piece (None: the plain split, the rest left behind). Answers the moved piece.
 pub fn apply_transfer(
     rules: &ItemRules,

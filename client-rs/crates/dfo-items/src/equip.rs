@@ -1,4 +1,4 @@
-//! Equipping (`src/systems/equip.js`, `src/characters/equipTable.js`, `equipRules.js`): which hand or slot a piece
+//! Equipping (`src/systems/equip.js`, `src/characters/equipTable.js`, `src/characters/equipRules.js`): which hand or slot a piece
 //! goes to, what it pushes out, the armour it adds per body part, and a class's forbidden gear.
 //!
 //! Full paths of the JS this module ports: `src/characters/equipRules.js`.

@@ -1,4 +1,4 @@
-//! The sea's and the shore's sound, the host half (scenes/soundscapeHost.js and scenes/csaAudio.js). The soundscape
+//! The sea's and the shore's sound, the host half (src/scenes/soundscapeHost.js and src/scenes/csaAudio.js). The soundscape
 //! reads the world once a frame, keeps what is dear to ask (the shore's edge, the land near, the doors near) on clocks
 //! of its own, and hands dfo-audio's drivers their frame: the deck's air (`scape::SeaAir`) aboard, the land's air
 //! (`scape::WorldAir`) ashore, and the sea's songs (`scores::SeaScore`). The Come Sail Away boats' two loops (slow and
@@ -28,11 +28,11 @@ pub const DOOR_OUT_M: f64 = 1.2;
 pub const WAY_TAU_S: f64 = 0.6;
 pub const WAY_JUMP_MPS: f64 = 40.0;
 
-/// buildingNames.js BUILDING_TYPES: the smithies (Armorer, WeaponSmith) and the tavern.
+/// src/world/buildingNames.js BUILDING_TYPES: the smithies (Armorer, WeaponSmith) and the tavern.
 pub const SMITHY_TYPES: [i32; 2] = [2, 13];
 pub const TAVERN_TYPE: i32 = 15;
 
-/// mapsTables.js CLIMATES with no winter: Desert, Desert2, Rainforest, Subtropical.
+/// src/formats/mapsTables.js CLIMATES with no winter: Desert, Desert2, Rainforest, Subtropical.
 const NO_WINTER: [i32; 4] = [224, 225, 227, 229];
 
 /// The shore's edge near the ear: metres to where the water changes, its bearing `[x, z]` and the edge as a point at
@@ -97,7 +97,7 @@ pub fn winter_in(climate: i32, winter: bool) -> bool {
     winter && !NO_WINTER.contains(&climate)
 }
 
-/// Where a door's sound stands (`ask`): its doorway (foeSpacing.js doorSpotsNear: the door's centre and normal through
+/// Where a door's sound stands (`ask`): its doorway (src/characters/foeSpacing.js doorSpotsNear: the door's centre and normal through
 /// its matrix), [`DOOR_OUT_M`] out along its face. None past [`DOORS_REACH_M`] of the ear.
 pub fn door_sound_at(m: &[f64; 16], centre: [f64; 3], normal: [f64; 3], ear: [f64; 3]) -> Option<[f64; 3]> {
     let x = m[0] * centre[0] + m[4] * centre[1] + m[8] * centre[2] + m[12];
@@ -113,7 +113,7 @@ pub fn door_sound_at(m: &[f64; 16], centre: [f64; 3], normal: [f64; 3], ear: [f6
     Some([x + nx / l * DOOR_OUT_M, y, z + nz / l * DOOR_OUT_M])
 }
 
-/// csaAudio.js: Unity's AudioRolloffMode.Logarithmic (audio.js `logarithmicRolloff`).
+/// src/scenes/csaAudio.js: Unity's AudioRolloffMode.Logarithmic (src/systems/audio.js `logarithmicRolloff`).
 pub fn logarithmic_rolloff(d: f64, min: f64, max: f64) -> f64 {
     if d <= min {
         1.0
@@ -122,7 +122,7 @@ pub fn logarithmic_rolloff(d: f64, min: f64, max: f64) -> f64 {
     }
 }
 
-/// A plain Unity AudioSource on the one bus (audio.js `plainSourceGain`): its volume with SoundVolume divided out.
+/// A plain Unity AudioSource on the one bus (src/systems/audio.js `plainSourceGain`): its volume with SoundVolume divided out.
 pub fn plain_source_gain(v: f64, sound_volume: f64) -> f64 {
     if sound_volume > 0.0 {
         v / sound_volume

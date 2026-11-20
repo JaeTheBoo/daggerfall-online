@@ -27,17 +27,17 @@ static ARENA: LazyLock<Regex> =
 static CARAVAN: LazyLock<Regex> = LazyLock::new(|| re(r"^caravan:([0-9a-f]{24})$"));
 static OW_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^([br])(-?\d{1,4})\.(-?\d{1,4})\.\d{1,9}$"));
 
-/// wire.js ID_RE.
+/// src/net/wire.js ID_RE.
 pub fn id_ok(s: &str) -> bool {
     ID.is_match(s)
 }
 
-/// wire.js `hitOwnerOf(data)`: a hit's foe's owner.
+/// src/net/wire.js `hitOwnerOf(data)`: a hit's foe's owner.
 pub fn hit_owner_of(data: &Value) -> Option<String> {
     data.get("to").and_then(Value::as_str).filter(|t| id_ok(t)).map(str::to_string)
 }
 
-/// wire.js `seaVaultCell(h)`: a vault of the deep's cell, `"e<cx>,<cy>"`.
+/// src/net/wire.js `seaVaultCell(h)`: a vault of the deep's cell, `"e<cx>,<cy>"`.
 pub fn sea_vault_cell(h: Option<&Value>) -> bool {
     let Some(m) = h.and_then(Value::as_str).and_then(|s| WDUN_SEA.captures(s)) else {
         return false;
@@ -46,7 +46,7 @@ pub fn sea_vault_cell(h: Option<&Value>) -> bool {
     n(1) < L::WDUN_SEA_CELLS_W && n(2) < L::WDUN_SEA_CELLS_H
 }
 
-/// wire.js `gatePlaceWire(s)`: a place's name as the wire carries it.
+/// src/net/wire.js `gatePlaceWire(s)`: a place's name as the wire carries it.
 pub fn gate_place_wire(s: Option<&Value>) -> String {
     let raw = match s {
         None | Some(Value::Null) => String::new(),
@@ -58,17 +58,17 @@ pub fn gate_place_wire(s: Option<&Value>) -> String {
     cut.trim().to_string()
 }
 
-/// wire.js `gateLaneWire(d)`.
+/// src/net/wire.js `gateLaneWire(d)`.
 pub fn gate_lane_wire(d: f64) -> f64 {
     (d / L::GATE_LANE_SPAN_WIRE as f64).floor()
 }
 
-/// wire.js `sdLaneWire(s)`.
+/// src/net/wire.js `sdLaneWire(s)`.
 pub fn sd_lane_wire(s: f64) -> f64 {
     (s / L::SD_LANE_SPAN as f64).floor()
 }
 
-/// raid/raidLaw.js `raidLaneOfKey(key)`: 0 the Bay's, a province's above, -1 none.
+/// src/net/raid/raidLaw.js `raidLaneOfKey(key)`: 0 the Bay's, a province's above, -1 none.
 pub fn raid_lane_of_key(key: Option<&Value>) -> i64 {
     let Some(k) = key.and_then(Value::as_str).filter(|k| RAID_KEY.is_match(k)) else {
         return -1;
@@ -83,40 +83,40 @@ pub fn raid_lane_of_key(key: Option<&Value>) -> i64 {
     }
 }
 
-/// siege/siegeRef.js `isRoyalRoom`.
+/// src/net/siege/siegeRef.js `isRoyalRoom`.
 pub fn is_royal_room(k: &str) -> bool {
     ROYAL.is_match(k)
 }
-/// superDungeon/sdLaw.js `isSdRoom`.
+/// src/net/superDungeon/sdLaw.js `isSdRoom`.
 pub fn is_sd_room(k: &str) -> bool {
     SD_ROOM.captures(k).is_some_and(|m| {
         let o = &m[2];
         !o.starts_with('p') || o[1..].parse::<u32>().is_ok_and(|n| n < 64)
     })
 }
-/// eliteGates/egLaw.js `isEgRoom`.
+/// src/net/eliteGates/egLaw.js `isEgRoom`.
 pub fn is_eg_room(k: &str) -> bool {
     EG_ROOM.is_match(k)
 }
-/// ketch/ketchLaw.js `isKetchRoom`.
+/// src/net/ketch/ketchLaw.js `isKetchRoom`.
 pub fn is_ketch_room(k: &str) -> bool {
     KT_ROOM.is_match(k)
 }
-/// arena/arenaLaw.js `isArenaRoom`.
+/// src/net/arena/arenaLaw.js `isArenaRoom`.
 pub fn is_arena_room(k: &str) -> bool {
     ARENA.is_match(k)
 }
-/// privateInterior.js `caravanKeyOf`.
+/// src/net/privateInterior.js `caravanKeyOf`.
 pub fn is_caravan_room(k: &str) -> bool {
     CARAVAN.is_match(k)
 }
 
-/// online.js `bayMapPixel(x, y)`: a pixel of the Bay's own map.
+/// src/net/online.js `bayMapPixel(x, y)`: a pixel of the Bay's own map.
 pub fn bay_map_pixel(x: Option<&Value>, y: Option<&Value>) -> bool {
     is_integer(x) && is_integer(y) && (0.0..1000.0).contains(&number(x)) && (0.0..500.0).contains(&number(y))
 }
 
-// ── grantLaw.js validGrantAsk ─────────────────────────────────
+// ── src/net/grantLaw.js validGrantAsk ─────────────────────────────────
 
 const GRANT_ASK_ID_MAX: f64 = 2_147_483_647.0;
 const GRANT_RENEW_MAX: usize = 32;
@@ -124,7 +124,7 @@ const GRANT_TALLY_ROWS_MAX: usize = 32;
 const GRANT_TALLY_COUNT_MAX: f64 = 10_000.0;
 const GRANT_READER_REFUSALS: [&str; 10] =
     ["unsigned", "sender", "cell", "expired", "member", "marks", "dice", "twice", "ungranted", "stats"];
-/// grantLaw.js GRANT_RELAY_MIN.
+/// src/net/grantLaw.js GRANT_RELAY_MIN.
 pub const GRANT_RELAY_MIN: i64 = 218;
 
 fn int_in(v: Option<&Value>, lo: f64, hi: f64) -> bool {
@@ -135,7 +135,7 @@ fn signed_grant(v: &Value) -> Option<Value> {
     (dfo_wire::gs::grant::valid_grant(v) && v.get("sg").is_some_and(Value::is_string)).then(|| v.clone())
 }
 
-/// grantLaw.js `grantModeOf(v)`.
+/// src/net/grantLaw.js `grantModeOf(v)`.
 pub fn grant_mode_of(v: &str) -> &'static str {
     match v {
         "off" => "off",
@@ -144,7 +144,7 @@ pub fn grant_mode_of(v: &str) -> &'static str {
     }
 }
 
-/// grantLaw.js `validGrantAsk(m)`: an ask of the cell's grant authority, projected `k` first, or None.
+/// src/net/grantLaw.js `validGrantAsk(m)`: an ask of the cell's grant authority, projected `k` first, or None.
 pub fn valid_grant_ask(m: &Value) -> Option<Value> {
     let id = m.get("id");
     if !m.is_object() || !int_in(id, 0.0, GRANT_ASK_ID_MAX) {
@@ -210,14 +210,14 @@ pub fn valid_grant_ask(m: &Value) -> Option<Value> {
     }
 }
 
-// ── overworldLaw.js ───────────────────────────────────────────
+// ── src/net/overworldLaw.js ───────────────────────────────────────────
 
 const OW_CELL_MARGIN_PX: f64 = 8.0;
 const OW_WORLD_SALT: u32 = 1;
 const OW_SPAWN_CHANCE: f64 = 0.3 + 0.1;
 const OW_SPAWN_KEEP: f64 = 0.75;
 
-/// gate/gateLaw.js `gateHash(...ns)`: FNV-1a with two mixes a number, as the JS's 32-bit arithmetic does it.
+/// src/net/gate/gateLaw.js `gateHash(...ns)`: FNV-1a with two mixes a number, as the JS's 32-bit arithmetic does it.
 pub fn gate_hash(ns: &[f64]) -> u32 {
     let mut h: u32 = 0x811c_9dc5;
     for n in ns {
@@ -230,7 +230,7 @@ pub fn gate_hash(ns: &[f64]) -> u32 {
     h
 }
 
-/// overworldLaw.js `owCellSquare(roomKey)`: a cell's (or a node's) pixels, with the margin.
+/// src/net/overworldLaw.js `owCellSquare(roomKey)`: a cell's (or a node's) pixels, with the margin.
 fn ow_cell_square(room: &str) -> Option<[f64; 4]> {
     let cell = L::WORLD_CELL as f64;
     let (x0, y0, x1, y1) = if rooms::is_cell_room(room) {
@@ -259,7 +259,7 @@ fn in_square(s: Option<[f64; 4]>, x: Option<&Value>, y: Option<&Value>) -> bool 
     is_finite(Some(&json!(x))) && is_finite(Some(&json!(y))) && x >= x0 && x < x1 && y >= y0 && y < y1
 }
 
-/// overworldLaw.js `owIdInCell(id, roomKey)`.
+/// src/net/overworldLaw.js `owIdInCell(id, roomKey)`.
 pub fn ow_id_in_cell(id: &Value, room: &str) -> bool {
     let Some(m) = id.as_str().and_then(|s| OW_ID.captures(s)) else {
         return false;
@@ -269,12 +269,12 @@ pub fn ow_id_in_cell(id: &Value, room: &str) -> bool {
     in_square(ow_cell_square(room), Some(&json!(x)), Some(&json!(y)))
 }
 
-/// overworldLaw.js `owRowInCell(row, roomKey)`.
+/// src/net/overworldLaw.js `owRowInCell(row, roomKey)`.
 pub fn ow_row_in_cell(r: &Value, room: &str) -> bool {
     r.as_array().is_some_and(|a| in_square(ow_cell_square(room), a.first(), a.get(1)))
 }
 
-/// wire.js `owWireRow` (a pixel pair, a seen time, a clear time or null) - kept or None.
+/// src/net/wire.js `owWireRow` (a pixel pair, a seen time, a clear time or null) - kept or None.
 fn ow_wire_row(r: &Value) -> Option<Vec<f64>> {
     let a = r.as_array().filter(|a| a.len() == 3 || a.len() == 4)?;
     let px = |v: &Value| is_integer(Some(v)) && number(Some(v)).abs() < L::WORLD_PIXEL_BOUND as f64;
@@ -292,7 +292,7 @@ fn ow_wire_row(r: &Value) -> Option<Vec<f64>> {
     Some(w)
 }
 
-/// overworldLaw.js `owRowSane(r)`: a row of a pixel the overworld spawns at, cleared no sooner than seen.
+/// src/net/overworldLaw.js `owRowSane(r)`: a row of a pixel the overworld spawns at, cleared no sooner than seen.
 pub fn ow_row_sane(r: &Value) -> bool {
     let Some(w) = ow_wire_row(r) else {
         return false;

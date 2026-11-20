@@ -1,13 +1,13 @@
 //! What the world frame stands beside the place, from the relay's words: the Starfall's sky (its cell's ledgers and
-//! the hub's holds, `onStar`, as scenes/starfall/starfallHost.js keeps them), the Rocket's stage (the hub's live event,
-//! `onEvent`, as world/rocketEvent.js createRocket takes it) and the Elite Breach circle the eye stands in (the breach's
-//! words folded as net/eliteGates/egLink.js does, `onEg`, and the circle's halls as scenes/eliteGates/egCircleHost.js
+//! the hub's holds, `onStar`, as src/scenes/starfall/starfallHost.js keeps them), the Rocket's stage (the hub's live event,
+//! `onEvent`, as src/world/rocketEvent.js createRocket takes it) and the Elite Breach circle the eye stands in (the breach's
+//! words folded as src/net/eliteGates/egLink.js does, `onEg`, and the circle's halls as src/scenes/eliteGates/egCircleHost.js
 //! draws them).
 //!
 //! The wire carries the ledgers, the holds, the stage and the breach. The rest is the scene's: the night's star sites
-//! (systems/starfall/starfallSites.js scans the map's ground), each star's heart and whether its landing is known
+//! (src/systems/starfall/starfallSites.js scans the map's ground), each star's heart and whether its landing is known
 //! (`pixelTranslation` and the ground under it), the Rocket's anchor (the scene origin's place in the world), and the
-//! circle's lamps (world/eliteGates/egHall.js egCircleLights builds them with the hall). The app passes those in or
+//! circle's lamps (src/world/eliteGates/egHall.js egCircleLights builds them with the hall). The app passes those in or
 //! adds them to what this answers.
 
 use std::collections::HashMap;
@@ -61,7 +61,7 @@ pub struct SceneBook {
     held: HashMap<String, Value>,
     /// The hub's live event now (`{ kind, at }` or null).
     live: Value,
-    /// The breach's state (egLink.js `state()`).
+    /// The breach's state (src/net/eliteGates/egLink.js `state()`).
     eg: Value,
     /// The circle last answered, kept while its seed, number and decree stand.
     circle: Option<EliteRow>,
@@ -93,7 +93,7 @@ pub struct SceneRows {
     pub camps: Vec<crate::section_feed::CampRow>,
 }
 
-/// starfallClient.js `starHeldKey(n, s, px, py)` over the word's raw fields (`${n}.${s}@${px},${py}`): a field that
+/// src/systems/starfall/starfallClient.js `starHeldKey(n, s, px, py)` over the word's raw fields (`${n}.${s}@${px},${py}`): a field that
 /// is no number keys as its text, and so matches no star of the night.
 fn key_of(n: Option<&Value>, s: Option<&Value>, px: Option<&Value>, py: Option<&Value>) -> String {
     let t = |v: Option<&Value>| js_string(&v.cloned());
@@ -111,7 +111,7 @@ impl SceneBook {
         let w = args.first().unwrap_or(&Value::Null);
         match on {
             "onStar" => self.on_star(w),
-            // world.js takes it from the hub's link alone; the relay's set_event is its one source here
+            // src/scenes/world.js takes it from the hub's link alone; the relay's set_event is its one source here
             "onEvent" => self.live = w.clone(),
             "onEg" => self.eg = fold_eg(&self.eg, w, now),
             _ => return false,
@@ -119,7 +119,7 @@ impl SceneBook {
         true
     }
 
-    /// starfallHost.js onStar: a hold (`hd`), the night's holds at a hello (`hds`, never over one heard), else (any
+    /// src/scenes/starfall/starfallHost.js onStar: a hold (`hd`), the night's holds at a hello (`hds`, never over one heard), else (any
     /// other `k`, or none) a cell's ledger; the receipt (`rc`) is the rewards' and not the sky's. A falsy word is none.
     fn on_star(&mut self, w: &Value) {
         if !truthy(w) {
@@ -143,7 +143,7 @@ impl SceneBook {
         }
     }
 
-    /// starfallHost.js skyOf's reading of one star at `t` (ms, the shared clock): its phase, times and bearing off the
+    /// src/scenes/starfall/starfallHost.js skyOf's reading of one star at `t` (ms, the shared clock): its phase, times and bearing off the
     /// night's clock, and its beacon's fade and gold off its ledger and hold. `heart` and `known` are the scene's
     /// (`placeOf`). None while the star is not in the sky (before its omen, or gone).
     pub fn star(&self, s: StarKey, heart: [f64; 3], known: bool, t: f64) -> Option<StarInSky> {
@@ -191,7 +191,7 @@ impl SceneBook {
         (self.live.get("kind").and_then(Value::as_str) == Some(ROCKET_EVENT)).then(|| number(self.live.get("at")))
     }
 
-    /// The breach's state as its words left it (egLink.js `state()`).
+    /// The breach's state as its words left it (src/net/eliteGates/egLink.js `state()`).
     pub fn eg_state(&self) -> &Value {
         &self.eg
     }
@@ -204,7 +204,7 @@ impl SceneBook {
     pub fn elite(&mut self) -> Option<EliteRow> {
         let s = &self.eg;
         let h = number(s.get("h"));
-        // egClient.js spireFrame: `!E.b` and `!(E.h > 0)` stand no circle
+        // src/scenes/eliteGates/egClient.js spireFrame: `!E.b` and `!(E.h > 0)` stand no circle
         if !s.get("b").is_some_and(truthy) || !(h > 0.0) {
             return None;
         }

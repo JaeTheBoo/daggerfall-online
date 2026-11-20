@@ -1,6 +1,6 @@
 //! The town watch (src/systems/wagon/wagonWarden.js, and src/scenes/wagon/wagonWardenHost.js's book): a parked
 //! wagon's stamp, where a throw lands, the offline road clock and a thrown team's record. The throw's show
-//! (wagonWardenShow.js) and the guard's walk to the wagon are drawn, not here.
+//! (src/scenes/wagon/wagonWardenShow.js) and the guard's walk to the wagon are drawn, not here.
 
 use dfo_motor::jsmath::sqrt;
 use dfo_travel::js::{self, JsMath};
@@ -22,7 +22,7 @@ pub const WARDEN_ROAD_SHARE: f64 = 1.0 / 3.0;
 pub const WARDEN_FOOT_STEPS: usize = 3;
 pub const WARDEN_SAME_NATIVES: f64 = 400.0;
 pub const WARDEN_HORSE_BY_NATIVES: f64 = 480.0;
-/// The walk grid's road weight (cityNavigation.js ROAD_WEIGHT) and its cell (NAV_CELL, metres).
+/// The walk grid's road weight (src/world/city/cityNavigation.js ROAD_WEIGHT) and its cell (NAV_CELL, metres).
 pub const ROAD_WEIGHT: f64 = 15.0;
 pub const NAV_CELL: f64 = 1.6;
 
@@ -156,7 +156,7 @@ pub fn offline_due(stamp: Option<&Stamp>, anchor: [f64; 2], now: f64) -> bool {
     stamp_fits(stamp, Some(anchor))
         && stamp.is_some_and(|s| s.rd && s.ly.is_some() && now - s.at >= WARDEN_ROAD_MS as f64)
 }
-/// net/wire.js parkSpotOf: a record's wagon spot, else its horse's.
+/// src/net/wire.js parkSpotOf: a record's wagon spot, else its horse's.
 pub fn park_spot_of(r: &Value) -> Option<[f64; 2]> {
     let n = |v: &Value| v.as_f64().unwrap_or(f64::NAN);
     if let Some(w) = r.get("w").and_then(Value::as_array) {
@@ -200,7 +200,7 @@ pub fn thrown_to(anchor: [f64; 2], from: [f64; 2], to: [f64; 2]) -> Option<[f64;
     Some([anchor[0] + to[0] - from[0], anchor[1] + to[1] - from[1]])
 }
 
-// ---- the host's book (wagonWardenHost.js) ----
+// ---- the host's book (src/scenes/wagon/wagonWardenHost.js) ----
 
 /// What stands under a scene point: nothing built, built ground no watch keeps, or a kept town (its map id, its walk
 /// grid's size, the point in its frame and that frame's corner in the scene).

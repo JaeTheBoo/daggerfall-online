@@ -1,4 +1,4 @@
-//! Torval's landmarks (`src/world/capitalTorval.js`, its measures from `capitalPlans.js` TORVAL and estateBeds): the
+//! Torval's landmarks (`src/world/capitalTorval.js`, its measures from `src/world/capitalPlans.js` TORVAL and estateBeds): the
 //! Mane's Palace under its great dome with four minarets, the Temple of the Two Moons on its terraces, the Mane's estate
 //! of sugarcane with the palanquin on its dais, the quay on Topal Bay, and the sandstone walls with their domed towers.
 //! Metres from the city's anchor, drawn as the map reads (+z south).
@@ -23,7 +23,7 @@ const CANE: Tex = cap_art(art::CANE);
 const CLOTH: Tex = cap_art(art::CLOTH);
 const SAND_BRICK: Tex = [URBAN_ARCHIVE, urban_art::SAND_BRICK];
 
-// capitalPlans.js TORVAL: the palace, the temple, the estate, the palanquin, the quay and the walls.
+// src/world/capitalPlans.js TORVAL: the palace, the temple, the estate, the palanquin, the quay and the walls.
 const PAL_X: f64 = 0.0;
 const PAL_Z: f64 = -BLOCK_M;
 const PAL_W: f64 = 64.0;
@@ -60,7 +60,7 @@ const PIER_TO: f64 = 440.0;
 const PIER_W: f64 = 6.0;
 const DECK: f64 = 1.2;
 
-/// capitalPlans.js TORVAL.wall: the walls' sides, measures and towers.
+/// src/world/capitalPlans.js TORVAL.wall: the walls' sides, measures and towers.
 #[derive(Clone, Copy, Debug)]
 pub struct TorvalWall {
     pub west: f64,
@@ -182,7 +182,7 @@ pub fn two_moons_temple() -> MeshBuilder {
     mb
 }
 
-/// capitalPlans.js estateBeds: the estate's cane beds, each [middle x, middle z, length along x, depth along z], beside
+/// src/world/capitalPlans.js estateBeds: the estate's cane beds, each [middle x, middle z, length along x, depth along z], beside
 /// the palace east and west and north of it either side of the palanquin's way; each with its mirror across the axis.
 pub fn estate_beds() -> Vec<[f64; 4]> {
     let mut out = Vec::new();
@@ -304,7 +304,7 @@ pub fn torval_wall() -> MeshBuilder {
     mb
 }
 
-/// Torval's landmark models by id (tamrielCapitals.js CAPITAL_MODELS), as the model door builds them.
+/// Torval's landmark models by id (src/world/tamrielCapitals.js CAPITAL_MODELS), as the model door builds them.
 pub fn build(id: u32) -> Option<MeshBuilder> {
     Some(match id {
         910150 => mane_palace(),

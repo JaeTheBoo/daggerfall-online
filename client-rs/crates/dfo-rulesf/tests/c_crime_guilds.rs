@@ -1,4 +1,4 @@
-//! crimeGuilds.js against the JS: conformance/fixtures/rulesf/c_crime_guilds.json.
+//! src/systems/crimeGuilds.js against the JS: conformance/fixtures/rulesf/c_crime_guilds.json.
 
 mod common;
 

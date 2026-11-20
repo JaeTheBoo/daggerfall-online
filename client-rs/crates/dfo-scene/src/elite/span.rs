@@ -16,13 +16,13 @@ use crate::sd::steps::SD_PENDULUM;
 use crate::sd::steps_law::SD_STEP_THICK;
 use crate::sd::{Faces, Uv, SD_REALM_BRASS_RECORD, SD_REALM_EDGE_RECORD, SD_REALM_FLOOR_RECORD, V3};
 
-/// sdRealm.js SD_REALM_ROOT_RECORD and SD_REALM_PILLAR_RECORD.
+/// src/world/superDungeon/sdRealm.js SD_REALM_ROOT_RECORD and SD_REALM_PILLAR_RECORD.
 const ROOT: u32 = 2;
 const PILLAR: u32 = 56;
 
-/// egSpanLaw.js EG_PEND_HALF: a Pendulum's weight, this far either way of its middle (m).
+/// src/net/eliteGates/egSpanLaw.js EG_PEND_HALF: a Pendulum's weight, this far either way of its middle (m).
 pub const EG_PEND_HALF: f64 = 0.5;
-/// egSpanLaw.js EG_DROP_WALL_H: a Drop's walls over its landing (m).
+/// src/net/eliteGates/egSpanLaw.js EG_DROP_WALL_H: a Drop's walls over its landing (m).
 pub const EG_DROP_WALL_H: f64 = 7.5;
 
 /// A bucket's triangles, unindexed (nine floats a triangle), as the collider takes them.
@@ -511,7 +511,7 @@ pub fn eg_hang_reach(spec: &Value, s: &Value, band: i64) -> (f64, f64) {
 
 /// egHangModel: a Drift's hang, band `band`'s, in the pendulum's frame (its pivot the origin): its two chains with their
 /// brackets in the band's metal and the band's anchor (the arch rib, the ribcage, the moon-shard, the crane hook), in
-/// the band's archive (`archive`, egBandArt.js egBandArchive).
+/// the band's archive (`archive`, src/world/eliteGates/egBandArt.js egBandArchive).
 pub fn eg_hang_model(band: i64, len: f64, over: f64, archive: u32) -> ModelMesh {
     let mut k = MeshKit::new();
     let p = SD_PENDULUM;

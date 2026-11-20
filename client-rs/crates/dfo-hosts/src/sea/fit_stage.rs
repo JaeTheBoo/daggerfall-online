@@ -1,4 +1,4 @@
-//! A ship's fittings stood in her tree (scenes/comeSailAway/deckFittingsHost.js `standFittings`, `fitBoats`): each
+//! A ship's fittings stood in her tree (src/scenes/comeSailAway/deckFittingsHost.js `standFittings`, `fitBoats`): each
 //! fitting a classic model hung under one node of hers, [`DECK_FITTINGS_NODE`], under her mesh node (the frame her deck
 //! is baked in and the swell rolls), so it draws, collides and rocks with her. A fitting stands on her open deck at its
 //! place, its model's foot on the deck and its middle over the place, turned about up. One whose place is off her deck
@@ -25,7 +25,7 @@ pub fn fittings_key(list: &[Fitting]) -> String {
     fittings_code(&raw).iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",")
 }
 
-/// GameObjectHelper.CreateDaggerfallMeshGameObject (comeSailAwayBoat.js): the classic model under `parent`, a
+/// GameObjectHelper.CreateDaggerfallMeshGameObject (src/systems/comeSailAway/comeSailAwayBoat.js): the classic model under `parent`, a
 /// MeshCollider over it.
 pub fn daggerfall_mesh_object(tree: &mut PrefabTree, model: u32, parent: NodeId) -> NodeId {
     let go = tree.add(Node::new(&format!("DaggerfallMesh [ID={model}]")));

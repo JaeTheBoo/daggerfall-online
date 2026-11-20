@@ -1,4 +1,4 @@
-//! festivalArt.js: the Witches' Festival's own pictures, painted in code through the Hour's paint box
+//! src/world/festivalArt.js: the Witches' Festival's own pictures, painted in code through the Hour's paint box
 //! ([`crate::sd::pixel_kit`]): each layer a ramp through the ordered dither, the light from the top-left, a one-texel
 //! dark outline round everything and every texel forced into the picture's own ramps at the end.
 //!
@@ -84,7 +84,7 @@ fn lit_over(x0: f64, y0: f64, w: f64, h: f64, k: f64) -> impl Fn(f64, f64) -> f6
     move |x, y| (1.0 - (((x - x0) / w) * 0.45 + ((y - y0) / h) * 0.55) * k).clamp(0.0, 1.0)
 }
 
-/// festivalArt.js paintLayers: a `w` x `h` picture from its layers, lowest first; a one-texel outline round everything,
+/// src/world/festivalArt.js paintLayers: a `w` x `h` picture from its layers, lowest first; a one-texel outline round everything,
 /// the rest clear; every opaque texel in the layers' colours.
 pub fn paint_layers(w: usize, h: usize, layers: &[Layer]) -> Img {
     let mut img = image(w, h);
@@ -173,7 +173,7 @@ impl Dome {
     }
 }
 
-/// festivalArt.js heaped: a clay bowl heaped with three Soul Cakes, centred (cx, cy), radii (rx, ry):
+/// src/world/festivalArt.js heaped: a clay bowl heaped with three Soul Cakes, centred (cx, cy), radii (rx, ry):
 /// (cakes, crosses, seams, bowl, rim).
 fn heaped(cx: f64, cy: f64, rx: f64, ry: f64) -> (Hit, Hit, Hit, Hit, Hit) {
     let k = rx / 11.0;
@@ -325,7 +325,7 @@ pub fn ward_staff_art() -> Img {
     )
 }
 
-/// festivalArt.js FESTIVAL_PAINTERS: every painted picture by its record, in record order.
+/// src/world/festivalArt.js FESTIVAL_PAINTERS: every painted picture by its record, in record order.
 pub fn festival_painters() -> [(u32, fn() -> Img); 5] {
     [
         (ART_CAKE, soul_cake_art),

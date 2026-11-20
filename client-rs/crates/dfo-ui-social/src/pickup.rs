@@ -1,7 +1,7 @@
 //! What a press put in the pack, as cards under the crosshair (`src/ui/pickupFeed.js`): "+Name x3" or "+40 Gold", the
 //! name in its tier's colour with the tier's edge down the card's left, newest nearest the centre, four at most. A
 //! pickup of the same thing while its card stands bumps it; a card holds [`PICKUP_FEED_HOLD_MS`], then fades.
-//! Gathering, strikes and claims use the same feed as two-line haul cards (`haulCards.js`), whose words the caller says.
+//! Gathering, strikes and claims use the same feed as two-line haul cards (`src/ui/haulCards.js`), whose words the caller says.
 //!
 //! The queue ([`PickupQueue`]) and the band the feed stands in ([`pickup_feed_layout`]) are ported whole and checked
 //! against the JS. Units are CSS pixels at HUD scale 1 (the JS's own), times the caller's `hud_scale` when drawn.
@@ -30,7 +30,7 @@ const CARD_MAX_W: f64 = 440.0;
 /// CSS pixels a font pixel: FONT0003 at twice its size stands for the 14px face.
 pub const TEXT_SCALE: f64 = 2.0;
 
-/// The enhanced frame's tones (`enhancedFrame.js` FRAME_TONES) the cards and banners are dressed in.
+/// The enhanced frame's tones (`src/ui/enhanced/enhancedFrame.js` FRAME_TONES) the cards and banners are dressed in.
 pub mod tones {
     pub const OUTLINE: [f64; 4] = hex(0x050608);
     pub const STONE_HI: [f64; 4] = hex(0xc2b79a);
@@ -53,7 +53,7 @@ pub mod tones {
     }
 }
 
-/// An item's tier (`lootRarity.js` RARITIES): its rank, label and colours (`enhancedPlusStyle.js` RARITY_VARS).
+/// An item's tier (`src/systems/loot/lootRarity.js` RARITIES): its rank, label and colours (`src/ui/enhanced/enhancedPlusStyle.js` RARITY_VARS).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Rarity {
     Common,
@@ -143,7 +143,7 @@ pub enum HaulTone {
     Note,
 }
 
-/// A haul card's words (`haulCards.js` haulWords), said by the caller.
+/// A haul card's words (`src/ui/haulCards.js` haulWords), said by the caller.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct HaulWords {
     pub tone: HaulTone,

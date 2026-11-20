@@ -9,7 +9,7 @@
 /// keeps only the entries that are records (`it && typeof it === 'object'`); a reader answers only pieces.
 pub type Reader<T> = Box<dyn Fn() -> Option<Vec<T>>>;
 
-/// `heldOut.js`'s registry of standing windows, in the order they stood.
+/// `src/systems/item/heldOut.js`'s registry of standing windows, in the order they stood.
 pub struct HeldOut<E, T> {
     next: u64,
     held: Vec<(u64, E, Reader<T>)>,

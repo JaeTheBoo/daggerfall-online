@@ -9,7 +9,7 @@ pub mod context {
     pub const BUILDING: i32 = 2;
 }
 
-/// The Races enum (systems/races.js).
+/// The Races enum (src/systems/races.js).
 pub mod races {
     pub const BRETON: i32 = 1;
     pub const REDGUARD: i32 = 2;

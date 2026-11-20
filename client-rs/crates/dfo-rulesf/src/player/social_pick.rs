@@ -9,7 +9,7 @@ use dfo_actors::player::race::MOBILE_NPC_ACTIVATION_DISTANCE;
 pub const SOCIAL_REACH: f64 = MOBILE_NPC_ACTIVATION_DISTANCE;
 /// `PEER_KEY_PREFIX`: the pick key of a peer.
 pub const PEER_KEY_PREFIX: &str = "peer:";
-/// net/social.js `WHY_IN_PARTY`: the invite refused because the peer is already in the party.
+/// src/net/social.js `WHY_IN_PARTY`: the invite refused because the peer is already in the party.
 pub const WHY_IN_PARTY: &str = "in your party";
 
 /// JS truthiness of a field (missing is false).

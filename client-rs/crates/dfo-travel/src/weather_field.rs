@@ -8,7 +8,7 @@ use crate::v8math::{cos, hypot, imul, sin};
 use crate::weather::SeededRng;
 
 /// The world's map as the weather reads it: a pixel's climate (None: nothing answers there), and past the Bay the
-/// continent's zone over a pixel, its climate and its ash share (tamrielBiomes.js tamrielBiomeAt: the drawing thread's
+/// continent's zone over a pixel, its climate and its ash share (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt: the drawing thread's
 /// province picture, so the host hands it in).
 pub trait Land {
     fn climate_at(&self, px: i64, py: i64) -> Option<i64>;

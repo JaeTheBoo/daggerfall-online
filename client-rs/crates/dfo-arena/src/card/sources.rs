@@ -1,6 +1,6 @@
 //! Where cards come from (`src/systems/card/cardSources.js`): a foe's own card at its death, a guild quest's card, and
 //! a pack's five. The pack's purchase and opening into an inventory, the foe's body door and the boss hoards' cards
-//! (`systems/bossCards.js`) belong to the item and loot ports.
+//! (`src/systems/bossCards.js`) belong to the item and loot ports.
 //!
 //! CLIENT-DECIDES: each roll here runs on the device wherever no realm home judges the act (offline, or a home's claims
 //! not on) - a foe's card, a guild quest's card, an opened pack's cards.
@@ -48,7 +48,7 @@ pub fn foe_card_roll(entity: &Value, rolls: &mut impl FnMut() -> f64) -> Option<
     (rolls() * 1000.0 < chance).then_some(id)
 }
 
-// shortcut: private copy of src/systems/guild/guildVariants.js:getDivine and getOrder with guildFactions.js DIVINES and
+// shortcut: private copy of src/systems/guild/guildVariants.js:getDivine and getOrder with src/systems/guild/guildFactions.js DIVINES and
 // ORDERS (owned by the guild port), dedupe at merge.
 /// `src/systems/card/cardSources.js` `guildNameOfFaction`: the guild a quest's faction id names. `faction_parents` is
 /// the faction table's walk (`factionDict`: a faction's parent), for a templar order's hall.

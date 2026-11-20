@@ -4,10 +4,10 @@
 //! moves said at the star. The sky, the crater, the foes' bodies and the sounds are the drawing thread's and the host's.
 //!
 //! CLIENT-DECIDES:
-//! - starfallHost.js:217 `blowStore.set`: the blows this character saw land on a star are counted on this machine and
+//! - src/scenes/starfall/starfallHost.js:217 `blowStore.set`: the blows this character saw land on a star are counted on this machine and
 //!   kept in its own storage; the word's `hb` carries them to the relay, which never lowers or checks them beyond its
 //!   cap. The server needs the landed blows from the game server (`starKillTag` kills and the star's damage).
-//! - starfallHost.js:938 `owner`: the owner's machine stands every wave, the master and its circle (its careers and
+//! - src/scenes/starfall/starfallHost.js:938 `owner`: the owner's machine stands every wave, the master and its circle (its careers and
 //!   places off the ledger) and judges the wave cleared (`wc`). The server needs the foes it stood and their falls.
 
 use dfo_events::starfall::client::{star_word_key, star_word_of, Mine, StarWord, STAR_RESAY_MS};
@@ -301,7 +301,7 @@ pub struct Held {
     pub at: Value,
 }
 
-/// What a star word (`net/wire.js validStarOut`) asks of the host.
+/// What a star word (`src/net/wire.js validStarOut`) asks of the host.
 #[derive(Clone, Debug, PartialEq)]
 pub enum StarEvent {
     /// Nothing more.

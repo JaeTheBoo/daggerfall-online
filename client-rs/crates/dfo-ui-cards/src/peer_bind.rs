@@ -1,4 +1,4 @@
-//! The controls page's player-menu bind card (peerMenuBindCard.js): a key and a pad button, each Hold or Press,
+//! The controls page's player-menu bind card (src/ui/peerMenuBindCard.js): a key and a pad button, each Hold or Press,
 //! unbind and defaults. The binds are stored by the caller (peerMenuBind's store); this card captures and answers
 //! [`PeerBindRequest`]s.
 

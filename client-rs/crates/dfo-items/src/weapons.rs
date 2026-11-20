@@ -1,4 +1,4 @@
-//! Weapons (`src/characters/weapons.js`, `thunderlockIds.js`, `handWrapsIds.js`): the material ladder, damage
+//! Weapons (`src/characters/weapons.js`, `src/characters/thunderlockIds.js`, `src/characters/handWrapsIds.js`): the material ladder, damage
 //! ranges and the skill a weapon is swung with.
 
 use crate::js;

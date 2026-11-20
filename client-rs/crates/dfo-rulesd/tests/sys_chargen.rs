@@ -1,4 +1,4 @@
-//! chargenSession.js finishChargen against the JS on the real careers, SPELLS.STD and FACTION.TXT:
+//! src/systems/chargenSession.js finishChargen against the JS on the real careers, SPELLS.STD and FACTION.TXT:
 //! conformance/fixtures/rulesd/sys_chargen{0,1}.arena2.json and sys_chargen_host.arena2.json (git-ignored,
 //! regenerated from ARENA2 by `node conformance/run-all.mjs rulesd`). The host file carries the JS spell index.
 

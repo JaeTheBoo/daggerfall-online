@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn every_mode_matches_the_js() {
-        // dungeonTextures.js dungeonTextureTable in Node, one row a case: (location, map, climate, mode, table).
+        // src/world/dungeon/dungeonTextures.js dungeonTextureTable in Node, one row a case: (location, map, climate, mode, table).
         let cases: [(u32, u32, i32, u8, [i32; 6]); 8] = [
             (12345, 999, 226, 0, [22, 22, 23, 22, 23, 168]),
             (12345, 999, 226, 1, [122, 122, 123, 122, 123, 168]),

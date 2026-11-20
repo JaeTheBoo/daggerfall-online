@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use crate::js::{t, truthy, value_to_string};
 
-/// `QUEST_URGENT_SECONDS` (questRail.js): a clock under a day is urgent.
+/// `QUEST_URGENT_SECONDS` (src/ui/quest/questRail.js): a clock under a day is urgent.
 pub const QUEST_URGENT_SECONDS: f64 = 86_400.0;
 
 /// `WHERE_TEXT.here`, `.offMap`, `.show`.

@@ -5,7 +5,7 @@
 //! Each override answers its rule only while its module is on: advancedArchery, weaponMaterials, equipDamage,
 //! classicStrengthDamageBonus, climbingRestriction, enemyAppearance, purificationPotion (`ModSwitches::module`).
 //!
-//! CLIENT-DECIDES: the encumbrance round's fatigue (rrInstall.js:77) is drained on the page each magic round.
+//! CLIENT-DECIDES: the encumbrance round's fatigue (src/systems/roleplayRealism/rrInstall.js:77) is drained on the page each magic round.
 
 use super::riding::{rr_can_run_riding, rr_riding_input_limits, rr_riding_on, rr_riding_setting};
 use super::rr::Underworld;
@@ -14,7 +14,7 @@ use serde_json::Value;
 
 /// `RR_SQUAD_PLACE_ATTEMPTS`: the death squad's placement budget per foe.
 pub const RR_SQUAD_PLACE_ATTEMPTS: f64 = 600.0;
-// shortcut: private copy of statMods.js:FATIGUE_DRAIN_SCALE, dedupe at merge.
+// shortcut: private copy of src/systems/statMods.js:FATIGUE_DRAIN_SCALE, dedupe at merge.
 const FATIGUE_DRAIN_SCALE: f64 = 0.75;
 
 /// The expelled hook's spawns: each wave's foe, `count` times, as (mobileType, minDistance, maxDistance).

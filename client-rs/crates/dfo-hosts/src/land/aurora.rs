@@ -1,6 +1,6 @@
 //! The aurora over Skyrim (src/scenes/auroraHost.js): the `?aurora=` door, the sky's weight eased toward what the
-//! place and the hour want, and the faint light it lends the night. The weight wanted (skyrimAurora.js auroraSky,
-//! auroraDark) and the dome's pass (render/auroraPass.js) come in from their own homes.
+//! place and the hour want, and the faint light it lends the night. The weight wanted (src/world/tamriel/skyrimAurora.js auroraSky,
+//! auroraDark) and the dome's pass (src/render/auroraPass.js) come in from their own homes.
 // `!(a < b)` keeps the JS's NaN arm: a NaN distance is not within the line.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
@@ -12,11 +12,11 @@ pub const AURORA_EASE_S: f64 = 6.0;
 pub const AURORA_DRAWN_FROM: f64 = 0.002;
 /// A frame gap this long (s) draws the dome afresh.
 pub const AURORA_DOME_GAP_S: f64 = 0.5;
-/// render/auroraPass.js AURORA_LIGHT: the ambient a full aurora lends.
+/// src/render/auroraPass.js AURORA_LIGHT: the ambient a full aurora lends.
 pub const AURORA_LIGHT: [f64; 3] = [0.012, 0.06, 0.042];
-/// render/enhancedSky.js WIND_SECONDS_PER_MINUTE: the curtains' clock, seconds a walked minute.
+/// src/render/enhancedSky.js WIND_SECONDS_PER_MINUTE: the curtains' clock, seconds a walked minute.
 pub const WIND_SECONDS_PER_MINUTE: f64 = 60.0 / 12.0;
-/// skyrimAurora.js AURORA_DIALS.hangNorth: where an aurora hangs with no place's word.
+/// src/world/tamriel/skyrimAurora.js AURORA_DIALS.hangNorth: where an aurora hangs with no place's word.
 pub const HANG_NORTH: f64 = 0.4;
 
 /// The page's `?aurora=` word.
@@ -56,7 +56,7 @@ pub fn with_aurora_light(moon: Option<MoonLight>, light: Option<[f64; 3]>) -> Op
     })
 }
 
-/// What the place wants this frame (skyrimAurora.js Aurora): a weight and where it hangs.
+/// What the place wants this frame (src/world/tamriel/skyrimAurora.js Aurora): a weight and where it hangs.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Want {
     pub weight: f64,

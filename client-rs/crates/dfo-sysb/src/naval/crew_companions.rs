@@ -6,7 +6,7 @@ use dfo_motor::jsmath::{cos, sin};
 use serde_json::{json, Value};
 
 pub const COMPANION_MAX: usize = 2;
-/// The player's side holds this many companions of every kind (companionSlots.js `COMPANION_SLOTS`).
+/// The player's side holds this many companions of every kind (src/systems/companionSlots.js `COMPANION_SLOTS`).
 pub const COMPANION_SLOTS: f64 = 3.0;
 pub const PACK_DEFAULT_STRENGTH: f64 = 50.0;
 /// A knocked-out companion rests aboard this many of the world's minutes.

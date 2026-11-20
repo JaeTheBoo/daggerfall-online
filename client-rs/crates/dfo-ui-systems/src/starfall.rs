@@ -1,5 +1,5 @@
-//! The fallen star's HUD (`src/ui/starfall`): the master's bar (`starBar.js`, the gate bar's model in the star's
-//! theme), the tracker plate (`starTracker.js`) and the map's colours (`starMapMark.js`). The words are
+//! The fallen star's HUD (`src/ui/starfall`): the master's bar (`src/ui/starfall/starBar.js`, the gate bar's model in the star's
+//! theme), the tracker plate (`src/ui/starfall/starTracker.js`) and the map's colours (`src/ui/starfall/starMapMark.js`). The words are
 //! `STAR_CARD_TEXT` (`src/systems/starfall/starWords.js`). The star's state (its light, its coven, who holds it) is the
 //! starfall client's: the caller hands the tracker's reading in [`StarTracker`].
 
@@ -11,7 +11,7 @@ use dfo_ui::Quads;
 use crate::card::{draw_card, CardLine};
 use crate::superdungeon::{css, BossBar};
 
-/// The star's violet, and the gold of a star held (`starMapMark.js`).
+/// The star's violet, and the gold of a star held (`src/ui/starfall/starMapMark.js`).
 pub const STAR_VIOLET_CSS: &str = "#b9a2ff";
 pub const STAR_GOLD_CSS: &str = "#f0c96a";
 /// `STAR_CIRCLE_AT` (`src/net/starfall/starfallLaw.js`).
@@ -119,7 +119,7 @@ pub fn star_bar_model(b: &StarMaster, now: f64) -> BossBar {
     }
 }
 
-/// The tracker's reading (`starfallClient.js starTrackerModel`): `title, near, coven, phase, light, low, left, heart,
+/// The tracker's reading (`src/systems/starfall/starfallClient.js starTrackerModel`): `title, near, coven, phase, light, low, left, heart,
 /// held`, the plate's parts in `STAR_TRACKER_KEYS` order.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct StarTracker {

@@ -35,13 +35,13 @@ pub trait SquareHost {
     fn country(&self) -> bool;
     /// The place at a pixel (`places.at`), wherever it stands.
     fn place_at(&self, x: i64, y: i64) -> Option<TheatrePlace>;
-    /// tamrielFrame.js `inBay`.
+    /// src/world/tamriel/tamrielFrame.js `inBay`.
     fn in_bay(&self, x: i64, y: i64) -> bool;
-    /// worldGrid.js `theatreAt`.
+    /// src/world/worldWide/worldGrid.js `theatreAt`.
     fn theatre_at(&self, x: i64, y: i64) -> i64;
     /// Whether lane `t` stands (`gateLaneOpen`).
     fn open(&self, t: i64) -> bool;
-    /// How far about a square its towns are read (gateSite.js `GATE_TOWN_MAX_PX`).
+    /// How far about a square its towns are read (src/systems/gate/gateSite.js `GATE_TOWN_MAX_PX`).
     fn town_max_px(&self) -> i64 {
         GATE_TOWN_MAX_PX
     }

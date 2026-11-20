@@ -2,12 +2,12 @@
 //! `.wizard`, `.stagebody`, `.choose`, `.question`, `.row` and `.actionbar` rules): the stage rail down the side (a
 //! progress strip on a phone), the stage's pane, and the action bar (Back, a quieter press, the stage's primary).
 //!
-//! The law is `ui/chargen.js`'s ChargenFlow: the app reads it into a `ChargenPane` per stage and hands every press
+//! The law is `src/ui/chargen.js`'s ChargenFlow: the app reads it into a `ChargenPane` per stage and hands every press
 //! back as a request named after the flow's own arm (`applyHit`'s keys, `input`, `useClass`, `reroll`...).
 //!
 //! Departures: the province map is the app's picture (`MapPane::map`) with the named plates over it (untangled as
 //! the JS lays them); a province is picked by its plate, not its outline. The sky is the kit's backdrop, not
-//! `pixelGround.js`. Lists start at their `first` row instead of scrolling. The custom-class builder's panes are
+//! `src/ui/pixelGround.js`. Lists start at their `first` row instead of scrolling. The custom-class builder's panes are
 //! `chargen_custom`'s.
 
 use dfo_ui::TexId;

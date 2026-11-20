@@ -1,4 +1,4 @@
-//! systems/card/cardPackActs.js against the JS: conformance/fixtures/rulesd/sys_card_pack_acts.json.
+//! src/systems/card/cardPackActs.js against the JS: conformance/fixtures/rulesd/sys_card_pack_acts.json.
 
 mod common;
 

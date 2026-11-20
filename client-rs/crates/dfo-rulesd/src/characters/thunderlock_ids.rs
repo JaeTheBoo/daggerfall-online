@@ -1,4 +1,4 @@
-//! The port's own guns' numbers (characters/thunderlockIds.js): the templates, their art archives, the Pistolet's
+//! The port's own guns' numbers (src/characters/thunderlockIds.js): the templates, their art archives, the Pistolet's
 //! damage span and whether a shot flies as an orb. The orb's sampled colour (`orbColourFrom`, `noteOrbColour`) is
 //! the drawing thread's; the Thunderlock and Pellet templates and `ammoTemplateFor` are dfo-items'.
 

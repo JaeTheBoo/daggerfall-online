@@ -2,8 +2,8 @@
 //! deed is worth, the save's small doors, and the log in a captain's words. The ledger's own state machine
 //! (`createCaptainLedger`) is not ported here.
 //!
-//! The client decides (captainLedger.js `standingFor`, the ledger's `deed`): the page moves a crown's regard off its own
-//! fights. The server would need each ship's end (seaFight.js's record already holds them) to move it.
+//! The client decides (src/systems/naval/captainLedger.js `standingFor`, the ledger's `deed`): the page moves a crown's regard off its own
+//! fights. The server would need each ship's end (src/systems/naval/seaFight.js's record already holds them) to move it.
 
 use dfo_sheet::js::intl_number;
 use serde_json::{json, Value};
@@ -29,7 +29,7 @@ pub const ETHER_CHARTED_MAX: usize = 4096;
 pub const ETHER_HARVEST_KEEP: usize = 128;
 pub const ETHER_FLEETS_KEEP: usize = 4;
 pub const ETHER_WRACK_KEEP: usize = 16;
-/// The sea's deepest league a season counts (seaSeasonLaw.js `SEA_DEEPEST_MAX`).
+/// The sea's deepest league a season counts (src/net/sea/seaSeasonLaw.js `SEA_DEEPEST_MAX`).
 pub const SEA_DEEPEST_MAX: f64 = 1365.0;
 pub const LOG_TRADES: [&str; 5] = ["pirate", "merchant", "navy", "ether", "legend"];
 pub const LOG_CONTRACTS: [&str; 5] = ["bounty", "hunt", "delivery", "salvage", "survey"];

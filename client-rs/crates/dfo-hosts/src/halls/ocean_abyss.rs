@@ -1,4 +1,4 @@
-//! scenes/oceanHolesAbyss.js, its look: while the player is in the bound abyss, the water's fog darker and denser, the
+//! src/scenes/oceanHolesAbyss.js, its look: while the player is in the bound abyss, the water's fog darker and denser, the
 //! dungeon's ambient darker, the sun's indirect bounce off, the Light spell's candle at half and the torch out. The
 //! pit's entry, the borrowed dungeon, its flooding, its foes, the recall binding and the save data are the rule
 //! thread's (see the report's flagged list).
@@ -14,7 +14,7 @@ fn f32r(x: f64) -> f64 {
 fn widen(c: [f32; 4]) -> [f64; 4] {
     c.map(f64::from)
 }
-/// mathf.js colorLerp: Color.Lerp in floats, t clamped.
+/// src/systems/mathf.js colorLerp: Color.Lerp in floats, t clamped.
 fn color_lerp(a: [f64; 4], b: [f64; 4], t: f64) -> [f64; 4] {
     let k = if t < 0.0 {
         0.0

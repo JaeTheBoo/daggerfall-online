@@ -3,7 +3,7 @@
 //! ([`super::up::read_input_batch`]): the server replays it.
 //!
 //! The item law stays the JS's: a claim's room word asks an [`super::room::ItemLaw`] of each piece, and a loot or kit
-//! frame's pieces (loot.js validLootList, wire.js validLookItem) are the client's to filter, never a frame refused.
+//! frame's pieces (loot.js validLootList, src/net/wire.js validLookItem) are the client's to filter, never a frame refused.
 
 use super::js::*;
 use super::other::*;
@@ -52,7 +52,7 @@ fn served_foe_of(i: V, xs: V) -> bool {
 fn served_foe(f: &Value) -> bool {
     served_foe_of(get(f, "i"), get(f, "xs"))
 }
-/// wire.js `whoIdOf({ id })`: `/^[A-Za-z0-9_-]{4,40}$/`.
+/// src/net/wire.js `whoIdOf({ id })`: `/^[A-Za-z0-9_-]{4,40}$/`.
 pub(crate) fn who_id(v: V) -> bool {
     string(v).is_some_and(|s| run_of(s, 4, 40, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
 }
@@ -194,7 +194,7 @@ pub(crate) fn hit(f: &Value) -> bool {
     !bad_flag(get(f, "fl")) && !bad_flag(get(f, "qk"))
 }
 
-/// wire.js `eventTagOk`: `/^[A-Za-z0-9][A-Za-z0-9:._-]{0,39}$/`.
+/// src/net/wire.js `eventTagOk`: `/^[A-Za-z0-9][A-Za-z0-9:._-]{0,39}$/`.
 fn event_tag(v: V) -> bool {
     string(v).is_some_and(|s| {
         let mut c = s.chars();
@@ -578,7 +578,7 @@ pub(crate) fn shot(f: &Value) -> bool {
     }
     !(nullish(g("on")) && volley)
 }
-/// roomEncounters.js `readRestAsk` on the frame's `rs`.
+/// src/systems/dungeon/roomEncounters.js `readRestAsk` on the frame's `rs`.
 pub(crate) fn rest(f: &Value) -> bool {
     let Some(rs) = get(f, "rs").filter(|v| v.is_object()) else {
         return false;
@@ -591,7 +591,7 @@ pub(crate) fn rest(f: &Value) -> bool {
         && coords(g("f"), 3, REST_ASK_POS_MAX, true)
 }
 
-/// gsDeedLaw.js `MARK`: `/^[\w:.,|-]{1,96}$/`.
+/// src/net/gsDeedLaw.js `MARK`: `/^[\w:.,|-]{1,96}$/`.
 fn deed_mark(v: V) -> bool {
     string(v).is_some_and(|s| run_of(s, 1, laws::DEED_MARK_MAX, |c| word_char(c) || ":.,|-".contains(c)))
 }
@@ -629,7 +629,7 @@ pub(crate) fn deed(f: &Value) -> bool {
         _ => count(g("c")) && among(g("o"), &laws::DEED_TONES) && (k == "pl" || m.is_some()),
     }
 }
-/// gsBashLaw.js `readGsBash`.
+/// src/net/gsBashLaw.js `readGsBash`.
 fn bash(f: &Value) -> bool {
     let g = |k| get(f, k);
     let flag = |v: V| v.is_none() || is(v, 0.0) || is(v, 1.0);
@@ -728,7 +728,7 @@ pub(crate) fn vit(f: &Value) -> bool {
         && !bad_flag(g("x"))
 }
 
-/// sheetSlice.js `wornListOk`: `[id, slot]` pairs, no id and no slot twice.
+/// src/net/realm/sheetSlice.js `wornListOk`: `[id, slot]` pairs, no id and no slot twice.
 fn worn_list(v: V) -> bool {
     array(v).is_some_and(|worn| {
         worn.len() <= SHEET_WORN_MAX
@@ -740,7 +740,7 @@ fn worn_list(v: V) -> bool {
             && unique(&worn.iter().map(|w| w[1].clone()).collect::<Vec<_>>())
     })
 }
-/// gsWear.js `readGsWear`.
+/// src/net/gsWear.js `readGsWear`.
 pub(crate) fn wear(f: &Value) -> bool {
     if !in_range(get(f, "q"), 1.0, laws::GS_WEAR_N_MAX) || !worn_list(get(f, "worn")) {
         return false;
@@ -764,7 +764,7 @@ pub(crate) fn files_differ(f: &Value) -> bool {
             && unique(l)
     })
 }
-/// gsTripLaw.js `readGsTrip`.
+/// src/net/gsTripLaw.js `readGsTrip`.
 pub(crate) fn trip(f: &Value) -> bool {
     let pace = get(f, "f").unwrap_or(&Value::Null);
     let pace_ok = if get(f, "f").is_none() { true } else { among(Some(pace), &PACE_STEPS) };
@@ -965,7 +965,7 @@ pub(crate) fn kit(f: &Value) -> bool {
             })
     })
 }
-/// The deed answers: gsDeedLaw.js `readGsDeedAnswer` (pp), `readGsTongueAnswer` (tg), gsBashLaw.js `readGsBashAnswer` (bs).
+/// The deed answers: src/net/gsDeedLaw.js `readGsDeedAnswer` (pp), `readGsTongueAnswer` (tg), src/net/gsBashLaw.js `readGsBashAnswer` (bs).
 pub(crate) fn deed_answer(f: &Value) -> bool {
     let g = |k| get(f, k);
     let zero_one = |v: V| is(v, 0.0) || is(v, 1.0);

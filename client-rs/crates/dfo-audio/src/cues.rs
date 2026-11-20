@@ -1,4 +1,4 @@
-//! What the port's sound drivers ask of the engine, as data. The JS drivers call `systems/audio.js` directly
+//! What the port's sound drivers ask of the engine, as data. The JS drivers call `src/systems/audio.js` directly
 //! (playOneShot, play3d, setBed, setBed3d, loop, fadeFar); here each driver answers a list of [`Cue`]s and the app plays
 //! them on [`crate::engine::AudioEngine`] (see the crate's "dfo-app wiring" notes). Nothing here decides an outcome.
 //!
@@ -29,7 +29,7 @@ impl std::fmt::Display for Clip {
     }
 }
 
-/// audio.js play3d's options, each as the caller gave it (None: the engine's default).
+/// src/systems/audio.js play3d's options, each as the caller gave it (None: the engine's default).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Opts3d {
     pub ref_distance: Option<f64>,

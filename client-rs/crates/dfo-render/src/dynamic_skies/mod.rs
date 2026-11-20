@@ -1,5 +1,5 @@
 //! Dynamic Skies 2.3.4 (BadLuckBurt and carademono), the logic half: src/systems/dynamicSkies/dynamicSkies.js (the
-//! presets, the material, the moons, the sun, the fog colour, the lightning flash) and dynamicSkiesRuntime.js
+//! presets, the material, the moons, the sun, the fog colour, the lightning flash) and src/systems/dynamicSkies/dynamicSkiesRuntime.js
 //! (BLBSkybox's life as one object the sky controller ticks: the weather event and its one-frame-late apply, the
 //! day-part machine, the moons' orbits, `_WorldTime`, the fog colour every real second, the lightning listener).
 //! Pure: the renderer takes what `tick` answers. The mod's files are vendored under `vendor/dynamic-skies/`.
@@ -20,7 +20,7 @@ use presets::{
 use std::collections::HashMap;
 use std::path::Path;
 
-/// world/worldClock.js's sun rig (dfo-hosts' clock.rs holds the same; dfo-render cannot reach it).
+/// src/world/worldClock.js's sun rig (dfo-hosts' clock.rs holds the same; dfo-render cannot reach it).
 const SUN_RIG_INTENSITY: f64 = 0.6;
 const SUN_RIG_COLOR: [f64; 3] = [0.8161765, 0.954361, 1.0];
 const DAWN_MINUTE: f64 = 360.0;
@@ -90,7 +90,7 @@ pub fn sun_light_direction(minute_of_day: f64) -> [f64; 3] {
     [(std::f64::consts::PI * t).cos(), (std::f64::consts::PI * t).sin(), 0.0]
 }
 
-/// worldClock.js evaluateCurve: Unity AnimationCurve.Evaluate, Hermite between keys, clamped at the ends.
+/// src/world/worldClock.js evaluateCurve: Unity AnimationCurve.Evaluate, Hermite between keys, clamped at the ends.
 pub fn evaluate_curve(keys: &[[f64; 4]], t: f64) -> f64 {
     if t <= keys[0][0] {
         return keys[0][1];
@@ -191,7 +191,7 @@ pub struct SkyAssets {
 }
 
 impl SkyAssets {
-    /// dynamicSkiesAssets.js: the vendored tree's JSON (`vendor/dynamic-skies` from the repo root).
+    /// src/systems/dynamicSkies/dynamicSkiesAssets.js: the vendored tree's JSON (`vendor/dynamic-skies` from the repo root).
     pub fn from_dir(dir: &Path) -> Result<SkyAssets, String> {
         let read_dir = |sub: &str| -> Result<HashMap<String, String>, String> {
             let mut out = HashMap::new();
@@ -239,7 +239,7 @@ pub struct SkyTick {
     pub phases: (PhaseState, PhaseState),
 }
 
-/// dynamicSkiesRuntime.js DynamicSkies: the instance.
+/// src/systems/dynamicSkies/dynamicSkiesRuntime.js DynamicSkies: the instance.
 pub struct DynamicSkies {
     rng: Box<dyn FnMut() -> f64>,
     pub settings: SkySettings,

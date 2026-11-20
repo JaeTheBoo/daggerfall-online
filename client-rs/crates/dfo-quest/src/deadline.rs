@@ -1,4 +1,4 @@
-//! Whether a clock is a deadline (`Clock.isDeadline`, clock.js): the script's reading of what the clock's end does,
+//! Whether a clock is a deadline (`Clock.isDeadline`, src/systems/quest/clock.js): the script's reading of what the clock's end does,
 //! a hand table for the clocks that reading cannot see, and the run-time half (a quest already a success).
 //!
 //! A deadline's end loses the quest, costs a standing or shuts a reward that waits on it not having run out.

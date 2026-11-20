@@ -1,4 +1,4 @@
-//! settings/settingsText.js against the JS: conformance/fixtures/rulesc/a_settings_text.json.
+//! src/systems/settings/settingsText.js against the JS: conformance/fixtures/rulesc/a_settings_text.json.
 
 mod common;
 

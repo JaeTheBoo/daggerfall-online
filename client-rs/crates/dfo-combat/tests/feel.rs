@@ -1,5 +1,5 @@
-//! Replays conformance/fixtures/combat/feel/feel.json (conformance/combat_feel.fixture.mjs, the real combatFeel.js and
-//! puppetLead.js) call by call and compares every answer, count and snapshot, numbers bit for bit.
+//! Replays conformance/fixtures/combat/feel/feel.json (conformance/combat_feel.fixture.mjs, the real src/net/combatFeel.js and
+//! src/scenes/puppetLead.js) call by call and compares every answer, count and snapshot, numbers bit for bit.
 
 use dfo_combat::feel::*;
 use serde_json::Value;

@@ -23,7 +23,7 @@ struct Held {
     fate: Option<u64>,
 }
 
-/// hitPend.js `makeHitPend`: the queue. `send` is the session's sendHit (true when it really went), passed per call
+/// src/net/hitPend.js `makeHitPend`: the queue. `send` is the session's sendHit (true when it really went), passed per call
 /// with the room a blow would be struck in now and the clock (ms).
 #[derive(Clone, Debug)]
 pub struct HitPend {
@@ -80,7 +80,7 @@ impl HitPend {
         self.pend.push_back(Held { room: room.to_string(), hit, at, fate });
     }
 
-    /// hitPend.js `flush`: every blow still waiting, oldest first, while the gate lets them out. Answers whether any went.
+    /// src/net/hitPend.js `flush`: every blow still waiting, oldest first, while the gate lets them out. Answers whether any went.
     pub fn flush(&mut self, room: Option<&str>, at: f64, send: &mut dyn FnMut(&Value) -> bool) -> bool {
         if self.pend.is_empty() {
             return false;
@@ -110,7 +110,7 @@ impl HitPend {
         went
     }
 
-    /// hitPend.js `send`: a blow out now, or held behind those already waiting. Not an object, or no room: dropped.
+    /// src/net/hitPend.js `send`: a blow out now, or held behind those already waiting. Not an object, or no room: dropped.
     pub fn send(
         &mut self,
         hit: &Value,
@@ -143,12 +143,12 @@ impl HitPend {
         false
     }
 
-    /// hitPend.js `clear`: the pool going away ends every held blow's story.
+    /// src/net/hitPend.js `clear`: the pool going away ends every held blow's story.
     pub fn clear(&mut self) {
         self.wipe();
     }
 
-    /// hitPend.js `held`.
+    /// src/net/hitPend.js `held`.
     pub fn held(&self) -> usize {
         self.pend.len()
     }

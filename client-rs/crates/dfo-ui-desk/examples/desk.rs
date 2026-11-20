@@ -262,7 +262,7 @@ fn wanderer() -> StatsView {
 }
 
 /// The revenant sky's JS mount (Mara, level 4, the Oath and one Blade star, three points). Its stars, lines, names and
-/// summary come from conformance/shots/uia/desk-sky.json, dumped from revenantStars.js by node.
+/// summary come from conformance/shots/uia/desk-sky.json, dumped from src/systems/revenant/revenantStars.js by node.
 struct Revenant {
     stars: Vec<SkyStar>,
     secs: Vec<(String, String, String)>,
@@ -360,7 +360,7 @@ impl SkyState for Revenant {
     fn tone(&self, id: &str) -> SkyTone {
         match self.secs.iter().find(|s| s.0 == id).map(|s| s.1.as_str()) {
             Some("road") => tone_life(),
-            // revenantStarsWindow.js GRAVE_TONE's plus dress
+            // src/ui/revenantStarsWindow.js GRAVE_TONE's plus dress
             Some("grave") => SkyTone {
                 edge: [132.0 / 255.0, 104.0 / 255.0, 176.0 / 255.0, 0.45],
                 edge_lit: hex(0xd8432f, 1.0),

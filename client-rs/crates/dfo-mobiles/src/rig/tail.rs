@@ -49,7 +49,7 @@ fn unit(v: V) -> V {
     [v[0] / l, v[1] / l, v[2] / l]
 }
 
-/// tail.js buildTail: `kind` khajiit or argonian (any other is the Argonian's spine without decorations).
+/// src/characters/pieces/tail.js buildTail: `kind` khajiit or argonian (any other is the Argonian's spine without decorations).
 pub fn build_tail(skin: &[Rgb], kind: &str) -> Vec<Face> {
     let mut faces = Vec::new();
     let quad = |f: &mut Vec<Face>, a: V, b: V, c: V, d: V| push_quad(f, a, b, c, d, Group::Body);

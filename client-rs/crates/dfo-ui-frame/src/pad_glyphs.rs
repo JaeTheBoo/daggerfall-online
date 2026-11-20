@@ -1,7 +1,7 @@
 //! The classic pad glyphs (`src/ui/padGlyphs.js`): each pad button drawn on an 11 x 11 pixel grid in two inks (`#`
 //! the outline, `o` the mark), for Xbox and PlayStation families, so a prompt names the button the player presses.
 //! The JS writes a crisp SVG; here [`glyph_image`] paints the grid into an RGBA picture at any size, nearest-neighbour.
-//! The Enhanced Plus glyphs are padGlyphsHD.js's (dfo-ui-hud).
+//! The Enhanced Plus glyphs are src/ui/padGlyphsHD.js's (dfo-ui-hud).
 
 use dfo_ui::image::UiImage;
 use dfo_ui_enhanced::tones::{c, parse};

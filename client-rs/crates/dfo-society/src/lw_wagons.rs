@@ -14,7 +14,7 @@ pub const GREAT_HOUSE_BLOCKS: i32 = 36;
 /// The train's spacing (native): a walker's gap, the leader before their horse, the hitch, a wagon's tail.
 pub const WALK_GAP_N: f64 = 72.0;
 pub const LEAD_N: f64 = 40.0;
-/// horseCartLaw.js `HITCHED_HORSE_LOCAL_Z` (m).
+/// src/systems/horse/horseCartLaw.js `HITCHED_HORSE_LOCAL_Z` (m).
 pub const HITCHED_HORSE_LOCAL_Z: f64 = 3.1;
 pub const HITCH_N: f64 = HITCHED_HORSE_LOCAL_Z * NATIVE_PER_M;
 pub const WAGON_TAIL_N: f64 = 110.0;
@@ -32,11 +32,11 @@ pub const LANE_N: f64 = 80.0;
 pub const CAMP_TEAM_ARC_N: f64 = 200.0;
 /// A body's girth kept off a team (native).
 pub const BODY_CLEAR_N: f64 = 14.0;
-/// horseCartLaw.js `HORSE_BOX_SIZE` (m), `MATHF_EPSILON`, `WHEEL_ROTATION_SIGN`.
+/// src/systems/horse/horseCartLaw.js `HORSE_BOX_SIZE` (m), `MATHF_EPSILON`, `WHEEL_ROTATION_SIGN`.
 pub const HORSE_BOX_SIZE: [f64; 3] = [1.1, 2.2, 2.6];
 pub const MATHF_EPSILON: f64 = 1.401298e-45;
 pub const WHEEL_ROTATION_SIGN: f64 = 1.0;
-/// wagonModels.js `MEASURED.cart`: its bottom's back edge, its shafts' tips, its body's half width (m).
+/// src/world/wagonModels.js `MEASURED.cart`: its bottom's back edge, its shafts' tips, its body's half width (m).
 pub const CART_BOTTOM_BACK_Z: f64 = -0.4852;
 #[allow(clippy::approx_constant)] // the cart's measured 3.14 m, no circle's
 pub const CART_FRONT_Z: f64 = 3.14;
@@ -340,7 +340,7 @@ pub fn clear_of_team(
     (x, z)
 }
 
-/// horseCartLaw.js `wheelRotationDegrees(signedDistance, wheelRadius)`.
+/// src/systems/horse/horseCartLaw.js `wheelRotationDegrees(signedDistance, wheelRadius)`.
 pub fn wheel_rotation_degrees(signed_distance: f64, wheel_radius: f64) -> f64 {
     if wheel_radius <= MATHF_EPSILON {
         0.0
@@ -349,7 +349,7 @@ pub fn wheel_rotation_degrees(signed_distance: f64, wheel_radius: f64) -> f64 {
     }
 }
 
-/// horseCartLaw.js `wrapWheelAngle(a)`.
+/// src/systems/horse/horseCartLaw.js `wrapWheelAngle(a)`.
 pub fn wrap_wheel_angle(a: f64) -> f64 {
     let r = a + 180.0;
     r - (r / 360.0).floor() * 360.0 - 180.0

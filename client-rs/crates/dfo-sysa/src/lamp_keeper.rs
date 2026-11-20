@@ -17,7 +17,7 @@ pub const LAMP_TITLE: &str = "ilovelamp";
 /// The pick's own stream ('LAMP').
 pub const LAMP_SALT: u32 = 0x4c41_4d50;
 
-/// `isShop(buildingType)` (shopStock.js): the nine shops.
+/// `isShop(buildingType)` (src/systems/shopStock.js): the nine shops.
 pub fn is_shop(building_type: f64) -> bool {
     [0.0, 2.0, 5.0, 6.0, 7.0, 8.0, 9.0, 12.0, 13.0].contains(&building_type)
 }

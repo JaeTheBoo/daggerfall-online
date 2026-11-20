@@ -7,7 +7,7 @@ pub use dfo_motor::jsmath;
 
 pub use dfo_js::imul;
 
-/// `mulberry32(seed)` (combat/blood/bloodArt.js): the seeded generator the JS rolls its lots with. Each call
+/// `mulberry32(seed)` (src/combat/blood/bloodArt.js): the seeded generator the JS rolls its lots with. Each call
 /// answers a number in [0, 1).
 pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;

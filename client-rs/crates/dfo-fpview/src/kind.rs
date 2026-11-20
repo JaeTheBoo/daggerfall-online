@@ -95,7 +95,7 @@ impl Kind {
     }
 }
 
-/// The guns' strips: frames a pull plays (combat/gun/thunderlockStrip.js, pistolStrip.js).
+/// The guns' strips: frames a pull plays (src/combat/gun/thunderlockStrip.js, src/combat/gun/pistolStrip.js).
 pub const THUNDERLOCK_STRIP_FRAMES: u16 = 7;
 pub const PISTOL_STRIP_FRAMES: u16 = 6;
 

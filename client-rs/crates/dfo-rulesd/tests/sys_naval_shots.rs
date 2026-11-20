@@ -1,4 +1,4 @@
-//! shotKinds.js: the fire chance, the rig's fire and the next load, against the JS.
+//! src/systems/naval/shotKinds.js: the fire chance, the rig's fire and the next load, against the JS.
 
 mod common;
 mod netkit;

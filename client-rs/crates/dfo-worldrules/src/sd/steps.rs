@@ -1,8 +1,8 @@
-//! world/superDungeon/sdSteps.js's rules: the void that casts a body back and what that costs, a Crumble step after a
+//! src/world/superDungeon/sdSteps.js's rules: the void that casts a body back and what that costs, a Crumble step after a
 //! foot touched it, the Warp's breath seen, which span a body is over, and where a cast-back stands it.
 //!
 //! Left out: the course laid out, the slabs' sizes and the gusts (dfo-scene's `sd::steps_law`: `sd_course`, `gust_at`,
-//! `steps_free`), and egSpanLaw.js's platform clock it re-exports (`stepAt`, `beatStands`, `beatBlinks`, `beatWarned`:
+//! `steps_free`), and src/net/eliteGates/egSpanLaw.js's platform clock it re-exports (`stepAt`, `beatStands`, `beatBlinks`, `beatWarned`:
 //! dfo-events' `elite::span`). The checkpoints are the Hour's course's, as the JS lays them.
 
 /// Below this (the realm's y) the Hour casts a body back; and the share of its health that costs.
@@ -34,16 +34,16 @@ pub const SD_CHECKPOINTS: [Checkpoint; 3] = [
 /// `SD_COURSE_END`: where the course ends, the arena's near edge.
 pub const SD_COURSE_END: f64 = 220.00000000000043;
 
-/// net/superDungeon/sdBrain.js `SD_ARENA`: the arena's centre and radius (the realm's frame).
+/// src/net/superDungeon/sdBrain.js `SD_ARENA`: the arena's centre and radius (the realm's frame).
 pub const SD_ARENA: (f64, f64, f64) = (0.0, 246.0, 26.0);
-/// sdHall.js `SD_FIRST_STEP`: the first step's centre and radius.
+/// src/world/superDungeon/sdHall.js `SD_FIRST_STEP`: the first step's centre and radius.
 const FIRST_STEP: (f64, f64, f64) = (0.0, 72.0, 3.0);
 /// `SD_STEPS_FREE`: the band the edge lets go of, from just inside the first step's far edge to just inside the arena.
 pub const SD_STEPS_FREE_Z0: f64 = FIRST_STEP.1 + FIRST_STEP.2 - 0.4;
 pub const SD_STEPS_FREE_Z1: f64 = SD_ARENA.1 - SD_ARENA.2 + 0.4;
 pub const SD_STEPS_FREE_HALF_W: f64 = 40.0;
 
-/// One of the edge's floors (world/superDungeon/sdRealm.js realmClamp's shapes).
+/// One of the edge's floors (src/world/superDungeon/sdRealm.js realmClamp's shapes).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Floor {
     /// A band along z about x, `half_w` either side.

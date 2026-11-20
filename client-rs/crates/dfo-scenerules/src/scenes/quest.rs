@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use crate::js::{t, to_uint32};
 
-/// questFoeHost.js `questFoeGender`: a Foe resource's gender word (`GENDERS.Female` is 1).
+/// src/scenes/quest/questFoeHost.js `questFoeGender`: a Foe resource's gender word (`GENDERS.Female` is 1).
 pub fn quest_foe_gender(gender: f64) -> &'static str {
     if gender == 1.0 {
         "female"
@@ -24,10 +24,10 @@ pub struct OccupyFoe {
     pub dead: bool,
 }
 
-/// The capsule radius the pools stand foes at (questFoeHost.js `entityOccupancy`).
+/// The capsule radius the pools stand foes at (src/scenes/quest/questFoeHost.js `entityOccupancy`).
 pub const OCCUPY_CAPSULE_R: f64 = 0.45;
 
-/// questFoeHost.js `entityOccupancy`: whether a sphere of radius `r` at `p` meets the player's capsule or a live foe's.
+/// src/scenes/quest/questFoeHost.js `entityOccupancy`: whether a sphere of radius `r` at `p` meets the player's capsule or a live foe's.
 pub fn entity_occupancy(foes: &[OccupyFoe], player_feet: Option<[f64; 3]>, p: [f64; 3], r: f64) -> bool {
     let hit = |feet: Option<[f64; 3]>, half: f64| {
         let Some(feet) = feet else { return false };
@@ -40,7 +40,7 @@ pub fn entity_occupancy(foes: &[OccupyFoe], player_feet: Option<[f64; 3]>, p: [f
     foes.iter().any(|f| !f.dead && hit(f.feet, f.height.unwrap_or(1.8) / 2.0))
 }
 
-/// `QUEST_SHARE_RADIUS` (questFoeHost.js): the party's reach for a shared quest's wave, metres.
+/// `QUEST_SHARE_RADIUS` (src/scenes/quest/questFoeHost.js): the party's reach for a shared quest's wave, metres.
 pub const QUEST_SHARE_RADIUS: f64 = 100.0;
 
 /// A party member's place: its id and feet.
@@ -59,7 +59,7 @@ pub struct PuppetFoe {
     pub owner: Option<String>,
 }
 
-/// questFoeHost.js `partnerStandsQuestFoes`: whether the member who shared quest `quest_name` (still in my party)
+/// src/scenes/quest/questFoeHost.js `partnerStandsQuestFoes`: whether the member who shared quest `quest_name` (still in my party)
 /// stands within `radius` of me and that member's copy stands a foe of the wave's Foe `symbol` here; then my copy
 /// stands none. `sharer_of`, `in_my_party` and `account_of_peer` are the host's lookups.
 #[allow(clippy::too_many_arguments)]
@@ -97,7 +97,7 @@ pub fn partner_stands_quest_foes(
     false
 }
 
-/// questFoeHost.js `adoptsOrphanQuestFoe`: whether I take an orphaned quest foe: I stand within `radius` of it and no
+/// src/scenes/quest/questFoeHost.js `adoptsOrphanQuestFoe`: whether I take an orphaned quest foe: I stand within `radius` of it and no
 /// party member within `radius` of it has a lower id.
 pub fn adopts_orphan_quest_foe(
     my_id: Option<&str>,
@@ -122,12 +122,12 @@ fn utf16_less(a: &str, b: &str) -> bool {
     a.encode_utf16().lt(b.encode_utf16())
 }
 
-/// questFoeHost.js `questBoxHoldsFoes`: offline, an open quest box on top of its slot holds every foe.
+/// src/scenes/quest/questFoeHost.js `questBoxHoldsFoes`: offline, an open quest box on top of its slot holds every foe.
 pub fn quest_box_holds_foes(win_open: bool, win_done: bool, online: bool, on_top: bool) -> bool {
     !online && win_open && !win_done && on_top
 }
 
-/// `KEPT_KILL_HOLD_MS` / `KEPT_KILL_MEMORY_MS` (questFoeHost.js): how long a said kill rides the pose, and how long a
+/// `KEPT_KILL_HOLD_MS` / `KEPT_KILL_MEMORY_MS` (src/scenes/quest/questFoeHost.js): how long a said kill rides the pose, and how long a
 /// counted one is remembered.
 pub const KEPT_KILL_HOLD_MS: f64 = 5.0 * 60.0 * 1000.0;
 pub const KEPT_KILL_MEMORY_MS: f64 = 2.0 * KEPT_KILL_HOLD_MS;
@@ -140,7 +140,7 @@ pub struct KeptKillRow {
     pub i: f64,
 }
 
-/// questFoeHost.js `KeptKillLedger`: both ends of a kept quest foe's kill - the rows my pose carries (the heir's half)
+/// src/scenes/quest/questFoeHost.js `KeptKillLedger`: both ends of a kept quest foe's kill - the rows my pose carries (the heir's half)
 /// and what my copy has counted (a member's half), so a kill counts once whichever way it arrives.
 #[derive(Clone, Debug)]
 pub struct KeptKillLedger {
@@ -185,7 +185,7 @@ impl KeptKillLedger {
 
     /// `credit`: true the first time my copy counts owner `owner`'s foe `i` of quest `q`'s Foe `s`; false after.
     ///
-    /// CLIENT-DECIDES (questFoeHost.js:487): this client grants itself the kill's credit on a kept copy. The server
+    /// CLIENT-DECIDES (src/scenes/quest/questFoeHost.js:487): this client grants itself the kill's credit on a kept copy. The server
     /// needs to count the kill for the owner's quest itself.
     pub fn credit(&mut self, owner: &str, q: &str, s: &str, i: &str, now: f64) -> bool {
         let mem = self.memory_ms;
@@ -199,7 +199,7 @@ impl KeptKillLedger {
     }
 }
 
-/// A place past the Bay for `province_row` (questProvinceSites.js's `p`).
+/// A place past the Bay for `province_row` (src/scenes/quest/questProvinceSites.js's `p`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProvincePlace {
     pub map_id: f64,
@@ -212,10 +212,10 @@ pub struct ProvincePlace {
     pub table_key: Option<f64>,
 }
 
-/// `DUNGEON_TYPES.NoDungeon` (formats/mapsFile.js).
+/// `DUNGEON_TYPES.NoDungeon` (src/formats/mapsFile.js).
 pub const NO_DUNGEON: f64 = 255.0;
 
-/// questProvinceSites.js `provinceRow`: a MapTable row for a place past the Bay, as the quest layer reads it (JSON, the
+/// src/scenes/quest/questProvinceSites.js `provinceRow`: a MapTable row for a place past the Bay, as the quest layer reads it (JSON, the
 /// JS's field names). TAMRIEL-WIDE: the pixel is a world pixel; longitude and latitude are MapsFile's formula over it.
 pub fn province_row(p: &ProvincePlace) -> Value {
     let dungeon_type = if p.has_dungeon == Some(false) { NO_DUNGEON } else { p.dungeon_type.unwrap_or(NO_DUNGEON) };
@@ -233,7 +233,7 @@ pub fn province_row(p: &ProvincePlace) -> Value {
     })
 }
 
-/// questlineOffers.js `takeWords`: the answer to taking up questline `title` (`ok`, or the refusal's `reason`).
+/// src/scenes/quest/questlineOffers.js `takeWords`: the answer to taking up questline `title` (`ok`, or the refusal's `reason`).
 pub fn take_words(ok: bool, reason: Option<&str>, title: &str) -> String {
     if ok {
         return t(

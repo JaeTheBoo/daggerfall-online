@@ -1,4 +1,4 @@
-//! net/stepSay.js: what a page says of how its body moved, beside each pose it sends (net/realm/stepLaw.js): a count
+//! src/net/stepSay.js: what a page says of how its body moved, beside each pose it sends (src/net/realm/stepLaw.js): a count
 //! of the times the game itself put the body somewhere (`jp`), for a while after each, and the top pace an
 //! accelerated journey ran at (`tv`), for a while after it ran. A pose that says neither keeps the bytes it had.
 //!
@@ -7,11 +7,11 @@
 
 use serde_json::{json, Map, Value};
 
-/// stepLaw.js `STEP_PACE_MAX`: the top journey pace said.
+/// src/net/realm/stepLaw.js `STEP_PACE_MAX`: the top journey pace said.
 pub const STEP_PACE_MAX: f64 = 100.0;
-/// stepLaw.js `STEP_PLACED_MAX`: the placement count goes round past this.
+/// src/net/realm/stepLaw.js `STEP_PLACED_MAX`: the placement count goes round past this.
 pub const STEP_PLACED_MAX: u32 = 255;
-/// stepLaw.js `STEP_SAY_MS`: how long each word is said after it happened.
+/// src/net/realm/stepLaw.js `STEP_SAY_MS`: how long each word is said after it happened.
 pub const STEP_SAY_MS: f64 = 65_000.0;
 
 /// The placement count and until when it is said, the top pace held and until when, and the game's time scale now

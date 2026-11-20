@@ -8,7 +8,7 @@ use dfo_scene::sd::works::{works_matrix, TrainGear, SD_HANG_NOW_FAR, SD_HANG_NOW
 
 /// The far set's turns a sky period (a whole number, backwards: time runs back inside the Hour).
 pub const SD_FAR_TURNS: f64 = -1.0;
-/// The sky's period (s; render/superDungeon/sdSky.js SD_SKY_PERIOD) and its clock.
+/// The sky's period (s; src/render/superDungeon/sdSky.js SD_SKY_PERIOD) and its clock.
 pub const SD_SKY_PERIOD: f64 = 720.0;
 pub fn sd_sky_clock(seconds: f64) -> f64 {
     ((seconds % SD_SKY_PERIOD) + SD_SKY_PERIOD) % SD_SKY_PERIOD

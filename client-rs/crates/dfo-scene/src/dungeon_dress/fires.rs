@@ -1,4 +1,4 @@
-//! dungeonFires.js: the dungeon's own fires, a pure law over the layout (its markers, blocks, water and doors) with the
+//! src/world/dungeon/dungeonFires.js: the dungeon's own fires, a pure law over the layout (its markers, blocks, water and doors) with the
 //! collider's answers handed in, so every client stands the same fires and nothing rides the wire.
 //!
 //! Candidates: every start, enter, treasure and quest marker and fixed treasure (a marker's fire on a ring 2 m out,
@@ -22,7 +22,7 @@ pub const FIRE_MARKER_RECORDS: [u32; 5] = [10, 8, 19, 11, 18];
 pub const ENEMY_MARKER_RECORDS: [u32; 2] = [15, 16];
 /// Fixed treasure's archive: its entries carry an archive, a 199 marker none.
 pub const FIXED_TREASURE_ARCHIVE: u32 = 216;
-/// hearth.js: the archive-210 records that are a fire you can cook over.
+/// src/systems/survival/hearth.js: the archive-210 records that are a fire you can cook over.
 pub const HEARTH_ARCHIVE: u32 = 210;
 pub const HEARTH_RECORDS: [u32; 3] = [0, 1, 20];
 
@@ -55,7 +55,7 @@ use dfire as D;
 
 const WATER_NONE: f64 = 10000.0;
 
-/// hearth.js isHearthFlat: one of the world's own cooking fires.
+/// src/systems/survival/hearth.js isHearthFlat: one of the world's own cooking fires.
 pub fn is_hearth_flat(archive: u32, record: u32) -> bool {
     archive == HEARTH_ARCHIVE && HEARTH_RECORDS.contains(&record)
 }
@@ -163,7 +163,7 @@ pub fn layout_fire_count(blocks: &[DressBlock], elite: bool) -> usize {
     dungeon_fire_count(blocks.iter().filter(|b| !is_border_block(&b.name)).count(), elite)
 }
 
-/// mat4.js transformPoint over a stored (f32) matrix.
+/// src/world/mat4.js transformPoint over a stored (f32) matrix.
 pub(crate) fn transform_point(m: &crate::mat::Mat4, x: f64, y: f64, z: f64) -> V3 {
     let e = |i: usize| m[i] as f64;
     [
@@ -250,7 +250,7 @@ pub struct Hit {
     pub key: String,
 }
 
-/// The collider calls the probes read (player/collider.js): `raycast_hit` reads every bucket; `raycast_dungeon` is
+/// The collider calls the probes read (src/player/collider.js): `raycast_hit` reads every bucket; `raycast_dungeon` is
 /// `raycast(.., { only: ['dungeon'] })` (inf for no hit); `penetration_at` findClearFloor's depth test.
 pub trait Collider {
     fn raycast_hit(&self, from: V3, dir: V3, far: f64) -> Option<Hit>;
@@ -443,7 +443,7 @@ pub struct DungeonFirePlan {
 }
 
 /// dungeonFirePlan: the whole law. `doors` and `existing` are fireLayoutInputs'; `anchors` the curated blocks'
-/// encounters (curatedBlocks.js curatedAnchors' `at`); `cold` a Super dungeon, which stands none.
+/// encounters (src/world/dungeon/curatedBlocks.js curatedAnchors' `at`); `cold` a Super dungeon, which stands none.
 #[allow(clippy::too_many_arguments)]
 pub fn dungeon_fire_plan(
     blocks: &[DressBlock],

@@ -1,5 +1,5 @@
 //! The professions pages' own words and laws, ported from `src/ui/professions/craftHall.js` (`firstsLine`,
-//! `firstBadge`, `owedName`) and `profPages.js` (`storesRows`, `storesSplit`, `makeWord`, `craftHead`, `inputLine`).
+//! `firstBadge`, `owedName`) and `src/ui/professions/profPages.js` (`storesRows`, `storesSplit`, `makeWord`, `craftHead`, `inputLine`).
 //! The figures they say (XP, grades, counts) come from the professions' rules through the state; these only lay them
 //! out as the JS does.
 

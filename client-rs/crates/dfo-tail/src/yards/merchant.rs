@@ -18,7 +18,7 @@ pub struct YardKind {
     pub keeper: &'static str,
     pub seed: u32,
 }
-/// `professionLaw.js` WORKBENCH_FEE.
+/// `src/net/professionLaw.js` WORKBENCH_FEE.
 pub const WORKBENCH_FEE: f64 = 50.0;
 /// `YARD_KINDS`, in the order a town stands them.
 pub const YARD_KINDS: [YardKind; 3] = [
@@ -61,7 +61,7 @@ fn kind_or_stable(k: Option<&Value>) -> &'static YardKind {
 }
 pub const YARD_QUALITY: f64 = 10.0;
 pub const YARD_PRICE_INDEX: f64 = 1000.0;
-/// `mapsFile.js` LOCATION_TYPES TownCity and TownHamlet: the towns that stand the yards.
+/// `src/formats/mapsFile.js` LOCATION_TYPES TownCity and TownHamlet: the towns that stand the yards.
 pub const YARD_TOWN_TYPES: [f64; 2] = [0.0, 1.0];
 /// `isYardTown(loc)`: `location_type` its `mapTableData.locationType`.
 pub fn is_yard_town(location_type: Option<&Value>) -> bool {
@@ -71,7 +71,7 @@ pub const STABLE_HORSES_OFFERED: f64 = 3.0;
 pub const YARD_OATS_STACK: f64 = 20.0;
 pub const YARD_OIL_STACK: f64 = 10.0;
 pub const YARD_KITS_STACK: f64 = 5.0;
-/// `itemTemplates.js` TRANSPORT_HORSE and TRANSPORT_SMALL_CART.
+/// `src/systems/item/itemTemplates.js` TRANSPORT_HORSE and TRANSPORT_SMALL_CART.
 pub const TRANSPORT_HORSE: f64 = 94.0;
 pub const TRANSPORT_SMALL_CART: f64 = 93.0;
 

@@ -1,4 +1,4 @@
-//! The chat safety host's wire half (`scenes/chatSafetyHost.js`): a spoken line's menu (`lineActions`: Report with a
+//! The chat safety host's wire half (`src/scenes/chatSafetyHost.js`): a spoken line's menu (`lineActions`: Report with a
 //! reason each, or a staff member's rows, then Block or Unblock) and where each of its presses goes, by the line's
 //! account (`sub`), never by the name it showed.
 //!
@@ -19,7 +19,7 @@ use crate::relay::RelaySession;
 use crate::ui::args::Args;
 use crate::ui::UiRoute;
 
-/// safetyLaw.js `REPORT_REASONS`, with `reportReasonLabel`'s words.
+/// src/net/safety/safetyLaw.js `REPORT_REASONS`, with `reportReasonLabel`'s words.
 pub const REPORT_REASONS: [(&str, &str); 6] = [
     ("harassment", "Harassment or bullying"),
     ("hate", "Hate or slurs"),
@@ -28,13 +28,13 @@ pub const REPORT_REASONS: [(&str, &str); 6] = [
     ("spam", "Spam or scams"),
     ("other", "Something else"),
 ];
-/// safetyLaw.js `REPORT_LINES_MAX`: the most lines one report carries.
+/// src/net/safety/safetyLaw.js `REPORT_LINES_MAX`: the most lines one report carries.
 pub const REPORT_LINES_MAX: usize = 16;
-/// safetyLaw.js `REPORT_PICK_AGE_MS`: a line heard longer ago than this (the log's clock) is not carried.
+/// src/net/safety/safetyLaw.js `REPORT_PICK_AGE_MS`: a line heard longer ago than this (the log's clock) is not carried.
 pub const REPORT_PICK_AGE_MS: f64 = 24.0 * 3600.0 * 1000.0 - 3600.0 * 1000.0;
-/// net/chat.js reportLines' `before`: the stamped lines ahead of each that go with it.
+/// src/net/chat.js reportLines' `before`: the stamped lines ahead of each that go with it.
 pub const REPORT_LINES_BEFORE: usize = 3;
-/// identityToken.js `ID_RE`: an account id, 4 to 40 of `[A-Za-z0-9_-]`.
+/// src/net/identityToken.js `ID_RE`: an account id, 4 to 40 of `[A-Za-z0-9_-]`.
 fn id_ok(s: &str) -> bool {
     (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
@@ -154,7 +154,7 @@ pub fn route(verb: &str, a: &Args, log: &ChatLog, signed_in: bool, links: &[&Rel
     }
 }
 
-/// safetyLaw.js `orderKindOf`: "mute", "ban" or "staffcut", read off an order's body (never verified here), or None.
+/// src/net/safety/safetyLaw.js `orderKindOf`: "mute", "ban" or "staffcut", read off an order's body (never verified here), or None.
 pub fn order_kind_of(order: &str) -> Option<&'static str> {
     let raw = dfo_events::gate::receipt::b64url_decode(order.split('.').nth(1)?)?;
     let o: Value = serde_json::from_str(&String::from_utf8_lossy(&raw)).ok()?;

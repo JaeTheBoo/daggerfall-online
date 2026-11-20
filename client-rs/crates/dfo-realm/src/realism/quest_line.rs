@@ -2,7 +2,7 @@
 //! proximity lines, the master armorer's shop and its custom armor shelf. Minting the shelf's items is the item crate's:
 //! the shelf answers each item's fields.
 //!
-//! CLIENT-DECIDES: the custom armor shelf is stocked on the page (`rrCustomArmorStock`, rrQuestLine.js:223) and sold
+//! CLIENT-DECIDES: the custom armor shelf is stocked on the page (`rrCustomArmorStock`, src/systems/roleplayRealism/rrQuestLine.js:223) and sold
 //! through the page's trade window; the server would hold the shelf by the player's level.
 
 use serde_json::Value;
@@ -200,7 +200,7 @@ pub fn rr_master_armorer_discovery(location: Option<&Value>, has_variant: bool) 
     has_variant.then(|| (rr_master_arm_building_key_in(location), rr_text("dharjenCustomArmor")))
 }
 
-// shortcut: private copy of systems/armorMaterials.js:ARMOR_MATERIAL (the custom ones), dedupe at merge.
+// shortcut: private copy of src/systems/armorMaterials.js:ARMOR_MATERIAL (the custom ones), dedupe at merge.
 const MITHRIL: f64 = 517.0;
 const ADAMANTIUM: f64 = 518.0;
 const EBONY: f64 = 519.0;

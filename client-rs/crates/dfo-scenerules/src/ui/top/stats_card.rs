@@ -1,5 +1,5 @@
 //! The stats card's turn (`src/ui/statsCard.js` `flipEdgeMs`): the moment the turning card is edge-on. The card's
-//! rows are the drawing thread's; `resistanceRows` waits on the saving throw's law (spellcast.js), not ported.
+//! rows are the drawing thread's; `resistanceRows` waits on the saving throw's law (src/systems/spellcast.js), not ported.
 
 use crate::js::round;
 

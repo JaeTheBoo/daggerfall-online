@@ -15,7 +15,7 @@
 
 use crate::renderer::{buffer, pipeline, shader, uniform_group, uniform_layout, PipeDesc};
 
-/// The event's colours and the horses' build (world/rocketEvent.js), written into the shaders.
+/// The event's colours and the horses' build (src/world/rocketEvent.js), written into the shaders.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RocketLook {
     pub poop: [f64; 3],
@@ -68,7 +68,7 @@ pub struct RocketPuff {
     pub fade: f32,
 }
 
-/// The frame's show (rocketHost.js `shown` plus world/rocketEvent.js rocketSky): the rise, the jets' strength (already
+/// The frame's show (src/scenes/rocketHost.js `shown` plus src/world/rocketEvent.js rocketSky): the rise, the jets' strength (already
 /// rocketJetScale's), the frenzy, the horses and the clouds, `seconds` on its own clock, `light` the flats' level
 /// ([`rocket_light`]).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -83,7 +83,7 @@ pub struct RocketShow {
 }
 
 /// The sprites' and horses' light from the frame's ambient and sun scale: the ambient's mean plus 0.6 of the sun,
-/// never under 0.35 (rocketPass.js `lum`).
+/// never under 0.35 (src/render/rocketPass.js `lum`).
 pub fn rocket_light(ambient: [f32; 3], sun: f32) -> f32 {
     ((ambient[0] + ambient[1] + ambient[2]) / 3.0 + 0.6 * sun).max(0.35)
 }
@@ -116,7 +116,7 @@ pub fn mound_mesh(rings: usize, segs: usize) -> Vec<f32> {
 }
 
 /// The mounds' instances (x, ground, z, r | h, seed, pulse, 0) and their jets' chunks (x, ground, z, jet height |
-/// chunk + seed, flight, pulse, height), `chunks` a mound (rocketPass.js setMounds).
+/// chunk + seed, flight, pulse, height), `chunks` a mound (src/render/rocketPass.js setMounds).
 pub fn mound_instances(mounds: &[RocketMound], chunks: u32) -> (Vec<f32>, Vec<f32>) {
     let mut m = Vec::with_capacity(mounds.len() * 8);
     let mut j = Vec::with_capacity(mounds.len() * chunks as usize * 8);
@@ -137,7 +137,7 @@ fn v3(c: [f64; 3]) -> String {
     format!("vec3<f32>({:.4}, {:.4}, {:.4})", c[0], c[1], c[2])
 }
 
-/// The shaders with the look written in, as rocketPass.js writes rocketEvent.js's tables into its GLSL.
+/// The shaders with the look written in, as src/render/rocketPass.js writes src/world/rocketEvent.js's tables into its GLSL.
 fn written(src: &str, look: &RocketLook) -> String {
     let mut s = src.to_string();
     // Longest names first: ROCKET_POOP is a prefix of ROCKET_POOP_DARK.
@@ -455,7 +455,7 @@ mod tests {
         }
     }
 
-    // Pins from a Node run of render/rocketPass.js moundMesh (scratchpad starfall_pins.mjs).
+    // Pins from a Node run of src/render/rocketPass.js moundMesh (scratchpad starfall_pins.mjs).
     #[test]
     fn the_mound_and_its_instances_match_the_js() {
         let m = mound_mesh(7, 16);

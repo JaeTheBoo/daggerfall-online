@@ -1,5 +1,5 @@
-//! bodyLoot.js: a body's takes as a digest, the body frames' projections and the owner's verdict ledger.
-//! shareableRecord and readRecord (the item law, loot.js validLootList and peerWord.js) are not here: a reader's
+//! src/net/bodyLoot.js: a body's takes as a digest, the body frames' projections and the owner's verdict ledger.
+//! shareableRecord and readRecord (the item law, loot.js validLootList and src/systems/peerWord.js) are not here: a reader's
 //! records come in as `ItemSlot`s.
 
 use serde_json::{json, Map, Value};
@@ -7,41 +7,41 @@ use serde_json::{json, Map, Value};
 use super::util::{js_json, js_num_str};
 use crate::js::{is_integer, is_safe_integer};
 
-/// bodyLoot.js `GRANT_FRAME_MAX`: the largest frame a grant rides.
+/// src/net/bodyLoot.js `GRANT_FRAME_MAX`: the largest frame a grant rides.
 pub const GRANT_FRAME_MAX: usize = 12 * 1024;
-/// bodyLoot.js `RECORD_BYTES_MAX`: the largest record a place offers.
+/// src/net/bodyLoot.js `RECORD_BYTES_MAX`: the largest record a place offers.
 pub const RECORD_BYTES_MAX: usize = GRANT_FRAME_MAX - 1024;
-/// bodyLoot.js `BODY_PEEK_REACH`.
+/// src/net/bodyLoot.js `BODY_PEEK_REACH`.
 pub const BODY_PEEK_REACH: f64 = 12.0;
-/// bodyLoot.js `PEEK_RETRY_MS`.
+/// src/net/bodyLoot.js `PEEK_RETRY_MS`.
 pub const PEEK_RETRY_MS: f64 = 1500.0;
-/// bodyLoot.js `PEEK_PLACES_MAX`: the most places a peek asks.
+/// src/net/bodyLoot.js `PEEK_PLACES_MAX`: the most places a peek asks.
 pub const PEEK_PLACES_MAX: usize = 64;
-/// bodyLoot.js `BODY_ASKS_PER_S`.
+/// src/net/bodyLoot.js `BODY_ASKS_PER_S`.
 pub const BODY_ASKS_PER_S: f64 = 4.0;
-/// bodyLoot.js `VERDICT_KEEP_MS`: how long a verdict is kept.
+/// src/net/bodyLoot.js `VERDICT_KEEP_MS`: how long a verdict is kept.
 pub const VERDICT_KEEP_MS: f64 = 600_000.0;
-/// bodyLoot.js `VERDICTS_MAX`: the most verdicts kept.
+/// src/net/bodyLoot.js `VERDICTS_MAX`: the most verdicts kept.
 pub const VERDICTS_MAX: usize = 256;
-/// bodyLoot.js `TAKES_PER_S`.
+/// src/net/bodyLoot.js `TAKES_PER_S`.
 pub const TAKES_PER_S: f64 = 3.0;
-/// bodyLoot.js `TAKE_WINDOW_MS`.
+/// src/net/bodyLoot.js `TAKE_WINDOW_MS`.
 pub const TAKE_WINDOW_MS: f64 = 3000.0;
-/// bodyLoot.js `GRANT_BACK_MS`.
+/// src/net/bodyLoot.js `GRANT_BACK_MS`.
 pub const GRANT_BACK_MS: f64 = 2.0 * TAKE_WINDOW_MS;
-/// roomLoot.js `ROOM_BASE_MAX`: the most places a body has.
+/// src/systems/roomLoot.js `ROOM_BASE_MAX`: the most places a body has.
 pub const ROOM_BASE_MAX: usize = 255;
-/// roomLoot.js `ROOM_CLAIMS_MAX`: the most claims a frame carries.
+/// src/systems/roomLoot.js `ROOM_CLAIMS_MAX`: the most claims a frame carries.
 pub const ROOM_CLAIMS_MAX: usize = 32;
 /// loot.js `LOOT_STACK_MAX`.
 pub const LOOT_STACK_MAX: f64 = 65535.0;
-/// wire.js `FOE_SEQ_MAX`.
+/// src/net/wire.js `FOE_SEQ_MAX`.
 pub const FOE_SEQ_MAX: f64 = 1e9;
-/// bodyLoot.js `DIGEST_HEX_MAX`.
+/// src/net/bodyLoot.js `DIGEST_HEX_MAX`.
 pub const DIGEST_HEX_MAX: usize = ROOM_BASE_MAX.div_ceil(4);
-/// bodyLoot.js `GENERATION_SPACE`.
+/// src/net/bodyLoot.js `GENERATION_SPACE`.
 pub const GENERATION_SPACE: f64 = 1_073_741_824.0;
-/// bodyLoot.js `BODY_KEYS`: the keys of the frames this file speaks.
+/// src/net/bodyLoot.js `BODY_KEYS`: the keys of the frames this file speaks.
 pub const BODY_KEYS: [&str; 5] = ["bw", "bp", "br", "bq", "bv"];
 
 /// The places gone, bit p place p (the JS BigInt; 256 bits hold any 64-hex digest).
@@ -74,7 +74,7 @@ pub fn bits_hex(x: &Bits) -> String {
     }
 }
 
-/// bodyLoot.js `hexOfPlaces`: a set of places gone as lowercase hex (whole numbers under ROOM_BASE_MAX; others dropped).
+/// src/net/bodyLoot.js `hexOfPlaces`: a set of places gone as lowercase hex (whole numbers under ROOM_BASE_MAX; others dropped).
 pub fn hex_of_places(places: &[f64]) -> String {
     let mut x: Bits = [0; 4];
     for &p in places {
@@ -86,7 +86,7 @@ pub fn hex_of_places(places: &[f64]) -> String {
     bits_hex(&x)
 }
 
-/// A body's takes as a reader holds them (bodyLoot.js `Digest`).
+/// A body's takes as a reader holds them (src/net/bodyLoot.js `Digest`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Digest {
     /// The body's generation.
@@ -107,7 +107,7 @@ impl Digest {
     }
 }
 
-/// bodyLoot.js `placeGone`: whether place `p` is gone.
+/// src/net/bodyLoot.js `placeGone`: whether place `p` is gone.
 pub fn place_gone(d: &Digest, p: f64) -> bool {
     // a shift past the set (or a negative one, a left shift) reads a clear bit
     if !is_integer(p) || !(0.0..256.0).contains(&p) {
@@ -117,7 +117,7 @@ pub fn place_gone(d: &Digest, p: f64) -> bool {
     (d.x[p / 64] >> (p % 64)) & 1 == 1
 }
 
-/// bodyLoot.js `digestWord`: the owner's word of a body's takes - `{ g, l, x, c? }`.
+/// src/net/bodyLoot.js `digestWord`: the owner's word of a body's takes - `{ g, l, x, c? }`.
 pub fn digest_word(generation: f64, length: f64, taken: &[f64], counts: &[(f64, f64)]) -> Value {
     let mut c: Vec<(f64, f64)> = counts.iter().copied().filter(|(p, _)| !taken.contains(p)).collect();
     // a stable insertion sort: `a[0] - b[0]`, NaN as equal, never a panic
@@ -138,7 +138,7 @@ pub fn digest_word(generation: f64, length: f64, taken: &[f64], counts: &[(f64, 
     Value::Object(m)
 }
 
-/// bodyLoot.js `digestEntry`: a digest word as the foes frame's entry, `[i, g, l, x, c?]`.
+/// src/net/bodyLoot.js `digestEntry`: a digest word as the foes frame's entry, `[i, g, l, x, c?]`.
 pub fn digest_entry(i: f64, d: &Value) -> Value {
     let mut e = vec![json!(i), d["g"].clone(), d["l"].clone(), d["x"].clone()];
     if let Some(c) = d.get("c").filter(|c| !c.is_null()) {
@@ -147,7 +147,7 @@ pub fn digest_entry(i: f64, d: &Value) -> Value {
     Value::Array(e)
 }
 
-/// bodyLoot.js `digestKey`: a digest word's text, for the foes frame's dedupe key.
+/// src/net/bodyLoot.js `digestKey`: a digest word's text, for the foes frame's dedupe key.
 pub fn digest_key(d: &Value) -> String {
     let n = |v: &Value| v.as_f64().map_or_else(|| v.as_str().unwrap_or("").to_string(), js_num_str);
     let mut s = format!("{}.{}.{}", n(&d["g"]), n(&d["l"]), n(&d["x"]));
@@ -159,7 +159,7 @@ pub fn digest_key(d: &Value) -> String {
     s
 }
 
-/// bodyLoot.js `validDigest`: a digest word off the wire, projected, or None - never half landed.
+/// src/net/bodyLoot.js `validDigest`: a digest word off the wire, projected, or None - never half landed.
 pub fn valid_digest(w: &Value) -> Option<Digest> {
     let m = w.as_object()?;
     let g = m.get("g").and_then(Value::as_f64).filter(|g| is_safe_integer(*g) && *g >= 0.0)?;
@@ -190,7 +190,7 @@ pub fn valid_digest(w: &Value) -> Option<Digest> {
     Some(Digest { g, l, x: bits, c: counts })
 }
 
-/// bodyLoot.js `validDigestEntry`: one entry of the foes frame's `bw`, `[i, g, l, x, c?]`, as `(i, digest)`.
+/// src/net/bodyLoot.js `validDigestEntry`: one entry of the foes frame's `bw`, `[i, g, l, x, c?]`, as `(i, digest)`.
 pub fn valid_digest_entry(e: &Value) -> Option<(f64, Digest)> {
     let a = e.as_array().filter(|a| a.len() == 4 || a.len() == 5)?;
     let i = int_of(a.first()).filter(|i| (0.0..=FOE_SEQ_MAX).contains(i))?;
@@ -204,7 +204,7 @@ pub fn valid_digest_entry(e: &Value) -> Option<(f64, Digest)> {
     Some((i, valid_digest(&Value::Object(w))?))
 }
 
-/// bodyLoot.js `mergeDigest`: the monotone merge into what a reader holds of this generation; whether it changed.
+/// src/net/bodyLoot.js `mergeDigest`: the monotone merge into what a reader holds of this generation; whether it changed.
 pub fn merge_digest(into: &mut Digest, d: &Digest) -> bool {
     let mut changed = false;
     if d.l > into.l {
@@ -234,7 +234,7 @@ pub fn merge_digest(into: &mut Digest, d: &Digest) -> bool {
     changed
 }
 
-/// What a reader holds of one place (bodyLoot.js's item slot: undefined, BAD, HIDDEN or a piece).
+/// What a reader holds of one place (src/net/bodyLoot.js's item slot: undefined, BAD, HIDDEN or a piece).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ItemSlot {
     /// No record yet.
@@ -251,7 +251,7 @@ fn slot(items: &[ItemSlot], p: usize) -> ItemSlot {
     items.get(p).copied().unwrap_or(ItemSlot::Missing)
 }
 
-/// bodyLoot.js `bodyStateOf`: 'legacy', 'unreadable', 'unborn' or 'born'.
+/// src/net/bodyLoot.js `bodyStateOf`: 'legacy', 'unreadable', 'unborn' or 'born'.
 pub fn body_state_of(digest: Option<&Digest>, items: &[ItemSlot]) -> &'static str {
     let Some(d) = digest else { return "legacy" };
     let mut missing = false;
@@ -272,12 +272,12 @@ pub fn body_state_of(digest: Option<&Digest>, items: &[ItemSlot]) -> &'static st
     }
 }
 
-/// bodyLoot.js `placesLacking`: the places a reader still lacks a record for, at most `max`, in order.
+/// src/net/bodyLoot.js `placesLacking`: the places a reader still lacks a record for, at most `max`, in order.
 pub fn places_lacking(d: &Digest, items: &[ItemSlot], max: usize) -> Vec<usize> {
     (0..d.l as usize).filter(|&p| !place_gone(d, p as f64) && slot(items, p) == ItemSlot::Missing).take(max).collect()
 }
 
-/// bodyLoot.js `validPeek`: a peek's places, each once, at most PEEK_PLACES_MAX; None when `bp` is no list.
+/// src/net/bodyLoot.js `validPeek`: a peek's places, each once, at most PEEK_PLACES_MAX; None when `bp` is no list.
 pub fn valid_peek(bp: &Value) -> Option<Vec<usize>> {
     let a = bp.as_array()?;
     let mut out: Vec<usize> = Vec::new();
@@ -291,14 +291,14 @@ pub fn valid_peek(bp: &Value) -> Option<Vec<usize>> {
     Some(out)
 }
 
-/// roomLoot.js `validRoomId`: a claim's id.
+/// src/systems/roomLoot.js `validRoomId`: a claim's id.
 pub fn valid_room_id(v: Option<&Value>) -> bool {
     v.and_then(Value::as_str).is_some_and(|s| {
         (3..=80).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.:-".contains(&b))
     })
 }
 
-/// A claim off the wire (bodyLoot.js `validClaims`'s entry).
+/// A claim off the wire (src/net/bodyLoot.js `validClaims`'s entry).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Claim {
     /// The claim's id, naming its claimer.
@@ -309,7 +309,7 @@ pub struct Claim {
     pub n: f64,
 }
 
-/// bodyLoot.js `validClaims`: the claims of a frame sent by `from`, each id once; None when `bq` is no list.
+/// src/net/bodyLoot.js `validClaims`: the claims of a frame sent by `from`, each id once; None when `bq` is no list.
 pub fn valid_claims(bq: &Value, from: &str) -> Option<Vec<Claim>> {
     let a = bq.as_array()?;
     let mut out: Vec<Claim> = Vec::new();
@@ -318,7 +318,7 @@ pub fn valid_claims(bq: &Value, from: &str) -> Option<Vec<Claim>> {
             continue;
         }
         let id = c["id"].as_str().unwrap_or("");
-        // roomLoot.js claimOf: the id names its claimer
+        // src/systems/roomLoot.js claimOf: the id names its claimer
         if !id.starts_with(&format!("{from}:")) {
             continue;
         }
@@ -335,7 +335,7 @@ pub fn valid_claims(bq: &Value, from: &str) -> Option<Vec<Claim>> {
     Some(out)
 }
 
-/// bodyLoot.js `validVerdicts`: `(id, granted, withdrawn)`; None when `bv` is no list.
+/// src/net/bodyLoot.js `validVerdicts`: `(id, granted, withdrawn)`; None when `bv` is no list.
 pub fn valid_verdicts(bv: &Value) -> Option<Vec<(String, f64, bool)>> {
     let a = bv.as_array()?;
     let mut out = Vec::new();
@@ -350,7 +350,7 @@ pub fn valid_verdicts(bv: &Value) -> Option<Vec<(String, f64, bool)>> {
     Some(out)
 }
 
-/// bodyLoot.js `validRecords`: a peek answer's `[place, record]` pairs; None when `br` is no list.
+/// src/net/bodyLoot.js `validRecords`: a peek answer's `[place, record]` pairs; None when `br` is no list.
 pub fn valid_records(br: &Value) -> Option<Vec<(usize, Value)>> {
     let a = br.as_array()?;
     let out = a
@@ -365,7 +365,7 @@ pub fn valid_records(br: &Value) -> Option<Vec<(usize, Value)>> {
     Some(out)
 }
 
-/// bodyLoot.js `pageOfRecords`: as many of the asked places' records as fit one frame of `room`, in the asked order.
+/// src/net/bodyLoot.js `pageOfRecords`: as many of the asked places' records as fit one frame of `room`, in the asked order.
 pub fn page_of_records(places: &[usize], records: &[Value], room: usize) -> Vec<(usize, Value)> {
     let mut out: Vec<(usize, Value)> = Vec::new();
     let mut bytes = 2;
@@ -381,7 +381,7 @@ pub fn page_of_records(places: &[usize], records: &[Value], room: usize) -> Vec<
     out
 }
 
-/// One verdict the owner judged (bodyLoot.js `makeVerdictLedger`'s entry).
+/// One verdict the owner judged (src/net/bodyLoot.js `makeVerdictLedger`'s entry).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Verdict {
     /// The claimer.
@@ -402,7 +402,7 @@ pub struct Verdict {
     pub flight_at: f64,
 }
 
-/// bodyLoot.js `makeVerdictLedger`: a claim id to what the owner judged, kept `keep_ms`, at most `max`.
+/// src/net/bodyLoot.js `makeVerdictLedger`: a claim id to what the owner judged, kept `keep_ms`, at most `max`.
 #[derive(Clone, Debug)]
 pub struct VerdictLedger {
     keep_ms: f64,

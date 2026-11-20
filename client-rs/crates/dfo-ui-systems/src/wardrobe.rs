@@ -1,5 +1,5 @@
-//! The Wardrobe (`src/ui/wardrobe/wardrobeWindow.js`, opened by `wardrobeDoor.js`, its figure by
-//! `wardrobePreview.js`): the worn pieces that can take a look, the one picked with its own look and every collected
+//! The Wardrobe (`src/ui/wardrobe/wardrobeWindow.js`, opened by `src/ui/wardrobe/wardrobeDoor.js`, its figure by
+//! `src/ui/wardrobe/wardrobePreview.js`): the worn pieces that can take a look, the one picked with its own look and every collected
 //! look of its kind, each with its fee and a Wear press; a look's name tries it on in the preview first.
 //!
 //! Drawn with the [`page`](dfo_ui::page) kit: the pieces are the rail, the picked piece's looks the rows, the purse the
@@ -59,21 +59,21 @@ pub fn wardrobe_refusal(why: &str) -> &'static str {
     }
 }
 
-/// wardrobeCounter.js WARDROBE_ROW: the shop popup's row that opens the Wardrobe.
+/// src/scenes/wardrobeCounter.js WARDROBE_ROW: the shop popup's row that opens the Wardrobe.
 pub const WARDROBE_ROW: &str = "Wardrobe";
 
-/// shopStock.js isShop: the nine shop kinds (BUILDING_TYPES: Alchemist, Armorer, Bookseller, ClothingStore,
+/// src/systems/shopStock.js isShop: the nine shop kinds (BUILDING_TYPES: Alchemist, Armorer, Bookseller, ClothingStore,
 /// FurnitureStore, GemStore, GeneralStore, PawnShop, WeaponSmith).
 pub fn is_shop(building_type: i64) -> bool {
     matches!(building_type, 0 | 2 | 5 | 6 | 7 | 8 | 9 | 12 | 13)
 }
 
-/// appearances.js isWardrobeShop: a Clothing Store, an Armorer or a Weaponsmith.
+/// src/systems/appearances.js isWardrobeShop: a Clothing Store, an Armorer or a Weaponsmith.
 pub fn is_wardrobe_shop(building_type: i64) -> bool {
     matches!(building_type, 6 | 2 | 13)
 }
 
-/// shopRows.js `of`: the extra rows a shop popup carries in a building of `building_type` (dfo-intent's `Shop.portal`
+/// src/scenes/shopRows.js `of`: the extra rows a shop popup carries in a building of `building_type` (dfo-intent's `Shop.portal`
 /// and `Shop.wardrobe`): the Portal Stone's at every shop (`portal_row` its label, priced by the server), the
 /// Wardrobe's at the three. Elsewhere, neither.
 pub fn shop_rows(building_type: i64, portal_row: &str) -> (Option<String>, Option<String>) {

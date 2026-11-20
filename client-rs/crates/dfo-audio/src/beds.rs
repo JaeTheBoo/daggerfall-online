@@ -1,6 +1,6 @@
 //! The soundscape's beds, made in code: the sea's, the shore's and the marsh's (`src/systems/soundscape/soundBeds.js`),
 //! the wind's (`src/systems/wind/windAudio.js`, with its gain law and its loop's driver), the town's murmur and tavern
-//! (`soundscape/townBeds.js`), and the store that makes each once (`soundscape/soundJobs.js`).
+//! (`src/systems/soundscape/townBeds.js`), and the store that makes each once (`src/systems/soundscape/soundJobs.js`).
 
 // The checks below keep the JS's NaN-false comparisons and its index loops, so the draws line up.
 #![allow(clippy::type_complexity)]
@@ -26,7 +26,7 @@ pub struct BedSpec {
 
 use Section::{Bandpass as B, Highpass as H, Lowpass as L};
 
-/// soundBeds.js SOUND_BEDS, by key.
+/// src/systems/soundscape/soundBeds.js SOUND_BEDS, by key.
 pub const SOUND_BEDS: [(&str, BedSpec); 6] = [
     (
         "sea:swell",
@@ -99,7 +99,7 @@ pub fn bed_spec(key: &str) -> Option<&'static BedSpec> {
     SOUND_BEDS.iter().find(|(k, _)| *k == key).map(|(_, s)| s)
 }
 
-/// soundBeds.js bedSamples: each layer's chain run over the noise twice (the second pass kept, so the loop's seam is
+/// src/systems/soundscape/soundBeds.js bedSamples: each layer's chain run over the noise twice (the second pass kept, so the loop's seam is
 /// any sample into the next), summed, levelled.
 pub fn bed_samples(spec: &BedSpec, sample_rate: f64) -> Vec<f32> {
     let n = (js_round(sample_rate * spec.seconds) as usize).max(1);
@@ -140,7 +140,7 @@ fn finish_rms(sum: &[f64], rms: f64) -> Vec<f32> {
     sum.iter().map(|v| (v * k) as f32).collect()
 }
 
-// ---- the wind (windAudio.js) ----
+// ---- the wind (src/systems/wind/windAudio.js) ----
 
 pub const WIND_GAIN_MAX: f64 = 0.18;
 pub const WIND_SLEW_PER_S: f64 = 0.06;
@@ -156,18 +156,18 @@ fn smooth(a: f64, b: f64, x: f64) -> f64 {
     u * u * (3.0 - 2.0 * u)
 }
 
-/// windAudio.js windGain: nothing in a calm, the ceiling in a gale, the gust worth a fifth on top.
+/// src/systems/wind/windAudio.js windGain: nothing in a calm, the ceiling in a gale, the gust worth a fifth on top.
 pub fn wind_gain(strength01: f64, gust: f64) -> f64 {
     let g = gust.clamp(0.0, 1.0);
     WIND_GAIN_MAX.min(WIND_GAIN_MAX * smooth(0.12, 0.85, strength01) * (0.8 + 0.2 * g))
 }
 
-/// windAudio.js windPitchFor.
+/// src/systems/wind/windAudio.js windPitchFor.
 pub fn wind_pitch_for(strength01: f64) -> f64 {
     0.92 + 0.16 * strength01.clamp(0.0, 1.0)
 }
 
-/// windAudio.js windBedSamples: noise through a band-pass at 500 Hz (Q 0.6) and a low-pass at 1.8 kHz, twice, the
+/// src/systems/wind/windAudio.js windBedSamples: noise through a band-pass at 500 Hz (Q 0.6) and a low-pass at 1.8 kHz, twice, the
 /// second pass kept, levelled to WIND_BED_RMS.
 pub fn wind_bed_samples(sample_rate: f64, seconds: f64, seed: u32, rms: f64) -> Vec<f32> {
     let n = (js_round(sample_rate * seconds) as usize).max(1);
@@ -209,7 +209,7 @@ pub enum WindCue {
     Stop,
 }
 
-/// windAudio.js createWindAudio: one loop for the whole blow, its gain slewed toward the wind's.
+/// src/systems/wind/windAudio.js createWindAudio: one loop for the whole blow, its gain slewed toward the wind's.
 #[derive(Default)]
 pub struct WindAudio {
     pub gain: f64,
@@ -243,18 +243,18 @@ impl WindAudio {
     }
 }
 
-// ---- the town (townBeds.js) ----
+// ---- the town (src/systems/soundscape/townBeds.js) ----
 
 pub const TOWN_SEED: u32 = 0x70a1e;
 pub const TOWN_BED_RATE: f64 = ARENA_SOUND_RATE;
 
-/// townBeds.js murmurSamples: the crowd's bed on the town's seed, darkened at 2.4 kHz round the loop.
+/// src/systems/soundscape/townBeds.js murmurSamples: the crowd's bed on the town's seed, darkened at 2.4 kHz round the loop.
 pub fn murmur_samples(voices: &[&[f32]]) -> Vec<f32> {
     let mut x = synth_bed(voices, ARENA_SOUND_RATE, SND_RATE, TOWN_SEED);
     lowpass_loop(&mut x, ARENA_SOUND_RATE, 2400.0);
     x
 }
-/// townBeds.js tavernSamples: the next seed's bed, darker, levelled to 0.06.
+/// src/systems/soundscape/townBeds.js tavernSamples: the next seed's bed, darker, levelled to 0.06.
 pub fn tavern_samples(voices: &[&[f32]]) -> Vec<f32> {
     let mut x = synth_bed(voices, ARENA_SOUND_RATE, SND_RATE, TOWN_SEED + 1);
     lowpass_loop(&mut x, ARENA_SOUND_RATE, 1100.0);
@@ -262,7 +262,7 @@ pub fn tavern_samples(voices: &[&[f32]]) -> Vec<f32> {
     x
 }
 
-// ---- the store (soundJobs.js) ----
+// ---- the store (src/systems/soundscape/soundJobs.js) ----
 
 /// A job: a bed of SOUND_BEDS, or a town's bed out of the people's samples.
 pub enum Job<'a> {
@@ -271,7 +271,7 @@ pub enum Job<'a> {
     Tavern(&'a [&'a [f32]]),
 }
 
-/// soundJobs.js runJob.
+/// src/systems/soundscape/soundJobs.js runJob.
 pub fn run_job(job: &Job) -> Option<Vec<f32>> {
     match job {
         Job::Bed(k) => bed_spec(k).map(|s| bed_samples(s, s.rate)),
@@ -281,7 +281,7 @@ pub fn run_job(job: &Job) -> Option<Vec<f32>> {
     }
 }
 
-/// soundJobs.js ensureMade's law: each key made once and handed to the engine once.
+/// src/systems/soundscape/soundJobs.js ensureMade's law: each key made once and handed to the engine once.
 /// shortcut: made on the caller's thread (the JS posts to a worker); move `run_job` to a thread if a frame hitches.
 #[derive(Default)]
 pub struct MadeStore {
@@ -312,7 +312,7 @@ impl MadeStore {
         self.on.insert(key.to_string());
         true
     }
-    /// soundJobs.js ensureBed.
+    /// src/systems/soundscape/soundJobs.js ensureBed.
     pub fn ensure_bed(&mut self, key: &str, register: &mut dyn FnMut(&str, &[f32], f64) -> bool) -> bool {
         match bed_spec(key) {
             Some(s) => self.ensure(key, Some(Job::Bed(key)), s.rate, register),

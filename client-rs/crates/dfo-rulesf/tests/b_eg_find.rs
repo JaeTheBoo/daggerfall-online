@@ -1,4 +1,4 @@
-//! egFind.js's find and weirKey.js's faces against the JS: conformance/fixtures/rulesf/b_eg_find.json.
+//! src/systems/eliteGates/egFind.js's find and src/systems/eliteGates/weirKey.js's faces against the JS: conformance/fixtures/rulesf/b_eg_find.json.
 
 mod common;
 

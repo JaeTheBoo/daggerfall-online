@@ -18,11 +18,11 @@ pub enum Door {
         /// `waitedPost`'s wait, or None for `sessionPost`.
         wait_ms: Option<u64>,
     },
-    /// `realmSaves.js` realmAsk (not ported).
+    /// `src/systems/realmSaves.js` realmAsk (not ported).
     Realm,
-    /// `cloudSaves.js` ask (not ported).
+    /// `src/systems/cloudSaves.js` ask (not ported).
     Cloud,
-    /// `poiService.js` put (not ported).
+    /// `src/poi/poiService.js` put (not ported).
     PoiPut,
     /// A plain fetch with no headers (a guild logo's picture).
     Plain,

@@ -11,7 +11,7 @@ pub const VEIN_CRACK_SHADE: f64 = 0.3;
 pub const VEIN_CRACK_ORDER_OWN: f64 = 0.35;
 pub const VEIN_CRACK_ORDER_HEART: f64 = 0.75;
 
-/// veinCrack.js setBatchCrack: the batch's `crack` field at `share` worked (0 or less: whole, None).
+/// src/systems/veinCrack.js setBatchCrack: the batch's `crack` field at `share` worked (0 or less: whole, None).
 pub fn batch_crack(share: f64, seed: f64) -> Option<[f64; 2]> {
     if !(share > 0.0) {
         return None;
@@ -19,7 +19,7 @@ pub fn batch_crack(share: f64, seed: f64) -> Option<[f64; 2]> {
     Some([share.min(1.0), if seed.is_finite() { seed - seed.floor() } else { 0.0 }])
 }
 
-/// veinCrack.js crackSeedOf: a node's pattern off its key (FNV-1a over its UTF-16 units), 0..1.
+/// src/systems/veinCrack.js crackSeedOf: a node's pattern off its key (FNV-1a over its UTF-16 units), 0..1.
 pub fn crack_seed_of(key: &str) -> f64 {
     let mut h: u32 = 2166136261;
     for u in key.encode_utf16() {
@@ -29,7 +29,7 @@ pub fn crack_seed_of(key: &str) -> f64 {
     h as f64 / 4294967296.0
 }
 
-/// veinCrack.js FLAT_CRACK_GLSL in WGSL: `vein_crack_shade(uv, size, crack)` is what the texel at `uv` of a picture
+/// src/systems/veinCrack.js FLAT_CRACK_GLSL in WGSL: `vein_crack_shade(uv, size, crack)` is what the texel at `uv` of a picture
 /// `size` texels keeps of its colour (1 whole, VEIN_CRACK_SHADE on an open seam); `crack` is the batch's field.
 pub const FLAT_CRACK_WGSL: &str = r#"
 fn crack_hash(c: vec2<f32>, seed: f32) -> f32 { return fract(sin(dot(c, vec2<f32>(127.1, 311.7)) + seed * 61.7) * 43758.5453); }

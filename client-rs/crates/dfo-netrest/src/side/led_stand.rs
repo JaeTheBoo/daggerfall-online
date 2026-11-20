@@ -2,7 +2,7 @@
 
 use crate::js::jsmath::hypot2;
 
-/// ledStandLaw.js `LED_STAND_M`: the farthest a foe is stood from the body that asks for it, in metres.
+/// src/net/ledStandLaw.js `LED_STAND_M`: the farthest a foe is stood from the body that asks for it, in metres.
 pub const LED_STAND_M: f64 = 250.0;
 
 /// What `ledStandOff` answers: the ground offset, the rise, and whether past the reach.
@@ -16,7 +16,7 @@ pub struct StandOff {
     pub far: bool,
 }
 
-/// ledStandLaw.js `ledStandOff`: how far the asked spot `p` stands off the asker's `body`, both in the room's frame.
+/// src/net/ledStandLaw.js `ledStandOff`: how far the asked spot `p` stands off the asker's `body`, both in the room's frame.
 pub fn led_stand_off(body: [f64; 3], p: [f64; 3]) -> StandOff {
     let up = p[1] - body[1];
     let off = hypot2(p[0] - body[0], p[2] - body[2]);

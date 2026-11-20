@@ -1,13 +1,13 @@
-//! cardRegulars.js: the tavern's regulars seated at the card table - each one's look minted from the seed that names
+//! src/world/card/cardRegulars.js: the tavern's regulars seated at the card table - each one's look minted from the seed that names
 //! them (their region's people, a face, a tavern-goer's clothes from Daggerfall's templates), and the chair each sits
 //! in this frame. What a regular says (regularBark) is player text and stays the rule thread's.
 
 use super::tables::Seat;
 use crate::makers::paint::rng;
 
-/// nameHelper.js BANK_TYPES: the name banks a regular is named from.
+/// src/characters/nameHelper.js BANK_TYPES: the name banks a regular is named from.
 pub const BANK_IMPERIAL: u32 = 7;
-/// paperdoll.js EQUIP_SLOTS: the slots a regular's clothes go in.
+/// src/characters/paperdoll/paperdoll.js EQUIP_SLOTS: the slots a regular's clothes go in.
 pub const SLOT_CHEST_CLOTHES: i32 = 17;
 pub const SLOT_LEGS_CLOTHES: i32 = 24;
 pub const SLOT_FEET: i32 = 26;
@@ -25,7 +25,7 @@ pub const REGULAR_FACES: u32 = 10;
 /// How long a regular's line stands over their head (ms), and how high over their feet, seated.
 pub const BARK_MS: f64 = 2600.0;
 pub const REGULAR_HEAD_M: f64 = 1.35;
-/// seatPose.js / wire.js: the wire's step for a table's top above the feet, and its largest byte.
+/// src/player/seatPose.js / src/net/wire.js: the wire's step for a table's top above the feet, and its largest byte.
 pub const SEAT_TOP_STEP: f64 = 0.05;
 pub const POSE_SEAT_TOP_MAX: f64 = 40.0;
 
@@ -53,7 +53,7 @@ fn race_of_bank(bank: u32) -> Option<&'static str> {
 }
 
 /// regularLook: the look minted from `seed`, the name `bank` and `gender` (0 male, 1 female). `native` is the place's
-/// own people (provinceFolk.js nativeHere), read only for the Imperial bank.
+/// own people (src/characters/provinceFolk.js nativeHere), read only for the Imperial bank.
 pub fn regular_look(seed: u32, bank: u32, gender: u32, native: Option<&str>) -> Look {
     let mut r = rng(seed ^ 0x6c6f6f6b);
     let female = gender == 1;

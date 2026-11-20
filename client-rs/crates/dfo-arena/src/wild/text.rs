@@ -1,6 +1,6 @@
 //! The wild zone's player text in English: `WILD_TEXT` (`src/systems/wild/wildZone.js`), `ETHER_WILD_TEXT` and the
 //! sea's ring words (`src/systems/wild/etherWild.js`), `ZONE_SAFE_TEXT` (`src/systems/wild/zoneSafe.js`) and the zone
-//! words a kind of zone registers (`wildZone.js` `zoneWord`, `zoneName`, `zoneRingName`).
+//! words a kind of zone registers (`src/systems/wild/wildZone.js` `zoneWord`, `zoneName`, `zoneRingName`).
 //!
 //! The JS reads each line through the text manager, so a translation may replace it; this port holds the English.
 
@@ -9,9 +9,9 @@ use super::zone::{wild_ring_bonus, wild_ring_loot, wild_ring_name, WILD_KIND, WI
 
 /// The sea's word (`src/world/ethericSea.js` `ETHER_WORD`).
 pub const ETHER_WORD: &str = "Eltheric";
-/// The sea's name in a sentence (`ethericSea.js` `ETHER_SEA_NAME`).
+/// The sea's name in a sentence (`src/world/ethericSea.js` `ETHER_SEA_NAME`).
 pub const ETHER_SEA_NAME: &str = "the Eltheric Ocean";
-/// The sea's kind of zone (`etherWild.js` `ETHER_KIND`).
+/// The sea's kind of zone (`src/systems/wild/etherWild.js` `ETHER_KIND`).
 pub const ETHER_KIND: &str = "ether";
 
 const GEAR: &str = "gear";
@@ -317,7 +317,7 @@ pub fn grace_on(s: f64) -> String {
 pub fn grace_off() -> String {
     "Your safe passage has ended. Other players can attack you.".into()
 }
-/// `WILD_TEXT.storeLocked` (`wildStoreLock.js` `storeLockedText`).
+/// `WILD_TEXT.storeLocked` (`src/systems/wild/wildStoreLock.js` `storeLockedText`).
 pub fn store_locked(s: f64) -> String {
     format!(
         "You cannot store anything for {} after fighting another player.",
@@ -341,13 +341,13 @@ pub fn ring_cross(r: f64, deeper: bool) -> String {
 
 const BAND_NAMES: [&str; 4] = ["The Shallows", "The Reaches", "The Deep Aether", "The Abyss"];
 
-/// `etherWild.js` `etherRingName`.
+/// `src/systems/wild/etherWild.js` `etherRingName`.
 pub fn ether_ring_name(ring: f64) -> String {
     let r = super::js::to_int32(ring);
     let r = if r == 0 { WILD_RINGS as i32 } else { r };
     BAND_NAMES[(r.clamp(1, WILD_RINGS as i32) - 1) as usize].into()
 }
-/// `etherWild.js` `etherRingBonus`.
+/// `src/systems/wild/etherWild.js` `etherRingBonus`.
 pub fn ether_ring_bonus(ring: f64) -> String {
     format!("+{}% loot", num_str(round((wild_ring_loot(ring) - 1.0) * 100.0)))
 }
@@ -370,7 +370,7 @@ const WAYS: [&str; 16] = [
     "north-west",
     "north-north-west",
 ];
-/// `etherWild.js` `etherWayWord`: a compass point's word, the point itself when unknown.
+/// `src/systems/wild/etherWild.js` `etherWayWord`: a compass point's word, the point itself when unknown.
 pub fn ether_way_word(point: Option<&str>) -> String {
     match point {
         None | Some("") => String::new(),
@@ -378,7 +378,7 @@ pub fn ether_way_word(point: Option<&str>) -> String {
     }
 }
 
-/// `etherWild.js` `ETHER_WILD_TEXT`, by its key.
+/// `src/systems/wild/etherWild.js` `ETHER_WILD_TEXT`, by its key.
 pub fn ether_text(key: &str) -> Option<String> {
     Some(match key {
         "enter" => format!("You sail out of Veilhaven's peace onto the open {ETHER_WORD} Ocean, an open PvP zone. Foes here are four times as strong. If another player kills you, they may take one uninsured worn piece, or gold."),
@@ -437,7 +437,7 @@ pub fn wild_text(key: &str) -> Option<String> {
 const ETHER_WORDS: [&str; 10] =
     ["enter", "leave", "chipTip", "deathHold", "walkInto", "quiet", "truce", "dropLate", "unstuckOut", "revenantOne"];
 
-/// `wildZone.js` `zoneWord`: a kind of zone's own line for `key`, else `WILD_TEXT`'s.
+/// `src/systems/wild/wildZone.js` `zoneWord`: a kind of zone's own line for `key`, else `WILD_TEXT`'s.
 pub fn zone_word(key: &str, kind: Option<&str>) -> Option<String> {
     if kind == Some(ETHER_KIND) && ETHER_WORDS.contains(&key) {
         if let Some(s) = ether_text(key) {
@@ -446,7 +446,7 @@ pub fn zone_word(key: &str, kind: Option<&str>) -> Option<String> {
     }
     wild_text(key)
 }
-/// `wildZone.js` `zoneName`.
+/// `src/systems/wild/wildZone.js` `zoneName`.
 pub fn zone_name(kind: Option<&str>) -> &'static str {
     if kind == Some(ETHER_KIND) {
         ETHER_SEA_NAME
@@ -454,7 +454,7 @@ pub fn zone_name(kind: Option<&str>) -> &'static str {
         WILD_NAME
     }
 }
-/// `wildZone.js` `zoneRingName`.
+/// `src/systems/wild/wildZone.js` `zoneRingName`.
 pub fn zone_ring_name(ring: f64, kind: Option<&str>) -> String {
     if kind == Some(ETHER_KIND) {
         ether_ring_name(ring)
@@ -475,7 +475,7 @@ pub const DEFAULT_KIND: &str = WILD_KIND;
 
 // ── the safe streets ────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// `zoneSafe.js` `ZONE_SAFE_TEXT`, by key.
+/// `src/systems/wild/zoneSafe.js` `ZONE_SAFE_TEXT`, by key.
 pub fn zone_safe_text(key: &str) -> Option<&'static str> {
     Some(match key {
         "chip" => "Safe zone",

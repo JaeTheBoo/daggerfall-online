@@ -1,4 +1,4 @@
-//! Helstrom's landmarks (`src/world/capitalHelstrom.js`, its measures and the Hist's stones from `capitalPlans.js`
+//! Helstrom's landmarks (`src/world/capitalHelstrom.js`, its measures and the Hist's stones from `src/world/capitalPlans.js`
 //! HELSTROM and histStones): the Great Xanmeer, the Hist on its isle, the boardwalks over the canal and the palisade
 //! with its watchtowers. Metres from Helstrom's anchor on its ground, +z south.
 
@@ -21,7 +21,7 @@ const GOLD: Tex = cap_art(art::GOLD);
 const TIMBER: Tex = cap_art(art::TIMBER);
 const DARK: Tex = cap_art(art::DARK);
 
-// capitalPlans.js HELSTROM.
+// src/world/capitalPlans.js HELSTROM.
 const TIERS: [f64; 5] = [84.0, 68.0, 52.0, 36.0, 20.0];
 const TIER_H: f64 = 6.0;
 const SHRINE: f64 = 14.0;

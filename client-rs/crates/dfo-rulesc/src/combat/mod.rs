@@ -1,4 +1,4 @@
 //! src/combat.
 
-// pvpGearPowers.js
+// src/combat/pvpGearPowers.js
 pub mod pvp_gear;

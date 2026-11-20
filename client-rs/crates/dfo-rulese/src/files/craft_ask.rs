@@ -6,7 +6,7 @@
 
 use serde_json::{json, Map, Value};
 
-/// `SERVICE_PIECES_MOST` (realm/actKinds.js): the most pieces one salvage act names.
+/// `SERVICE_PIECES_MOST` (src/net/realm/actKinds.js): the most pieces one salvage act names.
 pub const SERVICE_PIECES_MOST: usize = 16;
 
 /// The words for a piece the realm does not hold yet (no realm uid).
@@ -103,7 +103,7 @@ pub fn cook_args(template: &Value, group: &Value, stage: f64, w: &str) -> Value 
     json!({ "t": template, "g": group, "s": stage, "w": w })
 }
 
-/// How the Item Maker's enchant names its piece: by realm uid, or a stacking kind by its key (pieceBook.js).
+/// How the Item Maker's enchant names its piece: by realm uid, or a stacking kind by its key (src/net/realm/pieceBook.js).
 #[derive(Clone, Copy, Debug)]
 pub enum EnchantRef<'a> {
     /// `{ u }`.

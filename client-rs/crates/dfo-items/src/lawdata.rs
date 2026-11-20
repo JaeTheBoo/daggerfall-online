@@ -17,7 +17,7 @@ pub fn prop_key(v: &Value) -> String {
 /// The embedded copy of the fixture's `law.json`.
 pub const LAW_JSON: &str = include_str!("../data/law.json");
 
-/// One declared item field (itemFields.js ITEM_FIELDS): its kind and bounds.
+/// One declared item field (src/systems/item/itemFields.js ITEM_FIELDS): its kind and bounds.
 #[derive(Debug, Deserialize)]
 pub struct FieldDef {
     pub kind: String,
@@ -26,7 +26,7 @@ pub struct FieldDef {
     pub values: Option<Vec<Value>>,
 }
 
-/// An affix kind (lootRarity.js AFFIX_KINDS): the groups that carry it and the params it names.
+/// An affix kind (src/systems/loot/lootRarity.js AFFIX_KINDS): the groups that carry it and the params it names.
 #[derive(Debug, Deserialize)]
 pub struct AffixKind {
     pub groups: Vec<String>,
@@ -43,7 +43,7 @@ pub struct Row {
     pub param: f64,
 }
 
-/// A Legendary record (lootRarity.js allLegendaries): its group, the templates it claims, its lines, its enchantment,
+/// A Legendary record (src/systems/loot/lootRarity.js allLegendaries): its group, the templates it claims, its lines, its enchantment,
 /// and its power's kind (`Some("")` a power with no kind, `None` no power).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -64,7 +64,7 @@ pub struct GemLines {
     pub other: Value,
 }
 
-/// A curse's drawback row (lootRarity.js CURSE_DRAWBACKS).
+/// A curse's drawback row (src/systems/loot/lootRarity.js CURSE_DRAWBACKS).
 #[derive(Debug, Deserialize)]
 pub struct Drawback {
     #[serde(rename = "type")]
@@ -87,7 +87,7 @@ pub struct Record {
     pub power: Option<Value>,
 }
 
-/// An enchantment's cost row (enchantmentCatalogue.js ENCHANTMENT_COSTS): by param, by spell, over a domain, or one.
+/// An enchantment's cost row (src/systems/enchantmentCatalogue.js ENCHANTMENT_COSTS): by param, by spell, over a domain, or one.
 #[derive(Debug, Deserialize)]
 pub struct CostRow {
     pub costs: Option<Vec<f64>>,
@@ -130,7 +130,7 @@ pub struct Wagon {
     pub value: f64,
 }
 
-/// An artifact's record (itemLaw.js ARTIFACT_RECORDS): its ItemGroups number, its index there, its rows' kinds.
+/// An artifact's record (src/systems/item/itemLaw.js ARTIFACT_RECORDS): its ItemGroups number, its index there, its rows' kinds.
 #[derive(Debug, Deserialize)]
 pub struct Artifact {
     pub group: i64,
@@ -138,7 +138,7 @@ pub struct Artifact {
     pub types: Vec<f64>,
 }
 
-/// A weapon's sockets by its size (lootRarity.js WEAPON_SOCKETS).
+/// A weapon's sockets by its size (src/systems/loot/lootRarity.js WEAPON_SOCKETS).
 #[derive(Debug, Deserialize)]
 pub struct WeaponSockets {
     pub short: f64,

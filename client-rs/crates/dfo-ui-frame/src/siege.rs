@@ -3,7 +3,7 @@
 //! player's own lines in the lower right, Leave under the bar, and the result's card with Claim and Close once the
 //! battle ends.
 //!
-//! The lines are the siege's model (net/siege/siegeLink.js `siegeHudModel`, the rules crate's); the host hands them in
+//! The lines are the siege's model (src/net/siege/siegeLink.js `siegeHudModel`, the rules crate's); the host hands them in
 //! as a [`SiegeModel`] and the shields' textures. Claim and Leave go out as [`SiegeOut`].
 
 use dfo_ui::{Quad, Quads, TexId, FULL_UV};

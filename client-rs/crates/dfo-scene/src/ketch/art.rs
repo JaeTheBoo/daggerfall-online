@@ -1,4 +1,4 @@
-//! `src/world/ketch/ketchArt.js`: the skyship ketch's pictures, painted in code on the palette's ramps (ketchLook.js
+//! `src/world/ketch/ketchArt.js`: the skyship ketch's pictures, painted in code on the palette's ramps (src/world/ketch/ketchLook.js
 //! KT_PAL), each an albedo, an emission and the albedo's palette indices: the deck's steel plates, the lapped Dwarven
 //! hull, brass, riveted iron, the inner walls, copper pipe, grating, the aether and ember glass, the vanes, gilt, stone,
 //! the edge line, the gear, the farmland far below (256 x 256), cloud and steam puffs, four arcs, the lamp, chain, net
@@ -57,7 +57,7 @@ pub mod glow {
 /// The records drawn as puffs (cut out, faced to the eye).
 pub const KT_PUFF_RECORDS: [u32; 2] = [rec::CLOUD, rec::STEAM];
 
-/// sdLook.js SD_RAMP.brass's steps 4 and 5, and sdRealmArt.js SD_EDGE_GLOW: the Hour's edge line the ketch wears.
+/// src/world/superDungeon/sdLook.js SD_RAMP.brass's steps 4 and 5, and src/world/superDungeon/sdRealmArt.js SD_EDGE_GLOW: the Hour's edge line the ketch wears.
 const SD_BRASS_4: Rgb = [228.0, 184.0, 100.0];
 const SD_BRASS_5: Rgb = [246.0, 206.0, 120.0];
 const SD_EDGE_GLOW: f64 = 0.36;
@@ -460,7 +460,7 @@ pub fn ketch_stone_art(seed: u32) -> KetchArt {
     done(albedo, emission, &[pal::STONE, pal::DWARVEN])
 }
 
-/// ketchEdgeArt: the Hour's edge line (sdRealmArt.js realmEdgeArt, 8 x 8 rubbed brass, alight), on the lamp's ramp.
+/// ketchEdgeArt: the Hour's edge line (src/world/superDungeon/sdRealmArt.js realmEdgeArt, 8 x 8 rubbed brass, alight), on the lamp's ramp.
 pub fn ketch_edge_art() -> KetchArt {
     let (mut albedo, mut emission) = (image(8, 8), image(8, 8));
     for y in 0..8 {

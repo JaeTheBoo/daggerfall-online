@@ -3,7 +3,7 @@
 //! weirKeysLying and the visit door setWeirKeyFacesHere). The account service decides the find (its `find` answer);
 //! the page asks once a body and shows the key it answered. dfo-events `elite::spire` holds the find's test
 //! (`eg_find_asks`), its words, the dungeon tier and the pack's restack, which takes `WeirKeyFaces::lying` as the
-//! faces out of the pack. weirKey.js's WEIR_KEY_ROW is the template row (dfo-events WEIR_KEY_LAW_ROW plus its name
+//! faces out of the pack. src/systems/eliteGates/weirKey.js's WEIR_KEY_ROW is the template row (dfo-events WEIR_KEY_LAW_ROW plus its name
 //! and picture: drawing). The death handler's and the use handler's registrations are the host's.
 
 use std::collections::HashSet;
@@ -87,7 +87,7 @@ struct Face<B, V> {
     at: Option<V>,
 }
 
-/// The faces thrown onto bodies (weirKey.js `_lying`). `here` is the visit door: None away from a dungeon (and with
+/// The faces thrown onto bodies (src/systems/eliteGates/weirKey.js `_lying`). `here` is the visit door: None away from a dungeon (and with
 /// no door, every stay is one visit: hand `Some` of one constant). A visit is unique to its entry, as in
 /// [`eg_find_answered`].
 #[derive(Clone, Debug)]

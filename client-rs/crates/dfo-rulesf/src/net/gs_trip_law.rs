@@ -10,7 +10,7 @@ use dfo_motor::jsmath::{hypot2, max, min};
 pub const TRIP_AHEAD_M: f64 = 2_000.0;
 /// `JOURNEY_LANE_M`: how far off the told line a journey's foe may stand.
 pub const JOURNEY_LANE_M: f64 = 64.0;
-/// travelPace.js `OPEN_PACE_MAX`: the fastest pace off a road.
+/// src/systems/travel/travelPace.js `OPEN_PACE_MAX`: the fastest pace off a road.
 pub const OPEN_PACE_MAX: f64 = 60.0;
 
 /// `foeFloorOf(f, onRoad)`: the foes' pace floor, held to the open pace off a road.

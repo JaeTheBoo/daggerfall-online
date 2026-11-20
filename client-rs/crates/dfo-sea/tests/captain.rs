@@ -1,4 +1,4 @@
-//! Holds `dfo_sea::captain` to `navalAI.js` stepCaptain, bit for bit (`fixtures/sea-captain/`, written by
+//! Holds `dfo_sea::captain` to `src/systems/naval/navalAI.js` stepCaptain, bit for bit (`fixtures/sea-captain/`, written by
 //! `conformance/sea-captain.fixture.mjs`): the same scenarios sailed frame by frame to the same answers and states.
 mod common;
 

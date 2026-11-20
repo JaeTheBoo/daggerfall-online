@@ -74,7 +74,7 @@ pub fn valid_affix(a: Option<&Value>) -> bool {
         && field(a, "value").and_then(Value::as_f64).is_some_and(|v| v <= max)
 }
 
-/// The technique families of the weapons' skills (techniqueRoster.js FAMILY_OF_SKILL).
+/// The technique families of the weapons' skills (src/combat/technique/techniqueRoster.js FAMILY_OF_SKILL).
 fn family_of_skill(skill: i64) -> Option<&'static str> {
     Some(match skill {
         SKILL_ARCHERY => "archery",

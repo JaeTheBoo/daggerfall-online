@@ -1,7 +1,7 @@
-//! What the living town says and remembers (livingTown.js `speech`, `greetingFor`, `lineCtx`, `deedNews`): circle
+//! What the living town says and remembers (src/systems/livingWorld/livingTown.js `speech`, `greetingFor`, `lineCtx`, `deedNews`): circle
 //! lines, small voices, the town's news, and the player's deeds among its people.
 //!
-//! CLIENT-DECIDES: the player's deeds are noted on the client's word, unchecked: `caught` (livingTown.js:1859),
+//! CLIENT-DECIDES: the player's deeds are noted on the client's word, unchecked: `caught` (src/systems/livingWorld/livingTown.js:1859),
 //! `slain` (:1911), `killed` (:1930), `struck` (:1941), `witnesses` (:1874), `talked` (:1850), `toned` (:1954) and
 //! a keepsake handed home (`moment`, :2018).
 

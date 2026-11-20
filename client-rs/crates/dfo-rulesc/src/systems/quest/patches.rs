@@ -1,4 +1,4 @@
-//! quest/questPatches.js: the vendored DFU quests' text patches (the Brisien opener, the Duel's town, M0B11Y18's
+//! src/systems/quest/questPatches.js: the vendored DFU quests' text patches (the Brisien opener, the Duel's town, M0B11Y18's
 //! start, the possessed child's sham trail entry), each found its count of times or the read fails.
 //!
 //! Full paths of the JS this module ports: `src/systems/quest/questPatches.js`.

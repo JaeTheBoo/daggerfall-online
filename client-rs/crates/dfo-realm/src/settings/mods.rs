@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// `modSettings.js STORE_KEY`: the store's one storage key.
+/// `src/systems/modSettings.js STORE_KEY`: the store's one storage key.
 pub const STORE_KEY: &str = "dfjs-mod-settings";
 
 /// Every vendored mod with switches (`MOD_SETTINGS`): `{ vendor: { title, author, keys: { key: def } } }`.
@@ -21,57 +21,57 @@ pub fn mod_settings() -> &'static Map<String, Value> {
     T.get_or_init(|| serde_json::from_str(include_str!("../../data/mod_settings.json")).unwrap_or_default())
 }
 
-/// `modSettings.js declaredKey`: a key's declaration, own keys only.
+/// `src/systems/modSettings.js declaredKey`: a key's declaration, own keys only.
 pub fn declared_key(vendor: &str, key: &str) -> Option<&'static Value> {
     mod_settings().get(vendor)?.get("keys")?.get(key)
 }
 
-/// `modSettings.js KEY_MIGRATIONS`: a stored value exactly `was` is let go, once.
+/// `src/systems/modSettings.js KEY_MIGRATIONS`: a stored value exactly `was` is let go, once.
 pub const KEY_MIGRATIONS: [(&str, &str, &str); 3] = [
     ("handheld-torches", "Handling.ToggleLightInput", "F"),
     ("horse-cart-and-cargo", "Hotkeys.QuickMountDismount", "F7"),
     ("horse-cart-and-cargo", "Hotkeys.SummonTransport", "F10"),
 ];
-/// `modSettings.js SWITCH_RESETS`: a stored value without its stamp is let go, once.
+/// `src/systems/modSettings.js SWITCH_RESETS`: a stored value without its stamp is let go, once.
 pub const SWITCH_RESETS: [(&str, &str, &str); 4] = [
     ("diverse-weapons", "WeaponWidgetPreset", "WeaponWidgetPreset@DISC20"),
     ("pcaao", "equipmentDamageEnhanced", "equipmentDamageEnhanced@WEAR-VANILLA"),
     ("pcaao", "fadingEnchantedItems", "fadingEnchantedItems@WEAR-VANILLA"),
     ("roleplay-realism", "equipDamage", "equipDamage@WEAR-VANILLA"),
 ];
-/// `modSettings.js RETIRED_KEYS`: a key taken off the pane; its stored value is let go.
+/// `src/systems/modSettings.js RETIRED_KEYS`: a key taken off the pane; its stored value is let go.
 pub const RETIRED_KEYS: [(&str, &str); 1] = [("roleplay-realism", "fightersTeachHandToHand")];
 
 fn num_field(def: &Value, k: &str) -> Option<f64> {
     def.get(k).and_then(Value::as_f64)
 }
 
-/// `modSettings.js isIntKey`: a slider of whole numbers (min and max, not float).
+/// `src/systems/modSettings.js isIntKey`: a slider of whole numbers (min and max, not float).
 pub fn is_int_key(def: &Value) -> bool {
     num_field(def, "min").is_some() && num_field(def, "max").is_some() && !crate::js::truthy(def.get("float"))
 }
-/// `modSettings.js isFloatKey`.
+/// `src/systems/modSettings.js isFloatKey`.
 pub fn is_float_key(def: &Value) -> bool {
     def.get("float") == Some(&Value::Bool(true)) && num_field(def, "min").is_some() && num_field(def, "max").is_some()
 }
-/// `modSettings.js isChoiceKey`: the value is an index into `options`.
+/// `src/systems/modSettings.js isChoiceKey`: the value is an index into `options`.
 pub fn is_choice_key(def: &Value) -> bool {
     def.get("options").is_some_and(Value::is_array)
 }
-/// `modSettings.js isTextKey`: a key name.
+/// `src/systems/modSettings.js isTextKey`: a key name.
 pub fn is_text_key(def: &Value) -> bool {
     def.get("text") == Some(&Value::Bool(true))
 }
-/// `modSettings.js isTupleKey`: a pair of ints or floats.
+/// `src/systems/modSettings.js isTupleKey`: a pair of ints or floats.
 pub fn is_tuple_key(def: &Value) -> bool {
     matches!(def.get("tuple").and_then(Value::as_str), Some("int" | "float"))
 }
-/// `modSettings.js isColorKey`: an `#rrggbbaa` string.
+/// `src/systems/modSettings.js isColorKey`: an `#rrggbbaa` string.
 pub fn is_color_key(def: &Value) -> bool {
     def.get("color") == Some(&Value::Bool(true))
 }
 
-/// `modSettings.js colorKeyRgba`: a colour in either spelling (or four numbers) as `[r, g, b, a]` 0..255.
+/// `src/systems/modSettings.js colorKeyRgba`: a colour in either spelling (or four numbers) as `[r, g, b, a]` 0..255.
 pub fn color_key_rgba(value: &Value) -> Option<[u8; 4]> {
     if let Some(a) = value.as_array() {
         if a.len() == 4 {
@@ -98,7 +98,7 @@ pub fn color_key_rgba(value: &Value) -> Option<[u8; 4]> {
     Some([byte(0), byte(2), byte(4), byte(6)])
 }
 
-/// `modSettings.js colorKeyHex`: `#rrggbbaa`, lower case.
+/// `src/systems/modSettings.js colorKeyHex`: `#rrggbbaa`, lower case.
 pub fn color_key_hex(value: &Value) -> Option<String> {
     color_key_rgba(value).map(|c| format!("#{:02x}{:02x}{:02x}{:02x}", c[0], c[1], c[2], c[3]))
 }
@@ -107,7 +107,7 @@ fn n(x: f64) -> Value {
     crate::js::num(x)
 }
 
-/// `modSettings.js coerce`: a value read as its declaration's kind; an unreadable one is the default.
+/// `src/systems/modSettings.js coerce`: a value read as its declaration's kind; an unreadable one is the default.
 pub fn coerce(def: &Value, v: &Value) -> Value {
     let default = def.get("default").cloned().unwrap_or(Value::Null);
     let thousandth = |x: f64| round(x * 1000.0) / 1000.0;
@@ -150,7 +150,7 @@ pub fn coerce(def: &Value, v: &Value) -> Value {
     }
 }
 
-/// `modSettings.js migrate`: the store's one-time repairs (an unvendored mod's entry, a retired key, a key moved off a
+/// `src/systems/modSettings.js migrate`: the store's one-time repairs (an unvendored mod's entry, a retired key, a key moved off a
 /// spent binding, a switch whose default moved). Answers whether anything changed.
 pub fn migrate(m: &mut Map<String, Value>) -> bool {
     let mut changed = false;
@@ -190,7 +190,7 @@ pub struct Page {
     pub room_roll: u32,
 }
 
-/// `modSettings.js onlineModSetting`: the value a key reads online when the room owns it, else none.
+/// `src/systems/modSettings.js onlineModSetting`: the value a key reads online when the room owns it, else none.
 pub fn online_mod_setting(vendor: &str, key: &str, page: Page) -> Option<Value> {
     if let Some(v) = lane::online_forced_mod_setting(vendor, key, page.online) {
         return Some(v.clone());
@@ -212,7 +212,7 @@ pub struct ModStore {
 }
 
 impl ModStore {
-    /// `modSettings.js load`: the stored text (`None`: no storage), migrated. Answers the store and whether the
+    /// `src/systems/modSettings.js load`: the stored text (`None`: no storage), migrated. Answers the store and whether the
     /// migration changed it (the JS then writes it back: `to_text`).
     pub fn load(raw: Option<&str>) -> (ModStore, bool) {
         let mut memory = match raw.filter(|r| !r.is_empty()).map(serde_json::from_str::<Value>) {
@@ -228,7 +228,7 @@ impl ModStore {
         crate::js::stringify(&Value::Object(self.memory.clone()))
     }
 
-    /// `modSettings.js modSetting`: the room's value online where it owns the key, else the stored value coerced,
+    /// `src/systems/modSettings.js modSetting`: the room's value online where it owns the key, else the stored value coerced,
     /// else the declared default. An undeclared key is the JS's throw.
     pub fn get(&self, vendor: &str, key: &str, page: Page) -> Result<Value, String> {
         let def =
@@ -242,18 +242,18 @@ impl ModStore {
         })
     }
 
-    /// `modSettings.js modSettingIfDeclared`: none for a mod or key the port has not vendored.
+    /// `src/systems/modSettings.js modSettingIfDeclared`: none for a mod or key the port has not vendored.
     pub fn get_if_declared(&self, vendor: &str, key: &str, page: Page) -> Option<Value> {
         declared_key(vendor, key).and_then(|_| self.get(vendor, key, page).ok())
     }
 
-    /// `modSettings.js storedModSetting`: the raw saved value, none when never touched.
+    /// `src/systems/modSettings.js storedModSetting`: the raw saved value, none when never touched.
     pub fn stored(&self, vendor: &str, key: &str) -> Option<Value> {
         declared_key(vendor, key)?;
         self.memory.get(vendor)?.get(key).cloned()
     }
 
-    /// `modSettings.js modSettingsOf`: every key of one mod, resolved, in declaration order.
+    /// `src/systems/modSettings.js modSettingsOf`: every key of one mod, resolved, in declaration order.
     pub fn settings_of(&self, vendor: &str, page: Page) -> Result<Map<String, Value>, String> {
         let keys = mod_settings()
             .get(vendor)
@@ -263,7 +263,7 @@ impl ModStore {
         keys.keys().map(|k| self.get(vendor, k, page).map(|v| (k.clone(), v))).collect()
     }
 
-    /// `modSettings.js setModSetting`: stores the coerced value (and a reset's stamp) and answers it. The caller saves
+    /// `src/systems/modSettings.js setModSetting`: stores the coerced value (and a reset's stamp) and answers it. The caller saves
     /// `to_text()`.
     pub fn set(&mut self, vendor: &str, key: &str, value: &Value) -> Result<Value, String> {
         let def = declared_key(vendor, key)
@@ -285,19 +285,19 @@ impl ModStore {
         Ok(v)
     }
 
-    /// `modSettings.js latchModLoaded`.
+    /// `src/systems/modSettings.js latchModLoaded`.
     pub fn latch_loaded(&mut self, vendor: &str, on: bool) -> bool {
         self.loaded_for_game.insert(vendor.into(), on);
         on
     }
 
-    /// `modSettings.js modLatchedOn`: none for a vendor no host latched.
+    /// `src/systems/modSettings.js modLatchedOn`: none for a vendor no host latched.
     pub fn latched_on(&self, vendor: &str) -> Option<bool> {
         self.loaded_for_game.get(vendor).copied()
     }
 }
 
-/// `modSettings.js flattenModPreset`: a DFU preset (`{ Section: { Key: "string" } }`) as this store's `Section.Key`
+/// `src/systems/modSettings.js flattenModPreset`: a DFU preset (`{ Section: { Key: "string" } }`) as this store's `Section.Key`
 /// map, each value coerced by its declaration ("True"/"False" read as booleans), undeclared keys dropped.
 pub fn flatten_mod_preset(vendor: &str, values: &Value) -> Map<String, Value> {
     let mut out = Map::new();

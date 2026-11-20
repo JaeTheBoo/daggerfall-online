@@ -76,7 +76,7 @@ fn tier_value(tier: f64) -> f64 {
     TIER_VALUES.get((tier as usize).wrapping_sub(1)).copied().unwrap_or(f64::NAN)
 }
 
-/// nodeLaw.js `HERB_TABLES`: each climate's herbs by tier (Woodlands, Mountain Woods, Mountain, Haunted Woodlands,
+/// src/net/nodeLaw.js `HERB_TABLES`: each climate's herbs by tier (Woodlands, Mountain Woods, Mountain, Haunted Woodlands,
 /// Swamp, Rainforest, Subtropical, Desert and its twin).
 const HERB_TABLES: [[&[i64]; 3]; 9] = [
     [&[9, 18, 10, 11], &[16, 17, 19, 20, 23], &[25, 26]],
@@ -89,7 +89,7 @@ const HERB_TABLES: [[&[i64]; 3]; 9] = [
     [&[32, 8], &[30, 29], &[25]],
     [&[32, 8], &[30, 29], &[25]],
 ];
-/// nodeLaw.js `herbTier`: a plant's commonest place's tier.
+/// src/net/nodeLaw.js `herbTier`: a plant's commonest place's tier.
 pub fn herb_tier(template_index: i64) -> Option<f64> {
     HERB_TABLES
         .iter()
@@ -192,7 +192,7 @@ pub fn gem_tier_of_price(price: f64) -> f64 {
         6.0
     }
 }
-/// gemGrades.js: DFU's eight gems, their names and prices, and the port's graded rows (1900 + grade x 8 + kind).
+/// src/systems/loot/gemGrades.js: DFU's eight gems, their names and prices, and the port's graded rows (1900 + grade x 8 + kind).
 pub const GEM_IDS: [&str; 8] = ["ruby", "emerald", "sapphire", "diamond", "jade", "turquoise", "malachite", "amber"];
 const GEM_KIND_NAMES: [&str; 8] = ["Ruby", "Emerald", "Sapphire", "Diamond", "Jade", "Turquoise", "Malachite", "Amber"];
 pub const GEM_DFU_PRICES: [f64; 8] = [250.0, 425.0, 375.0, 500.0, 10.0, 50.0, 25.0, 100.0];
@@ -200,12 +200,12 @@ pub const GEM_ROW_GRADES: [&str; 4] = ["chipped", "flawed", "flawless", "perfect
 const GEM_ROW_WORDS: [&str; 4] = ["Chipped", "Flawed", "Flawless", "Perfect"];
 const GEM_ROW_SHARES: [f64; 4] = [0.25, 0.5, 2.0, 4.0];
 pub const GEM_GRADE_TEMPLATE_BASE: i64 = 1900;
-/// gemGrades.js `gradedGemPrice`: the grade's share of the kind's price, rounded, never under one gold.
+/// src/systems/loot/gemGrades.js `gradedGemPrice`: the grade's share of the kind's price, rounded, never under one gold.
 pub fn graded_gem_price(base_price: f64, grade: &str) -> f64 {
     let share = GEM_ROW_GRADES.iter().position(|g| *g == grade).map_or(1.0, |i| GEM_ROW_SHARES[i]);
     f64::max(1.0, round(base_price * share))
 }
-/// gemGrades.js `gemGrade` of a gem id: 'plain' for a kind, the grade for `grade-kind`, None for no gem id.
+/// src/systems/loot/gemGrades.js `gemGrade` of a gem id: 'plain' for a kind, the grade for `grade-kind`, None for no gem id.
 pub fn gem_grade(id: &str) -> Option<&'static str> {
     if GEM_IDS.contains(&id) {
         return Some("plain");
@@ -691,7 +691,7 @@ pub fn material_of(key: &str, herb_tier: &dyn Fn(i64) -> Option<f64>) -> Option<
         template_index: Some(r.template_index),
     })
 }
-/// nodeLaw.js `material`: a material's standing with the herbs' own tiers.
+/// src/net/nodeLaw.js `material`: a material's standing with the herbs' own tiers.
 pub fn material(key: &str) -> Option<Standing> {
     material_of(key, &herb_tier)
 }

@@ -10,7 +10,7 @@ use crate::seafloor::{dw_water_threshold, f32r, MapData};
 use crate::tiles::WORLD_MAP_TILE_DIM;
 use crate::HeightSource;
 
-/// The byte a clipped texel carries in the R8UI tilemap (terrainSurface.js CLIP_SENTINEL): converted bytes never reach
+/// The byte a clipped texel carries in the R8UI tilemap (src/world/terrain/terrainSurface.js CLIP_SENTINEL): converted bytes never reach
 /// it, the tileset has 56 records.
 pub const CLIP_SENTINEL: u8 = 255;
 

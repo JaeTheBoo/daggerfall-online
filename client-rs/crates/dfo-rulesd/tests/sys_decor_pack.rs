@@ -1,4 +1,4 @@
-//! decor/decorPack.js decorPackTake and decorPackGive against the JS: conformance/fixtures/rulesd/sys_decor_pack.json.
+//! src/systems/decor/decorPack.js decorPackTake and decorPackGive against the JS: conformance/fixtures/rulesd/sys_decor_pack.json.
 
 mod common;
 

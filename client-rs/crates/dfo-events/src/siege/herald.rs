@@ -2,16 +2,16 @@
 //! minutes before a battle fall, and which is due.
 //!
 //! The herald itself (`createSiegeHerald`: the seats' list, the standings' read, the chat) is the host's wiring, and
-//! `fightAnnouncement` reads net/townSeatLaw.js's words; they are not here.
+//! `fightAnnouncement` reads src/net/townSeatLaw.js's words; they are not here.
 
 use crate::super_dungeon::front::ONLINE_EPOCH_MS;
 
 const H: f64 = 3_600_000.0;
-/// net/townSeatLaw.js `SEAT_WEEK_MS`.
+/// src/net/townSeatLaw.js `SEAT_WEEK_MS`.
 pub const SEAT_WEEK_MS: f64 = 7.0 * 24.0 * H;
-/// net/townSeatLaw.js `SEAT_WEEK0_MS`: the first Turning.
+/// src/net/townSeatLaw.js `SEAT_WEEK0_MS`: the first Turning.
 pub const SEAT_WEEK0_MS: f64 = ONLINE_EPOCH_MS + 6.0 * 24.0 * H + 18.0 * H;
-/// net/townSeatLaw.js `seatWeekStartMs`: when seat week `n` begins.
+/// src/net/townSeatLaw.js `seatWeekStartMs`: when seat week `n` begins.
 pub fn seat_week_start_ms(n: f64) -> f64 {
     SEAT_WEEK0_MS + n * SEAT_WEEK_MS
 }

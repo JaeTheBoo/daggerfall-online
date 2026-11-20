@@ -267,10 +267,10 @@ fn the_recorded_session_replays_through_dfo_net() {
                         relay.tick(at);
                         Value::Null
                     }
-                    // the step words (stepSay.js `jp`, `tv`) are the session's own: the page told it each placement
+                    // the step words (src/net/stepSay.js `jp`, `tv`) are the session's own: the page told it each placement
                     "pose" => json!(relay.send_pose(step["pose"].clone(), at)),
                     "chat" => json!(relay.send_chat(str_of(step, "text"), step["ch"].as_str(), false, at)),
-                    // a pickup changed the place's memory: the room's host publishes it (world.js worldPublish)
+                    // a pickup changed the place's memory: the room's host publishes it (src/scenes/world.js worldPublish)
                     "world" => json!(publisher.publish(&mut relay, Some(&step["data"]), at, false)),
                     "sopen" => {
                         relay.on_open(sock, at);

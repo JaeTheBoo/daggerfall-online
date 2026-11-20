@@ -86,7 +86,7 @@ pub fn smooth(t: f64) -> f64 {
     x * x * (3.0 - 2.0 * x)
 }
 pub const RAD: f64 = std::f64::consts::PI / 180.0;
-/// An angle wrapped into (-pi, pi] (world/mat4.js wrapAngle).
+/// An angle wrapped into (-pi, pi] (src/world/mat4.js wrapAngle).
 pub fn wrap_angle(a: f64) -> f64 {
     let tau = 2.0 * std::f64::consts::PI;
     let mut r = a % tau;
@@ -118,7 +118,7 @@ pub fn reflect(v: V3, n: V3) -> V3 {
 /// A row-major 3x3 rotation held in single precision, as the rig's Float32Arrays hold it.
 pub type M3 = [f32; 9];
 
-/// combat/climbRig.js rotAxisAngle: the right-hand turn of `ang` about the unit `axis`, rounded to f32.
+/// src/combat/climbRig.js rotAxisAngle: the right-hand turn of `ang` about the unit `axis`, rounded to f32.
 pub fn rot_axis_angle(axis: V3, ang: f64) -> M3 {
     let [x, y, z] = axis;
     let (c, s) = (v8math::cos(ang), v8math::sin(ang));
@@ -136,7 +136,7 @@ pub fn rot_axis_angle(axis: V3, ang: f64) -> M3 {
     ]
     .map(|v| v as f32)
 }
-/// formats/morrowind/mwNifMesh.js mat33Mul: the product in double, stored in f32.
+/// src/formats/morrowind/mwNifMesh.js mat33Mul: the product in double, stored in f32.
 pub fn mul(a: &M3, b: &M3) -> M3 {
     let mut o = [0f32; 9];
     for r in 0..3 {

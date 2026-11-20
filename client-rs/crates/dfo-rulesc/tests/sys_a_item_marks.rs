@@ -1,4 +1,4 @@
-//! item/itemLock.js, itemJunk.js, itemBound.js and itemKinds.js against the JS: conformance/fixtures/rulesc/a_item_marks.json.
+//! src/systems/item/itemLock.js, src/systems/item/itemJunk.js, src/systems/item/itemBound.js and src/systems/item/itemKinds.js against the JS: conformance/fixtures/rulesc/a_item_marks.json.
 
 mod common;
 

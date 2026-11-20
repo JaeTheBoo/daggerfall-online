@@ -14,16 +14,16 @@ use super::vampirism::{
 };
 use super::FormsEntity;
 
-/// arrestFlow.js `BEAST_HALT_LINES`: the halt a beast is shown in place of the surrender question.
+/// src/scenes/arrestFlow.js `BEAST_HALT_LINES`: the halt a beast is shown in place of the surrender question.
 pub const BEAST_HALT_LINES: [&str; 2] = ["Halt! The watch has you cornered.", "You cannot surrender in this form."];
-/// arrestFlow.js `BEAST_FRIGHTENED_TEXT`.
+/// src/scenes/arrestFlow.js `BEAST_FRIGHTENED_TEXT`.
 pub const BEAST_FRIGHTENED_TEXT: &str = "The watch flees in terror. Your crime is forgotten.";
-/// arrestFlow.js `BEAST_STOOD_TEXT`.
+/// src/scenes/arrestFlow.js `BEAST_STOOD_TEXT`.
 pub const BEAST_STOOD_TEXT: &str = "The watch stands its ground.";
 /// `DUNGEON_TYPES.Cemetery`.
 pub const CEMETERY: i64 = 18;
 
-/// worldTick.js `playerWeaponHitEntity`: a landed player hit feeds a vampire and, if it killed an innocent, a
+/// src/systems/worldTick.js `playerWeaponHitEntity`: a landed player hit feeds a vampire and, if it killed an innocent, a
 /// lycanthrope. `target_health` is the struck one's `health ?? hp ?? 0` after the blow, `None` for no target.
 pub fn player_weapon_hit_entity(
     e: &mut FormsEntity,
@@ -39,7 +39,7 @@ pub fn player_weapon_hit_entity(
     on_lycanthrope_hit(e, target_health, now, is_civilian, mobile_type);
 }
 
-/// worldTick.js `playerWeaponKillReported`: online, the death a peer's owner reports later; the kill half alone.
+/// src/systems/worldTick.js `playerWeaponKillReported`: online, the death a peer's owner reports later; the kill half alone.
 pub fn player_weapon_kill_reported(e: &mut FormsEntity, now: f64, is_civilian: bool, mobile_type: Option<i64>) {
     if e.curse.is_none() {
         return;
@@ -47,7 +47,7 @@ pub fn player_weapon_kill_reported(e: &mut FormsEntity, now: f64, is_civilian: b
     on_lycanthrope_hit(e, Some(0.0), now, is_civilian, mobile_type);
 }
 
-/// worldTick.js's curse deployer: a pending infection becomes its curse, the werewolf's hand-off asked first.
+/// src/systems/worldTick.js's curse deployer: a pending infection becomes its curse, the werewolf's hand-off asked first.
 pub fn deploy_pending(
     e: &mut FormsEntity,
     now: f64,
@@ -59,66 +59,66 @@ pub fn deploy_pending(
     lyc.or(vamp)
 }
 
-/// hostCombat.js `suppressOptionalCombatVoices`: a beast's grunts and screams are silent (it has its own voices).
+/// src/scenes/hostCombat.js `suppressOptionalCombatVoices`: a beast's grunts and screams are silent (it has its own voices).
 pub fn suppress_optional_combat_voices(e: &FormsEntity) -> bool {
     is_transformed_lycanthrope(e)
 }
 
-/// legacyHost.js: a vampire or a lycanthrope is ageless and pays no toll.
+/// src/scenes/legacyHost.js: a vampire or a lycanthrope is ageless and pays no toll.
 pub fn ageless_curse(e: &FormsEntity) -> bool {
     e.curse.is_some()
 }
 
-/// world.js's pose `wb`: the strain the others draw while the player is a beast; `None` is the wire's omission.
+/// src/scenes/world.js's pose `wb`: the strain the others draw while the player is a beast; `None` is the wire's omission.
 pub fn beast_pose(e: &FormsEntity) -> Option<i64> {
     let l = e.lycanthropy().filter(|l| l.is_transformed)?;
     let t = crate::js::to_int32(l.infection_type as f64);
     (t != 0).then_some(i64::from(t))
 }
 
-/// world.js's arrival clamp: a bare-headed vampire or sun-damaged career never arrives by day.
+/// src/scenes/world.js's arrival clamp: a bare-headed vampire or sun-damaged career never arrives by day.
 pub fn sun_averse_arrival(e: &FormsEntity) -> bool {
     racial_sun_averse(e) || career_sun_averse(e)
 }
 
-/// world.js's travel-map door: the career's refusal first, then the vampire's.
+/// src/scenes/world.js's travel-map door: the career's refusal first, then the vampire's.
 pub fn fast_travel_door(e: &FormsEntity, now: f64, enhanced: bool) -> Option<TravelBlock> {
     career_fast_travel_block(e, now, enhanced).or_else(|| racial_fast_travel_block(e, now, enhanced))
 }
 
-/// world.js `_townWatchFrame`: the town watch runs (by the player's switch, or for a raid being defended), never
+/// src/scenes/world.js `_townWatchFrame`: the town watch runs (by the player's switch, or for a raid being defended), never
 /// around a beast.
 pub fn town_watch_enabled(e: &FormsEntity, pref_on: bool, raid_defending: bool) -> bool {
     (pref_on || raid_defending) && !is_transformed_lycanthrope(e)
 }
 
-/// raidHost.js `defendersAllowed`: the watch's two refusals, a crime and a beast.
+/// src/scenes/raidHost.js `defendersAllowed`: the watch's two refusals, a crime and a beast.
 pub fn raid_defenders_allowed(e: &FormsEntity, crime: bool) -> bool {
     !crime && !is_transformed_lycanthrope(e)
 }
 
-/// cityGuards.js: the watch walks away when no crime stands (or the player is in custody), but holds around a beast,
+/// src/scenes/cityGuards.js: the watch walks away when no crime stands (or the player is in custody), but holds around a beast,
 /// who can hold no crime.
 pub fn watch_walks_away(e: &FormsEntity, crime: bool, arrested: bool) -> bool {
     (!crime || arrested) && !is_transformed_lycanthrope(e)
 }
 
-/// standingHost.js: the watch's look finds nobody to stop in a dead player or a beast.
+/// src/scenes/standingHost.js: the watch's look finds nobody to stop in a dead player or a beast.
 pub fn standing_look_blocked(e: &FormsEntity) -> bool {
     e.health <= 0.0 || racial_suppress_crime(e)
 }
 
-/// arrestFlow.js `onGuardHit`: the halt a beast is shown (frighten or fight); `None` asks the man to surrender.
+/// src/scenes/arrestFlow.js `onGuardHit`: the halt a beast is shown (frighten or fight); `None` asks the man to surrender.
 pub fn halt_box(e: &FormsEntity) -> Option<[&'static str; 2]> {
     is_transformed_lycanthrope(e).then_some(BEAST_HALT_LINES)
 }
 
-/// arrestFlow.js `onGuardHit`: a blow that would kill forces a man's surrender, never a beast's.
+/// src/scenes/arrestFlow.js `onGuardHit`: a blow that would kill forces a man's surrender, never a beast's.
 pub fn fatal_blow_surrenders(e: &FormsEntity, dmg: f64) -> bool {
     !is_transformed_lycanthrope(e) && e.health <= dmg
 }
 
-/// arrestFlow.js `surrenderToChallenge`: a stop's surrender is refused in court and in beast form.
+/// src/scenes/arrestFlow.js `surrenderToChallenge`: a stop's surrender is refused in court and in beast form.
 pub fn may_surrender_to_challenge(e: &FormsEntity, in_court: bool) -> bool {
     !(in_court || is_transformed_lycanthrope(e))
 }
@@ -145,7 +145,7 @@ impl Roar {
     }
 }
 
-/// arrestFlow.js `roarAtTheWatch`: the strain's bark, and `frightenChance` rolled on the beast's level against the
+/// src/scenes/arrestFlow.js `roarAtTheWatch`: the strain's bark, and `frightenChance` rolled on the beast's level against the
 /// striking guard's (the beast's own when unknown).
 pub fn roar_at_the_watch(e: &FormsEntity, guard_level: Option<f64>, rolls: &mut dyn FnMut() -> f64) -> Roar {
     if !is_transformed_lycanthrope(e) {
@@ -168,7 +168,7 @@ pub struct BayRow {
     pub latitude: f64,
 }
 
-/// One registry place past the Bay (world/worldWide/worldPlaces.js).
+/// One registry place past the Bay (src/world/worldWide/worldPlaces.js).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Place {
     pub px: i64,
@@ -180,7 +180,7 @@ pub struct Place {
 
 /// The world the crypt pick reads.
 pub trait CryptWorld {
-    /// worldGrid.js `theatreAt`: 0 the Bay, 1..9 a province, -1 the sea.
+    /// src/world/worldWide/worldGrid.js `theatreAt`: 0 the Bay, 1..9 a province, -1 the sea.
     fn theatre_at(&self, px: i64, py: i64) -> i64;
     /// MapsFile's region count (the Bay's 62).
     fn region_count(&self) -> i64;
@@ -197,7 +197,7 @@ fn row_pixel(r: &BayRow) -> (f64, f64) {
     ((r.longitude / 128.0).trunc(), 499.0 - (r.latitude / 128.0).trunc())
 }
 
-/// scenes/vampireCrypt.js `vampireCryptPixel(at, regionIndex, maps, places, roll)`: the map pixel a vampire turned
+/// src/scenes/vampireCrypt.js `vampireCryptPixel(at, regionIndex, maps, places, roll)`: the map pixel a vampire turned
 /// at `(x, y)` wakes in. On the Bay a cemetery of the region's rows, drawn; past it the area's own lair, drawn, else
 /// the nearest about it in the province, else the nearest of the Bay's. `None` for a Bay region with none.
 pub fn vampire_crypt_pixel(
@@ -226,7 +226,7 @@ fn draw(n: usize, roll: &mut dyn FnMut() -> f64) -> Option<usize> {
     Some(if i >= (n - 1) as f64 { n - 1 } else { i.max(0.0) as usize })
 }
 
-/// worldCemetery.js `cemeteriesOf`: an area's cemeteries in map-id order.
+/// src/world/worldWide/worldCemetery.js `cemeteriesOf`: an area's cemeteries in map-id order.
 fn cemeteries_of(world: &dyn CryptWorld, area: i64) -> Vec<Place> {
     if area < 0 {
         return Vec::new();
@@ -237,7 +237,7 @@ fn cemeteries_of(world: &dyn CryptWorld, area: i64) -> Vec<Place> {
     list
 }
 
-/// worldCemetery.js `cemeteryPastBay`: the area's cemetery drawn, else the nearest of the eight districts about it
+/// src/world/worldWide/worldCemetery.js `cemeteryPastBay`: the area's cemetery drawn, else the nearest of the eight districts about it
 /// (a tie the lower map id); `None` on the Bay, at sea and where none stands.
 pub fn cemetery_past_bay(world: &dyn CryptWorld, px: i64, py: i64, roll: &mut dyn FnMut() -> f64) -> Option<Place> {
     let t = world.theatre_at(px, py);
@@ -268,7 +268,7 @@ pub fn cemetery_past_bay(world: &dyn CryptWorld, px: i64, py: i64, roll: &mut dy
     best
 }
 
-/// worldCemetery.js `nearestBayCemetery`: the nearest of the Bay's cemeteries, any region's (a tie the lower region
+/// src/world/worldWide/worldCemetery.js `nearestBayCemetery`: the nearest of the Bay's cemeteries, any region's (a tie the lower region
 /// and row).
 pub fn nearest_bay_cemetery(world: &dyn CryptWorld, px: i64, py: i64) -> Option<(f64, f64)> {
     let mut best = None;

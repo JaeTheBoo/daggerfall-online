@@ -1,4 +1,4 @@
-//! `systems/town/townWatch.js`: the town watch. A hostile fighting the player (or a defender, a companion, a living
+//! `src/systems/town/townWatch.js`: the town watch. A hostile fighting the player (or a defender, a companion, a living
 //! civilian) inside the town's rect is a threat; while threats stand and no defenders do, a countdown runs and then
 //! the watch is summoned (at most three waves, reset after a quiet spell); a crime calls nothing; once calm, the
 //! defenders are dismissed. Summoning and dismissing the guards is the host's (`runTownWatchFrame`'s `guards`).
@@ -20,7 +20,7 @@ fn alive_target(t: Option<&Value>) -> bool {
 }
 
 /// Whether a foe is a threat to the town (`isTownThreat`). `in_town_rect` is the host's; a target is the player when
-/// it is `{ isPlayer: true }` (enemyTargets.js `isPlayerTarget`).
+/// it is `{ isPlayer: true }` (src/characters/enemy/enemyTargets.js `isPlayerTarget`).
 pub fn is_town_threat(f: Option<&Value>, in_town_rect: Option<&dyn Fn(&Value) -> bool>) -> bool {
     let Some(f) = f.filter(|f| truthy(Some(f))) else { return false };
     if truthy(f.get("dead")) || truthy(f.get("puppet")) || !truthy(f.get("ai")) || !truthy(f.get("entity")) {

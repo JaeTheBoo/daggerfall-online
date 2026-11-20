@@ -13,7 +13,7 @@ pub const CAPTIVE_LIGHT_RANGE: f64 = 8.0;
 pub const CAPTIVE_LIGHT_Y: f64 = 1.4;
 pub const CAPTIVE_CHAIN_HALF_W: f64 = 0.3;
 pub const CAPTIVE_CHAIN_ALPHA: f64 = 0.55;
-/// The chains' colour: the Reckoning's crimson (gateBoss.js ATTACK_COLORS.reckon).
+/// The chains' colour: the Reckoning's crimson (src/world/gate/gateBoss.js ATTACK_COLORS.reckon).
 pub const CHAIN_COLOR: [f64; 3] = [0.95, 0.08, 0.16];
 
 /// CAPTIVE_TEXT.

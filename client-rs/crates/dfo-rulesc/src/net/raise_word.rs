@@ -1,4 +1,4 @@
-//! Which room's word raises a fallen mate (`net/raiseWord.js` `sendRaiseWord`): a Super Dungeon's own raise, an
+//! Which room's word raises a fallen mate (`src/net/raiseWord.js` `sendRaiseWord`): a Super Dungeon's own raise, an
 //! Elite Gate's `rz`, or a Ketch's `rz`. The host sends what this answers.
 
 use dfo_events::elite::law::is_eg_room;

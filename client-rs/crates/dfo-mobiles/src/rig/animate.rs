@@ -1,4 +1,4 @@
-//! The rig's animation runtime, ported from src/characters/animate.js (and the vertex pack of engineRig.js
+//! The rig's animation runtime, ported from src/characters/animate.js (and the vertex pack of src/characters/engineRig.js
 //! createCharacterRig): joint heights measured once from the rest mesh, the gaits, the additive pose combinator, and
 //! the per-frame move of every vertex by gait, pose, clip deltas and root motion.
 
@@ -6,28 +6,28 @@ use dfo_mw::jsmath::v8math;
 
 use super::pieces::Face;
 
-/// animate.js rotX: (y, z) turned about the line y = pivot_y, z = 0.
+/// src/characters/animate.js rotX: (y, z) turned about the line y = pivot_y, z = 0.
 pub fn rot_x(y: f64, z: f64, pivot_y: f64, ang: f64) -> (f64, f64) {
     let (c, sn) = (v8math::cos(ang), v8math::sin(ang));
     let dy = y - pivot_y;
     (pivot_y + c * dy - sn * z, sn * dy + c * z)
 }
 
-/// animate.js rotZ: (x, y) turned about (px, py).
+/// src/characters/animate.js rotZ: (x, y) turned about (px, py).
 pub fn rot_z(x: f64, y: f64, px: f64, py: f64, ang: f64) -> (f64, f64) {
     let (c, s) = (v8math::cos(ang), v8math::sin(ang));
     let (dx, dy) = (x - px, y - py);
     (px + c * dx - s * dy, py + s * dx + c * dy)
 }
 
-/// animate.js rotY: (x, z) turned about (px, pz).
+/// src/characters/animate.js rotY: (x, z) turned about (px, pz).
 pub fn rot_y(x: f64, z: f64, px: f64, pz: f64, ang: f64) -> (f64, f64) {
     let (c, s) = (v8math::cos(ang), v8math::sin(ang));
     let (dx, dz) = (x - px, z - pz);
     (px + c * dx + s * dz, pz - s * dx + c * dz)
 }
 
-/// A gait (animate.js IDLE, WALK, RUN, POSE_L).
+/// A gait (src/characters/animate.js IDLE, WALK, RUN, POSE_L).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Loco {
     pub stride_amp: f64,
@@ -42,7 +42,7 @@ pub struct Loco {
     pub head_pitch: f64,
 }
 
-/// animate.js POSE_L: zero locomotion for the posed idle.
+/// src/characters/animate.js POSE_L: zero locomotion for the posed idle.
 pub const POSE_L: Loco = Loco {
     stride_amp: 0.0,
     cadence: 0.0,
@@ -178,7 +178,7 @@ impl Pose {
     }
 }
 
-/// animate.js combinePose: base plus clip deltas per channel; the gait couplings zeroed so a strike owns the arms.
+/// src/characters/animate.js combinePose: base plus clip deltas per channel; the gait couplings zeroed so a strike owns the arms.
 /// No base is a neutral one with both arms at zero.
 pub fn combine_pose(base: Option<&Pose>, d: &Pose) -> Pose {
     let neutral = Pose { arm_l: Some(Limb::default()), arm_r: Some(Limb::default()), ..Pose::default() };
@@ -219,7 +219,7 @@ pub struct AnimContext {
     pub arm_root_x: [f64; 2],
 }
 
-/// engineRig.js createCharacterRig's pack: every face fanned into triangles, three vertices each, with its group.
+/// src/characters/engineRig.js createCharacterRig's pack: every face fanned into triangles, three vertices each, with its group.
 pub fn pack_vertices(faces: &[Face]) -> (Vec<f32>, Vec<u8>) {
     let (mut base, mut vgrp) = (Vec::new(), Vec::new());
     for f in faces {
@@ -233,7 +233,7 @@ pub fn pack_vertices(faces: &[Face]) -> (Vec<f32>, Vec<u8>) {
     (base, vgrp)
 }
 
-/// animate.js createAnimContext.
+/// src/characters/animate.js createAnimContext.
 pub fn create_anim_context(base: &[f32], vgrp: &[u8], arm_x: f64, wrist_y: f64, neck_y: f64) -> AnimContext {
     let range = |g: u8| {
         let (mut mn, mut mx) = (f64::INFINITY, f64::NEG_INFINITY);
@@ -271,7 +271,7 @@ pub fn create_anim_context(base: &[f32], vgrp: &[u8], arm_x: f64, wrist_y: f64, 
     }
 }
 
-/// One frame of animate.js animateTarget: `pos` written from `base` by gait `l` at phase `wt`, `bob`, `pose`
+/// One frame of src/characters/animate.js animateTarget: `pos` written from `base` by gait `l` at phase `wt`, `bob`, `pose`
 /// (clip deltas already combined) and whether the body moves. `held` turns the whole hand chain as a gripped object.
 #[allow(clippy::too_many_arguments)]
 pub fn animate_target(

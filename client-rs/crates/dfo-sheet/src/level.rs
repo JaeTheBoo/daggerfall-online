@@ -1,5 +1,5 @@
-//! Levels: the cap (levelCap.js), the online health floor (levelEven.js), the online climb shared out to 45
-//! (levelClimb.js) and the level-up act's rule (levelUpAct.js), which the page runs before it asks and again on
+//! Levels: the cap (src/systems/levelCap.js), the online health floor (src/systems/levelEven.js), the online climb shared out to 45
+//! (src/systems/levelClimb.js) and the level-up act's rule (src/systems/levelUpAct.js), which the page runs before it asks and again on
 //! the server's yes, and the server's judge runs on its own copy.
 //!
 //! Full paths of the JS this module ports: `src/systems/levelCap.js`, `src/systems/levelClimb.js`,
@@ -21,9 +21,9 @@ use crate::vitals::{max_health, max_health_with, refresh_online_layer, stored_ma
 pub const LEVEL_CAP: f64 = 45.0;
 /// `ONLINE_BONUS_POOL`: every online level's attribute points.
 pub const ONLINE_BONUS_POOL: f64 = 5.0;
-/// `HP_MIN` (customClass.js): the least health a level a lawful class has.
+/// `HP_MIN` (src/systems/customClass.js): the least health a level a lawful class has.
 pub const HP_MIN: f64 = 4.0;
-/// `HP_MAX` (customClass.js).
+/// `HP_MAX` (src/systems/customClass.js).
 pub const HP_MAX: f64 = 30.0;
 /// The level formula's head start (`28`) and points a level (`15`).
 const HEAD_START: f64 = 28.0;
@@ -32,7 +32,7 @@ const PER_LEVEL: f64 = 15.0;
 const CLIMB_SHARE: f64 = LEVEL_CAP * PER_LEVEL - HEAD_START;
 /// `ROLLED_START_AVERAGE`.
 pub const ROLLED_START_AVERAGE: f64 = 154.0;
-/// chargen.js `PRIMARY_SKILL_MIN`, `MAJOR_SKILL_MIN`, `MINOR_SKILL_MIN`, `BONUS_POOL_PER_SKILL_GROUP`.
+/// src/systems/chargen.js `PRIMARY_SKILL_MIN`, `MAJOR_SKILL_MIN`, `MINOR_SKILL_MIN`, `BONUS_POOL_PER_SKILL_GROUP`.
 pub const PRIMARY_SKILL_MIN: f64 = 28.0;
 /// See `PRIMARY_SKILL_MIN`.
 pub const MAJOR_SKILL_MIN: f64 = 18.0;

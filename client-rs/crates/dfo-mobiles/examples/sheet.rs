@@ -78,7 +78,7 @@ fn main() {
             let key = TexKey::new(f.archive, f.record, f.frame);
             if !r.has_texture(key) {
                 let mut bmp = tex.bitmap(f.record as i32, f.frame as i32).expect("decodes").expect("a frame");
-                // dataPipeline.js uploadRecordFrame: a ghost's or wraith's frame takes the spectral remap and alpha.
+                // src/scenes/dataPipeline.js uploadRecordFrame: a ghost's or wraith's frame takes the spectral remap and alpha.
                 let rgba = if is_spectral_archive(archive as u32) {
                     set_spectral(&mut bmp);
                     get_color32(&bmp, &tex.palette, Some(0), 0, Some(SPECTRAL_EYES_PATCHED), SPECTRAL_ALPHA)

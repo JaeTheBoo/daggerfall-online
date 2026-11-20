@@ -618,7 +618,7 @@ fn piece_of(v: Option<&Value>) -> Option<usize> {
     v.and_then(Value::as_f64).filter(|j| j.is_finite() && j.fract() == 0.0 && *j >= 0.0).map(|j| j as usize)
 }
 
-/// `spendBlow` (gateBrain.js): the member's hand - one blow a token, a charged blow riding on to bodies it has not met.
+/// `spendBlow` (src/net/gate/gateBrain.js): the member's hand - one blow a token, a charged blow riding on to bodies it has not met.
 fn spend_blow(p: &mut Value, now: f64, seq: &Value, who: &str) -> bool {
     let who_list = p.get("bqWho").and_then(Value::as_array);
     if !seq.is_null()
@@ -643,7 +643,7 @@ fn spend_blow(p: &mut Value, now: f64, seq: &Value, who: &str) -> bool {
     set_v(p, "bqWho", json!([who]));
     true
 }
-/// `spendPurse` (gateBrain.js): a blow's damage capped by the bucket and by what is left of the body. Answers what
+/// `spendPurse` (src/net/gate/gateBrain.js): a blow's damage capped by the bucket and by what is left of the body. Answers what
 /// landed.
 fn spend_purse(p: &mut Value, d: f64, left: f64, now: f64) -> f64 {
     let r = dps_ref(n(p, "lv"));

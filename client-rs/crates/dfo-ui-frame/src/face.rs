@@ -4,7 +4,7 @@
 //! turns a bottom-up Color32 picture top row first; [`fit_picture`] trims a picture to what it draws and fits it to
 //! a box by the icon fit law (dfo-ui's `itemicon`). [`face_pictures`] reads the ten classic faces of a race's FACE
 //! CIF (`races.raceArt(race, gender).heads`, the host's to name). The Morrowind heads drawn by the portrait renderer
-//! (headPortraits.js) are not here: where the JS has one, it stands in for the classic face. Their box, the fit of a
+//! (src/characters/headPortraits.js) are not here: where the JS has one, it stands in for the classic face. Their box, the fit of a
 //! head in a well ([`head_fit`]) and a live character's head key ([`player_head_key`]) are.
 
 use dfo_assets::baseimage::DfBitmap;
@@ -13,7 +13,7 @@ use dfo_assets::palette::DfPalette;
 use dfo_ui::image::{bitmap_rgba, UiImage};
 use dfo_ui::itemicon::{fit_icon, ICON_CAP};
 
-/// `FACES_PER_RACE` (races.js): the records in each FACE*.CIF.
+/// `FACES_PER_RACE` (src/systems/races.js): the records in each FACE*.CIF.
 pub const FACES_PER_RACE: usize = 10;
 /// `TRIM_ALPHA`: a pixel this faint or fainter is trimmed off the edge.
 pub const TRIM_ALPHA: u8 = 8;
@@ -147,7 +147,7 @@ pub fn face_of(faces: &[UiImage], face_index: Option<usize>) -> Option<&UiImage>
     face_index.and_then(|i| faces.get(i)).or_else(|| faces.first())
 }
 
-/// `HEAD_RECORD` (headPortraits.js): the box a Morrowind head is drawn in where a door draws a head at its record's own
+/// `HEAD_RECORD` (src/characters/headPortraits.js): the box a Morrowind head is drawn in where a door draws a head at its record's own
 /// size (the widest FACE##I0.CIF head is 31 x 32), taken `scale` times over so it is drawn smooth.
 pub const HEAD_RECORD_W: u32 = 32;
 pub const HEAD_RECORD_H: u32 = 34;

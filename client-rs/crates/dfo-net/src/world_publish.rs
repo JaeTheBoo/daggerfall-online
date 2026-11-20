@@ -1,4 +1,4 @@
-//! scenes/world.js `worldPublish`: the room's memory out, from the room's host. A pickup, a door or a shelf changes
+//! src/scenes/world.js `worldPublish`: the room's memory out, from the room's host. A pickup, a door or a shelf changes
 //! the standing place's shared world (`modes.placeSharedWorld()`, the game's); this says it to the room every
 //! `WORLD_PUBLISH_MS`, at once on the way out (`force`, a farewell), and never the same memory twice inside
 //! `WORLD_REPUBLISH_MS` unless the room, its welcome or its host changed.
@@ -8,9 +8,9 @@ use crate::relay::{RelaySession, Status};
 use crate::rooms;
 use serde_json::Value;
 
-/// online.js `WORLD_PUBLISH_MS`: the least time between two publishes that are not farewells.
+/// src/net/online.js `WORLD_PUBLISH_MS`: the least time between two publishes that are not farewells.
 pub const WORLD_PUBLISH_MS: f64 = 15_000.0;
-/// online.js `WORLD_REPUBLISH_MS`: the same memory is said again after this, whatever.
+/// src/net/online.js `WORLD_REPUBLISH_MS`: the same memory is said again after this, whatever.
 pub const WORLD_REPUBLISH_MS: f64 = 300_000.0;
 
 /// What `worldPublish` reads of the relay session, and its send (`online.sendWorld`).

@@ -6,7 +6,7 @@ use dfo_economy::trade_modes::{identified_tally_text, identify_spell_pass};
 use dfo_items::Item;
 use serde_json::{json, Value};
 
-/// `DEED_IDENTIFY_MOST` (net/gsDeedLaw.js): the most pieces one `id` deed names.
+/// `DEED_IDENTIFY_MOST` (src/net/gsDeedLaw.js): the most pieces one `id` deed names.
 pub const DEED_IDENTIFY_MOST: usize = 256;
 
 /// The three doors the served path needs, as they stand now.

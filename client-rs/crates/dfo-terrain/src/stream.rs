@@ -1,6 +1,6 @@
 //! The streaming grid of map pixels about the player: src/world/streamingWorld.js StreamingWorldState (DFU's
 //! StreamingWorld: the load list nearest first, the floating origin's recentre on a pixel crossing) and the world
-//! host's ring classes (scenes/world.js strideFor: the near ring at stride 1, the far ring at LOD_STRIDE).
+//! host's ring classes (src/scenes/world.js strideFor: the near ring at stride 1, the far ring at LOD_STRIDE).
 //!
 //! The continent's frame and any other boxes (the Eltheric Ocean's) are boxes in the Bay's own pixels; without them the
 //! stream is the Bay's map alone.

@@ -1,4 +1,4 @@
-//! world/witchesDecor.js, its rules: which kit a town dresses in for the Witches' Festival (by its climate and its
+//! src/world/witchesDecor.js, its rules: which kit a town dresses in for the Witches' Festival (by its climate and its
 //! region's people), the side of a house's door its step piece takes (a Hearth Offering stands on the other), and the
 //! Wyrd Sister's flat. Placing the pieces (`witchesDressing`, `doorFront`, `offeringSpot`, `dryGround`,
 //! `colliderBlocked`) asks the pixel's collider, its door frames and its ground tiles: the drawing host's.
@@ -18,7 +18,7 @@ const SUBTROPICAL: f64 = 229.0;
 const MOUNTAIN_WOODS: f64 = 230.0;
 const HAUNTED_WOODLANDS: f64 = 232.0;
 
-/// The regions whose people are Redguards (mapsTables.js REGION_RACES 1; dfo-assets maps.rs holds the whole table).
+/// The regions whose people are Redguards (src/formats/mapsTables.js REGION_RACES 1; dfo-assets maps.rs holds the whole table).
 const REDGUARD_REGIONS: [u32; 28] =
     [0, 1, 7, 8, 10, 11, 14, 20, 22, 25, 28, 29, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 63];
 

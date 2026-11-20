@@ -14,7 +14,7 @@ pub const STAR_APART_PX: f64 = 5.0;
 /// Draws a star is given under the strict law, then the loose one.
 pub const STAR_DRAWS: f64 = 32.0;
 
-/// The region names (`mapsTables.js REGION_NAMES`): the Bay's 62, then the provinces'.
+/// The region names (`src/formats/mapsTables.js REGION_NAMES`): the Bay's 62, then the provinces'.
 pub const REGION_NAMES: [&str; 71] = [
     "Alik'r Desert",
     "Dragontail Mountains",
@@ -106,7 +106,7 @@ pub struct Town {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub area: Option<f64>,
 }
-/// The Bay's gate scan (`gateSite.js GateScan`): each region's suitable pixels by the Bay's own id `y * 1000 + x`,
+/// The Bay's gate scan (`src/systems/gate/gateSite.js GateScan`): each region's suitable pixels by the Bay's own id `y * 1000 + x`,
 /// the towns, and each pixel's town (-1 none).
 #[derive(Debug, Clone, Default)]
 pub struct BayScan {
@@ -114,7 +114,7 @@ pub struct BayScan {
     pub towns: Vec<Town>,
     pub town_at: HashMap<i64, i64>,
 }
-/// A theatre's gate scan (`theatreGateSite.js TheatreGateScan`): each area's pixels by world pixel key, the towns,
+/// A theatre's gate scan (`src/systems/gate/theatreGateSite.js TheatreGateScan`): each area's pixels by world pixel key, the towns,
 /// and each pixel's nearest town.
 #[derive(Debug, Clone, Default)]
 pub struct TheatreScan {
@@ -149,7 +149,7 @@ fn coven_id<S: serde::Serializer>(c: &&'static Coven, s: S) -> Result<S::Ok, S::
 fn apart(ax: f64, ay: f64, px: f64, py: f64) -> bool {
     (ax - px).abs().max((ay - py).abs()) >= STAR_APART_PX
 }
-/// `worldGrid.js worldPixelOfKey`.
+/// `src/world/worldWide/worldGrid.js worldPixelOfKey`.
 pub fn world_pixel_of_key(key: i64) -> (f64, f64) {
     const SIDE: i64 = 16384;
     ((key.rem_euclid(SIDE) - 8192) as f64, (key.div_euclid(SIDE) - 8192) as f64)

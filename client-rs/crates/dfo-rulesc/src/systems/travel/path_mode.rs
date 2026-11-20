@@ -1,4 +1,4 @@
-//! travel/travelPathMode.js: the journey's path switch - 'roads' (follow the roads to a town) or 'free' (straight
+//! src/systems/travel/travelPathMode.js: the journey's path switch - 'roads' (follow the roads to a town) or 'free' (straight
 //! across country) - kept on the device, and whether a ground click on a town is the town's journey.
 //!
 //! Already elsewhere: `pickNearPlaceMiddle`, `PLACE_MIDDLE_SHARE`, `PLACE_MIDDLE_MIN` (dfo-travel options). The host

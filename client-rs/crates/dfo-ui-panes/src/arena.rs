@@ -5,7 +5,7 @@
 //! TEAM (the season's split, the banners or the joined banner's roster), LEADERBOARDS (four boards as tables, the
 //! Hall), RECORDS (the stats, titles, last bouts and wagers) and RULES.
 //!
-//! The model is `arenaBoard.js`'s (`deps.board()`), built by the rules crate from the arena's state and words; the
+//! The model is `src/systems/arena/arenaBoard.js`'s (`deps.board()`), built by the rules crate from the arena's state and words; the
 //! window draws it and answers presses as [`ArenaRequest`]s (`deps.act(kind, data)`). The window keeps its own page,
 //! the tier and board picked, the bet panel's side and stake, and the typed session code.
 

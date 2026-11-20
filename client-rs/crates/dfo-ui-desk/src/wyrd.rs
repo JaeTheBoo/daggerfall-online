@@ -3,8 +3,8 @@
 //! the Iliac Hand and the Hearth Offering. A row: its name and kind, its price, one press (Buy, Wear or Take off)
 //! that says why it cannot when it cannot. A row pressed shows its card under it.
 //!
-//! What the account holds, the sale and the wearing are the host's (scenes/witchesHost.js,
-//! systems/festival/festivalClient.js), read through [`WyrdState`]; presses answer [`WyrdRequest`]s. The wares and
+//! What the account holds, the sale and the wearing are the host's (src/scenes/witchesHost.js,
+//! src/systems/festival/festivalClient.js), read through [`WyrdState`]; presses answer [`WyrdRequest`]s. The wares and
 //! words are dfo-trades' festival module. The rows are drawn on the page kit, so the insignia's signs and the
 //! pieces' pictures are not drawn.
 
@@ -99,7 +99,7 @@ pub struct WyrdRow {
     pub progress: Option<String>,
 }
 
-/// The host (witchesHost.js through wyrdDoor.js).
+/// The host (src/scenes/witchesHost.js through src/ui/wyrdDoor.js).
 pub trait WyrdState {
     fn held(&self) -> Held;
     fn worn(&self) -> Worn;
@@ -380,7 +380,7 @@ impl WyrdWindow {
     }
 }
 
-/// The Plus window's measures (wyrdWindow.js WYRD_CSS), in CSS px.
+/// The Plus window's measures (src/ui/wyrdWindow.js WYRD_CSS), in CSS px.
 pub const WYRD_W: f64 = 930.0;
 pub const WYRD_H: f64 = 560.0;
 /// A ware row's pitch, its sign's side, and its press box.

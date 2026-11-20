@@ -1,4 +1,4 @@
-//! scenes/superDungeon/sdRemnantRig.js: the Brass Remnant and its Echoes stood as seven parts (dfo-scene
+//! src/scenes/superDungeon/sdRemnantRig.js: the Brass Remnant and its Echoes stood as seven parts (dfo-scene
 //! `sd::remnant`), each turned about its own joint by the fight the page holds; the Volley's gears in flight and
 //! forming in its hands; the Hour-Hand's beam on the floor; the back-dial and the heart at its fall.
 //!
@@ -706,7 +706,7 @@ fn to_dungeon(p: [f64; 3]) -> [f64; 3] {
     [SD_REALM_ORIGIN[0] + SD_ARENA.x + p[0], SD_REALM_ORIGIN[1] + p[1], SD_REALM_ORIGIN[2] + SD_ARENA.z + p[2]]
 }
 
-/// A beam as the pass draws it (render/superDungeon/sdBeam.js): the dungeon's frame, with its light's alpha.
+/// A beam as the pass draws it (src/render/superDungeon/sdBeam.js): the dungeon's frame, with its light's alpha.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BeamDraw {
     pub a: [f64; 3],
@@ -864,7 +864,7 @@ mod tests {
         }
     }
 
-    /// Cases pinned from Node runs of sdRemnantRig.js (testdata/remnant_rig.json; made by testdata/remnant_rig.mjs).
+    /// Cases pinned from Node runs of src/scenes/superDungeon/sdRemnantRig.js (testdata/remnant_rig.json; made by testdata/remnant_rig.mjs).
     #[test]
     fn matches_the_js() {
         let cases: Value = serde_json::from_str(include_str!("testdata/remnant_rig.json")).unwrap();

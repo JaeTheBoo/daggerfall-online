@@ -16,7 +16,7 @@ pub trait World {
     }
 }
 
-/// The ground ray's stride (groundRay.js GROUND_MARCH_STEP).
+/// The ground ray's stride (src/player/groundRay.js GROUND_MARCH_STEP).
 pub const GROUND_MARCH_STEP: f64 = 0.25;
 const GROUND_MARCH_REFINE: usize = 10;
 

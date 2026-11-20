@@ -58,7 +58,7 @@ pub fn climate_key(climate_index: f64) -> &'static str {
     usize::try_from(i).ok().and_then(|i| CLIMATE_KEYS.get(i)).copied().unwrap_or("Ocean")
 }
 
-/// `mapsFile.js` LOCATION_TYPES, by value.
+/// `src/formats/mapsFile.js` LOCATION_TYPES, by value.
 pub const LOCATION_TYPES: [(&str, f64); 16] = [
     ("TownCity", 0.),
     ("TownHamlet", 1.),
@@ -77,7 +77,7 @@ pub const LOCATION_TYPES: [(&str, f64); 16] = [
     ("HomeYourShips", 14.),
     ("None", 65535.),
 ];
-/// `mapsFile.js` DUNGEON_TYPES, by value.
+/// `src/formats/mapsFile.js` DUNGEON_TYPES, by value.
 pub const DUNGEON_TYPES: [(&str, f64); 20] = [
     ("Crypt", 0.),
     ("OrcStronghold", 1.),

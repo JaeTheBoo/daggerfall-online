@@ -360,7 +360,7 @@ pub trait World {
         None
     }
 
-    // ---- what the message macros read (`questMacros.js`'s hooks) ----
+    // ---- what the message macros read (`src/systems/quest/questMacros.js`'s hooks) ----
     /// The player's name (`%pcn`), `None` without a player.
     fn player_name(&self) -> Option<String> {
         None
@@ -403,7 +403,7 @@ pub trait World {
     fn random_surname(&mut self) -> Option<String> {
         None
     }
-    /// Makes the item a quest's `Item` line asks for (`item.js` `_createItem`), drawing on `dice` as the item system
+    /// Makes the item a quest's `Item` line asks for (`src/systems/quest/item.js` `_createItem`), drawing on `dice` as the item system
     /// draws; `None` where the world makes no items (the item's macros then expand to nothing).
     fn mint_item(&mut self, uid: u64, symbol: &str, mint: &ItemMint, dice: &mut dyn Dice) -> Option<MintedItem> {
         None
@@ -452,7 +452,7 @@ pub trait World {
         self.places().and_then(|p| p.faction(id))
     }
 
-    // ---- the party: quest sharing (`questShare.js`) ----
+    // ---- the party: quest sharing (`src/systems/quest/questShare.js`) ----
     /// The page is online (`isOnlinePage`): the repute gate holds a share, and Start keeps its own dungeon size.
     fn is_online(&self) -> bool {
         false
@@ -486,12 +486,12 @@ pub trait World {
     }
     /// A one-time quest is taken (`questLists.markOneTimeAccepted`).
     fn mark_one_time_accepted(&mut self, name: &str) {}
-    /// The quest is a step of a questline (`qlLines.js lineStepOf`): never shared.
+    /// The quest is a step of a questline (`src/systems/questlines/qlLines.js lineStepOf`): never shared.
     fn questline_step(&self, name: &str) -> bool {
         questlines::lines::line_step_of(name).is_some()
     }
 
-    // ---- the questlines layer (`qlLayer.js`'s ctx and the bridge's deps) ----
+    // ---- the questlines layer (`src/systems/questlines/qlLayer.js`'s ctx and the bridge's deps) ----
     /// The questlines switch (`questlinesOn`): the player's offline, forced on online.
     fn questlines_on(&self) -> bool {
         false
@@ -562,13 +562,13 @@ pub trait World {
     }
     /// A received quest's talk topics (`addQuestTopics`).
     fn add_quest_topics(&mut self, uid: u64) {}
-    /// The quest's home takes it (`questHome.js questTook`): what it minted is what the quest pays.
+    /// The quest's home takes it (`src/systems/questHome.js questTook`): what it minted is what the quest pays.
     fn quest_took(&mut self, uid: u64) {}
-    /// A quest its home never took, taken once a home is heard (`questHome.js questAdopted`); answers whether asked.
+    /// A quest its home never took, taken once a home is heard (`src/systems/questHome.js questAdopted`); answers whether asked.
     fn quest_adopted(&mut self, quest: &mut Quest) -> bool {
         false
     }
-    /// A shared copy's dungeons laid on this page's world sizes (`questRepair.js relayQuestOnline` with `online`, and
+    /// A shared copy's dungeons laid on this page's world sizes (`src/systems/quest/questRepair.js relayQuestOnline` with `online`, and
     /// `relayQuestMovedLayout`). The default is the JS with no world bound: online, a quest with no dungeon site
     /// takes the whole dungeon's size.
     fn relay_shared_copy(&mut self, quest: &mut Quest, online: bool) {
@@ -583,7 +583,7 @@ pub trait World {
         }
     }
 
-    // ---- re-seats (`place.js`, `person.js`) ----
+    // ---- re-seats (`src/systems/quest/place.js`, `src/systems/quest/person.js`) ----
     /// The host knows its towns' layouts (`townLayoutsKnown`): a copy that arrives is re-seated only then.
     fn town_layouts_known(&self) -> bool {
         true

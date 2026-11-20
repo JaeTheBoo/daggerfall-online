@@ -1,5 +1,5 @@
 //! The first-person rig's records, tables, body-part law, arm and creature assembly, the part clock and the item map
-//! match src/formats/morrowind (mwFirstPerson.js, mwItemMap.js, mwPartClock.js) on the synthetic ESM and bows that
+//! match src/formats/morrowind (src/formats/morrowind/mwFirstPerson.js, src/formats/morrowind/mwItemMap.js, src/formats/morrowind/mwPartClock.js) on the synthetic ESM and bows that
 //! conformance/assets/mw_fp.mjs writes (their bytes ride in the fixture) and the repo's generated MW fixtures.
 use dfo_mw::affine::Affine;
 use dfo_mw::anim::{clip_groups, collect_text_keys, extract_tracks, normalize_text_keys, ClipKey, ClipOpts, ClipState};

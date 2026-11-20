@@ -21,7 +21,7 @@ pub const SPEED: f32 = 6.0;
 const EYE_HEIGHT: f32 = 1.7;
 /// One sample mobile's cycle (s): walking half of it, then standing, then a blow.
 const CYCLE: f64 = 4.0;
-/// A lit torch in hand: the Torch item template's (247) capacityOrTarget, the range playerTorch.js gives it.
+/// A lit torch in hand: the Torch item template's (247) capacityOrTarget, the range src/systems/playerTorch.js gives it.
 const TORCH_RANGE: f32 = 14.0;
 /// The sample mobiles' row: metres ahead of the entry, between homes, and each one's circle.
 const AHEAD: f32 = 6.0;
@@ -54,7 +54,7 @@ fn world(group: &str, template: i64) -> (u16, u16) {
 
 /// The sample character: a Breton spellsword with a little in the pack (the icons are the item templates' pictures).
 pub(crate) fn sample_player() -> Player {
-    // page: packPages.js's index (0 weapons, 1 armour, 2 clothing, 6 books, 7 valuables, 8 misc); full condition
+    // page: src/ui/packPages.js's index (0 weapons, 1 armour, 2 clothing, 6 books, 7 valuables, 8 misc); full condition
     let item = |id, name: &str, tab, icon, weight, worn, page: u8, condition: i32| Item {
         id,
         name: name.into(),
@@ -611,7 +611,7 @@ impl OfflineViewer {
         let p = &mut self.view.pose;
         let s = dt * SPEED * if k.run { 4.0 } else { 1.0 };
         let (sy, cy, sp, cp) = (p.yaw.sin(), p.yaw.cos(), p.pitch.sin(), p.pitch.cos());
-        // mat4.js's handedness law: forward (sin yaw, , cos yaw); screen-right (cos yaw, 0, -sin yaw)
+        // src/world/mat4.js's handedness law: forward (sin yaw, , cos yaw); screen-right (cos yaw, 0, -sin yaw)
         let f = [sy * cp, sp, cy * cp];
         let r = [cy, 0.0, -sy];
         let axis = |plus: bool, minus: bool| plus as i32 as f32 - minus as i32 as f32;

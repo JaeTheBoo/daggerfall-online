@@ -1,6 +1,6 @@
 //! How a door looks as it swings: src/world/actionSystem.js (`addDoor`, `_tickDoor`, `_applyMatrix`), DFU's
-//! DaggerfallActionDoor. Both the dungeon's action doors (dungeonContext.js) and a building's inner doors
-//! (interiorContext.js) are drawn this way. Whether a door may open (its lock, a bash, a party's token) is a rule
+//! DaggerfallActionDoor. Both the dungeon's action doors (src/scenes/dungeonContext.js) and a building's inner doors
+//! (src/scenes/interiorContext.js) are drawn this way. Whether a door may open (its lock, a bash, a party's token) is a rule
 //! and stays out: the caller says which way the door is going and this answers where the door stands.
 
 use dfo_render::camera::{multiply, Mat4};
@@ -75,7 +75,7 @@ pub struct DoorMove {
     pub translation: [f32; 3],
 }
 
-/// mat4.js `trs` with no scale: translation times Unity's Ry * Rx * Rz, degrees.
+/// src/world/mat4.js `trs` with no scale: translation times Unity's Ry * Rx * Rz, degrees.
 fn trs(t: [f32; 3], deg: [f32; 3]) -> Mat4 {
     let [(sx, cx), (sy, cy), (sz, cz)] = deg.map(|d| d.to_radians().sin_cos());
     #[rustfmt::skip]
@@ -129,7 +129,7 @@ mod tests {
 
     #[test]
     fn the_matrix_matches_the_js_for_a_half_swing_and_a_quarter_move() {
-        // actionSystem.js _applyMatrix in Node: base trs(1,2,3, 0,30,0), swing 0.5, a Move of rotation (10,20,40)
+        // src/world/actionSystem.js _applyMatrix in Node: base trs(1,2,3, 0,30,0), swing 0.5, a Move of rotation (10,20,40)
         // and translation (0,0.5,2) at 0.25.
         let base = trs([1.0, 2.0, 3.0], [0.0, 30.0, 0.0]);
         let mv = DoorMove { t: 0.25, rotation: [10.0, 20.0, 40.0], translation: [0.0, 0.5, 2.0] };

@@ -25,14 +25,14 @@ pub const LEGACY_ASK_KEEP_MS: f64 = CLAIM_KEEP_MS;
 pub const CLAIMS_KEPT_MAX: usize = 512;
 /// The most bodies a legacy ask is latched for.
 const ASKS_KEPT_MAX: usize = 256;
-/// roomLoot.js `ROOM_CLAIM_TIMEOUT_MS`: a claim with no verdict inside this lapses.
+/// src/systems/roomLoot.js `ROOM_CLAIM_TIMEOUT_MS`: a claim with no verdict inside this lapses.
 pub const ROOM_CLAIM_TIMEOUT_MS: f64 = 4000.0;
-/// The places a granted claim is remembered for (roomLoot.js `ROOM_CLAIMS_MAX` four times).
+/// The places a granted claim is remembered for (src/systems/roomLoot.js `ROOM_CLAIMS_MAX` four times).
 const WON_MAX: usize = 32 * 4;
 /// The loser's line.
 pub const ROOM_TAKEN_TEXT: &str = "Someone took that first.";
 
-/// The player's hands, as the ledger moves a piece through them (roomLoot.js liftPiece, givePiece).
+/// The player's hands, as the ledger moves a piece through them (src/systems/roomLoot.js liftPiece, givePiece).
 pub trait ClaimHands {
     /// Lifts `n` of `item` out of the hands; answers how many it found.
     fn lift(&mut self, item: &Item, n: f64) -> f64;
@@ -87,7 +87,7 @@ impl Claim {
     }
 }
 
-/// roomLoot.js `putterOf(id)`: the realm character a stored piece's id names (`.r<20 hex>:<digits>` at its end).
+/// src/systems/roomLoot.js `putterOf(id)`: the realm character a stored piece's id names (`.r<20 hex>:<digits>` at its end).
 pub fn putter_of(id: &str) -> Option<String> {
     let (head, digits) = id.rsplit_once(':')?;
     if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {

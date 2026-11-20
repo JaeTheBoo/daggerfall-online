@@ -1,5 +1,5 @@
-//! The Abyss Dungeon's HUD (`src/ui/superDungeon`): the Brass Remnant's bar (`sdRemnantBar.js`), the Hour's marks card
-//! (`sdMarksView.js`), the title card (`sdTitleCard.js`) and the map ring's colours (`sdMapMark.js`).
+//! The Abyss Dungeon's HUD (`src/ui/superDungeon`): the Brass Remnant's bar (`src/ui/superDungeon/sdRemnantBar.js`), the Hour's marks card
+//! (`src/ui/superDungeon/sdMarksView.js`), the title card (`src/ui/superDungeon/sdTitleCard.js`) and the map ring's colours (`src/ui/superDungeon/sdMapMark.js`).
 //!
 //! The boss bar itself is the gate's (`src/ui/gate/gateBossBar.js` draws it in the JS); [`BossBar`] is its model, which
 //! the Remnant, the star master ([`crate::starfall`]) and the Tonal Warden ([`crate::ketch`]) all fill, and
@@ -25,7 +25,7 @@ pub fn css(hex: &str) -> [f64; 4] {
     [c(0), c(2), c(4), 1.0]
 }
 
-/// The map ring's ink, the fill under it and the legend's word (`sdMapMark.js`).
+/// The map ring's ink, the fill under it and the legend's word (`src/ui/superDungeon/sdMapMark.js`).
 pub const SD_RING_MAP_CSS: &str = "#e8b24a";
 pub const SD_FILL_RGBA: [f64; 4] = [232.0 / 255.0, 178.0 / 255.0, 74.0 / 255.0, 0.16];
 pub const SD_LEGEND_TEXT: &str = "Abyss Dungeon";
@@ -72,7 +72,7 @@ pub fn countdown_text(ms: f64) -> String {
     format!("{}:{:02}", s / 60, s % 60)
 }
 
-/// The fall's hold and fade (`gateBossBar.js`) and the low-health line (`gateBoss.js`).
+/// The fall's hold and fade (`src/ui/gate/gateBossBar.js`) and the low-health line (`src/world/gate/gateBoss.js`).
 pub const FELL_HOLD_MS: f64 = 1200.0;
 pub const FELL_FADE_MS: f64 = 500.0;
 pub const LOW_HEALTH: f64 = 0.1;
@@ -95,7 +95,7 @@ pub fn windup_share(at: f64, windup: f64, now: f64) -> f64 {
     }
 }
 
-// ---- the Brass Remnant (sdRemnantBar.js) ----
+// ---- the Brass Remnant (src/ui/superDungeon/sdRemnantBar.js) ----
 
 /// `SD_BAR_CSS`, by blow key.
 pub fn sd_bar_css(key: &str) -> [f64; 4] {
@@ -400,7 +400,7 @@ pub fn draw_boss_bar(out: &mut Quads, b: &BossBar, width: f64, height: f64, font
     m
 }
 
-// ---- the Hour's marks (sdMarksView.js) ----
+// ---- the Hour's marks (src/ui/superDungeon/sdMarksView.js) ----
 
 /// `SD_ELEMENT_WORD`.
 pub fn sd_element_word(el: &str) -> &'static str {
@@ -529,7 +529,7 @@ pub fn draw_marks_card(
     draw_card(out, m, font, 166.0, 196.0 - h, 150.0, &lines);
 }
 
-/// The title card's model (`gateTitleCard.js titleCardModel`'s).
+/// The title card's model (`src/ui/gate/gateTitleCard.js titleCardModel`'s).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TitleCard {
     pub kicker: String,

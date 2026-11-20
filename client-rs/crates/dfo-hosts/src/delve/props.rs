@@ -1,4 +1,4 @@
-//! The pieces a delve's site stands (delveProps.js): the Court's crystals at a room's size for the sources, the seals
+//! The pieces a delve's site stands (src/scenes/delve/delveProps.js): the Court's crystals at a room's size for the sources, the seals
 //! and the Vigil's relic, tinted by kind; the flames on the braziers, at the heart and lying where one fell; the
 //! weights at home, on a plate or on the floor. Daggerfall's own models stand under them: a pedestal under each
 //! brazier, a boulder for each weight, the camp fire's flame. Pure: dfo-render draws the lists.
@@ -17,7 +17,7 @@ pub const DELVE_PEDESTAL_TOP: f64 = 0.9;
 pub const SCALE_SOURCE: f64 = 0.42;
 pub const SCALE_SEAL: f64 = 0.4;
 pub const SCALE_RELIC: f64 = 0.32;
-/// render/courtCrystals.js CRYSTAL_GROW_MS and CRYSTAL_SHATTER_MS.
+/// src/render/courtCrystals.js CRYSTAL_GROW_MS and CRYSTAL_SHATTER_MS.
 pub const CRYSTAL_GROW_MS: f64 = 1400.0;
 pub const CRYSTAL_SHATTER_MS: f64 = 900.0;
 
@@ -33,7 +33,7 @@ pub fn crystal_color(look: &str) -> [f64; 3] {
     }
 }
 
-/// `sourceLook`: the sources' look by the dungeon's type (mapsFile.js DUNGEON_TYPES): a cracked tomb where the dead
+/// `sourceLook`: the sources' look by the dungeon's type (src/formats/mapsFile.js DUNGEON_TYPES): a cracked tomb where the dead
 /// lie, a pool in a cave, else a broken altar.
 pub fn source_look(dungeon_type: i64) -> &'static str {
     match dungeon_type {
@@ -43,7 +43,7 @@ pub fn source_look(dungeon_type: i64) -> &'static str {
     }
 }
 
-/// One crystal of the pass (courtCrystals.js's shape): where it stands, its turn and seed, how far it has grown, when
+/// One crystal of the pass (src/render/courtCrystals.js's shape): where it stands, its turn and seed, how far it has grown, when
 /// it broke (s ago, -1 whole), its health share, its tint and size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Crystal {
@@ -124,10 +124,10 @@ pub fn piece_crystals(site: &DelveSite, view: Option<&DelveLook>, c: &CrystalClo
     out
 }
 
-/// delveLaw.js FLAME: the heart's, carried, lying.
+/// src/net/delve/delveLaw.js FLAME: the heart's, carried, lying.
 const FLAME_HEART: f64 = 0.0;
 const FLAME_LYING: f64 = 2.0;
-/// delveLaw.js WEIGHT: carried, on a plate, on the floor.
+/// src/net/delve/delveLaw.js WEIGHT: carried, on a plate, on the floor.
 const WEIGHT_CARRIED: f64 = 1.0;
 const WEIGHT_PLATE: f64 = 2.0;
 const WEIGHT_FLOOR: f64 = 3.0;

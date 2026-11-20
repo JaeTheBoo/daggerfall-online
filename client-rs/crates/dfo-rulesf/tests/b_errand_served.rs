@@ -1,4 +1,4 @@
-//! errandServed.js's booking against the JS: conformance/fixtures/rulesf/b_errand_served.json. The JS ran 4.5 s of
+//! src/systems/revenant/errandServed.js's booking against the JS: conformance/fixtures/rulesf/b_errand_served.json. The JS ran 4.5 s of
 //! real time; the loop here stops at the same mark.
 
 mod common;

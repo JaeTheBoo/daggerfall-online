@@ -22,7 +22,7 @@ pub(crate) fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
     u * u * (3.0 - 2.0 * u)
 }
 
-// ── The pixel style's tufts (grassPixelArt.js) ─────────────────────────────────────────────────────────────────
+// ── The pixel style's tufts (src/render/grassPixelArt.js) ─────────────────────────────────────────────────────────────────
 
 pub const PX_VARIANTS: usize = 8;
 pub const PX_TUFT_W: usize = 8;
@@ -232,7 +232,7 @@ pub fn pixel_grass(style: &str) -> bool {
     style != "smooth"
 }
 
-// ── The meadow (grassMeadow.js) ──────────────────────────────────────────────────────────────────────────────
+// ── The meadow (src/render/grassMeadow.js) ──────────────────────────────────────────────────────────────────────────────
 
 pub const MEADOW_SLOTS: usize = 8;
 pub const MEADOW_CELL: usize = 64;
@@ -512,7 +512,7 @@ mod tests {
         b.iter().fold(0x811c9dc5u32, |h, &v| (h ^ v as u32).wrapping_mul(0x01000193))
     }
 
-    // Pins from grassPixelArt.js and grassMeadow.js run under Node.
+    // Pins from src/render/grassPixelArt.js and src/render/grassMeadow.js run under Node.
     #[test]
     fn the_tuft_chain_is_the_js_bytes() {
         let m = default_tuft_mips();

@@ -1,5 +1,5 @@
 //! Replays conformance/fixtures/combat/cast/cast.json (conformance/combat_cast.fixture.mjs, the real
-//! fpsSpellCasting.js and castSpeed.js) and compares every step, numbers bit for bit.
+//! src/combat/fpsSpellCasting.js and src/systems/castSpeed.js) and compares every step, numbers bit for bit.
 
 use dfo_combat::cast::*;
 use serde_json::Value;

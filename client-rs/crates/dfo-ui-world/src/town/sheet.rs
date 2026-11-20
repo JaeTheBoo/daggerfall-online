@@ -21,7 +21,7 @@ fn rgba(rgb: [f64; 3], a: f64) -> Rgba {
     [rgb[0].round() / 255.0, rgb[1].round() / 255.0, rgb[2].round() / 255.0, a]
 }
 
-/// The inks (`TOWN_PEN`, inkMap.js PEN).
+/// The inks (`TOWN_PEN`, src/ui/ink/inkMap.js PEN).
 pub const PEN_LINE: Rgba = [58.0 / 255.0, 40.0 / 255.0, 22.0 / 255.0, 0.92];
 pub const PEN_SOFT: Rgba = [58.0 / 255.0, 40.0 / 255.0, 22.0 / 255.0, 0.42];
 pub const PEN_NAME: Rgba = [46.0 / 255.0, 32.0 / 255.0, 18.0 / 255.0, 0.95];
@@ -29,12 +29,12 @@ pub const PEN_SELECT: Rgba = [168.0 / 255.0, 112.0 / 255.0, 24.0 / 255.0, 0.95];
 pub const PEN_PLAYER: Rgba = [120.0 / 255.0, 28.0 / 255.0, 20.0 / 255.0, 0.95];
 pub const PEN_HALO: Rgba = [238.0 / 255.0, 222.0 / 255.0, 190.0 / 255.0, 0.8];
 pub const PEN_VENDOR: Rgba = [24.0 / 255.0, 85.0 / 255.0, 190.0 / 255.0, 0.95];
-/// The party's caret green (partyMapMarks.js PARTY_MARK_CSS).
+/// The party's caret green (src/ui/partyMapMarks.js PARTY_MARK_CSS).
 pub const PARTY_FILL: Rgba = [111.0 / 255.0, 184.0 / 255.0, 106.0 / 255.0, 1.0];
 /// The parchment the sheet is painted on.
 pub const PAPER: Rgba = [238.0 / 255.0, 222.0 / 255.0, 190.0 / 255.0, 1.0];
 
-/// The quarters' wash alpha, the ink's walk toward the pen and its alpha (inkMap.js).
+/// The quarters' wash alpha, the ink's walk toward the pen and its alpha (src/ui/ink/inkMap.js).
 pub const QUARTER_WASH_A: f64 = 0.36;
 pub const QUARTER_INK_MIX: f64 = 0.55;
 pub const QUARTER_INK_A: f64 = 0.95;
@@ -47,7 +47,7 @@ pub const QUEST_R: f64 = 7.0;
 pub const ANCHOR_R: f64 = 1.8;
 pub const LEAD_AT: f64 = 0.9;
 pub const TOWN_MARK_HALF: f64 = 6.0;
-/// townMapMarks.js: a home's hover reach, paper pixels.
+/// src/ui/town/townMapMarks.js: a home's hover reach, paper pixels.
 pub const TOWN_MARK_REACH: f64 = 12.0;
 pub const TOWN_HOUSE_LABEL: &str = "Your house";
 
@@ -57,7 +57,7 @@ pub const NAME_SIZE_MAX: f64 = 20.0;
 pub const QUEST_WEIGHT: f64 = 1.2;
 pub const NAME_ZOOM_MIN: f64 = 0.55;
 pub const FIND_ME_BLOCKS: f64 = 2.0;
-/// inkMap.js SCALE_MAX: the closest a sheet zooms, paper pixels a map pixel.
+/// src/ui/ink/inkMap.js SCALE_MAX: the closest a sheet zooms, paper pixels a map pixel.
 pub const SCALE_MAX: f64 = 14.0;
 const PARTY_REACH: f64 = 12.0;
 

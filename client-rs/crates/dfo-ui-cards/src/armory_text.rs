@@ -1,4 +1,4 @@
-//! The Aura Armory's words (armoryText.js): each piece's and line's name, each slot's, and how a piece looks.
+//! The Aura Armory's words (src/ui/armoryText.js): each piece's and line's name, each slot's, and how a piece looks.
 
 pub fn armory_slot_name(slot: &str) -> &str {
     match slot {

@@ -1,6 +1,6 @@
-//! The recipes' table and the recipe rules the temper, master and product laws read (net/recipeLaw.js). The table is
+//! The recipes' table and the recipe rules the temper, master and product laws read (src/net/recipeLaw.js). The table is
 //! `recipes.json`, RECIPES as the JS writes it (`conformance/rulesd/net_recipes.mjs` holds the two equal); a recipe is
-//! read as the JS reads it, a loose JSON object. The rest of recipeLaw.js (the acts, the dishes, the jeweller's points)
+//! read as the JS reads it, a loose JSON object. The rest of src/net/recipeLaw.js (the acts, the dishes, the jeweller's points)
 //! is ported by dfo-sysa, dfo-magic and dfo-trades; craftXp is dfo-magic's.
 
 use std::collections::HashMap;

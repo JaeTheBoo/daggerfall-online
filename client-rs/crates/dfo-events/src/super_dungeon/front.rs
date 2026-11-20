@@ -1,4 +1,4 @@
-//! The fronts' turn, ported from `src/net/frontLaw.js` (and net/wire.js's shared clock) for the Hollows' rise bound
+//! The fronts' turn, ported from `src/net/frontLaw.js` (and src/net/wire.js's shared clock) for the Hollows' rise bound
 //! alone: which provinces stand their events on a game day.
 
 pub use crate::gate::clock::{

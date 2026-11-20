@@ -1,4 +1,4 @@
-//! The book of a character's paid services (`net/realm/rewardBook.js`): `n` the counts each service's seed reads,
+//! The book of a character's paid services (`src/net/realm/rewardBook.js`): `n` the counts each service's seed reads,
 //! `k` the keys it opened with the event minute, `a` each service's last answer. Only the judge's acts write it; the
 //! page reads its words from `a`.
 

@@ -1,4 +1,4 @@
-//! The needs' minute (needs.js `survivalMinute`), a jump's span of them (`runSurvivalMinutes`), a drink and a meal of
+//! The needs' minute (src/systems/survival/needs.js `survivalMinute`), a jump's span of them (`runSurvivalMinutes`), a drink and a meal of
 //! rations: hunger, thirst, sleep, wet and the felt temperature move the record, charge stamina and health through the
 //! host's sinks, and write the attribute drains on the character's one `survival` effect entry.
 //!
@@ -50,7 +50,7 @@ pub mod drain {
 /// The hunger stages a sack of rations is eaten at by itself.
 pub const AUTO_EAT_STAGES: [&str; 2] = ["hungry", "starving"];
 
-/// The lines the needs say (needs.js SURVIVAL_TEXT), by key.
+/// The lines the needs say (src/systems/survival/needs.js SURVIVAL_TEXT), by key.
 pub fn survival_text(key: &str) -> Option<&'static str> {
     Some(match key {
         "peckish" => "Your stomach rumbles...",
@@ -152,10 +152,10 @@ pub trait Sinks {
     fn say(&mut self, _text: &str) {}
 }
 
-/// The minute law's settings (needs.js `deps` less the sinks and the rolls).
+/// The minute law's settings (src/systems/survival/needs.js `deps` less the sinks and the rolls).
 #[derive(Clone, Debug, PartialEq)]
 pub struct MinuteDeps {
-    /// The host's body context: race, resistances, the curses (env.js survivalCtx).
+    /// The host's body context: race, resistances, the curses (src/systems/survival/env.js survivalCtx).
     pub ctx: FeltCtx,
     /// The tier's rules; none is Hard.
     pub rules: Option<SurvivalRules>,
@@ -248,7 +248,7 @@ fn carried_list(items: &[Item]) -> Vec<CarriedItem> {
     items.iter().map(|i| carried(i).unwrap_or_default()).collect()
 }
 
-/// A drink from the first skin with one in it, at `now` (needs.js drinkWater). Answers whether one was drunk.
+/// A drink from the first skin with one in it, at `now` (src/systems/survival/needs.js drinkWater). Answers whether one was drunk.
 pub fn drink_water(body: &mut Body, now: f64, say: &mut dyn FnMut(&str)) -> bool {
     drink(&mut body.survival, &mut body.items, now, say)
 }
@@ -275,7 +275,7 @@ fn drink(s: &mut Survival, items: &mut [Item], now: f64, say: &mut dyn FnMut(&st
     true
 }
 
-/// A sack of rations (the pack's item at `sack`) eaten at `now`: fed at once, the stack one less (needs.js
+/// A sack of rations (the pack's item at `sack`) eaten at `now`: fed at once, the stack one less (src/systems/survival/needs.js
 /// eatRations). Answers whether it was eaten.
 pub fn eat_rations(body: &mut Body, sack: usize, now: f64, say: &mut dyn FnMut(&str)) -> bool {
     eat(&mut body.survival, &mut body.items, sack, now, say)
@@ -301,7 +301,7 @@ fn eat(s: &mut Survival, items: &mut Vec<Item>, sack: usize, now: f64, say: &mut
     true
 }
 
-/// A day's rot over every food in the lists (food.js rotFoodDay): each food is stamped with the day it was first
+/// A day's rot over every food in the lists (src/systems/survival/food.js rotFoodDay): each food is stamped with the day it was first
 /// seen and rolls against its keeping. Answers how many spoiled a stage.
 pub fn rot_food_day<'a>(
     lists: impl IntoIterator<Item = &'a mut Vec<Item>>,
@@ -593,7 +593,7 @@ fn harm(body: &mut Body, sinks: &mut dyn Sinks, bite: f64, jumped: bool) {
     }
 }
 
-/// One world minute of the needs at `now` (needs.js survivalMinute). Answers the felt temperature.
+/// One world minute of the needs at `now` (src/systems/survival/needs.js survivalMinute). Answers the felt temperature.
 pub fn survival_minute(
     body: &mut Body,
     now: f64,
@@ -995,7 +995,7 @@ impl Sinks for Walk<'_> {
     }
 }
 
-/// The law over the minutes from `from` to `to` (a rest, a travel), capped at two days (needs.js
+/// The law over the minutes from `from` to `to` (a rest, a travel), capped at two days (src/systems/survival/needs.js
 /// runSurvivalMinutes). Answers the last felt temperature, or none when no minute ran.
 pub fn run_survival_minutes(
     body: &mut Body,

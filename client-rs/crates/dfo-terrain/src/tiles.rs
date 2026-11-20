@@ -1,5 +1,5 @@
 //! Ground tiles for one map pixel: src/world/terrain/terrainTiles.js (DFU's DefaultTerrainTexturing: the corner
-//! classes, the marching squares' lookup), src/formats/umRandom.js (the beach jitter) and terrainSurface.js's
+//! classes, the marching squares' lookup), src/formats/umRandom.js (the beach jitter) and src/world/terrain/terrainSurface.js's
 //! convertTile. A tile byte is [flip 128 | rotate 64 | record 0..55], the RMB layout.
 
 use crate::sampler::{
@@ -16,7 +16,7 @@ const DIRT: u8 = 1;
 const GRASS: u8 = 2;
 const STONE: u8 = 3;
 
-/// Unity.Mathematics.Random as umRandom.js has it: CreateFromIndex, then NextFloat(min, max) in float32 steps.
+/// Unity.Mathematics.Random as src/formats/umRandom.js has it: CreateFromIndex, then NextFloat(min, max) in float32 steps.
 fn beach_jitter(index: u32) -> f32 {
     let mut n = index.wrapping_add(62);
     n = n ^ 61 ^ (n >> 16);

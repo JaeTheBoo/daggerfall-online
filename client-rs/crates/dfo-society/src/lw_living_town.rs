@@ -39,34 +39,34 @@ pub type Gid = usize;
 
 // ─── THE OUTSIDE LAWS IT READS ──────────────────────────────────────────────────────────────────────────────────────
 
-/// mobilePerson.js `PERSON_MOVE_SPEED`: a walker's pace (m/s).
+/// src/characters/mobile/mobilePerson.js `PERSON_MOVE_SPEED`: a walker's pace (m/s).
 pub const PERSON_MOVE_SPEED: f64 = 1.3;
-/// townPopulation.js: DFU's recycle distance, its visible pop range and its people per 16 blocks.
+/// src/systems/town/townPopulation.js: DFU's recycle distance, its visible pop range and its people per 16 blocks.
 pub const POP_RECYCLE_DISTANCE: f64 = 150.0;
 pub const POP_VISIBLE_RANGE: f64 = 120.0;
 pub const POP_PER_16_BLOCKS: f64 = 24.0;
-/// capitalLane.js `CAPITAL_LANE`.
+/// src/world/capitalLane.js `CAPITAL_LANE`.
 pub const CAPITAL_LANE: u32 = 0x341;
 
-/// townPopulation.js `maxPopulationFor(totalBlocks)`.
+/// src/systems/town/townPopulation.js `maxPopulationFor(totalBlocks)`.
 pub fn max_population_for(blocks: f64) -> f64 {
     max(1.0, min(4.0, (blocks / 16.0).floor())) * POP_PER_16_BLOCKS
 }
 
-/// townPopulation.js `popAllowChange(dx, dz, viewYaw)`: a body may come on or go only beyond the visible range or
+/// src/systems/town/townPopulation.js `popAllowChange(dx, dz, viewYaw)`: a body may come on or go only beyond the visible range or
 /// behind the player.
 pub fn pop_allow_change(dx: f64, dz: f64, view_yaw: f64) -> bool {
     hypot(dx, dz) > POP_VISIBLE_RANGE
         || !(dx * crate::town_js::sin(view_yaw) + dz * crate::town_js::cos(view_yaw) > 0.0)
 }
 
-/// capitalLane.js `isCapitalPlaceId(id)`: a capital's slice.
+/// src/world/capitalLane.js `isCapitalPlaceId(id)`: a capital's slice.
 pub fn is_capital_place_id(id: f64) -> bool {
     let u = u32_of(id);
     ((u >> 20) & 0xfff) == CAPITAL_LANE && (u & 0x80000) != 0
 }
 
-/// guildFactions.js `DIVINES`: each god by its temple's faction.
+/// src/systems/guild/guildFactions.js `DIVINES`: each god by its temple's faction.
 pub const DIVINES: [(&str, f64); 8] = [
     ("Akatosh", 26.0),
     ("Arkay", 21.0),
@@ -133,7 +133,7 @@ pub const LINE_HEAD_M: f64 = 2.1;
 pub const LIVING_REFUSAL: &str = "{a} turns away from you.";
 pub const WITNESS_M: f64 = LINE_RANGE;
 pub const DEED_KNOWN_MIN: f64 = 60.0;
-/// The path book's walks kept (townPaths.js's default).
+/// The path book's walks kept (src/systems/livingWorld/townPaths.js's default).
 const PATHS_KEPT: usize = 768;
 
 /// `livingStreetCap(blocks)`: the most a town stands on its street.
@@ -241,7 +241,7 @@ pub struct DeedTown {
     pub area: Option<f64>,
 }
 
-/// What the scene and the world hand the town (livingTown.js's `o`). Every hook has the JS's "not given" as its
+/// What the scene and the world hand the town (src/systems/livingWorld/livingTown.js's `o`). Every hook has the JS's "not given" as its
 /// default.
 pub trait LivingHost {
     /// The sky's minute.
@@ -723,7 +723,7 @@ pub(crate) struct Greeting {
 
 // ─── THE TOWN ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/// The living town (livingTown.js `LivingTown`).
+/// The living town (src/systems/livingWorld/livingTown.js `LivingTown`).
 pub struct LivingTown {
     pub(crate) grid: Box<dyn NavGrid>,
     pub(crate) nav: Nav,
@@ -846,7 +846,7 @@ pub fn town_chapters(places: &Places, buildings: &[LwBuilding], temples: bool) -
     out
 }
 
-/// The construction's inputs (livingTown.js's `o` beyond the host's hooks).
+/// The construction's inputs (src/systems/livingWorld/livingTown.js's `o` beyond the host's hooks).
 pub struct TownInput<'a> {
     pub grid: Box<dyn NavGrid>,
     pub town: LwTown,

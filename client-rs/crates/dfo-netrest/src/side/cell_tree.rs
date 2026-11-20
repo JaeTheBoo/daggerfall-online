@@ -12,14 +12,14 @@ use serde_json::{json, Map, Value};
 use super::util::utf16_cmp;
 use crate::peer::util::get;
 
-/// cellTree.js `CELL_LEVEL_MAX`: the coarsest level.
+/// src/net/cellTree.js `CELL_LEVEL_MAX`: the coarsest level.
 pub const CELL_LEVEL_MAX: i32 = 4;
-/// wire.js `WORLD_CELL`: a level-0 cell's side in map pixels.
+/// src/net/wire.js `WORLD_CELL`: a level-0 cell's side in map pixels.
 pub const WORLD_CELL: f64 = 16.0;
-/// cellTree.js `TREE_NODES_MAX`: the most nodes a tree's list holds.
+/// src/net/cellTree.js `TREE_NODES_MAX`: the most nodes a tree's list holds.
 pub const TREE_NODES_MAX: usize = 4096;
 
-/// A node read off its key: level, x and y (cellTree.js `parseNode`'s `{ L, nx, ny }`).
+/// A node read off its key: level, x and y (src/net/cellTree.js `parseNode`'s `{ L, nx, ny }`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Node {
     /// Its level, 0..=4.
@@ -45,7 +45,7 @@ fn pair(s: &str) -> Option<(f64, f64)> {
     Some((small_int(a)?, small_int(b)?))
 }
 
-/// wire.js `cellOfRoom`: a world cell's `world:x,y`, or None.
+/// src/net/wire.js `cellOfRoom`: a world cell's `world:x,y`, or None.
 pub fn cell_of_room(key: &str) -> Option<(f64, f64)> {
     pair(key.strip_prefix("world:")?)
 }
@@ -70,12 +70,12 @@ fn p2(level: i32) -> f64 {
     f64::from(1u32 << level.clamp(0, 30))
 }
 
-/// cellTree.js `nodeSize`: a node's side in map pixels.
+/// src/net/cellTree.js `nodeSize`: a node's side in map pixels.
 pub fn node_size(level: i32) -> f64 {
     WORLD_CELL * p2(level)
 }
 
-/// cellTree.js `cellNodeKey`: `world:x,y` at level 0, `cell:L:x,y` above.
+/// src/net/cellTree.js `cellNodeKey`: `world:x,y` at level 0, `cell:L:x,y` above.
 pub fn cell_node_key(level: i32, nx: f64, ny: f64) -> String {
     let n = crate::js::num_str;
     if level == 0 {
@@ -85,7 +85,7 @@ pub fn cell_node_key(level: i32, nx: f64, ny: f64) -> String {
     }
 }
 
-/// cellTree.js `parseNode`: a node's level and place, or None.
+/// src/net/cellTree.js `parseNode`: a node's level and place, or None.
 pub fn parse_node(key: &str) -> Option<Node> {
     if let Some((nx, ny)) = cell_of_room(key) {
         return Some(Node { l: 0, nx, ny });
@@ -93,30 +93,30 @@ pub fn parse_node(key: &str) -> Option<Node> {
     coarse(key)
 }
 
-/// cellTree.js `nodeLevelOf`.
+/// src/net/cellTree.js `nodeLevelOf`.
 pub fn node_level_of(key: &str) -> Option<i32> {
     parse_node(key).map(|n| n.l)
 }
 
-/// cellTree.js `nodeAt`: the node of `level` that holds cell (cx, cy).
+/// src/net/cellTree.js `nodeAt`: the node of `level` that holds cell (cx, cy).
 pub fn node_at(level: i32, cx: f64, cy: f64) -> String {
     cell_node_key(level, (cx / p2(level)).floor(), (cy / p2(level)).floor())
 }
 
-/// cellTree.js `nodeBounds`: `(x0, y0, x1, y1)` in map pixels.
+/// src/net/cellTree.js `nodeBounds`: `(x0, y0, x1, y1)` in map pixels.
 pub fn node_bounds(key: &str) -> Option<[f64; 4]> {
     let n = parse_node(key)?;
     let s = node_size(n.l);
     Some([n.nx * s, n.ny * s, (n.nx + 1.0) * s, (n.ny + 1.0) * s])
 }
 
-/// cellTree.js `nodeHolds`: does node `key` hold map pixel (px, py).
+/// src/net/cellTree.js `nodeHolds`: does node `key` hold map pixel (px, py).
 pub fn node_holds(key: &str, px: f64, py: f64) -> bool {
     node_bounds(key)
         .is_some_and(|b| px.is_finite() && py.is_finite() && px >= b[0] && px < b[2] && py >= b[1] && py < b[3])
 }
 
-/// cellTree.js `nodeHoldsCell`: does `node` hold the world cell `cell_key`.
+/// src/net/cellTree.js `nodeHoldsCell`: does `node` hold the world cell `cell_key`.
 pub fn node_holds_cell(node: &str, cell_key: &str) -> bool {
     match (parse_node(node), cell_of_room(cell_key)) {
         (Some(p), Some((cx, cy))) => node_at(p.l, cx, cy) == node,
@@ -124,20 +124,20 @@ pub fn node_holds_cell(node: &str, cell_key: &str) -> bool {
     }
 }
 
-/// cellTree.js `cellsOfNode`: the level-0 cells a node spans, `[x0, y0, x1, y1)`.
+/// src/net/cellTree.js `cellsOfNode`: the level-0 cells a node spans, `[x0, y0, x1, y1)`.
 pub fn cells_of_node(key: &str) -> Option<[f64; 4]> {
     let n = parse_node(key)?;
     let s = p2(n.l);
     Some([n.nx * s, n.ny * s, (n.nx + 1.0) * s, (n.ny + 1.0) * s])
 }
 
-/// cellTree.js `parentNode`.
+/// src/net/cellTree.js `parentNode`.
 pub fn parent_node(key: &str) -> Option<String> {
     let n = parse_node(key).filter(|n| n.l < CELL_LEVEL_MAX)?;
     Some(cell_node_key(n.l + 1, (n.nx / 2.0).floor(), (n.ny / 2.0).floor()))
 }
 
-/// cellTree.js `childNodes`: the four children, none for a level-0 cell.
+/// src/net/cellTree.js `childNodes`: the four children, none for a level-0 cell.
 pub fn child_nodes(key: &str) -> Vec<String> {
     let Some(n) = parse_node(key).filter(|n| n.l > 0) else { return vec![] };
     [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)]
@@ -146,7 +146,7 @@ pub fn child_nodes(key: &str) -> Vec<String> {
         .collect()
 }
 
-/// The tree a relay says (cellTree.js's frozen `{ v: 1, base, split, joined }`): at `base` every node is whole;
+/// The tree a relay says (src/net/cellTree.js's frozen `{ v: 1, base, split, joined }`): at `base` every node is whole;
 /// `split` the nodes at or under it cut, `joined` the nodes over it made whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellTree {
@@ -165,7 +165,7 @@ impl CellTree {
     }
 }
 
-/// cellTree.js `seedTree`: the tree at one level (L0_TREE at 0), or None.
+/// src/net/cellTree.js `seedTree`: the tree at one level (L0_TREE at 0), or None.
 pub fn seed_tree(level: f64) -> Option<CellTree> {
     (crate::js::is_integer(level) && (0.0..=f64::from(CELL_LEVEL_MAX)).contains(&level)).then(|| CellTree {
         base: level as i32,
@@ -174,7 +174,7 @@ pub fn seed_tree(level: f64) -> Option<CellTree> {
     })
 }
 
-/// cellTree.js `readTree`: a relay's tree, read, or None.
+/// src/net/cellTree.js `readTree`: a relay's tree, read, or None.
 pub fn read_tree(raw: Option<&Value>) -> Option<CellTree> {
     let raw = raw.filter(|r| r.is_object() || r.is_array())?;
     if get(Some(raw), "v").and_then(Value::as_f64) != Some(1.0) {
@@ -208,7 +208,7 @@ pub fn read_tree(raw: Option<&Value>) -> Option<CellTree> {
     Some(CellTree { base, split, joined })
 }
 
-/// cellTree.js `isSplit`: is node `key` cut in `tree` (a level-0 cell never is).
+/// src/net/cellTree.js `isSplit`: is node `key` cut in `tree` (a level-0 cell never is).
 pub fn is_split(tree: &CellTree, key: &str) -> bool {
     match node_level_of(key) {
         None | Some(0) => false,
@@ -217,7 +217,7 @@ pub fn is_split(tree: &CellTree, key: &str) -> bool {
     }
 }
 
-/// cellTree.js `leafOf`: the leaf that holds a fine cell, or None.
+/// src/net/cellTree.js `leafOf`: the leaf that holds a fine cell, or None.
 pub fn leaf_of(tree: &CellTree, fine_key: &str) -> Option<String> {
     let (cx, cy) = cell_of_room(fine_key)?;
     let mut level = CELL_LEVEL_MAX;
@@ -229,12 +229,12 @@ pub fn leaf_of(tree: &CellTree, fine_key: &str) -> Option<String> {
     Some(node)
 }
 
-/// cellTree.js `isL0Tree`.
+/// src/net/cellTree.js `isL0Tree`.
 pub fn is_l0_tree(tree: &CellTree) -> bool {
     tree.base == 0 && tree.joined.is_empty()
 }
 
-/// cellTree.js `isReached`: every ancestor of `key` split.
+/// src/net/cellTree.js `isReached`: every ancestor of `key` split.
 pub fn is_reached(tree: &CellTree, key: &str) -> bool {
     if parse_node(key).is_none() {
         return false;
@@ -249,7 +249,7 @@ pub fn is_reached(tree: &CellTree, key: &str) -> bool {
     true
 }
 
-/// cellTree.js `isLeaf`.
+/// src/net/cellTree.js `isLeaf`.
 pub fn is_leaf(tree: &CellTree, key: &str) -> bool {
     is_reached(tree, key) && !is_split(tree, key)
 }
@@ -289,7 +289,7 @@ fn changed(tree: &CellTree, whole: &[String], cut: &[String], drop: &[String]) -
     Some(CellTree { base: tree.base, split, joined })
 }
 
-/// cellTree.js `splitTree`: the tree with leaf `key` cut into its children, or None.
+/// src/net/cellTree.js `splitTree`: the tree with leaf `key` cut into its children, or None.
 pub fn split_tree(tree: &CellTree, key: &str) -> Option<CellTree> {
     if !is_leaf(tree, key) || node_level_of(key).unwrap_or(0) == 0 {
         return None;
@@ -297,7 +297,7 @@ pub fn split_tree(tree: &CellTree, key: &str) -> Option<CellTree> {
     changed(tree, &child_nodes(key), &[key.to_string()], &[])
 }
 
-/// cellTree.js `mergeTree`: the tree with `parent`'s four leaves made whole again, or None.
+/// src/net/cellTree.js `mergeTree`: the tree with `parent`'s four leaves made whole again, or None.
 pub fn merge_tree(tree: &CellTree, parent: &str) -> Option<CellTree> {
     let children = child_nodes(parent);
     if children.is_empty()
@@ -310,7 +310,7 @@ pub fn merge_tree(tree: &CellTree, parent: &str) -> Option<CellTree> {
     changed(tree, &[parent.to_string()], &[], &children)
 }
 
-/// A move of the tree (cellTree.js's `TreeMove`).
+/// A move of the tree (src/net/cellTree.js's `TreeMove`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TreeMove {
     /// "split" or "merge".
@@ -321,7 +321,7 @@ pub struct TreeMove {
     pub to: Vec<String>,
 }
 
-/// cellTree.js `treeAfter`: the tree after a move, or None.
+/// src/net/cellTree.js `treeAfter`: the tree after a move, or None.
 pub fn tree_after(tree: &CellTree, mv: &TreeMove) -> Option<CellTree> {
     match mv.kind {
         "split" => split_tree(tree, mv.from.first()?),
@@ -330,7 +330,7 @@ pub fn tree_after(tree: &CellTree, mv: &TreeMove) -> Option<CellTree> {
     }
 }
 
-/// The relay's split and merge law (cellTree.js `cellMoveDue`'s `law`).
+/// The relay's split and merge law (src/net/cellTree.js `cellMoveDue`'s `law`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CellLaw {
     /// A leaf with more players than this wants to split.
@@ -343,7 +343,7 @@ pub struct CellLaw {
     pub merge_dwell_ms: f64,
 }
 
-/// Since when each node has wanted its move (cellTree.js `cellMoveDue`'s `dwell`).
+/// Since when each node has wanted its move (src/net/cellTree.js `cellMoveDue`'s `dwell`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Dwell {
     /// Leaves over the split count, by key, in the order first seen.
@@ -356,7 +356,7 @@ fn since(list: &[(String, f64)], k: &str) -> Option<f64> {
     list.iter().find(|(x, _)| x == k).map(|(_, t)| *t)
 }
 
-/// cellTree.js `cellMoveDue`: the one move due now (the longest-wanted split first; a merge only with none) and the
+/// src/net/cellTree.js `cellMoveDue`: the one move due now (the longest-wanted split first; a merge only with none) and the
 /// dwell to keep. `counts` the players by leaf in the relay's order; `cool` the nodes resting until a time.
 pub fn cell_move_due(
     tree: &CellTree,
@@ -435,7 +435,7 @@ pub fn cell_move_due(
     (mv, out)
 }
 
-/// cellTree.js `cellSeedOf`: a seed setting's level - 0 for none or "off", 1..=4 as written, None for anything else.
+/// src/net/cellTree.js `cellSeedOf`: a seed setting's level - 0 for none or "off", 1..=4 as written, None for anything else.
 pub fn cell_seed_of(value: Option<&Value>) -> Option<f64> {
     match value {
         None | Some(Value::Null) => Some(0.0),
@@ -451,7 +451,7 @@ pub fn cell_seed_of(value: Option<&Value>) -> Option<f64> {
     }
 }
 
-/// cellTree.js `partitionRows`: each row (its map pixel `pixel_of(row)`) to the first target node that holds it, the
+/// src/net/cellTree.js `partitionRows`: each row (its map pixel `pixel_of(row)`) to the first target node that holds it, the
 /// rest apart. Answers the rows' indexes by target (in the targets' order) and the rest's.
 pub fn partition_rows(pixels: &[Option<(f64, f64)>], targets: &[String]) -> (Vec<(String, Vec<usize>)>, Vec<usize>) {
     let mut by: Vec<(String, Vec<usize>)> = targets.iter().map(|t| (t.clone(), vec![])).collect();

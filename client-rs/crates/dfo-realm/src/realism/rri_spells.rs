@@ -10,8 +10,8 @@ pub const RRI_SPELL_INDEX_BASE: i64 = 990;
 /// One of the nine (key, name, rangeType, element, icon, effect key, duration, chance, magnitude, cost).
 type SpellRow = (&'static str, &'static str, i64, i64, i64, (i64, i64), [i64; 3], [i64; 3], [i64; 5], i64);
 
-// `cost` is spellcost.js classicCastingCost of the record.
-// shortcut: private copy of spellcost.js:classicCastingCost's answers for the nine, dedupe at merge.
+// `cost` is src/systems/spellcost.js classicCastingCost of the record.
+// shortcut: private copy of src/systems/spellcost.js:classicCastingCost's answers for the nine, dedupe at merge.
 const SPELLS: [SpellRow; 9] = [
     ("minorShock", "Minor Shock", 1, 3, 37, (4, 0), [0, 0, 0], [0, 0, 0], [2, 10, 1, 2, 1], 22),
     ("arcaneArrow", "Arcane Arrow", 2, 4, 57, (4, 0), [0, 0, 0], [0, 0, 0], [5, 6, 1, 1, 2], 22),

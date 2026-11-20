@@ -1,4 +1,4 @@
-//! fabricInterior.js's record: a fabric building's interior in RMB's own shape (its 3D objects, flats, section-3
+//! src/world/interior/fabricInterior.js's record: a fabric building's interior in RMB's own shape (its 3D objects, flats, section-3
 //! spawn points, people and doors), from its plan and its cast (its donor's interior record). Every model is the
 //! kit's or a prop of FURNITURE; every position the kit's grid's. The furniture is stood room by room only where the
 //! room stays walkable (`Walk`), and the donor's people and markers are stood again on the free floor.
@@ -25,7 +25,7 @@ use crate::mesh::js_hypot;
 
 const SIDE: [[i32; 2]; 4] = FABRIC_SIDES;
 const SIDE_TURN: [i32; 4] = FABRIC_SIDE_TURN;
-/// interiorLayout.js's object types and markers, rmbFlats.js's editor archive.
+/// src/world/interior/interiorLayout.js's object types and markers, src/world/rmbFlats.js's editor archive.
 const PROP_MODEL_TYPE: u8 = 3;
 const FLOOR_MODEL_TYPE: u8 = 5;
 const EDITOR_FLATS_ARCHIVE: u16 = 199;

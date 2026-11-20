@@ -1,5 +1,5 @@
-//! A record's drawn size and where its quad stands: MeshReader.GetScaledBillboardSize (world/rmbFlats.js
-//! scaledBillboardSize) and DaggerfallMobileUnit's feet/centre law (characters/enemy/enemyAnchor.js spriteOriginY).
+//! A record's drawn size and where its quad stands: MeshReader.GetScaledBillboardSize (src/world/rmbFlats.js
+//! scaledBillboardSize) and DaggerfallMobileUnit's feet/centre law (src/characters/enemy/enemyAnchor.js spriteOriginY).
 
 use crate::basics::Behaviour;
 use crate::unit::Pick;

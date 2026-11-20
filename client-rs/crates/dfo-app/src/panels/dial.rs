@@ -1,6 +1,6 @@
-//! The quick dial (pixelDial.js, Enhanced skins): the QuickDial key raises a rose of four doors over the world, and
-//! the door chosen opens its window (world.js `toggleDial`: Skills, Items, Map, Magic). Under the DFO Grimoire dress
-//! each door wears Daggerfall's own art (dialClassicArt.js), read again when the player's face changes.
+//! The quick dial (src/ui/pixelDial.js, Enhanced skins): the QuickDial key raises a rose of four doors over the world, and
+//! the door chosen opens its window (src/scenes/world.js `toggleDial`: Skills, Items, Map, Magic). Under the DFO Grimoire dress
+//! each door wears Daggerfall's own art (src/ui/dialClassicArt.js), read again when the player's face changes.
 
 use dfo_intent::Player;
 use dfo_ui::hud::Art;
@@ -12,7 +12,7 @@ use dfo_ui_hud::pixel_dial::{DialEntry, DialOut, Dir, PixelDial};
 use super::{arena2_palette, arena2_read, Feed, Out, PCtx, PEv, Panel, PanelId};
 use crate::screens::Screen;
 
-/// world.js `toggleDial`'s four doors: the dial art's name, the label, the arm and the window it opens.
+/// src/scenes/world.js `toggleDial`'s four doors: the dial art's name, the label, the arm and the window it opens.
 const DOORS: [(&str, &str, Dir, Screen); 4] = [
     ("skills", "Skills", Dir::N, Screen::Sheet),
     ("items", "Items", Dir::E, Screen::Inventory),
@@ -33,7 +33,7 @@ fn dial(art: Option<&[Option<Art>; 4]>) -> PixelDial {
     PixelDial::new(&entries)
 }
 
-/// The player's face key (dialClassicArt.js `faceKey`): the race, the body and the face.
+/// The player's face key (src/ui/dialClassicArt.js `faceKey`): the race, the body and the face.
 type FaceKey = (String, bool, u8);
 
 struct Dial {

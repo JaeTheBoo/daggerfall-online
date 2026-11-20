@@ -8,7 +8,7 @@
 use crate::cues::{Clip, Cue, Opts3d};
 use crate::made::Dice;
 
-/// The classic footstep clips (footsteps.js FOOTSTEP) the mod reads.
+/// The classic footstep clips (src/systems/footsteps.js FOOTSTEP) the mod reads.
 pub mod footstep {
     pub const STONE2: u32 = 330;
     pub const OUTSIDE2: u32 = 331;

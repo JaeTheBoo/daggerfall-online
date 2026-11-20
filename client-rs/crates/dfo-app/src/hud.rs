@@ -126,7 +126,7 @@ impl HudLayer {
         }
         self.text.draw(&mut quads, w, h, &self.font);
         let top = tracker_top(w, h);
-        // The Enhanced skins draw their own quest card (questTracker.js); this is the classic HUD's.
+        // The Enhanced skins draw their own quest card (src/ui/quest/questTracker.js); this is the classic HUD's.
         let tracker = self.tracker.as_ref().filter(|_| bars);
         let bottom = draw_quest_tracker_at(&mut quads, tracker, w, h, &self.font, top).unwrap_or(2.0);
         let m = native_metrics(w, h);

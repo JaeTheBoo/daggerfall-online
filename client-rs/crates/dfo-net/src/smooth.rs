@@ -1,4 +1,4 @@
-//! Other players' poses smoothed between frames (online.js NET-SMOOTH and SCALE2b): each peer's poses are waypoints on
+//! Other players' poses smoothed between frames (src/net/online.js NET-SMOOTH and SCALE2b): each peer's poses are waypoints on
 //! a path, spaced in the peer's own time, and a cursor walks the path at a rate steered from how much is still ahead.
 //!
 //! Every number here is computed as the JS computes it - f64, the same operations in the same order - so a drawn pose is
@@ -48,7 +48,7 @@ pub const SNAP_WORLD_UNITS: f64 = L::PIXEL_UNITS as f64 / 8.0;
 pub const SNAP_SCENE_UNITS: f64 = 30.0;
 /// `POSE_HZ`'s interval, the cadence before any is measured.
 const DEFAULT_CADENCE: f64 = 1000.0 / crate::relay::POSE_HZ;
-/// `gateLaw.js` PIXEL_M: metres to a map pixel.
+/// `src/net/gate/gateLaw.js` PIXEL_M: metres to a map pixel.
 const PIXEL_M: f64 = 819.2;
 /// `HALO_STEP_M`: a halo hears me again once I moved this far.
 pub const HALO_STEP_M: f64 = 8.0;
@@ -741,7 +741,7 @@ impl Play {
     }
 }
 
-/// `wire.js` inRange(roomKey, from, to): within RANGE_PIXELS in a world cell, always elsewhere.
+/// `src/net/wire.js` inRange(roomKey, from, to): within RANGE_PIXELS in a world cell, always elsewhere.
 pub fn in_range(room: &str, from: Option<&Value>, to: Option<&Value>) -> bool {
     if !room.starts_with("world:") {
         return true;

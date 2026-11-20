@@ -1,4 +1,4 @@
-//! starglassArt.js: starglass's item picture, an upright sliver of the star's glass with its vein lit and a one-texel
+//! src/world/starfall/starglassArt.js: starglass's item picture, an upright sliver of the star's glass with its vein lit and a one-texel
 //! outline, the rest clear.
 
 use super::art::STAR_RAMPS;

@@ -13,7 +13,7 @@ use crate::js::{max, min, round};
 const NATIVE_PIXEL: f64 = 32768.0;
 /// The mark's fraction step: a 256th of a pixel (`TRAV_FRACTION`).
 pub const TRAV_FRACTION: f64 = NATIVE_PIXEL / 256.0;
-/// net/wire.js TRAV_MODES, by index.
+/// src/net/wire.js TRAV_MODES, by index.
 pub const TRAV_MODES: [&str; 4] = ["foot", "horse", "cart", "ship"];
 /// The mark's way at sea (`TRAV_SHIP`).
 pub const TRAV_SHIP: f64 = 3.0;

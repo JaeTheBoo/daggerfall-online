@@ -1,4 +1,4 @@
-//! A dungeon as the professions name it (`dungeonIdentity.js`): its key, and the ground its abyss's pit stands on.
+//! A dungeon as the professions name it (`src/scenes/dungeonIdentity.js`): its key, and the ground its abyss's pit stands on.
 //! A Bay id keeps DFU's 20-bit mask; a place the port made is keyed by its whole id, so two abysses past the Bay
 //! never share one vein's witnesses.
 
@@ -15,7 +15,7 @@ pub const ABYSS_WORLD_LANE: u32 = 0x600;
 pub const WORLD_LANE_RUN: u32 = (WORLD_PIXEL_KEYS / 0x80000) as u32;
 const LANE_FLAG: u32 = 0x80000;
 const LANE_LOW: u32 = 0x7ffff;
-/// placeIds.js `BAY_PIXEL_IDS`: the Bay's 1000 x 500 pixel ids. BAY-OWN: only the Bay's ids sit under it.
+/// src/world/placeIds.js `BAY_PIXEL_IDS`: the Bay's 1000 x 500 pixel ids. BAY-OWN: only the Bay's ids sit under it.
 const BAY_PIXEL_IDS: i32 = 500_000;
 
 /// worldLanes.js `worldLaneOf`: the lane a map id is in, or None for any other id.
@@ -40,7 +40,7 @@ pub fn world_lane_pixel(id: f64) -> Option<[i64; 2]> {
     Some([x, y])
 }
 
-/// `dungeonIdOf` (discovery.js `discoveryKeyOf`): a Bay id's low 20 bits, any other id whole.
+/// `dungeonIdOf` (src/systems/discovery.js `discoveryKeyOf`): a Bay id's low 20 bits, any other id whole.
 pub fn dungeon_id_of(map_id: f64) -> f64 {
     let low = to_int32(map_id) & 0xfffff;
     if low < BAY_PIXEL_IDS {

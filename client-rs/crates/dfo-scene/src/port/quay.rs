@@ -15,7 +15,7 @@ const IRON: Tex = [0, 79];
 const GLOW: Tex = [0, 10];
 const ROPE: Tex = [0, 77];
 
-/// quays.js: the deck's depth, the piles', bollards' and lanterns' sizes, the kerb and the dress's widths (m).
+/// src/systems/naval/quays.js: the deck's depth, the piles', bollards' and lanterns' sizes, the kerb and the dress's widths (m).
 pub const QUAY_DECK_T: f64 = 0.3;
 pub const PILE_R: f64 = 0.22;
 pub const BOLLARD_R: f64 = 0.18;
@@ -118,12 +118,12 @@ pub struct QuayModel {
     pub solid_indices: usize,
 }
 
-/// quays.js lanternHead: a quay lantern's glass for a post at (lx, lz).
+/// src/systems/naval/quays.js lanternHead: a quay lantern's glass for a post at (lx, lz).
 pub fn lantern_head(lx: f64, lz: f64, deck: f64) -> V3 {
     [lx - LANTERN_ARM, deck + LANTERN_UP - LANTERN_DROP, lz]
 }
 
-/// quays.js jettyLanternHead: a jetty lamp's glass for a post at (lx, lz) on the rail of `side`.
+/// src/systems/naval/quays.js jettyLanternHead: a jetty lamp's glass for a post at (lx, lz) on the rail of `side`.
 pub fn jetty_lantern_head(lx: f64, lz: f64, side: f64, deck: f64) -> V3 {
     [lx, deck + LANTERN_UP - LANTERN_DROP, lz + side * LANTERN_ARM]
 }

@@ -10,7 +10,7 @@
     clippy::manual_range_contains
 )]
 
-/// gateScore.js SCORE_TPQ: ticks a quarter note.
+/// src/systems/gate/gateScore.js SCORE_TPQ: ticks a quarter note.
 pub const SCORE_TPQ: i64 = 60;
 
 /// One event of a made song, in HmiFile's vocabulary.
@@ -58,7 +58,7 @@ pub struct MadeSong {
     pub level: f64,
 }
 
-/// gateScore.js midiNote: "C#4" -> 61.
+/// src/systems/gate/gateScore.js midiNote: "C#4" -> 61.
 pub fn midi_note(name: &str) -> i64 {
     let b = name.as_bytes();
     let pc = match b[0] {
@@ -88,7 +88,7 @@ fn clamp_vel(v: f64) -> i64 {
     (crate::made::js_round(v) as i64).clamp(1, 127)
 }
 
-// ---- the sea's (seaScore.js) ----
+// ---- the sea's (src/systems/soundscape/seaScore.js) ----
 
 pub const SEA_SONGS: [(&str, &str); 6] = [
     ("calm", "SEACALM.HMI"),
@@ -152,7 +152,7 @@ pub const SEA_VOICES: [(&str, u8, i64, i64, i64); 15] = [
 pub const SEA_KIT_LEVEL: i64 = 100;
 const KIT_CH: u8 = 9;
 
-/// EG-ROAR's voice shapes by channel (songPlayer.js songVoices): attack, decay, sustain, release, index, idxDecay,
+/// EG-ROAR's voice shapes by channel (src/systems/song/songPlayer.js songVoices): attack, decay, sustain, release, index, idxDecay,
 /// mod, unison, cents, spread - each None where the bank's own stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct VoiceShape {
@@ -168,7 +168,7 @@ pub struct VoiceShape {
     pub spread: Option<f64>,
 }
 
-/// SEA_VOICES (seaScore.js) by channel.
+/// SEA_VOICES (src/systems/soundscape/seaScore.js) by channel.
 pub fn sea_voice_shapes() -> Vec<(u8, VoiceShape)> {
     let v = VoiceShape::default;
     vec![
@@ -330,7 +330,7 @@ fn floored(n: i64) -> i64 {
 
 type Bars = Vec<Vec<(Option<i64>, f64)>>;
 
-/// seaScore.js tune: "A4:1.5 D5:.5 | ..." -> bars of (note | rest, beats).
+/// src/systems/soundscape/seaScore.js tune: "A4:1.5 D5:.5 | ..." -> bars of (note | rest, beats).
 pub fn tune(text: &str) -> Bars {
     text.split('|')
         .map(|bar| {
@@ -812,12 +812,12 @@ fn fight() -> MadeSong {
     })
 }
 
-/// seaScore.js seaScoreSongs: the six, by key (calm, open, storm, night, port, fight).
+/// src/systems/soundscape/seaScore.js seaScoreSongs: the six, by key (calm, open, storm, night, port, fight).
 pub fn sea_score_songs() -> Vec<MadeSong> {
     vec![calm(), open(), storm(), night(), port(), fight()]
 }
 
-/// seaScore.js seaScoreFor's context.
+/// src/systems/soundscape/seaScore.js seaScoreFor's context.
 #[derive(Clone, Debug, Default)]
 pub struct SeaCtx {
     pub sailing: bool,
@@ -829,7 +829,7 @@ pub struct SeaCtx {
     pub way: f64,
 }
 
-/// seaScore.js seaScoreFor: what a helm hears, or None (not at a helm).
+/// src/systems/soundscape/seaScore.js seaScoreFor: what a helm hears, or None (not at a helm).
 pub fn sea_score_for(c: Option<&SeaCtx>) -> Option<&'static str> {
     let c = c?;
     if c.aboard && c.fight {
@@ -853,7 +853,7 @@ pub fn sea_score_for(c: Option<&SeaCtx>) -> Option<&'static str> {
     })
 }
 
-/// seaScore.js seaSongMs: a song's own length.
+/// src/systems/soundscape/seaScore.js seaSongMs: a song's own length.
 pub fn sea_song_ms(name: &str) -> f64 {
     match SEA_SONGS.iter().find(|s| s.1 == name) {
         Some((k, _)) => {
@@ -864,7 +864,7 @@ pub fn sea_song_ms(name: &str) -> f64 {
     }
 }
 
-/// seaScore.js createSeaScore: the hold over the law.
+/// src/systems/soundscape/seaScore.js createSeaScore: the hold over the law.
 pub struct SeaScore {
     pub current: Option<&'static str>,
     pending: Option<&'static str>,
@@ -933,7 +933,7 @@ impl SeaScore {
     }
 }
 
-// ---- the arena's (arenaScore.js) ----
+// ---- the arena's (src/systems/arena/arenaScore.js) ----
 
 pub const ARENA_MARCH: &str = "ARENAMAR.HMI";
 pub const ARENA_WIN: &str = "ARENAWIN.HMI";
@@ -1108,12 +1108,12 @@ fn win() -> MadeSong {
     )
 }
 
-/// arenaScore.js arenaScoreSongs: the march, then the fanfare.
+/// src/systems/arena/arenaScore.js arenaScoreSongs: the march, then the fanfare.
 pub fn arena_score_songs() -> Vec<MadeSong> {
     vec![march(), win()]
 }
 
-/// arenaScore.js arenaScoreFor: the floor's song for a bout's phase, or None (no bout).
+/// src/systems/arena/arenaScore.js arenaScoreFor: the floor's song for a bout's phase, or None (no bout).
 pub fn arena_score_for(phase: Option<&str>, verdict_at: f64, now: f64) -> Option<&'static str> {
     match phase {
         None | Some("") | Some("done") => None,

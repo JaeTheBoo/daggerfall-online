@@ -1,4 +1,4 @@
-//! staffViewHost.js's rules: the staff view's tag words and how near tags merge into one box.
+//! src/scenes/staffViewHost.js's rules: the staff view's tag words and how near tags merge into one box.
 
 /// `STAFF_CROWD_PX`: tags this near on the screen start as one box.
 pub const STAFF_CROWD_PX: f64 = 28.0;

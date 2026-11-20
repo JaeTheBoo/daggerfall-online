@@ -1,5 +1,5 @@
 //! The height grid and its indices: src/world/terrain/terrainSurface.js buildTerrainGrid / buildTerrainIndices, with
-//! terrainGen.js restrideGrid's ghost rows for the edge normals. Stride 1 is the near grid (129 x 129); a larger
+//! src/world/terrain/terrainGen.js restrideGrid's ghost rows for the edge normals. Stride 1 is the near grid (129 x 129); a larger
 //! stride is the far ring's coarser grid plus a skirt hung TERRAIN_SKIRT_DEPTH under its edge.
 
 use crate::sampler::{Ghost, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE};

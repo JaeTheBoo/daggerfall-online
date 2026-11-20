@@ -1,5 +1,5 @@
 //! `src/systems/decor/decorUse.js`: what a placed piece is for, past what it holds and the craft it serves - a bed
-//! to sleep in, a hearth to cook at. `classic` is `customModels.js` classicModelIdOf (a town mod's model read as the
+//! to sleep in, a hearth to cook at. `classic` is `src/world/customModels.js` classicModelIdOf (a town mod's model read as the
 //! classic one it stands for), the host's registry; [`classic_plain`] is its answer where no alias stands.
 
 use serde_json::Value;
@@ -8,9 +8,9 @@ use super::val::{get, is_num, is_str, js_number, nullish, truthy};
 
 /// The station that makes any piece a hearth.
 pub const COOKING_STATION: &str = "cooking";
-/// `improvedInteriorLighting.js` IIL_FIREPLACE_MODELS: Daggerfall's fireplaces.
+/// `src/systems/improvedInteriorLighting.js` IIL_FIREPLACE_MODELS: Daggerfall's fireplaces.
 pub const IIL_FIREPLACE_MODELS: [f64; 2] = [41116.0, 41117.0];
-/// `hearth.js` HEARTH_ARCHIVE and HEARTH_RECORDS: the fires one can stand over.
+/// `src/systems/survival/hearth.js` HEARTH_ARCHIVE and HEARTH_RECORDS: the fires one can stand over.
 pub const HEARTH_ARCHIVE: f64 = 210.0;
 pub const HEARTH_RECORDS: [f64; 3] = [0.0, 1.0, 20.0];
 

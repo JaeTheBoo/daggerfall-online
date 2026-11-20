@@ -1,4 +1,4 @@
-//! A boss's spoils' throw (dfo_scene::gate::spew) against gateSpew.js (conformance/assets/gatespew.mjs): the launches,
+//! A boss's spoils' throw (dfo_scene::gate::spew) against src/world/gate/gateSpew.js (conformance/assets/gatespew.mjs): the launches,
 //! each piece's flight frame by frame, its rest and the launches kept on a court. Skips without the fixture.
 
 mod sdcommon;

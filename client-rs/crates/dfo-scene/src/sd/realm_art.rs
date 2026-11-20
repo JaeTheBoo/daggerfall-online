@@ -1,6 +1,6 @@
-//! sdRealmArt.js: every picture the realm's own records wear, painted through the Hour's paint box: the walk's flags,
+//! src/world/superDungeon/sdRealmArt.js: every picture the realm's own records wear, painted through the Hour's paint box: the walk's flags,
 //! the brass, the islands' undersides, the dial's stone, the arena's plates, the Threshold's cobbles, the gold edge
-//! line, the pillars' ashlar, and the hang's two (sdHangArt.js).
+//! line, the pillars' ashlar, and the hang's two (src/world/superDungeon/sdHangArt.js).
 
 use super::hang_art::hang_art;
 use super::look::SD_RAMP;

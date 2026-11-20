@@ -1,5 +1,5 @@
 //! The UV unwrap off the thread that draws the editor (`src/poi/uv/uvUnwrapClient.js` and its worker,
-//! `uvUnwrapWorker.js`). The JS hands a module Worker a copy of the part's mesh and each unwrap's faces and seams; the
+//! `src/poi/uv/uvUnwrapWorker.js`). The JS hands a module Worker a copy of the part's mesh and each unwrap's faces and seams; the
 //! worker makes its own session of the same mesh, runs the same unwrap and answers the corners it laid with their UVs.
 //!
 //! Here that is a [`UnwrapJob`]: it owns its copy of the mesh, so the app can run it on any thread (`std::thread`), and

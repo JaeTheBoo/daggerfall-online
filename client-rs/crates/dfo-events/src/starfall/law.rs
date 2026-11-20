@@ -1,8 +1,8 @@
 //! Starfall's law as the page reads it, ported from `src/net/starfall/starfallLaw.js`: the festival window, each
 //! night's three stars and their clock, the lanes, the star's rolls and spot, the waves' and the circle's numbers,
 //! the light, the phases and the kill tag. With it the few leaves it stands on: the festival's calendar
-//! (`net/festivalLaw.js`), the provinces' fronts (`net/frontLaw.js`), the gate's hash and game day (`net/gate/gateLaw.js`)
-//! and the shared clock (`net/wire.js sharedClassicMinutes`). The ledger's stepping and folding are the relay's.
+//! (`src/net/festivalLaw.js`), the provinces' fronts (`src/net/frontLaw.js`), the gate's hash and game day (`src/net/gate/gateLaw.js`)
+//! and the shared clock (`src/net/wire.js sharedClassicMinutes`). The ledger's stepping and folding are the relay's.
 
 use crate::js::{to_int32, JsMath};
 use dfo_motor::jsmath::{cos, sin};
@@ -26,7 +26,7 @@ pub const PIXEL_M: f64 = 819.2;
 pub const GATE_SPOT_SPREAD_M: f64 = 200.0;
 pub const PIXEL_UNITS: f64 = 32768.0;
 
-/// The provinces' turns (`net/frontLaw.js`), the gate clock's.
+/// The provinces' turns (`src/net/frontLaw.js`), the gate clock's.
 pub use crate::gate::clock::front_stands;
 
 /// `frontLanes(day)`, as numbers.

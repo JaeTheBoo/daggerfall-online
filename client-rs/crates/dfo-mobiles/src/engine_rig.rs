@@ -2,7 +2,7 @@
 //! neutral body is coloured with, and the rig's vertex walk over a face list (each face fanned into triangles, each
 //! vertex tagged with its face's limb group), with the scale that stands it at the classic height.
 //!
-//! shortcut: the rig's per-frame drive (animate.js animateTarget and neutralBody.js) is not ported; port it with the
+//! shortcut: the rig's per-frame drive (src/characters/animate.js animateTarget and src/characters/neutralBody.js) is not ported; port it with the
 //! neutral body when dfo-app draws the procedural character.
 
 /// The classic height the rig is scaled to, feet on the origin.

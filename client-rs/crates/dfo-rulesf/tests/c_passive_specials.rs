@@ -1,4 +1,4 @@
-//! passiveSpecials.js against the JS: conformance/fixtures/rulesf/c_passive_specials.json.
+//! src/systems/passiveSpecials.js against the JS: conformance/fixtures/rulesf/c_passive_specials.json.
 
 mod common;
 

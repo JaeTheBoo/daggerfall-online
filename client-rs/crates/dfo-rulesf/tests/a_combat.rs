@@ -48,7 +48,7 @@ fn combat_matches_js() {
     });
 }
 
-/// pvpPotions.js pvpPotionKind: `if (!e) return null` (no recipe in the table has a null first effect to record).
+/// src/combat/pvpPotions.js pvpPotionKind: `if (!e) return null` (no recipe in the table has a null first effect to record).
 #[test]
 fn a_falsy_first_effect_has_no_kind() {
     assert_eq!(pvp_potions::pvp_potion_kind(&[Value::Null, json!({ "key": "a" })]), None);

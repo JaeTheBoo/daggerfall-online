@@ -1,7 +1,7 @@
 //! The vanilla enemy rows King's Gambit's roster reads (`src/characters/enemy/enemyBasics.js` `VANILLA_ENEMY_BASICS`
 //! and `enemyDisplayName`), generated from the JS: only the fields `makeUnit` and `buildRoster` read.
 
-// shortcut: private copy of enemyBasics.js:VANILLA_ENEMY_BASICS (owned by no arena module), dedupe when the enemy table is ported.
+// shortcut: private copy of src/characters/enemy/enemyBasics.js:VANILLA_ENEMY_BASICS (owned by no arena module), dedupe when the enemy table is ported.
 
 /// One enemy row: its mobile type, display name, level and health band, male texture and first ranged attack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

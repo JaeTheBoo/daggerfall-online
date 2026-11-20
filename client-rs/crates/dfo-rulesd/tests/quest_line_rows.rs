@@ -1,4 +1,4 @@
-//! questlines/qlLineRunner.js rows and waitingWords, and qlLines.js opensWords, held to the JS
+//! src/systems/questlines/qlLineRunner.js rows and waitingWords, and src/systems/questlines/qlLines.js opensWords, held to the JS
 //! (`conformance/rulesd/quest_line_rows.mjs`).
 
 mod common;

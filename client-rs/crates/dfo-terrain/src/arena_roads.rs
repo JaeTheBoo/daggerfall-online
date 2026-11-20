@@ -10,7 +10,7 @@ use std::collections::HashMap;
 // BAY-OWN: the Bay's own road table is WOODS' 1000 x 500 grid; the joins leave from its edges.
 pub const MAP_W: i32 = 1000;
 pub const MAP_H: i32 = 500;
-/// roadNetwork.js DIR_DELTA: a direction's bit and its step, clockwise from north.
+/// src/world/road/roadNetwork.js DIR_DELTA: a direction's bit and its step, clockwise from north.
 pub const DIR_DELTA: [(u8, i32, i32); 8] =
     [(128, 0, -1), (64, 1, -1), (32, 1, 0), (16, 1, 1), (8, 0, 1), (4, -1, 1), (2, -1, 0), (1, -1, -1)];
 

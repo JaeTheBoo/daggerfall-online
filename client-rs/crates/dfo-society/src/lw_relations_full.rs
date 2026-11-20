@@ -1,8 +1,8 @@
-//! The rest of a character's living-world record (`relations.js` past the regards, and `regardClock.js`): turns of
+//! The rest of a character's living-world record (`src/systems/livingWorld/relations.js` past the regards, and `src/systems/livingWorld/regardClock.js`): turns of
 //! fate, hand deaths, marks, tales, the road's records, the saved shape, and regards in the character's own days.
 //! The regards themselves are [`crate::regard::Relations`]'s.
 //!
-//! CLIENT-DECIDES: the client writes it all into its own save: a counter's gone wares and coin (relations.js:395
+//! CLIENT-DECIDES: the client writes it all into its own save: a counter's gone wares and coin (src/systems/livingWorld/relations.js:395
 //! `setWares`), crimes reported (:420 `report`) and the escort's pay (:447 `setEscort`).
 //!
 //! Full paths of the JS this module ports: `src/systems/livingWorld/regardClock.js`.
@@ -31,12 +31,12 @@ pub const TALE_KINDS: [&str; 3] = ["home", "routed", "held"];
 /// The road's records: the most counters and reports kept.
 pub const WARES_MAX: usize = 40;
 pub const REPORTS_MAX: usize = 40;
-/// regionConditions.js `REGION_COUNT`: the map's regions.
+/// src/systems/region/regionConditions.js `REGION_COUNT`: the map's regions.
 pub const REGION_COUNT: f64 = 71.0;
-/// crimes.js `CRIMES`, None aside: a report's crime is one of these.
+/// src/systems/crimes.js `CRIMES`, None aside: a report's crime is one of these.
 pub const CRIME_FIRST: f64 = 1.0;
 pub const CRIME_LAST: f64 = 15.0;
-/// regardClock.js: the record's mark that its stamps are the character's own days, and the friends made said at most.
+/// src/systems/livingWorld/regardClock.js: the record's mark that its stamps are the character's own days, and the friends made said at most.
 pub const REGARD_CLOCK: &str = "own";
 pub const FRIENDS_SAID_MAX: usize = 6;
 

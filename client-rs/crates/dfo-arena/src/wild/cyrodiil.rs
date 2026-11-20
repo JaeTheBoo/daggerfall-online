@@ -2,7 +2,7 @@
 //! the world's one lattice of `CYRODIIL_CELL_PX` cells, and every pixel of the province's land (and its inland water)
 //! is the zone's.
 //!
-//! The province's picture, its box and its water are the world crate's (`tamrielLand.js`, `theatreAt`); the caller
+//! The province's picture, its box and its water are the world crate's (`src/world/tamriel/tamrielLand.js`, `theatreAt`); the caller
 //! passes the box and the pixel law. The map's zone line (`zoneLineOf`) is drawing, not ported.
 
 use super::mask::{build_wild_mask, CellBox, MaskSpec, WildMask};

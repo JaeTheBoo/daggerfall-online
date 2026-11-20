@@ -1,6 +1,6 @@
-//! The junction map's host: what scenes/world.js wires into `createTravelJunctionMap` (the path bytes, the places,
+//! The junction map's host: what src/scenes/world.js wires into `createTravelJunctionMap` (the path bytes, the places,
 //! their dot colours, the marked place) and the Travel Options mod's follow journey (dfo-travel's [`Follow`], the
-//! port of systems/travel/travelOptions.js) over the world's answers ([`WorldFollow`]). The client runs
+//! port of src/systems/travel/travelOptions.js) over the world's answers ([`WorldFollow`]). The client runs
 //! [`JunctionHost::frame`] each frame and copies [`JunctionHost::feed`] into
 //! [`Feed::junction`](crate::panels::Feed): while the map is up, the pixel and the heading it was drawn for; the HUD
 //! layer redraws the buffer only when either moves.
@@ -47,7 +47,7 @@ pub fn junction_settings(bag: &Value) -> JunctionSettings {
     }
 }
 
-/// The section's reads (world.js's `pathsAt`, `locationAt`, `locationColorOf`): Basic Roads' bytes on the Bay's
+/// The section's reads (src/scenes/world.js's `pathsAt`, `locationAt`, `locationColorOf`): Basic Roads' bytes on the Bay's
 /// table and the layer past it, the place a pixel holds, and each place kind's dot colour from the bag's
 /// `locationColors` through the map's filters.
 pub struct NetRoads {
@@ -96,7 +96,7 @@ impl SectionSource for NetRoads {
     }
 }
 
-/// The Travel Options bag at the mods' declared defaults (modSettings.js MOD_SETTINGS), as the offline viewer has no
+/// The Travel Options bag at the mods' declared defaults (src/systems/modSettings.js MOD_SETTINGS), as the offline viewer has no
 /// player store.
 pub fn default_bag() -> Value {
     let read = |vendor: &str, key: &str| {
@@ -105,7 +105,7 @@ pub fn default_bag() -> Value {
     read_travel_options_settings(&read, None)
 }
 
-/// What the world answers the follow journey (world.js's deps of createTravelOptions): the body's place in the mod's
+/// What the world answers the follow journey (src/scenes/world.js's deps of createTravelOptions): the body's place in the mod's
 /// world units, the pixel under it, its heading and the path bytes.
 pub struct WorldFollow<'a> {
     /// The body's world position (x, z), DFU units: the pixel's corner plus its metres times 40.
@@ -204,7 +204,7 @@ impl JunctionHost {
         out
     }
 
-    /// The feed's junction while the map is up (world.js `_junctionState`): its pixel and heading, the marked place,
+    /// The feed's junction while the map is up (src/scenes/world.js `_junctionState`): its pixel and heading, the marked place,
     /// the look and the reads.
     pub fn feed(&self, marked: i64, roads: Box<dyn SectionSource>) -> Option<Junction> {
         let s = Value::Object(self.follow.settings.clone());
@@ -233,7 +233,7 @@ pub fn load_roads(bag: &Value, arena2: Option<&Path>) -> Option<Rc<NetRoads>> {
     }
 }
 
-/// mapPlacesHost.js junctionPlaceAt by world pixel: on the Bay the MAPS.BSA row on the pixel (the last, as the
+/// src/scenes/mapPlacesHost.js junctionPlaceAt by world pixel: on the Bay the MAPS.BSA row on the pixel (the last, as the
 /// location index keeps it), past it the stood Arena places and the countryside's (the places bake).
 // shortcut: a Bay place is discovered by its row's own flag (no discovery book offline), and a capital's slices
 // show no dot (capitalLane's ids are not ported); read both when the app holds the player's discoveries.

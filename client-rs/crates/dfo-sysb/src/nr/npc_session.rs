@@ -53,7 +53,7 @@ pub const DISLIKE_GREETING: f64 = 7206.0;
 pub const NEUTRAL_GREETING: f64 = 7207.0;
 pub const LIKE_GREETING: f64 = 7208.0;
 pub const VERY_LIKE_GREETING: f64 = 7209.0;
-/// talkSession.js's reactions.
+/// src/systems/talk/talkSession.js's reactions.
 pub const NO_RESPONSE_TEXT_ID: f64 = 7205.0;
 pub const MIN_NEUTRAL_REACTION: f64 = 0.0;
 pub const MIN_LIKE_REACTION: f64 = 10.0;

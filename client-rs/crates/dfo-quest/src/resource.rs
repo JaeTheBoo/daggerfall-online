@@ -48,7 +48,7 @@ pub enum ResourceKind {
     Place(Place),
 }
 
-/// A countdown (`clock.js`). Times are game seconds.
+/// A countdown (`src/systems/quest/clock.js`). Times are game seconds.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Clock {
     /// The script's flag bits (16: a travel clock).
@@ -79,7 +79,7 @@ pub struct Clock {
     pub last_raised: Option<f64>,
 }
 
-/// A quest item (`item.js`). The item itself (its look, its worth) is the item system's; the quest keeps its words.
+/// A quest item (`src/systems/quest/item.js`). The item itself (its look, its worth) is the item system's; the quest keeps its words.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Item {
     /// The item name the script used (`letter`, `gold`), or empty.
@@ -102,7 +102,7 @@ pub struct Item {
     pub range_low: i32,
     /// See `range_low`.
     pub range_high: i32,
-    /// The gold pieces a gold reward holds (CLIENT-DECIDES: rolled at the parse, item.js `_createGold`).
+    /// The gold pieces a gold reward holds (CLIENT-DECIDES: rolled at the parse, src/systems/quest/item.js `_createGold`).
     pub gold: Option<i32>,
     /// The item is tied to the quest (taken from the player when the quest ends); the template form is not.
     pub quest_linked: bool,
@@ -124,7 +124,7 @@ pub struct Item {
     pub data: Option<serde_json::Value>,
 }
 
-/// An NPC (`person.js`). Who the NPC is (name, faction, home) is the world's to bind.
+/// An NPC (`src/systems/quest/person.js`). Who the NPC is (name, faction, home) is the world's to bind.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Person {
     /// `named X`.
@@ -193,7 +193,7 @@ pub struct QueuedSpell {
     pub custom_key: String,
 }
 
-/// A foe (`foe.js`): one resource, `spawn_count` instances.
+/// A foe (`src/systems/quest/foe.js`): one resource, `spawn_count` instances.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Foe {
     /// The foe name the script used (Quests-Foes).
@@ -297,7 +297,7 @@ pub struct Site {
     pub raw: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
-/// A site (`place.js`). The site itself is the world's to bind (`site`).
+/// A site (`src/systems/quest/place.js`). The site itself is the world's to bind (`site`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Place {
     /// Local, remote or fixed.
@@ -427,7 +427,7 @@ fn g<'a>(c: &'a Captures, name: &str) -> Option<&'a str> {
     c.name(name).map(|m| m.as_str())
 }
 
-/// The `anyInfo` / `used` / `rumors` tags a declaration may carry (questResource.js `_parseMessageTags`).
+/// The `anyInfo` / `used` / `rumors` tags a declaration may carry (src/systems/quest/questResource.js `_parseMessageTags`).
 fn parse_message_tags(line: &str, tables: &QuestTables) -> QResult<(i32, i32, i32)> {
     let re = compile!(
         r"anyInfo (?<info>\d+)|used (?<used>\d+)|rumors (?<rumors>\d+)|anyInfo (?<infoName>\w+)|used (?<usedName>\w+)|rumors (?<rumorsName>\w+)"
@@ -631,7 +631,7 @@ fn parse_item(line: &str, ctx: &mut ParseCtx) -> QResult<Option<(Symbol, Item)>>
     Ok(Some((symbol, item)))
 }
 
-/// `_createGold` (CLIENT-DECIDES, item.js): the classic reward formula, with C#'s integer division at every step.
+/// `_createGold` (CLIENT-DECIDES, src/systems/quest/item.js): the classic reward formula, with C#'s integer division at every step.
 fn create_gold(low: i32, high: i32, ctx: &mut ParseCtx) -> i32 {
     let amount: i64 = if low == -1 || high == -1 {
         let mut player_mod = i64::from(ctx.world.player_level()) / 2 + 1;

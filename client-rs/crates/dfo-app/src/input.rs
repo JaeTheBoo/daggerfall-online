@@ -42,7 +42,7 @@ pub enum Action {
     CenterView,
 }
 
-/// What each of this client's actions does, by its inputActions.js name; the keys are [`Bindings`]'. The actions
+/// What each of this client's actions does, by its src/systems/inputActions.js name; the keys are [`Bindings`]'. The actions
 /// that open a screen (Escape, CharacterSheet, Inventory, CastSpell, LogBook, NoteBook, AutoMap, TravelMap,
 /// SocialInteract) are screens.rs's: CastSpell opens the spellbook, whose pick readies the spell.
 pub fn action_of(name: &str) -> Option<Action> {
@@ -151,7 +151,7 @@ impl Input {
         }
     }
 
-    /// The mouse moved while captured: mat4.js's handedness law, yaw += dx turns right; the mouse up looks up.
+    /// The mouse moved while captured: src/world/mat4.js's handedness law, yaw += dx turns right; the mouse up looks up.
     pub fn mouse(&mut self, dx: f64, dy: f64) {
         self.turn(dx as f32 * TURN, -dy as f32 * TURN);
     }

@@ -7,7 +7,7 @@
 
 pub mod js;
 
-// Part a: acquireWatch.js .. courtRulesDoor.js
+// Part a: src/systems/acquireWatch.js .. src/systems/courtRulesDoor.js
 pub mod acquire_watch;
 pub mod affiliations;
 pub mod alchemy_items;
@@ -47,7 +47,7 @@ pub mod court_rules;
 // --------------------------------------------------------------------------------------------------------------
 // --------------------------------------------------------------------------------------------------------------
 
-// Part b: createItem.js .. heroThreat.js
+// Part b: src/systems/createItem.js .. src/systems/heroThreat.js
 
 pub mod create_item;
 pub mod create_item_ask;
@@ -91,7 +91,7 @@ pub mod hero_threat;
 // --------------------------------------------------------------------------------------------------------------
 // --------------------------------------------------------------------------------------------------------------
 
-// Part c: hitFlash.js .. mysticism.js
+// Part c: src/systems/hitFlash.js .. src/systems/mysticism.js
 
 pub mod home_claims;
 pub mod hunt_journal;

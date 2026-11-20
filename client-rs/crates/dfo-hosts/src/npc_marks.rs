@@ -1,4 +1,4 @@
-//! The marks over the heads of the people who do something (scenes/npcMarksHost.js, render/npcMarkPass.js): a gold
+//! The marks over the heads of the people who do something (src/scenes/npcMarksHost.js, src/render/npcMarkPass.js): a gold
 //! "!" over a quest's person, a gold coin over a merchant, a blue gem over a guild's servant. Only bodies standing in
 //! the Morrowind lane are marked (a classic sprite's picture is its own mark).
 //!
@@ -24,7 +24,7 @@ pub const NPC_MARKS_FADE: f64 = 0.2;
 pub const MARK_OVER_HEAD_M: f64 = 0.2;
 /// The most people a frame considers.
 pub const NPC_MARKS_CANDIDATES: usize = 96;
-/// The bob's clock period (duelWall.js DUEL_CLOCK_PERIOD): whole cycles over it, so the wrap never jumps the bob.
+/// The bob's clock period (src/render/duelWall.js DUEL_CLOCK_PERIOD): whole cycles over it, so the wrap never jumps the bob.
 const CLOCK_PERIOD: f64 = 120.0;
 
 /// The mark kinds, with the number the shader draws each by (NPC_MARK_KINDS).

@@ -4,7 +4,7 @@
 //! columns - each piece judged against the hall's law and let go whole where it would stand on a floor or in its room.
 //!
 //! The hall's spec is the law's (egCircleSpecs, the relay's) and comes in as data ([`spec::Spec`]); so do its niche boxes
-//! (egHall.js egNicheBoxes) and, for a Brink hall, its route's progress (net/eliteGates/egRoute.js egRouteAlongAt) - the
+//! (src/world/eliteGates/egHall.js egNicheBoxes) and, for a Brink hall, its route's progress (src/net/eliteGates/egRoute.js egRouteAlongAt) - the
 //! rule crates hold those. Nothing here is a collider.
 
 pub mod hall;
@@ -25,19 +25,19 @@ pub type V3 = [f64; 3];
 
 pub(crate) const TAU: f64 = PI * 2.0;
 
-/// SD_REALM_ORIGIN (net/superDungeon/sdBrain.js).
+/// SD_REALM_ORIGIN (src/net/superDungeon/sdBrain.js).
 pub const SD_REALM_ORIGIN: V3 = [25.6, 0.0, 25.6];
-/// SD_LIP (world/superDungeon/sdRealm.js): the floor's lip.
+/// SD_LIP (src/world/superDungeon/sdRealm.js): the floor's lip.
 pub const SD_LIP: f64 = 0.5;
 /// SD_ISLAND_SIDES.
 pub const SD_ISLAND_SIDES: usize = 48;
-/// EG_BRINK_HALLS (net/eliteGates/egLaw.js): a Brink hall's first third wears the band above's forms.
+/// EG_BRINK_HALLS (src/net/eliteGates/egLaw.js): a Brink hall's first third wears the band above's forms.
 pub const EG_BRINK_HALLS: [f64; 3] = [26.0, 51.0, 76.0];
-/// EG_LAMP's height over the walk and its pitch along it (world/eliteGates/egHall.js).
+/// EG_LAMP's height over the walk and its pitch along it (src/world/eliteGates/egHall.js).
 pub const EG_LAMP_H: f64 = 2.6;
 pub const EG_LAMP_PITCH: f64 = 24.0;
 
-/// EG_KIT_RECORD (world/eliteGates/egKit.js) and EG_DRESS.pillar.
+/// EG_KIT_RECORD (src/world/eliteGates/egKit.js) and EG_DRESS.pillar.
 pub mod k {
     pub const SHAFT: u32 = 60;
     pub const MOULDING: u32 = 61;
@@ -53,7 +53,7 @@ pub mod k {
     pub const ASHLAR: u32 = 56;
 }
 
-/// EG_KIT_MAP's moulding bands (egBandArt.js), by name.
+/// EG_KIT_MAP's moulding bands (src/world/eliteGates/egBandArt.js), by name.
 pub mod mb {
     pub const FILLET: [f64; 2] = [0.0, 4.0 / 64.0];
     pub const ORNAMENT: [f64; 2] = [4.0 / 64.0, 22.0 / 64.0];
@@ -243,7 +243,7 @@ pub fn form_of(band: i32) -> &'static Form {
     &FORMS[band.clamp(0, 3) as usize]
 }
 
-/// EG_KIT_STYLE (world/eliteGates/egKit.js): the names the ruin's builders read.
+/// EG_KIT_STYLE (src/world/eliteGates/egKit.js): the names the ruin's builders read.
 #[derive(Clone, Copy, Debug)]
 pub struct Style {
     pub capital: &'static str,
@@ -452,7 +452,7 @@ pub fn h01(seed: u32, a: i32, b: i32, c: i32) -> f64 {
     (h ^ (h >> 16)) as f64 / 4294967296.0
 }
 
-/// sdSeed (net/superDungeon/sdBrain.js): egSeed's mix.
+/// sdSeed (src/net/superDungeon/sdBrain.js): egSeed's mix.
 pub fn sd_seed(s: u32, salt: u32) -> u32 {
     let mut h = imul(s, 0x9e3779b1) ^ salt;
     h = imul(h ^ (h >> 16), 0x85ebca6b);

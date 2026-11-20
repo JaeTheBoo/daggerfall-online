@@ -1,4 +1,4 @@
-//! sdPixelKit.js: the Hour's paint box. Every picture the Hour paints in code is painted with it: a seeded rng (the
+//! src/world/superDungeon/sdPixelKit.js: the Hour's paint box. Every picture the Hour paints in code is painted with it: a seeded rng (the
 //! port's mulberry32, `makers::paint::rng`), tileable value noise, a ramp through a 4x4 ordered dither, 1-px bevels,
 //! rivets and the last pass that forces every texel onto the picture's palette.
 
@@ -24,12 +24,12 @@ pub struct Art {
     pub emission: Img,
 }
 
-/// sdPixelKit.js image: a blank W x H picture (all zero).
+/// src/world/superDungeon/sdPixelKit.js image: a blank W x H picture (all zero).
 pub fn image(w: usize, h: usize) -> Img {
     Img { width: w, height: h, colors: vec![0; w * h * 4] }
 }
 
-/// sdPixelKit.js noiseField: value noise over an n x m lattice (32-bit floats), tileable over W x H, 0..1.
+/// src/world/superDungeon/sdPixelKit.js noiseField: value noise over an n x m lattice (32-bit floats), tileable over W x H, 0..1.
 pub fn noise_field(seed: u32, n: i64, w: f64, h: f64, m: Option<i64>) -> impl Fn(f64, f64) -> f64 {
     let m = m.unwrap_or_else(|| (round((n as f64 * h) / w) as i64).max(1));
     let mut r = rng(seed);
@@ -57,7 +57,7 @@ fn wrap_index(img: &Img, x: f64, y: f64) -> usize {
     ((y.rem_euclid(h) * w + x.rem_euclid(w)) * 4) as usize
 }
 
-/// sdPixelKit.js putTexel: paint texel (x, y), wrapping.
+/// src/world/superDungeon/sdPixelKit.js putTexel: paint texel (x, y), wrapping.
 pub fn put_texel(img: &mut Img, x: f64, y: f64, rgb: Rgb, a: u8) {
     let i = wrap_index(img, x, y);
     img.colors[i..i + 4].copy_from_slice(&[rgb[0], rgb[1], rgb[2], a]);
@@ -68,7 +68,7 @@ pub fn put(img: &mut Img, x: f64, y: f64, rgb: Rgb) {
     put_texel(img, x, y, rgb, 255);
 }
 
-/// sdPixelKit.js texelAt: texel (x, y), wrapping.
+/// src/world/superDungeon/sdPixelKit.js texelAt: texel (x, y), wrapping.
 pub fn texel_at(img: &Img, x: f64, y: f64) -> Rgb {
     let i = wrap_index(img, x, y);
     [img.colors[i], img.colors[i + 1], img.colors[i + 2]]
@@ -96,7 +96,7 @@ pub fn bayer(x: f64, y: f64) -> f64 {
     (BAYER4[(((y & 3) << 2) | (x & 3)) as usize] as f64 + 0.5) / 16.0
 }
 
-/// sdPixelKit.js ramp: a ramp at `t` through the ordered dither at (x, y), always one of its steps.
+/// src/world/superDungeon/sdPixelKit.js ramp: a ramp at `t` through the ordered dither at (x, y), always one of its steps.
 pub fn ramp(r: &[Rgb], t: f64, x: f64, y: f64) -> Rgb {
     let f = t.clamp(0.0, 1.0) * (r.len() - 1) as f64;
     let i = f.floor();
@@ -106,12 +106,12 @@ pub fn ramp(r: &[Rgb], t: f64, x: f64, y: f64) -> Rgb {
     r[if f - i > bayer(x, y) { i as usize + 1 } else { i as usize }]
 }
 
-/// sdPixelKit.js step: a ramp's step `i`, clamped.
+/// src/world/superDungeon/sdPixelKit.js step: a ramp's step `i`, clamped.
 pub fn step(r: &[Rgb], i: f64) -> Rgb {
     r[(round(i).clamp(0.0, (r.len() - 1) as f64)) as usize]
 }
 
-/// sdPixelKit.js bevel: a raised block's 1-px bevel, lit top-left.
+/// src/world/superDungeon/sdPixelKit.js bevel: a raised block's 1-px bevel, lit top-left.
 pub fn bevel(img: &mut Img, x0: i64, y0: i64, w: i64, h: i64, light: Rgb, dark: Rgb) {
     for x in x0..x0 + w {
         put(img, x as f64, y0 as f64, light);
@@ -123,7 +123,7 @@ pub fn bevel(img: &mut Img, x0: i64, y0: i64, w: i64, h: i64, light: Rgb, dark: 
     }
 }
 
-/// sdPixelKit.js rivet: a 3x3 rivet centred at (x, y).
+/// src/world/superDungeon/sdPixelKit.js rivet: a 3x3 rivet centred at (x, y).
 pub fn rivet(img: &mut Img, x: f64, y: f64, head: Rgb, shade: Rgb, glint: Rgb) {
     put(img, x - 1.0, y - 1.0, head);
     put(img, x, y - 1.0, glint);
@@ -134,12 +134,12 @@ pub fn rivet(img: &mut Img, x: f64, y: f64, head: Rgb, shade: Rgb, glint: Rgb) {
     put(img, x + 1.0, y + 1.0, shade);
 }
 
-/// sdPixelKit.js paletteOf: every colour of the ramps, flattened.
+/// src/world/superDungeon/sdPixelKit.js paletteOf: every colour of the ramps, flattened.
 pub fn palette_of(ramps: &[&[Rgb]]) -> Vec<Rgb> {
     ramps.iter().flat_map(|r| r.iter().copied()).collect()
 }
 
-/// sdPixelKit.js quantize: every texel to its nearest palette colour (squared sRGB distance, first wins a tie).
+/// src/world/superDungeon/sdPixelKit.js quantize: every texel to its nearest palette colour (squared sRGB distance, first wins a tie).
 pub fn quantize<'a>(img: &'a mut Img, palette: &[Rgb]) -> &'a mut Img {
     let mut cache: HashMap<[u8; 3], Rgb> = HashMap::new();
     for px in img.colors.chunks_exact_mut(4) {
@@ -161,7 +161,7 @@ pub fn quantize<'a>(img: &'a mut Img, palette: &[Rgb]) -> &'a mut Img {
     img
 }
 
-/// sdPixelKit.js offPalette: how many texels are not in the palette.
+/// src/world/superDungeon/sdPixelKit.js offPalette: how many texels are not in the palette.
 pub fn off_palette(img: &Img, palette: &[Rgb]) -> usize {
     img.colors.chunks_exact(4).filter(|px| !palette.iter().any(|p| p[..] == px[..3])).count()
 }

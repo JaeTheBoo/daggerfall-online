@@ -175,7 +175,7 @@ pub fn raid_lane_of_key(key: &str) -> i64 {
 pub fn raid_lane_open(lane: f64) -> bool {
     is_integer(lane) && lane >= 0.0 && lane < RAID_LANES as f64 && lane != RAID_ZONE_LANE as f64
 }
-/// `raidLaneStands`: open, and on its province's turn (`frontLaw.js frontStands`).
+/// `raidLaneStands`: open, and on its province's turn (`src/net/frontLaw.js frontStands`).
 pub fn raid_lane_stands(day: f64, lane: f64) -> bool {
     raid_lane_open(lane) && super::front::front_stands(day, lane)
 }

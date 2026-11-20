@@ -7,7 +7,7 @@ use dfo_ui_enhanced::kit::{Ink, Rect};
 use dfo_ui_enhanced::sheet::{Align, Face, Sheet, View};
 use dfo_ui_enhanced::tones::c;
 
-/// The card's words (`net/safety/conduct.js`).
+/// The card's words (`src/net/safety/conduct.js`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConductWords {
     pub title: String,

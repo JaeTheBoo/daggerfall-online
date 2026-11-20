@@ -1,10 +1,10 @@
-//! The flags flown (scenes/shipFlagHost.js): which boats fly a flag of cloth this frame and where, for the flag pass
-//! (render/shipFlagPass.js), and the boats whose pennant it replaces. Mine fly the colours of the Fleet's ledger (my
+//! The flags flown (src/scenes/shipFlagHost.js): which boats fly a flag of cloth this frame and where, for the flag pass
+//! (src/render/shipFlagPass.js), and the boats whose pennant it replaces. Mine fly the colours of the Fleet's ledger (my
 //! guild's arms when the flag says so), a peer's boat what its owner's word says, a sea ship her own.
 
 use dfo_scene::naval::flag::{flag_key, flag_size_of, Flag, RawFlag};
 
-/// The flag pass's cap (shipFlagPass.js FLAGS_MAX): one past it flies her pennant.
+/// The flag pass's cap (src/render/shipFlagPass.js FLAGS_MAX): one past it flies her pennant.
 pub const FLAGS_MAX: usize = 24;
 
 /// A boat's wave phase from her number (radians): `(uid >>> 0) * 2654435761 >>> 0` over 2^32 - 1, a turn.
@@ -13,7 +13,7 @@ pub fn flag_phase_of(uid: f64) -> f64 {
     (u as f64 / 4294967295.0) * std::f64::consts::PI * 2.0
 }
 
-/// The way a flag flies off its staff (shipFlagPass.js `flyOf`): the flag node's forward, flat and unit.
+/// The way a flag flies off its staff (src/render/shipFlagPass.js `flyOf`): the flag node's forward, flat and unit.
 pub fn fly_of(forward: [f64; 3]) -> [f64; 3] {
     let (x, z) =
         (if forward[0].is_finite() { forward[0] } else { 0.0 }, if forward[2].is_finite() { forward[2] } else { 0.0 });

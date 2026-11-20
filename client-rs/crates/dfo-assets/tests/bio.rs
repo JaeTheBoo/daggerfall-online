@@ -1,4 +1,4 @@
-//! BIO.DAT, RUMOR.DAT and every BIOG##T#.TXT read the same as src/formats/bioFile.js, rumorFile.js and biogFile.js
+//! BIO.DAT, RUMOR.DAT and every BIOG##T#.TXT read the same as src/formats/bioFile.js, src/formats/rumorFile.js and src/formats/biogFile.js
 //! (conformance/assets/bio.mjs).
 mod common;
 mod restcommon;

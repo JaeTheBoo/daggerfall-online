@@ -1,6 +1,6 @@
 //! The party ping's host half (`src/scenes/partyPingHost.js`): the look's point said to the party, the marks on
 //! screen, the floor route to a mate's mark, and the labels over them. The geometry is dfo-society's
-//! (`party_ping`, from systems/party/partyPing.js); the draw pass (render/partyPingDraw.js) is not ported yet, so
+//! (`party_ping`, from src/systems/party/partyPing.js); the draw pass (src/render/partyPingDraw.js) is not ported yet, so
 //! [`PartyPing::draw`] answers what it would draw.
 //!
 //! Departures: the JS bakes a nav mesh on a worker for an indoor place with none; here [`PingWorld::nav_route`]

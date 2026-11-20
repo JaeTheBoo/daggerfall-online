@@ -1,4 +1,4 @@
-//! The card's words (`lootRarity.js` "the display" and the readers beside it): a piece's tier label, its lines with
+//! The card's words (`src/systems/loot/lootRarity.js` "the display" and the readers beside it): a piece's tier label, its lines with
 //! their bands, its curse, sockets, gems, power and imprint, its name colour; the lines as the readers read them under
 //! the gems' cap; the best tier of a list.
 

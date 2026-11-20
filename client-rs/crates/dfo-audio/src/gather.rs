@@ -56,7 +56,7 @@ pub const THRASH_S: [f64; 2] = [0.5, 1.1];
 pub const THRASH_SLIP_S: f64 = 0.32;
 pub const THRASH_SLIP_GAIN: f64 = 1.35;
 pub const NET_REF_M: f64 = 8.0;
-/// activate.js DEFAULT_ACTIVATION_DISTANCE: a node in reach at its full volume.
+/// src/player/activate.js DEFAULT_ACTIVATION_DISTANCE: a node in reach at its full volume.
 pub const NODE_REF_M: f64 = 3.2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -119,7 +119,7 @@ pub fn gather_say(name: &str) -> Option<Say> {
     })
 }
 
-/// gatherSounds.js gatherClip: one of a sound's clips, never `prev` while it has another.
+/// src/systems/gatherSounds.js gatherClip: one of a sound's clips, never `prev` while it has another.
 pub fn gather_clip(sfx: &str, prev: Option<&str>, d: &mut impl Dice) -> Option<&'static str> {
     let keys = gather_sfx(sfx);
     if keys.is_empty() {
@@ -188,7 +188,7 @@ pub struct Prev {
     phase: String,
 }
 
-/// gatherSounds.js actBeats: the beats a frame says, read against the last (`prev`, moved on to this one).
+/// src/systems/gatherSounds.js actBeats: the beats a frame says, read against the last (`prev`, moved on to this one).
 pub fn act_beats(prev: &mut Prev, st: &ActState, lands_in: f64) -> Vec<Beat> {
     let mut out = vec![];
     let lands = if lands_in > 0.0 { lands_in } else { 0.0 };
@@ -274,7 +274,7 @@ pub fn act_beats(prev: &mut Prev, st: &ActState, lands_in: f64) -> Vec<Beat> {
     out
 }
 
-/// gatherSounds.js netLanding: `metres` from the eye along the bearing to the cast's point, at its height.
+/// src/systems/gatherSounds.js netLanding: `metres` from the eye along the bearing to the cast's point, at its height.
 pub fn net_landing(eye: [f64; 3], at: [f64; 3], metres: f64) -> Option<[f64; 3]> {
     if !(metres > 0.0) || !eye.iter().chain(&at).all(|v| v.is_finite()) {
         return None;
@@ -287,7 +287,7 @@ pub fn net_landing(eye: [f64; 3], at: [f64; 3], metres: f64) -> Option<[f64; 3]>
     Some([eye[0] + dx / l * metres, at[1], eye[2] + dz / l * metres])
 }
 
-/// profSounds.js PROF_CUES: the classic skin's cue - DAGGER.SND clips and a volume.
+/// src/systems/professions/profSounds.js PROF_CUES: the classic skin's cue - DAGGER.SND clips and a volume.
 pub fn prof_cue(name: &str) -> Option<(&'static [u32], f64)> {
     Some(match name {
         "strike" => (&[108, 109, 110, 111, 112], 0.55),
@@ -301,7 +301,7 @@ pub fn prof_cue(name: &str) -> Option<(&'static [u32], f64)> {
         _ => return None,
     })
 }
-/// profSounds.js profCue: its clip (a roll's one) at its volume.
+/// src/systems/professions/profSounds.js profCue: its clip (a roll's one) at its volume.
 pub fn prof_play(name: &str, d: &mut impl Dice) -> Option<Cue> {
     let (clips, volume) = prof_cue(name)?;
     let i = ((d.roll() * clips.len() as f64).floor() as usize).min(clips.len() - 1);
@@ -324,7 +324,7 @@ struct Pending {
     voice: Option<String>,
 }
 
-/// gatherSounds.js createGatherEar. `on` the enhanced sounds switch is handed each call; the classic cues go through
+/// src/systems/gatherSounds.js createGatherEar. `on` the enhanced sounds switch is handed each call; the classic cues go through
 /// `prof_play`. Kept node sounds (`voice`) answer their key so the app can stop them on `hush`.
 #[derive(Default)]
 pub struct GatherEar {

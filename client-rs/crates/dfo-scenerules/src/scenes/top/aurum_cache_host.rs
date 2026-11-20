@@ -1,4 +1,4 @@
-//! A dungeon's Aurum coffer (`aurumCacheHost.js`): which dungeons hold one, where it stands beside a treasure pile
+//! A dungeon's Aurum coffer (`src/scenes/aurumCacheHost.js`): which dungeons hold one, where it stands beside a treasure pile
 //! (the same on every client), which way it faces, this device's note of the caches an account emptied this week,
 //! and a press's flow from the ask to what is said. The service's claim is the answer; the note is a hint.
 
@@ -22,14 +22,14 @@ pub const AURUM_CACHE_STEP_M: f64 = 0.3;
 /// Where the device keeps the caches each account emptied this week.
 pub const AURUM_CACHE_STORE: &str = "dagger:aurumCaches";
 const GLOBAL_SCALE: f64 = 0.025;
-/// aurumCofferArt.js `AURUM_COFFER_SIZE.shut`: 33 x 24 pixels.
+/// src/world/aurumCofferArt.js `AURUM_COFFER_SIZE.shut`: 33 x 24 pixels.
 const COFFER_HW: f64 = (33.0 * GLOBAL_SCALE) / 2.0;
 const COFFER_H: f64 = 24.0 * GLOBAL_SCALE;
 const DOWN: [f64; 3] = [0.0, -1.0, 0.0];
 const UP: [f64; 3] = [0.0, 1.0, 0.0];
-/// wire.js `WDUN_WORLD_LANE`: a zone hall's ids' top four bits.
+/// src/net/wire.js `WDUN_WORLD_LANE`: a zone hall's ids' top four bits.
 const WDUN_WORLD_LANE: u32 = 0xf;
-/// arenaCity.js `UNDERCROFT_LOCATION_ID`.
+/// src/world/arena/arenaCity.js `UNDERCROFT_LOCATION_ID`.
 const UNDERCROFT_LOCATION_ID: f64 = 55398.0;
 
 /// `AURUM_CACHE_TEXT.name`.
@@ -53,12 +53,12 @@ pub fn aurum_empty_text() -> String {
     t("aurumCache.empty", "The coffer is empty. It fills again on Monday.", &Value::Null)
 }
 
-/// wire.js `isHallMapId`: a zone hall's id.
+/// src/net/wire.js `isHallMapId`: a zone hall's id.
 fn is_hall_map_id(id: f64) -> bool {
     is_safe_integer(id) && (0.0..=f64::from(u32::MAX)).contains(&id) && to_uint32(id) >> 28 == WDUN_WORLD_LANE
 }
 
-/// arenaCity.js `isArenaUndercroft`.
+/// src/world/arena/arenaCity.js `isArenaUndercroft`.
 fn is_arena_undercroft(loc: &Value) -> bool {
     truthy(loc.get("arenaUndercroft"))
         && loc.pointer("/dungeon/recordElement/header/locationId").and_then(Value::as_f64)
@@ -110,7 +110,7 @@ pub fn aurum_pile_box(p: &AurumPile) -> Aabb {
     Aabb { min: [p.pos[0] - hx, p.pos[1], p.pos[2] - hx], max: [p.pos[0] + hx, p.pos[1] + hy * 2.0, p.pos[2] + hx] }
 }
 
-/// The collider reads the coffer's foot takes (player/collider.js).
+/// The collider reads the coffer's foot takes (src/player/collider.js).
 pub trait AurumCollider {
     /// `bucketBoxes({ skip: ['dungeon'] })`: the doors' and movers' boxes.
     fn other_boxes(&mut self) -> Vec<Aabb>;
@@ -341,7 +341,7 @@ impl AurumCoffer {
     }
 
     /// The service's answer `r` (`{ ok, data: { aurum }, error }`; a failed ask is `{ ok: false, error: 'server' }`).
-    /// `refusal` is accountClient.js `accountRefusalText`.
+    /// `refusal` is src/net/accountClient.js `accountRefusalText`.
     /// CLIENT-DECIDES: none - the service claims the cache and pays the Aurum; the client only shows the answer.
     pub fn answer(&mut self, r: &Value, refusal: &dyn Fn(Option<&str>) -> String) -> AurumAnswer {
         self.asking = false;

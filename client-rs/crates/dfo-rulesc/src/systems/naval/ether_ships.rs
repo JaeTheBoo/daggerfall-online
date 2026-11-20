@@ -1,7 +1,7 @@
-//! `systems/naval/etherShips.js`: the Eltheric Ocean's own ships. Their names and flags, the corsairs' and traders'
+//! `src/systems/naval/etherShips.js`: the Eltheric Ocean's own ships. Their names and flags, the corsairs' and traders'
 //! weights by band, and the six legends: where each haunts, when it sails again, and the rumours of it.
 //!
-//! Left out: `legendClass` (navalShips.js `classById`, the host's). A ship's captain comes from navalShips.js
+//! Left out: `legendClass` (src/systems/naval/navalShips.js `classById`, the host's). A ship's captain comes from src/systems/naval/navalShips.js
 //! `shipNames`, which draws from the name banks; the host hands it in.
 
 use crate::js::{jsmath, round};
@@ -51,7 +51,7 @@ pub fn ether_name(merchant: bool, i: usize) -> Option<String> {
 }
 
 /// A ship's name and captain (`etherShipNames`): a legend's own, else a two-word name drawn off the seed. `captain`
-/// is navalShips.js `shipNames(cls, seed, { regionIndex: 17 }).captain`.
+/// is src/systems/naval/navalShips.js `shipNames(cls, seed, { regionIndex: 17 }).captain`.
 pub fn ether_ship_names(class_id: Option<&str>, faction: Option<&str>, seed: f64, captain: &str) -> (String, String) {
     if let Some(l) = legend_of_class(class_id) {
         return (l.name.to_string(), l.captain.to_string());
@@ -180,7 +180,7 @@ pub fn haunt_spread(band: &str) -> f64 {
     }
 }
 
-// ethericSea.js's pieces the haunts read.
+// src/world/ethericSea.js's pieces the haunts read.
 pub(crate) const BANDS: [(&str, f64); 4] = [("shallows", 0.0), ("reaches", 12.0), ("deep", 45.0), ("abyss", 140.0)];
 pub(crate) const LEAGUE_PX: f64 = 4828.0 / 819.2;
 pub(crate) const VEIL_X: f64 = 8128.0 - 16.0;
@@ -209,7 +209,7 @@ fn in_ether(x: f64, y: f64) -> bool {
     x >= 64.0 && x < 8128.0 && y >= -7680.0 && y < -2688.0
 }
 
-/// ethericSea.js `etherHash`.
+/// src/world/ethericSea.js `etherHash`.
 pub(crate) fn ether_hash(ns: &[i32]) -> u32 {
     let mut h = 0x811c9dc5u32 ^ 0xe7e4;
     for &n in ns {
@@ -222,7 +222,7 @@ pub(crate) fn ether_hash(ns: &[i32]) -> u32 {
     h
 }
 
-/// ethericSea.js `compassPoint`: the point a map offset lies toward (map y runs south); None for no offset.
+/// src/world/ethericSea.js `compassPoint`: the point a map offset lies toward (map y runs south); None for no offset.
 pub fn compass_point(dx: f64, dy: f64) -> Option<&'static str> {
     if (dx == 0.0 || dx.is_nan()) && (dy == 0.0 || dy.is_nan()) {
         return None;

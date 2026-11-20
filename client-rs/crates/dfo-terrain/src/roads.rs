@@ -1,6 +1,6 @@
-//! Roads on the Bay: the network (roadsProducer.js loadModRoads, Basic Roads' four arrays) and how a pixel's roads,
-//! tracks, rivers and streams are stamped into its tiles (road/roadPainter.js paintRoads, Hazelnut's PaintPath), then
-//! the heights under them (smoothRoadHeights, road/roadDry.js dryRoadHeights).
+//! Roads on the Bay: the network (src/world/roadsProducer.js loadModRoads, Basic Roads' four arrays) and how a pixel's roads,
+//! tracks, rivers and streams are stamped into its tiles (src/world/road/roadPainter.js paintRoads, Hazelnut's PaintPath), then
+//! the heights under them (smoothRoadHeights, src/world/road/roadDry.js dryRoadHeights).
 //!
 //! The painter runs between generate_tile_data and assign_tiles: it writes over a known ground type, and the marching
 //! squares then blend the ground round it. Inside a pixel's tilemap row 0 is the SOUTH edge, so an N arm paints up in y.
@@ -11,7 +11,7 @@ use crate::location::LocationRect;
 use crate::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION};
 use crate::tiles::WORLD_MAP_TILE_DIM;
 
-/// The compass mask (roadNetwork.js DIR). Map y runs south, so N is (x, y - 1).
+/// The compass mask (src/world/road/roadNetwork.js DIR). Map y runs south, so N is (x, y - 1).
 pub mod dir {
     pub const N: u8 = 128;
     pub const NE: u8 = 64;
@@ -27,7 +27,7 @@ pub mod dir {
 pub const MAP_W: usize = 1000;
 pub const MAP_H: usize = 500;
 
-/// A town ring's codes (townShape.js RING): a paved tile, or a half tile on the ring's angled edge.
+/// A town ring's codes (src/world/townShape.js RING): a paved tile, or a half tile on the ring's angled edge.
 pub mod ring {
     pub const ROAD: u8 = 1;
     pub const NW: u8 = 2;
@@ -36,7 +36,7 @@ pub mod ring {
     pub const SW: u8 = 5;
 }
 
-/// roadCurves.js RING_HALF: a ring's half tile as [rotate, flip].
+/// src/world/road/roadCurves.js RING_HALF: a ring's half tile as [rotate, flip].
 fn ring_half(code: u8) -> Option<(bool, bool)> {
     match code {
         ring::NW => Some((false, true)),
@@ -102,7 +102,7 @@ impl RoadNet {
         }
     }
 
-    /// The bytes terrainGen.js hands the painter for (px, py): its own and its corner bytes (pathCorners).
+    /// The bytes src/world/terrain/terrainGen.js hands the painter for (px, py): its own and its corner bytes (pathCorners).
     pub fn pixel(&self, px: i32, py: i32) -> PixelPaths {
         let corners = |a: &[u8]| (Self::at(a, px + 1, py) & 0x5) | (Self::at(a, px - 1, py) & 0x50);
         PixelPaths {
@@ -114,7 +114,7 @@ impl RoadNet {
         }
     }
 
-    /// roadDry.js roadCrossings on the Bay: the cardinal arms whose bit the neighbour's road byte answers, [N, E, S, W].
+    /// src/world/road/roadDry.js roadCrossings on the Bay: the cardinal arms whose bit the neighbour's road byte answers, [N, E, S, W].
     pub fn crossings(&self, px: i32, py: i32) -> [bool; 4] {
         let own = Self::at(&self.roads, px, py);
         let both = |dx: i32, dy: i32, bit: u8, back: u8| {
@@ -139,7 +139,7 @@ pub struct PixelPaths {
     pub corners: [u8; 4],
 }
 
-/// The location the painter keeps to: DFU's rect, and a town outline's ring (`y * 128 + x`, townShape.js RING codes).
+/// The location the painter keeps to: DFU's rect, and a town outline's ring (`y * 128 + x`, src/world/townShape.js RING codes).
 #[derive(Clone, Copy)]
 pub struct Place<'a> {
     pub rect: &'a LocationRect,
@@ -697,12 +697,12 @@ pub fn smooth_road_heights(samples: &mut [f32], tilemap: &[u8], place: Option<Pl
     n
 }
 
-/// capitalSea.js CAPITAL_LAND: a capital at the sea's land, normalized as the samples are.
+/// src/world/terrain/capitalSea.js CAPITAL_LAND: a capital at the sea's land, normalized as the samples are.
 pub fn capital_land() -> f32 {
     ((SCALED_OCEAN_ELEVATION + 0.8) / MAX_TERRAIN_HEIGHT) as f32
 }
 
-/// roadDry.js dryRoadHeights: every corner of a painted paving tile (46, 47, 55) stands at CAPITAL_LAND at least, off the
+/// src/world/road/roadDry.js dryRoadHeights: every corner of a painted paving tile (46, 47, 55) stands at CAPITAL_LAND at least, off the
 /// place's rect and ring; the edge samples only where a cardinal arm crosses ([N, E, S, W], RoadNet::crossings).
 pub fn dry_road_heights(
     samples: &mut [f32],

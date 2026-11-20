@@ -13,7 +13,7 @@ pub const HOLSTER_ART_HOLD_MS: f64 = 2000.0;
 pub const HOLSTER_RETRY_MS: f64 = 30000.0;
 pub const SELF_OWNER: &str = "self";
 
-/// render/auraRing.js EOTB_FIGURE: the sets' figure, its metres a pixel and its rows.
+/// src/render/auraRing.js EOTB_FIGURE: the sets' figure, its metres a pixel and its rows.
 pub mod figure {
     pub const MPP: f64 = 0.019;
     pub const SHOULDER: f64 = 86.0;
@@ -43,7 +43,7 @@ pub const TEMPLATE_THUNDERLOCK: i32 = 560;
 pub const TEMPLATE_PISTOLET: i32 = 562;
 pub const TEMPLATE_HAND_WRAPS_SKILL: &str = "HandToHand";
 
-/// characters/weapons.js weaponSkillUsed by template (RRI's two custom weapons included), the skill's name.
+/// src/characters/weapons.js weaponSkillUsed by template (RRI's two custom weapons included), the skill's name.
 pub fn weapon_skill_used(t: i32) -> Option<&'static str> {
     Some(match t {
         TEMPLATE_THUNDERLOCK | TEMPLATE_PISTOLET => "Archery",
@@ -295,7 +295,7 @@ pub struct Figure {
     pub chest_half: Option<f64>,
 }
 
-/// render/auraRing.js auraSpriteAcross: the painted body's middle across the card, in metres.
+/// src/render/auraRing.js auraSpriteAcross: the painted body's middle across the card, in metres.
 pub fn aura_sprite_across(fig: &Figure) -> f64 {
     if !(fig.mpp > 0.0) {
         return 0.0;

@@ -77,7 +77,7 @@ pub const SD_HEART: SdHeart =
 pub fn heart_ring_for(n: f64) -> [f64; 2] {
     [SD_HEART.ring[0], SD_HEART.ring[1].js_min(SD_HEART.ring[0] + SD_HEART.per * 0f64.js_max(n - 1.0))]
 }
-/// net/gate/gateBrain.js `dpsRef`: the reference damage a second at a level (held 1..60).
+/// src/net/gate/gateBrain.js `dpsRef`: the reference damage a second at a level (held 1..60).
 pub fn dps_ref(lv: f64) -> f64 {
     5.0 + 1f64.js_max(60f64.js_min(if lv.is_finite() { lv.floor() } else { 1.0 }))
 }
@@ -433,7 +433,7 @@ pub fn sd_fight_profile(mk: Option<&[&str]>) -> SdFightProfile {
     }
 }
 
-/// net/gate/gateBrain.js `wrapYaw`: an angle into [-pi, pi).
+/// src/net/gate/gateBrain.js `wrapYaw`: an angle into [-pi, pi).
 pub fn wrap_yaw(a: f64) -> f64 {
     let two = 2.0 * std::f64::consts::PI;
     let mut x = (a + std::f64::consts::PI) % two;

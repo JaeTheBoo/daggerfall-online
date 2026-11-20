@@ -3,7 +3,7 @@
 //! `Inbox` (a reader's open or closed reports) and `Reading` (one report, and its closes).
 //!
 //! Departures: the fields are drawn as the kit's inputs and typed into by the app (a press answers `Focus`); the desk
-//! (`net/privateReport.js`) is the app's and comes in as data. `reportStateText` and `reportKindText` (that module's)
+//! (`src/net/privateReport.js`) is the app's and comes in as data. `reportStateText` and `reportKindText` (that module's)
 //! are ported here because the panes are their only reader. The radio's dot is the kit's chosen surface.
 
 use crate::kit::{Look, Rect, Role};

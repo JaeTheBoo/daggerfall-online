@@ -1,7 +1,7 @@
 //! The port's own Morrowind files (src/systems/ownMwAssets.js): the tree under `src/assets/mw/` is a Data Files tree
 //! (`meshes/`, `textures/`), so a file's canonical path is everything after it, lower case. The JS takes the `.nif`
 //! and `.dds` files through Vite's glob and fetches each the first time a rig asks; here they are read from disk.
-//! The archive ranks after the player's own loose files and before every .bsa (urlArchive.js makeVendoredArchive).
+//! The archive ranks after the player's own loose files and before every .bsa (src/systems/urlArchive.js makeVendoredArchive).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

@@ -15,12 +15,12 @@ use dfo_terrain::dress::{dress_layers, set_exposure, Dress, Layer};
 use dfo_terrain::puddle_marks::{carry_puddle_mask, mark_puddle_water_default};
 use std::collections::HashMap;
 
-/// tamrielLands.js groundSetKey: a zone's dress of `archive`.
+/// src/world/tamriel/tamrielLands.js groundSetKey: a zone's dress of `archive`.
 pub fn ground_set_key(zone: &str, archive: u32) -> String {
     format!("lands:{zone}:{archive}")
 }
 
-/// tamrielLands.js parseGroundSetKey: a key's zone and archive, or None for an archive's own (a number, a twin's).
+/// src/world/tamriel/tamrielLands.js parseGroundSetKey: a key's zone and archive, or None for an archive's own (a number, a twin's).
 pub fn parse_ground_set_key(key: &str) -> Option<(&str, u32)> {
     let rest = key.strip_prefix("lands:")?;
     let (zone, archive) = rest.split_once(':')?;

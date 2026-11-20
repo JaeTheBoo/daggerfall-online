@@ -1,4 +1,4 @@
-//! A staff message in the middle of one player's screen, the game's half (net/staffMessages.js). The hub's
+//! A staff message in the middle of one player's screen, the game's half (src/net/staffMessages.js). The hub's
 //! `{ t: 'smsg', mi }` only says a message waits; the words come off the account service with the player's own
 //! session, paced and one ask at a time. Each message is shown once, one box at a time, oldest first, and its OK goes
 //! back to the service. A copy goes on the Staff tab.

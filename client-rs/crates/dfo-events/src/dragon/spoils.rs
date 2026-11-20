@@ -7,7 +7,7 @@ use crate::raid::util::Mulberry;
 
 pub const DRAGON_GOLD_PER_LEVEL: f64 = 180.0;
 pub const DRAGON_SPOILS_LEGENDARY: f64 = 0.15;
-/// A stander's share of the gold (`serpentSpoils.js STOOD_GOLD`).
+/// A stander's share of the gold (`src/systems/serpent/serpentSpoils.js STOOD_GOLD`).
 pub const STOOD_GOLD: f64 = 0.6;
 pub const DRAGON_SPOILS_STORE_KEY: &str = "dragon4.spoils";
 pub const DRAGON_SPOILS_DAY_KEY: &str = "dragon4.spoilsDay";

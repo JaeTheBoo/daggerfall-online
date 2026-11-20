@@ -1,4 +1,4 @@
-//! The stored identity: `accountClient.js` storedSession, keepSession, adoptIdentity and forgetSession over a
+//! The stored identity: `src/net/accountClient.js` storedSession, keepSession, adoptIdentity and forgetSession over a
 //! [`Storage`] (the page's appStorage), a [`FileStorage`] for the desktop client, and [`StoredSignIn`], the minter's
 //! sign-in read off that storage as `accountTokenMinter` reads it.
 

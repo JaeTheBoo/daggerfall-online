@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use super::util::{js_num_str, json_quote, utf16_cmp};
 
-/// canon.js `canon`: the value as JSON with every object's keys sorted (JS's sort: UTF-16 code units).
+/// src/net/canon.js `canon`: the value as JSON with every object's keys sorted (JS's sort: UTF-16 code units).
 pub fn canon(v: &Value) -> String {
     match v {
         Value::Null => "null".into(),

@@ -1,6 +1,6 @@
 //! A card's worth and its customs (`src/net/card/cardWorthLaw.js`): a card is worth its tier, a sealed pack its five
 //! cards on the average, and an offline character brings no more card worth into the realm than its level allows.
-//! A save's records are loose JSON; the lists customs reads (`realmGoldLaw.js` `carriedItemLists`) are handed in.
+//! A save's records are loose JSON; the lists customs reads (`src/net/realm/realmGoldLaw.js` `carriedItemLists`) are handed in.
 
 use serde_json::Value;
 

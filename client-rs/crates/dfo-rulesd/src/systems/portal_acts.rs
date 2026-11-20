@@ -1,4 +1,4 @@
-//! `src/systems/portalActs.js`: Portal Stones bought as a realm act (`portalBuy`). The sale is portalStone.js
+//! `src/systems/portalActs.js`: Portal Stones bought as a realm act (`portalBuy`). The sale is src/systems/portalStone.js
 //! buyPortalStones, run on the character's pack: the Welkynd Shards go out and the stones come in, all of it or none
 //! of it. The judge's run on the home's copy is the one that stands; the page runs the same sale as its half.
 
@@ -13,7 +13,7 @@ use super::card::card_pack_acts::ActAnswer;
 const REFUSED: &str = "The realm refused this change. Try again later.";
 
 /// `buyPortalStones(items, n)`: `n` stones for `n` prices of shards, onto the pack's unlocked stack of stones. `mint`
-/// is gateSpoils.js `portalStones(count)`, the host's mint. Answers the refusal's reason (`count`, `shards`, `stack`).
+/// is src/systems/gate/gateSpoils.js `portalStones(count)`, the host's mint. Answers the refusal's reason (`count`, `shards`, `stack`).
 pub fn buy_portal_stones(
     rules: &ItemRules,
     items: &mut Vec<Item>,

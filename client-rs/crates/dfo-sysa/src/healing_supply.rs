@@ -1,5 +1,5 @@
 //! `src/systems/healingSupply.js`: Potions of Healing and of Restore Power on a looting foe, in a J-O pile and on a
-//! shop's first shelf. The chances step with the roller's Renown (renownLoot.js `quarters`, the caller's).
+//! shop's first shelf. The chances step with the roller's Renown (src/systems/renownLoot.js `quarters`, the caller's).
 //! CLIENT-DECIDES: offline the client rolls these potions into its own loot.
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN reads as the JS's negated compares read it
 

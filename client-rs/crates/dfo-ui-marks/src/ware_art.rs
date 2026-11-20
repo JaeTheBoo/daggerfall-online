@@ -2,7 +2,7 @@
 //! `kind:key` id, and the title's ribbon drawn in its own paint.
 //!
 //! Departures: the portrait, emblem, glyph and aura pictures and the medallion they are set in are the profile
-//! icons' and badges' art (`profileIcons.js`, `effectEmblems.js`, `playerBadge.js`), so [`ware_art_of`] names which
+//! icons' and badges' art (`src/ui/profileIcons.js`, `src/ui/effectEmblems.js`, `src/ui/playerBadge.js`), so [`ware_art_of`] names which
 //! picture the host draws; the Aurum's is [`crate::aurum::draw_aurum`]. An armory piece's aura line is the armory law's.
 //! The ribbon's gradient is its first stop for the tails and a strip of each stop across the band.
 

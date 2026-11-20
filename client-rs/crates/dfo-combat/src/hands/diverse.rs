@@ -2,7 +2,7 @@
 //! moddedWeaponFilename, atlasFileName, customTextureNames). The images, the bundle and the widget preset belong to
 //! the drawing thread; this is only the pick of names.
 
-/// `characters/weapons.js` WEAPONS: the weapon templates, by index.
+/// `src/characters/weapons.js` WEAPONS: the weapon templates, by index.
 pub mod weapons {
     pub const DAGGER: i64 = 113;
     pub const TANTO: i64 = 114;
@@ -25,9 +25,9 @@ pub mod weapons {
     pub const ARROW: i64 = 131;
 }
 
-/// `ENCHANTMENT_TYPES.SpecialArtifactEffect` (`systems/enchantments.js`).
+/// `ENCHANTMENT_TYPES.SpecialArtifactEffect` (`src/systems/enchantments.js`).
 pub const SPECIAL_ARTIFACT_EFFECT: i64 = 26;
-/// `ARTIFACTS.Wabbajack` (`systems/artifactEffects.js`).
+/// `ARTIFACTS.Wabbajack` (`src/systems/artifactEffects.js`).
 pub const WABBAJACK: i64 = 6;
 
 /// One enchantment as the pick reads it: its `type` and `param` (`None` where the JS has none, or for a null entry).

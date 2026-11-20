@@ -1,4 +1,4 @@
-//! landformSitesHost.js's rules: which landform sites moved between two plans.
+//! src/scenes/landformSitesHost.js's rules: which landform sites moved between two plans.
 
 use std::collections::BTreeMap;
 

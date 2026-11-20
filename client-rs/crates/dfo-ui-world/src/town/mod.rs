@@ -7,7 +7,7 @@ pub mod imperial;
 pub mod nameplates;
 pub mod sheet;
 
-/// A sheet's view (inkMap.js): map pixel `(ox, oy)` at the paper's top-left, `scale` paper pixels a map pixel.
+/// A sheet's view (src/ui/ink/inkMap.js): map pixel `(ox, oy)` at the paper's top-left, `scale` paper pixels a map pixel.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SheetView {
     pub ox: f64,

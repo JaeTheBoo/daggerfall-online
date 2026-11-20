@@ -1,12 +1,12 @@
 //! The store's "move all" (`src/ui/storeBulk.js`): what each item's transfer plan says the bulk move does with it,
-//! and the walk over a list that stops on a hard refusal. The plan itself is systems/item/itemTransfer.js's; the
+//! and the walk over a list that stops on a hard refusal. The plan itself is src/systems/item/itemTransfer.js's; the
 //! move is sent as the usual transfer intents.
 
 use serde_json::{json, Value};
 
 use crate::js::{t, truthy};
 
-/// `CONTAINER_LIST_CAP` (systems/loot/loot.js LOOT_LIST_MAX): the most rows a container holds.
+/// `CONTAINER_LIST_CAP` (src/systems/loot/loot.js LOOT_LIST_MAX): the most rows a container holds.
 pub const CONTAINER_LIST_CAP: usize = dfo_items::loot::LOOT_LIST_MAX;
 
 /// `containerFull()`.

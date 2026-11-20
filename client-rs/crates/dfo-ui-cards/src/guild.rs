@@ -1,5 +1,5 @@
-//! The guild window's words and the logo's picture (guild/guildShopPage.js, guildShopText.js, guildRequestNodes.js,
-//! guildLogoPage.js, guildLogoPick.js, guildLogoImages.js). dfo-ui's `guild::GuildWindow` draws the pages; this file
+//! The guild window's words and the logo's picture (src/ui/guild/guildShopPage.js, src/ui/guild/guildShopText.js, src/ui/guild/guildRequestNodes.js,
+//! src/ui/guild/guildLogoPage.js, src/ui/guild/guildLogoPick.js, src/ui/guild/guildLogoImages.js). dfo-ui's `guild::GuildWindow` draws the pages; this file
 //! makes their rows: each ware's name, look, state and why Buy is shut, the request rows' "sent N days ago", the logo
 //! card's lines, and the picked logo cut to a square. Buying and sending are the service's.
 

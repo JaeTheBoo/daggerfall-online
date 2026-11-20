@@ -10,9 +10,9 @@ use super::mask::{wild_inside, wild_near, wild_ring_at, WildMask};
 
 /// `src/net/wire.js` `WILD_ITEMS_MAX`: the most items a wild frame carries.
 pub use crate::pvp::remains::WILD_ITEMS_MAX;
-/// `wildDropLaw.js` `WILD_FALL_PACKS`.
+/// `src/systems/wild/wildDropLaw.js` `WILD_FALL_PACKS`.
 pub const WILD_FALL_PACKS: u32 = 1;
-/// `wildDropLaw.js` `WILD_FALL_LETTERS`.
+/// `src/systems/wild/wildDropLaw.js` `WILD_FALL_LETTERS`.
 pub const WILD_FALL_LETTERS: u32 = 1;
 
 /// The words a fall sends (`wildFallWords`): this game applies the packs' and the letters' takes.

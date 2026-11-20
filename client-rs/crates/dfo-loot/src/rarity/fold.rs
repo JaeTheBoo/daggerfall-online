@@ -1,4 +1,4 @@
-//! The fold and its readers (`lootRarity.js` "the fold and its readers"), and the save's repairs: every worn line
+//! The fold and its readers (`src/systems/loot/lootRarity.js` "the fold and its readers"), and the save's repairs: every worn line
 //! summed into one mods record, the resistance cap's reading, a piece's lines against what it would replace, a crafted
 //! piece's rolled worth, a technique's card view, and the names and bases a load repairs.
 
@@ -33,7 +33,7 @@ fn rolled_counts(rolled: f64, own: f64) -> f64 {
     rolled.min(0f64.max(RESIST_CAP - own))
 }
 
-/// `newMods()`: the empty mods record (systems/entityMods.js), as JSON.
+/// `newMods()`: the empty mods record (src/systems/entityMods.js), as JSON.
 pub fn new_mods() -> Value {
     let mut m = Map::new();
     m.insert("armorParts".into(), json!(vec![0; NUMBER_BODY_PARTS]));

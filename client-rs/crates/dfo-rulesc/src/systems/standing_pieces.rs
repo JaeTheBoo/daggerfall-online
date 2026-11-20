@@ -1,4 +1,4 @@
-//! `systems/standingPieces.js`: every piece standing in the world that a pack watch must not count as gone. Each
+//! `src/systems/standingPieces.js`: every piece standing in the world that a pack watch must not count as gone. Each
 //! source lists its hand; the pieces are every hand's objects, a throwing hand (here: one that answers None) skipped.
 
 use serde_json::Value;

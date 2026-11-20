@@ -45,7 +45,7 @@ pub fn valid_reach_record(r: Option<&Value>) -> Vec<(String, i64)> {
         .collect()
 }
 
-/// The reach each set has stood at for this character (setReach.js's module state, made explicit).
+/// The reach each set has stood at for this character (src/systems/sigil/setReach.js's module state, made explicit).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SetReach {
     reach: Vec<(String, i64)>,

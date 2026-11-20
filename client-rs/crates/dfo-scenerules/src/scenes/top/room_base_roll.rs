@@ -1,4 +1,4 @@
-//! The base list of a room's container (`roomBaseRoll.js`): where a dungeon's containers roll, the factors a foe's
+//! The base list of a room's container (`src/scenes/roomBaseRoll.js`): where a dungeon's containers roll, the factors a foe's
 //! record gives its loot, and the layout's treasure piles in the order every client builds them. The roll itself
 //! (rollPileLoot, rollContainerBase) is not here: see the crate's report.
 

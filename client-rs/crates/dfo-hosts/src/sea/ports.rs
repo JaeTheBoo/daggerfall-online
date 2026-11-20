@@ -1,4 +1,4 @@
-//! Arena's ports past the Bay (scenes/tamrielPortsHost.js): within a pixel of the player, the nearest coastal city of
+//! Arena's ports past the Bay (src/scenes/tamrielPortsHost.js): within a pixel of the player, the nearest coastal city of
 //! Arena on its shore, for the harbour book's town (the ships at its quays, its gulls and its port music).
 
 /// The nearest port within a pixel either way (`arenaPortNear`): `port_at(x, y)` answers the port standing on a pixel

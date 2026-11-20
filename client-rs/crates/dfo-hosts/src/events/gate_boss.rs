@@ -143,7 +143,7 @@ fn burst_lights(a: &Attack) -> bool {
     matches!(a.key, "hellfire" | "meteor")
 }
 
-/// What the boss's look reads of the court's state (gateLink.js GateState), or a half's view of it.
+/// What the boss's look reads of the court's state (src/net/gate/gateLink.js GateState), or a half's view of it.
 #[derive(Clone, Debug, Default)]
 pub struct BossView {
     pub day: Option<f64>,
@@ -397,7 +397,7 @@ pub enum CueKind {
     Release,
     Land,
 }
-/// The Daedra Lord's (mobile 31) bark, attack and move sounds (enemyBasics.js).
+/// The Daedra Lord's (mobile 31) bark, attack and move sounds (src/characters/enemy/enemyBasics.js).
 const BARK: u32 = 208;
 const ATTACK: u32 = 209;
 const MOVE: u32 = 207;

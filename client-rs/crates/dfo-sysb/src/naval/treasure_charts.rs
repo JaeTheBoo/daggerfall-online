@@ -2,9 +2,9 @@
 //! read marks its cache. The cache's gold is [`super::cache_gold`]. The chart item itself is minted by the item book
 //! (`setItemFields`, `mintCondition`) from [`CHART_TEMPLATE`] and its seed as `message`.
 //!
-//! The client decides (treasureCharts.js `chartAboard`, chartSite): the captain's client finds a chart off the ship's
+//! The client decides (src/systems/naval/treasureCharts.js `chartAboard`, chartSite): the captain's client finds a chart off the ship's
 //! seed and marks its site. The server would need the ship's seed and class at her end, and the ports list, to
-//! hand the chart over and to check a raise (seaActs.js chartRead does the judge's side).
+//! hand the chart over and to check a raise (src/systems/naval/seaActs.js chartRead does the judge's side).
 // The JS's own shape: `!(a >= b)` is true for a NaN where `a < b` is not.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::manual_range_contains)]
 
@@ -24,9 +24,9 @@ pub const CHART_CHANCE_FLAGSHIP: f64 = 0.6;
 /// A cache lies this many map pixels off its port (`CHART_PX`).
 pub const CHART_PX: Band = Band { near: 6.0, far: 14.0 };
 pub const CHART_PORT_TRIES: usize = 32;
-/// Map pixels to leagues (harbourBoard.js `PX_LEAGUES`).
+/// Map pixels to leagues (src/systems/naval/harbourBoard.js `PX_LEAGUES`).
 pub const PX_LEAGUES: f64 = 819.2 / 4828.0;
-/// The eight ways, east first, counter-clockwise (harbourBoard.js `COMPASS`).
+/// The eight ways, east first, counter-clockwise (src/systems/naval/harbourBoard.js `COMPASS`).
 pub const COMPASS: [&str; 8] =
     ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
 
@@ -61,20 +61,20 @@ pub fn chart_aboard(faction: Option<&str>, flagship: bool, seed: f64, deep: bool
     Some(to_uint32(r() * 4_294_967_296.0))
 }
 
-/// The way from one map pixel to another, in words (harbourBoard.js `compassWords`); `None` for a NaN way.
+/// The way from one map pixel to another, in words (src/systems/naval/harbourBoard.js `compassWords`); `None` for a NaN way.
 pub fn compass_words(dx: f64, dy: f64) -> Option<&'static str> {
     let k = round(atan2(-dy, dx) / (std::f64::consts::PI / 4.0));
     let i = ((k % 8.0) + 8.0) % 8.0;
     (!i.is_nan()).then(|| COMPASS[i as usize])
 }
 
-/// Map pixels as leagues, in words (harbourBoard.js `leaguesWords`).
+/// Map pixels as leagues, in words (src/systems/naval/harbourBoard.js `leaguesWords`).
 pub fn leagues_words(px: f64) -> String {
     let l = max(0.1, round(px * PX_LEAGUES * 10.0) / 10.0);
     format!("{} {}", number_to_string(l), if l == 1.0 { "league" } else { "leagues" })
 }
 
-/// A site in open water off a port at `(px, py)` (harbourBoard.js `siteFor`): `(px, py, d)` with `d` its Chebyshev
+/// A site in open water off a port at `(px, py)` (src/systems/naval/harbourBoard.js `siteFor`): `(px, py, d)` with `d` its Chebyshev
 /// distance, drawn off `r`; `None` where no pixel of the band has open water about it.
 pub fn site_for(
     port: (f64, f64),

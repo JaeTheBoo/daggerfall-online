@@ -1,4 +1,4 @@
-//! dreadSky.js: the dread's crimson grade on the sky and its lights (in Rust for the lights and as the GLSL a sky pass
+//! src/world/dreadSky.js: the dread's crimson grade on the sky and its lights (in Rust for the lights and as the GLSL a sky pass
 //! includes, generated from the same stops), its weight's fade on this client, and the red storm's strikes, read off
 //! the shared clock so every client sees the same seconds. The server says when the dread is on; this only draws it.
 
@@ -7,7 +7,7 @@
 
 use crate::makers::js::{cos, hypot, sin, PI};
 
-/// The live event this draws (net/wire.js LIVE_EVENTS).
+/// The live event this draws (src/net/wire.js LIVE_EVENTS).
 pub const DREAD_EVENT: &str = "dread";
 /// Real seconds the dread takes to descend on a player watching it begin, and to lift.
 pub const DREAD_FADE_S: f64 = 12.0;
@@ -135,7 +135,7 @@ pub const DREAD_SKY_WORD: &str = "thunder";
 /// How much of a burning red strike's brightness lights the whole cloud deck.
 pub const DREAD_CLOUD_GLOW: f64 = 0.5;
 
-// distantStorms.js thunderOf's law and ambientEffects.js AMBIENT_SOUNDS.storm's clips.
+// src/systems/distantStorms.js thunderOf's law and src/systems/ambientEffects.js AMBIENT_SOUNDS.storm's clips.
 const SPEED_OF_SOUND: f64 = 343.0;
 const THUNDER_AUDIBLE_M: f64 = 25000.0;
 const THUNDER_CRACK_M: f64 = 4000.0;
@@ -150,7 +150,7 @@ pub fn slot_hash(slot: i64) -> u32 {
     h ^ (h >> 16)
 }
 
-/// wind.js seededRng: mulberry32.
+/// src/systems/wind/wind.js seededRng: mulberry32.
 pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
@@ -162,7 +162,7 @@ pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
-/// distantStorms.js thunderOf: (delay seconds, volume, clip), or None past hearing.
+/// src/systems/distantStorms.js thunderOf: (delay seconds, volume, clip), or None past hearing.
 pub fn thunder_of(distance: f64) -> Option<(f64, f64, u32)> {
     // Math.max(0, NaN) is NaN in the JS: no hearing distance, the roll's clip
     if distance.is_nan() {

@@ -2,7 +2,7 @@
 //! kit used (a quarter of the piece's condition, a field kit's 15%, never past its ceiling), the kit's answer, the
 //! field kit's loot roll, and what a craft says it made.
 //!
-//! The mint, the temper and the Reforge with Essence are `systems::smith_mint`'s. A found piece's mark (`foundMark.js`
+//! The mint, the temper and the Reforge with Essence are `systems::smith_mint`'s. A found piece's mark (`src/systems/item/foundMark.js`
 //! creditOwnMend) and the mend's told line are the host's (`credit`); an item's long name is dfo-items' (`name`).
 
 use std::cmp::Ordering;
@@ -12,11 +12,11 @@ use dfo_items::value::{condition_percentage, condition_share, mend_order};
 use dfo_motor::jsmath::{ceil, floor, min};
 use serde_json::{json, Value};
 
-/// `recipeLaw.js` REPAIR_KIT_TEMPLATE.
+/// `src/net/recipeLaw.js` REPAIR_KIT_TEMPLATE.
 pub const REPAIR_KIT_TEMPLATE: f64 = 692.0;
-/// `inventory.js` ARROW_TEMPLATE.
+/// `src/systems/inventory.js` ARROW_TEMPLATE.
 pub const ARROW_TEMPLATE: f64 = 131.0;
-/// `recipeLaw.js` ARMOR_CHAIN, ARMOR_PLATE: an armour's material is its kind's bits plus its metal.
+/// `src/net/recipeLaw.js` ARMOR_CHAIN, ARMOR_PLATE: an armour's material is its kind's bits plus its metal.
 pub const ARMOR_CHAIN: f64 = 256.0;
 pub const ARMOR_PLATE: f64 = 512.0;
 pub const KIT_REPAIR: f64 = 0.25;
@@ -318,7 +318,7 @@ fn vowel(s: &str) -> bool {
     s.starts_with(['A', 'E', 'I', 'O', 'U'])
 }
 
-/// `craftedText(pieces)`: what a craft says it made. `is_dish` the fire's dishes (cookItems.js).
+/// `craftedText(pieces)`: what a craft says it made. `is_dish` the fire's dishes (src/systems/cookItems.js).
 pub fn crafted_text(pieces: &[Item], name: &dyn Fn(&Item) -> String) -> String {
     let Some(it) = pieces.first() else { return "You made nothing.".into() };
     let iname = it.get("name").map(crate::js::value_to_string).unwrap_or_else(|| "undefined".into());

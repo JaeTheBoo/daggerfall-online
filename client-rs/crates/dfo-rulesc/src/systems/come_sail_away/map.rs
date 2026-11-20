@@ -1,10 +1,10 @@
-//! `systems/comeSailAway/comeSailAwayMap.js`: the boat's sea chart. Which sheet a pixel's chart is (the Bay's map, or
+//! `src/systems/comeSailAway/comeSailAwayMap.js`: the boat's sea chart. Which sheet a pixel's chart is (the Bay's map, or
 //! the Tamriel sheet past it), the chart's rectangle on the screen, the pixel under the mouse, the markers the
 //! player sets (placed, matched, measured, saved, labelled), and C#'s float-to-string the chart's text uses.
 //!
 //! Left out (drawing): `travelMapPicture` and `tamrielMapPicture` (the bitmaps' colours), `mapOverlayDraws` (the
 //! overlay's quads and text), the colours and the help lines' layout. The Tamriel frame's fit is
-//! world/tamriel/tamrielFrame.js's module state; here it is [`Fit`], the host's.
+//! src/world/tamriel/tamrielFrame.js's module state; here it is [`Fit`], the host's.
 
 use crate::js::jsmath::{self, fround as f};
 use dfo_worldrules::fish::round_to_int;
@@ -16,7 +16,7 @@ pub const TRAVEL_MAP_INTERIOR: [f64; 2] = [320.0, 160.0];
 pub const TAMRIEL_MAP_IMG: &str = "TMAP00I0.IMG";
 pub const MAP_SHEET_TAMRIEL: &str = "tamriel";
 pub const TAMRIEL_SHEET_PX: f64 = 2.5;
-/// The picture's size (tamrielFrame.js).
+/// The picture's size (src/world/tamriel/tamrielFrame.js).
 pub const PICTURE_W: f64 = 320.0;
 pub const PICTURE_H: f64 = 200.0;
 /// The Bay's grid (BAY-OWN: the Bay's own map, 1000 by 500).

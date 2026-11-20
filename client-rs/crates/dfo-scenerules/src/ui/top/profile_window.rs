@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use crate::js::{is_safe_integer, number_to_string, t};
 
-/// `EQUIP_SLOTS` (characters/paperdoll/paperdoll.js) by the slots the card names, with each slot's word
+/// `EQUIP_SLOTS` (src/characters/paperdoll/paperdoll.js) by the slots the card names, with each slot's word
 /// (`GEAR_ROWS`), in the order a reader looks a figure over.
 pub const GEAR_ROWS: [(i64, &str); 25] = [
     (12, "Head"),

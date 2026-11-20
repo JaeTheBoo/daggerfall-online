@@ -1,4 +1,4 @@
-//! The chat's book held to the JS: `conformance/net5/chat.mjs` drove net/chat.js ChatLog through a scripted session
+//! The chat's book held to the JS: `conformance/net5/chat.mjs` drove src/net/chat.js ChatLog through a scripted session
 //! (fixtures/net5/chat). dfo-net's ChatLog takes the same steps and must keep the same tabs, lines, counts and peek.
 
 use dfo_net::chat_log::{ChatLog, Said};

@@ -4,21 +4,21 @@
 //! The page tells its game server each worn set (the intent); the server judges it and lays it on its own sheet, and
 //! the page lays back the set the server holds. wearVerdict is the client's prediction of the server's judgement. The
 //! equip rules it reads (getEquipSlot, mayHold, getItemHands, isForbiddenEquip) are dfo-items `equip`. layWorn's act
-//! runs through the equip table's own unequip and equip (equip.js, with its folds); here it is the list of moves in
+//! runs through the equip table's own unequip and equip (src/systems/equip.js, with its folds); here it is the list of moves in
 //! the order the JS makes them, for the host to make.
 
 use dfo_items::equip::{slot, Career, Hands};
 use dfo_items::item::Item;
 use dfo_items::ItemRules;
 
-/// characters/equipTable.js `BOW_HAND_TEMPLATES`: the short and the long bow.
+/// src/characters/equipTable.js `BOW_HAND_TEMPLATES`: the short and the long bow.
 const BOW_HAND_TEMPLATES: [i64; 2] = [129, 130];
-/// weapons.js `WEAPONS.Arrow`.
+/// src/characters/weapons.js `WEAPONS.Arrow`.
 const ARROW_TEMPLATE: i64 = 131;
 /// The hands, the right first.
 const HANDS: [i32; 2] = [slot::RIGHT_HAND, slot::LEFT_HAND];
 
-/// pieceBookShape.js `PIECE_UID_RE`: sixteen lower-case hex digits.
+/// src/net/realm/pieceBookShape.js `PIECE_UID_RE`: sixteen lower-case hex digits.
 fn uid_ok(u: &str) -> bool {
     u.len() == 16 && u.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }

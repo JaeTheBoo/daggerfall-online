@@ -1,4 +1,4 @@
-//! An Elite Breach's call (scenes/eliteGates/egCall.js): the war horn heard as the call reaches its company, the
+//! An Elite Breach's call (src/scenes/eliteGates/egCall.js): the war horn heard as the call reaches its company, the
 //! strip at the top of the screen that says the call and takes the answer, and the call's portal (the Portal Stone's
 //! pool, which the app stands; its destination is the Spire, never told on the wire).
 

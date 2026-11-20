@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 pub const DRAGON_MOUNT_TEMPLATE: f64 = 1820.0;
 pub const DRAGON_MOUNT_GROUP: &str = "Transportation";
 pub const DRAGON_MOUNT_ONLINE: bool = true;
-/// The dragon's archive (`characters/dwarvenDragonId.js`): the brass, and the Aetherbright's.
+/// The dragon's archive (`src/characters/dwarvenDragonId.js`): the brass, and the Aetherbright's.
 pub const DWARVEN_DRAGON_ARCHIVE: f64 = 1800.0;
 pub const AETHERBRIGHT_ARCHIVE: f64 = 1801.0;
 /// Its pack picture: the dragon's idle front.

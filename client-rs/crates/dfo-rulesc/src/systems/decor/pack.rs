@@ -1,9 +1,9 @@
-//! The owner's own things' doors (`systems/decor/decorPack.js`), their pure part: where one lives while it stands
+//! The owner's own things' doors (`src/systems/decor/decorPack.js`), their pure part: where one lives while it stands
 //! nowhere (`decorHome`), which of a room's own things its restored pieces no longer stand (`returnUnstood`), and the
 //! line said when they come back.
 //!
-//! Left out: `decorPackTake` and `decorPackGive` move records in the live pack through itemTransfer.js `applyTransfer`
-//! and inventory.js `addItem`, which the host keeps until itemTransfer.js is ported.
+//! Left out: `decorPackTake` and `decorPackGive` move records in the live pack through src/systems/item/itemTransfer.js `applyTransfer`
+//! and src/systems/inventory.js `addItem`, which the host keeps until src/systems/item/itemTransfer.js is ported.
 
 use std::collections::HashSet;
 

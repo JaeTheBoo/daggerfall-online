@@ -1,7 +1,7 @@
-//! A realm character's owned copy (`net/realm/ownedFields.js`): the values of its save the server keeps, group by
+//! A realm character's owned copy (`src/net/realm/ownedFields.js`): the values of its save the server keeps, group by
 //! group, the events that move them, and where a save differs from the copy. The copy is the JS's JSON shape.
 //!
-//! Left out: `applyOwn`, whose use events go in by `ownUses.js` (it waits on skills.js `skillUseGain`).
+//! Left out: `applyOwn`, whose use events go in by `src/net/realm/ownUses.js` (it waits on src/systems/skills.js `skillUseGain`).
 
 use std::collections::BTreeSet;
 

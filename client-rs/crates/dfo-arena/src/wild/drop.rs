@@ -10,9 +10,9 @@ use serde_json::{json, Map, Value};
 use super::death::WILD_ITEMS_MAX;
 use super::js::{jnum, num, safe_int, strict_eq, to_number, truthy};
 
-/// `wildLeaf.js` `WILD_NEVER_GROUPS`: groups a death never drops.
+/// `src/systems/wild/wildLeaf.js` `WILD_NEVER_GROUPS`: groups a death never drops.
 pub const WILD_NEVER_GROUPS: [&str; 4] = ["Transportation", "Deeds", "QuestItems", "Currency"];
-/// `wildLeaf.js` `WILD_REVENANTS_MAX`: sworn revenants at the side in the zone.
+/// `src/systems/wild/wildLeaf.js` `WILD_REVENANTS_MAX`: sworn revenants at the side in the zone.
 pub const WILD_REVENANTS_MAX: usize = 1;
 /// `WILD_GOLD_DIVISOR`: a death takes a tenth of the gold.
 pub const WILD_GOLD_DIVISOR: f64 = 10.0;
@@ -47,12 +47,12 @@ fn js_str(v: &Value) -> String {
     }
 }
 
-/// `equip.js` `isEquipped`: worn.
+/// `src/systems/equip.js` `isEquipped`: worn.
 pub fn is_equipped(item: &Value) -> bool {
     !matches!(item.get("equipSlot"), None | Some(Value::Null))
 }
 
-/// `wildLeaf.js` `wildSwornAtSide`: the sworn revenant at the side (one at most), out of a revenant list.
+/// `src/systems/wild/wildLeaf.js` `wildSwornAtSide`: the sworn revenant at the side (one at most), out of a revenant list.
 pub fn wild_sworn_at_side(list: Option<&Value>) -> Vec<&Value> {
     list.and_then(Value::as_array)
         .into_iter()
@@ -129,7 +129,7 @@ pub fn wild_packs(party: Option<&Value>, revenants: Option<&Value>) -> Vec<WildP
 }
 
 /// `wornOffer(items)`: the worn pieces a killer may pick (at most `WILD_ITEMS_MAX`). `can_lose` is
-/// `wildDropLaw.js` `wildCanLose`, the item law's (not ported here).
+/// `src/systems/wild/wildDropLaw.js` `wildCanLose`, the item law's (not ported here).
 pub fn worn_offer<'a>(items: &'a [Value], can_lose: &dyn Fn(&Value) -> bool) -> Vec<&'a Value> {
     items.iter().filter(|it| truthy(Some(it)) && is_equipped(it) && can_lose(it)).take(WILD_ITEMS_MAX).collect()
 }

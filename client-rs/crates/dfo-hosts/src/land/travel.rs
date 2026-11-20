@@ -9,10 +9,10 @@ use dfo_scene::travel_dungeon::{grown_model_matrix, model_foot, ow_dungeon_drawn
 
 /// A quest title on the Overworld is cut to this many characters (a word's end, an ellipsis).
 pub const QUEST_OW_TITLE_MAX: usize = 40;
-/// travelFarPlaces.js PIXEL_KM: a map pixel's width, km.
+/// src/systems/travel/travelFarPlaces.js PIXEL_KM: a map pixel's width, km.
 pub const PIXEL_KM: f64 = 0.8192;
 
-/// travelFarPlaces.js `farDistanceText`: tenths of a kilometre under ten, whole kilometres past it.
+/// src/systems/travel/travelFarPlaces.js `farDistanceText`: tenths of a kilometre under ten, whole kilometres past it.
 pub fn far_distance_text(km: f64) -> String {
     if !km.is_finite() || km < 0.0 {
         return String::new();
@@ -73,7 +73,7 @@ pub fn tv_dungeon_height(bx: &[f64; 6]) -> f64 {
     (bx[4] - bx[1].max(0.0)).max(0.5)
 }
 
-/// overworldForecastHost.js: the line is read again every FORECAST_EVERY_MS, FORECAST_SLICE samples a frame, and
+/// src/scenes/overworldForecastHost.js: the line is read again every FORECAST_EVERY_MS, FORECAST_SLICE samples a frame, and
 /// FORECAST_CARDS_MAX places' lines are kept.
 pub const FORECAST_EVERY_MS: f64 = 2000.0;
 pub const FORECAST_SLICE: usize = 4;
@@ -95,7 +95,7 @@ pub fn change_at(from: f64, to: f64, word: &str, read: impl Fn(f64) -> String) -
 }
 
 /// `wayAhead`: the journey's way still to walk as far as its legs keep the driver's kind (sea or land): its points,
-/// each leg's pace, whether it reaches the end. `points` are travelRoute.js wayStillToWalk's (one more than `legs`),
+/// each leg's pace, whether it reaches the end. `points` are src/systems/travel/travelRoute.js wayStillToWalk's (one more than `legs`),
 /// `pace(leg)` the leg's pace with its `sea` flag.
 pub fn way_ahead<P: Clone>(
     points: &[[f64; 2]],

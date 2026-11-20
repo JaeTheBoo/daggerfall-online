@@ -8,11 +8,11 @@ use dfo_motor::jsmath::{ceil, floor, max, min};
 
 use crate::js::{round, to_int32};
 
-/// `navalDamage.js` REPAIR_PRICE: a hull point, a canvas point and a hand at the yard (gold).
+/// `src/systems/naval/navalDamage.js` REPAIR_PRICE: a hull point, a canvas point and a hand at the yard (gold).
 pub const REPAIR_PRICE_HULL: f64 = 7.0;
 pub const REPAIR_PRICE_SAIL: f64 = 4.0;
 pub const REPAIR_PRICE_CREW: f64 = 30.0;
-/// `navalShips.js` BARREL.stock: the fire barrels a boat carries full.
+/// `src/systems/naval/navalShips.js` BARREL.stock: the fire barrels a boat carries full.
 pub const BARREL_STOCK: f64 = 4.0;
 /// A fire barrel at the yard (gold).
 pub const BARREL_PRICE: f64 = 40.0;

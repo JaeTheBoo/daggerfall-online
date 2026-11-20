@@ -12,13 +12,13 @@ use crate::js::{floor, js_len, js_slice, max as js_max, safe_int};
 
 /// How often the host looks at the box, in ms.
 pub const MAIL_POLL_MS: f64 = 3.0 * 60.0 * 1000.0;
-/// `letterLaw.js` LETTER_SUBJECT_MAX, in UTF-16 units.
+/// `src/net/letterLaw.js` LETTER_SUBJECT_MAX, in UTF-16 units.
 pub const LETTER_SUBJECT_MAX: usize = 60;
-/// `letterLaw.js` LETTER_BODY_MAX, in UTF-16 units.
+/// `src/net/letterLaw.js` LETTER_BODY_MAX, in UTF-16 units.
 pub const LETTER_BODY_MAX: usize = 800;
-/// `letterLaw.js` LETTERS_INBOX_MAX.
+/// `src/net/letterLaw.js` LETTERS_INBOX_MAX.
 pub const LETTERS_INBOX_MAX: f64 = 50.0;
-/// `identityToken.js` GLYPHS_MAX: the most glyphs a badge carries.
+/// `src/net/identityToken.js` GLYPHS_MAX: the most glyphs a badge carries.
 pub const GLYPHS_MAX: usize = 34;
 
 /// A letter's head as the box keeps it: who, their badge, what about, when, whether opened.
@@ -82,7 +82,7 @@ pub fn letter_whole(l: &Value) -> Option<Letter> {
 }
 
 // shortcut: private copy of src/net/social.js:agoLadder (dfo-society's ago_ladder), dedupe when a shared text crate exists
-/// `social.js` agoLadder: how long ago, in the friends list's words.
+/// `src/net/social.js` agoLadder: how long ago, in the friends list's words.
 fn ago_ladder(ms: f64) -> String {
     let ago = js_max(0.0, ms);
     let (min, hour) = (60_000.0, 3_600_000.0);
@@ -166,7 +166,7 @@ pub enum MailState {
 }
 
 /// What an answer did: whether it was good, its refusal, the letters it found new, the chat's event, and whether the
-/// host must forget the session (`auth`: accountClient.js forgetSession).
+/// host must forget the session (`auth`: src/net/accountClient.js forgetSession).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Taken {
     pub ok: bool,

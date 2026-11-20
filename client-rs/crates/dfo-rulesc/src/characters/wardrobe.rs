@@ -19,7 +19,7 @@ pub const WARDROBE_BEAST_RACES: [&str; 2] = ["Khajiit", "Argonian"];
 pub const MENS_CLOAKS: [i64; 2] = [154, 155];
 pub const WOMENS_CLOAKS: [i64; 2] = [191, 192];
 
-// EQUIP_SLOTS (systems/equip.js), ARMOR_ENUM (combat/enemyEquipment.js), ARMOR_MATERIAL (systems/armorMaterials.js)
+// EQUIP_SLOTS (src/systems/equip.js), ARMOR_ENUM (src/combat/enemyEquipment.js), ARMOR_MATERIAL (src/systems/armorMaterials.js)
 const SLOT_RIGHT_ARM: i64 = 13;
 const SLOT_CLOAK1: i64 = 14;
 const SLOT_LEFT_ARM: i64 = 15;

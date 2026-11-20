@@ -5,18 +5,18 @@
 //! the press find it. Each module names its JS file. Nothing here decides an outcome: yields, camps' fuel, a POI's
 //! document, the weather and the places known are other homes'.
 //!
-//! - [`gather`]: gatherHost.js, the nodes' aim, marks, Overworld groups and lines.
-//! - [`camps`]: camps.js, the fires' light, the tent, the eye's boxes and names.
-//! - [`instanced`]: grahtHost.js and landPropsHost.js, the instanced trees' and landmarks' frame.
-//! - [`poi`]: poiHost.js, the places of interest placed, rayed and compared.
-//! - [`aurora`]: auroraHost.js, the aurora's door, weight and light.
-//! - [`flora`]: floraSeat.js, the flora seated on the drawn ground.
-//! - [`ghostfence`]: ghostfenceBuild.js, the curtain, the feet and the clearing.
-//! - [`nature`]: yardNature.js, treesHost.js, roadsidePairs.js.
-//! - [`town`]: townMeetsHost.js, blockAhead.js, capitalPrebuild.js, townScratch.js, frameKept.js.
-//! - [`travel`]: travelViewMarks.js, travelViewDungeonModels.js, overworldForecastHost.js.
-//! - [`jungle`]: jungleHost.js, the haze and the canopy.
-//! - [`physical`]: physicalItemsLayer.js, the pictures held and their retries.
+//! - [`gather`]: src/scenes/gatherHost.js, the nodes' aim, marks, Overworld groups and lines.
+//! - [`camps`]: src/scenes/camps.js, the fires' light, the tent, the eye's boxes and names.
+//! - [`instanced`]: src/scenes/grahtHost.js and src/scenes/landPropsHost.js, the instanced trees' and landmarks' frame.
+//! - [`poi`]: src/scenes/poiHost.js, the places of interest placed, rayed and compared.
+//! - [`aurora`]: src/scenes/auroraHost.js, the aurora's door, weight and light.
+//! - [`flora`]: src/scenes/floraSeat.js, the flora seated on the drawn ground.
+//! - [`ghostfence`]: src/scenes/ghostfenceBuild.js, the curtain, the feet and the clearing.
+//! - [`nature`]: src/scenes/yardNature.js, src/scenes/treesHost.js, src/scenes/roadsidePairs.js.
+//! - [`town`]: src/scenes/townMeetsHost.js, src/scenes/blockAhead.js, src/scenes/capitalPrebuild.js, src/scenes/townScratch.js, src/scenes/frameKept.js.
+//! - [`travel`]: src/scenes/travelViewMarks.js, src/scenes/travelViewDungeonModels.js, src/scenes/overworldForecastHost.js.
+//! - [`jungle`]: src/scenes/jungleHost.js, the haze and the canopy.
+//! - [`physical`]: src/scenes/physicalItemsLayer.js, the pictures held and their retries.
 
 pub mod aurora;
 pub mod camps;

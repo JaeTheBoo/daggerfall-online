@@ -24,7 +24,7 @@ pub mod types {
 }
 use types::*;
 
-/// `holidays.js` HOLIDAYS.Suns_Rest: the shops shut.
+/// `src/systems/holidays.js` HOLIDAYS.Suns_Rest: the shops shut.
 pub const SUNS_REST: f64 = 31.0;
 
 /// `OPEN_HOURS` and `CLOSE_HOURS`, by building type.
@@ -39,7 +39,7 @@ fn hours_of(table: &[f64; 25], t: f64) -> Option<f64> {
     (crate::js::is_integer(t) && (0.0..25.0).contains(&t)).then(|| table[t as usize])
 }
 
-/// `shopStock.js` isShop.
+/// `src/systems/shopStock.js` isShop.
 pub fn is_shop(t: f64) -> bool {
     [ALCHEMIST, ARMORER, BOOKSELLER, CLOTHING_STORE, FURNITURE_STORE, GEM_STORE, GENERAL_STORE, PAWN_SHOP, WEAPON_SMITH]
         .contains(&t)

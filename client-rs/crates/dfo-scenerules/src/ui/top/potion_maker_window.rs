@@ -1,7 +1,7 @@
 //! The potion maker window's rules (`src/ui/potionMakerWindow.js`, DFU's DaggerfallPotionMakerWindow): the grid's
 //! ingredients less the units in the pot, the pot's limit and its refusals while a brew is asked, a recipe's fill, the
-//! scroll's clamp, and what a press on Mix does. The mix's law (`systems/potions.js`) and the stack merge
-//! (`systems/inventory.js`) are another worker's: their answers come in from the host. The panel and the picker are
+//! scroll's clamp, and what a press on Mix does. The mix's law (`src/systems/potions.js`) and the stack merge
+//! (`src/systems/inventory.js`) are another worker's: their answers come in from the host. The panel and the picker are
 //! the drawing thread's.
 
 use std::collections::HashMap;
@@ -14,7 +14,7 @@ pub const POTION_MIXED: &str = "Your potion has been mixed.";
 pub const POTION_FAILED: &str = "Those ingredients did not concoct an effective potion.";
 pub const NO_RECIPES: &str = "You have no recipes.";
 pub const REQ_INGREDIENTS: &str = "You do not have the ingredients required.";
-/// `CAULDRON_CAPACITY` (systems/potions.js): two columns of four.
+/// `CAULDRON_CAPACITY` (src/systems/potions.js): two columns of four.
 pub const CAULDRON_CAPACITY: usize = 8;
 pub const INGREDIENT_ROWS: f64 = 4.0;
 pub const INGREDIENT_COLS: f64 = 3.0;

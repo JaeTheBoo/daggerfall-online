@@ -1,5 +1,5 @@
 //! The ported service windows' mechanism, ported from `src/ui/enhanced/enhancedPort.js` with its layout from
-//! `enhancedPortStyle.js` PORT_CSS (`.port-*`): a classic service window read into a plain view model (title, sub,
+//! `src/ui/enhanced/enhancedPortStyle.js` PORT_CSS (`.port-*`): a classic service window read into a plain view model (title, sub,
 //! size, blocks, foot) and drawn in the kit. `ports` holds the specs that build the views.
 //!
 //! Every press is an act the spec names (`PortRequest::Act`); the app runs it on the live classic window, as the

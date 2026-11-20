@@ -3,7 +3,7 @@
 
 use super::law::{dragon_cell_of, dragon_site_pick, pixel_centre_native, Omen, DRAGON_CELL_PX};
 
-/// `worldGrid.js`: the world's pixel grid's span either side of the Bay's corner, and its side.
+/// `src/world/worldWide/worldGrid.js`: the world's pixel grid's span either side of the Bay's corner, and its side.
 const WORLD_PIXEL_SPAN: f64 = 8192.0;
 const SIDE: f64 = 2.0 * WORLD_PIXEL_SPAN;
 /// Bay pixel ids are MapsFile's `y * 1000 + x` (BAY-OWN: the Bay's own scan lists them so).
@@ -19,7 +19,7 @@ pub fn world_pixel_key(px: f64, py: f64) -> f64 {
 pub fn world_pixel_of_key(key: f64) -> (f64, f64) {
     ((key % SIDE) - WORLD_PIXEL_SPAN, (key / SIDE).floor() - WORLD_PIXEL_SPAN)
 }
-/// `tamrielFrame.js inBay` (BAY-OWN: the Bay's own rectangle).
+/// `src/world/tamriel/tamrielFrame.js inBay` (BAY-OWN: the Bay's own rectangle).
 pub fn in_bay(x: f64, y: f64) -> bool {
     x >= 0.0 && y >= 0.0 && x < BAY_W && y < BAY_H
 }

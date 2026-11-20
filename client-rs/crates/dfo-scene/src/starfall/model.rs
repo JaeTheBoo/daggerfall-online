@@ -1,4 +1,4 @@
-//! starModel.js: the fallen star's crater and stone, on the gate's own faces and under the star's own art. The land is
+//! src/world/starfall/starModel.js: the fallen star's crater and stone, on the gate's own faces and under the star's own art. The land is
 //! never cut: the floor drapes the land's heights, a rim of thrown earth rises round it, stones lie on the rim, and the
 //! glass shards stand at the heart with the coven's thread wound about them and running up into the dark.
 //! The star's own frame: x east, z north from its heart, y up from the ground there.
@@ -28,10 +28,10 @@ pub const STAR_THREAD_W: f64 = 0.05;
 /// The grass none grows on: the crater and its rim.
 pub const STAR_BARE_R: f64 = STAR_CRATER_R + STAR_RIM_OUT;
 
-/// starfallLaw.js STAR_SALT.
+/// src/net/starfall/starfallLaw.js STAR_SALT.
 const STAR_SALT: u32 = 0x5741;
 
-/// starfallLaw.js starRoll (`>>> 0` of a JS number: the night and star are whole numbers here).
+/// src/net/starfall/starfallLaw.js starRoll (`>>> 0` of a JS number: the night and star are whole numbers here).
 pub fn star_roll(n: i64, k: i64, j: i64) -> u32 {
     gate_hash(&[STAR_SALT, n as u32, k as u32, j as u32])
 }
@@ -79,7 +79,7 @@ pub struct StarLayout {
     pub threads: Vec<f64>,
 }
 
-/// starModel.js starLayout: where the star's parts stand, from its own rolls.
+/// src/world/starfall/starModel.js starLayout: where the star's parts stand, from its own rolls.
 pub fn star_layout(n: i64, k: i64) -> StarLayout {
     let mut shards = vec![Shard { base: [0.0, 0.0], lean: [0.0, 0.0], h: STAR_STONE_H, w: 0.55, sides: 6 }];
     for i in 1..STAR_SHARDS as i64 {
@@ -106,7 +106,7 @@ pub fn star_layout(n: i64, k: i64) -> StarLayout {
     StarLayout { shards, stones, threads }
 }
 
-/// starModel.js rimAt: the rim's height over the ground at `r` from the heart.
+/// src/world/starfall/starModel.js rimAt: the rim's height over the ground at `r` from the heart.
 pub fn rim_at(r: f64) -> f64 {
     let foot = STAR_CRATER_R * 0.55;
     let out = STAR_CRATER_R + STAR_RIM_OUT;
@@ -136,7 +136,7 @@ impl Default for StarParts {
     }
 }
 
-/// starModel.js buildStarModel: the star's mesh in its own frame. `height_at(x, z)` is the ground over the heart's
+/// src/world/starfall/starModel.js buildStarModel: the star's mesh in its own frame. `height_at(x, z)` is the ground over the heart's
 /// (a non-finite answer reads as 0).
 pub fn build_star_model(n: i64, k: i64, height_at: &dyn Fn(f64, f64) -> f64, parts: StarParts) -> ModelMesh {
     let h = |x: f64, z: f64| {

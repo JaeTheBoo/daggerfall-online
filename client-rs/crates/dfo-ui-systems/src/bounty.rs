@@ -1,5 +1,5 @@
 //! The bounty board and the payday notice (`src/ui/bounty/bountyWindow.js`), the hunter's rank in words
-//! (`huntRank.js`) and the map's bounty and revenant circles (`bountyMapMark.js`), on the page kit.
+//! (`src/ui/bounty/huntRank.js`) and the map's bounty and revenant circles (`src/ui/bounty/bountyMapMark.js`), on the page kit.
 //!
 //! The board's rail lists the week's named mark and the town's notices; the page shows the one picked: the notice, who
 //! pinned it, the map line, the purse and the piece, then Take, Give up (pressed twice) and Share with party, and
@@ -126,7 +126,7 @@ pub fn next_open_notice(states: &[NoticeState], from: usize) -> usize {
     (1..states.len()).map(|k| (from + k) % states.len()).find(|&i| states[i] == NoticeState::Open).unwrap_or(from)
 }
 
-// ---- the hunter's rank (huntRank.js) ----
+// ---- the hunter's rank (src/ui/bounty/huntRank.js) ----
 
 /// `HUNT_RUNGS` (`src/net/huntLaw.js`): each rung's id and the clears it starts at.
 pub const HUNT_RUNGS: [(&str, u32); 6] =
@@ -188,7 +188,7 @@ pub fn rank_share(r: &Rank) -> f64 {
     }
 }
 
-// ---- the map's circles (bountyMapMark.js) ----
+// ---- the map's circles (src/ui/bounty/bountyMapMark.js) ----
 
 pub const BOUNTY_RING_RGB: [u8; 3] = [12, 12, 12];
 pub const BOUNTY_LEGEND_TEXT: &str = "Bounty";

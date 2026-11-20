@@ -17,7 +17,7 @@ pub fn refused_why(no: &str) -> &'static str {
     }
 }
 
-/// A piece's name: `long_name` (itemInfo.js itemLongName, the caller's), trimmed, else its own `name`, else "a piece".
+/// A piece's name: `long_name` (src/systems/item/itemInfo.js itemLongName, the caller's), trimmed, else its own `name`, else "a piece".
 pub fn name_of(it: &Value, long_name: &dyn Fn(&Value) -> Option<String>) -> String {
     if let Some(n) = long_name(it) {
         let t = trim(&n);

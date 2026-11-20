@@ -2,7 +2,7 @@
 //! spent key of a receipt, and the gold a fighter's share pays.
 //!
 //! The pieces (`rollSdSpoils`' items, `rareOrBetter`, `sdSpoilsList`) are rolled through the loot ladder, the sets,
-//! the cards and the gems (systems/loot/*, aetheric.js, gilded.js, bossCards.js, gems.js), none of them in this
+//! the cards and the gems (systems/loot/*, src/systems/aetheric.js, src/systems/gilded.js, src/systems/bossCards.js, src/systems/gems.js), none of them in this
 //! crate; only the gold, the roll's first draw, is here.
 
 use super::brain::sd_rng;
@@ -38,7 +38,7 @@ pub fn sd_spoils_slot(day: &str) -> Option<f64> {
     let s: f64 = digits.parse().ok()?;
     (s >= 1.0).then_some(s)
 }
-/// The gold one fighter's share pays: the seed's first draw (systems/wind/wind.js `seededRng`) varying
+/// The gold one fighter's share pays: the seed's first draw (src/systems/wind/wind.js `seededRng`) varying
 /// SD_SPOILS_GOLD_PER_LEVEL a level.
 pub fn sd_spoils_gold(seed: f64, level: f64) -> f64 {
     let mut rolls = sd_rng(crate::js::to_uint32(seed));

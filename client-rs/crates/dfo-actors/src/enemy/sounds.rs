@@ -52,7 +52,7 @@ pub fn roll_attract_delay(roll: f64) -> f64 {
     MIN_ATTRACT_DELAY + (roll * (MAX_ATTRACT_DELAY + 1.0 - MIN_ATTRACT_DELAY)).floor()
 }
 
-/// The base table's (move, bark, attack) sound clips of a kind (enemyBasics.js): `None` for no row, a `None` clip
+/// The base table's (move, bark, attack) sound clips of a kind (src/characters/enemy/enemyBasics.js): `None` for no row, a `None` clip
 /// for a row without one.
 pub fn sounds_of(mobile_type: i64) -> Option<(Option<i64>, Option<i64>, Option<i64>)> {
     let three = |b: i64| Some((Some(b), Some(b + 1), Some(b + 2)));

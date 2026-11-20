@@ -1,4 +1,4 @@
-//! Holds `dfo_sea::ballistics` and `dfo_sea::gunnery` to navalBallistics.js and navalGunnery.js, bit for bit
+//! Holds `dfo_sea::ballistics` and `dfo_sea::gunnery` to src/systems/naval/navalBallistics.js and src/systems/naval/navalGunnery.js, bit for bit
 //! (`fixtures/sea/ballistics.json`, `guns.json`, `tables.json`).
 mod common;
 

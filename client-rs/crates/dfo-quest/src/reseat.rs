@@ -1,5 +1,5 @@
-//! Sites and questors chosen again (`place.js` `reseatMovedSite`, `repickHomedSite`, `_reseatStoryDungeon`,
-//! `fitSiteToBuild`, `mendCuratedMarkers`, `keepOwnSite`, `nameSiteAgain`; `person.js` `reseatMovedQuestor`; the
+//! Sites and questors chosen again (`src/systems/quest/place.js` `reseatMovedSite`, `repickHomedSite`, `_reseatStoryDungeon`,
+//! `fitSiteToBuild`, `mendCuratedMarkers`, `keepOwnSite`, `nameSiteAgain`; `src/systems/quest/person.js` `reseatMovedQuestor`; the
 //! machine's `reseatMovedSites`, `reseatHomedSites`, `_reseatArrived`, `movedQuestorName`).
 //!
 //! A site's record is worked on as its `siteDetails` JSON, as the JS works on the plain object, and read back: the

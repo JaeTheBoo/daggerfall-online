@@ -1,5 +1,5 @@
 //! The character sheet (`src/ui/enhanced/enhancedCharSheet.js`: `sheetModel`, `SKILL_GROUPS`), drawn as the pause
-//! window's Stats page draws it (`enhancedMenu.js` `pauseStats`: the rail of sections, and `statsCharacter`,
+//! window's Stats page draws it (`src/ui/enhanced/enhancedMenu.js` `pauseStats`: the rail of sections, and `statsCharacter`,
 //! `statsAttributes`, `statsSkills`, `statsSpecials`). `pane` draws the page into any box, so the menu's Stats tab can
 //! host it; `sheet` stands it in its own window.
 //!

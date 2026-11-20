@@ -1,6 +1,6 @@
 //! Zone insurance, the client's side, ported from `src/systems/wild/wildInsureLaw.js`: the numbers and the policy
-//! key's form. Which pieces may be insured, their premium and their keys lean on the item law (`itemIds.js`,
-//! `itemLaw.js`, `enchanting.js`), which this crate does not hold; the account service writes and settles policies.
+//! key's form. Which pieces may be insured, their premium and their keys lean on the item law (`src/systems/item/itemIds.js`,
+//! `src/systems/item/itemLaw.js`, `src/systems/enchanting.js`), which this crate does not hold; the account service writes and settles policies.
 
 /// `WILD_INSURE_DIVISOR`: the premium is a piece's worth over this, rounded up.
 pub const WILD_INSURE_DIVISOR: f64 = 5.0;

@@ -58,7 +58,7 @@ fn grad(hash: usize, x: f64, y: f64) -> f64 {
     (if h & 1 == 0 { u } else { -u }) + (if h & 2 == 0 { v } else { -v })
 }
 
-/// perlin.js perlinNoise: Ken Perlin's improved noise on z = 0, remapped to [0, 1].
+/// src/world/perlin.js perlinNoise: Ken Perlin's improved noise on z = 0, remapped to [0, 1].
 pub fn perlin_noise(x: f64, y: f64) -> f64 {
     // JS's `Math.floor(x) & 255` is two's complement on int32; i64 agrees for every coordinate the world reaches.
     let xi = (x.floor() as i64 & 255) as usize;

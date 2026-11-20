@@ -3,8 +3,8 @@
 //! one to drop on a hot-bar slot (or drags it there). Under the combat lock it says how long until it may change.
 //!
 //! The toolkit's law (the slots, names, costs, tags, the lock line) is dfo-arena's `pvp::kit` and `pvp::set`. The
-//! store, the hot bar's second set, the casting and the drag are the host's (systems/quickslots.js,
-//! ui/enhanced/enhancedHotbar.js): the panel reads the made list and the lock, and asks through [`PvpMenuRequest`].
+//! store, the hot bar's second set, the casting and the drag are the host's (src/systems/quickslots.js,
+//! src/ui/enhanced/enhancedHotbar.js): the panel reads the made list and the lock, and asks through [`PvpMenuRequest`].
 
 use dfo_arena::pvp::kit::{
     kit_attribute_name, kit_base_name, kit_def, kit_element_name, kit_slot_name, kit_slot_of, kit_slot_value, KitPick,
@@ -370,7 +370,7 @@ fn panel_rect(hud: &Hud, content: f64, w: f64, h: f64, pw: f64) -> (f64, (f64, f
     (ph, ((w - pw) / 2.0, (h - hud.css(150.0) - ph).max(4.0)))
 }
 
-/// The hot bar's ten drop slots while the panel is open (enhancedHotbar.js `.hb.dropping`), as the shot measures them:
+/// The hot bar's ten drop slots while the panel is open (src/ui/enhanced/enhancedHotbar.js `.hb.dropping`), as the shot measures them:
 /// 52 CSS px boxes 3 apart, centred, their tops 129 CSS px over the screen's foot.
 pub fn drop_bar_slots(w: f64, h: f64) -> [[f64; 4]; 10] {
     let hud = Hud::new(w, h);

@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use dfo_motor::jsmath::{max, min};
 
-/// absorption.js `SPELL_ABSORPTION_CHANCE_CAP`.
+/// src/systems/absorption.js `SPELL_ABSORPTION_CHANCE_CAP`.
 pub const SPELL_ABSORPTION_CHANCE_CAP: f64 = 50.0;
 
 /// JS truthiness of a field (missing is false).
@@ -27,15 +27,15 @@ fn truthy(v: Option<&Value>) -> bool {
 /// One element's guard, as the host reads it off the entity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ElementGuard {
-    /// spellcast.js `elementalResistanceChance(entity, el)`.
+    /// src/systems/spellcast.js `elementalResistanceChance(entity, el)`.
     pub resisted: f64,
-    /// spellcast.js `savingChance(...)`: the target is immune.
+    /// src/systems/spellcast.js `savingChance(...)`: the target is immune.
     pub immune: bool,
-    /// spellcast.js `savingChance(...)`: the saving chance.
+    /// src/systems/spellcast.js `savingChance(...)`: the saving chance.
     pub chance: f64,
 }
 
-/// spellcast.js `savingLands(saving)`: the per cent of a spell that lands past a saving throw, averaged over the roll.
+/// src/systems/spellcast.js `savingLands(saving)`: the per cent of a spell that lands past a saving throw, averaged over the roll.
 pub fn saving_lands(saving: f64) -> f64 {
     let mut sum = 0.0;
     for roll in 1..=100 {
@@ -51,12 +51,12 @@ pub fn saving_lands(saving: f64) -> f64 {
     sum / 100.0
 }
 
-/// `pvpReflectChance(entity)`: the live reflection chance (effects.js spellReflectionChance), held to 0..100.
+/// `pvpReflectChance(entity)`: the live reflection chance (src/systems/effects.js spellReflectionChance), held to 0..100.
 pub fn pvp_reflect_chance(raw: f64) -> f64 {
     max(0.0, min(100.0, raw))
 }
 
-/// effects.js `chanceValue(e, casterLevel)`.
+/// src/systems/effects.js `chanceValue(e, casterLevel)`.
 fn chance_value(e: &Value, caster_level: f64) -> f64 {
     let g = |k: &str| e.get(k).and_then(Value::as_f64).unwrap_or(f64::NAN);
     g("chanceBase") + g("chanceMod") * (caster_level / max(1.0, g("chancePerLevel"))).floor()

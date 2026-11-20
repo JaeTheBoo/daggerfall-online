@@ -1,4 +1,4 @@
-//! quest/onlineGuard.js: a quest's watch kept online, in the quest's clock (the character's own).
+//! src/systems/quest/onlineGuard.js: a quest's watch kept online, in the quest's clock (the character's own).
 //!
 //! Full paths of the JS this module ports: `src/systems/quest/onlineGuard.js`.
 

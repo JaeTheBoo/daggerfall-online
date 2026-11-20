@@ -1,4 +1,4 @@
-//! travel/regionChase.js, freePull.js, pastBayTravel.js, journeyLine.js and seaAsk.js against the JS:
+//! src/systems/travel/regionChase.js, src/systems/travel/freePull.js, src/systems/travel/pastBayTravel.js, src/systems/travel/journeyLine.js and src/systems/travel/seaAsk.js against the JS:
 //! conformance/fixtures/rulesc/a_travel_bits.json.
 
 mod common;

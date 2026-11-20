@@ -1,4 +1,4 @@
-//! quest/questGuidance.js against the JS: conformance/fixtures/rulesc/a_quest_guidance.json.
+//! src/systems/quest/questGuidance.js against the JS: conformance/fixtures/rulesc/a_quest_guidance.json.
 
 mod common;
 

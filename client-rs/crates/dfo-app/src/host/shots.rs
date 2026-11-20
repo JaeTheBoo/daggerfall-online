@@ -1,4 +1,4 @@
-//! The screenshot gallery on disk (shotGallery.js over dfo-ui-frame `gallery`): PrintScreen keeps the frame, fitted
+//! The screenshot gallery on disk (src/systems/shotGallery.js over dfo-ui-frame `gallery`): PrintScreen keeps the frame, fitted
 //! within FULL_EDGE, and a thumbnail THUMB_W wide, in the config folder's `shots/` as `<id>.png` and `<id>-thumb.png`
 //! with `index.json` holding the records' fields. The gallery's rules (the cap, the order, the loading pick) are
 //! dfo-ui-frame's; the encoding and the store are this host's.

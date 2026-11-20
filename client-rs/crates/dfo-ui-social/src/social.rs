@@ -29,7 +29,7 @@ pub const NO_LETTERS_TEXT: &str = "No letters yet. Letters sent while you are aw
 pub const LETTERS_SIGNED_OUT_TEXT: &str = "Sign in to an account to send and read letters.";
 pub const LETTERS_LOOKING_TEXT: &str = "Looking for letters...";
 pub const LETTER_KEPT_NOTE: &str = "A copy is in your journal, under Notes.";
-/// `net/letterLaw.js` bounds and `HANDLE_MAX_LEN`.
+/// `src/net/letterLaw.js` bounds and `HANDLE_MAX_LEN`.
 pub const LETTER_SUBJECT_MAX: usize = 60;
 pub const LETTER_BODY_MAX: usize = 800;
 pub const LETTER_LINES_MAX: usize = 40;
@@ -208,7 +208,7 @@ pub struct Invitation {
     pub expires: f64,
 }
 
-/// The party journey's status (`partyTravel.js status()`).
+/// The party journey's status (`src/systems/party/partyTravel.js status()`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Journey {
     pub leader_role: bool,
@@ -235,7 +235,7 @@ pub struct Round {
     pub gathered: bool,
 }
 
-/// The Friends and Party tabs' reads (`net/social.js`).
+/// The Friends and Party tabs' reads (`src/net/social.js`).
 pub trait SocialState {
     /// The relay's clock, ms.
     fn now(&self) -> f64;
@@ -267,7 +267,7 @@ pub trait SocialState {
     }
 }
 
-/// The letterbox's state (`net/mail.js`).
+/// The letterbox's state (`src/net/mail.js`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum BoxState {
     SignedOut,
@@ -397,7 +397,7 @@ enum Act {
     Keep(String),
 }
 
-/// The Guild tab's head (socialPanel.js `.dfguild-head`): the guild's name, its arms in words, and its crest
+/// The Guild tab's head (src/ui/socialPanel.js `.dfguild-head`): the guild's name, its arms in words, and its crest
 /// (dfo-ui-marks' `draw_guild_crest`, uploaded by the app) on the head's right.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct GuildHead {

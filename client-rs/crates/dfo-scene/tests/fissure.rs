@@ -1,4 +1,4 @@
-//! A brass fissure's pictures (dfo_scene::fissure) against fissureArt.js (conformance/assets/fissure.mjs), texel for
+//! A brass fissure's pictures (dfo_scene::fissure) against src/world/fissureArt.js (conformance/assets/fissure.mjs), texel for
 //! texel. Skips without the fixture.
 
 mod sdcommon;

@@ -1,4 +1,4 @@
-//! spell/spellActs.js against the JS: conformance/fixtures/rulesc/a_spell_acts.json.
+//! src/systems/spell/spellActs.js against the JS: conformance/fixtures/rulesc/a_spell_acts.json.
 
 mod common;
 

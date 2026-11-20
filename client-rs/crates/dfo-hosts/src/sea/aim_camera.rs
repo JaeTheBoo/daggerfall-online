@@ -1,4 +1,4 @@
-//! The aim camera (scenes/naval/aimCamera.js): where the helm's eye stands while a battery is laid. A broadside eases
+//! The aim camera (src/scenes/naval/aimCamera.js): where the helm's eye stands while a battery is laid. A broadside eases
 //! the eye out past the battery's ports, up over them and toward the stern; the bow chasers and the stern guns stand it
 //! over that end, clear of her own canvas. The eye never stands inside a ship alongside. The aim itself (which side is
 //! laid, the solution) is dfo-sea's.

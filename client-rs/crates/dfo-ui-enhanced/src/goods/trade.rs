@@ -314,7 +314,7 @@ fn list(
     (rows.len() as f64 * (rh + 2.0) - view.h).max(0.0)
 }
 
-/// The width at and under which the two lists stack (enhancedStyle.js `@media (max-width: 1100px)`).
+/// The width at and under which the two lists stack (src/ui/enhanced/enhancedStyle.js `@media (max-width: 1100px)`).
 const STACK_W: f64 = 1100.0;
 
 /// The counter, built.

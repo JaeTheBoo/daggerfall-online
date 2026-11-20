@@ -1,5 +1,5 @@
 //! A pixel's grid (near or far ring) as a mesh dfo-render draws with its world program: one quad a tile, grouped into one draw per
-//! ground record. The JS draws the same grid with a tilemap program (renderer.js TERRAIN_FS) that picks each tile's
+//! ground record. The JS draws the same grid with a tilemap program (src/render/renderer.js TERRAIN_FS) that picks each tile's
 //! record and turn per fragment; here each tile's quad carries that turn in its UVs, so the textured result is the
 //! same without a tilemap pass. Not ported from TERRAIN_FS: the shore blends, road edges, ecotone, snow and water bed.
 

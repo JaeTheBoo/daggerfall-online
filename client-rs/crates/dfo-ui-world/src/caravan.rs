@@ -76,7 +76,7 @@ pub struct CaravanRow {
     pub press: CaravanPress,
 }
 
-/// caravanHost.js `offers`: the choice's rows, or none (the leader opens no choice and the talk goes on).
+/// src/scenes/caravanHost.js `offers`: the choice's rows, or none (the leader opens no choice and the talk goes on).
 pub fn caravan_rows(o: &CaravanOffer) -> Vec<CaravanRow> {
     let row = |code, label: &str, press| CaravanRow { code, label: label.into(), press };
     let mut out = Vec::new();

@@ -26,7 +26,7 @@ pub enum UiRoute {
     /// A whole frame for the relay (`OnlineSession.send`, [`crate::relay::RelaySession::send_frame`]).
     Relay(Value),
     /// One of the relay session's own sends, by its Rust name (`send_social`, `send_guild_order` ...), with the one
-    /// argument the JS passes it (the act, the order): the session shapes and gates it as `online.js` does.
+    /// argument the JS passes it (the act, the order): the session shapes and gates it as `src/net/online.js` does.
     RelaySend { send: &'static str, arg: Value },
     /// A chat line through the relay's chat path (`OnlineSession.sendChat`, [`crate::relay::RelaySession::send_chat`]).
     Chat { text: String, ch: Option<String>, me: bool },

@@ -1,4 +1,4 @@
-//! travel/landPieces.js against the JS: conformance/fixtures/rulesc/a_land_pieces.json.
+//! src/systems/travel/landPieces.js against the JS: conformance/fixtures/rulesc/a_land_pieces.json.
 
 mod common;
 

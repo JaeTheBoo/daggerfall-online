@@ -2,7 +2,7 @@
 //! of the reader's tier a week, the same at every board, with two boss traits off the week's seed; the hunter's rank
 //! on the board's header, read off the hunt's book. The beast's crowning as an elite is the combat side's.
 //!
-//! CLIENT-DECIDES: the mark's kill is the page's own foe's (huntersMark.js:241 `packTick`), and its purse and trophy
+//! CLIENT-DECIDES: the mark's kill is the page's own foe's (src/scenes/huntersMark.js:241 `packTick`), and its purse and trophy
 //! the home's roll where it holds the rules (`spoil` `{ p: 'mark', r }`); the server would need the mark's kill.
 
 use dfo_motor::jsmath;
@@ -34,7 +34,7 @@ impl EliteRng {
     }
 }
 
-/// bossTraits.js `BOSS_TRAITS`.
+/// src/systems/bossTraits.js `BOSS_TRAITS`.
 pub const BOSS_TRAITS: [&str; 11] = [
     "warded",
     "flameproof",
@@ -218,7 +218,7 @@ pub struct HuntersMark {
 
 const RETRY_S: f64 = 4.0;
 const FAR_S: f64 = 1.5;
-/// playerBadge.js `cssRgba(TITLE_RGBA.huntlegend)`.
+/// src/ui/playerBadge.js `cssRgba(TITLE_RGBA.huntlegend)`.
 pub const HUNT_LEGEND_CSS: &str = "#d5b787";
 
 impl HuntersMark {

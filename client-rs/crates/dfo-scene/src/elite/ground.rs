@@ -3,8 +3,8 @@
 //! (rock, bookcases, hearths, loculi, colonnade, thicket), arcades, tiers, long walls, choke arches, the door and the
 //! vignettes.
 //!
-//! The hall's spec is the law's (net/eliteGates/egLaw.js egCircleSpecs) and comes in as data. Every piece goes into a
-//! [`MeshKit`], one bucket a record, with the winding of egGround.js facesKit. An occluder piece goes through the
+//! The hall's spec is the law's (src/net/eliteGates/egLaw.js egCircleSpecs) and comes in as data. Every piece goes into a
+//! [`MeshKit`], one bucket a record, with the winding of src/world/eliteGates/egGround.js facesKit. An occluder piece goes through the
 //! `piece` callback.
 
 use serde::Deserialize;
@@ -16,7 +16,7 @@ const TAU: f64 = PI * 2.0;
 /// UV a metre (2 m a repeat).
 const S: f64 = 0.5;
 
-/// EG_GROUND_RECORD: the ground's records (egBandArt.js EG_DRESS and egKit.js EG_KIT_RECORD).
+/// EG_GROUND_RECORD: the ground's records (src/world/eliteGates/egBandArt.js EG_DRESS and src/world/eliteGates/egKit.js EG_KIT_RECORD).
 pub mod rec {
     pub const FLOOR: u32 = 0;
     pub const METAL: u32 = 1;
@@ -40,9 +40,9 @@ const INLAY_METAL: i64 = 1000 + R::INLAY as i64;
 const INLAY_LINE: f64 = 2.0;
 /// The root's bed of the band's deep stone (rows 70 to 100 of 128): the rock's and the trunks' picture.
 const ROCK_BED: [f64; 2] = [70.0 / 128.0, 100.0 / 128.0];
-/// sdBrain.js SD_REALM_ORIGIN.
+/// src/net/superDungeon/sdBrain.js SD_REALM_ORIGIN.
 const REALM_ORIGIN: [f64; 3] = [25.6, 0.0, 25.6];
-/// egBandArt.js EG_KIT_MAP[shaft].around[0]: the shaft's picture round a column.
+/// src/world/eliteGates/egBandArt.js EG_KIT_MAP[shaft].around[0]: the shaft's picture round a column.
 const SHAFT_AROUND: f64 = 2.0;
 
 /// EG_MOULD_BAND: the moulding picture's bands (v from the profile's top).
@@ -190,7 +190,7 @@ pub struct Vignette {
     pub z: f64,
 }
 
-/// egHall.js EG_DOOR's posts: square `post`, `half_w` from the door's middle, `h` tall.
+/// src/world/eliteGates/egHall.js EG_DOOR's posts: square `post`, `half_w` from the door's middle, `h` tall.
 #[derive(Clone, Copy, Debug, Deserialize)]
 pub struct Door {
     pub post: f64,
@@ -199,10 +199,10 @@ pub struct Door {
     pub h: f64,
 }
 
-/// egHall.js EG_DOOR.
+/// src/world/eliteGates/egHall.js EG_DOOR.
 pub const EG_DOOR: Door = Door { post: 0.5, half_w: 1.6, h: 4.2 };
 
-/// A piece: the caller lays `build` into its kit (egHall.js wraps it as an occluder).
+/// A piece: the caller lays `build` into its kit (src/world/eliteGates/egHall.js wraps it as an occluder).
 pub type Piece<'a> = dyn FnMut(&mut dyn FnMut(&mut MeshKit)) + 'a;
 
 // ── the small helpers ────────────────────────────────────────────────────────────────────────────────────────────
@@ -230,7 +230,7 @@ pub fn eg_ground_hash(n: &[f64]) -> f64 {
     (h as u32) as f64 / 4294967296.0
 }
 
-/// sdBrain.js realmToDungeon.
+/// src/net/superDungeon/sdBrain.js realmToDungeon.
 pub(crate) fn realm_to_dungeon(x: f64, y: f64, z: f64) -> V3 {
     [REALM_ORIGIN[0] + x, REALM_ORIGIN[1] + y, REALM_ORIGIN[2] + z]
 }
@@ -252,7 +252,7 @@ fn neg(v: V3) -> V3 {
     [-v[0], -v[1], -v[2]]
 }
 
-/// The band's arch and sigil (egKit.js EG_KIT_STYLE's `arch` and `sigil`).
+/// The band's arch and sigil (src/world/eliteGates/egKit.js EG_KIT_STYLE's `arch` and `sigil`).
 fn style_arch(band: i32) -> &'static str {
     ["round", "pointed", "lancet", "squat"][band.clamp(0, 3) as usize]
 }
@@ -804,7 +804,7 @@ pub fn eg_ground_arch_rise(style: &str, hw: f64) -> f64 {
 // ── A WALL'S FRAME ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /// egWallFrame: a wall's plane through (ax, az)-(bx, bz) in the hall's frame, the walk on the side (nx, nz) points to;
-/// `at(d, y, t)` the dungeon point `t` along it, `d` out from the plane. `mitre` stretches it (egGround.js mitred).
+/// `at(d, y, t)` the dungeon point `t` along it, `d` out from the plane. `mitre` stretches it (src/world/eliteGates/egGround.js mitred).
 #[derive(Clone, Copy)]
 pub struct Frame {
     x0: f64,
@@ -2480,12 +2480,12 @@ fn ring_gap_side(k: usize, n: usize) -> bool {
     sin(((k as f64 + 0.5) / n as f64) * TAU).abs() < 0.2
 }
 
-/// egWalkGraph.js EG_RING_DOOR.w and RING_ALCOVE_LAW.
+/// src/net/eliteGates/egWalkGraph.js EG_RING_DOOR.w and RING_ALCOVE_LAW.
 const RING_DOOR_W: f64 = 2.2;
 const RING_DOOR_H: f64 = 2.8;
 const RING_ALCOVE_LAW: f64 = 10.0;
 
-/// egWalkGraph.js egRingSideWalls: what stands of chamber ring `d`'s side k of n (spans of 0..1 along it).
+/// src/net/eliteGates/egWalkGraph.js egRingSideWalls: what stands of chamber ring `d`'s side k of n (spans of 0..1 along it).
 pub fn eg_ring_side_walls(spec: &HallSpec, d: &Deco, k: usize, n: usize) -> Vec<[f64; 2]> {
     let a0 = (k as f64 / n as f64) * TAU;
     let a1 = ((k as f64 + 1.0) / n as f64) * TAU;

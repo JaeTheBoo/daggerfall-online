@@ -3,20 +3,20 @@
 
 use serde_json::{json, Map, Value};
 
-/// `banking.js` SHIP_INTERIOR_MAP_IDS: the bank ship cabins' map ids, by ship type.
+/// `src/systems/banking.js` SHIP_INTERIOR_MAP_IDS: the bank ship cabins' map ids, by ship type.
 pub const SHIP_INTERIOR_MAP_IDS: [f64; 2] = [1_050_578.0, 2_102_157.0];
-/// `talk/talkTopics.js` BUILDING_KEY_0.
+/// `src/systems/talk/talkTopics.js` BUILDING_KEY_0.
 pub const BUILDING_KEY_0: f64 = (1 << 24) as f64;
-/// `comeSailAway/comeSailAwayItems.js`: a boat's parts and its deed.
+/// `src/systems/comeSailAway/comeSailAwayItems.js`: a boat's parts and its deed.
 pub const BOAT_PARTS_TEMPLATE: f64 = 1320.0;
 pub const BOAT_DEED_TEMPLATE: f64 = 1321.0;
 
-/// `boatIdentity.js` boatUid: a positive safe integer.
+/// `src/net/boatIdentity.js` boatUid: a positive safe integer.
 pub fn cabin_uid(uid: Option<&Value>) -> bool {
     crate::js::safe_int(uid).is_some_and(|u| u > 0.0)
 }
 
-/// `sailingCabin.js` cabinShipType: hull 2 is a small ship (0), 3 and 4 a large one (1), anything else none (-1).
+/// `src/systems/sailingCabin.js` cabinShipType: hull 2 is a small ship (0), 3 and 4 a large one (1), anything else none (-1).
 pub fn cabin_ship_type(hull: &Value) -> f64 {
     let hull = hull.as_f64().unwrap_or(f64::NAN);
     if hull == 2.0 {
@@ -28,12 +28,12 @@ pub fn cabin_ship_type(hull: &Value) -> f64 {
     }
 }
 
-/// `sailingCabin.js` cabinSceneName.
+/// `src/systems/sailingCabin.js` cabinSceneName.
 pub fn cabin_scene_name(uid: &Value) -> Option<String> {
     cabin_uid(Some(uid)).then(|| format!("SailingCabin [UID={}]", crate::js::js_string(uid)))
 }
 
-/// `sceneCache.js` interiorSceneName.
+/// `src/systems/sceneCache.js` interiorSceneName.
 pub fn interior_scene_name(map_id: f64, building_key: f64) -> String {
     format!(
         "DaggerfallInterior [MapID={}, BuildingKey={}]",
@@ -42,7 +42,7 @@ pub fn interior_scene_name(map_id: f64, building_key: f64) -> String {
     )
 }
 
-/// `boatIdentity.js` readBankCabinLink: the link as kept, or None.
+/// `src/net/boatIdentity.js` readBankCabinLink: the link as kept, or None.
 pub fn read_bank_cabin_link(v: &Value) -> Option<Value> {
     let n = |k: &str| v.get(k).and_then(Value::as_f64);
     let (hull, ty) = (n("hull")?, n("type")?);

@@ -1,4 +1,4 @@
-//! portHost.js's rules: the lighthouse stair's refusal and a port's folk's sex and look.
+//! src/scenes/portHost.js's rules: the lighthouse stair's refusal and a port's folk's sex and look.
 
 use dfo_society::lw_seed::text_seed;
 

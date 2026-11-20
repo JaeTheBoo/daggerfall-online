@@ -49,7 +49,7 @@ fn words_match_js() {
     }
 }
 
-/// instanceDoor.js `choose`: the lines, Digit1.. per row, Escape to leave; a castle-only door says what a castle is.
+/// src/scenes/instanceDoor.js `choose`: the lines, Digit1.. per row, Escape to leave; a castle-only door says what a castle is.
 #[test]
 fn instance_choice_rows() {
     let rows = [InstanceRow::Public, InstanceRow::Mine, InstanceRow::Join("Ann".into())];
@@ -75,7 +75,7 @@ fn instance_choice_rows() {
     assert_eq!(hold.lines[1], tx::HOLD_LINE);
 }
 
-/// holdDoor.js: every hull but the Rowboat carries a hold; the title is the ship's name's or the plain one.
+/// src/scenes/holdDoor.js: every hull but the Rowboat carries a hold; the title is the ship's name's or the plain one.
 #[test]
 fn hold_door_words() {
     assert!(!sd::holds_cargo(0) && sd::holds_cargo(1) && sd::holds_cargo(4) && !sd::holds_cargo(5));

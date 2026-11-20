@@ -1,4 +1,4 @@
-//! A player's private report, as this client sees it (net/privateReport.js): the desk the report form and the
+//! A player's private report, as this client sees it (src/net/privateReport.js): the desk the report form and the
 //! readers' inbox draw. The account calls are dfo-net's (`report*_call`); this is the desk's state without its
 //! promises - each step answers the call to make, and the host hands the service's answer back.
 //!

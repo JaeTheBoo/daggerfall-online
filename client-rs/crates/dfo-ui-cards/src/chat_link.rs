@@ -1,4 +1,4 @@
-//! Items linked in chat (chatItemLink.js): a line's text cut into plain runs and `[item]` links, the `[` query the
+//! Items linked in chat (src/ui/chatItemLink.js): a line's text cut into plain runs and `[item]` links, the `[` query the
 //! chat field is typing, the pack's items that match it, and the links a message still carries. The item's label and
 //! rarity colour are the caller's (`itemChatLabel`, `rarityColour`); the hover card is the enhanced pack's.
 

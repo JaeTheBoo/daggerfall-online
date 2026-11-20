@@ -320,7 +320,7 @@ pub fn ui_scroll_movement(mut h: f64, mut v: f64, deadzone: f64, invert_h: bool,
     }
 }
 
-// The pad cursor's feel (padCursor.js PAD_CURSOR).
+// The pad cursor's feel (src/systems/padCursor.js PAD_CURSOR).
 pub const CURSOR_CURVE: f64 = 1.7;
 pub const CURSOR_RAMP_S: f64 = 0.1;
 pub const CURSOR_BOOST: f64 = 1.6;
@@ -426,7 +426,7 @@ pub fn pull_target_among(rects: &[[f64; 4]], x: f64, y: f64, radius: f64) -> Opt
     best
 }
 
-// The Plus layer's tables (plusPad.js).
+// The Plus layer's tables (src/ui/plus/plusPad.js).
 /// `CROSSBAR_POS`: pad code to its position in a set of eight.
 pub const CROSSBAR_POS: [(&str, usize); 8] = [
     ("JoystickAxis7Button0", 0),

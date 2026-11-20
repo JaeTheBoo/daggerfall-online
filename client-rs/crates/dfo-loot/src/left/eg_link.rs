@@ -138,7 +138,7 @@ pub fn eg_body_place(b: &Value, now: f64) -> [f64; 2] {
     let along = len.min((0f64.max(now - f("at")) / 1000.0) * f("v"));
     [f("x") + ((f("tx") - f("x")) / len) * along, f("z") + ((f("tz") - f("z")) / len) * along]
 }
-/// `egWalkY` (egBodies.js): a walk's height at `now`, from its start's to its end's along the walk.
+/// `egWalkY` (src/net/eliteGates/egBodies.js): a walk's height at `now`, from its start's to its end's along the walk.
 pub fn eg_walk_y(m: &Value, now: f64) -> f64 {
     let f = |k: &str| num(m.get(k));
     let len = hypot2(f("tx") - f("x"), f("tz") - f("z"));

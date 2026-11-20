@@ -26,7 +26,7 @@ const NATURE_SETS: [i32; 8] = [500, 501, 502, 503, 504, 506, 508, 510];
 const NATURE_TEMPERATE_WOODLAND: i32 = 504;
 const WEATHER_RAIN: i32 = 2;
 
-/// The season (climateSwaps.js SEASON).
+/// The season (src/world/climateSwaps.js SEASON).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Season {
     Summer,
@@ -123,7 +123,7 @@ pub const TOWN_LOOK: [(&str, i32); 9] = [
     ("Imperial", BASE_TEMPERATE),
 ];
 
-/// TOWN_LOOK_ZONES: the zones (tamrielBiomes.js keys) whose own country is another set's than their province's.
+/// TOWN_LOOK_ZONES: the zones (src/world/tamriel/tamrielBiomes.js keys) whose own country is another set's than their province's.
 pub const TOWN_LOOK_ZONES: [(&str, i32); 6] = [
     ("highRockWrothgar", BASE_MOUNTAIN),
     ("morrowindAshlands", BASE_MOUNTAIN),

@@ -12,13 +12,13 @@ pub const TASK_KINDS: [&str; 4] = ["bounty", "hunt", "salvage", "survey"];
 pub const TERM_SLACK_MIN: f64 = 60.0;
 /// The days about the judge's own a board's offer is taken on (`OFFER_DAY_SLACK`).
 pub const OFFER_DAY_SLACK: f64 = 1.0;
-/// The most contracts a captain holds (harbourBoard.js `CONTRACTS_MAX`).
+/// The most contracts a captain holds (src/systems/naval/harbourBoard.js `CONTRACTS_MAX`).
 pub const CONTRACTS_MAX: f64 = 3.0;
-/// A delivery's term: DELIVERY_DAYS_BASE and a day for every DELIVERY_PX_DAY map pixels (harbourBoard.js).
+/// A delivery's term: DELIVERY_DAYS_BASE and a day for every DELIVERY_PX_DAY map pixels (src/systems/naval/harbourBoard.js).
 pub const DELIVERY_DAYS_BASE: f64 = 2.0;
 pub const DELIVERY_PX_DAY: f64 = 6.0;
 
-/// Each task kind's term in days (harbourBoard.js `TERM_DAYS`), by its index in [`TASK_KINDS`].
+/// Each task kind's term in days (src/systems/naval/harbourBoard.js `TERM_DAYS`), by its index in [`TASK_KINDS`].
 pub fn term_days(kind: &str) -> Option<f64> {
     match kind {
         "bounty" => Some(4.0),

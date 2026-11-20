@@ -1,4 +1,4 @@
-//! The Wagon Yard's mend for its price (src/systems/wagon/wagonMendAct.js, yardMend.js): the realm act's judge over the
+//! The Wagon Yard's mend for its price (src/systems/wagon/wagonMendAct.js, src/systems/wagon/yardMend.js): the realm act's judge over the
 //! server's copy of the character, and the page's choice between paying at once and asking the home.
 //!
 //! Full paths of the JS this module ports: `src/systems/wagon/yardMend.js`.
@@ -13,7 +13,7 @@ pub const UNHELD_TEXT: &str = "The realm does not hold one of those pieces yet. 
 pub const CHEAP_TEXT: &str = "The realm refused that price for this work.";
 pub const POOR_TEXT: &str = "You do not have enough gold.";
 
-/// The judge's answer: Ok with the gold to take off the save (court.js deductGold, the host's), or the refusal said.
+/// The judge's answer: Ok with the gold to take off the save (src/systems/court.js deductGold, the host's), or the refusal said.
 pub type Verdict = Result<f64, &'static str>;
 
 /// wagonMendRule: the wagon named by `u` in the save's pack, its want of mending (the yard's price for it is the

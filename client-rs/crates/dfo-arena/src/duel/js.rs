@@ -210,8 +210,8 @@ pub(crate) fn json_of_bytes(bytes: &[u8]) -> Option<Value> {
 }
 
 /// The claims inside a receipt `<v>.<base64url JSON>.<signature>` of version `v`, and whether it carries a signature,
-/// before any check of the claims themselves - the shared first rungs of duelReceipt.js `readDuelReceipt` and
-/// arenaReceipt.js `readArenaReceipt`.
+/// before any check of the claims themselves - the shared first rungs of src/net/duel/duelReceipt.js `readDuelReceipt` and
+/// src/net/arena/arenaReceipt.js `readArenaReceipt`.
 pub(crate) fn receipt_body(r: &str, v: &str, max: usize) -> Option<(Value, bool)> {
     if utf16_len(r) > max {
         return None;

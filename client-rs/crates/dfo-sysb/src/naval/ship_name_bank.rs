@@ -6,7 +6,7 @@ use dfo_travel::world::BAY_AREA_COUNT;
 /// Daggerfall's region, the bank for none.
 pub const DEFAULT_REGION: usize = 17;
 
-/// `REGION_NAME_BANKS` (mapsTables.js): each of the 71 regions' bank, the Bay's then the provinces'.
+/// `REGION_NAME_BANKS` (src/formats/mapsTables.js): each of the 71 regions' bank, the Bay's then the provinces'.
 pub const REGION_NAME_BANKS: [i32; 71] = [
     1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 4, 5, 6, 7, 7,

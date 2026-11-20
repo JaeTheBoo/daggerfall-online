@@ -3,7 +3,7 @@
 
 use crate::shared::jsmath;
 
-/// `RACES` (`systems/races.js`).
+/// `RACES` (`src/systems/races.js`).
 pub mod races {
     pub const BRETON: i32 = 1;
     pub const REDGUARD: i32 = 2;

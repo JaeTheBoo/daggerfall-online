@@ -1,4 +1,4 @@
-//! The law the snow lies by (systems/snowfall.js): the mod's settings as it clamps them, the snowpack's depth over
+//! The law the snow lies by (src/systems/snowfall.js): the mod's settings as it clamps them, the snowpack's depth over
 //! the game's hours, the depth a place resolves to, the winter archives' coverage masks and the main roads' distance
 //! fields, the track masks' rasterizer, scroll and contact ramp, the persistent track field kept in the save, the
 //! bodies' hollows, the context weights, a blanket quad's blend and the Basic Roads classifier.
@@ -1253,7 +1253,7 @@ fn stamp_mask_point(pixels: &mut [u8], res: usize, cx: f64, cz: f64, radius: f64
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// base64Bytes.js bytesToBase64.
+/// src/systems/save/base64Bytes.js bytesToBase64.
 pub fn bytes_to_base64(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for c in bytes.chunks(3) {
@@ -1266,7 +1266,7 @@ pub fn bytes_to_base64(bytes: &[u8]) -> String {
     s
 }
 
-/// base64Bytes.js base64ToBytes: anything outside the alphabet is skipped.
+/// src/systems/save/base64Bytes.js base64ToBytes: anything outside the alphabet is skipped.
 pub fn base64_to_bytes(s: &str) -> Vec<u8> {
     let mut out = Vec::with_capacity(s.len() * 3 / 4);
     let (mut buf, mut bits) = (0u32, 0u32);

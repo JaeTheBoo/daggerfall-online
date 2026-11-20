@@ -6,7 +6,7 @@ use dfo_society::lw_seed::{lw_seed, text_seed};
 
 use crate::js::jsmath;
 
-/// `PASS_N` / `FIGHT_RING_N` / `FOE_RING_N` (livingRoads.js): native units.
+/// `PASS_N` / `FIGHT_RING_N` / `FOE_RING_N` (src/scenes/livingWorld/livingRoads.js): native units.
 pub const PASS_N: f64 = 1000.0;
 pub const FIGHT_RING_N: f64 = 64.0;
 pub const FOE_RING_N: f64 = 190.0;
@@ -40,7 +40,7 @@ pub fn pass_pool(warned: bool) -> Pool {
     }
 }
 
-/// livingRoads.js `passingPairs`: every two walking parties within `PASS_N`, by trip id, with the script they speak (the
+/// src/scenes/livingWorld/livingRoads.js `passingPairs`: every two walking parties within `PASS_N`, by trip id, with the script they speak (the
 /// warned party's warning first, where one has met its trouble).
 pub fn passing_pairs(walking: &[Walker], t: f64) -> Vec<PassPair> {
     let mut order: Vec<usize> = (0..walking.len()).collect();
@@ -77,7 +77,7 @@ pub struct RingPlace {
     pub yaw: f64,
 }
 
-/// livingRoads.js `fightPlaces`: a party's members in a ring about `at` (the unarmed - `armed` false - nearer the
+/// src/scenes/livingWorld/livingRoads.js `fightPlaces`: a party's members in a ring about `at` (the unarmed - `armed` false - nearer the
 /// middle), facing out, turned by the trip's seed.
 pub fn fight_places(trip_id: &str, at: [f64; 2], armed: &[bool]) -> Vec<RingPlace> {
     let n = armed.len() as f64;
@@ -95,7 +95,7 @@ pub fn fight_places(trip_id: &str, at: [f64; 2], armed: &[bool]) -> Vec<RingPlac
         .collect()
 }
 
-/// livingRoads.js `foePlaces` (no camp team to keep clear of): the trouble's `foes` foes in a ring about `at`, facing
+/// src/scenes/livingWorld/livingRoads.js `foePlaces` (no camp team to keep clear of): the trouble's `foes` foes in a ring about `at`, facing
 /// in; each keyed `<enc id>:<i>`.
 pub fn foe_places(trip_id: &str, at: [f64; 2], foes: usize) -> Vec<RingPlace> {
     let turn = f64::from(lw_seed(&[f64::from(text_seed(trip_id)), f64::from(0x666f_6573u32)]) % 628) / 100.0;

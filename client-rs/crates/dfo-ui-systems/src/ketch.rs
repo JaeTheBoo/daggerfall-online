@@ -1,8 +1,8 @@
-//! The Sky-Ketch's HUD (`src/ui/ketch`): the tracker plate (`ketchHud.js ketchHudModel`), the Tonal Warden's bar
-//! (`wardenBarModel`, the gate bar's shape) and the map ring (`ketchMapMark.js`).
+//! The Sky-Ketch's HUD (`src/ui/ketch`): the tracker plate (`src/ui/ketch/ketchHud.js ketchHudModel`), the Tonal Warden's bar
+//! (`wardenBarModel`, the gate bar's shape) and the map ring (`src/ui/ketch/ketchMapMark.js`).
 //!
 //! The ship's state is the ketch link's: the caller hands it with the counts already read off the ship
-//! ([`KetchView`]: constructs standing, cells set, resonators true) and the names `ketchWords.js` gives the stage, the
+//! ([`KetchView`]: constructs standing, cells set, resonators true) and the names `src/systems/ketch/ketchWords.js` gives the stage, the
 //! phase and each blow. The voyage clock's words (`ketchWhen`) come in ready too. This module picks the lines.
 
 use dfo_ui::native::native_metrics;
@@ -21,7 +21,7 @@ pub const KT_FILL_RGBA: [f64; 4] = [124.0 / 255.0, 196.0 / 255.0, 1.0, 0.18];
 pub const KT_LEGEND_TEXT: &str = "The Sky-Ketch";
 pub const KT_RING_R: f64 = 1.6;
 
-/// `KT_WATCH_WAVES`, `KT_CREW_MAX` (`src/net/ketch/ketchLaw.js`) and `KW_PHASE_AT` (`ketchWarden.js`).
+/// `KT_WATCH_WAVES`, `KT_CREW_MAX` (`src/net/ketch/ketchLaw.js`) and `KW_PHASE_AT` (`src/net/ketch/ketchWarden.js`).
 pub const KT_WATCH_WAVES: u32 = 5;
 pub const KT_CREW_MAX: u32 = 8;
 pub const KW_PHASE_AT: [f64; 2] = [0.65, 0.35];

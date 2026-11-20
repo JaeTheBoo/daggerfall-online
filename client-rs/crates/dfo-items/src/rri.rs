@@ -1,5 +1,5 @@
 //! Roleplay & Realism: Items, the parts the item rules ask (`src/systems/roleplayRealismItems/rriItems.js`,
-//! `rriRealism.js`): its switches, its fourteen classes' virtuals (hands, slot, damage, armour, native material) and
+//! `src/systems/roleplayRealismItems/rriRealism.js`): its switches, its fourteen classes' virtuals (hands, slot, damage, armour, native material) and
 //! its weapon balance tables. The client installs the mod at boot with every switch on.
 
 use crate::armor::{ARMOR_CHAIN, ARMOR_CHAIN2, ARMOR_IRON, ARMOR_LEATHER};

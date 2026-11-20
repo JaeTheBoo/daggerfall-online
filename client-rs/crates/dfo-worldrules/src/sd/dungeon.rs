@@ -1,12 +1,12 @@
-//! world/superDungeon/sdDungeon.js's rules: a Super dungeon's foes (their level, health and damage) and loot, the
+//! src/world/superDungeon/sdDungeon.js's rules: a Super dungeon's foes (their level, health and damage) and loot, the
 //! end's words, the Rift's own word before it asks, its count, and whether the Return and the Way Through stand.
 //!
 //! Left out: the Rift's placement and look (dfo-scene's `sd::dungeon`). The Way Through's words are the English the
 //! JS's `t()` falls back to; the client's translation reads them by their keys (`sd.through.*`).
 //!
-//! CLIENT-DECIDES: a Super dungeon's foe level (`super_foe_level`, read at scenes/dungeonContext.js:1126 and :1533),
-//! its foes' health and damage (`scale_super_foe`, systems/dungeon/foeMarks.js:31) and its loot odds (`SUPER_LOOT_OPTS`,
-//! scenes/roomBaseRoll.js:65) are applied by the page that builds the dungeon. Server: build the Super dungeon's foes
+//! CLIENT-DECIDES: a Super dungeon's foe level (`super_foe_level`, read at src/scenes/dungeonContext.js:1126 and :1533),
+//! its foes' health and damage (`scale_super_foe`, src/systems/dungeon/foeMarks.js:31) and its loot odds (`SUPER_LOOT_OPTS`,
+//! src/scenes/roomBaseRoll.js:65) are applied by the page that builds the dungeon. Server: build the Super dungeon's foes
 //! and roll their loot itself.
 
 use dfo_motor::jsmath;
@@ -71,11 +71,11 @@ pub const SD_END_RET: &str = "The Return";
 pub const SD_END_RET_TO: &str = "To the way in";
 /// No Mark in a Hollow.
 pub const SD_NO_MARK: &str = "You cannot set a Mark in an Abyss Dungeon.";
-/// net/superDungeon/sdLaw.js: the Rift's refusals.
+/// src/net/superDungeon/sdLaw.js: the Rift's refusals.
 pub const SD_NO_RIFT: &str = "The Rift will not take you yet.";
 pub const SD_NO_CLOSED: &str = "The Hour has closed.";
 pub const SD_NO_FALLEN: &str = "The Hour will not take you back.";
-/// net/superDungeon/sdLaw.js `SD_COLLAPSE_MS`: how long a Hollow stands after its boss falls.
+/// src/net/superDungeon/sdLaw.js `SD_COLLAPSE_MS`: how long a Hollow stands after its boss falls.
 pub const SD_COLLAPSE_MS: f64 = 3.0 * 60.0 * 1000.0;
 /// Where the device keeps the slots whose Hour this player went through, how many, and the ones they died in.
 pub const SD_ENTERED_KEY: &str = "sd11.entered";
@@ -92,7 +92,7 @@ pub fn sd_border_block(name: &str) -> bool {
     name.starts_with(['b', 'B'])
 }
 
-/// A Hollow's record as the hub says it (net/superDungeon/sdLaw.js SdRecord): its slot, its phase word, when it
+/// A Hollow's record as the hub says it (src/net/superDungeon/sdLaw.js SdRecord): its slot, its phase word, when it
 /// fades, when its boss fell and when the first soul stepped through.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SdRecord {
@@ -103,7 +103,7 @@ pub struct SdRecord {
     pub in_at: Option<f64>,
 }
 
-/// net/superDungeon/sdLaw.js `sdPhase`: the record's phase at `now` ('gone' once faded or collapsed).
+/// src/net/superDungeon/sdLaw.js `sdPhase`: the record's phase at `now` ('gone' once faded or collapsed).
 pub fn sd_phase(rec: Option<&SdRecord>, now: f64) -> &str {
     let Some(rec) = rec else { return "gone" };
     if rec.s == 0.0 || rec.s.is_nan() || rec.ph == "gone" {
@@ -136,7 +136,7 @@ pub fn sd_rift_word(rec: Option<&SdRecord>, s: f64, now: f64, entered: bool, fal
     Some(if ph == "risen" { SD_NO_RIFT } else { SD_NO_CLOSED })
 }
 
-/// systems/eventTimers.js `timerText`: "2d 04h" past a day, "1:05:09" past an hour, "4:07" under it; seconds round up.
+/// src/systems/eventTimers.js `timerText`: "2d 04h" past a day, "1:05:09" past an hour, "4:07" under it; seconds round up.
 pub fn timer_text(ms: f64) -> String {
     let ms = if ms.is_nan() { 0.0 } else { ms };
     let s = jsmath::max(0.0, jsmath::ceil(ms / 1000.0));

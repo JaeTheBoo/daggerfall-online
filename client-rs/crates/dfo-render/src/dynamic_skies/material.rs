@@ -1,4 +1,4 @@
-//! The skybox material (dynamicSkies.js MATERIAL_DEFAULTS, initMaterial, applySkyboxSettings): every property the
+//! The skybox material (src/systems/dynamicSkies/dynamicSkies.js MATERIAL_DEFAULTS, initMaterial, applySkyboxSettings): every property the
 //! BLBProceduralSkybox shader reads, by its shader name. Colours are sRGB (SetColor), vectors and floats raw, texture
 //! slots the preset's file name. The mod's quirks are kept and marked QUIRK.
 

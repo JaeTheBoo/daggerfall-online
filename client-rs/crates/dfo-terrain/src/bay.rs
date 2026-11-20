@@ -1,4 +1,4 @@
-//! The world host's two repairs to the Bay's data before anything streams (terrain/terrainHelper.js, DFU's
+//! The world host's two repairs to the Bay's data before anything streams (src/world/terrain/terrainHelper.js, DFU's
 //! StreamingWorld.ReadyCheck): the coastal climate spread and the smoothing round steep locations. Both write the
 //! readers' buffers in place, once.
 
@@ -46,7 +46,7 @@ pub fn dilate_coastal_climate(pak: &mut [u8], passes: usize) -> usize {
     changed
 }
 
-/// The map pixels that hold a location (mapDirectory.js buildMapDict / hasLocation): each map id's low 20 bits.
+/// The map pixels that hold a location (src/systems/map/mapDirectory.js buildMapDict / hasLocation): each map id's low 20 bits.
 pub fn location_pixels(maps: &MapsFile) -> HashSet<i32> {
     let mut out = HashSet::new();
     for r in 0..maps.region_count() {

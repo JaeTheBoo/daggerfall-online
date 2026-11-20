@@ -1,7 +1,7 @@
 //! The shipmaster's window (`src/ui/shipyardWindow.js`): five pages on the page kit, a tab each. Ships for sale, your
 //! fleet, the shipwright, refits and the crew hall.
 //!
-//! The model and every act are the host's (the JS's scenes/shipyardHost.js), read through [`ShipyardState`]. A press
+//! The model and every act are the host's (the JS's src/scenes/shipyardHost.js), read through [`ShipyardState`]. A press
 //! answers a [`ShipyardRequest`], and the host's answer comes back through [`ShipyardWindow::answer`]. An act that
 //! cannot be taken back (a ship bought or sold, a hand paid off) asks once and goes on the next press of the same
 //! button, never on the click that asked.
@@ -20,7 +20,7 @@ use dfo_ui_world::kit::{Cell, Page, PageHit, Row, Tone};
 use dfo_ui_world::naval::yard::{yard_text, YardState};
 use dfo_ui_world::naval::{gold, plural, ActPage, WIDE_LABEL_W};
 
-/// The pages, in the host's order (scenes/shipyardHost.js SHIPYARD_PAGES).
+/// The pages, in the host's order (src/scenes/shipyardHost.js SHIPYARD_PAGES).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub enum YardPage {
     #[default]
@@ -41,7 +41,7 @@ pub const SHIPYARD_TABS: [(YardPage, &str); 5] = [
 
 /// How long (ms) the second press of a two-press act must wait after the first.
 pub const CONFIRM_MS: f64 = 350.0;
-/// crewHall.js CREW_SIGN_TEXT.asking and .unread.
+/// src/systems/crewHall.js CREW_SIGN_TEXT.asking and .unread.
 pub const CREW_ASKING: &str = "The crewmaster checks the roster.";
 pub const CREW_UNREAD: &str = "The crewmaster cannot check the roster now. Try again.";
 
@@ -109,7 +109,7 @@ pub struct Recruit {
     pub why: Option<String>,
 }
 
-/// The page's model (shipyardHost.js `model(view)`).
+/// The page's model (src/scenes/shipyardHost.js `model(view)`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ShipyardModel {
     pub page: YardPage,
@@ -692,7 +692,7 @@ impl ShipyardWindow {
     }
 }
 
-/// The Plus window's measures (shipyardWindow.js SHIPYARD_CSS on the naval kit), in CSS px.
+/// The Plus window's measures (src/ui/shipyardWindow.js SHIPYARD_CSS on the naval kit), in CSS px.
 pub const YARD_W: f64 = 768.0;
 pub const YARD_H: f64 = 410.0;
 const TAB_GAP: f64 = 7.0;

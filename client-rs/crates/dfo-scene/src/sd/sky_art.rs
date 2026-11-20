@@ -1,4 +1,4 @@
-//! sdSkyArt.js: the sky's signs strip and the hours' numerals (their glyphs, widths and lit cells).
+//! src/world/superDungeon/sdSkyArt.js: the sky's signs strip and the hours' numerals (their glyphs, widths and lit cells).
 
 use super::hall_art::SD_SIGNS;
 

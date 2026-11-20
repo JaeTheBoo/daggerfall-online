@@ -1,4 +1,4 @@
-//! The mint (`lootRarity.js` "the mint" to "the fold"): a piece's name, a tier applied, the host door and its passes
+//! The mint (`src/systems/loot/lootRarity.js` "the mint" to "the fold"): a piece's name, a tier applied, the host door and its passes
 //! (the wardrobe, the last pass's procs and Exalted, curses and the damning, sockets, techniques), gems set and unset,
 //! the Reforge's and the hone's lines, the corpse door, and the won weapons' sigils. Every function changes the items in
 //! place, as the JS does, and draws exactly the rolls the JS draws.

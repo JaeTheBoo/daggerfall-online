@@ -9,10 +9,10 @@ use dfo_items::{ItemRules, Rri};
 use serde_json::json;
 use std::sync::OnceLock;
 
-/// paperDoll.js's artifact archives: SetArtifact writes an artifact's own record in the body's one.
+/// src/ui/paperDoll.js's artifact archives: SetArtifact writes an artifact's own record in the body's one.
 const ARTIFACT_MALE_ARCHIVE: i32 = 432;
 const ARTIFACT_FEMALE_ARCHIVE: i32 = 433;
-/// armorMaterials.js `HUMAN_MORPHOLOGY`: a race this client does not know draws as a human.
+/// src/systems/armorMaterials.js `HUMAN_MORPHOLOGY`: a race this client does not know draws as a human.
 const HUMAN_MORPHOLOGY: i64 = 2;
 
 fn rules() -> &'static ItemRules {

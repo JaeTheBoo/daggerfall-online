@@ -1,5 +1,5 @@
-//! Solitude's landmarks (`src/world/capitalSolitude.js`, its ground from `solitudeRelief.js`, its measures from
-//! `tamrielCapitals.js` SOLITUDE): the sea stack and its arch, the Blue Palace, the walls and the Gate Road, Castle
+//! Solitude's landmarks (`src/world/capitalSolitude.js`, its ground from `src/world/solitudeRelief.js`, its measures from
+//! `src/world/tamrielCapitals.js` SOLITUDE): the sea stack and its arch, the Blue Palace, the walls and the Gate Road, Castle
 //! Dour,
 //! the docks, the cliffs and the terraces' works.
 
@@ -57,7 +57,7 @@ fn min_of(v: &[f64]) -> f64 {
     v.iter().copied().fold(f64::INFINITY, f64::min)
 }
 
-// ---------------------------------------------------------------- solitudeRelief.js
+// ---------------------------------------------------------------- src/world/solitudeRelief.js
 
 pub(crate) const CELL: f64 = BLOCK_M / 16.0;
 const PIX_X0: f64 = -2.0 * BLOCK_M;
@@ -398,7 +398,7 @@ fn fall(top: f64, foot: f64, t: f64) -> f64 {
     }
 }
 
-// ---------------------------------------------------------------- capitalSolitude.js
+// ---------------------------------------------------------------- src/world/capitalSolitude.js
 
 fn level_y(h: f64) -> f64 {
     h - LV_CITY

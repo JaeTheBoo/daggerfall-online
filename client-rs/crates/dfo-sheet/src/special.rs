@@ -94,7 +94,7 @@ pub const MATERIAL_BITS: [(&str, i64); 10] = [
 /// `DEFAULT_MAGERY_BITS`: x0.50 spell points.
 pub const DEFAULT_MAGERY_BITS: i64 = 20;
 
-/// `SPELL_POINT_MULTIPLIERS` (chargen.js), keyed by bits 10..12 of the ability field shifted down by 8.
+/// `SPELL_POINT_MULTIPLIERS` (src/systems/chargen.js), keyed by bits 10..12 of the ability field shifted down by 8.
 pub const SPELL_POINT_MULTIPLIERS: [(i64, f64); 6] = [(0, 3.0), (4, 2.0), (8, 1.75), (12, 1.5), (16, 1.0), (20, 0.5)];
 
 /// `spellPointMultiplier(bitfield)`: the class's spell points per point of Intelligence (the field read as int32,

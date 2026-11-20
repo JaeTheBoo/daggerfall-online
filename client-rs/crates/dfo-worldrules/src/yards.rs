@@ -1,4 +1,4 @@
-//! world/merchantYards/merchantYardSites.js: where a town's yards stand - the Stable, the Wagon Yard and the joinery -
+//! src/world/merchantYards/merchantYardSites.js: where a town's yards stand - the Stable, the Wagon Yard and the joinery -
 //! on its own open ground, read off its layout alone so every client stands each on one spot.
 //!
 //! Ported: the placing grid off the nav weights and the measured boxes (`yard_ground`), the front strip, the exits'
@@ -8,11 +8,11 @@
 //! time (a frame budget); here each runs to its end, with the same answers.
 //!
 //! Left to the town host: `townGroundSteps`/`townGroundOf` and `yardLaw` (the ways, the town's own blocks, gardens and
-//! squares read off world/urban/townFabric.js and the town's plan), `yardSitesOf` (the city nav grid's carve,
-//! world/city/cityNavigation.js), `yardMeasuresSteps` and `placedModelBox` (the layout's models measured). They fill the
+//! squares read off src/world/urban/townFabric.js and the town's plan), `yardSitesOf` (the city nav grid's carve,
+//! src/world/city/cityNavigation.js), `yardMeasuresSteps` and `placedModelBox` (the layout's models measured). They fill the
 //! optional layers of `YardGround`.
 
-/// The nav grid's cell side in metres, and its cells per block (city/cityNavigation.js).
+/// The nav grid's cell side in metres, and its cells per block (src/world/city/cityNavigation.js).
 pub const NAV_CELL: f64 = 1.6;
 pub const NAV_CELLS_PER_BLOCK: f64 = 64.0;
 /// A nav weight that marks a road or a path.
@@ -35,7 +35,7 @@ pub const EXIT_REACH: i32 = 2;
 pub const SQUARE_MARGIN: i64 = 4;
 /// The four turns' yaws, degrees.
 pub const YARD_TURNS: [f64; 4] = [0.0, 90.0, 180.0, 270.0];
-/// The yards placed first, in order, and the crafts' after them (systems/merchantYards.js).
+/// The yards placed first, in order, and the crafts' after them (src/systems/merchantYards.js).
 pub const YARD_KIND_ORDER: [&str; 2] = ["stable", "transport"];
 pub const CRAFT_YARD_ORDER: [&str; 1] = ["carpenter"];
 

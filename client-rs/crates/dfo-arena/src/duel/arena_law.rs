@@ -1039,7 +1039,7 @@ const EV_KINDS: [&str; 21] = [
     "cheer",
 ];
 
-/// One law event as the relay says it (systems/arena/arenaBout.js's events).
+/// One law event as the relay says it (src/systems/arena/arenaBout.js's events).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArenaEv {
     /// Its kind.

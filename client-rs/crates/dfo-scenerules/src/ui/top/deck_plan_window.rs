@@ -1,6 +1,6 @@
 //! The deck plan's rules (`src/ui/deckPlanWindow.js`): a fitting's name, its turned footprint, and why a spot refuses
 //! it (off the open deck, or too close to another fitting). The plan's drawing and pointer wiring are the drawing
-//! thread's; the boxes' overlap is dfo-sysb's port of `shipLife.js` `boxesMeet`.
+//! thread's; the boxes' overlap is dfo-sysb's port of `src/systems/naval/shipLife.js` `boxesMeet`.
 
 use dfo_sysb::naval::ship_life::boxes_meet;
 use serde_json::json;
@@ -9,12 +9,12 @@ use crate::js::{jsmath, max, t};
 
 /// `FIT_INSET`: a footprint's edge kept in from the box.
 pub const FIT_INSET: f64 = 0.05;
-/// `FITTING_GAP` (deckFittings.js): the least room between two fittings' centres.
+/// `FITTING_GAP` (src/systems/naval/deckFittings.js): the least room between two fittings' centres.
 pub const FITTING_GAP: f64 = 0.6;
-/// `YAW_STEPS` (deckFittings.js).
+/// `YAW_STEPS` (src/systems/naval/deckFittings.js).
 pub const YAW_STEPS: f64 = 16.0;
 
-/// `fittingName(m)`: "Chest 2", "Crate 5": its place among its kind in `fittings` (deckFittings.js `DECK_FITTINGS`,
+/// `fittingName(m)`: "Chest 2", "Crate 5": its place among its kind in `fittings` (src/systems/naval/deckFittings.js `DECK_FITTINGS`,
 /// [model, kind]).
 pub fn fitting_name(m: u32, fittings: &[(u32, &str)]) -> String {
     let kind = fittings.iter().find(|(x, _)| *x == m).map(|(_, k)| *k);

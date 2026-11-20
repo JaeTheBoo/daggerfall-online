@@ -199,7 +199,7 @@ mod tests {
 
 // Part b helpers
 
-/// mulberry32, the seeded draw the JS keeps in several homes (`bloodArt.js` `mulberry32`): numbers in [0, 1).
+/// mulberry32, the seeded draw the JS keeps in several homes (`src/combat/blood/bloodArt.js` `mulberry32`): numbers in [0, 1).
 pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {
@@ -221,7 +221,7 @@ pub fn t(en: &str, args: &[(&str, Arg)]) -> String {
     dfo_society::guild_words::format_message(en, args)
 }
 
-/// The mulberry32 draw `seededRng(seed)` makes (systems/wind/wind.js): one call, one draw in [0, 1).
+/// The mulberry32 draw `seededRng(seed)` makes (src/systems/wind/wind.js): one call, one draw in [0, 1).
 pub struct SeededRng(u32);
 
 impl SeededRng {
@@ -240,7 +240,7 @@ impl SeededRng {
     }
 }
 
-/// `blockHash.js` `hash32`: FNV-1a over 32-bit words, each step mixed.
+/// `src/world/blockHash.js` `hash32`: FNV-1a over 32-bit words, each step mixed.
 pub fn hash32(ns: &[u32]) -> u32 {
     let mut h: u32 = 0x811c_9dc5;
     for &n in ns {

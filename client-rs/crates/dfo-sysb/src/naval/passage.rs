@@ -1,7 +1,7 @@
 //! A booked passage (src/systems/naval/passage.js): the ports her master sails for, the fare, the way, the charter's
 //! record and the passage's words.
 //!
-//! The client decides (passage.js `passageFare`): the page takes the fare from its purse. The server would need the
+//! The client decides (src/systems/naval/passage.js `passageFare`): the page takes the fare from its purse. The server would need the
 //! ship's port and the destination to price and take it.
 
 use dfo_arena::arena::js::locale_cmp;
@@ -22,7 +22,7 @@ pub const PASSAGE_RESUME_S: f64 = 20.0;
 pub const PASSAGE_FIRST_S: f64 = 2.0;
 pub const PASSAGE_RESUMES: f64 = 3.0;
 pub const PASSAGE_SLOW: f64 = 3.0;
-/// The eight winds, north first, clockwise (compassWords.js `COMPASS_WORDS`).
+/// The eight winds, north first, clockwise (src/systems/compassWords.js `COMPASS_WORDS`).
 pub const COMPASS_WORDS: [&str; 8] =
     ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 
@@ -38,7 +38,7 @@ pub fn passage_fare(from: (f64, f64), to: (f64, f64)) -> f64 {
     calculate_trip_cost(0.0, passage_pixels(from, to).max(1.0), &o).total_cost
 }
 
-/// A way in the scene's frame, in the eight winds (compassWords.js `sceneCompassWord`).
+/// A way in the scene's frame, in the eight winds (src/systems/compassWords.js `sceneCompassWord`).
 pub fn scene_compass_word(dx: f64, dz: f64) -> &'static str {
     let r = round((atan2(dx, dz) * 180.0) / std::f64::consts::PI / 45.0);
     COMPASS_WORDS[(((r % 8.0) + 8.0) % 8.0) as usize]

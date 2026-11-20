@@ -1,4 +1,4 @@
-//! immersiveTravel.js against the JS: conformance/fixtures/rulesf/s_immersive_travel.json.
+//! src/systems/immersiveTravel.js against the JS: conformance/fixtures/rulesf/s_immersive_travel.json.
 
 mod common;
 

@@ -10,17 +10,17 @@ use super::{QUICKSAVE_KEY, SAVE_VERSION};
 use crate::js::{is_integer, to_number, truthy};
 use serde_json::{json, Map, Value};
 
-/// `characterId.js SAVE_DATA_PREFIX`.
+/// `src/systems/characterId.js SAVE_DATA_PREFIX`.
 pub const SAVE_DATA_PREFIX: &str = "dagger.save.";
-/// `characterId.js SAVE_INFO_PREFIX`.
+/// `src/systems/characterId.js SAVE_INFO_PREFIX`.
 pub const SAVE_INFO_PREFIX: &str = "dagger.saveinfo.";
-/// `characterId.js SAVE_SHOT_PREFIX`.
+/// `src/systems/characterId.js SAVE_SHOT_PREFIX`.
 pub const SAVE_SHOT_PREFIX: &str = "dagger.saveshot.";
-/// `saveSlots.js QUICK_SAVE_NAME`.
+/// `src/systems/save/saveSlots.js QUICK_SAVE_NAME`.
 pub const QUICK_SAVE_NAME: &str = "QuickSave";
-/// `saveSlots.js SCREENSHOT_W`.
+/// `src/systems/save/saveSlots.js SCREENSHOT_W`.
 pub const SCREENSHOT_W: u32 = 320;
-/// `saveSlots.js SCREENSHOT_H`.
+/// `src/systems/save/saveSlots.js SCREENSHOT_H`.
 pub const SCREENSHOT_H: u32 = 200;
 
 /// The player's key-value storage (`appStorage()`: localStorage's surface). `set_item` answers false when the write
@@ -89,7 +89,7 @@ fn key_index(k: &str, prefix: &str) -> Option<u64> {
     (is_integer(n) && n >= 0.0).then_some(n as u64)
 }
 
-/// `saveSlots.js enumerateSaves`: every slot's card by key (in the storage's order) and each character's keys.
+/// `src/systems/save/saveSlots.js enumerateSaves`: every slot's card by key (in the storage's order) and each character's keys.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Enumerated {
     /// The JS record's `info`.
@@ -98,7 +98,7 @@ pub struct Enumerated {
     pub character_saves: Vec<(String, Vec<u64>)>,
 }
 
-/// `saveSlots.js enumerateSaves`: runs the legacy migration first, then reads every card that parses.
+/// `src/systems/save/saveSlots.js enumerateSaves`: runs the legacy migration first, then reads every card that parses.
 pub fn enumerate_saves(storage: &mut dyn Storage, build_tag: &str) -> Enumerated {
     let mut out = Enumerated::default();
     migrate_legacy_quicksave(storage, build_tag);
@@ -122,7 +122,7 @@ pub fn enumerate_saves(storage: &mut dyn Storage, build_tag: &str) -> Enumerated
     out
 }
 
-/// `saveSlots.js migrateLegacyQuicksave`: the retired `dagger.quicksave` becomes a "QuickSave" slot, written and
+/// `src/systems/save/saveSlots.js migrateLegacyQuicksave`: the retired `dagger.quicksave` becomes a "QuickSave" slot, written and
 /// verified before the old key goes. Answers whether it moved.
 pub fn migrate_legacy_quicksave(storage: &mut dyn Storage, build_tag: &str) -> bool {
     let Some(raw) = storage.get_item(QUICKSAVE_KEY).filter(|r| !r.is_empty()) else { return false };
@@ -152,7 +152,7 @@ pub fn migrate_legacy_quicksave(storage: &mut dyn Storage, build_tag: &str) -> b
     true
 }
 
-/// `saveSlots.js firstFreeKey`: the first integer from 0 no data or info key holds.
+/// `src/systems/save/saveSlots.js firstFreeKey`: the first integer from 0 no data or info key holds.
 pub fn first_free_key(storage: &dyn Storage) -> u64 {
     let mut taken = std::collections::HashSet::new();
     for k in storage.keys() {
@@ -165,22 +165,22 @@ pub fn first_free_key(storage: &dyn Storage) -> u64 {
     (0..).find(|k| !taken.contains(k)).unwrap_or(0)
 }
 
-/// `saveSlots.js saveInfoOf`: the card, or none.
+/// `src/systems/save/saveSlots.js saveInfoOf`: the card, or none.
 pub fn save_info_of(key: u64, storage: &dyn Storage) -> Option<Value> {
     parse_info(storage.get_item(&format!("{SAVE_INFO_PREFIX}{key}")))
 }
 
-/// `saveSlots.js saveKeysOfCharacter`.
+/// `src/systems/save/saveSlots.js saveKeysOfCharacter`.
 pub fn save_keys_of_character(name: &str, storage: &mut dyn Storage, build_tag: &str) -> Vec<u64> {
     enumerate_saves(storage, build_tag).character_saves.into_iter().find(|(n, _)| n == name).map_or(vec![], |e| e.1)
 }
 
-/// `saveSlots.js characterNames`.
+/// `src/systems/save/saveSlots.js characterNames`.
 pub fn character_names(storage: &mut dyn Storage, build_tag: &str) -> Vec<String> {
     enumerate_saves(storage, build_tag).character_saves.into_iter().map(|e| e.0).collect()
 }
 
-/// `saveSlots.js findSave`: by (characterId, saveName) when an id is given, else (characterName, saveName); -1 absent.
+/// `src/systems/save/saveSlots.js findSave`: by (characterId, saveName) when an id is given, else (characterName, saveName); -1 absent.
 pub fn find_save(
     character_name: &Value,
     save_name: &Value,
@@ -223,7 +223,7 @@ fn real_time(info: &Value) -> f64 {
     }
 }
 
-/// `saveSlots.js findMostRecentSave`: the largest realTime, -1 with no saves.
+/// `src/systems/save/saveSlots.js findMostRecentSave`: the largest realTime, -1 with no saves.
 pub fn find_most_recent_save(storage: &mut dyn Storage, build_tag: &str) -> i64 {
     let mut best = -1.0;
     let mut key = -1;
@@ -237,7 +237,7 @@ pub fn find_most_recent_save(storage: &mut dyn Storage, build_tag: &str) -> i64 
     key
 }
 
-/// `saveSlots.js saveSlot`'s answer.
+/// `src/systems/save/saveSlots.js saveSlot`'s answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Saved {
     /// The JS record's `ok`.
@@ -246,7 +246,7 @@ pub struct Saved {
     pub key: i64,
 }
 
-/// `saveSlots.js saveSlot`: overwrite the character's save of that name, else the first free key; the card is written
+/// `src/systems/save/saveSlots.js saveSlot`: overwrite the character's save of that name, else the first free key; the card is written
 /// last. A refused write rolls every key back (shrinking ones first) and answers `ok: false`.
 pub fn save_slot(
     storage: &mut dyn Storage,
@@ -313,12 +313,12 @@ pub fn save_slot(
     Saved { ok: false, key }
 }
 
-/// `saveSlots.js loadSlot`: a slot's envelope, or none.
+/// `src/systems/save/saveSlots.js loadSlot`: a slot's envelope, or none.
 pub fn load_slot(key: u64, storage: &dyn Storage) -> Option<Value> {
     parse(storage.get_item(&format!("{SAVE_DATA_PREFIX}{key}"))).filter(|v| !v.is_null())
 }
 
-/// `saveSlots.js restorableSlot`: the envelope when this build can restore it (`v === SAVE_VERSION`).
+/// `src/systems/save/saveSlots.js restorableSlot`: the envelope when this build can restore it (`v === SAVE_VERSION`).
 pub fn restorable_slot(key: u64, storage: &dyn Storage) -> Option<Value> {
     load_slot(key, storage)
         .filter(|s| truthy(Some(s)) && s.get("v").and_then(Value::as_f64) == Some(SAVE_VERSION as f64))
@@ -350,7 +350,7 @@ fn slots_by_recency(storage: &mut dyn Storage, build_tag: &str) -> Vec<(u64, Val
     all
 }
 
-/// `saveSlots.js restorableSaves`: every slot this build can restore, most recent first.
+/// `src/systems/save/saveSlots.js restorableSaves`: every slot this build can restore, most recent first.
 pub fn restorable_saves(storage: &mut dyn Storage, build_tag: &str) -> Vec<Restorable> {
     slots_by_recency(storage, build_tag)
         .into_iter()
@@ -358,7 +358,7 @@ pub fn restorable_saves(storage: &mut dyn Storage, build_tag: &str) -> Vec<Resto
         .collect()
 }
 
-/// `saveSlots.js firstRestorable`: the most recent restorable slot `accept` takes.
+/// `src/systems/save/saveSlots.js firstRestorable`: the most recent restorable slot `accept` takes.
 pub fn first_restorable(
     storage: &mut dyn Storage,
     build_tag: &str,
@@ -375,17 +375,17 @@ pub fn first_restorable(
     None
 }
 
-/// `saveSlots.js mostRecentRestorable`: `(key, snap)`.
+/// `src/systems/save/saveSlots.js mostRecentRestorable`: `(key, snap)`.
 pub fn most_recent_restorable(storage: &mut dyn Storage, build_tag: &str) -> Option<(u64, Value)> {
     first_restorable(storage, build_tag, &|_| true).map(|r| (r.key, r.snap))
 }
 
-/// `saveSlots.js screenshotOf`.
+/// `src/systems/save/saveSlots.js screenshotOf`.
 pub fn screenshot_of(key: u64, storage: &dyn Storage) -> Option<String> {
     storage.get_item(&format!("{SAVE_SHOT_PREFIX}{key}"))
 }
 
-/// `saveSlots.js deleteSave`: the three keys of a real slot.
+/// `src/systems/save/saveSlots.js deleteSave`: the three keys of a real slot.
 pub fn delete_save(key: u64, storage: &mut dyn Storage) -> bool {
     if save_info_of(key, storage).is_none() {
         return false;
@@ -396,7 +396,7 @@ pub fn delete_save(key: u64, storage: &mut dyn Storage) -> bool {
     true
 }
 
-/// `saveSlots.js renameSave`: writes the card only when the name changed.
+/// `src/systems/save/saveSlots.js renameSave`: writes the card only when the name changed.
 pub fn rename_save(key: u64, new_name: &Value, storage: &mut dyn Storage) -> bool {
     let Some(mut info) = save_info_of(key, storage) else { return false };
     if strict(Some(new_name), info.get("saveName")) {
@@ -411,12 +411,12 @@ pub fn rename_save(key: u64, new_name: &Value, storage: &mut dyn Storage) -> boo
     storage.set_item(&format!("{SAVE_INFO_PREFIX}{key}"), &crate::js::stringify(&info))
 }
 
-/// `saveSlots.js hasQuickSave`.
+/// `src/systems/save/saveSlots.js hasQuickSave`.
 pub fn has_quick_save(name: &Value, storage: &mut dyn Storage, character_id: Option<&str>, build_tag: &str) -> bool {
     find_save(name, &json!(QUICK_SAVE_NAME), storage, character_id, build_tag) != -1
 }
 
-/// `saveSlots.js quickLoadSlot`: the character's own QuickSave's envelope.
+/// `src/systems/save/saveSlots.js quickLoadSlot`: the character's own QuickSave's envelope.
 pub fn quick_load_slot(
     name: &Value,
     storage: &mut dyn Storage,
@@ -427,7 +427,7 @@ pub fn quick_load_slot(
     (key >= 0).then(|| load_slot(key as u64, storage)).flatten()
 }
 
-/// `saveSlots.js exitAutosaveNames`: the QuickSave and every slot this character already has (by its id when it has
+/// `src/systems/save/saveSlots.js exitAutosaveNames`: the QuickSave and every slot this character already has (by its id when it has
 /// one), or none while the player is dead or the death screen is up.
 pub fn exit_autosave_names(entity: &Value, death_up: bool, storage: &mut dyn Storage, build_tag: &str) -> Vec<Value> {
     let health = entity.get("health").map_or(f64::NAN, |h| to_number(Some(h)));

@@ -1,6 +1,6 @@
 //! Deep Waters' seafloor over one streamed pixel, ported from src/world/deepWater: the depth under the sea at a point
-//! (deepBathymetry.js), the heightmap and tilemap tests the carve reads (deepWaterClassification.js), and the hole
-//! mask, the 65 x 65 floor mesh with its edge skirts, and the floor's height at a point (deepWaterFloor.js).
+//! (src/world/deepWater/deepBathymetry.js), the heightmap and tilemap tests the carve reads (src/world/deepWater/deepWaterClassification.js), and the hole
+//! mask, the 65 x 65 floor mesh with its edge skirts, and the floor's height at a point (src/world/deepWater/deepWaterFloor.js).
 //!
 //! Everything is pixel-local: x east, z north, metres from the pixel's south-west corner. The distance field, the
 //! climate blend and the bake's masks come in through [`FloorTile`] (DeepWaterTileData and the DeepWatersBake); they
@@ -40,7 +40,7 @@ fn smooth_step(from: f64, to: f64, t: f64) -> f64 {
     let t = -2.0 * t * t * t + 3.0 * t * t;
     to * t + from * (1.0 - t)
 }
-/// mathf.js roundToInt (Mathf.RoundToInt): a half to even.
+/// src/systems/mathf.js roundToInt (Mathf.RoundToInt): a half to even.
 pub(crate) fn round_to_int(v: f64) -> f64 {
     let f = v.floor();
     if v - f != 0.5 {
@@ -52,7 +52,7 @@ pub(crate) fn round_to_int(v: f64) -> f64 {
     }
 }
 
-// ── deepBathymetry.js ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── src/world/deepWater/deepBathymetry.js ─────────────────────────────────────────────────────────────────────────────────────────────
 
 pub const SHELF_MIN_DEPTH: f64 = 2.7;
 pub const SHELF_BREAK_DISTANCE: f64 = 360.0;
@@ -231,7 +231,7 @@ pub fn sample_depth_meters(x: f64, z: f64, base_depth: f64, distance: f64, water
     clamp(num17.max(num2 + num18), num2, num)
 }
 
-// ── deepWaterClassification.js ────────────────────────────────────────────────────────────────────────────────────
+// ── src/world/deepWater/deepWaterClassification.js ────────────────────────────────────────────────────────────────────────────────────
 
 /// TryGetWaterThreshold: OceanElevation / MaxTerrainHeight + 1e-5, float.
 pub fn dw_water_threshold() -> f64 {
@@ -313,7 +313,7 @@ pub fn is_local_point_pure_water_tile(m: &MapData, frac_x: f64, frac_z: f64) -> 
     m.tile(num2, num) & 0x3f == 0
 }
 
-// ── deepWaterFloor.js ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── src/world/deepWater/deepWaterFloor.js ─────────────────────────────────────────────────────────────────────────────────────────────
 
 pub const TILE_WORLD_SIZE: f64 = 819.2;
 pub const VERTEX_GRID_SIZE: usize = 65;
@@ -328,7 +328,7 @@ const BOUNDARY_SKIRT_MIN_WIDTH: f64 = 2.0;
 const BOUNDARY_SKIRT_MAX_WIDTH: f64 = 8.0;
 const FLOOR_SURFACE_CLEARANCE: f64 = 0.05;
 
-/// DW_TERRAIN_HEIGHT (terrainData.size.y) and DW_OCEAN_LOCAL_Y (the sea's local height), deepWatersPixel.js.
+/// DW_TERRAIN_HEIGHT (terrainData.size.y) and DW_OCEAN_LOCAL_Y (the sea's local height), src/world/deepWater/deepWatersPixel.js.
 pub const DW_TERRAIN_HEIGHT: f64 = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
 pub fn dw_ocean_local_y() -> f64 {
     f32r(ocean_threshold() * DW_TERRAIN_HEIGHT)

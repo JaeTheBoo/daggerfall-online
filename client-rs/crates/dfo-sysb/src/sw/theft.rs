@@ -2,9 +2,9 @@
 //! (src/systems/theft.js, DaggerfallInventoryWindow / DaggerfallTradeWindow), and the stolen mark a piece carries
 //! (src/systems/stolenGoods.js). Pieces are named by the host's id for each record (the JS compares references).
 //!
-//! CLIENT-DECIDES: `privatePropertyTheft` (theft.js:47) and `shopliftAttempt` (theft.js:91) roll detection on the
-//! page where the server does not judge the theft (stockTheft.js theftServed false). The server needs the basket,
-//! the Pickpocket skill and the shop's quality to roll it itself, as net/realm/theftLaw.js does for stocked rooms.
+//! CLIENT-DECIDES: `privatePropertyTheft` (src/systems/theft.js:47) and `shopliftAttempt` (src/systems/theft.js:91) roll detection on the
+//! page where the server does not judge the theft (src/systems/stockTheft.js theftServed false). The server needs the basket,
+//! the Pickpocket skill and the shop's quality to roll it itself, as src/net/realm/theftLaw.js does for stocked rooms.
 
 use std::collections::HashSet;
 
@@ -19,7 +19,7 @@ pub fn theft_basket(before: &[u64], after: &[u64]) -> Vec<u64> {
 }
 
 /// `shopliftingLoad(basket)`: `trunc(total weight) + count`. `total_weight` is the basket's
-/// inventory.js totalWeight (dfo-items `total_weight`).
+/// src/systems/inventory.js totalWeight (dfo-items `total_weight`).
 pub fn shoplifting_load(total_weight: f64, count: usize) -> f64 {
     total_weight.trunc() + count as f64
 }

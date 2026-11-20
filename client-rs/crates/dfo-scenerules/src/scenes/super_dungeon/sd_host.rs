@@ -1,4 +1,4 @@
-//! The Hollow host's rules (`superDungeon/sdHost.js`): the hub's records heard and the lines they owe, said once the
+//! The Hollow host's rules (`src/scenes/superDungeon/sdHost.js`): the hub's records heard and the lines they owe, said once the
 //! Hollow's place is known; the fade's readout; the cast-out latch; the find's send at the door; the last hour's line.
 //! Finding the Hollow's site over the map files (hollowOf) is the host's: it answers a [`HollowRead`].
 

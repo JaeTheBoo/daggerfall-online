@@ -12,7 +12,7 @@ pub const EG_LINE_FLOATS: usize = 10;
 /// The streamers' room (segments) a frame.
 pub const EG_STREAMERS_MAX: usize = 64;
 
-/// world/eliteGates/egLook.js EG_LINE_KIND.
+/// src/world/eliteGates/egLook.js EG_LINE_KIND.
 pub mod kind {
     pub const EDGE: f32 = 0.0;
     pub const TRACK: f32 = 1.0;

@@ -30,7 +30,7 @@ impl ReforgePage {
     pub fn name(self) -> &'static str {
         ["Reforge", "Imbue", "Salvage", "Imprint", "Codex", "Scry", "Sockets", "Lift Curse"][self as usize]
     }
-    /// `REFORGE_PAGE_ICONS`: each page's picture (`menuGlyphs.js`).
+    /// `REFORGE_PAGE_ICONS`: each page's picture (`src/ui/menu/menuGlyphs.js`).
     pub fn icon(self) -> &'static str {
         ["anvil", "flask", "chisel", "rune", "books", "eye", "gem", "light"][self as usize]
     }

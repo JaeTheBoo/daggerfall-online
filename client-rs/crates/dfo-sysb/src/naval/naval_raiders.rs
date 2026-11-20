@@ -13,7 +13,7 @@ pub const RAIDER_LEAD_S: f64 = 45.0;
 pub const RAIDER_SHIPS_MAX: usize = 1;
 const CLASS_SALT: u32 = 0x5ea1_c1a5;
 
-/// The pirate classes in SHIP_CLASSES' order, not flagships (navalShips.js): id, `minLevel`, `weight`. The legends'
+/// The pirate classes in SHIP_CLASSES' order, not flagships (src/systems/naval/navalShips.js): id, `minLevel`, `weight`. The legends'
 /// level (999) is past any captain's.
 pub const PIRATE_RAIDERS: [(&str, f64, f64); 9] = [
     ("pirateSloop", 1.0, 5.0),
@@ -60,7 +60,7 @@ pub struct Stood {
     pub boarding: bool,
 }
 
-/// `chaseYields(mine, theirs)` (travelBands.js): a chase two players share is kept by the lower id, as strings.
+/// `chaseYields(mine, theirs)` (src/systems/travel/travelBands.js): a chase two players share is kept by the lower id, as strings.
 pub fn chase_yields(mine: &str, theirs: &str) -> bool {
     crate::js::units(theirs) < crate::js::units(mine)
 }

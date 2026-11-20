@@ -5,7 +5,7 @@
 
 use super::static_npc::{context, exterior_npc_flags};
 
-/// meshReader.js `GLOBAL_SCALE`: classic units to metres.
+/// src/world/meshReader.js `GLOBAL_SCALE`: classic units to metres.
 pub const GLOBAL_SCALE: f64 = 0.025;
 pub const HOUSE_FOR_SALE: i64 = 1;
 pub const GUILD_HALL: i64 = 11;

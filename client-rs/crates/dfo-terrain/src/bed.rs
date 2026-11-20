@@ -1,5 +1,5 @@
 //! The water a map pixel draws: src/world/water/waterBed.js (the bed carved under the water, the sheet's depths, the
-//! halo that makes a near grid's seams agree) and render/waterSurface.js (the sheet's own quads, the frame's
+//! halo that makes a near grid's seams agree) and src/render/waterSurface.js (the sheet's own quads, the frame's
 //! uniforms). The ground the eye sees is lowered into a bowl under the water; the sheet keeps the grid as it stood and
 //! carries the depth under each vertex. Only the drawn ground moves: the game's heights never do.
 
@@ -19,7 +19,7 @@ pub const BED_DEPTH: f64 = 4.0;
 pub const BED_RAMP: f64 = 19.2;
 /// A tile's side, world units.
 pub const TILE_UNITS: f64 = 6.4;
-/// waterCorners.js NO_BED_DEPTH: the depth the tint reads for water on ground never carved.
+/// src/world/water/waterCorners.js NO_BED_DEPTH: the depth the tint reads for water on ground never carved.
 pub const NO_BED_DEPTH: f32 = 1.2;
 /// The sheet's depth over ground never carved (negative: no swell, no bed under it).
 pub const SHEET_NO_BED: f32 = -NO_BED_DEPTH;
@@ -27,7 +27,7 @@ pub const SHEET_NO_BED: f32 = -NO_BED_DEPTH;
 pub const SHELF_CHAMFER: f32 = 4.0;
 /// How far past a near pixel's edge the bed looks, in tiles: its ramp and the tile a vertex's vote reaches into.
 pub const BED_HALO_TILES: usize = (BED_RAMP / TILE_UNITS).ceil() as usize + 1;
-/// wind.js: a wind row's length at a calm, and its span to a gale.
+/// src/systems/wind/wind.js: a wind row's length at a calm, and its span to a gale.
 pub const WIND_ROW_CALM: f64 = 0.0046;
 pub const WIND_ROW_SPAN: f64 = 0.0262;
 
@@ -396,7 +396,7 @@ pub fn water_bed_of(grid: &Grid, bytes: &[u8], stride: usize, halo: Option<&BedH
     Some(WaterBed { sheet_depths: sheet_depths_of(&f.depths, gx, gz), depths: f.carve, ground, gx, gz })
 }
 
-/// The bed as the world builds it (terrainGen.js restrideGrid): with the halo at stride 1 when water nears an edge.
+/// The bed as the world builds it (src/world/terrain/terrainGen.js restrideGrid): with the halo at stride 1 when water nears an edge.
 pub fn pixel_bed(
     ground: &impl HeightSource,
     px: i32,

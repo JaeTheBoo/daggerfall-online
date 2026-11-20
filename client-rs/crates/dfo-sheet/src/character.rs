@@ -204,7 +204,7 @@ pub struct ActiveEffect {
     /// The effect has run out but is still listed.
     #[serde(deserialize_with = "jsval::truthy")]
     pub ended: bool,
-    /// A marker of an effect a game server holds on the body (servedSpell.js): the room's, not the sheet's.
+    /// A marker of an effect a game server holds on the body (src/systems/servedSpell.js): the room's, not the sheet's.
     #[serde(deserialize_with = "jsval::truthy")]
     pub served: bool,
     /// The JS throws reading this entry: a null entry, or the stand-in for a list it cannot iterate.
@@ -252,7 +252,7 @@ impl ActiveEffect {
     }
 }
 
-/// `entity._mentor`: the profile mentoring lays over a character (mentorMode.js mentorProfile).
+/// `entity._mentor`: the profile mentoring lays over a character (src/systems/mentorMode.js mentorProfile).
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Mentor {
@@ -274,7 +274,7 @@ pub struct Mentor {
     pub damage_taken_mult: JsNum,
 }
 
-/// `entity._mods`: the sum of the modifier channels (systems/entityMods.js computeEntityMods).
+/// `entity._mods`: the sum of the modifier channels (src/systems/entityMods.js computeEntityMods).
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct EntityMods {
@@ -290,7 +290,7 @@ pub struct EntityMods {
     pub magicka: JsNum,
 }
 
-/// `entity._enchantMods`: the worn enchantments' fold (enchantments.js).
+/// `entity._enchantMods`: the worn enchantments' fold (src/systems/enchantments.js).
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct EnchantMods {
@@ -303,7 +303,7 @@ pub struct EnchantMods {
     pub weight_allowance_mult: JsNum,
 }
 
-/// The online layer a page lays on its character (systems/renownLayer.js): Renown's level and the Firmament's
+/// The online layer a page lays on its character (src/systems/renownLayer.js): Renown's level and the Firmament's
 /// extra health, magicka and Endurance. The JS keeps it beside the entity in a WeakMap; here it rides the
 /// character, never saved.
 #[derive(Clone, Debug, Default, PartialEq)]

@@ -1,5 +1,5 @@
 //! The on-screen controls' held actions, ported from `src/ui/touch/touchHeld.js` (the set the touch buttons hold and
-//! the input router reads), and the Elite Breach's flick from `src/ui/touch/touch.js`. The rest of touch.js binds DOM
+//! the input router reads), and the Elite Breach's flick from `src/ui/touch/touch.js`. The rest of src/ui/touch/touch.js binds DOM
 //! touch events to the canvas: a native touch layer is the app's to build.
 
 use std::collections::BTreeSet;

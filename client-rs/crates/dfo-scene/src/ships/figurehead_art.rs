@@ -1,6 +1,6 @@
 //! The carvings' pictures: `src/world/ships/figureheadArt.js`. Beaten gilt, carved wood under each ship paint, the
 //! bracket's oak, an eye's pitch and a tooth's ivory, made with the yards' painting tools under FIGUREHEAD_ARCHIVE.
-//! The paints are the rules' (systems/naval/shipLivery.js SHIP_PAINTS) and come in as data: `paints[i - 1]` is
+//! The paints are the rules' (src/systems/naval/shipLivery.js SHIP_PAINTS) and come in as data: `paints[i - 1]` is
 //! paint i's colour, and PAINT_MAX is `paints.len()`.
 
 use crate::makers::js::round;

@@ -1,4 +1,4 @@
-//! The dread (dfo_scene::dread) against dreadSky.js (conformance/assets/dread.mjs): its grade, its GLSL, its fade,
+//! The dread (dfo_scene::dread) against src/world/dreadSky.js (conformance/assets/dread.mjs): its grade, its GLSL, its fade,
 //! its strike schedule and a storm ticked over a minute. Skips without the fixture.
 
 mod sdcommon;

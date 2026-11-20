@@ -8,21 +8,21 @@ use serde_json::{json, Map, Value};
 use crate::js::{is_safe_integer, jsmath::max, jsmath::min, round};
 
 const DAY_MS: f64 = 86_400_000.0;
-/// aurumLaw.js `AURUM_MAX`: the most a balance may read.
+/// src/net/aurumLaw.js `AURUM_MAX`: the most a balance may read.
 pub const AURUM_MAX: f64 = 10_000_000.0;
-/// aurumLaw.js `AURUM_DEEDS`: a witnessed deed's Aurum, the first of its kind in a UTC week.
+/// src/net/aurumLaw.js `AURUM_DEEDS`: a witnessed deed's Aurum, the first of its kind in a UTC week.
 pub const AURUM_DEEDS: [(&str, f64); 5] =
     [("gate", 30.0), ("eg", 30.0), ("serpent", 25.0), ("star", 20.0), ("raid", 15.0)];
-/// aurumLaw.js `AURUM_PACKS` (shopLaw.js's `aurum` wares): id, Aurum, cents.
+/// src/net/aurumLaw.js `AURUM_PACKS` (src/net/shopLaw.js's `aurum` wares): id, Aurum, cents.
 pub const AURUM_PACKS: [(&str, f64, f64); 4] = [
     ("aurum:500", 500.0, 499.0),
     ("aurum:1100", 1100.0, 999.0),
     ("aurum:2400", 2400.0, 1999.0),
     ("aurum:3900", 3900.0, 2999.0),
 ];
-/// aurumLaw.js `AURUM_DEAL`: the share of its price a ware costs on its deal day.
+/// src/net/aurumLaw.js `AURUM_DEAL`: the share of its price a ware costs on its deal day.
 pub const AURUM_DEAL: f64 = 0.75;
-/// aurumLaw.js `AURUM_DAILY`: the daily deals' wares - id, deal price (shopLaw.js price x AURUM_DEAL), slot.
+/// src/net/aurumLaw.js `AURUM_DAILY`: the daily deals' wares - id, deal price (src/net/shopLaw.js price x AURUM_DEAL), slot.
 pub const AURUM_DAILY: [(&str, f64, &str); 20] = [
     ("kill:ashen", 375.0, "effect"),
     ("kill:voidrend", 750.0, "effect"),
@@ -45,12 +45,12 @@ pub const AURUM_DAILY: [(&str, f64, &str); 20] = [
     ("icon:sanguinerose", 150.0, "icon"),
     ("icon:whitegold", 150.0, "icon"),
 ];
-/// aurumLaw.js `AURUM_DAILY_SLOTS`: how many of each slot a day shows, in the window's order.
+/// src/net/aurumLaw.js `AURUM_DAILY_SLOTS`: how many of each slot a day shows, in the window's order.
 pub const AURUM_DAILY_SLOTS: [(&str, usize); 3] = [("effect", 2), ("name", 1), ("icon", 2)];
-/// aurumLaw.js `AURUM_DAILY_FROM`: the first day the rotation counts from (1 October 2026, UTC).
+/// src/net/aurumLaw.js `AURUM_DAILY_FROM`: the first day the rotation counts from (1 October 2026, UTC).
 pub const AURUM_DAILY_FROM: f64 = 20727.0;
 
-/// aurumLaw.js `aurumSwitchOf`: "on", "dev", else "off".
+/// src/net/aurumLaw.js `aurumSwitchOf`: "on", "dev", else "off".
 pub fn aurum_switch_of(v: Option<&Value>) -> &'static str {
     match v.and_then(Value::as_str) {
         Some("on") => "on",
@@ -59,17 +59,17 @@ pub fn aurum_switch_of(v: Option<&Value>) -> &'static str {
     }
 }
 
-/// aurumLaw.js `aurumWeekOf`: a UTC week's number, Monday its first day.
+/// src/net/aurumLaw.js `aurumWeekOf`: a UTC week's number, Monday its first day.
 pub fn aurum_week_of(now_s: f64) -> f64 {
     (((now_s / 86_400.0).floor() + 3.0) / 7.0).floor()
 }
 
-/// aurumLaw.js `aurumWeekEndMs`: the next Monday at 00:00 UTC.
+/// src/net/aurumLaw.js `aurumWeekEndMs`: the next Monday at 00:00 UTC.
 pub fn aurum_week_end_ms(week: f64) -> f64 {
     (week * 7.0 + 4.0) * DAY_MS
 }
 
-/// aurumLaw.js `aurumBonusOf`: a pack's share past the smallest pack's rate, a whole percent; 0 for anything else.
+/// src/net/aurumLaw.js `aurumBonusOf`: a pack's share past the smallest pack's rate, a whole percent; 0 for anything else.
 pub fn aurum_bonus_of(id: Option<&Value>) -> f64 {
     let Some((_, aurum, cents)) = id.and_then(Value::as_str).and_then(|i| AURUM_PACKS.iter().find(|p| p.0 == i)) else {
         return 0.0;
@@ -78,28 +78,28 @@ pub fn aurum_bonus_of(id: Option<&Value>) -> f64 {
     max(0.0, round(((aurum / cents) / (ba / bc) - 1.0) * 100.0))
 }
 
-/// aurumLaw.js `aurumDealOf`: a price on its deal day, in whole Aurum.
+/// src/net/aurumLaw.js `aurumDealOf`: a price on its deal day, in whole Aurum.
 pub fn aurum_deal_of(price: f64) -> f64 {
     round(price * AURUM_DEAL)
 }
 
-/// aurumLaw.js `aurumDailyById`: a daily ware by its id.
+/// src/net/aurumLaw.js `aurumDailyById`: a daily ware by its id.
 pub fn aurum_daily_by_id(id: Option<&Value>) -> Option<&'static (&'static str, f64, &'static str)> {
     let i = id?.as_str()?;
     AURUM_DAILY.iter().find(|d| d.0 == i)
 }
 
-/// aurumLaw.js `aurumPriceOf`: a ware's deal price, or 0.
+/// src/net/aurumLaw.js `aurumPriceOf`: a ware's deal price, or 0.
 pub fn aurum_price_of(id: Option<&Value>) -> f64 {
     aurum_daily_by_id(id).map_or(0.0, |d| d.1)
 }
 
-/// aurumLaw.js `aurumDayEndMs`: the next midnight, UTC.
+/// src/net/aurumLaw.js `aurumDayEndMs`: the next midnight, UTC.
 pub fn aurum_day_end_ms(day: f64) -> f64 {
     (day + 1.0) * DAY_MS
 }
 
-/// aurumLaw.js `hashOf`: FNV-1a of `${day}:${id}`, in [0, 1).
+/// src/net/aurumLaw.js `hashOf`: FNV-1a of `${day}:${id}`, in [0, 1).
 fn hash_of(day: f64, id: &str) -> f64 {
     let mut h: u32 = 0x811c_9dc5;
     for c in format!("{}:{id}", crate::js::num_str(day)).encode_utf16() {
@@ -108,7 +108,7 @@ fn hash_of(day: f64, id: &str) -> f64 {
     f64::from(h) / 4_294_967_296.0
 }
 
-/// aurumLaw.js `aurumDailyOf`'s cache: the last day decided, and each ware's last day and run.
+/// src/net/aurumLaw.js `aurumDailyOf`'s cache: the last day decided, and each ware's last day and run.
 #[derive(Clone, Debug, Default)]
 pub struct AurumDailyCache {
     at: Option<f64>,
@@ -124,7 +124,7 @@ impl AurumDailyCache {
     }
 }
 
-/// aurumLaw.js `aurumDailyOf`: the day's wares, ids in slot order - in each slot the wares longest unseen, nudged by
+/// src/net/aurumLaw.js `aurumDailyOf`: the day's wares, ids in slot order - in each slot the wares longest unseen, nudged by
 /// the day's hash; a tie to the shorter run, then the hash, then the id; a slot short of wares hands its count on.
 /// `eligible(id, day)` is the service's word.
 pub fn aurum_daily_of(
@@ -185,7 +185,7 @@ pub fn aurum_daily_of(
     picks
 }
 
-/// aurumLaw.js `aurumCardOf`: the Aurum's card as the account read carries it, checked on the way in, or None.
+/// src/net/aurumLaw.js `aurumCardOf`: the Aurum's card as the account read carries it, checked on the way in, or None.
 pub fn aurum_card_of(c: Option<&Value>) -> Option<Value> {
     let c = c?.as_object()?;
     let open = c.get("open")?.as_bool()?;

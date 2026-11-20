@@ -1,5 +1,5 @@
 //! The professions in the world's face, ported from `src/ui/professions/profHud.js` with its places from
-//! `enhancedPlusStyle.js`'s PROF_CSS: the prompt above the hotbar ("[E] Pick Red Rose - Herbalism 34"), the toasts on
+//! `src/ui/enhanced/enhancedPlusStyle.js`'s PROF_CSS: the prompt above the hotbar ("[E] Pick Red Rose - Herbalism 34"), the toasts on
 //! the right (four at most, three seconds each), the chip under the compass and a rank's banner. The act on the
 //! crosshair is [`super::reticle`]. The toasts' queue is the JS's pure law; the rest draws what the host hands it.
 

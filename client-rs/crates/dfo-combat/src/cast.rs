@@ -15,7 +15,7 @@ pub const CAST_SPEED_SPAN: f64 = 200.0;
 pub const CAST_RATE_MIN: f64 = 0.5;
 /// The fastest a cast runs.
 pub const CAST_RATE_MAX: f64 = 2.0;
-/// statMods.js MAX_STAT_VALUE.
+/// src/systems/statMods.js MAX_STAT_VALUE.
 pub const MAX_STAT_VALUE: f64 = 100.0;
 
 /// speedCastRate: Speed's share of the rate alone.
@@ -75,7 +75,7 @@ pub fn cast_end_s(rate: f64) -> f64 {
     (FRAME_INDICES.len() as f64 * CAST_FRAME_PERIOD) / valid_cast_rate(rate)
 }
 
-/// The classic elements (fpsSpellCasting.js ELEMENT_TYPES).
+/// The classic elements (src/combat/fpsSpellCasting.js ELEMENT_TYPES).
 pub mod element_types {
     /// Fire.
     pub const FIRE: i64 = 0;

@@ -1,4 +1,4 @@
-//! `systems/comeSailAway/csaLoadWind.js`: a loaded wind of all zeros outdoors is stale (the save held no wind), so
+//! `src/systems/comeSailAway/csaLoadWind.js`: a loaded wind of all zeros outdoors is stale (the save held no wind), so
 //! the boat rolls a fresh one.
 
 /// Whether a loaded wind is stale (`windStaleOutdoors`): outdoors, three components, every one zero.

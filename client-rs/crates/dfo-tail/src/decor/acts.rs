@@ -11,9 +11,9 @@ use super::law::{decor_gold_move, decor_is_figure, decor_refund_num, decor_resca
 use super::val::{get, truthy};
 use crate::js::num;
 
-/// `saveOwners.js` DECOR_PAID_MOST: the most refund units one room's row holds.
+/// `src/net/realm/saveOwners.js` DECOR_PAID_MOST: the most refund units one room's row holds.
 pub const DECOR_PAID_MOST: f64 = 600.0 * 200.0;
-/// `saveOwners.js` DECOR_PAID_ROWS_MOST: the most rooms the save keeps refund units for.
+/// `src/net/realm/saveOwners.js` DECOR_PAID_ROWS_MOST: the most rooms the save keeps refund units for.
 pub const DECOR_PAID_ROWS_MOST: usize = 64;
 
 /// One row of a `decorPay`: the piece's price now, what it was, and the station it is made (if any).

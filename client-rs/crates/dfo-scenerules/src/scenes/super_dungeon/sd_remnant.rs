@@ -10,7 +10,7 @@ use dfo_events::super_dungeon::remnant::{
 
 use crate::js::jsmath;
 
-/// sdRemnant.js `SD_KNEEL_M`, `SD_REM_SINK_MS`, `SD_KNEEL_EASE_MS`, `SD_ECHO_SINK_MS`.
+/// src/scenes/superDungeon/sdRemnant.js `SD_KNEEL_M`, `SD_REM_SINK_MS`, `SD_KNEEL_EASE_MS`, `SD_ECHO_SINK_MS`.
 pub const SD_KNEEL_M: f64 = 1.6;
 pub const SD_REM_SINK_MS: f64 = 4000.0;
 pub const SD_KNEEL_EASE_MS: f64 = 400.0;
@@ -24,10 +24,10 @@ pub const SD_TELL_AFTER_PULSE_MS: f64 = 600.0;
 pub const SD_DIAL_LOOK: [&str; 5] = ["cold", "ember", "gold", "silver", "white"];
 pub const SD_DIAL_TURNS_HAND: f64 = 4.0;
 pub const SD_DIAL_TURNS_RESET: f64 = 3.0;
-/// sdRemnantRig.js `SD_GEAR_FLIGHT_MS` and `SD_GEAR_FLIGHT_SHARE`.
+/// src/scenes/superDungeon/sdRemnantRig.js `SD_GEAR_FLIGHT_MS` and `SD_GEAR_FLIGHT_SHARE`.
 pub const SD_GEAR_FLIGHT_MS: f64 = 900.0;
 pub const SD_GEAR_FLIGHT_SHARE: f64 = 0.45;
-/// sdLook.js `SD_TICK_EASE_S`; sdRemnantArt.js `SD_REMNANT_LAMP_RECORD`'s length.
+/// src/world/superDungeon/sdLook.js `SD_TICK_EASE_S`; src/world/superDungeon/sdRemnantArt.js `SD_REMNANT_LAMP_RECORD`'s length.
 pub const SD_TICK_EASE_S: f64 = 0.25;
 pub const SD_LAMP_RECORDS: usize = 9;
 const TAU: f64 = std::f64::consts::PI * 2.0;
@@ -67,13 +67,13 @@ fn body_code(who: i32) -> f64 {
     }
 }
 
-/// sdLook.js `sdTick`: the escapement's second, eased over its first quarter.
+/// src/world/superDungeon/sdLook.js `sdTick`: the escapement's second, eased over its first quarter.
 pub fn sd_tick(t: f64) -> f64 {
     let s = t.floor();
     let e = jsmath::min(1.0, (t - s) / SD_TICK_EASE_S);
     s + e * e * (3.0 - 2.0 * e)
 }
-/// sdLook.js `handToTwelve`: how far round a countdown's hand stands, 1 at the start and 0 at twelve.
+/// src/world/superDungeon/sdLook.js `handToTwelve`: how far round a countdown's hand stands, 1 at the start and 0 at twelve.
 pub fn hand_to_twelve(remaining: f64, total: f64) -> f64 {
     if total > 0.0 {
         jsmath::max(0.0, jsmath::min(1.0, remaining / total))
@@ -81,7 +81,7 @@ pub fn hand_to_twelve(remaining: f64, total: f64) -> f64 {
         0.0
     }
 }
-/// sdRemnantRig.js `gearFlightOf`: how long the Volley's gears fly for wind-up `w`.
+/// src/scenes/superDungeon/sdRemnantRig.js `gearFlightOf`: how long the Volley's gears fly for wind-up `w`.
 pub fn gear_flight_of(w: f64) -> f64 {
     jsmath::min(SD_GEAR_FLIGHT_MS, w * SD_GEAR_FLIGHT_SHARE)
 }
@@ -89,7 +89,7 @@ fn active_of(a: &SdAtk) -> f64 {
     blow_shape(a).map_or(f64::NAN, |b| b.active)
 }
 
-/// sdRemnant.js `sdTellsAt`: body `who`'s tells at `t` by SD_TELLS, each a heat (0 off, 1 mid, 2 hot).
+/// src/scenes/superDungeon/sdRemnant.js `sdTellsAt`: body `who`'s tells at `t` by SD_TELLS, each a heat (0 off, 1 mid, 2 hot).
 pub fn sd_tells_at(s: &SdFightState, who: i32, t: f64) -> [u8; 5] {
     let mut k = [-1.0f64; 5];
     if live(s) && s.fell.is_none() {
@@ -146,7 +146,7 @@ pub fn sd_tells_at(s: &SdFightState, who: i32, t: f64) -> [u8; 5] {
     })
 }
 
-/// sdRemnant.js `sdDialHandAt`: where body `who`'s back-dial hand stands at `t` (turn clockwise from XII as seen from
+/// src/scenes/superDungeon/sdRemnant.js `sdDialHandAt`: where body `who`'s back-dial hand stands at `t` (turn clockwise from XII as seen from
 /// behind) and its look (SD_DIAL_LOOK's index).
 pub fn sd_dial_hand_at(s: &SdFightState, who: i32, t: f64) -> [f64; 2] {
     let tk = match s.fell.as_ref() {
@@ -189,25 +189,25 @@ pub fn sd_dial_hand_at(s: &SdFightState, who: i32, t: f64) -> [f64; 2] {
     out
 }
 
-/// sdRemnant.js `sdRibLampsLit`: one lamp for each Heart standing while the Reset winds up.
+/// src/scenes/superDungeon/sdRemnant.js `sdRibLampsLit`: one lamp for each Heart standing while the Reset winds up.
 pub fn sd_rib_lamps_lit(s: &SdFightState, t: f64) -> usize {
     let cx = if live(s) && s.fell.is_none() { sd_hearts_of(s, t) } else { None };
     cx.map_or(0, |cx| cx.c.iter().filter(|c| c[2] > 0.0).count().min(SD_LAMP_RECORDS - 1))
 }
 
-/// sdRemnant.js `heartsOpenAt`: whether the Reset's Hearts take blows at `now`.
+/// src/scenes/superDungeon/sdRemnant.js `heartsOpenAt`: whether the Reset's Hearts take blows at `now`.
 pub fn hearts_open_at(s: &SdFightState, now: f64) -> bool {
     live(s)
         && s.fell.is_none()
         && sd_hearts_of(s, now).is_some()
         && s.rem.atk.as_ref().is_some_and(|a| now < a.at - SD_HEARTS_CLOSE_MS)
 }
-/// sdRemnant.js `remnantOpenAt`: whether the Remnant takes a blow at `now`.
+/// src/scenes/superDungeon/sdRemnant.js `remnantOpenAt`: whether the Remnant takes a blow at `now`.
 pub fn remnant_open_at(s: &SdFightState, now: f64) -> bool {
     live(s) && s.fell.is_none() && !sd_hour_over(Some(s), now) && now >= s.op && s.ph != 2.0 && now >= s.ou
 }
 
-/// sdRemnant.js `remnantPose`: where the Remnant stands at `now` and how.
+/// src/scenes/superDungeon/sdRemnant.js `remnantPose`: where the Remnant stands at `now` and how.
 pub fn remnant_pose(s: &SdFightState, now: f64) -> SdPose {
     let (rem_h, pi) = (SD_REM.1, std::f64::consts::PI);
     if s.fi > 0.0 && s.lost > 0.0 && s.fell.is_none() {
@@ -245,7 +245,7 @@ pub fn remnant_pose(s: &SdFightState, now: f64) -> SdPose {
     posed(x, z, b.yw, jsmath::max(rising, kneel), true)
 }
 
-/// sdRemnant.js `echoPose`: where Echo `e` stands at `now`, rising at its spot and sinking where it fell.
+/// src/scenes/superDungeon/sdRemnant.js `echoPose`: where Echo `e` stands at `now`, rising at its spot and sinking where it fell.
 pub fn echo_pose(s: &SdFightState, e: usize, now: f64) -> SdPose {
     let echo_h = SD_ECHO.1;
     let echo = || s.ec.as_ref().and_then(|ec| ec.get(e));

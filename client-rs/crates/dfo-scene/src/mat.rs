@@ -5,7 +5,7 @@ pub type Mat4 = [f32; 16];
 
 const DEG2RAD: f64 = std::f64::consts::PI / 180.0;
 
-/// Translation * Rotation (euler degrees, Unity's ZXY order: R = Ry * Rx * Rz) * Scale (mat4.js `trs`).
+/// Translation * Rotation (euler degrees, Unity's ZXY order: R = Ry * Rx * Rz) * Scale (src/world/mat4.js `trs`).
 #[allow(clippy::too_many_arguments)]
 pub fn trs(t: [f64; 3], rx_deg: f64, ry_deg: f64, rz_deg: f64, s: [f64; 3]) -> Mat4 {
     let (rx, ry, rz) = (rx_deg * DEG2RAD, ry_deg * DEG2RAD, rz_deg * DEG2RAD);
@@ -31,7 +31,7 @@ pub fn trs(t: [f64; 3], rx_deg: f64, ry_deg: f64, rz_deg: f64, s: [f64; 3]) -> M
     m.map(|v| v as f32)
 }
 
-/// `a * b` (mat4.js `multiply`): each sum in f64 in the JS's order, stored as f32.
+/// `a * b` (src/world/mat4.js `multiply`): each sum in f64 in the JS's order, stored as f32.
 pub fn multiply(a: &Mat4, b: &Mat4) -> Mat4 {
     let mut r = [0f32; 16];
     for col in 0..4 {

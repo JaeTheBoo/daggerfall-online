@@ -1,4 +1,4 @@
-//! `src/systems/createItem.js` (with its rows, createItemRows.js): the Create Item spell - the picker's rows, the
+//! `src/systems/createItem.js` (with its rows, src/systems/createItemRows.js): the Create Item spell - the picker's rows, the
 //! temporary piece it mints and its lifetime, and which conjured pieces have expired. CLIENT-DECIDES: offline the
 //! client mints the conjured piece into its own pack.
 //!
@@ -91,7 +91,7 @@ pub fn create_item_labels() -> Vec<&'static str> {
     CREATE_ITEM_ROWS.iter().map(|r| r.label).collect()
 }
 
-/// item/armorVariant.js randomizeArmorVariant: a variant of the armour template in the material, drawn on `rolls`.
+/// src/systems/item/armorVariant.js randomizeArmorVariant: a variant of the armour template in the material, drawn on `rolls`.
 fn randomize_armor_variant(gen: &Gen, t: i64, m: f64, rolls: &mut dyn FnMut() -> f64) -> f64 {
     let mut range = |lo: f64, hi: f64| lo + (rolls() * (hi - lo)).floor();
     let plate = m >= 0x0200 as f64;
@@ -167,7 +167,7 @@ pub fn grant_created_item(
 }
 
 /// `removeExpiredItems(entity, nowMinutes)`'s choice: the pack's indexes of the conjured pieces past their time. The
-/// caller unequips each (equip.js unequipSlot restores the armour table) and removes it.
+/// caller unequips each (src/systems/equip.js unequipSlot restores the armour table) and removes it.
 pub fn expired_items(items: &[Item], now_minutes: f64) -> Vec<usize> {
     items
         .iter()

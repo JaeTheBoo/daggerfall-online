@@ -1,5 +1,5 @@
-//! The mobile sprite pick, ported from src/characters/mobile (mobileUnit.js, mobilePerson.js) and the size and foot
-//! laws the scenes apply (world/rmbFlats.js scaledBillboardSize, characters/enemy/enemyAnchor.js spriteOriginY).
+//! The mobile sprite pick, ported from src/characters/mobile (src/characters/mobile/mobileUnit.js, src/characters/mobile/mobilePerson.js) and the size and foot
+//! laws the scenes apply (src/world/rmbFlats.js scaledBillboardSize, src/characters/enemy/enemyAnchor.js spriteOriginY).
 //!
 //! The server decides where a mobile stands and what it does; this crate turns that state into a frame: a texture key
 //! (archive, record, frame), a size, a mirror flag and the quad's base, which dfo-render's billboard pass draws.

@@ -1,10 +1,10 @@
 //! `src/world/urban/townFabricModel.js`: a town's fabric made, one model over its blocks in the location's metres (x
-//! east, z north, its ground y 0) from its plan (`townFabric.js` fabricPlan, handed in as [`FabricPlan`]): the main
+//! east, z north, its ground y 0) from its plan (`src/world/urban/townFabric.js` fabricPlan, handed in as [`FabricPlan`]): the main
 //! streets' setts between kerbs and the pavements' flags over them, a city's side streets in cobbles, the yards closed by
 //! Daggerfall's own fence (ARCH3D 41206, stretched along each run) or by a low wall of the style's with a coping and
 //! gate pillars, the dead ends' walls, and the woodpiles against the yard fences with Daggerfall's crate beside each.
 //! The port's own faces are mapped at vanilla's texel density; Daggerfall's pieces keep their pictures; one sub-mesh a
-//! picture. Also `townFabric.js` edgeRuns, the one piece of the plan's law the model reads.
+//! picture. Also `src/world/urban/townFabric.js` edgeRuns, the one piece of the plan's law the model reads.
 
 use super::js::hypot;
 use super::meshkit::{vanilla_texels, MeshBuilder, Tex, CAPITAL_TEXEL_METRES, V3};
@@ -36,7 +36,7 @@ pub const PILE_L: f64 = 1.5;
 pub const PILE_H: f64 = 0.95;
 pub const PILE_D: f64 = 0.62;
 
-/// townFabric.js FABRIC_KIND.
+/// src/world/urban/townFabric.js FABRIC_KIND.
 pub mod kind {
     pub const OFF: u8 = 0;
     pub const BUILT: u8 = 1;
@@ -55,12 +55,12 @@ pub mod face {
     pub const FLAGS: u8 = 2;
 }
 
-/// cityNavigation.js NAV_CELL: a fabric cell's side, metres.
+/// src/world/city/cityNavigation.js NAV_CELL: a fabric cell's side, metres.
 pub const NAV_CELL: f64 = RMB_SIDE / 64.0;
 /// A town block's side in cells.
 const BLOCK_CELLS: i64 = 64;
 const UP: V3 = [0.0, 1.0, 0.0];
-/// townFabric.js STEPS: 0 east, 1 west, 2 north, 3 south.
+/// src/world/urban/townFabric.js STEPS: 0 east, 1 west, 2 north, 3 south.
 const STEPS: [[i64; 2]; 4] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /// A cell's edge: its cell, the cell past it (may lie off the grid) and the step out.
@@ -92,7 +92,7 @@ pub struct FabricPlan {
     pub props: Vec<Prop>,
 }
 
-/// urbanRecords.js URBAN_STYLES: how a style lays its streets - a carriageway of setts, side streets of cobbles, and
+/// src/world/urban/urbanRecords.js URBAN_STYLES: how a style lays its streets - a carriageway of setts, side streets of cobbles, and
 /// its yards closed by a fence (else a wall). Its records in URBAN_STYLE_KEYS order.
 pub struct StreetStyle {
     pub key: &'static str,
@@ -116,7 +116,7 @@ pub const FLAGS: u32 = 1;
 pub const COBBLES: u32 = 2;
 pub const WALL: u32 = 3;
 
-/// urbanRecords.js styleArt: a style's picture of a kind (an unknown style's index is -1, as the JS's indexOf).
+/// src/world/urban/urbanRecords.js styleArt: a style's picture of a kind (an unknown style's index is -1, as the JS's indexOf).
 pub fn style_art(style: &str, kind: u32) -> Tex {
     let i = URBAN_STYLES.iter().position(|s| s.key == style).map_or(-1, |i| i as i64);
     [URBAN_ARCHIVE, (i * 8 + kind as i64) as u32]
@@ -146,7 +146,7 @@ pub fn fabric_faces(plan: &FabricPlan, style: &str, cobbles: bool) -> (Vec<u8>, 
     (faces, surf)
 }
 
-/// townFabric.js edgeRuns: a set of edges as runs - each straight line of edges side by side, the same way out, in
+/// src/world/urban/townFabric.js edgeRuns: a set of edges as runs - each straight line of edges side by side, the same way out, in
 /// order along it; the lines in their keys' text order.
 pub fn edge_runs(w: i64, edges: &[Edge]) -> Vec<Vec<Edge>> {
     let mut by_line: BTreeMap<String, Vec<(Edge, i64)>> = BTreeMap::new();

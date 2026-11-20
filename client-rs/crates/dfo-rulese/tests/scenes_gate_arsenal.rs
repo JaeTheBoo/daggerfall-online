@@ -1,4 +1,4 @@
-//! gateArsenal.js createGateArsenal against the JS: conformance/fixtures/rulese/scenes_gate_arsenal.json.
+//! src/scenes/gate/gateArsenal.js createGateArsenal against the JS: conformance/fixtures/rulese/scenes_gate_arsenal.json.
 
 mod common;
 

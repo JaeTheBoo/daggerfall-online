@@ -1,6 +1,6 @@
 //! Where a hunt stands, the rule parts of the world hosts: a farm bounty's farm and its spot (`src/scenes/bountyFarms.js`
-//! `farmKeyHash`, `pickFarm`, `farmSpotLocal`), an underground pack's lair (`bountyDungeonPack.js`), the pixel of the
-//! dungeon the hunter is in (`bountyHost.js bountyDungeonPixel`) and the sea board's read retry (`seaBountyHost.js`).
+//! `farmKeyHash`, `pickFarm`, `farmSpotLocal`), an underground pack's lair (`src/scenes/bountyDungeonPack.js`), the pixel of the
+//! dungeon the hunter is in (`src/scenes/bountyHost.js bountyDungeonPixel`) and the sea board's read retry (`src/scenes/seaBountyHost.js`).
 //! The farm's models, the pack's placement on the floor and the sea board's window are the drawing side's.
 
 use dfo_motor::jsmath;

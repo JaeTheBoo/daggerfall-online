@@ -1,5 +1,5 @@
 //! src/systems/travel: the journey's rules the client shows and predicts. Also the two small JS rules the systems A
-//! ports share: `wind.js seededRng` (mulberry32) and `Math.round` with its -0.
+//! ports share: `src/systems/wind/wind.js seededRng` (mulberry32) and `Math.round` with its -0.
 
 pub mod bands;
 pub mod dungeons;
@@ -18,7 +18,7 @@ pub mod sea_mark;
 pub mod town_walk;
 pub mod view_filters;
 
-/// `seededRng(seed)` (systems/wind/wind.js): mulberry32, a draw in [0, 1) a call.
+/// `seededRng(seed)` (src/systems/wind/wind.js): mulberry32, a draw in [0, 1) a call.
 pub fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {

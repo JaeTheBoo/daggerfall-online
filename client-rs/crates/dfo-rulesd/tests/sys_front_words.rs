@@ -1,4 +1,4 @@
-//! frontWords.js frontCardLine, against the JS.
+//! src/systems/frontWords.js frontCardLine, against the JS.
 
 mod common;
 mod netkit;

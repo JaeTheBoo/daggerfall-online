@@ -2,8 +2,8 @@
 //!
 //! The words the plaque under the crosshair says for a static NPC, an action object, a house container, a pile, a
 //! corpse, a living entity, a quest stand, a door and a placed decoration. An item's long name is the item rules'
-//! (itemInfo.js itemLongName, dfo-items' `ItemRules::item_long_name`): the caller hands it in. `liveEntityName`
-//! (foeTitle.js) is not here: it is the foe title's rule.
+//! (src/systems/item/itemInfo.js itemLongName, dfo-items' `ItemRules::item_long_name`): the caller hands it in. `liveEntityName`
+//! (src/systems/foeTitle.js) is not here: it is the foe title's rule.
 
 use serde_json::Value;
 
@@ -31,7 +31,7 @@ pub const DAEDRA_BY_RECORD: [&str; 16] = [
     "Vaermina",
 ];
 pub const DAEDRA_ARCHIVE: f64 = 175.0;
-/// TRIGGER_FLAGS (rdbLayout.js) the action band names: Direct, Direct6, MultiTrigger.
+/// TRIGGER_FLAGS (src/world/rdbLayout.js) the action band names: Direct, Direct6, MultiTrigger.
 pub const TRIGGER_DIRECT: f64 = 2.0;
 pub const TRIGGER_DIRECT6: f64 = 6.0;
 pub const TRIGGER_MULTI: f64 = 8.0;
@@ -47,13 +47,13 @@ pub const BOOKSHELF_TEXT: &str = "Bookshelf";
 pub const TOTEM_ARCHIVE: f64 = 211.0;
 pub const TOTEM_RECORD: f64 = 54.0;
 pub const TOTEM_TEXT: &str = "The Totem of Tiber Septim";
-/// BUILDING_TYPES (buildingNames.js) the door band reads.
+/// BUILDING_TYPES (src/world/buildingNames.js) the door band reads.
 pub const BUILDING_NONE: f64 = -1.0;
 pub const BUILDING_HOUSE_FOR_SALE: f64 = 1.0;
 pub const BUILDING_GUILD_HALL: f64 = 11.0;
 pub const BUILDING_PALACE: f64 = 16.0;
 pub const BUILDING_TOWN23: f64 = 23.0;
-/// buildingLocks.js OPEN_HOURS / CLOSE_HOURS, by building type.
+/// src/systems/buildingLocks.js OPEN_HOURS / CLOSE_HOURS, by building type.
 const OPEN_HOURS: [f64; 25] =
     [7., 8., 9., 8., 0., 9., 10., 10., 9., 6., 9., 11., 9., 9., 0., 0., 10., 0., 6., 6., 6., 6., 6., 6., 0.];
 const CLOSE_HOURS: [f64; 25] = [
@@ -227,12 +227,12 @@ pub fn action_object_name(o: Option<&ActionObject>, hide_interact: bool) -> Opti
     None
 }
 
-/// `buildingLockValue` (buildingLocks.js).
+/// `buildingLockValue` (src/systems/buildingLocks.js).
 pub fn building_lock_value(quality: f64) -> f64 {
     (quality / 2.0).trunc()
 }
 
-/// `buildingClosedText` (buildingLocks.js), in English: the shop's hours; `subject` replaces the word "Store".
+/// `buildingClosedText` (src/systems/buildingLocks.js), in English: the shop's hours; `subject` replaces the word "Store".
 pub fn building_closed_text(building_type: f64, subject: Option<&str>) -> String {
     let lead = match subject {
         Some(s) => s,
@@ -290,7 +290,7 @@ impl Default for StaticDoor {
     }
 }
 
-/// `DUNGEON_TIER_TEXT` (dungeonTier.js).
+/// `DUNGEON_TIER_TEXT` (src/systems/dungeon/dungeonTier.js).
 pub fn dungeon_tier_text(tier: &str) -> Option<&'static str> {
     match tier {
         "regular" => Some("Regular Dungeon"),

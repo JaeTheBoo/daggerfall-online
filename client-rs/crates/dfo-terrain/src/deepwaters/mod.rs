@@ -3,7 +3,7 @@
 //! pixel's own ground clipped or hidden where the sea is carved ([`cap`]), and the sea's surface mesh ([`surface`]).
 //!
 //! The browser glue (the worker, its client, IndexedDB) and the load-grace clock and the spawners' list
-//! (deepWaterRuntime.js, deepWaterTransients.js) are not here: the native host owns its threads and the rules thread
+//! (src/world/deepWater/deepWaterRuntime.js, src/world/deepWater/deepWaterTransients.js) are not here: the native host owns its threads and the rules thread
 //! owns the clocks.
 
 pub mod bake;

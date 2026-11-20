@@ -1,4 +1,4 @@
-//! chapterSheet.js: the Chapters' sheet as the page last read it. The JS asks its door itself; here `refresh` says
+//! src/net/chapterSheet.js: the Chapters' sheet as the page last read it. The JS asks its door itself; here `refresh` says
 //! when to ask, and the host hands the answer to `answer` (or `failed`).
 //!
 //! Full paths of the JS this module ports: `src/net/chapterSheet.js`.
@@ -10,13 +10,13 @@ use super::heraldry::heraldry_of;
 use super::util::{js_num_str, js_trim, utf16_cmp};
 use crate::js::is_safe_integer;
 
-/// chapterSheet.js `SHEET_KEPT_MS`: how long a read stands.
+/// src/net/chapterSheet.js `SHEET_KEPT_MS`: how long a read stands.
 pub const SHEET_KEPT_MS: f64 = 10.0 * 60_000.0;
-/// chapterSheet.js `SHEET_STOPS`: the refusals that end the asking.
+/// src/net/chapterSheet.js `SHEET_STOPS`: the refusals that end the asking.
 pub const SHEET_STOPS: [&str; 3] = ["chapters-closed", "no-session", "auth"];
-/// npcChapterLaw.js `CHAPTER_ROLL_NAME_MAX`.
+/// src/net/npcChapterLaw.js `CHAPTER_ROLL_NAME_MAX`.
 pub const CHAPTER_ROLL_NAME_MAX: usize = 32;
-/// guildLaw.js `GUILD_NAME_MAX`.
+/// src/net/guild/guildLaw.js `GUILD_NAME_MAX`.
 pub const GUILD_NAME_MAX: usize = 32;
 
 fn u16_slice(s: &str, n: usize) -> String {
@@ -35,7 +35,7 @@ fn seat_string(v: Option<&Value>) -> String {
     }
 }
 
-/// npcChapterLaw.js `chapterRollSeatsOf`: the master, then up to three officers, as `(seat, name)`.
+/// src/net/npcChapterLaw.js `chapterRollSeatsOf`: the master, then up to three officers, as `(seat, name)`.
 pub fn chapter_roll_seats_of(seats: Option<&Value>) -> Vec<(String, String)> {
     let Some(a) = seats.and_then(Value::as_array) else { return vec![] };
     let ok: Vec<(String, String)> = a
@@ -49,7 +49,7 @@ pub fn chapter_roll_seats_of(seats: Option<&Value>) -> Vec<(String, String)> {
     of("master", 1).chain(of("officer", 3)).collect()
 }
 
-/// npcChapterLaw.js `chapterPatronOf`: a patron guild as `{ id, name, tag }`, or None.
+/// src/net/npcChapterLaw.js `chapterPatronOf`: a patron guild as `{ id, name, tag }`, or None.
 pub fn chapter_patron_of(p: Option<&Value>) -> Option<Value> {
     let p = p?;
     let id = p.get("id")?.as_str().filter(|id| {
@@ -64,7 +64,7 @@ pub fn chapter_patron_of(p: Option<&Value>) -> Option<Value> {
     Some(json!({"id": id, "name": u16_slice(js_trim(name), GUILD_NAME_MAX), "tag": tag}))
 }
 
-/// chapterSheet.js `sheetPatronOf`: the patron with its arms.
+/// src/net/chapterSheet.js `sheetPatronOf`: the patron with its arms.
 fn sheet_patron_of(p: Option<&Value>) -> Option<Value> {
     let mut k = chapter_patron_of(p)?;
     let arms = heraldry_of(p.and_then(|p| p.get("heraldry"))).unwrap_or(Value::Null);
@@ -87,7 +87,7 @@ fn opt_num(v: Option<f64>) -> Value {
     v.map_or(Value::Null, |x| json!(x))
 }
 
-/// chapterSheet.js `createChapterSheet`: the sheet, its asking and its reads.
+/// src/net/chapterSheet.js `createChapterSheet`: the sheet, its asking and its reads.
 #[derive(Clone, Debug)]
 pub struct ChapterSheet {
     strengths: Vec<(String, Chapter)>,

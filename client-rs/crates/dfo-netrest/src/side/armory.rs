@@ -2,14 +2,14 @@
 
 use serde_json::{Map, Value};
 
-/// armoryLaw.js `ARMORY_SLOTS`: the slots, in the kit's order.
+/// src/net/armoryLaw.js `ARMORY_SLOTS`: the slots, in the kit's order.
 pub const ARMORY_SLOTS: [&str; 5] = ["head", "torso", "arms", "legs", "weapon"];
-/// armoryLaw.js `ARMORY_EMPTY`: an empty slot in a kit.
+/// src/net/armoryLaw.js `ARMORY_EMPTY`: an empty slot in a kit.
 pub const ARMORY_EMPTY: char = '0';
-/// armoryLaw.js `ARMORY_LINES`.
+/// src/net/armoryLaw.js `ARMORY_LINES`.
 pub const ARMORY_LINES: [&str; 4] = ["dagonfire", "eternal", "guild", "crystal"];
 
-/// One piece (armoryLaw.js `ARMORY_PIECES` row).
+/// One piece (src/net/armoryLaw.js `ARMORY_PIECES` row).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ArmoryPiece {
     /// Its key.
@@ -26,7 +26,7 @@ const fn p(key: &'static str, slot: &'static str, code: char, line: &'static str
     ArmoryPiece { key, slot, code, line }
 }
 
-/// armoryLaw.js `ARMORY_PIECES`: every piece, in the catalogue's order.
+/// src/net/armoryLaw.js `ARMORY_PIECES`: every piece, in the catalogue's order.
 pub const ARMORY_PIECES: [ArmoryPiece; 12] = [
     p("burningcrown", "head", 'a', "dagonfire"),
     p("emberheart", "torso", 'a', "dagonfire"),
@@ -42,7 +42,7 @@ pub const ARMORY_PIECES: [ArmoryPiece; 12] = [
     p("crystalspurs", "arms", 'd', "crystal"),
 ];
 
-/// armoryLaw.js `ARMORY_SOURCE`: how a line's pieces are had.
+/// src/net/armoryLaw.js `ARMORY_SOURCE`: how a line's pieces are had.
 pub fn armory_source(line: &str) -> Option<&'static str> {
     match line {
         "dagonfire" => Some("broker"),
@@ -53,7 +53,7 @@ pub fn armory_source(line: &str) -> Option<&'static str> {
     }
 }
 
-/// armoryLaw.js `ARMORY_NAME`: a piece's (or a set's) English name.
+/// src/net/armoryLaw.js `ARMORY_NAME`: a piece's (or a set's) English name.
 pub fn armory_name(key: &str) -> Option<&'static str> {
     Some(match key {
         "burningcrown" => "Crown of the Burning Door",
@@ -73,18 +73,18 @@ pub fn armory_name(key: &str) -> Option<&'static str> {
     })
 }
 
-/// armoryLaw.js `armoryLinePieces`: a line's pieces, in the catalogue's order.
+/// src/net/armoryLaw.js `armoryLinePieces`: a line's pieces, in the catalogue's order.
 pub fn armory_line_pieces(line: &str) -> Vec<&'static ArmoryPiece> {
     ARMORY_PIECES.iter().filter(|p| p.line == line).collect()
 }
 
-/// armoryLaw.js `armoryPieceOf`: a piece by its key.
+/// src/net/armoryLaw.js `armoryPieceOf`: a piece by its key.
 pub fn armory_piece_of(key: Option<&Value>) -> Option<&'static ArmoryPiece> {
     let k = key?.as_str()?;
     ARMORY_PIECES.iter().find(|p| p.key == k)
 }
 
-/// armoryLaw.js `armoryWarePieces`: a piece itself, or a set's (`eternalset`) every piece; none for anything else.
+/// src/net/armoryLaw.js `armoryWarePieces`: a piece itself, or a set's (`eternalset`) every piece; none for anything else.
 pub fn armory_ware_pieces(key: Option<&Value>) -> Vec<&'static str> {
     if let Some(p) = armory_piece_of(key) {
         return vec![p.key];
@@ -95,7 +95,7 @@ pub fn armory_ware_pieces(key: Option<&Value>) -> Vec<&'static str> {
     }
 }
 
-/// armoryLaw.js `armoryPieceAt`: the piece a slot's character names, or None.
+/// src/net/armoryLaw.js `armoryPieceAt`: the piece a slot's character names, or None.
 pub fn armory_piece_at(slot: &str, code: char) -> Option<&'static ArmoryPiece> {
     if code == ARMORY_EMPTY {
         return None;
@@ -108,7 +108,7 @@ fn units(kit: &str) -> Vec<Option<char>> {
     kit.encode_utf16().map(|u| char::from_u32(u32::from(u))).collect()
 }
 
-/// armoryLaw.js `armoryKitOk`: five characters, a slot each, `0` empty - never all empty.
+/// src/net/armoryLaw.js `armoryKitOk`: five characters, a slot each, `0` empty - never all empty.
 pub fn armory_kit_ok(kit: Option<&Value>) -> bool {
     kit.and_then(Value::as_str).is_some_and(kit_ok)
 }
@@ -131,7 +131,7 @@ fn kit_ok(kit: &str) -> bool {
     any
 }
 
-/// armoryLaw.js `armoryKitPieces`: a kit as its pieces' keys by slot; a kit that is not one reads all empty.
+/// src/net/armoryLaw.js `armoryKitPieces`: a kit as its pieces' keys by slot; a kit that is not one reads all empty.
 pub fn armory_kit_pieces(kit: Option<&Value>) -> Vec<(&'static str, Option<&'static str>)> {
     let s = kit.and_then(Value::as_str).filter(|k| kit_ok(k));
     let u = s.map(units).unwrap_or_default();
@@ -142,7 +142,7 @@ pub fn armory_kit_pieces(kit: Option<&Value>) -> Vec<(&'static str, Option<&'sta
         .collect()
 }
 
-/// armoryLaw.js `armoryKitOf`: the kit that wears these pieces (`{ slot: key }`, or a list of keys), or None.
+/// src/net/armoryLaw.js `armoryKitOf`: the kit that wears these pieces (`{ slot: key }`, or a list of keys), or None.
 pub fn armory_kit_of(worn: Option<&Value>) -> Option<String> {
     let keys: Vec<&Value> = match worn {
         Some(Value::Array(a)) => a.iter().collect(),
@@ -165,13 +165,13 @@ fn kit_of_keys(keys: &[&Value]) -> Option<String> {
     kit_ok(&kit).then_some(kit)
 }
 
-/// armoryLaw.js `armoryLineKit`: the kit that wears a line's every piece, or None.
+/// src/net/armoryLaw.js `armoryLineKit`: the kit that wears a line's every piece, or None.
 pub fn armory_line_kit(line: &str) -> Option<String> {
     let keys: Vec<Value> = armory_line_pieces(line).iter().map(|p| Value::from(p.key)).collect();
     kit_of_keys(&keys.iter().collect::<Vec<_>>())
 }
 
-/// armoryLaw.js `armoryKitWith`: the kit with one slot changed (`key` None empties it); None for a kit left empty.
+/// src/net/armoryLaw.js `armoryKitWith`: the kit with one slot changed (`key` None empties it); None for a kit left empty.
 pub fn armory_kit_with(kit: Option<&Value>, slot: &str, key: Option<&Value>) -> Option<String> {
     let base = kit.and_then(Value::as_str).filter(|k| kit_ok(k)).map_or_else(|| "00000".to_string(), str::to_string);
     let keep = || kit_ok(&base).then(|| base.clone());
@@ -189,7 +189,7 @@ pub fn armory_kit_with(kit: Option<&Value>, slot: &str, key: Option<&Value>) -> 
     kit_ok(&next).then_some(next)
 }
 
-/// armoryLaw.js `armoryKitHeld`: the kit less every piece not in `held`; None when nothing held is left.
+/// src/net/armoryLaw.js `armoryKitHeld`: the kit less every piece not in `held`; None when nothing held is left.
 pub fn armory_kit_held(kit: Option<&Value>, held: &[&str]) -> Option<String> {
     let keys: Vec<Value> = armory_kit_pieces(kit)
         .into_iter()

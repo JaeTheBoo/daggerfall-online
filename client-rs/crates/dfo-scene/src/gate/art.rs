@@ -1,7 +1,7 @@
 //! `src/world/gate/gateArt.js`: the gate's pictures, painted in code (an albedo and an emission each, 64 x 64 unless
 //! named): the cracked basalt with its burning veins, the carved plinth flags, the seared rim, the spines' horn, the
 //! Elite Breach arch's marble, the faithful's sigil burned into the earth (128 x 128), and the Burning Court's floor,
-//! rune band and lava (gateArena.js's records).
+//! rune band and lava (src/world/gate/gateArena.js's records).
 
 use super::arena::{COURT_FLOOR_RECORD, COURT_LAVA_RECORD, COURT_RUNE_RECORD};
 use super::model::{

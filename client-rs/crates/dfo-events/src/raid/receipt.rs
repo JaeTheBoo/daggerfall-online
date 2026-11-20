@@ -10,7 +10,7 @@ pub const RAID_RECEIPT_V: &str = "w1";
 pub const RAID_RECEIPT_TTL_S: f64 = 7.0 * 24.0 * 3600.0;
 pub const RAID_RECEIPT_MAX: usize = 512;
 
-/// `identityToken.js ID_RE`: an account's id, 4 to 40 of `[A-Za-z0-9_-]`.
+/// `src/net/identityToken.js ID_RE`: an account's id, 4 to 40 of `[A-Za-z0-9_-]`.
 pub fn id_ok(v: Option<&Value>) -> bool {
     v.and_then(Value::as_str).is_some_and(|s| {
         (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')

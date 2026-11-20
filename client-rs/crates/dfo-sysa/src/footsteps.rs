@@ -39,7 +39,7 @@ pub const FOOTSTEP_CLIP_SETS: [[u32; 2]; 6] = [
     [clip::SHALLOW, clip::SHALLOW],
 ];
 
-/// weather.js isSnowFreeClimate: the four climates no snow falls in.
+/// src/world/weather.js isSnowFreeClimate: the four climates no snow falls in.
 const SNOW_FREE_CLIMATES: [f64; 4] = [224.0, 225.0, 227.0, 229.0];
 /// `CLIMATES.Woodlands`, what an unset climate reads as.
 const WOODLANDS: f64 = 231.0;

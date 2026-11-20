@@ -1,4 +1,4 @@
-//! The staff's chat commands (net/staffCommands.js) and `/relay`'s words (net/relayCfg.js
+//! The staff's chat commands (src/net/staffCommands.js) and `/relay`'s words (src/net/relayCfg.js
 //! `parseRelayCfgCommand`). The client parses; the relay checks the staff claim on every ask it carries.
 
 use std::sync::LazyLock;
@@ -40,7 +40,7 @@ pub const STAFF_HELP_LINES: [&str; 10] = [
     "/relay [<setting> <value>|-] - server settings (developers only)",
 ];
 
-/// relayCfg.js `RELAY_CFG_KEYS`: the relay settings `/relay` may name.
+/// src/net/relayCfg.js `RELAY_CFG_KEYS`: the relay settings `/relay` may name.
 pub const RELAY_CFG_KEYS: [&str; 27] = [
     "bossBody",
     "gateRole",
@@ -71,7 +71,7 @@ pub const RELAY_CFG_KEYS: [&str; 27] = [
     "bossBlows",
 ];
 
-/// relayCfg.js `RELAY_CFG_VALUE_MAX`: a setting's longest value, in UTF-16 units.
+/// src/net/relayCfg.js `RELAY_CFG_VALUE_MAX`: a setting's longest value, in UTF-16 units.
 pub const RELAY_CFG_VALUE_MAX: usize = 512;
 
 /// What a staff line is (`parseStaffCommand`'s answer).
@@ -187,7 +187,7 @@ pub fn parse_staff_command(text: &str, god: bool, fly: bool) -> Option<StaffComm
     Some(cmd)
 }
 
-/// relayCfg.js `parseRelayCfgCommand(rest)`: `/relay`'s words after the command.
+/// src/net/relayCfg.js `parseRelayCfgCommand(rest)`: `/relay`'s words after the command.
 pub fn parse_relay_cfg_command(rest: &str) -> StaffCommand {
     let text = trim(rest);
     if text.is_empty() {

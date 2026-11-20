@@ -1,5 +1,5 @@
 //! A fabric building's own interior (src/world/interior/fabricInterior.js), laid from Daggerfall's own kit
-//! (fabricInteriorKit.js, [`kit`]) to its footprint, its storeys, its kind, its door and its windows.
+//! (src/world/interior/fabricInteriorKit.js, [`kit`]) to its footprint, its storeys, its kind, its door and its windows.
 //!
 //! The grid ([`fabric_interior_grid`]) is the kit's 3.2 m cells of the footprint in the door's frame (x along the
 //! front, z in from it). The plan ([`fabric_interior_plan`]) cuts each storey into rooms by the building's seed and

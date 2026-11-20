@@ -1,6 +1,6 @@
 //! The world frame hook: once a frame, after the place's own frame (client.rs), the scene hosts that stand beside the
 //! renderer's passes are stepped and their passes drawn at their place in the world frame. The order is the JS
-//! hosts' (src/scenes/world.js and exterior.js): the opaque world, the sky (the Spire's own sky over it), the water,
+//! hosts' (src/scenes/world.js and src/scenes/exterior.js): the opaque world, the sky (the Spire's own sky over it), the water,
 //! then the Spire's mist, the flats, the Spire's air with them, the Starfall and the Rocket after every flat, and
 //! last the Spire's lines and lights. The lights the hosts throw (the star's glow and flash, the storm's flash) join the
 //! place's own each frame.
@@ -66,7 +66,7 @@ pub struct WorldScene {
     pub stars: Vec<StarInSky>,
     pub rocket: Option<Rocket>,
     pub elite: Option<EliteCircle>,
-    /// A ground strike this many metres east, held at its first peak (lightning.js's `?bolttest` door); 0 is none.
+    /// A ground strike this many metres east, held at its first peak (src/systems/lightning.js's `?bolttest` door); 0 is none.
     pub bolt_test: f64,
     pub foes: Vec<FoeTells>,
     /// The place and clock WindMod (Windfall's wind) reads.
@@ -80,7 +80,7 @@ pub struct WorldScene {
 }
 
 /// The place's ground at a scene point (x, z), for what stands on it: the drawn height and normal, and the grass's
-/// keep and root colour (world.js frameGrass).
+/// keep and root colour (src/scenes/world.js frameGrass).
 pub trait GroundQuery {
     fn height(&self, x: f64, z: f64) -> Option<f64>;
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
@@ -135,7 +135,7 @@ pub struct WorldFrame {
     grass: Option<Grass>,
     grass_on: bool,
     watches: std::collections::HashMap<(String, u64), HitWatch>,
-    /// Each foe's tells on its flat batch this frame (systems/hitFlash.js): the client writes them to its batch.
+    /// Each foe's tells on its flat batch this frame (src/systems/hitFlash.js): the client writes them to its batch.
     pub foe_fx: std::collections::HashMap<u64, FlatFx>,
     wind: Option<super::wind::Wind>,
     last_ms: Option<f64>,
@@ -181,7 +181,7 @@ impl WorldFrame {
         }
     }
 
-    /// The hosts that run every client frame, drawn or not (windfallHost.js frame on the game's seconds): `eye` the
+    /// The hosts that run every client frame, drawn or not (src/scenes/windfallHost.js frame on the game's seconds): `eye` the
     /// camera, `weather` the world's word, `outside` whether the eye stands on open ground.
     pub fn step_world(&mut self, now_ms: f64, eye: [f32; 3], weather: &str, outside: bool) {
         let dt = self.last_ms.map_or(0.0, |t| ((now_ms - t) / 1000.0).clamp(0.0, 0.25));
@@ -202,7 +202,7 @@ impl WorldFrame {
         self.grass = None;
     }
 
-    /// The foes' tells for `now_ms` (systems/hitFlash.js, eliteFoes.js): a hit flash off the health's drop, an
+    /// The foes' tells for `now_ms` (src/systems/hitFlash.js, src/systems/eliteFoes.js): a hit flash off the health's drop, an
     /// elite's pulse, a wind-up's glint. Stepped every client frame, drawn or not, so no drop is missed.
     pub fn step_tells(&mut self, now_ms: f64) {
         let secs = now_ms / 1000.0;
@@ -251,7 +251,7 @@ impl WorldFrame {
             color,
         };
 
-        // The Starfall: the sky's list and the stone's glow and the landing's flash (starfallHost.js frame).
+        // The Starfall: the sky's list and the stone's glow and the landing's flash (src/scenes/starfall/starfallHost.js frame).
         let mut sky = StarSky::default();
         for s in &self.scene.stars {
             sky_of(s, now_ms, eye, &ground, &mut sky);
@@ -271,7 +271,7 @@ impl WorldFrame {
             pass.set(&gpu.device, &sky, now_ms / 1000.0)
         };
 
-        // The Rocket: its mounds round the anchor, its show by the cycle (rocketHost.js frame and draw).
+        // The Rocket: its mounds round the anchor, its show by the cycle (src/scenes/rocketHost.js frame and draw).
         self.rocket_drawn = 0;
         if let Some(r) = self.scene.rocket.clone() {
             let format = self.format;
@@ -301,7 +301,7 @@ impl WorldFrame {
             self.rocket_drawn = pass.set(&gpu.device, &show);
         }
 
-        // The Elite Spire's look (egLookDraw.js): the band's sky, the mist, the air, the lines; its fog over the frame.
+        // The Elite Spire's look (src/scenes/eliteGates/egLookDraw.js): the band's sky, the mist, the air, the lines; its fog over the frame.
         self.elite_on = false;
         if let Some(e) = &self.scene.elite {
             let g = LookGpu { gpu, format: self.format, frame_layout };
@@ -323,7 +323,7 @@ impl WorldFrame {
             self.elite_on = on || self.elite.state().sky;
         }
 
-        // The storm overhead (lightning.js createStormLights): its flash lights the frame.
+        // The storm overhead (src/systems/lightning.js createStormLights): its flash lights the frame.
         let storm = matches!(weather, "thunder" | "storm") || self.scene.bolt_test > 0.0;
         if storm {
             let f = StormFrame {
@@ -340,7 +340,7 @@ impl WorldFrame {
             if let Some(flash) = flash {
                 lights.push(point(flash.at, flash.range, flash.color.map(|c| c as f32)));
             }
-            // The channels themselves (lightningBolts.js), from the eye the view was built from.
+            // The channels themselves (src/render/lightningBolts.js), from the eye the view was built from.
             let draws: Vec<BoltDraw> = (bolts.iter())
                 .map(|b| BoltDraw {
                     segs: &b.segs,
@@ -370,7 +370,7 @@ impl WorldFrame {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
-        // Deep Waters outdoors (deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
+        // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
             deep.stand(&land.deep());
@@ -403,7 +403,7 @@ impl WorldFrame {
         boats.step(gpu, renderer, &self.scene.boats, cam, height, dt, night, &mut self.lighting)
     }
 
-    /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
+    /// src/scenes/world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
     /// the frame's view and light (this frame's, the hosts' lights joined). Answers whether a blade draws.
     fn grow_grass(&mut self, gpu: &Gpu, land: &dyn GroundQuery, cam: &Camera, now_ms: f64, height: u32) -> bool {
         let format = self.format;
@@ -469,7 +469,7 @@ impl WorldPasses for WorldFrame {
                 if let Some(g) = self.grass.as_ref().filter(|_| self.grass_on) {
                     g.pass.draw(pass);
                 }
-                // world.js draws Windfall's leaves right after the grass.
+                // src/scenes/world.js draws Windfall's leaves right after the grass.
                 if let Some(w) = &self.wind {
                     w.draw(pass);
                 }
@@ -500,7 +500,7 @@ impl WorldPasses for WorldFrame {
                 if self.elite_on {
                     self.elite.draw_air(pass);
                 }
-                // world.js draws the Starfall's sky and the Rocket after every flat (the trees, the folk, the grass),
+                // src/scenes/world.js draws the Starfall's sky and the Rocket after every flat (the trees, the folk, the grass),
                 // so a flat drawn later never cuts a beacon that stands in front of it.
                 if self.stars_drawn > 0 {
                     if let Some(p) = &self.starfall {
@@ -523,7 +523,7 @@ impl WorldPasses for WorldFrame {
                     self.elite.draw_over(pass);
                     self.elite.draw_lights(pass);
                 }
-                // world.js draws the channels over what the world drew, after the weather's own effects.
+                // src/scenes/world.js draws the channels over what the world drew, after the weather's own effects.
                 if self.bolts_drawn > 0 {
                     if let Some(p) = &self.bolts {
                         p.draw(pass);

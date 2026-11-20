@@ -1,4 +1,4 @@
-//! Binding a quest's Places and Persons to the world (`place.js` and `person.js`, the paths a parse takes when a world
+//! Binding a quest's Places and Persons to the world (`src/systems/quest/place.js` and `src/systems/quest/person.js`, the paths a parse takes when a world
 //! is bound): which town, building or dungeon a Place is, and which NPC a Person is, their name and home.
 //!
 //! The crate reads no game file. Everything the binding asks of the map, the blocks, the factions and the name
@@ -189,7 +189,7 @@ pub struct SiteKey {
     pub layout: Option<String>,
 }
 
-/// The world as a quest's binding asks it. Each method mirrors one question of `place.js` / `person.js` to its
+/// The world as a quest's binding asks it. Each method mirrors one question of `src/systems/quest/place.js` / `src/systems/quest/person.js` to its
 /// `world`; the defaults are a world with nothing in it.
 /// A building a questor may be seated in (`questorCandidateBuildings`).
 #[derive(Clone, Debug, PartialEq, Default)]

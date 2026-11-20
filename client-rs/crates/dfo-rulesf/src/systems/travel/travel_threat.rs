@@ -1,6 +1,6 @@
 //! The journey slowing as enemies close (`src/systems/travel/travelThreat.js`): the metres along the way to a
 //! threat's reach, the cap on the time scale that keeps a warning of real seconds before it, the old spinner's ladder,
-//! and the near-enemy pace. `JOURNEY_FOE_PACE` is dfo-wire `gs`. The player's near-enemy dial (travelPace.js
+//! and the near-enemy pace. `JOURNEY_FOE_PACE` is dfo-wire `gs`. The player's near-enemy dial (src/systems/travel/travelPace.js
 //! `paceNow('foe')`) is handed in. The cap only slows the page's own clock; no outcome rides on it.
 
 use dfo_motor::jsmath::{floor, hypot2, sqrt};

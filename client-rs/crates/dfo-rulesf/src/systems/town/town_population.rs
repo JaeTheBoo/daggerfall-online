@@ -20,10 +20,10 @@ pub const POP_MAX_SEEKS: f64 = 4.0;
 pub const POP_SPAWN_RANGE_OUTSIDE_RECT: f64 = 2500.0 * 0.025;
 /// `GUARD_CHANCE_DENOM`: one walker in this many is a guard (the host's identity roll).
 pub const GUARD_CHANCE_DENOM: f64 = 32.0;
-/// cityNavigation.js `NAV_CELL`: a navgrid cell's side in world units.
+/// src/world/city/cityNavigation.js `NAV_CELL`: a navgrid cell's side in world units.
 pub const NAV_CELL: f64 = 4096.0 * 0.025 / 64.0;
 
-/// The town's navgrid, as the pool reads it (cityNavigation.js).
+/// The town's navgrid, as the pool reads it (src/world/city/cityNavigation.js).
 pub trait Nav {
     /// The grid's width and height in cells.
     fn size(&self) -> (f64, f64);

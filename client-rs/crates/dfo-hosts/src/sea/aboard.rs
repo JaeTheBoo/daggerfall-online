@@ -12,7 +12,7 @@ pub struct Pose {
     pub rotation: Quat,
 }
 
-/// mat4.js quatToMat4 with world/quat.js mat4FromQuatPosScale's unit scale: a root's pose as its (single-float) matrix.
+/// src/world/mat4.js quatToMat4 with src/world/quat.js mat4FromQuatPosScale's unit scale: a root's pose as its (single-float) matrix.
 pub fn pose_matrix(p: &Pose) -> [f32; 16] {
     let [x, y, z, w] = p.rotation;
     let (xx, yy, zz) = (x * x, y * y, z * z);
@@ -38,7 +38,7 @@ pub fn pose_matrix(p: &Pose) -> [f32; 16] {
     m.map(|v| v as f32)
 }
 
-/// prefabColliders.js invertAffine, in doubles over the matrix's floats; None for a singular one.
+/// src/world/prefabColliders.js invertAffine, in doubles over the matrix's floats; None for a singular one.
 pub fn invert_affine(m: &[f32; 16]) -> Option<[f64; 16]> {
     let g = |i: usize| f64::from(m[i]);
     let (a00, a10, a20, a01, a11, a21, a02, a12, a22) = (g(0), g(1), g(2), g(4), g(5), g(6), g(8), g(9), g(10));

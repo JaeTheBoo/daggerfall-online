@@ -1,5 +1,5 @@
-//! The touch layer, ported from `src/ui/touch/` (touch.js and its pure halves touchGestures.js, touchLook.js,
-//! touchButtons.js, touchDevice.js). Like the JS it speaks the desktop input language: the left half of the canvas is
+//! The touch layer, ported from `src/ui/touch/` (src/ui/touch/touch.js and its pure halves src/ui/touch/touchGestures.js, src/ui/touch/touchLook.js,
+//! src/ui/touch/touchButtons.js, src/ui/touch/touchDevice.js). Like the JS it speaks the desktop input language: the left half of the canvas is
 //! a stick that presses the move actions' live codes (and Run past 80% throw) with an analog throw beside them, the
 //! right half is one surface classified as look, swipe (the attack drag) or tap, and the corner's buttons press their
 //! actions. Every press becomes an [`InputRequest`]; the layer draws its stick, dot and buttons as quads.

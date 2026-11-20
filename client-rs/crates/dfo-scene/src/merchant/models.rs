@@ -10,7 +10,7 @@ use super::kit::{
 };
 use crate::makers::js::{cos, sin, PI};
 
-/// YARD_FOOT (merchantYardSites.js): a yard's half extents, x across and z deep, metres.
+/// YARD_FOOT (src/world/merchantYards/merchantYardSites.js): a yard's half extents, x across and z deep, metres.
 pub const FOOT_STABLE: [f64; 2] = [7.0, 5.75];
 pub const FOOT_TRANSPORT: [f64; 2] = [9.0, 6.75];
 pub const FOOT_CARPENTER: [f64; 2] = [7.0, 6.0];

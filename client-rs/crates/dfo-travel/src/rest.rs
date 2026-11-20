@@ -24,7 +24,7 @@ impl RapidHealing {
     }
 }
 
-/// The Endurance's part in healing (formulas.js healingRateModifier).
+/// The Endurance's part in healing (src/combat/formulas.js healingRateModifier).
 pub fn healing_rate_modifier(endurance: f64) -> f64 {
     (endurance / 10.0).floor() - 5.0
 }

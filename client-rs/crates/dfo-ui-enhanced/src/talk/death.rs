@@ -2,7 +2,7 @@
 //! black, a blood-dark edge, and a black band across the middle holding YOU DIED, a rule with a gem, one line (or
 //! the gold the death cost), the respawn count online, the open zone's block, and the key plates.
 //!
-//! It is paint: `ui/deathScreen.js` owns the sequence and the keys. Departures: the animations (the veil's fall,
+//! It is paint: `src/ui/deathScreen.js` owns the sequence and the keys. Departures: the animations (the veil's fall,
 //! the band opening, the title's rise and settle) are drawn at their end state, with the edge tightening by `fade`;
 //! the radial edge is drawn as bands; the title is the Title face, not the CSS's clamp(44px, 9vw, 104px).
 

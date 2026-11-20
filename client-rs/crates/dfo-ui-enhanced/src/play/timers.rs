@@ -1,4 +1,4 @@
-//! The timers (`src/ui/enhanced/enhancedTimers.js`, its sheet `enhancedStyle.js` `.px-timers*`): the hourglass beside
+//! The timers (`src/ui/enhanced/enhancedTimers.js`, its sheet `src/ui/enhanced/enhancedStyle.js` `.px-timers*`): the hourglass beside
 //! the pause face's profile mark, and the window it opens - the provinces' turns, the gates, the sea serpent, the
 //! Abyss Dungeon, the Starfall, the Sky-Ketch, the raids, the battles and the resets, in groups a bar of chips picks
 //! between, each row with its countdown, its local time and (an Elite row) its door to the boards.

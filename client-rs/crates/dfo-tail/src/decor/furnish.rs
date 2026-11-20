@@ -1,6 +1,6 @@
 //! One's own things set down in a room: which items are furniture and the looks they may take
 //! (`src/systems/decor/decorFurnish.js`), an item's descriptor as the decor law carries it and the lines said when
-//! things come back (`decorItems.js`, `homeStranded.js`). An item is read as its JSON record.
+//! things come back (`src/systems/decor/decorItems.js`, `src/systems/decor/homeStranded.js`). An item is read as its JSON record.
 
 use serde_json::{json, Value};
 
@@ -12,7 +12,7 @@ use crate::js::{num, to_int32};
 pub fn furniture_template(t: f64) -> bool {
     (217.0..=245.0).contains(&t) && t.fract() == 0.0
 }
-/// `recipeLaw.js` STONE_DECOR: the Sculptor's four pieces and the one model each stands as.
+/// `src/net/recipeLaw.js` STONE_DECOR: the Sculptor's four pieces and the one model each stands as.
 pub const STONE_DECOR: [(f64, f64); 4] = [(696.0, 62315.0), (697.0, 62322.0), (698.0, 41220.0), (699.0, 74091.0)];
 /// `stoneDecorModel(templateIndex)`.
 pub fn stone_decor_model(t: Option<&Value>) -> Option<f64> {
@@ -106,7 +106,7 @@ pub fn stranded_back_line(n: f64) -> String {
 
 /// `DECOR_OWN_NEVER_GROUPS`: the groups whose items never stand as themselves.
 pub const DECOR_OWN_NEVER_GROUPS: [&str; 6] = ["Weapons", "Armor", "Transportation", "Currency", "Deeds", "QuestItems"];
-/// `recipeLaw.js` MASTERWORK.
+/// `src/net/recipeLaw.js` MASTERWORK.
 pub const MASTERWORK: f64 = 4.0;
 
 /// `decorDescriptorOf(item)`: which item it is, as the game's own numbers (the decor law's `{ t, g, m, v, a, p, pv?,

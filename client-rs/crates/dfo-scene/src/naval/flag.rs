@@ -3,20 +3,20 @@
 //! code on the boats' word, and the cloth's size by hull. The heraldry's lists and its door are
 //! src/net/heraldryLaw.js's, carried here as the flag reads them.
 
-/// heraldryLaw.js HERALDRY_COLOURS' keys, in the record's order.
+/// src/net/heraldryLaw.js HERALDRY_COLOURS' keys, in the record's order.
 pub const HERALDRY_COLOURS: [&str; 16] = [
     "azure", "crimson", "gold", "argent", "sable", "vert", "purpure", "tenne", "sanguine", "celeste", "murrey",
     "ochre", "teal", "rose", "ash", "umber",
 ];
-/// heraldryLaw.js HERALDRY_UNHELD: a guild's border only, never its field.
+/// src/net/heraldryLaw.js HERALDRY_UNHELD: a guild's border only, never its field.
 pub const HERALDRY_UNHELD: &str = "ash";
-/// heraldryLaw.js HERALDRY_DEVICES, in the record's order.
+/// src/net/heraldryLaw.js HERALDRY_DEVICES, in the record's order.
 pub const HERALDRY_DEVICES: [&str; 40] = [
     "wolf", "bear", "boar", "stag", "lion", "eagle", "raven", "dragon", "serpent", "fish", "tower", "gate", "crown",
     "sword", "axe", "hammer", "bow", "shield", "sun", "moon", "star", "eye", "rose", "tree", "skull", "key", "anchor",
     "ship", "horse", "spider", "hand", "flame", "scales", "book", "chalice", "dagger", "owl", "bat", "swords", "anvil",
 ];
-/// heraldryLaw.js HERALDRY_DIVISIONS.
+/// src/net/heraldryLaw.js HERALDRY_DIVISIONS.
 pub const HERALDRY_DIVISIONS: [&str; 8] =
     ["plain", "pale", "fess", "bend", "bend-sinister", "quarterly", "chevron", "saltire"];
 
@@ -27,7 +27,7 @@ fn is_colour(k: Option<&str>) -> bool {
     k.is_some_and(|k| HERALDRY_COLOURS.contains(&k))
 }
 
-/// A guild's arms (heraldryLaw.js heraldryOf's projection).
+/// A guild's arms (src/net/heraldryLaw.js heraldryOf's projection).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Arms {
     pub field: String,

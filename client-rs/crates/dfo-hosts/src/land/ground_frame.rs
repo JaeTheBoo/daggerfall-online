@@ -1,4 +1,4 @@
-//! The ground frame's law (scenes/groundFrameHost.js `framePixelAt` and `recordFrame`): which map pixel a scene point of
+//! The ground frame's law (src/scenes/groundFrameHost.js `framePixelAt` and `recordFrame`): which map pixel a scene point of
 //! the stream lies on, and what height a record (a save's body, a pile, an anchor) is written as and stood again at.
 //! The lift, the ground's moves and the heights come in as functions; their fields are dfo-terrain's.
 //!
@@ -9,7 +9,7 @@ use dfo_terrain::sampler::{STREAMING_TERRAIN_SCALE, TERRAIN_SIZE};
 
 /// TerrainHelper.defaultTerrainScale: the scale a record without its own stamp was written on.
 pub const DEFAULT_TERRAIN_SCALE: f64 = 1.5;
-/// The frame laws a record may be stamped with (terrainSampler.js GROUND_FRAME_LAW's steps).
+/// The frame laws a record may be stamped with (src/world/terrain/terrainSampler.js GROUND_FRAME_LAW's steps).
 pub const LIFT_FRAME_LAW: u32 = 2;
 pub const RELIEF_FRAME_LAW: u32 = 3;
 pub const TOWN_FRAME_LAW: u32 = 4;

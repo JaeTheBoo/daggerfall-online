@@ -135,7 +135,7 @@ pub struct Entry {
     pub stat_mods: Vec<(String, i64)>,
 }
 
-/// The game's held regeneration hurt pause (courtRules.js `REGEN_HELD_HURT_MS`).
+/// The game's held regeneration hurt pause (src/systems/courtRules.js `REGEN_HELD_HURT_MS`).
 pub const REGEN_HELD_HURT_MS: f64 = 5000.0;
 
 /// `ENTRY_WORDS`: what one live entry does, or `None` for one that says nothing; an unknown kind is said by its name.
@@ -256,7 +256,7 @@ pub fn disease_lines(d: &DiseaseCols) -> Vec<String> {
     ]
 }
 
-/// rest.js `STIFF_PENALTY`.
+/// src/systems/survival/rest.js `STIFF_PENALTY`.
 pub const STIFF_PENALTY: i64 = 5;
 
 /// A need's own words, by its key.
@@ -275,7 +275,7 @@ pub fn need_line(k: &str) -> Option<String> {
     })
 }
 
-/// A boon's own words (needs.js `BOON`'s numbers, and the hearth's).
+/// A boon's own words (src/systems/survival/needs.js `BOON`'s numbers, and the hearth's).
 pub fn boon_lines(id: &str) -> Vec<String> {
     let b: &[(&str, i64)] = match id {
         "hearth" => return vec!["A lit fire close by gives back fatigue while you are awake.".into()],
@@ -303,7 +303,7 @@ pub fn need_cost_line(entries: &[Entry]) -> Option<String> {
     (!mods.is_empty()).then(|| format!("Your needs now: {}.", mods.join(", ")))
 }
 
-/// A status widget tile (ui/hud/hudStatus.js `statusTiles`), as much as the tip reads.
+/// A status widget tile (src/ui/hud/hudStatus.js `statusTiles`), as much as the tip reads.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Tile {
     pub key: String,
@@ -352,7 +352,7 @@ pub fn made_level_place(level: &str) -> Option<&'static str> {
     })
 }
 
-/// pvpPotions.js `PVP_POTION_MS`, sdLaw.js `SD_REZ_MS`, sdSlots.js `SD_REZ_PAGE_SLACK_MS`, egBrain.js `EG_DOWN_MS`.
+/// src/combat/pvpPotions.js `PVP_POTION_MS`, src/net/superDungeon/sdLaw.js `SD_REZ_MS`, src/systems/superDungeon/sdSlots.js `SD_REZ_PAGE_SLACK_MS`, src/net/eliteGates/egBrain.js `EG_DOWN_MS`.
 pub const PVP_POTION_MS: f64 = 15_000.0;
 pub const SD_REZ_MS: f64 = 70_000.0;
 pub const SD_REZ_PAGE_SLACK_MS: f64 = 10_000.0;

@@ -1,4 +1,4 @@
-//! The game's staff hook (net/staffHook.js): the one door the Staff Panel uses into the game, and the invisible
+//! The game's staff hook (src/net/staffHook.js): the one door the Staff Panel uses into the game, and the invisible
 //! follow it drives. The follow's two links are the host's sockets on follow tokens the panel mints; the camera
 //! copies the target only after the hub itself said `on` - the relay-checked flag.
 //!
@@ -34,7 +34,7 @@ pub const STAFF_TOKEN_WAIT_MS: f64 = 5000.0;
 pub const STAFF_RELINK_GAP_MS: f64 = 3000.0;
 /// The longest room key or socket id a pick's hint may carry.
 const ROOM_HINT_MAX: usize = 128;
-/// identityToken.js `TOKEN_MAX_CHARS`: the longest token the panel may hand back.
+/// src/net/identityToken.js `TOKEN_MAX_CHARS`: the longest token the panel may hand back.
 pub const TOKEN_MAX_CHARS: usize = 1024;
 
 /// One account's flag on the staff view.
@@ -203,7 +203,7 @@ impl RelinkGap {
     }
 }
 
-/// A pose, as a room shows the target (wire.js validPose's place and facing).
+/// A pose, as a room shows the target (src/net/wire.js validPose's place and facing).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct HookPose {
     pub x: f64,

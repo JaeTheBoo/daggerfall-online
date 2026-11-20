@@ -23,7 +23,7 @@ use crate::ItemRules;
 /// price the law rolls here (`dfrandom::book_price_of_file`). With none, the JS's own fallback stands (the template's
 /// price).
 pub trait ArenaData {
-    /// The BOOK file a book id names (books.js messageToBookFilename; the legacy id 10000 is asked as 5): its file name
+    /// The BOOK file a book id names (src/systems/books.js messageToBookFilename; the legacy id 10000 is asked as 5): its file name
     /// and its bytes, or `None` where it is not read.
     fn book_file(&self, _id: f64) -> Option<(&str, &[u8])> {
         None
@@ -1004,7 +1004,7 @@ fn one() -> Value {
     Value::from(1)
 }
 
-/// `bookFilePrice(id)`: a port book's own header price, else the price of the file the id names (books.js setBookPrice
+/// `bookFilePrice(id)`: a port book's own header price, else the price of the file the id names (src/systems/books.js setBookPrice
 /// keeps a positive one, whole).
 fn book_file_price(id: Option<&Value>, arena: &dyn ArenaData) -> Option<f64> {
     let id = id?.as_f64()?;

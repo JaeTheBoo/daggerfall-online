@@ -64,7 +64,7 @@ pub struct InteriorLayout {
     pub spawn_points: Vec<[f64; 3]>,
 }
 
-/// enterExit.js ENTER_DOOR_OFFSET (capsule radius + 0.4) and MARKER_UP_OFFSET (capsule height * 0.6), metres.
+/// src/player/enterExit.js ENTER_DOOR_OFFSET (capsule radius + 0.4) and MARKER_UP_OFFSET (capsule height * 0.6), metres.
 const ENTER_DOOR_OFFSET: f64 = 0.75;
 const MARKER_UP_OFFSET: f64 = 1.08;
 
@@ -75,7 +75,7 @@ impl InteriorLayout {
         find(MARKER_ENTER).or_else(|| find(MARKER_REST))
     }
 
-    /// enterExit.js `interiorLanding` (its form without a floor probe), from the door entered at `from`: the enter or
+    /// src/player/enterExit.js `interiorLanding` (its form without a floor probe), from the door entered at `from`: the enter or
     /// rest marker nearest it, then the room's door nearest that, stepped 0.75 m out along its normal; with no door,
     /// the marker raised 1.08 m. Answers the point and the way it faces (the door's normal), or `None`.
     pub fn landing(&self, from: [f64; 3]) -> Option<([f64; 3], [f64; 3])> {
@@ -235,7 +235,7 @@ pub fn layout_interior(
     Ok(out)
 }
 
-/// A light flat's height over its centre (interiorLights.js RECORD_OFFSETS).
+/// A light flat's height over its centre (src/world/interior/interiorLights.js RECORD_OFFSETS).
 fn light_offset(record: u16, h: f64) -> f64 {
     match record {
         14 | 15 => h / 2.0,
@@ -297,7 +297,7 @@ pub fn interior_lights(flats: &[Flat], mut size_of: impl FnMut(u16) -> Option<[f
         .collect()
 }
 
-/// The interior's ambient with lamps and without (interiorLights.js INTERIOR_AMBIENT, roomAmbient's day arm).
+/// The interior's ambient with lamps and without (src/world/interior/interiorLights.js INTERIOR_AMBIENT, roomAmbient's day arm).
 pub const INTERIOR_AMBIENT: f32 = 0.18;
 pub const INTERIOR_AMBIENT_ONLY: f32 = 0.8;
 

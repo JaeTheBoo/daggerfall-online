@@ -47,7 +47,7 @@ impl<E: PartialEq + Clone> BookWaits<E> {
         }
     }
 
-    /// `bookActWaits(entity)`: a book act of `entity`'s waits, or online any act does (`act_waiting`, realmActs.js
+    /// `bookActWaits(entity)`: a book act of `entity`'s waits, or online any act does (`act_waiting`, src/systems/realmActs.js
     /// actWaiting). None is no character.
     pub fn waits(&self, entity: Option<&E>, online: bool, act_waiting: bool) -> bool {
         entity.is_some_and(|e| self.waiting.iter().any(|(w, n)| w == e && *n > 0) || (online && act_waiting))

@@ -1,16 +1,16 @@
-//! `profileCard.js`: when a player answers an asker with their card. The card itself is drawn from the character
+//! `src/net/profileCard.js`: when a player answers an asker with their card. The card itself is drawn from the character
 //! sheet's producers (`liveStat`, `maxFatigue`, `composeLook`), the sheet crate's; this ports the answering law.
 //!
 //! Full paths of the JS this module ports: `src/net/profileCard.js`.
 
-/// `profileCard.js` CARD_WAIT_MS.
+/// `src/net/profileCard.js` CARD_WAIT_MS.
 pub const CARD_WAIT_MS: f64 = 3000.0;
-/// `profileCard.js` CARD_ANSWER_MS.
+/// `src/net/profileCard.js` CARD_ANSWER_MS.
 pub const CARD_ANSWER_MS: f64 = 2000.0;
-/// `profileCard.js` CARD_ANSWER_ASKERS_MAX.
+/// `src/net/profileCard.js` CARD_ANSWER_ASKERS_MAX.
 pub const CARD_ANSWER_ASKERS_MAX: usize = 64;
 
-/// `profileCard.js` `createCardAnswerGate`: one asker answered once a while, the stalest forgotten first.
+/// `src/net/profileCard.js` `createCardAnswerGate`: one asker answered once a while, the stalest forgotten first.
 #[derive(Clone, Debug)]
 pub struct CardAnswerGate {
     interval_ms: f64,

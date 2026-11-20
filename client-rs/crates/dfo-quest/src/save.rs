@@ -1,4 +1,4 @@
-//! The quest's save envelope (`getSaveData` / `restoreSaveData` of `quest.js`, `task.js`, `message.js`, the five
+//! The quest's save envelope (`getSaveData` / `restoreSaveData` of `src/systems/quest/quest.js`, `src/systems/quest/task.js`, `src/systems/quest/message.js`, the five
 //! resources and the actions): the JSON the JS writes, field for field, and a quest rebuilt from it with no script.
 //!
 //! A restore builds the quest bare, as the JS does: what the save does not carry takes the JS constructor's default.
@@ -17,7 +17,7 @@ use crate::resource::{Clock, Foe, Item, Marker, Person, Place, QueuedSpell, Reso
 use crate::text::{err, QResult, Symbol};
 use crate::{Dice, Quest, World};
 
-/// The JS `GOLD_TEMPLATE` (inventory.js): the gold pieces' item template.
+/// The JS `GOLD_TEMPLATE` (src/systems/inventory.js): the gold pieces' item template.
 pub const GOLD_TEMPLATE: i64 = 276;
 
 /// The order site links were made in, over every quest (the JS keeps one list on the machine).
@@ -84,7 +84,7 @@ pub fn is_gold_pieces(item: &Value) -> bool {
         && item.get("templateIndex").and_then(Value::as_i64) == Some(GOLD_TEMPLATE)
 }
 
-/// `goldStack(amount)`, linked to the quest (item.js `_createGold`).
+/// `goldStack(amount)`, linked to the quest (src/systems/quest/item.js `_createGold`).
 pub fn gold_stack(amount: i32, uid: u64, symbol: &Symbol) -> Value {
     let mut v = json!({
         "group": "Currency", "templateIndex": GOLD_TEMPLATE, "name": "Gold Pieces", "value": 1, "stackCount": amount,
@@ -751,7 +751,7 @@ impl Quest {
     }
 }
 
-/// `isInstanceEpoch` (net/instanceRoom.js): a positive whole number.
+/// `isInstanceEpoch` (src/net/instanceRoom.js): a positive whole number.
 fn is_instance_epoch(v: &Value) -> bool {
     v.as_f64().is_some_and(|x| x > 0.0 && x.fract() == 0.0)
 }
@@ -788,7 +788,7 @@ impl SiteLink {
     }
 }
 
-// ---- moving a quest's stamps (questStamps.js) ----
+// ---- moving a quest's stamps (src/systems/quest/questStamps.js) ----
 
 /// `QUEST_OWN_SECOND_KEYS`: the stamps on the character's clock.
 pub const QUEST_OWN_SECOND_KEYS: [&str; 6] =

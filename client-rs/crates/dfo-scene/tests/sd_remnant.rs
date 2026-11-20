@@ -14,7 +14,7 @@ use dfo_scene::sd::{Faces, V3};
 use sdcommon::{f64s, fixture, model, picture, same};
 use serde_json::{json, Value};
 
-/// scenes/superDungeon/sdRemnantBlows.js SD_BLOW_COLOR.
+/// src/scenes/superDungeon/sdRemnantBlows.js SD_BLOW_COLOR.
 const BLOWS: BlowColors = BlowColors {
     stomp: [1.0, 0.7, 0.26],
     hand: [1.0, 0.86, 0.5],

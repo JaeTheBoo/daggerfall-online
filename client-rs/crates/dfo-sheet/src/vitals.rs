@@ -1,4 +1,4 @@
-//! The three pools' maxima as the sheet and the bars show them (chargen.js `defineLiveMaxHealth` /
+//! The three pools' maxima as the sheet and the bars show them (src/systems/chargen.js `defineLiveMaxHealth` /
 //! `defineLiveMaxMagicka`), and the online layer that rides on top of them (src/systems/renownLayer.js).
 
 use crate::character::{Character, LayerExtra, Stat};

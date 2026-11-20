@@ -17,21 +17,21 @@ pub mod kind {
     pub const FOLLOWING: f64 = 3.0;
 }
 
-/// wire.js POSE_BOUND and POSE_Y_BOUND.
+/// src/net/wire.js POSE_BOUND and POSE_Y_BOUND.
 pub const POSE_BOUND: f64 = 268_435_456.0;
 pub const POSE_Y_BOUND: f64 = 100_000.0;
-/// wire.js MAP_PIXELS_X / MAP_PIXELS_Y: the travel map a journey sets out on.
+/// src/net/wire.js MAP_PIXELS_X / MAP_PIXELS_Y: the travel map a journey sets out on.
 pub const MAP_PIXELS_X: f64 = 1000.0;
 pub const MAP_PIXELS_Y: f64 = 500.0;
-/// wagonSeats.js MAX_SEATS.
+/// src/systems/wagon/wagonSeats.js MAX_SEATS.
 pub const MAX_SEATS: usize = 4;
-/// wagonLooks.js LOOK_COUNT and the highest look code.
+/// src/systems/wagon/wagonLooks.js LOOK_COUNT and the highest look code.
 pub const LOOK_COUNT: f64 = 6.0;
 pub const WAGON_LOOK_CODE_MAX: f64 = 1295.0;
-/// horseCoats.js HORSE_LOOK_CODE_MAX (the item's four parts) and HORSE_LOOK_WORN_MAX (a mount look laid over them).
+/// src/systems/horse/horseCoats.js HORSE_LOOK_CODE_MAX (the item's four parts) and HORSE_LOOK_WORN_MAX (a mount look laid over them).
 pub const HORSE_LOOK_CODE_MAX: f64 = 6_881_279.0;
 pub const HORSE_LOOK_WORN_MAX: f64 = 34_406_399.0;
-/// homeLaw.js HOME_ENTRIES: who may enter, by wire code; the first is the default.
+/// src/net/homeLaw.js HOME_ENTRIES: who may enter, by wire code; the first is the default.
 pub const HOME_ENTRIES: [&str; 4] = ["private", "party", "public", "guild"];
 pub const CARAVAN_GUILD_CODE: f64 = 3.0;
 const CARGO_TIERS: [f64; 5] = [0.0, 25.0, 50.0, 75.0, 90.0];
@@ -52,7 +52,7 @@ fn int_of(v: Option<&Value>) -> Option<f64> {
     v.and_then(Value::as_f64).filter(|&x| js::is_integer(x))
 }
 
-/// wire.js sanitizeLabel(text, max) with the name filter: printable ASCII, spaces collapsed, trimmed, cut; '' when
+/// src/net/wire.js sanitizeLabel(text, max) with the name filter: printable ASCII, spaces collapsed, trimmed, cut; '' when
 /// nothing is left or the filter refuses it.
 pub fn sanitize_label(text: &str, max: usize) -> String {
     let kept: String = text.chars().filter(|c| (' '..='~').contains(c)).collect();
@@ -67,13 +67,13 @@ pub fn sanitize_label(text: &str, max: usize) -> String {
 pub fn hcc_horse_name_on_wire(name: Option<&str>) -> String {
     name.map_or_else(String::new, |n| sanitize_label(n, HORSE_NAME_MAX))
 }
-/// wagonSeats.js validPeerId.
+/// src/systems/wagon/wagonSeats.js validPeerId.
 pub fn valid_peer_id(v: &Value) -> bool {
     v.as_str().is_some_and(|s| {
         (1..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
     })
 }
-/// wagonSeats.js validPassengers: at most four `[peer, seat]`, each seat and rider once; None where it is not one.
+/// src/systems/wagon/wagonSeats.js validPassengers: at most four `[peer, seat]`, each seat and rider once; None where it is not one.
 /// `raw` None is the field left out (no passengers).
 pub fn valid_passengers(raw: Option<&Value>) -> Option<Vec<(String, f64)>> {
     let Some(raw) = raw else { return Some(Vec::new()) };
@@ -109,12 +109,12 @@ fn look_index(v: f64) -> f64 {
         0.0
     }
 }
-/// wagonLooks.js wagonLookCode over a look's raw `[o, w, f, c]` (an index the law does not know reads 0).
+/// src/systems/wagon/wagonLooks.js wagonLookCode over a look's raw `[o, w, f, c]` (an index the law does not know reads 0).
 pub fn wagon_look_code(look: [f64; 4]) -> f64 {
     let [o, w, f, c] = look.map(look_index);
     o + LOOK_COUNT * (w + LOOK_COUNT * (f + LOOK_COUNT * c))
 }
-/// wagonLooks.js wagonLookOfCode: the wagon as built for anything the law does not know.
+/// src/systems/wagon/wagonLooks.js wagonLookOfCode: the wagon as built for anything the law does not know.
 pub fn wagon_look_of_code(code: f64) -> WagonLook {
     if !js::is_integer(code) || !(0.0..=WAGON_LOOK_CODE_MAX).contains(&code) {
         return WagonLook::default();
@@ -126,23 +126,23 @@ pub fn wagon_look_of_code(code: f64) -> WagonLook {
         c: (code / (LOOK_COUNT * LOOK_COUNT * LOOK_COUNT)).floor(),
     }
 }
-/// caravanVisit.js caravanEntryCode: an entry the law does not know is the owner's alone (0).
+/// src/systems/caravanVisit.js caravanEntryCode: an entry the law does not know is the owner's alone (0).
 pub fn caravan_entry_code(entry: Option<&str>) -> f64 {
     entry.and_then(|e| HOME_ENTRIES.iter().position(|k| *k == e)).unwrap_or(0) as f64
 }
-/// caravanVisit.js caravanEntryOfCode.
+/// src/systems/caravanVisit.js caravanEntryOfCode.
 pub fn caravan_entry_of_code(code: Option<&Value>) -> &'static str {
     match int_of(code) {
         Some(c) if c > 0.0 && c < HOME_ENTRIES.len() as f64 => HOME_ENTRIES[c as usize],
         _ => HOME_ENTRIES[0],
     }
 }
-/// caravanVisit.js caravanGuildTag: `^[A-Z0-9]{2,4}$`, or None.
+/// src/systems/caravanVisit.js caravanGuildTag: `^[A-Z0-9]{2,4}$`, or None.
 pub fn caravan_guild_tag(tag: Option<&str>) -> Option<String> {
     tag.filter(|t| (2..=4).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit()))
         .map(str::to_string)
 }
-/// horseCoats.js wireHorseLook: a horse look code with its mount look taken off (0 for anything else).
+/// src/systems/horse/horseCoats.js wireHorseLook: a horse look code with its mount look taken off (0 for anything else).
 pub fn wire_horse_look(code: f64) -> f64 {
     if js::is_integer(code) && (0.0..=HORSE_LOOK_WORN_MAX).contains(&code) {
         // + 0: the JS rebuilds the code from its parts, so a -0 comes back 0

@@ -1,6 +1,6 @@
-//! The mints the spoils share: the Aetheric set pieces (`aetheric.js`), the Gilded pieces (`gilded.js`), the bosses'
-//! cards (`bossCards.js`, `iliacItems.js mintIliacCard`), the world's and the bosses' gems (`gems.js`), the guns and
-//! their pellets (`thunderlock.js`, `pistolet.js`) and the Starfall Glass (`starglass.js`).
+//! The mints the spoils share: the Aetheric set pieces (`src/systems/aetheric.js`), the Gilded pieces (`src/systems/gilded.js`), the bosses'
+//! cards (`src/systems/bossCards.js`, `src/systems/iliac/iliacItems.js mintIliacCard`), the world's and the bosses' gems (`src/systems/gems.js`), the guns and
+//! their pellets (`src/systems/thunderlock.js`, `src/systems/pistolet.js`) and the Starfall Glass (`src/systems/starfall/starglass.js`).
 //!
 //! The records, cards and lords' arms are `data/spoils.json`, the conformance fixture's dump of the JS tables.
 

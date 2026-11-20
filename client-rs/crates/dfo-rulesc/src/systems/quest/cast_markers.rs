@@ -1,4 +1,4 @@
-//! quest/castMarkers.js: a site's quest markers laid on its made interior's own.
+//! src/systems/quest/castMarkers.js: a site's quest markers laid on its made interior's own.
 //!
 //! Left out: layMadeBuildingMarkers, the host's walk of the machine's site links and the world's blocks that finds
 //! each made interior; it hands each to [`lay_cast_markers`].

@@ -1,5 +1,5 @@
 //! The pure rules of `src/scenes/seatFestival.js`: a Festival's lanterns before its banners and the music its streets
-//! play. The banners' anchors are the hall banners' geometry (hallBanners.js), not here.
+//! play. The banners' anchors are the hall banners' geometry (src/scenes/hallBanners.js), not here.
 
 /// `FESTIVAL_BANNERS_MAX`, `FESTIVAL_LANTERN_DROP_M`, `FESTIVAL_LANTERN_OUT_M`.
 pub const FESTIVAL_BANNERS_MAX: usize = 6;

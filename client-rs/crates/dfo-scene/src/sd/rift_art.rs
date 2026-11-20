@@ -1,4 +1,4 @@
-//! sdRiftArt.js: what the Rift and the Return wear: one 128-texel atlas (the twelve numeral faces, rubbed and dark
+//! src/world/superDungeon/sdRiftArt.js: what the Rift and the Return wear: one 128-texel atlas (the twelve numeral faces, rubbed and dark
 //! brass, the plinth, the claws, the iris's leaves, the Return's pale stone, silver and dial, the hand-plate), painted
 //! lit, cold, red (refused) and with the hand-plate alight.
 
@@ -65,7 +65,7 @@ fn in_hand(x: i64, y: i64) -> bool {
     (0..16).contains(&y) && (0..16).contains(&x) && HAND_MASK[y as usize].as_bytes()[x as usize] == b'#'
 }
 
-/// sdRiftArt.js fill: `f(s, t, x, y)` with x, y the cell's own texel.
+/// src/world/superDungeon/sdRiftArt.js fill: `f(s, t, x, y)` with x, y the cell's own texel.
 fn fill(img: &mut Img, c: [i64; 4], mut f: impl FnMut(f64, f64, i64, i64) -> Rgb) {
     let [x0, y0, w, h] = c;
     for y in 0..h {

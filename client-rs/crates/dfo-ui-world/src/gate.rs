@@ -100,7 +100,7 @@ pub fn rgb(c: [f64; 3]) -> [f64; 4] {
     [c[0], c[1], c[2], 1.0]
 }
 
-// ── The map ring (gateMapMark.js) ────────────────────────────────────────────────────────────────────────────
+// ── The map ring (src/ui/gate/gateMapMark.js) ────────────────────────────────────────────────────────────────────────────
 
 pub const GATE_RING_CSS: u32 = 0xff5a2a;
 /// `rgba(255, 70, 30, 0.13)`.
@@ -137,7 +137,7 @@ pub fn gate_ring_texels(m: &GateRing, origin_x: i32, origin_y: i32, width: i32, 
     out
 }
 
-// ── The banner (gateBanner.js) ───────────────────────────────────────────────────────────────────────────────
+// ── The banner (src/ui/gate/gateBanner.js) ───────────────────────────────────────────────────────────────────────────────
 
 /// Where it stands, CSS pixels from the top.
 pub const GATE_BANNER_TOP: f64 = 64.0;
@@ -159,7 +159,7 @@ pub fn draw_gate_banner(out: &mut Quads, font: &Font, hud: Hud, text: &str, bras
     }
 }
 
-// ── The boss's bar (gateBossBar.js) ──────────────────────────────────────────────────────────────────────────
+// ── The boss's bar (src/ui/gate/gateBossBar.js) ──────────────────────────────────────────────────────────────────────────
 
 pub const BOSS_BAR_TOP: f64 = 58.0;
 pub const BOSS_BAR_WIDTH: f64 = 460.0;
@@ -169,7 +169,7 @@ pub const FELL_HOLD_MS: f64 = 1200.0;
 pub const FELL_FADE_MS: f64 = 500.0;
 pub const CALLOUT_OUT_MS: f64 = 160.0;
 pub const INTRO_MS: f64 = 800.0;
-/// gateBoss.js LOW_HEALTH: the bar pulses under this share.
+/// src/world/gate/gateBoss.js LOW_HEALTH: the bar pulses under this share.
 pub const LOW_HEALTH: f64 = 0.1;
 
 /// BOSS_BAR_TEXT.
@@ -221,7 +221,7 @@ pub mod boss_text {
     pub const WARD: &str = "The Covenant's ward";
 }
 
-/// gateLaw.js countdownText: `m:ss`, the seconds rounded up.
+/// src/net/gate/gateLaw.js countdownText: `m:ss`, the seconds rounded up.
 pub fn countdown_text(ms: f64) -> String {
     let s = (if ms.is_finite() { ms } else { 0.0 } / 1000.0).ceil().max(0.0) as i64;
     format!("{}:{:02}", s / 60, s % 60)
@@ -336,7 +336,7 @@ const BAR_FILL_TOP: u32 = 0xff7a3a;
 const BAR_FILL_LOW: u32 = 0xc81e0c;
 const BAR_TRACK: [f64; 4] = [20.0 / 255.0, 4.0 / 255.0, 2.0 / 255.0, 0.72];
 const BAR_EDGE: [f64; 4] = [1.0, 120.0 / 255.0, 60.0 / 255.0, 0.55];
-/// gateBoss.js WARD_COLOR's gold, as the bar's ward frame draws it.
+/// src/world/gate/gateBoss.js WARD_COLOR's gold, as the bar's ward frame draws it.
 const WARD_FRAME: [f64; 4] = [1.0, 220.0 / 255.0, 130.0 / 255.0, 0.95];
 
 /// `drawGateBossBar`: the bar under the compass strip: his name, the line under it, the track with its marks and
@@ -514,7 +514,7 @@ fn mark_icon(out: &mut Quads, font: &Font, hud: Hud, x: f64, y: f64, name: &str,
     hud.text_c(out, font, &letter, x + s / 2.0, y + (s - hud.line_h(font, 0.6)) / 2.0 - hud.u * 0.5, 0.6, color);
 }
 
-// ── The damage chart (gateDamageChart.js) ────────────────────────────────────────────────────────────────────
+// ── The damage chart (src/ui/gate/gateDamageChart.js) ────────────────────────────────────────────────────────────────────
 
 pub const DAMAGE_CHART_DELAY_MS: f64 = 1500.0;
 pub const DAMAGE_CHART_MS: f64 = 60_000.0;
@@ -772,7 +772,7 @@ pub fn draw_damage_chart(out: &mut Quads, font: &Font, hud: Hud, m: &DamageChart
     }
 }
 
-// ── His ground and his peril (gateGroundView.js) ─────────────────────────────────────────────────────────────
+// ── His ground and his peril (src/ui/gate/gateGroundView.js) ─────────────────────────────────────────────────────────────
 
 pub const GROUND_BITE_MS: f64 = 650.0;
 pub const GROUND_BREATH_HZ: f64 = 1.6;
@@ -786,7 +786,7 @@ pub const PERIL_ARROW_R_LOW: f64 = 36.0;
 pub const PERIL_ARROW_STEP: f64 = 3.0;
 pub const BLIND_PEAK: f64 = 0.92;
 pub const BLIND_STEP: f64 = 0.04;
-/// gateBrain.js GAZE_BLIND_MS: how long the Gaze blinds.
+/// src/net/gate/gateBrain.js GAZE_BLIND_MS: how long the Gaze blinds.
 pub const GAZE_BLIND_MS: f64 = 2000.0;
 
 pub fn ground_warn(ground: &str) -> String {
@@ -938,7 +938,7 @@ pub fn draw_ground_view(out: &mut Quads, font: &Font, hud: Hud, v: &GroundView) 
     }
 }
 
-// ── The night's marks card (gateMarksView.js) ────────────────────────────────────────────────────────────────
+// ── The night's marks card (src/ui/gate/gateMarksView.js) ────────────────────────────────────────────────────────────────
 
 pub const ASPECT_ELEMENT: [(&str, &str); 4] =
     [("burning", "Fire"), ("rime", "Frost"), ("storm", "Lightning"), ("venom", "Poison")];
@@ -1062,7 +1062,7 @@ pub fn draw_marks_card(out: &mut Quads, font: &Font, hud: Hud, m: &MarksCard) {
     }
 }
 
-// ── The title card (gateTitleCard.js) ────────────────────────────────────────────────────────────────────────
+// ── The title card (src/ui/gate/gateTitleCard.js) ────────────────────────────────────────────────────────────────────────
 
 pub const TITLE_IN_MS: f64 = 300.0;
 pub const TITLE_OUT_MS: f64 = 600.0;
@@ -1129,7 +1129,7 @@ pub fn draw_title_card(out: &mut Quads, font: &Font, hud: Hud, c: &TitleCard) {
     }
 }
 
-// ── The veil's label (gateVeil.js's page layer) ──────────────────────────────────────────────────────────────
+// ── The veil's label (src/ui/gate/gateVeil.js's page layer) ──────────────────────────────────────────────────────────────
 
 /// VEIL_EG_LABEL_CSS's colour.
 pub const VEIL_LABEL_RGB: u32 = 0xe8c473;

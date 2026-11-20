@@ -1,4 +1,4 @@
-//! The staff view's tags against the JS (conformance/assets/scb_windows.mjs: staffViewHost.js crowded, staffTagWords,
+//! The staff view's tags against the JS (conformance/assets/scb_windows.mjs: src/scenes/staffViewHost.js crowded, staffTagWords,
 //! staffFlagKey). Skips when the fixture is missing.
 
 use dfo_ui_systems::staff::{crowded, staff_flag_key, staff_tag_words, StaffFlag, TagMember};

@@ -6,7 +6,7 @@
 //! relay bosses' traits (relayBossTraits, bossTraitsMetLine).
 //!
 //! Already ported elsewhere: BOSS_TRAITS, rollBossTraits and bossTraitMask in dfo-trades `hunt::mark` (used here).
-//! The foe title format's registration (foeTitle.js) is wiring. A page-hosted foe's ward, curb and wrath are decided
+//! The foe title format's registration (src/systems/foeTitle.js) is wiring. A page-hosted foe's ward, curb and wrath are decided
 //! by its owner's page, and the striker's resistances and thorns by the striker's (CLIENT-DECIDES).
 
 use dfo_items::rri::Rri;

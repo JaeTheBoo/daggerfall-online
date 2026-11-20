@@ -1,4 +1,4 @@
-//! Come Sail Away's boats in the world frame (scenes/comeSailAway/comeSailAwayPool.js, as the sea hosts drive it): the
+//! Come Sail Away's boats in the world frame (src/scenes/comeSailAway/comeSailAwayPool.js, as the sea hosts drive it): the
 //! scene's boats spawned into dfo-hosts' [`BoatPool`] (sea::spawn), stepped each frame, and what the pool answers put on
 //! the renderer: its meshes by key (created, re-baked, destroyed), each frame's draws as views at their matrices and
 //! their share standing, its billboards as moving flats, its lit lanterns as point lights. ARENA2's models and pictures

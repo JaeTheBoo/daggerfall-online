@@ -3,7 +3,7 @@
 //! death squads, beds, riding's limits, the charge and the trample, refined training. `rrMeleeWeaponAnimTime` is
 //! dfo-combat's (swing.rs); the terrain ring and the mount's look are dfo-motor's (ride.rs).
 //!
-//! CLIENT-DECIDES: the training price (`rrTrainingCost`, rrRealism.js:562), the bank loan ceiling (`rrMaxBankLoan`,
+//! CLIENT-DECIDES: the training price (`rrTrainingCost`, src/systems/roleplayRealism/rrRealism.js:562), the bank loan ceiling (`rrMaxBankLoan`,
 //! :192), the bow's hit and damage adjustments (:49, :62) and the encumbrance effect (:218) are worked here on the page.
 
 use super::ModSwitches;
@@ -16,9 +16,9 @@ pub const ENC_EFFECT_SCALE_FACTOR: f32 = 2.0;
 /// `LOAN_VALUES`.
 pub const LOAN_VALUES: [f64; 9] = [2000.0, 4000.0, 6000.0, 8000.0, 10000.0, 20000.0, 30000.0, 40000.0, 50000.0];
 /// `BED_MODELS`.
-// shortcut: private copy of rrRealism.js:BED_MODELS (dfo-tail holds it), dedupe at merge.
+// shortcut: private copy of src/systems/roleplayRealism/rrRealism.js:BED_MODELS (dfo-tail holds it), dedupe at merge.
 pub const BED_MODELS: [f64; 3] = [41000.0, 41001.0, 41002.0];
-// shortcut: private copy of characters/weapons.js:WEAPONS.Short_Bow/Long_Bow, dedupe at merge.
+// shortcut: private copy of src/characters/weapons.js:WEAPONS.Short_Bow/Long_Bow, dedupe at merge.
 const SHORT_BOW: f64 = 129.0;
 const LONG_BOW: f64 = 130.0;
 

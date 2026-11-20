@@ -3,8 +3,8 @@
 //! a hole last; each quickslot kind's records dealt back in their old order into the places the sort gave them.
 //!
 //! A piece's facts (its page, tier, value, horse, quickslot kind and the row's name) are the readers' of other crates
-//! (packPages.js pageOf, lootRarity.js rarityOf, itemTemplates.js itemValueOf, horseCoats.js isHorseItem,
-//! quickslots.js quickslotKey), handed in as [`SortFacts`].
+//! (src/ui/packPages.js pageOf, src/systems/loot/lootRarity.js rarityOf, src/systems/item/itemTemplates.js itemValueOf, src/systems/horse/horseCoats.js isHorseItem,
+//! src/systems/quickslots.js quickslotKey), handed in as [`SortFacts`].
 
 use std::cmp::Ordering;
 

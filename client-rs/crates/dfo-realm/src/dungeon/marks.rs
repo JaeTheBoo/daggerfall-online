@@ -2,14 +2,14 @@
 //! the ally's team, and the order the marks go on. The marks themselves (an elite's promotion, a champion's trait, the
 //! wilds' scaling, a revenant's stamp) are other modules': they come in through [`FoeMarker`].
 //!
-//! CLIENT-DECIDES: on a page-hosted foe the elite's trait draw (`eliteTraits(entity, e.eliteSeed)`, foeMarks.js:27)
+//! CLIENT-DECIDES: on a page-hosted foe the elite's trait draw (`eliteTraits(entity, e.eliteSeed)`, src/systems/dungeon/foeMarks.js:27)
 //! and the champion's trait are this machine's; the game server's foes arrive marked.
 
 use crate::js::round;
 
 /// `NAMED_FOE_LEVELS_BELOW`.
 pub const NAMED_FOE_LEVELS_BELOW: f64 = 2.0;
-// shortcut: private copy of world/spawnedDungeons.js:ELITE_HEALTH_SCALE and ELITE_DAMAGE_SCALE, dedupe at merge.
+// shortcut: private copy of src/world/spawnedDungeons.js:ELITE_HEALTH_SCALE and ELITE_DAMAGE_SCALE, dedupe at merge.
 /// `ELITE_HEALTH_SCALE`.
 pub const ELITE_HEALTH_SCALE: f64 = 2.0;
 /// `ELITE_DAMAGE_SCALE`.
@@ -55,7 +55,7 @@ pub fn wear_ally_team(entity: &mut FoeStats) {
     entity.mobile_team = Some("PlayerAlly".into());
 }
 
-/// The other modules' marks (eliteFoes.js, bossTraits.js, champions.js, enemyEntity.js, sdDungeon.js, revenantSheet.js).
+/// The other modules' marks (src/systems/eliteFoes.js, src/systems/bossTraits.js, src/systems/champions.js, src/characters/enemy/enemyEntity.js, src/world/superDungeon/sdDungeon.js, src/systems/revenant/revenantSheet.js).
 pub trait FoeMarker {
     fn entity(&mut self) -> &mut FoeStats;
     /// `promoteEliteFoe(entity, { eliteDungeon, superDungeon, checkLevel: false })`: whether it took.

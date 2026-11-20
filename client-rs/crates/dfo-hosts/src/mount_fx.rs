@@ -29,7 +29,7 @@ pub struct MountFx {
 }
 
 impl MountFx {
-    /// mountFx.js step: one horse this frame. `look` None lets its clock go; `pace` 0 standing, 1 walking, 2 running;
+    /// src/systems/horse/mountFx.js step: one horse this frame. `look` None lets its clock go; `pace` 0 standing, 1 walking, 2 running;
     /// `mane` whether its head is seen. Answers the beat to throw, if one is due.
     #[allow(clippy::too_many_arguments)]
     pub fn step(

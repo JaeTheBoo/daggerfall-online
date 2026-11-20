@@ -22,10 +22,10 @@ pub const HOUSE_TEXT_ID: i64 = 462;
 /// ReceiveHouse's rank gate.
 pub const RECEIVE_HOUSE_RANK: f64 = 9.0;
 pub const ALREADY_GIVEN_HOUSE: &str = "You have already received your house.";
-/// `SEAT_RANK` (net/npcChapterLaw.js): the chapter chairs online.
+/// `SEAT_RANK` (src/net/npcChapterLaw.js): the chapter chairs online.
 pub const SEAT_RANK_OFFICER: f64 = 8.0;
 pub const SEAT_RANK_MASTER: f64 = 9.0;
-/// `HOUSES_PER_REGION` (banking.js, the home law's cap).
+/// `HOUSES_PER_REGION` (src/systems/banking.js, the home law's cap).
 pub const HOUSES_PER_REGION: f64 = 3.0;
 /// `ARMOR_MATERIAL.Iron`.
 pub const ARMOR_MATERIAL_IRON: f64 = 512.0;
@@ -127,7 +127,7 @@ pub fn already_given_house_text() -> String {
     ALREADY_GIVEN_HOUSE.into()
 }
 
-/// `housesFullText()` (banking.js).
+/// `housesFullText()` (src/systems/banking.js).
 pub fn houses_full_text() -> String {
     t(
         "You already own {max} houses in this region. You must sell one before we can sell you another.",

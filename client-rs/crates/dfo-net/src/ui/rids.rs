@@ -17,12 +17,12 @@ pub fn mint_rid(kind: RidKind, bytes: &[u8; 15]) -> String {
 }
 
 /// Whether the book of `kind` keeps an act's id after this answer, for the press asked again:
-/// - `n` noticeBook.js `RETRY`: `offline`, `server`.
-/// - `k` marketBook.js `kept`: `RETRY` (`offline`, `server`, `rate`) and `WAIT` (`no-session`, `auth`).
-/// - `p` profBook.js `keptAnswer`: `RETRY` (`offline`, `server`, `rate`, `maintenance`) and `WAIT` (`no-session`,
+/// - `n` src/net/noticeBook.js `RETRY`: `offline`, `server`.
+/// - `k` src/net/marketBook.js `kept`: `RETRY` (`offline`, `server`, `rate`) and `WAIT` (`no-session`, `auth`).
+/// - `p` src/net/profBook.js `keptAnswer`: `RETRY` (`offline`, `server`, `rate`, `maintenance`) and `WAIT` (`no-session`,
 ///   `auth`, `elsewhere`).
-/// - `m` townSeatBook.js (tribute, fort, gift): any answer not ok with no error, or `offline`, `server`, `timeout`.
-/// - `b` and any other: never kept (sigilBroker.js mints a fresh id a sale).
+/// - `m` src/net/townSeatBook.js (tribute, fort, gift): any answer not ok with no error, or `offline`, `server`, `timeout`.
+/// - `b` and any other: never kept (src/systems/sigil/sigilBroker.js mints a fresh id a sale).
 pub fn keeps(kind: RidKind, ok: bool, error: Option<&str>) -> bool {
     let has = |list: &[&str]| error.is_some_and(|e| list.contains(&e));
     match kind {
@@ -64,7 +64,7 @@ impl RidKeep {
         self.keep(kind, key, words, 0.0, None)
     }
 
-    /// marketBook.js `idFor(key)`: the kept id while it is younger than `max_ms` at `now` (`MARKET_ID_MS`), else a
+    /// src/net/marketBook.js `idFor(key)`: the kept id while it is younger than `max_ms` at `now` (`MARKET_ID_MS`), else a
     /// new one, kept from `now`.
     pub fn once_within(&mut self, kind: RidKind, key: &str, now: f64, max_ms: f64) -> Option<String> {
         if let Some(k) = self.kept.get(key).filter(|k| now - k.at <= max_ms) {
@@ -73,7 +73,7 @@ impl RidKeep {
         self.keep(kind, key, "", now, None)
     }
 
-    /// A kept act's whole request: the body kept under `key` with its id, asked again as it was (marketBook.js buy's
+    /// A kept act's whole request: the body kept under `key` with its id, asked again as it was (src/net/marketBook.js buy's
     /// `was.body`), else `make(id)` with a new id, kept with it.
     pub fn kept_body(&mut self, kind: RidKind, key: &str, make: impl FnOnce(&str) -> Value) -> Option<Value> {
         if let Some(body) = self.kept.get(key).and_then(|k| k.body.clone()) {
@@ -85,7 +85,7 @@ impl RidKeep {
         Some(body)
     }
 
-    /// A fresh id the book does not keep (world.js's patron bid, `mintMarksRid()` a press). None when no id can be
+    /// A fresh id the book does not keep (src/scenes/world.js's patron bid, `mintMarksRid()` a press). None when no id can be
     /// drawn.
     pub fn fresh(&mut self, kind: RidKind) -> Option<String> {
         Some(mint_rid(kind, &self.bytes()?))

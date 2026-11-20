@@ -1,4 +1,4 @@
-//! `systems/physicalItems.js`: Physical Items' law. An item's category and size, the mod's settings, the scatter and
+//! `src/systems/physicalItems.js`: Physical Items' law. An item's category and size, the mod's settings, the scatter and
 //! the throw of a body's items, the shift-drop's spiral, the fixed-step body the proxies fly on, the wall-constrained
 //! move, and the look key a proxy is drawn by.
 //!

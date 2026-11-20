@@ -23,9 +23,9 @@ pub const CHIP_UNBOUND: &str = "unbound";
 pub const TECH_COLOR: [f64; 3] = [0.35, 0.78, 1.0];
 pub const TECH_BAD_COLOR: [f64; 3] = [0.95, 0.32, 0.3];
 
-/// statMods.js FATIGUE_MULTIPLIER: the entity's fatigue units a sheet point.
+/// src/systems/statMods.js FATIGUE_MULTIPLIER: the entity's fatigue units a sheet point.
 pub const FATIGUE_MULTIPLIER: f64 = 64.0;
-/// hostCombat.js SWING_FATIGUE_COST: trunc(SWING_WEAPON_FATIGUE_LOSS 11 x FATIGUE_DRAIN_SCALE 0.75).
+/// src/scenes/hostCombat.js SWING_FATIGUE_COST: trunc(SWING_WEAPON_FATIGUE_LOSS 11 x FATIGUE_DRAIN_SCALE 0.75).
 pub const SWING_FATIGUE_COST: f64 = 8.0;
 
 /// `"<name> is not ready (<s>s)."`
@@ -142,7 +142,7 @@ pub struct RefusalInput<'a> {
     pub acting: bool,
     /// The rig's own gate: drawn, no spell, no cast, no climb, no equip pause.
     pub ready: bool,
-    /// A gun mid-shot or reloading (weaponStates.js machineGunBusy).
+    /// A gun mid-shot or reloading (src/characters/weaponStates.js machineGunBusy).
     pub gun_busy: bool,
     /// Seconds left on this technique's cooldown.
     pub wait_left: f64,

@@ -4,7 +4,7 @@
 
 use super::text::Text;
 
-/// `PVP_LIMITS` (pvpRules.js): the run's cap, m/s, and the jump's.
+/// `PVP_LIMITS` (src/systems/wild/pvpRules.js): the run's cap, m/s, and the jump's.
 pub const PVP_LIMITS_MPS: f64 = 11.71;
 /// `PVP_LIMITS.jump` (src/systems/wild/pvpRules.js).
 pub const PVP_LIMITS_JUMP: f64 = 1.6;
@@ -65,7 +65,7 @@ pub struct ActiveEffect {
     pub bundle_ally: bool,
 }
 
-/// May this entry stay (pvpRules.js `dispelled`, negated)? `edge`: the flag just went up.
+/// May this entry stay (src/systems/wild/pvpRules.js `dispelled`, negated)? `edge`: the flag just went up.
 fn dispelled(a: &ActiveEffect, edge: bool) -> bool {
     !a.permanent
         && !a.bundle_duel
@@ -226,8 +226,8 @@ impl PvpRulesState {
 pub struct RulesTick {
     /// Mid-screen lines, in order.
     pub lines: Vec<Text>,
-    /// A rider set on foot (mountRig.js `rideFoot`).
+    /// A rider set on foot (src/player/mountRig.js `rideFoot`).
     pub ride_foot: bool,
-    /// The worn set's buffs recast (enchantments.js `restartHeldEnchantments`).
+    /// The worn set's buffs recast (src/systems/enchantments.js `restartHeldEnchantments`).
     pub recast_held: bool,
 }

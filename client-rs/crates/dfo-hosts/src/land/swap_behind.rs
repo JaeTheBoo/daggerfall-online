@@ -1,4 +1,4 @@
-//! A pixel built again behind its standing view (scenes/swapBehind.js): the old view stays drawn while the new build
+//! A pixel built again behind its standing view (src/scenes/swapBehind.js): the old view stays drawn while the new build
 //! lays its buckets under a behind key, then the two swap in one step, so a rebuild never pops a hole in the city.
 //! The host does the tearing down, the collider's holds and the queue; this keeps who is owed what and says which.
 

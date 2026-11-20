@@ -1,7 +1,7 @@
 //! The new panes' fields, read from the records the sessions hold as the JS windows read them: the classic bank's
-//! labels off the character's own record (ui/bankWindow.js `labels`), the guild window's Ranks page off the guild's
-//! view (ui/guild/guildRanksPage.js), the transport window's rows off the pack (player/mountRig.js), a house's door off
-//! the town's homes answer (ui/homeTransferWindow.js), and the staff message box (net/staffMessages.js) as the world's
+//! labels off the character's own record (src/ui/bankWindow.js `labels`), the guild window's Ranks page off the guild's
+//! view (src/ui/guild/guildRanksPage.js), the transport window's rows off the pack (src/player/mountRig.js), a house's door off
+//! the town's homes answer (src/ui/homeTransferWindow.js), and the staff message box (src/net/staffMessages.js) as the world's
 //! OK box.
 //!
 //! The potion maker, the teleport popup, the skin card, the tutorials pane and the wait page read nothing the wire
@@ -24,7 +24,7 @@ use crate::account_routes as ar;
 use crate::account_routes::Ask;
 use crate::js::{number, truthy};
 
-/// worldTick.js `ownTimeLeftShort(until)` with the character's own clock at `own` (minutes): the time left in its
+/// src/systems/worldTick.js `ownTimeLeftShort(until)` with the character's own clock at `own` (minutes): the time left in its
 /// biggest whole unit, `now` when it has come, None for a moment that is not a number.
 pub fn own_time_left_short(until: f64, own: f64) -> Option<String> {
     if !until.is_finite() {
@@ -44,7 +44,7 @@ pub fn own_time_left_short(until: f64, own: f64) -> Option<String> {
     })
 }
 
-/// scenes/worldModes.js openBank `dueDateText(minutes, { short: true })` over the record's raw `loanDueDate`: empty
+/// src/scenes/worldModes.js openBank `dueDateText(minutes, { short: true })` over the record's raw `loanDueDate`: empty
 /// with nothing owed, else the time left on the character's clock (`own`, None while no shared clock stands), else
 /// the classic date, as offline. A moment that is no JS number (a string) has no time left: its date is said.
 // `!(x > 0)` keeps the JS's NaN reading: NaN owes nothing
@@ -62,9 +62,9 @@ pub fn due_short(minutes: Option<&Value>, own: Option<f64>) -> String {
     }
 }
 
-/// bankWindow.js `labels()` over the character's record `entity` at bank region `region` (any of Tamriel's 0..70;
+/// src/ui/bankWindow.js `labels()` over the character's record `entity` at bank region `region` (any of Tamriel's 0..70;
 /// the record's table answers which hold an account): the account (the Empire's online), the purse and the wagon's
-/// coin, the loan and when it falls due. `own` is the character's own clock (worldTick.js ownMinutes), None with no
+/// coin, the loan and when it falls due. `own` is the character's own clock (src/systems/worldTick.js ownMinutes), None with no
 /// shared clock. None where the JS throws: a region the table does not hold.
 pub fn bank_view(entity: &Value, region: i64, online: bool, own: Option<f64>) -> Option<BankView> {
     let accounts = entity.get("bankAccounts").and_then(Value::as_array)?;
@@ -92,7 +92,7 @@ pub fn bank_view(entity: &Value, region: i64, online: bool, own: Option<f64>) ->
 }
 
 /// `Guild.arms` off the guild window's account view `v` (GuildBook's `guild`): its `heraldry` made whole and legal
-/// (net/heraldryLaw.js heraldryOf), None for a guild with no arms or arms the law refuses.
+/// (src/net/heraldryLaw.js heraldryOf), None for a guild with no arms or arms the law refuses.
 pub fn guild_arms(v: &Value) -> Option<dfo_intent::GuildArms> {
     let h = dfo_society::guild_arms::heraldry_of(v.get("heraldry"))?;
     let s = |k: &str| h.get(k).and_then(Value::as_str).map(str::to_string);
@@ -106,7 +106,7 @@ pub fn guild_arms(v: &Value) -> Option<dfo_intent::GuildArms> {
     })
 }
 
-/// guildRanksPage.js over the guild's view `v` (the account's guild answer: `ranks`, `members`, `powers`, the reader's
+/// src/ui/guild/guildRanksPage.js over the guild's view `v` (the account's guild answer: `ranks`, `members`, `powers`, the reader's
 /// `rank`): its rank names (its own, else the defaults), how many members stand at each, the ranks beside the
 /// guildmaster that hold each editable power, and whether the reader may edit (`guildMay(rank, 'renameRanks')`).
 /// `busy` is the guild book's (an act is out).
@@ -145,7 +145,7 @@ pub fn ranks_view(v: &Value, busy: bool) -> RanksView {
     }
 }
 
-/// guildLaw.js `guildMay(rank, power, table)` over the view's raw table: its row, else the law's row, else none.
+/// src/net/guild/guildLaw.js `guildMay(rank, power, table)` over the view's raw table: its row, else the law's row, else none.
 pub(crate) fn guild_may(rank: Option<&Value>, power: &str, table: Option<&Value>) -> bool {
     let Some(rank) = rank.and_then(Value::as_f64) else { return false };
     let has = |r: &[i64]| r.iter().any(|&x| x as f64 == rank);
@@ -158,7 +158,7 @@ pub(crate) fn guild_may(rank: Option<&Value>, power: &str, table: Option<&Value>
     }
 }
 
-/// mountRig.js's transport window rows off the pack `items`: a horse, a cart and a tamed dragon held. `ship` is the
+/// src/player/mountRig.js's transport window rows off the pack `items`: a horse, a cart and a tamed dragon held. `ship` is the
 /// scene's (a ship owned and this place able to sail it). With the horse-and-cart mod on, its runtime's answer
 /// (whether the team is near) replaces the horse and cart rows on the client that runs it.
 pub fn transport_owned(items: &[Value], ship: bool) -> Owned {
@@ -181,7 +181,7 @@ pub struct HomeDoorRow {
     pub offer: Option<Offer>,
 }
 
-/// homeTransferWindow.js's reading of a home (`home.giving`, `home.offer`): an offer out is any truthy `giving`, an
+/// src/ui/homeTransferWindow.js's reading of a home (`home.giving`, `home.offer`): an offer out is any truthy `giving`, an
 /// offer with no id is none, its price whole and never under 0. The ids a press sends are the record's own
 /// ([`crate::intent::NetWorld::home_door`] keeps it for the routes).
 pub fn home_door(map_id: i64, building: i64, home: &Value) -> HomeDoorRow {
@@ -209,12 +209,12 @@ pub struct AskBox {
     pub ok_only: bool,
 }
 
-/// staffMessageBox.js: the box's title, its sender and its words.
+/// src/ui/staffMessageBox.js: the box's title, its sender and its words.
 pub fn staff_box(m: &StaffMessage) -> AskBox {
     AskBox { rows: vec!["Message from staff".into(), format!("From {}", m.from), m.text.clone()], ok_only: true }
 }
 
-/// net/staffMessages.js on the net thread: the hub's nudge in (`onStaffMessage`), the account service asked, the
+/// src/net/staffMessages.js on the net thread: the hub's nudge in (`onStaffMessage`), the account service asked, the
 /// boxes shown one at a time, the OK said back. Its requests go out at once, as `call` sends them
 /// ([`StaffBox::take_asks`], answered through [`StaffBox::heard_answer`]); the Staff tab's copies as chat lines
 /// ([`StaffBox::take_copies`]).

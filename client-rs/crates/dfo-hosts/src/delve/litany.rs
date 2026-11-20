@@ -1,4 +1,4 @@
-//! The Litany seen and heard (delveLitany.js): each plate's look off the ledger (the order shown a plate a second,
+//! The Litany seen and heard (src/scenes/delve/delveLitany.js): each plate's look off the ledger (the order shown a plate a second,
 //! the worked ones lit, a wrong step flashed) and the sounds of a delve's site, Daggerfall's own clips. The law judges
 //! a step; this only shows it.
 
@@ -95,6 +95,6 @@ pub fn delve_sound(name: &str) -> Option<Cue> {
     }
 }
 
-/// delveBodies.js STAND_LOOK: a piece's stand-in wears the Court's crystals' mobile at full size.
+/// src/scenes/delve/delveBodies.js STAND_LOOK: a piece's stand-in wears the Court's crystals' mobile at full size.
 pub const STAND_LOOK_MOBILE: u32 = 31;
 pub const STAND_LOOK_SCALE: f64 = 1.0;

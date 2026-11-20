@@ -1,7 +1,7 @@
 //! The Ghostfence stood on a pixel (src/scenes/ghostfenceBuild.js), its display side: the curtain's solid quads over
 //! the ground a run crosses, the pylons' and the Ghostgate's foot matrices and footprints, and the land props cleared
-//! from the lava and the fence. The fence's frame, runs and pylon places (world/tamriel/ghostfence.js) and the lava's
-//! bed (redMountain.js) come in from their own homes; the models are dfo-scene::ghostfence::model's.
+//! from the lava and the fence. The fence's frame, runs and pylon places (src/world/tamriel/ghostfence.js) and the lava's
+//! bed (src/world/tamriel/redMountain.js) come in from their own homes; the models are dfo-scene::ghostfence::model's.
 
 use dfo_scene::ghostfence::model::{gate as ghostgate, pylon, CURTAIN_FROM};
 use dfo_scene::lands::props::{land_measures, LAND_PROP_FLOATS};
@@ -15,7 +15,7 @@ pub const CURTAIN_SOLID_TOP: f64 = pylon::COLLAR_TO + pylon::COLLAR_RIM;
 pub const FOOTING_FROM: f64 = 0.5;
 /// Nothing stands within this of the fence (past the Ghostgate's depth).
 pub const FENCE_CLEAR: f64 = ghostgate::DEPTH + 2.0;
-/// terrainSurface.js GROUND_UNDER_INSET.
+/// src/world/terrain/terrainSurface.js GROUND_UNDER_INSET.
 pub const GROUND_UNDER_INSET: f64 = 0.25;
 
 fn ground(samples: &[f32], x: f64, z: f64) -> f64 {
@@ -54,7 +54,7 @@ pub fn ground_along(samples: &[f32], ax: f64, az: f64, bx: f64, bz: f64) -> (f64
     (lo, hi)
 }
 
-/// terrainSurface.js `lowestGroundUnder`: the lowest walk ground under a box's inset footprint
+/// src/world/terrain/terrainSurface.js `lowestGroundUnder`: the lowest walk ground under a box's inset footprint
 /// ([minX, _, minZ, maxX, _, maxZ]).
 pub fn lowest_ground_under(samples: &[f32], b: [f64; 6]) -> f64 {
     let cell = TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1) as f64;

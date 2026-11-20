@@ -1,4 +1,4 @@
-//! A crafted piece's product record (net/productRecord.js), the reader's half: a record's claims checked for shape and
+//! A crafted piece's product record (src/net/productRecord.js), the reader's half: a record's claims checked for shape and
 //! read back, its mint version and a Master's lines. Minting and the signature's check are the account service's
 //! (Ed25519 over the service's key); the page only reads what the record claims.
 

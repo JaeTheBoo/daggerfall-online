@@ -1,22 +1,22 @@
-//! The monuments' pool (scenes/lefayMonumentHost.js): where a monument's stone stands on the ground, when its collider
+//! The monuments' pool (src/scenes/lefayMonumentHost.js): where a monument's stone stands on the ground, when its collider
 //! may rise, the eye's boxes, what a press does, and the flowers thrown at it in flight and laid. The flowers are the
 //! character's own pile and are never sent; the stone's mesh and pictures are dfo-scene's (`lefay`).
 //!
-//! The flower geometry (rings, the throw's rest and arc) is world/lefayMonument.js's, restated here because no crate
+//! The flower geometry (rings, the throw's rest and arc) is src/world/lefayMonument.js's, restated here because no crate
 //! holds that file's display half yet.
 
 /// The ground under it is read again every this many frames.
 pub const LEFAY_GROUND_EVERY: u32 = 30;
-/// The press reaches it as it reaches a static NPC (activate.js STATIC_NPC_ACTIVATION_DISTANCE).
+/// The press reaches it as it reaches a static NPC (src/player/activate.js STATIC_NPC_ACTIVATION_DISTANCE).
 pub const LEFAY_REACH: f64 = 256.0 * 0.025;
-/// activate.js RAY_DISTANCE.
+/// src/player/activate.js RAY_DISTANCE.
 pub const RAY_DISTANCE: f64 = 3072.0 * 0.025;
 /// A thrown flower leaves the hand this far under the eye, metres.
 pub const TOSS_HAND_DROP: f64 = 0.35;
-/// motor.js's capsule.
+/// src/player/motor.js's capsule.
 pub const CAPSULE_RADIUS: f64 = 0.35;
 pub const CAPSULE_HEIGHT: f64 = 1.8;
-/// The lowest step's corner radius, the steps' tops, the sunk foot and the gilt point (lefayMonument.js).
+/// The lowest step's corner radius, the steps' tops, the sunk foot and the gilt point (src/world/lefayMonument.js).
 pub const STEP0_R: f64 = 2.8;
 pub const STEP_TOPS: [f64; 3] = [0.3, 0.6, 0.9];
 pub const MONUMENT_FOOT: f64 = 0.4;
@@ -27,7 +27,7 @@ pub const MONUMENT_BOXES: [[f64; 6]; 2] = [
     [-STEP0_R, 0.0, -STEP0_R, STEP0_R, STEP_TOPS[2], STEP0_R],
     [-CORNICE_HALF, 0.0, -CORNICE_HALF, CORNICE_HALF, OBELISK_APEX, CORNICE_HALF],
 ];
-/// The flowers thrown: TEXTURE.254's records (arenaCrowd.js THROWN_FLOWERS), drawn at FLOWER_SCALE.
+/// The flowers thrown: TEXTURE.254's records (src/systems/arena/arenaCrowd.js THROWN_FLOWERS), drawn at FLOWER_SCALE.
 pub const LEFAY_FLOWERS: [(u32, u32); 5] = [(254, 26), (254, 27), (254, 11), (254, 12), (254, 29)];
 pub const FLOWER_SCALE: f64 = 0.55;
 /// A throw's flight (ms), its arc over the line (m), and the least time between two throws (ms).

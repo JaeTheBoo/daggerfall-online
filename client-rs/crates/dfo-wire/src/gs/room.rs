@@ -9,16 +9,16 @@ use super::js::*;
 use super::other::{LOOT_LIST_MAX, LOOT_STACK_MAX, ROOM_CLAIMS_MAX};
 use serde_json::Value;
 
-/// roomLoot.js `ROOM_LEVEL_MAX`.
+/// src/systems/roomLoot.js `ROOM_LEVEL_MAX`.
 pub const ROOM_LEVEL_MAX: f64 = 100.0;
-/// roomLoot.js `ROOM_BASE_MAX`: the most base places a container has.
+/// src/systems/roomLoot.js `ROOM_BASE_MAX`: the most base places a container has.
 pub const ROOM_BASE_MAX: f64 = 255.0;
-/// roomLoot.js `ROOM_ANSWERS_KEPT`: the most verdicts a word carries.
+/// src/systems/roomLoot.js `ROOM_ANSWERS_KEPT`: the most verdicts a word carries.
 pub const ROOM_ANSWERS_KEPT: usize = 32;
 /// The most a word's `n` (the members a room's roll is for) may be.
 pub const ROOM_TERMS_N_MAX: f64 = 8.0;
 
-/// What the item law makes of one record off the wire (loot.js `validLootList([record])`).
+/// What the item law makes of one record off the wire (src/systems/loot/loot.js `validLootList([record])`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ItemVerdict {
     /// No item this build reads (`null`): the word holding it is refused.
@@ -37,7 +37,7 @@ pub trait ItemLaw {
 
 /// An item law that takes every record as an item.
 ///
-/// shortcut: the item law (loot.js wireLootItem and the rows of itemLaw.js) is not ported, so a room word with a
+/// shortcut: the item law (src/systems/loot/loot.js wireLootItem and the rows of src/systems/item/itemLaw.js) is not ported, so a room word with a
 /// forged piece passes here where the JS refuses it; port it with the loot crate and pass that law instead.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TrustItems;
@@ -58,7 +58,7 @@ fn one_item(v: Option<&Value>, law: &dyn ItemLaw) -> ItemVerdict {
 
 type V<'a> = Option<&'a Value>;
 
-/// roomLoot.js `validRoomId`: `/^[A-Za-z0-9_.:-]{3,80}$/`.
+/// src/systems/roomLoot.js `validRoomId`: `/^[A-Za-z0-9_.:-]{3,80}$/`.
 pub fn room_id(v: V) -> bool {
     string(v).is_some_and(|s| run_of(s, 3, 80, |c| c.is_ascii_alphanumeric() || "_.:-".contains(c)))
 }
@@ -77,7 +77,7 @@ fn list(v: &Value, max: f64) -> Option<&Vec<Value>> {
     v.as_array().filter(|a| a.len() as f64 <= max)
 }
 
-/// roomLoot.js `validRoomTerms` (with `isRoomWord` before it): the generation, the level, the members, the mint.
+/// src/systems/roomLoot.js `validRoomTerms` (with `isRoomWord` before it): the generation, the level, the members, the mint.
 fn terms(rec: &Value) -> bool {
     let g = |k: &str| get(rec, k);
     safe_integer(g("g"))
@@ -87,7 +87,7 @@ fn terms(rec: &Value) -> bool {
         && !bad_time(g("tm"))
 }
 
-/// roomLoot.js `validRoomWord`: whether `rec` is a room's word, its pieces judged by `law`.
+/// src/systems/roomLoot.js `validRoomWord`: whether `rec` is a room's word, its pieces judged by `law`.
 pub fn room_word(rec: &Value, law: &dyn ItemLaw) -> bool {
     let g = |k: &str| get(rec, k);
     if !rec.is_object() || !terms(rec) {

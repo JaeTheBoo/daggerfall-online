@@ -1,6 +1,6 @@
-//! The front door's film (`introScreen.js` runIntro): gesture, then the score-led film, then the held title the menu
+//! The front door's film (`src/ui/intro/introScreen.js` runIntro): gesture, then the score-led film, then the held title the menu
 //! stands on. This is its state machine and its overlay. Each step answers `IntroAsk`s: the app owns the score
-//! (`introTheme.js`), the menu, the landscape and the page's title mark, and tells the screen what came of each ask.
+//! (`src/systems/introTheme.js`), the menu, the landscape and the page's title mark, and tells the screen what came of each ask.
 //!
 //! Drawn here: the gate (its ground, Begin, Skip intro), the film's flat layers (ground, cloud, shade, vignette,
 //! letterbox), the credits' captions, the narrator's line, the footer and the title's place. Not drawn: the landscape
@@ -20,7 +20,7 @@ pub const CITY_WAIT_MS: f64 = 20000.0;
 pub const TITLE_HELD_TIME: f64 = TITLE_READY_TIME + 1.0;
 /// How long the menu takes to come up over the landed title.
 pub const DOORS_FADE_MS: f64 = 650.0;
-/// The score's level under the menu (`introTheme.js` MENU_THEME_GAIN).
+/// The score's level under the menu (`src/systems/introTheme.js` MENU_THEME_GAIN).
 pub const MENU_THEME_GAIN: f64 = 0.26;
 
 /// Where the film is.

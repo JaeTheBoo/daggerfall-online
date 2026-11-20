@@ -58,7 +58,7 @@ pub struct IconDef {
     pub bezel: Bezel,
 }
 
-/// The drawn icons, in the vocabulary's order (`identityToken.js` ICONS without the guild crest).
+/// The drawn icons, in the vocabulary's order (`src/net/identityToken.js` ICONS without the guild crest).
 pub const ICONS: &[IconDef] = &[
     IconDef { key: "tallowskull", text: "Tallow Skull", field: [0x3e2656, 0x100818], bezel: Bezel::Iron },
     IconDef { key: "twinmoons", text: "Twin Moons", field: [0x1e2c58, 0x05081a], bezel: Bezel::Iron },

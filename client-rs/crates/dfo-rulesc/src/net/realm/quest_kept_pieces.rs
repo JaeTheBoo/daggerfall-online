@@ -1,4 +1,4 @@
-//! The pieces a home laid on a character (`net/realm/questKeptPieces.js` `piecesLaidIn`): a change's `a` put into
+//! The pieces a home laid on a character (`src/net/realm/questKeptPieces.js` `piecesLaidIn`): a change's `a` put into
 //! the live character, a piece over the one of its id it holds, a stack beside its like.
 
 use serde_json::{Map, Value};

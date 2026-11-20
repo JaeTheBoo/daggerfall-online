@@ -1,4 +1,4 @@
-//! An Elite Breach's arch in the open world (scenes/eliteGates/egArch.js): the Oblivion gate at 0.62 scale, rising out
+//! An Elite Breach's arch in the open world (src/scenes/eliteGates/egArch.js): the Oblivion gate at 0.62 scale, rising out
 //! of the ground over the gate's rise, its fire open while the breach admits, sinking as it ends, with a gold beacon
 //! column. A pixel not built yet shows its beacon alone. The stone is dfo-scene's gate model on the arch's records
 //! (`dfo_scene::gate::model::eg_arch_record_of`); the gate pass draws it with [`EgArchDraw`].
@@ -23,7 +23,7 @@ pub const EG_ARCH_PER_CELL: usize = 2;
 pub const EG_ARCH_BEACON_UP_M: f64 = 400.0;
 pub const EG_ARCH_GOLD: [f64; 3] = [1.0, 0.78, 0.32];
 pub const EG_ARCH_TINT: [f64; 3] = [1.0, 1.5, 0.75];
-/// render/gate/gatePass.js BEACON_BELOW_M and BEACON_START_M; gateArena.js GATE_LANDING_M; gatePool.js RISE_SLACK_M.
+/// src/render/gate/gatePass.js BEACON_BELOW_M and BEACON_START_M; src/world/gate/gateArena.js GATE_LANDING_M; src/scenes/gate/gatePool.js RISE_SLACK_M.
 pub const BEACON_BELOW_M: f64 = 400.0;
 pub const BEACON_START_M: f64 = 15.0;
 pub const GATE_LANDING_M: f64 = 10.0;
@@ -197,7 +197,7 @@ pub fn eg_arch_draw(p: &ArchPlace, open: f64, spin: f64) -> EgArchDraw {
 mod tests {
     use super::*;
 
-    // Pinned from a Node run of egArch.js.
+    // Pinned from a Node run of src/scenes/eliteGates/egArch.js.
     #[test]
     fn life_matches_the_js() {
         let a = ArchRec { op: 1000.0, ..Default::default() };

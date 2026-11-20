@@ -1,6 +1,6 @@
 //! RVN-ERRAND: a sworn revenant sent abroad (`src/systems/revenant/revenantErrands.js`), the road both the page
-//! and the home read (`errandRoad.js`), a haul as the spoils list carries it (`errandList.js`), and the home's side
-//! of an errand as the page asks it (`errandServed.js`: the `errand` frames it sends, the answer it takes, its
+//! and the home read (`src/systems/revenant/errandRoad.js`), a haul as the spoils list carries it (`src/systems/revenant/errandList.js`), and the home's side
+//! of an errand as the page asks it (`src/systems/revenant/errandServed.js`: the `errand` frames it sends, the answer it takes, its
 //! backoff and which haul it shows).
 
 use dfo_items::ItemRules;
@@ -67,7 +67,7 @@ pub fn venture(v: Option<&str>) -> Option<&'static Venture> {
     VENTURES.iter().find(|x| Some(x.key) == v)
 }
 
-/// `isVenture(v)` (and errandRoad.js `isErrandVenture`).
+/// `isVenture(v)` (and src/systems/revenant/errandRoad.js `isErrandVenture`).
 pub fn is_venture(v: Option<&str>) -> bool {
     venture(v).is_some()
 }
@@ -148,12 +148,12 @@ pub const ERRAND_PLACES: [Place; 9] = [
     },
 ];
 
-/// `errandPlace(key)` (errandRoad.js `isErrandPlace` is `errand_place(key).is_some()`).
+/// `errandPlace(key)` (src/systems/revenant/errandRoad.js `isErrandPlace` is `errand_place(key).is_some()`).
 pub fn errand_place(key: Option<&str>) -> Option<&'static Place> {
     ERRAND_PLACES.iter().find(|p| Some(p.key) == key)
 }
 
-/// errandRoad.js `errandRoadMinutes(key, sky)`: a road's minutes under its sky's Road share, whole; 0 for no place.
+/// src/systems/revenant/errandRoad.js `errandRoadMinutes(key, sky)`: a road's minutes under its sky's Road share, whole; 0 for no place.
 pub fn errand_road_minutes(key: Option<&str>, road: Option<f64>) -> f64 {
     errand_place(key).map_or(0.0, |p| round(p.days * (1.0 - road.unwrap_or(0.0)) * MINUTES_PER_DAY))
 }
@@ -388,7 +388,7 @@ pub struct Haul {
 }
 
 impl Haul {
-    /// Nothing at all (errandServed.js `NOTHING`).
+    /// Nothing at all (src/systems/revenant/errandServed.js `NOTHING`).
     pub fn nothing() -> Haul {
         Haul { won: true, gold: 0.0, key: None, units: vec![], items: vec![] }
     }
@@ -407,7 +407,7 @@ impl Haul {
 }
 
 /// `errandHaul(r, e, { level, rarity, odds })`: what an errand brings back, off its own seeded streams.
-/// `tiered_gear(level, tier, rolls)` is `eliteFoes.js` tieredGear; `rarity` is `lootRarityOn()`.
+/// `tiered_gear(level, tier, rolls)` is `src/systems/eliteFoes.js` tieredGear; `rarity` is `lootRarityOn()`.
 #[allow(clippy::type_complexity)]
 pub fn errand_haul(
     rules: &ItemRules,
@@ -494,7 +494,7 @@ pub fn errand_haul(
 }
 
 /// `errandHaulWords(haul)`: `40 gold, 3 iron and a piece of gear`. `count_label(key, n)` is the Materials Bag's
-/// name for `n` of a good (`profItems.js` materialCountLabel).
+/// name for `n` of a good (`src/systems/professions/profItems.js` materialCountLabel).
 pub fn errand_haul_words(haul: &Haul, count_label: &dyn Fn(&str, f64) -> String) -> String {
     let mut parts = Vec::new();
     if haul.gold > 0.0 {
@@ -564,7 +564,7 @@ pub fn errand_words(e: Option<&Value>, now: f64, real: bool) -> String {
     )
 }
 
-/// errandList.js `haulAsList(haul)`: the haul as the spoils book's list.
+/// src/systems/revenant/errandList.js `haulAsList(haul)`: the haul as the spoils book's list.
 pub fn haul_as_list(haul: Option<&Value>) -> Value {
     let mut out = vec![json!({ "kind": "fate", "won": js::is_true(get(haul, "won")) })];
     if let Some(g) = js::safe_int(get(haul, "gold")).filter(|g| *g > 0) {
@@ -590,7 +590,7 @@ pub fn haul_as_list(haul: Option<&Value>) -> Value {
     Value::Array(out)
 }
 
-/// errandList.js `listAsHaul(list)`: the spoils book's list read back as a haul.
+/// src/systems/revenant/errandList.js `listAsHaul(list)`: the spoils book's list read back as a haul.
 pub fn list_as_haul(list: Option<&Value>) -> Value {
     let rows: &[Value] = list.and_then(Value::as_array).map(|a| a.as_slice()).unwrap_or(&[]);
     let kind = |p: &Value| get(Some(p), "kind").and_then(Value::as_str).map(str::to_string);
@@ -632,7 +632,7 @@ pub fn list_as_haul(list: Option<&Value>) -> Value {
     Value::Object(m)
 }
 
-/// errandServed.js: the first wait before an errand's booking is asked again, and the longest.
+/// src/systems/revenant/errandServed.js: the first wait before an errand's booking is asked again, and the longest.
 pub const ERRAND_BOOK_RETRY_MS: f64 = 2_000.0;
 pub const ERRAND_BOOK_RETRY_MOST_MS: f64 = 60_000.0;
 /// The refusals after which a booking is not asked again.

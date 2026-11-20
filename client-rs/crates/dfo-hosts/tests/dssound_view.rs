@@ -73,7 +73,7 @@ fn presentation(c: &Value) -> Presentation {
     }
 }
 
-/// mulberry32, as bedDsp.js's.
+/// mulberry32, as src/systems/soundscape/bedDsp.js's.
 fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     let mut a = seed;
     move || {

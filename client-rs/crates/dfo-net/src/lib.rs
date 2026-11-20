@@ -1,5 +1,5 @@
-//! dfo-net: the client's sessions, as `src/net` runs them - the relay's rooms (`online.js` OnlineSession), the game
-//! server's seat (`scenes/gsShadowHost.js`) and the account service (`accountClient.js`).
+//! dfo-net: the client's sessions, as `src/net` runs them - the relay's rooms (`src/net/online.js` OnlineSession), the game
+//! server's seat (`src/scenes/gsShadowHost.js`) and the account service (`src/net/accountClient.js`).
 //!
 //! Each session is a pure state machine (`relay`, `gs`, `account`): every call takes the time, and what it wants done
 //! (open a socket, send a frame, ask the service) comes back as effects for a driver. `wire_io` runs the sockets on

@@ -1,6 +1,6 @@
 //! The air (src/systems/weather/airTemperature.js): a temperature at every place, height and minute, pure in the three,
 //! and the snow share of what falls in it. A host hands the law its map ([`AirGround`]): the climates, the ground's mean
-//! height, the volcano's heat. airGround.js builds that map from the landforms and the drawing thread's terrain, so only
+//! height, the volcano's heat. src/systems/weather/airGround.js builds that map from the landforms and the drawing thread's terrain, so only
 //! its `metresOfUnits` is here.
 
 // Mirrors the JS shapes as written.
@@ -12,12 +12,12 @@ use std::collections::HashMap;
 use crate::travel::climate;
 use crate::v8math::{cos, max, min, seeded_first};
 
-/// Field metres a map pixel's side (terrainSampler.js TERRAIN_SIZE).
+/// Field metres a map pixel's side (src/world/terrain/terrainSampler.js TERRAIN_SIZE).
 pub const TERRAIN_SIZE: f64 = 32768.0 * 0.025;
 /// The map's pixels across and down (MapsFile).
 pub const MAX_MAP_PIXEL_X: f64 = 1000.0;
 pub const MAX_MAP_PIXEL_Y: f64 = 500.0;
-/// The streamed terrain's vertical scale, and the kernel's sea in its units (terrainSampler.js).
+/// The streamed terrain's vertical scale, and the kernel's sea in its units (src/world/terrain/terrainSampler.js).
 pub const STREAMING_TERRAIN_SCALE: f64 = 1.25;
 pub const SCALED_OCEAN_ELEVATION: f64 = (3.4 * 8.0f64) as f32 as f64;
 /// The sea's surface in world metres.
@@ -32,7 +32,7 @@ pub const RAIN_ALL_C: f64 = 2.5;
 pub const FALL_DAY_UNDER_CLOUD: f64 = 0.4;
 pub const FALL_CHILL: f64 = 1.5;
 pub const FALL_SNOW_COLD: f64 = 1.5;
-/// The Eltheric Ocean's box on the map's pixels, and the margin the latitude eases across (world/ethericSea.js).
+/// The Eltheric Ocean's box on the map's pixels, and the margin the latitude eases across (src/world/ethericSea.js).
 pub const ETHER_BOX: (f64, f64, f64, f64) = (64.0, 8128.0, -7680.0, -2688.0);
 pub const ETHER_MARGIN: f64 = 64.0;
 
@@ -469,7 +469,7 @@ fn latitude_share(fx: f64, fy: f64) -> f64 {
 pub fn altitude_of_world_y(y: f64) -> f64 {
     y - SEA_LEVEL_M
 }
-/// airGround.js metresOfUnits: kernel units as metres above the sea.
+/// src/systems/weather/airGround.js metresOfUnits: kernel units as metres above the sea.
 pub fn metres_of_units(units: f64) -> f64 {
     units * STREAMING_TERRAIN_SCALE - SEA_LEVEL_M
 }

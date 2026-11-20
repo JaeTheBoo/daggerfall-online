@@ -1,5 +1,5 @@
 //! Replays conformance/fixtures/combat/terms/terms.json (conformance/combat_terms.fixture.mjs, from the real
-//! gsSwingTerms.js and bossBlowLaw.js) and compares each answer whole.
+//! src/net/gsSwingTerms.js and src/net/bossBlowLaw.js) and compares each answer whole.
 
 use dfo_combat::terms::*;
 use serde_json::Value;

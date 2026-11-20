@@ -1,5 +1,5 @@
 //! The Elite Spire's look (`src/render/eliteGates/` and `src/render/superDungeon/sdHalo.js`): the passes that
-//! `scenes/eliteGates/egLookDraw.js` holds for a breach, each a foreign pass with its own pipeline and buffers.
+//! `src/scenes/eliteGates/egLookDraw.js` holds for a breach, each a foreign pass with its own pipeline and buffers.
 //!
 //! - [`sky`]: THE SKY - the band's realm painted into an octahedral map a quadrant a frame, fetched at the far plane;
 //! - [`mist`]: THE MIST - the surges' sheets and the Cairn's sheets under the rims;
@@ -24,7 +24,7 @@ pub mod sky;
 
 use crate::renderer::shader;
 
-/// world/eliteGates/egLook.js EG_FOG_FLOOR: the visibility a line or a light keeps within `within` metres, eased out
+/// src/world/eliteGates/egLook.js EG_FOG_FLOOR: the visibility a line or a light keeps within `within` metres, eased out
 /// over `ease` more: floor, within, ease.
 pub const EG_FOG_FLOOR: [f32; 3] = [0.85, 30.0, 4.0];
 

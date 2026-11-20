@@ -1,6 +1,6 @@
 //! The captain's page and star sky words (`src/ui/captainPage.js`, `src/ui/captainTreeWindow.js`): a crown's perks in
 //! words, the standing and level meters, each star's kind and stat lines, and the sky's summary. The ledger and the
-//! tree are dfo-sysb's ports of `systems/naval/captainLedger.js` and `captainTree.js`.
+//! tree are dfo-sysb's ports of `src/systems/naval/captainLedger.js` and `src/systems/naval/captainTree.js`.
 
 use dfo_actors::poi::text::format_number;
 use dfo_sysb::naval::captain_ledger::{next_rank_of, CROWN_RANKS};

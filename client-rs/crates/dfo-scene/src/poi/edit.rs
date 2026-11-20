@@ -17,7 +17,7 @@ use std::collections::HashMap;
 
 /// The steps the undo stack keeps before the oldest is let go.
 pub const POI_UNDO_DEPTH: usize = 200;
-/// poiLaw.js: the document's version, a map pixel's side in metres, the world's bound either side of the Bay's corner,
+/// src/poi/poiLaw.js: the document's version, a map pixel's side in metres, the world's bound either side of the Bay's corner,
 /// a name's length.
 pub const POI_DOC_VERSION: i64 = 1;
 pub const POI_PIXEL_M: f64 = 819.2;
@@ -41,7 +41,7 @@ fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
 pub type Quat = [f64; 4];
 pub type V3 = [f64; 3];
 
-// ── quaternions (world/quat.js) ──
+// ── quaternions (src/world/quat.js) ──
 pub fn quat_multiply(a: Quat, b: Quat) -> Quat {
     let [ax, ay, az, aw] = a;
     let [bx, by, bz, bw] = b;
@@ -317,7 +317,7 @@ pub fn unique_key(doc: &Value, wanted: &str) -> String {
     }
     (2..).map(|n| format!("{base}-{n}")).find(|k| !taken.contains(&k.as_str())).expect("a free key")
 }
-/// poiLaw.js POI_PART_KEY_RE: /^[a-z0-9][a-z0-9_-]{0,31}$/.
+/// src/poi/poiLaw.js POI_PART_KEY_RE: /^[a-z0-9][a-z0-9_-]{0,31}$/.
 fn key_ok(k: &str) -> bool {
     let b = k.as_bytes();
     !b.is_empty()
@@ -326,7 +326,7 @@ fn key_ok(k: &str) -> bool {
         && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_' || *c == b'-')
 }
 
-/// What no name may hold (poiLaw.js UNSAID_RE): controls, line and paragraph separators, bidirectional controls.
+/// What no name may hold (src/poi/poiLaw.js UNSAID_RE): controls, line and paragraph separators, bidirectional controls.
 fn unsaid(c: char) -> bool {
     c.is_control() || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }
@@ -446,7 +446,7 @@ pub fn new_poi_doc(id: &str, at: &At) -> Value {
         "lights": [], "marker": { "show": false } })
 }
 
-/// poiLaw.js mintPoiId: `poi-` and six random bytes in hex.
+/// src/poi/poiLaw.js mintPoiId: `poi-` and six random bytes in hex.
 pub fn mint_poi_id(bytes: [u8; 6]) -> String {
     format!("poi-{}", bytes.iter().map(|b| format!("{b:02x}")).collect::<String>())
 }

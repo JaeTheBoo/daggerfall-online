@@ -1,7 +1,7 @@
 //! House vendors (hired traders) as the client shows them: the vendor law both ends read (`src/net/vendorLaw.js`),
 //! the trader's waypoint (`src/systems/vendorWaypoint.js`), which houses a town map inks as a trader's
 //! (`src/systems/vendorHouses.js`, as a state machine without I/O), and the Notice Board's and the Vendor page's words
-//! (`src/ui/vendor/vendorTab.js`, `vendorPage.js`).
+//! (`src/ui/vendor/vendorTab.js`, `src/ui/vendor/vendorPage.js`).
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -32,7 +32,7 @@ pub struct VendorRef {
     pub id: String,
 }
 
-/// `decorLaw.js` DECOR_ID_RE: 1-24 of `[A-Za-z0-9_-]`.
+/// `src/net/decorLaw.js` DECOR_ID_RE: 1-24 of `[A-Za-z0-9_-]`.
 fn decor_id_ok(s: &str) -> bool {
     (1..=24).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
@@ -126,7 +126,7 @@ pub struct Waypoint {
     pub town: String,
 }
 
-/// `vendorWaypoint.js`'s state: one waypoint at a time, and a version that moves whenever it does.
+/// `src/systems/vendorWaypoint.js`'s state: one waypoint at a time, and a version that moves whenever it does.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct VendorWaypoint {
     pub wp: Option<Waypoint>,
@@ -208,7 +208,7 @@ pub enum HouseReply<'a> {
     Failed,
 }
 
-/// `vendorHouses.js`: which houses in a region hold a player's trader with goods up, as last read.
+/// `src/systems/vendorHouses.js`: which houses in a region hold a player's trader with goods up, as last read.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct VendorHouses {
     regions: BTreeMap<i64, RegionRead>,
@@ -298,7 +298,7 @@ impl VendorHouses {
     }
 }
 
-/// `vendorTab.js` standsText: "3 days left", "5 hours left".
+/// `src/ui/vendor/vendorTab.js` standsText: "3 days left", "5 hours left".
 pub fn stands_text(expires_at: f64, now_s: f64) -> String {
     let left = js_max(0.0, expires_at - now_s);
     let days = floor(left / 86_400.0);
@@ -309,7 +309,7 @@ pub fn stands_text(expires_at: f64, now_s: f64) -> String {
     format!("{} hour{} left", num_text(hours), if hours == 1.0 { "" } else { "s" })
 }
 
-/// `vendorPage.js` leftText: "3d left", "5h left".
+/// `src/ui/vendor/vendorPage.js` leftText: "3d left", "5h left".
 pub fn page_left_text(expires_at: f64, now_s: f64) -> String {
     let left = js_max(0.0, expires_at - now_s);
     if left >= 86_400.0 {
@@ -319,7 +319,7 @@ pub fn page_left_text(expires_at: f64, now_s: f64) -> String {
     }
 }
 
-/// `vendorPage.js` agoText: "5m ago", "3h ago", "2d ago".
+/// `src/ui/vendor/vendorPage.js` agoText: "5m ago", "3h ago", "2d ago".
 pub fn page_ago_text(at: f64, now_s: f64) -> String {
     let s = js_max(0.0, now_s - at);
     if s < 3600.0 {

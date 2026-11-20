@@ -212,7 +212,7 @@ pub fn paint_driven_wagon(items: &mut [Item], part: &str, i: f64) -> (bool, Stri
         (true, text::painted_inside(&text::part_name(part).to_lowercase(), name))
     }
 }
-/// The driven wagon (wagonKinds.js activeWagonItem) over a pack of JSON items.
+/// The driven wagon (src/systems/wagon/wagonKinds.js activeWagonItem) over a pack of JSON items.
 pub fn active_wagon(items: &[Item]) -> Option<usize> {
     let carried: Vec<_> = items.iter().map(item::carried).collect();
     dfo_travel::wagon::active_wagon_item(&carried)

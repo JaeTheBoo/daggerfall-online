@@ -3,7 +3,7 @@
 //! map's border. The per-pixel half ([`DeepWatersBake`]) is built on first ask and kept: the fine mask, the
 //! all-fine-water cells and the two octile distance planes. Every deciding sample is the streamed terrain's own.
 //!
-//! Departures: a location's blend takes DFU's rect (no town outline), townMeet.js is not read, and the frame is the
+//! Departures: a location's blend takes DFU's rect (no town outline), src/world/terrain/townMeet.js is not read, and the frame is the
 //! Bay's only (the Eltheric and continent bakes are not ported).
 
 use std::cell::RefCell;

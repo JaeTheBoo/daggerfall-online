@@ -13,15 +13,15 @@ use serde_json::{json, Map, Value};
 
 use crate::js::{is_safe_integer, jsmath, truthy};
 
-/// `DELVE_CRYSTAL_C0` (delveBodies.js): the first crystal's number; a site's crystals follow, 16 a site.
+/// `DELVE_CRYSTAL_C0` (src/scenes/delve/delveBodies.js): the first crystal's number; a site's crystals follow, 16 a site.
 pub const DELVE_CRYSTAL_C0: f64 = 1000.0;
 
-/// delveBodies.js `delveCrystalC`: crystal `j` of site `i`'s number.
+/// src/scenes/delve/delveBodies.js `delveCrystalC`: crystal `j` of site `i`'s number.
 pub fn delve_crystal_c(i: f64, j: f64) -> f64 {
     DELVE_CRYSTAL_C0 + i * 16.0 + j
 }
 
-/// delveBodies.js `delveCrystalOf`: a crystal number's site and crystal, or None.
+/// src/scenes/delve/delveBodies.js `delveCrystalOf`: a crystal number's site and crystal, or None.
 pub fn delve_crystal_of(c: f64) -> Option<(f64, f64)> {
     if !(c.is_finite() && c.fract() == 0.0) || !(DELVE_CRYSTAL_C0..DELVE_CRYSTAL_C0 + 256.0).contains(&c) {
         return None;
@@ -29,10 +29,10 @@ pub fn delve_crystal_of(c: f64) -> Option<(f64, f64)> {
     Some((((c - DELVE_CRYSTAL_C0) / 16.0).floor(), (c - DELVE_CRYSTAL_C0) % 16.0))
 }
 
-/// `HOLD_RANK_STEP_M` (delveHold.js): how far each rank of a Hold's wave stands in from its gate.
+/// `HOLD_RANK_STEP_M` (src/scenes/delve/delveHold.js): how far each rank of a Hold's wave stands in from its gate.
 pub const HOLD_RANK_STEP_M: f64 = 0.9;
 
-/// delveHold.js `holdStandPlaces`: where a Hold's `n` foes stand: round its gates, each rank a step nearer the heart.
+/// src/scenes/delve/delveHold.js `holdStandPlaces`: where a Hold's `n` foes stand: round its gates, each rank a step nearer the heart.
 pub fn hold_stand_places(site: &DelveSite, n: usize) -> Vec<Spot> {
     let gates = hold_gates(site);
     if gates.is_empty() {
@@ -50,13 +50,13 @@ pub fn hold_stand_places(site: &DelveSite, n: usize) -> Vec<Spot> {
         .collect()
 }
 
-/// delveHost.js `chestYaw`: the vault chest's facing, degrees, toward the site's heart (its own spot without a vault).
+/// src/scenes/delve/delveHost.js `chestYaw`: the vault chest's facing, degrees, toward the site's heart (its own spot without a vault).
 pub fn chest_yaw(site: &DelveSite) -> f64 {
     let v = site.vault.unwrap_or([site.x, site.y, site.z]);
     (jsmath::atan2(site.x - v[0], site.z - v[2]) * 180.0) / std::f64::consts::PI
 }
 
-/// delveOnline.js `delvePlanWire`: the plan word (`k: 'pl'`) a delve's planner sends the room.
+/// src/scenes/delve/delveOnline.js `delvePlanWire`: the plan word (`k: 'pl'`) a delve's planner sends the room.
 pub fn delve_plan_wire(sites: &[DelveSite], hash: &Value, tier: &str) -> Value {
     let s: Vec<Value> = sites
         .iter()
@@ -69,7 +69,7 @@ pub fn delve_plan_wire(sites: &[DelveSite], hash: &Value, tier: &str) -> Value {
     json!({ "k": "pl", "h": hash, "e": u8::from(tier == "elite"), "s": s })
 }
 
-/// delveOnline.js `phaseMs`: phase `p`'s full length for site kind `kind` (`k` its count), -1 for an open one.
+/// src/scenes/delve/delveOnline.js `phaseMs`: phase `p`'s full length for site kind `kind` (`k` its count), -1 for an open one.
 pub fn phase_ms(kind: &str, p: f64, k: f64) -> f64 {
     match p as i64 {
         _ if p.fract() != 0.0 => -1.0,
@@ -85,14 +85,14 @@ pub fn phase_ms(kind: &str, p: f64, k: f64) -> f64 {
     }
 }
 
-/// `VIEW_ME` / `VIEW_PEER` (delveOnline.js): who holds a carried thing in the view.
+/// `VIEW_ME` / `VIEW_PEER` (src/scenes/delve/delveOnline.js): who holds a carried thing in the view.
 pub const VIEW_ME: &str = "me";
 pub const VIEW_PEER: &str = "peer";
 const FLAME_HEART: f64 = 0.0;
 const FLAME_CARRIED: f64 = 1.0;
 const WEIGHT_CARRIED: f64 = 1.0;
 
-/// delveOnline.js `delveView`: the HUD's view of site `site` from the room's word `st` (`prev` the last view), or None
+/// src/scenes/delve/delveOnline.js `delveView`: the HUD's view of site `site` from the room's word `st` (`prev` the last view), or None
 /// while the site is idle. JSON with the JS's keys but `inAt`, which comes back beside it as a number (-Infinity,
 /// never in, has no JSON form); `prev_in_at` is the last view's (`prev?.inAt`).
 /// Where the JS throws (a `wt` that is neither nullish nor an array, or a `wt` row that is not iterable), this

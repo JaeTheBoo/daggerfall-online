@@ -500,7 +500,7 @@ pub struct Worn {
 }
 
 /// `wearAppearance`: lay a look over a worn piece. The piece takes the look; the caller deducts `fee` from the gold
-/// carried (court.js deductGold). Refused in a word, nothing taken.
+/// carried (src/systems/court.js deductGold). Refused in a word, nothing taken.
 pub fn wear_appearance(rules: &ItemRules, entity: &Value, who: Wearer, item: &mut Value, look: Option<&Value>) -> Worn {
     if let Some(reason) = wear_refusal(rules, entity, who, item, look) {
         return Worn { ok: false, reason: Some(reason), fee: 0.0 };

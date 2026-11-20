@@ -1,4 +1,4 @@
-//! travelCamera.js: the travel view's render eye, raised over the traveller's feet, orbited, tilted and zoomed,
+//! src/player/travelCamera.js: the travel view's render eye, raised over the traveller's feet, orbited, tilted and zoomed,
 //! eased onto the feet and lifted clear of the ground. `heightAt(x, z)` is the host's terrain: -Infinity (or any
 //! non-finite answer) where nothing is built.
 //!

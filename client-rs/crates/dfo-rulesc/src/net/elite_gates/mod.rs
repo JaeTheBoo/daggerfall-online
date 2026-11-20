@@ -1,6 +1,6 @@
-// egFloor.js
+// src/net/eliteGates/egFloor.js
 pub mod eg_floor;
-// egFeats.js, and egHerald.js's one constant the page reads
+// src/net/eliteGates/egFeats.js, and src/net/eliteGates/egHerald.js's one constant the page reads
 pub mod eg_feats;
-// egTally.js
+// src/net/eliteGates/egTally.js
 pub mod eg_tally;

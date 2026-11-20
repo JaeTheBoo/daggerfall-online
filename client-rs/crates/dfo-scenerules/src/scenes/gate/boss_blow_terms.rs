@@ -1,6 +1,6 @@
 //! Who rolls my blows in a boss fight and what each claim carries (`src/scenes/gate/bossBlowTerms.js`), as a plain
 //! struct: the JS keeps this as module state. The swing's and the shaft's own terms (gsSwingTerms, hitHand,
-//! gsShaftTerms) and a book's spell name (gsWire.js bookSpellName) are the caller's to hand in.
+//! gsShaftTerms) and a book's spell name (src/net/gsWire.js bookSpellName) are the caller's to hand in.
 
 use serde_json::{json, Value};
 
@@ -48,7 +48,7 @@ impl BossBlowTerms {
     pub fn potion_asks_save(&self, kinds: &[&str]) -> bool {
         kinds.contains(&"magicka") && self.boss_served() && self.save_soon
     }
-    /// `bossItemCast(token, items, item, spell)`: release `token` came from the piece `it` (gsWire.js usedPart's
+    /// `bossItemCast(token, items, item, spell)`: release `token` came from the piece `it` (src/net/gsWire.js usedPart's
     /// answer); None keeps nothing.
     pub fn boss_item_cast(&mut self, token: Option<u64>, it: Option<Value>) {
         if let (Some(t), Some(it)) = (token, it.filter(|v| !v.is_null())) {
@@ -65,7 +65,7 @@ impl BossBlowTerms {
         out
     }
     /// `namingSpell(sp, book, fn, token)`: runs `f` with the claim named by the piece release `token` came from, else
-    /// by the spell's place in my book (`book_name`, gsWire.js bookSpellName's `[at, key]`).
+    /// by the spell's place in my book (`book_name`, src/net/gsWire.js bookSpellName's `[at, key]`).
     pub fn naming_spell<T>(
         &mut self,
         book_name: Option<Value>,

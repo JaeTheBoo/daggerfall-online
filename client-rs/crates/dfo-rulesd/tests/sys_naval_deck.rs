@@ -1,4 +1,4 @@
-//! navalDeck.js: every little hull's bake and every question asked of it, against the JS.
+//! src/systems/naval/navalDeck.js: every little hull's bake and every question asked of it, against the JS.
 
 mod common;
 mod netkit;

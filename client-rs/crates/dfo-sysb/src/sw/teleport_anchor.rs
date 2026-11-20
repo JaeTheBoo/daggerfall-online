@@ -9,7 +9,7 @@ pub const TELEPORT_OR_SET_ANCHOR: u32 = 4000;
 /// TEXT.RSC: the anchor must be set.
 pub const ANCHOR_MUST_BE_SET: u32 = 4001;
 
-/// net/instanceRoom.js `instanceOfWord(word)`: a dungeon instance's word, `<16 hex>.<8 hex>`.
+/// src/net/instanceRoom.js `instanceOfWord(word)`: a dungeon instance's word, `<16 hex>.<8 hex>`.
 pub fn instance_word_ok(word: &Value) -> bool {
     let Some(w) = word.as_str() else { return false };
     let hex = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
@@ -26,7 +26,7 @@ fn pos(v: &Value) -> Value {
 
 /// `makeAnchor(o)`: `o` holds the JS options (`worldContext`, `pixel`, `nativeX`, `nativeZ`, `y`, `local`, `yaw`,
 /// `pitch`, `interior`, `buildingKey`, `terrainScale`, `groundFrame`, `dungeon`). `layout` is the town layout's stamp
-/// at the pixel (layoutPins.js layoutStampOfPixel), kept on an anchor set inside a building when it is not the
+/// at the pixel (src/systems/layoutPins.js layoutStampOfPixel), kept on an anchor set inside a building when it is not the
 /// classic one.
 pub fn make_anchor(o: &Value, layout: Option<&str>) -> Value {
     let ctx = o.get("worldContext").filter(|v| !v.is_null()).and_then(Value::as_str).unwrap_or("Exterior");

@@ -6,7 +6,7 @@
 use super::js::*;
 use serde_json::Value;
 
-/// grantLaw.js `GRANT_KINDS`: each kind and the most members one grant of it holds.
+/// src/net/grantLaw.js `GRANT_KINDS`: each kind and the most members one grant of it holds.
 pub const GRANT_KINDS: [(&str, f64); 16] = [
     ("enc", 4.0),
     ("camp", 8.0),
@@ -25,24 +25,24 @@ pub const GRANT_KINDS: [(&str, f64); 16] = [
     ("star", 24.0),
     ("delve", 12.0),
 ];
-/// grantLaw.js `GRANT_CHAMPION_TRAITS`.
+/// src/net/grantLaw.js `GRANT_CHAMPION_TRAITS`.
 pub const GRANT_CHAMPION_TRAITS: f64 = 5.0;
-/// wire.js `WORLD_PIXEL_BOUND`.
+/// src/net/wire.js `WORLD_PIXEL_BOUND`.
 pub const WORLD_PIXEL_BOUND: f64 = 8192.0;
-/// identityToken.js `CHARACTER_LEVEL_MIN`.
+/// src/net/identityToken.js `CHARACTER_LEVEL_MIN`.
 pub const CHARACTER_LEVEL_MIN: f64 = 1.0;
-/// identityToken.js `CHARACTER_LEVEL_MAX`.
+/// src/net/identityToken.js `CHARACTER_LEVEL_MAX`.
 pub const CHARACTER_LEVEL_MAX: f64 = 1000.0;
-/// identityToken.js `RENOWN_MAX`.
+/// src/net/identityToken.js `RENOWN_MAX`.
 pub const RENOWN_MAX: f64 = 50.0;
 
 type V<'a> = Option<&'a Value>;
 
-/// grantLaw.js `intIn`: a safe integer in `lo..=hi`.
+/// src/net/grantLaw.js `intIn`: a safe integer in `lo..=hi`.
 fn int_in(v: V, lo: f64, hi: f64) -> bool {
     safe_integer(v) && num(v).is_some_and(|n| n >= lo && n <= hi)
 }
-/// identityToken.js `ID_RE`: `/^[A-Za-z0-9_-]{4,40}$/`.
+/// src/net/identityToken.js `ID_RE`: `/^[A-Za-z0-9_-]{4,40}$/`.
 fn id(s: &str) -> bool {
     run_of(s, 4, 40, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
@@ -50,16 +50,16 @@ fn id(s: &str) -> bool {
 fn room_key(s: &str) -> bool {
     run_of(s, 1, 80, |c| c.is_ascii_alphanumeric() || "_.,:+-".contains(c))
 }
-/// wire.js `worldPixelOk`.
+/// src/net/wire.js `worldPixelOk`.
 fn world_pixel(v: &Value) -> bool {
     integer(Some(v)) && num(Some(v)).is_some_and(|n| n.abs() < WORLD_PIXEL_BOUND)
 }
-/// wire.js `EG_CALL_SG_RE`: `/^[A-Za-z0-9_-]{86}$/`.
+/// src/net/wire.js `EG_CALL_SG_RE`: `/^[A-Za-z0-9_-]{86}$/`.
 fn signature(s: &str) -> bool {
     run_of(s, 86, 86, |c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// grantLaw.js `validGrant`: whether `v` is a grant read whole.
+/// src/net/grantLaw.js `validGrant`: whether `v` is a grant read whole.
 pub fn valid_grant(v: &Value) -> bool {
     if !v.is_object() {
         return false;
@@ -116,7 +116,7 @@ pub fn valid_grant(v: &Value) -> bool {
     g("sg").is_none_or(|sg| sg.as_str().is_some_and(signature))
 }
 
-/// standGrant.js `readStandGrant`: whether a stand frame carries a grant the server reads (`gr` a grant with its
+/// src/net/standGrant.js `readStandGrant`: whether a stand frame carries a grant the server reads (`gr` a grant with its
 /// signature, `gi` a member's place, 0 or more).
 pub fn stand_grant(frame: &Value) -> bool {
     get(frame, "gr").is_some_and(valid_grant)

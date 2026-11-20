@@ -1,4 +1,4 @@
-//! cardTableProp.js: the card table a tavern without one is given - a wooden top on four legs with a felt cloth, and a
+//! src/world/card/cardTableProp.js: the card table a tavern without one is given - a wooden top on four legs with a felt cloth, and a
 //! stool at every seat the table's box seats - and its two painted textures.
 
 use crate::mesh::{ModelMesh, SubMeshDraw};

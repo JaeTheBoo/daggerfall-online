@@ -8,21 +8,21 @@ use crate::js::is_safe_integer;
 use dfo_events::elite::spire::eg_spoils_of;
 use dfo_events::super_dungeon::spoils::sd_spoils_slot;
 
-/// lostLaw.js `LOST_BATCH`: every Lost and Found batch begins so.
+/// src/net/lostLaw.js `LOST_BATCH`: every Lost and Found batch begins so.
 pub const LOST_BATCH: &str = "lost-";
-/// lostLaw.js `LOST_INDEX_MAX`: a piece's place in its spoils is under this.
+/// src/net/lostLaw.js `LOST_INDEX_MAX`: a piece's place in its spoils is under this.
 pub const LOST_INDEX_MAX: f64 = 32.0;
-/// lostLaw.js `LOST_ITEM_BYTES`: an item's record as JSON is no longer than this.
+/// src/net/lostLaw.js `LOST_ITEM_BYTES`: an item's record as JSON is no longer than this.
 pub const LOST_ITEM_BYTES: usize = 4096;
-/// lostLaw.js `LOST_BODY_MAX`: a send's whole body.
+/// src/net/lostLaw.js `LOST_BODY_MAX`: a send's whole body.
 pub const LOST_BODY_MAX: usize = 32 * 1024;
-/// lostLaw.js `LOST_WINDOW_S`: a kill's leftovers are taken this long after the service recorded it.
+/// src/net/lostLaw.js `LOST_WINDOW_S`: a kill's leftovers are taken this long after the service recorded it.
 pub const LOST_WINDOW_S: f64 = 8.0 * 24.0 * 3600.0;
-/// lostLaw.js `LOST_WAITING_MAX`: the most pieces an account may have waiting.
+/// src/net/lostLaw.js `LOST_WAITING_MAX`: the most pieces an account may have waiting.
 pub const LOST_WAITING_MAX: usize = 150;
-/// lostLaw.js `LOST_OWED_MAX_MS`: the device gives up asking after this long.
+/// src/net/lostLaw.js `LOST_OWED_MAX_MS`: the device gives up asking after this long.
 pub const LOST_OWED_MAX_MS: f64 = LOST_WINDOW_S * 1000.0;
-/// lostLaw.js `LOST_FINAL`: refusals that will never become a yes.
+/// src/net/lostLaw.js `LOST_FINAL`: refusals that will never become a yes.
 pub const LOST_FINAL: [&str; 9] = [
     "post-needs-account",
     "lost-pieces",
@@ -35,7 +35,7 @@ pub const LOST_FINAL: [&str; 9] = [
     "method",
 ];
 
-/// lostLaw.js `lostKillOf`: the kill a floor's day names - a gate's day, an Hour's slot or a breach's Redoubt - with
+/// src/net/lostLaw.js `lostKillOf`: the kill a floor's day names - a gate's day, an Hour's slot or a breach's Redoubt - with
 /// its `key` (its part of a batch), as the JS's record; None for any other.
 pub fn lost_kill_of(day: Option<&Value>) -> Option<Value> {
     if let Some(d) = day.and_then(Value::as_f64).filter(|d| is_safe_integer(*d)) {
@@ -49,22 +49,22 @@ pub fn lost_kill_of(day: Option<&Value>) -> Option<Value> {
     Some(json!({ "kind": "eg", "b": b, "w": w, "key": format!("eg-{b}-{}", w as i64) }))
 }
 
-/// lostLaw.js `lostBatchOf`: a piece's batch, its kill's key and its place.
+/// src/net/lostLaw.js `lostBatchOf`: a piece's batch, its kill's key and its place.
 pub fn lost_batch_of(kill_key: &str, i: f64) -> String {
     format!("{LOST_BATCH}{kill_key}-{}", crate::js::num_str(i))
 }
 
-/// lostLaw.js `isLostBatch`.
+/// src/net/lostLaw.js `isLostBatch`.
 pub fn is_lost_batch(batch: Option<&Value>) -> bool {
     batch.and_then(Value::as_str).is_some_and(|b| b.starts_with(LOST_BATCH))
 }
 
-/// postLaw.js `postItemHead`'s test: a record with a name of 1 to 80 characters.
+/// src/net/postLaw.js `postItemHead`'s test: a record with a name of 1 to 80 characters.
 fn post_item_named(rec: &Value) -> bool {
     rec.get("name").and_then(Value::as_str).is_some_and(|n| (1..=80).contains(&js_len(n)))
 }
 
-/// lostLaw.js `lostPiecesOf`: `{ pieces: [{ i, item }] }` - one to LOST_INDEX_MAX places, none twice, each item a
+/// src/net/lostLaw.js `lostPiecesOf`: `{ pieces: [{ i, item }] }` - one to LOST_INDEX_MAX places, none twice, each item a
 /// nameable record within LOST_ITEM_BYTES with no `provenance` (its `uid` dropped) - or `{ error: 'lost-pieces' }`.
 pub fn lost_pieces_of(pieces: Option<&Value>) -> Value {
     let err = || json!({ "error": "lost-pieces" });

@@ -1,5 +1,5 @@
-//! What a room's key says about the room, as the session reads it: `wire.js` (isCellRoom, isWorldRoom, isChatRoom and
-//! the rest), `hubShards.js`, `privateInterior.js`, `siegeRef.js` and `gateLaw.js`. These are the wire's own laws; they
+//! What a room's key says about the room, as the session reads it: `src/net/wire.js` (isCellRoom, isWorldRoom, isChatRoom and
+//! the rest), `src/net/hubShards.js`, `src/net/privateInterior.js`, `src/net/siege/siegeRef.js` and `src/net/gate/gateLaw.js`. These are the wire's own laws; they
 //! live here until dfo-wire carries them. TAMRIEL-WIDE: a cell key is any pixel's, negative ones included.
 
 use regex::Regex;
@@ -24,7 +24,7 @@ pub const REGION_SPLIT: u32 = 62;
 pub const REGION_SHARDS: u32 = 4;
 /// `GATE_COURTS_MAX`.
 pub const GATE_COURTS_MAX: u32 = 16;
-/// `instanceRoom.js` INSTANCE_TAG_SOURCE.
+/// `src/net/instanceRoom.js` INSTANCE_TAG_SOURCE.
 const INSTANCE_TAG: &str = r"\.i[0-9a-f]{16}\.[0-9a-f]{8}";
 
 fn re(s: &str) -> Regex {
@@ -54,7 +54,7 @@ static RELAY_WSS: LazyLock<Regex> = LazyLock::new(|| re(r"^wss://[A-Za-z0-9.-]+(
 static RELAY_WS: LazyLock<Regex> =
     LazyLock::new(|| re(r"^ws://(localhost|127\.0\.0\.1)(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$"));
 
-/// `hubShards.js` canon: a number written as JS writes it, under `n`.
+/// `src/net/hubShards.js` canon: a number written as JS writes it, under `n`.
 fn canon(d: &str, n: u32) -> bool {
     d.parse::<u32>().is_ok_and(|v| v.to_string() == d && v < n)
 }
@@ -135,15 +135,15 @@ pub fn streams_foes(key: &str) -> bool {
 pub fn loot_room(key: &str) -> bool {
     streams_foes(key)
 }
-/// `roomLease.js` leaseRoom: any room but the hub's.
+/// `src/net/roomLease.js` leaseRoom: any room but the hub's.
 pub fn lease_room(key: &str) -> bool {
     !is_social_room(key)
 }
-/// `gateLaw.js` isGateRoom: a gate's boss room or one of its courts.
+/// `src/net/gate/gateLaw.js` isGateRoom: a gate's boss room or one of its courts.
 pub fn is_gate_room(key: &str) -> bool {
     GATE.is_match(key)
 }
-/// `hubShards.js` busOf: a shard's channel, or None.
+/// `src/net/hubShards.js` busOf: a shard's channel, or None.
 pub fn bus_of(key: &str) -> Option<String> {
     if is_hub_shard(key) {
         return Some(CHAT_WORLD_ROOM.into());
@@ -161,12 +161,12 @@ pub fn is_channel_shard(key: &str) -> bool {
 pub fn channel_of(key: &str) -> String {
     bus_of(key).unwrap_or_else(|| key.to_string())
 }
-/// `seatLive.js` seatStreams: a dungeon's world room.
+/// `src/net/seatLive.js` seatStreams: a dungeon's world room.
 pub fn seat_streams(key: &str) -> bool {
     is_world_room(key) && key.starts_with("dungeon:")
 }
 
-/// `wire.js` relayUrl: wss:// anywhere, ws:// on localhost alone; anything else is no relay.
+/// `src/net/wire.js` relayUrl: wss:// anywhere, ws:// on localhost alone; anything else is no relay.
 pub fn relay_url(url: &str) -> Option<String> {
     let mut s = url.trim();
     while let Some(t) = s.strip_suffix('/') {

@@ -1,4 +1,4 @@
-//! A realm save's bytes as text (`net/realm/realmSaveCodec.js`), the part with no stream: whether bytes are gzip, the
+//! A realm save's bytes as text (`src/net/realm/realmSaveCodec.js`), the part with no stream: whether bytes are gzip, the
 //! size a gzip says it holds, and plain text read within the bound. The host gunzips (the page uses the browser's
 //! DecompressionStream) and holds the result to the same bound.
 

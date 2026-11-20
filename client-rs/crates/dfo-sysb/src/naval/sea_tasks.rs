@@ -1,6 +1,6 @@
 //! The harbour board's other contracts' readers (src/systems/naval/seaTasks.js): the record's task rows. The act
 //! rules (`taskTake`, `taskStudy`, `taskHaul`, `taskDrop`, `seaTaskEnded`) and the offer's check (`taskOffer`) are
-//! the judge's (realmActRules.js, harbourBoard.js); the client sends the act and shows the answer.
+//! the judge's (src/systems/realmActRules.js, src/systems/naval/harbourBoard.js); the client sends the act and shows the answer.
 
 use serde_json::Value;
 

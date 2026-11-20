@@ -2,7 +2,7 @@
 //! a gem, the grade a source's tier gives, and the bosses' gems.
 //!
 //! Every roll takes its draws from `rolls` (the JS's `Math.random` stand-in), so the server can feed the same draws.
-//! `on` is the loot ladder's switch (`lootRarity.js` lootRarityOn): with it off no graded gem is found.
+//! `on` is the loot ladder's switch (`src/systems/loot/lootRarity.js` lootRarityOn): with it off no graded gem is found.
 
 // `!(x > 0)` is the JS's test: NaN fails it, as there
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -12,7 +12,7 @@ use dfo_items::{Item, ItemRules, TemplateBook};
 use crate::js::{floor, max, min, round};
 
 // shortcut: private copy of src/systems/loot/gemGrades.js (GEM_IDS, GEM_GRADES, gemId, gemTemplateOf, GEM_NAMES,
-// GEM_GRADE_PRICE, gradedGemPrice) and lootRarity.js (SOURCE_MULT, luckMult), dedupe at merge.
+// GEM_GRADE_PRICE, gradedGemPrice) and src/systems/loot/lootRarity.js (SOURCE_MULT, luckMult), dedupe at merge.
 
 /// `GEM_IDS`: DFU's eight gems, the kinds, in their templates' order (0..7).
 pub const GEM_IDS: [&str; 8] = ["ruby", "emerald", "sapphire", "diamond", "jade", "turquoise", "malachite", "amber"];
@@ -156,7 +156,7 @@ impl Default for GemSource<'_> {
     }
 }
 
-/// `SOURCE_MULT` (`lootRarity.js`): a source kind's multiplier, 1 for any other.
+/// `SOURCE_MULT` (`src/systems/loot/lootRarity.js`): a source kind's multiplier, 1 for any other.
 fn source_mult(kind: &str, boss: bool) -> f64 {
     if boss {
         return 2.5;
@@ -168,7 +168,7 @@ fn source_mult(kind: &str, boss: bool) -> f64 {
         _ => 1.0,
     }
 }
-/// `luckMult` (`lootRarity.js`): 1 at 50, half at 0, half again at 100, clamped.
+/// `luckMult` (`src/systems/loot/lootRarity.js`): 1 at 50, half at 0, half again at 100, clamped.
 pub fn luck_mult(luck: f64) -> f64 {
     max(0.5, min(1.5, 1.0 + (f64::from(dfo_items::js::to_int32(luck)) - 50.0) / 100.0))
 }

@@ -658,7 +658,7 @@ pub fn imul(a: f64, b: f64) -> i32 {
     to_int32(a).wrapping_mul(to_int32(b))
 }
 
-/// world/blockHash.js `hash32(...ns)`: an FNV-1a-style mix of whole numbers (each read `>>> 0`) to an unsigned
+/// src/world/blockHash.js `hash32(...ns)`: an FNV-1a-style mix of whole numbers (each read `>>> 0`) to an unsigned
 /// 32-bit.
 pub fn hash32(ns: &[f64]) -> u32 {
     let mut h: u32 = 0x811c_9dc5;

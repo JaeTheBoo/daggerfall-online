@@ -1,11 +1,11 @@
-//! Where banners hang (scenes/hallBanners.js, seatBanners.js): two beside a hall's or a palace's door, on its wall;
+//! Where banners hang (src/scenes/hallBanners.js, src/scenes/seatBanners.js): two beside a hall's or a palace's door, on its wall;
 //! one beside each city gate on the town side. Each anchor is the cloth's top edge's middle, the wall's direction and
 //! the face it hangs out along, in the pixel's own frame. Whose heraldry hangs there (a guild's, a seat's holder's)
 //! is dfo-society's answer; the cloth itself is a bannerPass draw.
 
 use dfo_render::{Banner, TexKey};
 
-/// render/bannerPass.js's cloth.
+/// src/render/bannerPass.js's cloth.
 pub const BANNER_W_M: f64 = 0.9;
 pub const BANNER_H_M: f64 = 2.7;
 pub const BANNERS_MAX: usize = 16;
@@ -17,7 +17,7 @@ pub const BANNER_WALL_BEHIND_M: f64 = 1.2;
 const WALL_RAY_FRONT_M: f64 = 0.3;
 pub const GATE_BANNER_DROP_M: f64 = 0.6;
 pub const SEAT_BANNER_OUT_M: f64 = 0.2;
-/// net/townSeatLaw.js SEAT_BANNERS_MAX.
+/// src/net/townSeatLaw.js SEAT_BANNERS_MAX.
 pub const SEAT_BANNERS_MAX: usize = 8;
 
 /// A column-major 4x4 matrix, as the JS's.
@@ -38,18 +38,18 @@ impl Anchor {
     }
 }
 
-/// hallBanners.js: a guild hall's banner `i` on block `bk`, so neighbours do not swing as one.
+/// src/scenes/hallBanners.js: a guild hall's banner `i` on block `bk`, so neighbours do not swing as one.
 pub fn hall_banner_phase(bk: u32, i: usize) -> f64 {
     (bk % 13) as f64 * 0.7 + i as f64 * 1.9
 }
 
-/// seatBanners.js (its festival's banners continue `i` past the seat's own) and chapterBanners.js (keyed by the
+/// src/scenes/seatBanners.js (its festival's banners continue `i` past the seat's own) and src/scenes/chapterBanners.js (keyed by the
 /// hall's block): banner `i` of `key`.
 pub fn seat_banner_phase(key: u32, i: usize) -> f64 {
     (key % 11) as f64 * 0.9 + i as f64 * 1.7
 }
 
-/// The hosts' cut to the pass's cap: the banners nearest the eye on the ground plane first (seatBanners.js byEye),
+/// The hosts' cut to the pass's cap: the banners nearest the eye on the ground plane first (src/scenes/seatBanners.js byEye),
 /// ties kept in their order.
 pub fn nearest_banners(mut banners: Vec<Banner>, eye: [f32; 3]) -> Vec<Banner> {
     let d = |b: &Banner| (b.top[0] - eye[0]).hypot(b.top[2] - eye[2]);
@@ -93,7 +93,7 @@ pub fn door_normal(n: [f64; 3], m: &Mat4) -> Option<[f64; 3]> {
     (l > 1e-9).then(|| v.map(|c| c / l))
 }
 
-/// systems/siegeField.js doorFaceSign: the door's face, along its normal where it is clear, else away from the box's
+/// src/systems/siegeField.js doorFaceSign: the door's face, along its normal where it is clear, else away from the box's
 /// middle.
 fn door_face_sign(ox: f64, oz: f64, cx: f64, cz: f64, b: &[f64; 6], normal: Option<[f64; 3]>) -> (f64, f64) {
     if let Some(n) = normal {
@@ -110,7 +110,7 @@ fn door_face_sign(ox: f64, oz: f64, cx: f64, cz: f64, b: &[f64; 6], normal: Opti
     }
 }
 
-/// systems/automap/automapPick.js rayTriangle (Moller-Trumbore): the hit's distance along `d`, or None.
+/// src/systems/automap/automapPick.js rayTriangle (Moller-Trumbore): the hit's distance along `d`, or None.
 fn ray_triangle(o: [f64; 3], d: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> Option<f64> {
     let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     let e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -283,13 +283,13 @@ pub fn seat_banner_anchors(
     out
 }
 
-/// seatFestival.js FESTIVAL_BANNERS_MAX: how many more banners a Festival hangs in its town at most.
+/// src/scenes/seatFestival.js FESTIVAL_BANNERS_MAX: how many more banners a Festival hangs in its town at most.
 pub const FESTIVAL_BANNERS_MAX: usize = 6;
 /// FESTIVAL_LANTERN_DROP_M, FESTIVAL_LANTERN_OUT_M: a Festival lantern hangs below its banner's top and out before it.
 pub const FESTIVAL_LANTERN_DROP_M: f64 = 0.4;
 pub const FESTIVAL_LANTERN_OUT_M: f64 = 0.6;
 
-/// seatFestival.js festivalBannerAnchors: two banners beside each tavern's door (`taverns` the taverns' door frames,
+/// src/scenes/seatFestival.js festivalBannerAnchors: two banners beside each tavern's door (`taverns` the taverns' door frames,
 /// None for a key the pixel has no frame for), in order, at most FESTIVAL_BANNERS_MAX.
 pub fn festival_banner_anchors<'a, 'b: 'a>(
     taverns: impl IntoIterator<Item = Option<&'a DoorFrame<'b>>>,
@@ -305,7 +305,7 @@ pub fn festival_banner_anchors<'a, 'b: 'a>(
     out
 }
 
-/// seatFestival.js festivalLanternsOf: one lantern before each banner the town flies, below its top and out before it.
+/// src/scenes/seatFestival.js festivalLanternsOf: one lantern before each banner the town flies, below its top and out before it.
 pub fn festival_lanterns_of(anchors: &[Anchor]) -> Vec<[f64; 3]> {
     anchors
         .iter()
@@ -319,8 +319,8 @@ pub fn festival_lanterns_of(anchors: &[Anchor]) -> Vec<[f64; 3]> {
         .collect()
 }
 
-/// seatFestival.js festivalEnvironment: in a Festival town the streets' City music is the Tavern's; any other music
-/// environment (songManager.js MUSIC_ENV's values: "city", "tavern" ...) is kept.
+/// src/scenes/seatFestival.js festivalEnvironment: in a Festival town the streets' City music is the Tavern's; any other music
+/// environment (src/systems/song/songManager.js MUSIC_ENV's values: "city", "tavern" ...) is kept.
 pub fn festival_environment(environment: &str, festival: bool) -> &str {
     if festival && environment == "city" {
         "tavern"

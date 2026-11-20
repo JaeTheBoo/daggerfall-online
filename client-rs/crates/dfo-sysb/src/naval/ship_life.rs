@@ -38,9 +38,9 @@ pub const ERRAND_SALT: f64 = 23327.0;
 pub const DWELL_S: [f64; 2] = [180.0, 540.0];
 pub const ERRANDS: [&str; 6] = ["moored", "depart", "voyage", "arrive", "patrol", "lurk"];
 
-/// The keels of the port's own builds (navalShips.js HULL_BUILDS' `keel`), Rowboat to Carrack.
+/// The keels of the port's own builds (src/systems/naval/navalShips.js HULL_BUILDS' `keel`), Rowboat to Carrack.
 const KEELS: [f64; 5] = [-0.23, -0.62, -4.64, -2.46, -4.59];
-/// A berth's template (navalShips.js `MOD_CARRACK_BUILD`): bowZ, aftZ, halfWidth.
+/// A berth's template (src/systems/naval/navalShips.js `MOD_CARRACK_BUILD`): bowZ, aftZ, halfWidth.
 pub const BERTH_TEMPLATE: (f64, f64, f64) = (23.71, -28.24, 8.43);
 
 /// A hull's length and half width, bow to stern (`hullSize`).
