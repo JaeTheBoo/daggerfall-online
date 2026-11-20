@@ -3,7 +3,9 @@
 //! round a town's ring, a clicked spot put out of a town, the corner a circumnavigation walks to next, and the road
 //! leg a one-pixel gap bridges.
 //!
-//! The journey's controller itself (createTravelOptions) is the host's: it is not ported here.
+//! createTravelOptions' follow journey (the follow key, the junction's stop, the ring walk, the junction map) is
+//! [`crate::follow`]'s. Its other journeys (a named place, coordinates, the travel view's routes, the sea, the dragon)
+//! and its encounters are the host's: they are not ported here.
 
 use serde_json::{json, Map, Value};
 
