@@ -37,6 +37,7 @@ pub mod places;
 pub mod rdb;
 pub mod rmb;
 pub mod ships;
+pub mod skyrim;
 pub mod wod;
 
 pub use build::{

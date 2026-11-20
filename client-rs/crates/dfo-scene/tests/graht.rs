@@ -58,8 +58,8 @@ fn the_graht_oaks_law_matches_the_js() {
     assert_eq!(json!(GRAHT_LAND_RECORDS), fx["landRecords"]);
     assert_eq!(json!(f64s(&[graht_foot_max()])), fx["footMax"]);
     let share = |x: f64, z: f64| ((x * 3.0 + z) % 100.0) / 100.0;
-    let grows_on = |ti: usize| ti % 41 != 0;
-    let steep_at = |ti: usize| ti % 29 == 0;
+    let grows_on = |ti: usize| !ti.is_multiple_of(41);
+    let steep_at = |ti: usize| ti.is_multiple_of(29);
     let trail_ok = |x: f64, z: f64, r: f64| (x + z + r) % 50.0 > 5.0;
     let cases: Vec<Value> = [(2048.0, 1024.0), (-4096.0, 7680.0), (131072.0, -256.0)]
         .iter()

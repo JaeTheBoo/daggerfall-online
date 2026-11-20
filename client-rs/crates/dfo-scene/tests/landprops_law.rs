@@ -44,7 +44,7 @@ fn stub_tile(ti: usize) -> u8 {
     } else {
         46
     };
-    if ti % 3 == 0 {
+    if ti.is_multiple_of(3) {
         rec | 0x40
     } else {
         rec
@@ -74,8 +74,8 @@ fn the_landmarks_law_matches_the_js() {
     let names: Vec<&str> = LAND_LOOKS.iter().map(|(n, _)| *n).collect();
     assert_eq!(json!(names), fx["looks"]);
     let mut measures = Vec::new();
-    for k in 0..LAND_KINDS.len() {
-        for v in 0..LAND_VARIANTS[k] {
+    for (k, &n) in LAND_VARIANTS.iter().enumerate() {
+        for v in 0..n {
             let m = land_measures(k, v).unwrap();
             let mut all = vec![m.top, m.reach, m.stalk, m.foot, m.sink];
             all.extend(m.parts.iter().flat_map(|p| [p.x, p.z, p.r, p.h]));
@@ -107,9 +107,9 @@ fn the_landmarks_law_matches_the_js() {
         }
     };
     let wood = |x: usize, y: usize, _: usize| ((x * 7 + y * 13) % 100) as f64 / 100.0;
-    let clear = |ti: usize| ti % 97 == 0;
+    let clear = |ti: usize| ti.is_multiple_of(97);
     let steep = |ti: usize| ((tile_hash(ti) >> 8) % 50) as f64;
-    let beach = |ti: usize| ti % 53 == 0;
+    let beach = |ti: usize| ti.is_multiple_of(53);
     let named = [kind("spire"), kind("vines")];
     let origins: [(f64, f64, Option<&[usize]>); 4] =
         [(2048.0, 1024.0, None), (-4096.0, 7680.0, None), (131072.0, -256.0, None), (2048.0, 1024.0, Some(&named))];
