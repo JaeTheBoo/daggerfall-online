@@ -10,3 +10,4 @@ pub mod item;
 // skills.js skillUseGain
 pub mod skills;
 // the other src/systems folders and files
+pub mod topic_tree;
