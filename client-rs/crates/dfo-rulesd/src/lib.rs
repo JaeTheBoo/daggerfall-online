@@ -15,3 +15,5 @@ pub mod net;
 pub mod systems;
 // src/ai and src/characters/enemy
 pub mod ai;
+// src/combat
+pub mod combat;
