@@ -123,7 +123,7 @@ pub fn encounter_classes(kind: &str, level: f64, r: &mut dyn FnMut() -> f64) -> 
         .filter(|(c, m, _)| c.faction == "pirate" && !c.flagship && *m <= lv)
         .map(|(c, _, w)| (c, w))
         .collect();
-    let mut pick = |list: &[(&'static ShipClass, f64)]| {
+    fn pick(list: &[(&'static ShipClass, f64)], r: &mut dyn FnMut() -> f64) -> Option<&'static ShipClass> {
         let total: f64 = list.iter().fold(0.0, |s, (_, w)| s + w);
         let mut x = r() * total;
         for (c, w) in list {
@@ -133,19 +133,19 @@ pub fn encounter_classes(kind: &str, level: f64, r: &mut dyn FnMut() -> f64) -> 
             }
         }
         list.last().map(|(c, _)| *c)
-    };
+    }
     if kind == "patrol" {
         let navy = class_for("navy", lv, r());
-        let pirate = if pirates.is_empty() { None } else { pick(&pirates) };
+        let pirate = if pirates.is_empty() { None } else { pick(&pirates, r) };
         return Some(Pair { hunter: navy?, quarry: pirate? });
     }
-    let pirate = if pirates.is_empty() { None } else { pick(&pirates) }?;
+    let pirate = if pirates.is_empty() { None } else { pick(&pirates, r) }?;
     let power = class_power(pirate);
     let prey: Vec<(&ShipClass, f64)> = classes()
         .filter(|(c, m, _)| c.faction == "merchant" && *m <= lv && odds(&power, &class_power(c)) >= WARY_ODDS)
         .map(|(c, _, w)| (c, w))
         .collect();
-    let merchant = if prey.is_empty() { None } else { pick(&prey) }?;
+    let merchant = if prey.is_empty() { None } else { pick(&prey, r) }?;
     Some(Pair { hunter: pirate, quarry: merchant })
 }
 
