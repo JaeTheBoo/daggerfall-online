@@ -12,6 +12,7 @@ use crate::machine::push_once;
 use crate::quest::{Quest, TaskType};
 use crate::resource::{Foe, Resource};
 use crate::save::{link_item, shift_quest_stamps};
+use crate::questlines::state::QlState;
 use crate::text::Symbol;
 use crate::{parser, Machine, World};
 
@@ -21,8 +22,7 @@ pub const QUEST_FRAME_MAX: usize = 64 * 1024;
 pub const QUEST_SHARE_MAX_BYTES: usize = QUEST_FRAME_MAX - 512;
 /// The longest quest name a frame carries (`QUEST_NAME_MAX`, UTF-16 units).
 pub const QUEST_NAME_MAX: usize = 80;
-/// The questlines stamp this crate reads (`QL_STAMP`).
-pub const QL_STAMP: i64 = 1;
+pub use crate::questlines::state::QL_STAMP;
 /// The actions a copy runs again when they turned complete in a partner's envelope (`REPLAYABLE_ONE_TIME_ACTIONS`).
 pub const REPLAYABLE_ONE_TIME_ACTIONS: [&str; 5] = [
     "TeleportPc",
@@ -815,115 +815,6 @@ pub fn valid_quest_frame(m: &Value) -> Option<QuestFrame> {
     })
 }
 
-// ---- the questlines state of a shared copy (qlState.js) ----
-
-fn id_list(v: Option<&Value>) -> Vec<Value> {
-    let mut out: Vec<Value> = Vec::new();
-    for x in v.and_then(Value::as_array).into_iter().flatten() {
-        if x.as_str().is_some_and(|s| !s.is_empty()) && !out.contains(x) {
-            out.push(x.clone());
-        }
-    }
-    out
-}
-
-/// `readState`: a save's `ql` read back, or null.
-pub fn read_ql_state(data: &Value) -> Value {
-    if data.get("stamp").and_then(Value::as_f64) != Some(QL_STAMP as f64) {
-        return Value::Null;
-    }
-    let tier = data
-        .get("tier")
-        .filter(|t| is_count(Some(t)) || t.as_i64().is_some())
-        .and_then(Value::as_i64)
-        .map_or(1, |t| t.clamp(1, 4));
-    let str_map: Map<String, Value> = data
-        .get("choices")
-        .and_then(obj)
-        .into_iter()
-        .flatten()
-        .filter(|(_, x)| x.as_str().is_some_and(|s| !s.is_empty()))
-        .map(|(k, x)| (k.clone(), x.clone()))
-        .collect();
-    let counts: Map<String, Value> = data
-        .get("acts")
-        .and_then(obj)
-        .into_iter()
-        .flatten()
-        .filter(|(_, x)| is_count(Some(x)) && x.as_f64().is_some_and(|f| f > 0.0))
-        .map(|(k, x)| (k.clone(), x.clone()))
-        .collect();
-    json!({
-        "stamp": QL_STAMP,
-        "tier": tier,
-        "opened": id_list(data.get("opened")),
-        "done": id_list(data.get("done")),
-        "failed": id_list(data.get("failed")),
-        "choices": str_map,
-        "outcome": data.get("outcome").filter(|o| o.as_str().is_some_and(|s| !s.is_empty())).cloned().unwrap_or(Value::Null),
-        "paid": data.get("paid") == Some(&Value::Bool(true)),
-        "moved": data.get("moved") == Some(&Value::Bool(true)),
-        "acts": counts,
-        "received": data.get("received") == Some(&Value::Bool(true)),
-        "reread": id_list(data.get("reread")),
-    })
-}
-
-/// `receivedState`: a shared copy's questlines state - the party's progress, the holder's reward unpaid.
-pub fn received_ql_state(data: &Value) -> Value {
-    let mut st = read_ql_state(data);
-    if let Some(o) = st.as_object_mut() {
-        o.insert("tier".into(), json!(1));
-        o.insert("paid".into(), json!(false));
-        o.insert("moved".into(), json!(false));
-        o.insert("acts".into(), json!({}));
-        o.insert("received".into(), json!(true));
-    }
-    st
-}
-
-/// `mergeSharedState`: a resync's questlines state, monotonic; what is the holder's own stays.
-pub fn merge_ql_state(local: &Value, incoming: &Value) -> Value {
-    if local.is_null() {
-        return Value::Null;
-    }
-    let inc = read_ql_state(incoming);
-    if inc.is_null() {
-        return local.clone();
-    }
-    let union = |k: &str| -> Vec<Value> {
-        let mut out = id_list(local.get(k));
-        for x in id_list(inc.get(k)) {
-            if !out.contains(&x) {
-                out.push(x);
-            }
-        }
-        out
-    };
-    let done = union("done");
-    let failed: Vec<Value> = union("failed")
-        .into_iter()
-        .filter(|x| !done.contains(x))
-        .collect();
-    let mut choices = inc
-        .get("choices")
-        .and_then(obj)
-        .cloned()
-        .unwrap_or_default();
-    for (k, v) in local.get("choices").and_then(obj).into_iter().flatten() {
-        choices.insert(k.clone(), v.clone());
-    }
-    let mut out = local.clone();
-    out["opened"] = Value::Array(union("opened"));
-    out["done"] = Value::Array(done);
-    out["failed"] = Value::Array(failed);
-    out["choices"] = Value::Object(choices);
-    if out.get("outcome").is_none_or(Value::is_null) {
-        out["outcome"] = inc.get("outcome").cloned().unwrap_or(Value::Null);
-    }
-    out
-}
-
 // ---- the stamps on a partner's envelope (questStamps.js) ----
 
 /// `questDataOnThisClock`: a partner's envelope with its countdowns moved onto this character's clock.
@@ -1588,7 +1479,8 @@ impl Machine {
         data["shelvedAt"] = Value::Null;
         data["shelvedSites"] = Value::Null;
         data["instanceEpoch"] = Value::Null;
-        data["ql"] = received_ql_state(data.get("ql").unwrap_or(&Value::Null));
+        data["ql"] = QlState::received(data.get("ql").unwrap_or(&Value::Null))
+            .map_or(Value::Null, |s| s.to_value());
         // the bare quest takes a uid, and the copy the next
         self.next_uid += 2;
         let uid = self.next_uid;
@@ -1605,8 +1497,8 @@ impl Machine {
                 return None;
             }
         };
-        if q.ql.is_object() {
-            q.ql["tier"] = json!(world.questlines_tier(uid).unwrap_or(1));
+        if let Some(st) = &mut q.ql {
+            st.tier = world.questlines_tier(uid).unwrap_or(1);
         }
         for r in &mut q.resources {
             if let Some(i) = r.item_mut() {
@@ -1750,11 +1642,11 @@ impl Machine {
             .filter_map(|r| r.place()?.site.clone().map(|s| (r.symbol.name.clone(), s)))
             .map(|(n, s)| (n, s, live.marker_lists.clone()))
             .collect();
-        let ql_before = read_ql_state(&live.ql);
+        let ql_before = live.ql.clone();
 
         fresh.instance_epoch = live.instance_epoch.clone();
         fresh.take_transient_from(live);
-        fresh.ql = merge_ql_state(&ql_before, data.get("ql").unwrap_or(&Value::Null));
+        fresh.ql = QlState::merge(ql_before.as_ref(), data.get("ql").unwrap_or(&Value::Null));
         for (n, own, lists) in &sites_before {
             crate::reseat::keep_own_site(&mut fresh, n, own, lists, world);
         }

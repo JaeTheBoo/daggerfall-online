@@ -219,8 +219,8 @@ pub struct Quest {
     pub shelved_items: Option<Vec<String>>,
     /// The roll its character's home took it on (`questRoll`).
     pub quest_roll: Option<i64>,
-    /// The questlines layer's stamp and state (`ql`), null for a DFU quest; this crate keeps it as written.
-    pub ql: serde_json::Value,
+    /// The questlines layer's stamp and state (`ql`), `None` for a DFU quest.
+    pub ql: Option<crate::questlines::state::QlState>,
     /// The party members heard to hold this shared copy (`_holdersHeard`).
     pub holders_heard: Vec<String>,
     /// Who shared it to this player (`_sentBy`).
@@ -285,7 +285,7 @@ impl Quest {
             shelved_sites: None,
             shelved_items: None,
             quest_roll: None,
-            ql: serde_json::Value::Null,
+            ql: None,
             holders_heard: Vec::new(),
             sent_by: None,
             held_sig: None,

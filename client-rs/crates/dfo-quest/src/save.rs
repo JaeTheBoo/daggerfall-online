@@ -745,7 +745,7 @@ impl Quest {
             "shelvedAt": self.shelved_at,
             "shelvedSites": self.shelved_sites,
             "shelvedItems": self.shelved_items,
-            "ql": self.ql,
+            "ql": self.ql.as_ref().map(crate::questlines::state::QlState::to_value),
             "ownSecondsAt": num(world.now_seconds().floor()),
         });
         if let Some(r) = self.quest_roll {
@@ -780,9 +780,7 @@ impl Quest {
         }
         q.ql = data
             .get("ql")
-            .filter(|x| x.get("stamp").is_some())
-            .cloned()
-            .unwrap_or(Value::Null);
+            .and_then(crate::questlines::state::QlState::read);
         q.quest_roll = data
             .get("questRoll")
             .and_then(Value::as_i64)

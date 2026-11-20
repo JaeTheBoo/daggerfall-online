@@ -19,6 +19,7 @@ pub mod macros;
 pub mod message;
 pub mod parser;
 pub mod quest;
+pub mod questlines;
 pub(crate) mod regexes;
 pub mod reseat;
 pub mod resource;
