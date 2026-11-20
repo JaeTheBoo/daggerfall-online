@@ -1,37 +1,71 @@
-//! The windmill's room against the JS bake (conformance/assets/windmill.mjs): every field the bake writes, record for
-//! record. Skips without the fixture.
+//! Kamer's windmills (`dfo_scene::windmill`) against conformance/assets/windmill.mjs: every mesh, skin, placement and
+//! moving part.
 
-use dfo_scene::windmill::{windmill_interior, windmill_sub_record};
-use serde_json::Value;
-use std::path::PathBuf;
+mod sdcommon;
 
-/// Every key of `js` (recursively) holds the same value in `rs`.
-fn covers(rs: &Value, js: &Value, at: &str) {
-    match js {
-        Value::Object(m) => m.iter().for_each(|(k, v)| covers(&rs[k], v, &format!("{at}.{k}"))),
-        Value::Array(a) => {
-            assert_eq!(rs.as_array().map(Vec::len), Some(a.len()), "{at} length");
-            a.iter().enumerate().for_each(|(i, v)| covers(&rs[i], v, &format!("{at}[{i}]")));
-        }
-        _ => assert_eq!(rs, js, "{at}"),
-    }
+use dfo_scene::windmill::*;
+use sdcommon::{fixture, model, same};
+use serde_json::{json, Value};
+
+/// JSON's numbers as the JS writes an f32 that came from a decimal literal: the shortest decimal that rounds back.
+fn n(v: f32) -> Value {
+    json!(v.to_string().parse::<f64>().unwrap())
 }
 
 #[test]
-fn windmill_room_matches_the_bake() {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/windmill.json");
-    let Ok(text) = std::fs::read_to_string(p) else {
-        eprintln!("windmill: no fixture, skipped");
-        return;
-    };
-    let fx: Value = serde_json::from_str(&text).expect("fixture is JSON");
-    covers(&serde_json::to_value(windmill_interior()).unwrap(), &fx["interior"], "interior");
-}
-
-#[test]
-fn the_sub_record_is_an_empty_exterior_round_the_room() {
-    let s = windmill_sub_record();
-    assert!(s.exterior.block3d_object_records.is_empty() && s.exterior.header.num3d_object_records == 0);
-    assert_eq!(s.interior.block3d_object_records.len(), 16);
-    assert_eq!(s.interior.header.num_people_records, 1);
+fn windmill_matches_js() {
+    let Some(want) = fixture("windmill") else { return };
+    let meshes: Vec<Value> = [
+        ("ROTOR", &ROTOR),
+        ("BODY", &BODY),
+        ("MACHINERY", &MACHINERY),
+        ("PLANK_GEAR", &PLANK_GEAR),
+        ("ROLLER", &ROLLER),
+    ]
+    .iter()
+    .map(|(k, m)| {
+        let b: Vec<Value> = m.bounds.0.iter().chain(m.bounds.1.iter()).map(|&v| n(v)).collect();
+        json!([k, model(&m.model_mesh()), m.flat_axis.map(String::from), b])
+    })
+    .collect();
+    same("meshes", &json!(meshes), &want["meshes"]);
+    same("slots", &json!([SKIN_WALLS, SKIN_ROOF]), &want["slots"]);
+    let skins: Vec<Value> = CLIMATE_SKINS
+        .iter()
+        .map(|s| {
+            json!([
+                s.base,
+                s.name,
+                s.walls[0],
+                s.walls[1],
+                s.roof[0],
+                s.roof[1],
+                s.winter_walls[0],
+                s.winter_walls[1],
+                s.winter_roof[0],
+                s.winter_roof[1]
+            ])
+        })
+        .collect();
+    same("skins", &json!(skins), &want["skins"]);
+    let places: Vec<Value> = PLACEMENTS
+        .iter()
+        .map(|p| {
+            let b = &p.building;
+            json!([p.block, p.sub_x, p.sub_z, p.sub_rot, p.x, p.y, p.z, p.rot_y, b.model_id, b.x, b.y, b.z, b.rot_y])
+        })
+        .collect();
+    same("placements", &json!(places), &want["placements"]);
+    same("machinery", &json!(MACHINERY_MODEL_ID), &want["machinery"]);
+    let kids: Vec<Value> = MACHINERY_CHILDREN
+        .iter()
+        .map(|c| {
+            let mesh = if std::ptr::eq(c.mesh, &PLANK_GEAR) { "PLANK_GEAR" } else { "ROLLER" };
+            let mut v = vec![json!(c.name), json!(mesh)];
+            v.extend(c.position.iter().chain(c.rotation.iter()).map(|&x| n(x)));
+            v.extend([json!(c.axis.to_string()), n(c.deg_per_sec), json!(c.loops_sound), json!(c.collider)]);
+            Value::Array(v)
+        })
+        .collect();
+    same("children", &json!(kids), &want["children"]);
 }

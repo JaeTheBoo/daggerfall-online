@@ -25,6 +25,8 @@ pub mod pixel_kit;
 pub mod sewers;
 pub mod shapes;
 pub mod solitude;
+pub mod torval;
+pub mod town_fabric;
 pub mod town_pictures;
 pub mod townwall;
 pub mod trees;
@@ -41,6 +43,7 @@ pub fn capital_model(id: u32) -> Option<Model> {
         .or_else(|| falinesti::build(id))
         .or_else(|| helstrom::build(id))
         .or_else(|| alinor::build(id))
+        .or_else(|| torval::build(id))
         .or_else(|| imperial::whole(id))?;
     Some(landmark(&mb))
 }
