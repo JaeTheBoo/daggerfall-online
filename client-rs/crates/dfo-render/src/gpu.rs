@@ -5,6 +5,7 @@
 /// the JS's textures upload as plain RGBA8, so the same maths gives the same bytes.
 pub const OFFSCREEN_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
+#[derive(Clone)]
 pub struct Gpu {
     pub instance: wgpu::Instance,
     pub adapter: wgpu::Adapter,
@@ -23,8 +24,12 @@ impl std::error::Error for GpuError {}
 
 impl Gpu {
     /// A device with no window. Falls back to a software adapter (lavapipe) when there is no GPU.
+    ///
+    /// One device a process, shared by clones: lavapipe (mesa 26) crashes when test threads open several
+    /// instances at once, and one device is cheaper anyway. A failure is kept too, so every caller skips alike.
     pub fn headless() -> Result<Gpu, GpuError> {
-        Self::open(wgpu::Instance::default(), None)
+        static SHARED: std::sync::OnceLock<Result<Gpu, String>> = std::sync::OnceLock::new();
+        SHARED.get_or_init(|| Self::open(wgpu::Instance::default(), None).map_err(|e| e.0)).clone().map_err(GpuError)
     }
 
     /// A device that can present to `surface`, made from the same `instance`.
