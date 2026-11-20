@@ -8,6 +8,10 @@ description = "The rules-side JS files no crate named by full path: what the cli
 [dependencies]
 # JS number, string and sort semantics
 dfo-js = { path = "../dfo-js" }
+# the Spell Maker's catalogue (maker::maker_effects) the spellbook's readers read
+dfo-magic = { path = "../dfo-magic" }
+# localeCompare as ICU's root collation orders plain names (arena::js::locale_cmp)
+dfo-arena = { path = "../dfo-arena" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
