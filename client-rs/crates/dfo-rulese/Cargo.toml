@@ -21,8 +21,17 @@ dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-events = { path = "../dfo-events" }
 # V8's hypot
 dfo-motor = { path = "../dfo-motor" }
+# the provinces' ores and richness and the crowns (provinceNodes.js, kingdomLaw.js)
+dfo-netrest = { path = "../dfo-netrest" }
+# the mined materials' tiers (professionLaw.js minedMaterial)
+dfo-trades = { path = "../dfo-trades" }
+# the regions' names (mapsTables.js REGION_NAMES)
+dfo-assets = { path = "../dfo-assets" }
+# the ore card's facts (map_marks OreFacts), whose lines it lays out
+dfo-ui-marks = { path = "../dfo-ui-marks" }
 
 [dev-dependencies]
+dfo-ui-marks = { path = "../dfo-ui-marks" }
 dfo-events = { path = "../dfo-events" }
 dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
