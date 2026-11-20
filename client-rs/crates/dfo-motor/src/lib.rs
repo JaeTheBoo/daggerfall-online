@@ -9,6 +9,7 @@
     clippy::manual_range_contains,
     clippy::needless_range_loop
 )]
+pub mod camera;
 pub mod client;
 pub mod collider;
 pub mod exterior;

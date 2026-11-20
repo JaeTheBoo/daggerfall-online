@@ -207,6 +207,10 @@ pub struct PlayerMotor {
     pub step_hit_distance: f64,
     /// What only a client decides (client.rs); its default is the game server's motor.
     pub client: crate::client::ClientState,
+    /// The render eye's state (camera/eye.rs).
+    pub view: crate::camera::eye::EyeView,
+    /// `_spanStep`: the length of the last step taken, the span the eye's reads lerp across (None before one).
+    pub span_step: Option<f64>,
 }
 
 impl PlayerMotor {
@@ -269,6 +273,8 @@ impl PlayerMotor {
             ground_key: None,
             step_hit_distance: 0.0,
             client: crate::client::ClientState::default(),
+            view: Default::default(),
+            span_step: None,
         }
     }
 
@@ -558,6 +564,9 @@ impl PlayerMotor {
         }
         let step = FIXED_DT * self.client.time_scale;
         self.acc += frame_dt;
+        if self.acc >= step {
+            self.span_step = Some(step);
+        }
         let move_input = self.move_input(input);
         while self.acc >= step {
             self.acc -= step;
@@ -570,6 +579,7 @@ impl PlayerMotor {
             self.count_odometer(step);
         }
         self.alpha = min(1.0, self.acc / step);
+        self.after_update_view(frame_dt, yaw);
     }
 
     fn count_odometer(&mut self, step: f64) {
