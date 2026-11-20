@@ -1,11 +1,13 @@
 // Part a's condition mend on load (crates/dfo-sysa condition_repair), run on the real JS and recorded for
 // crates/dfo-sysa/tests/a_cond.rs. Deterministic: every draw is a seeded mulberry32.
 import { sysaCases } from './cases.mjs';
+import { rriOn } from '../items/boot.mjs';
 import * as cr from '../../../src/systems/conditionRepair.js';
 import { ITEM_TEMPLATES, mintCondition } from '../../../src/systems/item/itemTemplates.js';
 import { conditionMultipliersByMaterial } from '../../../src/characters/weapons.js';
 
 const { add, write } = sysaCases();
+rriOn(); // the mod on, its patches laid, as the client boots
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
