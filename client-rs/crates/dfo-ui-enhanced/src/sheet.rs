@@ -1,0 +1,349 @@
+//! A screen, built once a frame as a flat list of what to draw and where a press lands (`Sheet`), then drawn as
+//! dfo-ui quads. The JS screens are DOM trees laid out by CSS; here each screen states its boxes in window pixels
+//! from the same CSS numbers, and the kit paints them.
+//!
+//! Text departure: the JS dresses words in web fonts (Pixelify Sans and Silkscreen under Plus, Cormorant and Barlow
+//! under plain Enhanced). Those are not ARENA2 data, so the words are drawn in Daggerfall's own FNT faces, scaled.
+
+use dfo_ui::text::{draw_text, measure_text, wrap_text, Font};
+use dfo_ui::{Quad, Quads, TexId};
+
+use crate::kit::{Ink, Kit, Look, Rect, Role};
+use crate::skin::Dress;
+use crate::tones::Rgba;
+
+/// A type size. Each maps to an FNT face and a scale (`Fonts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Face {
+    /// A window's name, a big number.
+    Title,
+    /// Body words and labels (the CSS's 15-17px).
+    Body,
+    /// Captions, key hints, small print (the CSS's 11-13px).
+    Small,
+}
+
+/// Widths and line heights, so a screen can lay out without a GPU. `Fonts` measures the real faces; a test can use
+/// `MonoMeasure`.
+pub trait Measure {
+    fn width(&self, face: Face, text: &str) -> f64;
+    fn line_h(&self, face: Face) -> f64;
+    /// `text` broken into lines no wider than `max_w`, at spaces.
+    fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String>;
+}
+
+/// The drawing faces: an FNT font and a scale per `Face`.
+pub struct Fonts {
+    pub title: (Font, f64),
+    pub body: (Font, f64),
+    pub small: (Font, f64),
+}
+
+impl Fonts {
+    fn of(&self, face: Face) -> &(Font, f64) {
+        match face {
+            Face::Title => &self.title,
+            Face::Body => &self.body,
+            Face::Small => &self.small,
+        }
+    }
+}
+
+impl Measure for Fonts {
+    fn width(&self, face: Face, text: &str) -> f64 {
+        let (f, s) = self.of(face);
+        measure_text(&f.fnt, text) * s
+    }
+    fn line_h(&self, face: Face) -> f64 {
+        let (f, s) = self.of(face);
+        (f.fnt.fixed_height as f64 + 3.0) * s
+    }
+    fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String> {
+        let (f, s) = self.of(face);
+        text.split('\n').flat_map(|para| wrap_text(&f.fnt, para, max_w / s)).collect()
+    }
+}
+
+/// A fixed-pitch stand-in for tests: every glyph `glyph` pixels wide.
+pub struct MonoMeasure {
+    pub glyph: f64,
+}
+
+impl Measure for MonoMeasure {
+    fn width(&self, face: Face, text: &str) -> f64 {
+        text.chars().count() as f64 * self.glyph * if face == Face::Title { 2.0 } else { 1.0 }
+    }
+    fn line_h(&self, face: Face) -> f64 {
+        if face == Face::Title {
+            self.glyph * 4.0
+        } else {
+            self.glyph * 2.0
+        }
+    }
+    fn wrap(&self, face: Face, text: &str, max_w: f64) -> Vec<String> {
+        let mut lines = Vec::new();
+        for para in text.split('\n') {
+            let mut line = String::new();
+            for word in para.split(' ') {
+                let next = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
+                if !line.is_empty() && self.width(face, &next) > max_w {
+                    lines.push(std::mem::replace(&mut line, word.to_string()));
+                } else {
+                    line = next;
+                }
+            }
+            lines.push(line);
+        }
+        lines
+    }
+}
+
+/// Where a word stands against its x.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Align {
+    Left,
+    Centre,
+    Right,
+}
+
+/// The pointer this frame, in window pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Pointer {
+    pub x: f64,
+    pub y: f64,
+    pub down: bool,
+}
+
+/// What every screen builds against: the window's size, the dress, the faces' measures and the pointer.
+#[derive(Clone, Copy)]
+pub struct View<'a> {
+    pub w: f64,
+    pub h: f64,
+    pub dress: Dress,
+    pub measure: &'a dyn Measure,
+    pub pointer: Pointer,
+}
+
+impl<'a> View<'a> {
+    pub fn new(w: f64, h: f64, dress: Dress, measure: &'a dyn Measure) -> View<'a> {
+        View { w, h, dress, measure, pointer: Pointer { x: -1.0, y: -1.0, down: false } }
+    }
+    pub fn screen(&self) -> Rect {
+        Rect::new(0.0, 0.0, self.w, self.h)
+    }
+    /// The look a pressable at `r` has under the pointer.
+    pub fn look_at(&self, r: Rect) -> Look {
+        let over = r.contains(self.pointer.x, self.pointer.y);
+        Look { hover: over, pressed: over && self.pointer.down, ..Look::REST }
+    }
+    pub fn kit(&self) -> Kit {
+        Kit::new(self.dress, None)
+    }
+}
+
+/// One thing a sheet draws or answers.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Item<R> {
+    /// A surface painted by the kit.
+    Box { r: Rect, role: Role, look: Look },
+    /// A flat colour.
+    Fill { r: Rect, color: Rgba },
+    /// A meter: the channel is `r`, the fill its left `frac`.
+    Meter { r: Rect, frac: f64, color: Rgba },
+    /// One line of words with its top-left at `(x, y)` (or its centre / right edge, by `align`).
+    Text { x: f64, y: f64, text: String, face: Face, ink: Ink, align: Align },
+    /// A picture the app uploaded.
+    Image { r: Rect, tex: TexId, uv: [f64; 4], tint: Rgba },
+    /// The page behind a full screen.
+    Backdrop { r: Rect },
+    /// Where a press answers `req`. Later hits stand over earlier ones.
+    Hit { r: Rect, req: R },
+}
+
+/// A built screen.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Sheet<R> {
+    pub items: Vec<Item<R>>,
+}
+
+impl<R> Default for Sheet<R> {
+    fn default() -> Self {
+        Sheet { items: Vec::new() }
+    }
+}
+
+impl<R: Clone> Sheet<R> {
+    pub fn new() -> Sheet<R> {
+        Sheet::default()
+    }
+
+    pub fn boxed(&mut self, r: Rect, role: Role, look: Look) {
+        self.items.push(Item::Box { r, role, look });
+    }
+    pub fn fill(&mut self, r: Rect, color: Rgba) {
+        self.items.push(Item::Fill { r, color });
+    }
+    pub fn meter(&mut self, r: Rect, frac: f64, color: Rgba) {
+        self.items.push(Item::Meter { r, frac: frac.clamp(0.0, 1.0), color });
+    }
+    pub fn backdrop(&mut self, r: Rect) {
+        self.items.push(Item::Backdrop { r });
+    }
+    pub fn image(&mut self, r: Rect, tex: TexId) {
+        self.items.push(Item::Image { r, tex, uv: dfo_ui::FULL_UV, tint: [1.0; 4] });
+    }
+    pub fn hit(&mut self, r: Rect, req: R) {
+        self.items.push(Item::Hit { r, req });
+    }
+    pub fn text(&mut self, x: f64, y: f64, text: impl Into<String>, face: Face, ink: Ink, align: Align) {
+        self.items.push(Item::Text { x, y, text: text.into(), face, ink, align });
+    }
+
+    /// Words centred in `r` (both ways).
+    pub fn label(&mut self, v: &View, r: Rect, text: &str, face: Face, ink: Ink) {
+        let y = (r.y + (r.h - v.measure.line_h(face)) / 2.0 + 2.0).floor();
+        self.text(r.x + r.w / 2.0, y, text, face, ink, Align::Centre);
+    }
+
+    /// Words wrapped to `r`'s width from its top; answers the height used.
+    pub fn para(&mut self, v: &View, r: Rect, text: &str, face: Face, ink: Ink) -> f64 {
+        let lh = v.measure.line_h(face);
+        let lines = v.measure.wrap(face, text, r.w);
+        for (i, line) in lines.iter().enumerate() {
+            self.text(r.x, r.y + i as f64 * lh, line.clone(), face, ink, Align::Left);
+        }
+        lines.len() as f64 * lh
+    }
+
+    /// A press: the role painted in the look the pointer gives it (over `base`'s `on` and `disabled`), its word
+    /// centred, and its hit (none while disabled).
+    pub fn button(&mut self, v: &View, r: Rect, text: &str, role: Role, base: Look, req: R) {
+        let disabled = base.disabled;
+        let look =
+            Look { on: base.on, disabled, focus: base.focus, ..if disabled { Look::REST } else { v.look_at(r) } };
+        self.boxed(r, role, look);
+        let ink = v.kit().ink(role, look);
+        let r = if look.pressed && !disabled { r.shift(1.0, 1.0) } else { r };
+        self.label(v, r, text, Face::Body, ink);
+        if !disabled {
+            self.hit(r, req);
+        }
+    }
+
+    /// The topmost request under `(x, y)`.
+    pub fn hit_at(&self, x: f64, y: f64) -> Option<R> {
+        self.items.iter().rev().find_map(|i| match i {
+            Item::Hit { r, req } if r.contains(x, y) => Some(req.clone()),
+            _ => None,
+        })
+    }
+
+    /// Every request with its box, in order (for pad focus and tests).
+    pub fn hits(&self) -> Vec<(Rect, R)> {
+        self.items
+            .iter()
+            .filter_map(|i| match i {
+                Item::Hit { r, req } => Some((*r, req.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Every word drawn, in order (for tests).
+    pub fn words(&self) -> Vec<&str> {
+        self.items
+            .iter()
+            .filter_map(|i| match i {
+                Item::Text { text, .. } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The same sheet with its requests mapped (a screen nested in another, or erased for a snapshot).
+    pub fn map<S>(self, f: impl Fn(R) -> S) -> Sheet<S> {
+        Sheet {
+            items: self
+                .items
+                .into_iter()
+                .map(|i| match i {
+                    Item::Box { r, role, look } => Item::Box { r, role, look },
+                    Item::Fill { r, color } => Item::Fill { r, color },
+                    Item::Meter { r, frac, color } => Item::Meter { r, frac, color },
+                    Item::Text { x, y, text, face, ink, align } => Item::Text { x, y, text, face, ink, align },
+                    Item::Image { r, tex, uv, tint } => Item::Image { r, tex, uv, tint },
+                    Item::Backdrop { r } => Item::Backdrop { r },
+                    Item::Hit { r, req } => Item::Hit { r, req: f(req) },
+                })
+                .collect(),
+        }
+    }
+
+    /// Another sheet's items laid over this one's.
+    pub fn extend(&mut self, other: Sheet<R>) {
+        self.items.extend(other.items);
+    }
+
+    /// The quads, in order, painted by `kit` with `fonts`.
+    pub fn draw(&self, kit: &Kit, fonts: &Fonts, out: &mut Quads) {
+        for item in &self.items {
+            match item {
+                Item::Box { r, role, look } => kit.paint(out, *role, *r, *look),
+                Item::Fill { r, color } => kit.fill(out, *r, *color),
+                Item::Meter { r, frac, color } => {
+                    kit.meter(out, Rect::new(r.x, r.y, (r.w * frac).round(), r.h), *color);
+                }
+                Item::Backdrop { r } => kit.backdrop(out, *r),
+                Item::Image { r, tex, uv, tint } => {
+                    out.push(Quad { tex: Some(*tex), x: r.x, y: r.y, w: r.w, h: r.h, uv: *uv, color: *tint })
+                }
+                Item::Text { x, y, text, face, ink, align } => {
+                    let (font, s) = fonts.of(*face);
+                    let w = fonts.width(*face, text);
+                    let x = match align {
+                        Align::Left => *x,
+                        Align::Centre => (x - w / 2.0).floor(),
+                        Align::Right => x - w,
+                    };
+                    draw_words(out, font, *s, text, x, *y, *ink);
+                }
+                Item::Hit { .. } => {}
+            }
+        }
+    }
+}
+
+/// Words with the dress's shadow: Plus outlines them (`OUTLINED`, a 1px dark rim and a drop), plain drops them.
+fn draw_words(out: &mut Quads, font: &Font, s: f64, text: &str, x: f64, y: f64, ink: Ink) {
+    let px = s.max(1.0).floor();
+    if let Some(shadow) = ink.shadow {
+        draw_text(out, font, text, x + px, y + px, s, shadow);
+    }
+    if ink.outline {
+        let dark = crate::tones::c(crate::tones::frame::OUTLINE);
+        for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
+            draw_text(out, font, text, x + dx, y + dy, s, dark);
+        }
+    }
+    draw_text(out, font, text, x, y, s, ink.color);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::skin::{Dress, Skin};
+
+    #[test]
+    fn the_topmost_hit_wins_and_a_disabled_button_has_none() {
+        let m = MonoMeasure { glyph: 6.0 };
+        let v = View::new(400.0, 300.0, Dress::new(Skin::EnhancedPlus, None), &m);
+        let mut s: Sheet<u8> = Sheet::new();
+        s.hit(Rect::new(0.0, 0.0, 100.0, 100.0), 1);
+        s.button(&v, Rect::new(10.0, 10.0, 50.0, 20.0), "Go", Role::Primary, Look::REST, 2);
+        s.button(&v, Rect::new(10.0, 40.0, 50.0, 20.0), "No", Role::Button, Look::disabled(true), 3);
+        assert_eq!(s.hit_at(20.0, 20.0), Some(2));
+        assert_eq!(s.hit_at(20.0, 50.0), Some(1));
+        assert_eq!(s.hit_at(200.0, 50.0), None);
+        assert_eq!(s.words(), vec!["Go", "No"]);
+    }
+}
