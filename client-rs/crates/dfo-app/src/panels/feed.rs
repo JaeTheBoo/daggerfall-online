@@ -53,6 +53,7 @@ use dfo_ui_world::poi::review::{HistoryState, ReviewState};
 use dfo_ui_world::poi::uv::UvState;
 use dfo_ui_world::town::sheet::TownState;
 use dfo_ui_world::travel::pace::PaceState;
+use dfo_ui_world::travel::paths::{JunctionSettings, SectionSource};
 use dfo_ui_world::travel::popup::PopupState;
 use dfo_ui_world::travel::view::ViewFrame;
 use dfo_ui_world::wild::marks::AlertPoint;
@@ -129,6 +130,8 @@ pub struct Feed {
     pub popup: S<dyn PopupState>,
     pub pace: S<dyn PaceState>,
     pub travel_view: Option<ViewFrame>,
+    /// The fork a followed path stands at: the junction mini-map's frame.
+    pub junction: Option<Junction>,
     pub chart: S<dyn EtherChartState>,
     pub wild: Option<WildFeed>,
     pub wild_marks: Vec<AlertPoint>,
@@ -160,6 +163,16 @@ pub struct Feed {
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.
+/// `TravelJunctionMap`'s inputs: the world pixel, the heading (DFU's eight direction bits), the marked place's map id,
+/// the Travel Options' look, and the roads and places it reads.
+pub struct Junction {
+    pub at: (i64, i64),
+    pub direction: u8,
+    pub marked: i64,
+    pub settings: JunctionSettings,
+    pub roads: Box<dyn SectionSource>,
+}
+
 pub struct WildFeed {
     pub mask: WildMask,
     pub ink: ZoneInk,

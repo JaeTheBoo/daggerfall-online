@@ -4,6 +4,7 @@
 //! travel view's marks, the wild marks, the helm's readout, the gate's bars and cards and the Elite Breach's HUD.
 
 use dfo_intent::{LootArrival, Pickup};
+use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
 use dfo_ui::native::native_metrics;
 use dfo_ui::{Quads, TexId};
@@ -19,7 +20,9 @@ use dfo_ui_systems::revenant::RevenantCards;
 use dfo_ui_systems::{ketch, starfall, superdungeon as sd};
 use dfo_ui_world::elitegates as eg;
 use dfo_ui_world::gate;
+use dfo_ui_world::kit::{draw_art, upload_image};
 use dfo_ui_world::naval::hud as naval;
+use dfo_ui_world::travel::paths::JunctionMap;
 use dfo_ui_world::travel::view::TravelViewHud;
 use dfo_ui_world::wild::marks::draw_wild_marks;
 
@@ -38,6 +41,8 @@ pub struct Layers {
     pub voices: RevenantCards,
     travel: TravelViewHud,
     spire: eg::SpireHudView,
+    junction: JunctionMap,
+    junction_art: Option<Art>,
     /// The last frame's step, ms, for the banners' clock.
     dt_ms: f64,
     /// The banners' landing sounds this frame.
@@ -156,6 +161,23 @@ impl Layers {
         if let Some(view) = &f.travel_view {
             self.travel.draw(q, view, w, h, native_metrics(w, h), font);
         }
+        if let Some(j) = &f.junction {
+            if self.junction.update(j.at, j.direction, &j.settings, j.marked, j.roads.as_ref())
+                || self.junction_art.is_none()
+            {
+                // shortcut: each redraw uploads a new 100 px picture (the UI renderer frees none); it redraws only when
+                // the pixel or heading changes. Upgrade when UiRenderer can rewrite a texture in place.
+                self.junction_art = Some(upload_image(&self.junction.image(), up));
+            }
+            let st = &j.settings;
+            if let Some(bg) = st.background {
+                let [x, y, rw, rh] = JunctionMap::rect(st);
+                dfo_ui::native::draw_rect(q, native_metrics(w, h), x, y, rw, rh, bg.map(|v| v as f64 / 255.0));
+            }
+            if let Some(art) = self.junction_art {
+                draw_art(q, art, native_metrics(w, h), JunctionMap::rect(st));
+            }
+        }
         draw_wild_marks(q, font, &f.wild_marks, false, s);
         if let Some(n) = f.naval.as_deref() {
             if let Some(m) = n.model() {
@@ -192,5 +214,56 @@ impl Layers {
             eg::draw_eg_fall(q, font, gh, &m);
         }
         let _ = up;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::panels::feed::{Feed, Junction};
+    use dfo_ui_enhanced::skin::{Dress, Skin};
+    use dfo_ui_world::travel::paths::{DotPlace, SectionSource};
+
+    struct Road;
+    impl SectionSource for Road {
+        fn paths_at(&self, _: i64, y: i64, kind: usize) -> u8 {
+            if kind == 0 && y == 0 {
+                0b0001_0001
+            } else {
+                0
+            }
+        }
+        fn location_at(&self, _: i64, _: i64) -> Option<DotPlace> {
+            None
+        }
+        fn color_of(&self, _: u32) -> Option<u32> {
+            None
+        }
+    }
+
+    #[test]
+    fn the_junction_map_draws_at_a_fork_and_uploads_only_when_it_moves() {
+        let at =
+            |x| Junction { at: (x, 0), direction: 1, marked: 0, settings: Default::default(), roads: Box::new(Road) };
+        let mut feed = Feed { junction: Some(at(0)), ..Feed::default() };
+        let (player, icons) = (dfo_intent::Player::default(), Default::default());
+        let mut layers = Layers::default();
+        let mut uploads = 0;
+        let mut draw = |layers: &mut Layers, feed: &Feed| {
+            let c = PCtx::bare(feed, &player, &icons, Dress::new(Skin::Classic, None));
+            let mut q = Quads::new();
+            layers.draw(&mut q, &c, &mut |_| {
+                uploads += 1;
+                TexId(9)
+            });
+            q.iter().any(|q| q.tex == Some(TexId(9)))
+        };
+        assert!(draw(&mut layers, &feed));
+        assert!(draw(&mut layers, &feed));
+        feed.junction = Some(at(1));
+        assert!(draw(&mut layers, &feed));
+        feed.junction = None;
+        assert!(!draw(&mut layers, &feed));
+        assert_eq!(uploads, 2, "the same pixel and heading reuse the picture");
     }
 }

@@ -45,6 +45,7 @@ use dfo_ui::trade::{TradeIntent, TradeMode, TradeState, TradeWindow};
 use dfo_ui::travelmap::{Filters, TravelIntent, TravelMap};
 use dfo_ui::vendor::{ago_text, left_text, Trader, VendorIntent, VendorLine, VendorState, VendorWindow};
 use dfo_ui::{Quads, TexId};
+use dfo_ui_world::extautomap;
 use winit::keyboard::KeyCode;
 
 use crate::bindings::{button_text, Bindings, Staged};
@@ -482,6 +483,9 @@ pub struct Screens {
     plan_due: bool,
     /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
     map_mode: ViewMode,
+    /// The town map's background a hotkey picked (`extautomap::BACKGROUND_NAMES`), kept across closes as the JS's
+    /// module-scope `_background` is; `None` keeps the window's own fill.
+    ext_background: Option<&'static str>,
     /// The town the player stands in, for the town map.
     town: Option<TownMap>,
     /// The questions and fields over the window up, and what each answer is for.
@@ -821,6 +825,7 @@ impl Screens {
             clock: 0.0,
             plan_due: false,
             map_mode: ViewMode::Original,
+            ext_background: None,
             town: None,
             boxes: ServiceBoxes::default(),
             asks: Vec::new(),
@@ -1279,6 +1284,14 @@ impl Screens {
                         exit = true;
                         Default::default()
                     }
+                    Ev::Key { code, repeat: false, .. } if matches!(v.cam, Cam::Town(_)) => {
+                        let hot = ext_hotkey(code);
+                        if let Some(bg) = hot.and_then(extautomap::ext_background_hotkey) {
+                            self.ext_background = Some(bg);
+                        }
+                        let verbs = hot.and_then(extautomap::ext_hotkey_verb).into_iter().collect();
+                        dfo_ui::automap::PointerOut { verbs, ..Default::default() }
+                    }
                     Ev::Click { at: Some((x, y)), right } => v.chrome.pointer(Phase::Down, x, y, side(right)),
                     Ev::Release { at, right } => {
                         let (x, y) = at.unwrap_or((-1.0, -1.0));
@@ -1709,7 +1722,10 @@ impl Screens {
             Window::Automap(_) => {
                 let (plan, marked, table, yaw) = map.expect("the automap's views");
                 draw_backdrop(&mut q, fw, fh, BLACK);
-                let fill = dfo_ui::automap::background_fill(table, 1);
+                let fill = match self.ext_background.filter(|_| table == Table::Exterior) {
+                    Some(name) => extautomap::background(name),
+                    None => dfo_ui::automap::background_fill(table, 1),
+                };
                 draw_window_marked(&mut q, &art.automap, m, fill, plan, None, yaw, "", font, Some(marked));
             }
             Window::Journal(j) => {
@@ -1787,6 +1803,14 @@ fn shop_act(i: ShopIntent) -> Act {
     }
 }
 
+/// DFU's default key (DialogShortcuts.txt) of the ten exterior map hotkeys that act once per press, by W3C code.
+// shortcut: the twenty held hotkeys (move, rotate, zoom; most with Shift, Ctrl or Alt) and rebinding are not read;
+// the chrome's buttons do the same. Upgrade when the screens keep held keys and modifiers.
+fn ext_hotkey(code: &str) -> Option<&'static str> {
+    let i = ["Tab", "Backspace", "Enter", "F2", "F3", "F4", "F5", "F6", "F7", "F8"].iter().position(|&c| c == code)?;
+    Some(extautomap::EXT_HOTKEYS_DOWN[i])
+}
+
 /// One automap verb on its camera.
 fn run_map_verb(v: &mut MapView, verb: &str, dt: f64, ctx: &Ctx) -> MapAct {
     let e = ctx.eye.map(f64::from);
@@ -1841,6 +1865,16 @@ mod tests {
         assert_eq!(seen, [ViewMode::Extra, ViewMode::All, ViewMode::Original]);
         assert!(due);
         assert!(map_act(MapAct::Exit, &mut mode, &mut due));
+    }
+
+    #[test]
+    fn the_town_maps_hotkeys_are_dfus_keys() {
+        let verb = |c| ext_hotkey(c).and_then(extautomap::ext_hotkey_verb);
+        let bg = |c| ext_hotkey(c).and_then(extautomap::ext_background_hotkey);
+        assert_eq!(verb("Tab"), Some("ActionFocusPlayerPosition"));
+        assert_eq!(verb("Enter"), Some("ActionSwitchToNextExteriorAutomapViewMode"));
+        assert_eq!((bg("F5"), bg("F8")), (Some("original"), Some("alt3")));
+        assert_eq!((verb("F6"), bg("Tab"), ext_hotkey("KeyW")), (None, None, None));
     }
 
     #[test]

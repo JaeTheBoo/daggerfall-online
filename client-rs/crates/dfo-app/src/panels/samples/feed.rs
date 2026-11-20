@@ -69,6 +69,13 @@ pub fn feed(up: &mut dyn FnMut(&UiImage) -> TexId) -> Feed {
         pace: Some(Box::new(places::Pace)),
         chart: Some(Box::new(naval::Chart(naval::chart_word()))),
         wild: Some(wild()),
+        junction: Some(crate::panels::feed::Junction {
+            at: (-1205, -340),
+            direction: 0b0000_0001,
+            marked: 7,
+            settings: Default::default(),
+            roads: Box::new(places::Roads),
+        }),
         wild_marks: vec![AlertPoint { x: 300.0, y: 200.0, distance: 30.0 }],
         plunder: Some(Box::new(naval::Prize)),
         yard: Some(Box::new(naval::Quay)),
