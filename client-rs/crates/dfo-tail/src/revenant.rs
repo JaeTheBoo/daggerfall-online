@@ -16,6 +16,7 @@ pub mod feud;
 pub mod gear;
 pub mod js;
 pub mod kinds;
+pub mod lair;
 pub mod mark;
 pub mod personality;
 pub mod record;

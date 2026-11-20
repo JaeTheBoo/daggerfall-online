@@ -489,6 +489,23 @@ fn more(fx: &Value, name: &str, a: &A, rolls: &mut dyn FnMut() -> f64) -> Option
         "revenant_omen_event" => events::revenant_omen_event(a.v(0)?, None),
         "revenant_wake_event" => events::revenant_wake_event(a.v(0)?, None),
         "revenant_warn_event" => events::revenant_warn_event(a.v(0)?, a.s(1), rolls),
+        "blocks_place_entrance" => {
+            let door = |id: Option<&Value>| match id.and_then(Value::as_i64) {
+                Some(1) => Some(false),
+                Some(2) | Some(4) => Some(true),
+                _ => None,
+            };
+            o(lair::blocks_place_entrance(a.v(0), &door, a.b(1)))
+        }
+        "nearest_lair_door" => {
+            let ds = a.v(2).and_then(Value::as_array).cloned().unwrap_or_default();
+            let shut = a.v(3).and_then(Value::as_array).cloned().unwrap_or_default();
+            let at = |x: f64, y: f64| ds.iter().find(|d| d[0].as_f64() == Some(x) && d[1].as_f64() == Some(y));
+            let name = |x: f64, y: f64| at(x, y).and_then(|d| d[2].as_str()).map(str::to_string);
+            let open = |x: f64, y: f64| !shut.iter().any(|p| p[0].as_f64() == Some(x) && p[1].as_f64() == Some(y));
+            let region = |x: f64, y: f64| at(x, y).map_or(json!(-1), |d| d[3].clone());
+            o(lair::nearest_lair_door(a.f(0), a.f(1), &name, &open, &region))
+        }
         "took_home_line" => json!(events::took_home_line(a.v(0), &taken(a.v(1)?))),
         _ => return None,
     })

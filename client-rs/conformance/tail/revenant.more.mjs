@@ -314,4 +314,28 @@ export async function more({ add, pick, R, recs, ids, KINDS, weapons, dungeons, 
   add('revenant_wake_event', (r) => V.revenantWakeEvent(r), cards.slice(0, 16).map((r) => [r]));
   add('revenant_warn_event', (r, p) => V.revenantWarnEvent(r, p), cards.slice(0, 16).map((r) => [r, 'Ross']));
   add('took_home_line', (r, item) => V.tookHomeLine(r, item), cards.slice(0, 6).map((r) => [r, { name: 'the Iron Dagger', templateIndex: 113 }]));
+
+  // The lair's door (src/scenes/lairHost.js): a place's entrance and the nearest dungeon, Tamriel-wide.
+  const D = await import(src('scenes/lairHost.js'));
+  const blocks = [null, [], [{ layout: { models: [{ modelIdNum: 1 }, { modelIdNum: 2, enhancedOnly: true }] } }], [{ layout: { models: [{ modelIdNum: 3 }] } }, {}, { layout: null }],
+    [{ layout: { models: [{ modelIdNum: 4 }, { modelIdNum: 1 }] } }]];
+  const door = { 1: false, 2: true, 3: null, 4: true };
+  add('blocks_place_entrance', (b, enhanced) => D.blocksPlaceEntrance(b, (id) => door[id] ?? null, enhanced), blocks.flatMap((b) => [[b, false], [b, true]]));
+  // `ds` the dungeons [x, y, name, region]; `shut` the pixels whose place holds no door.
+  add('nearest_lair_door', (px, py, ds, shut) => {
+    const key = (x, y) => `${x},${y}`;
+    const locations = new Map(shut.map(([x, y]) => [key(x, y), { exterior: { exteriorData: {} } }]));
+    const d = D.createLairDoor({
+      maps: null, blocks: null, arch: null, locations, enhanced: () => false, here: () => ({ x: px, y: py }), layout: () => ({ blocks: [] }),
+      dungeons: new Map(ds.map(([x, y, n]) => [key(x, y), n])), regions: new Map(ds.map(([x, y, , r]) => [key(x, y), r])),
+    });
+    return d({ x: px, y: py }).nearest(px, py);
+  }, [
+    [100, 100, [[105, 103, 'A', 1], [98, 99, 'B', 2], [130, 100, 'Far', 3]], []],
+    [100, 100, [[105, 103, 'A', 1], [98, 99, 'B', 2]], [[98, 99]]],
+    [1500, 900, [[1510, 905, 'Past the Bay', 61], [1490, 900, 'L'.repeat(90), 60], [1500, 900, 'Here', 1]], []],
+    [8185, -8185, [[8190, -8190, 'Edge', 0], [8195, -8180, 'Over', 0], [8180, -8184, 'In', 0]], []],
+    [0, 0, [[0, 0, 'Self', 1], [1, 1, '', 1]], []],
+    [50, 50, [[30, 30, 'Ring', 4], [70, 30, 'Ring2', 5], [30, 70, 'Ring3', 6]], [[30, 30]]],
+  ]);
 }
