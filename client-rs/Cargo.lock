@@ -922,6 +922,7 @@ dependencies = [
 name = "dfo-rulese"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-items",
  "dfo-js",
  "dfo-motor",

@@ -12,3 +12,5 @@ pub mod book_acts;
 pub mod card_pack_ask;
 // systems/item/craftAsk.js (the presses' gate and acts, the salvage's parts)
 pub mod craft_ask;
+// net/wild/wildInsureBook.js (the book's reads, refusal, act and spend)
+pub mod wild_insure_book;
