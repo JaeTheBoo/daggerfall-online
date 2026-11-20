@@ -3,6 +3,7 @@
 pub mod armour_card;
 pub mod bank_act_ask;
 pub mod boat_marks;
+pub mod book_tokens;
 pub mod captain_page;
 pub mod craft_xp_words;
 pub mod deck_plan_window;
