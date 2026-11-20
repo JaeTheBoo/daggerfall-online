@@ -147,3 +147,14 @@ embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's re
   weather, snowpack, air temperature, forecast and the sky presets; wagons and horses. Held to the JS by
   `conformance/travel*.fixture.mjs` (`fixtures/travel/*.json`, numbers JSON cannot carry tagged as `"#num:NaN"`, no
   ARENA2 data).
+## World events (`dfo-events`)
+
+`crates/dfo-events` holds the world-event rules the client shows and predicts: Oblivion gates (`gate`), Elite Gates
+(`elite`), Super Dungeons (`super_dungeon`), sieges (`siege`), raids (`raid`), the dragon (`dragon`), staff events
+(`staff`), the Sky-Ketch (`ketch`), starfall (`starfall`), delves (`delve`), the sea serpent (`serpent`), and the event
+board with its timers, notices, ground, kill tags and chapter lines (`board`). The servers referee spoils, kills and
+timers; the crate shows their answers and builds the client's intents. `conformance/events.fixture.mjs` runs each
+`conformance/events/<part>.mjs` against the real JS and writes `fixtures/events/<part>.json`; `cargo test -p dfo-events`
+holds every case to it. What the host alone knows (a kill's word, the boards' door, the ketch's station, province
+names in the player's language) comes in through `board::timers::TimerHost`; candidate names through
+`board::chapter::ResidentNames`.

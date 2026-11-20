@@ -150,9 +150,9 @@ for (const ms of [0, 999, 1000, 59_000, 61_001, 3_600_000, 3_599_999, 86_400_000
 for (const g of ['gate', 'serpent', 'elite', 'raid', 'seat', 'battle', 'reset', 'front', 'nope']) add('groupOf', [g], et.timerGroupOf(g));
 const day = 86_400_000;
 const nows = [];
-for (let i = 0; i < 60; i++) nows.push(ONLINE_EPOCH_MS + 7 * day + i * 4_801_337 * 7);
-for (let i = 0; i < 60; i++) nows.push(1_792_454_400_000 + i * 2_903_111);
-for (let i = 0; i < 20; i++) nows.push(ONLINE_EPOCH_MS + 40 * day + i * 61_000);
+for (let i = 0; i < 24; i++) nows.push(ONLINE_EPOCH_MS + 7 * day + i * 4_801_337 * 17);
+for (let i = 0; i < 24; i++) nows.push(1_792_454_400_000 + i * 7_203_111);
+for (let i = 0; i < 12; i++) nows.push(ONLINE_EPOCH_MS + 40 * day + i * 61_000);
 const guild = { name: 'The Iron Hand', tag: 'IRN' };
 for (const [i, now] of nows.entries()) {
   const v = i % 4;

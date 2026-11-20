@@ -84,7 +84,7 @@ fn board() {
             .map(|e| (s(&e[0]).to_string(), s(&e[1]).to_string()))
             .collect(),
     );
-    check("board.json", 1000, |name, a| match name {
+    check("board.json", 1200, |name, a| match name {
         "kinds" => to(kinds::EVENT_KINDS
             .iter()
             .map(|k| {

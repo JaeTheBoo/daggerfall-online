@@ -19,7 +19,7 @@ these; the client only shows the answer.
 | `src/scenes/gsBodyHost.js` | 338 | A held foe's body and loot from the server. | rule | dfo-net / dfo-items |
 | `src/scenes/gsCalm.js` | 34 | Calm foes from the server's language check. | rule | dfo-net |
 | `src/scenes/gsDungeonLed.js` | 132 | Dungeon foes as a pool of the held-foe door. | rule | dfo-net |
-| `src/scenes/gsEventTag.js` | 57 | The world event a held foe belongs to. | rule | dfo-net |
+| `src/scenes/gsEventTag.js` | 57 | The world event a held foe belongs to. | rule | dfo-net; dfo-events::board::kill_law (the tag and its bounds) |
 | `src/scenes/gsFileCheck.js` | 60 | Checks the game files against the server's. | rule | dfo-net |
 | `src/scenes/gsFoeCasts.js` | 129 | Sends spells between held foes. | rule | dfo-net |
 | `src/scenes/gsFoeMarks.js` | 45 | Champion and elite marks from the server. | both | dfo-net; dfo-hosts (mark look) |
@@ -62,7 +62,7 @@ these; the client only shows the answer.
 | `src/scenes/chestRecords.js` | 61 | Matches stored chests to their records so housing items are not lost. | rule | dfo-items |
 | `src/scenes/corpseMarker.js` | 632 | Mints a corpse marker on death: corpse sprite, fall sound, loot. | both | dfo-items (loot); dfo-hosts::marks (corpse look) |
 | `src/scenes/deepWater/` | 3287 | Deep Waters: decor, encounters, fish, loot, swimming. | both | dfo-combat/dfo-items (rules); dfo-scene (look) |
-| `src/scenes/dragonRewards.js` | 208 | A slain dragon's rewards. | rule | dfo-items |
+| `src/scenes/dragonRewards.js` | 208 | A slain dragon's rewards. | rule | dfo-events::dragon (receipt, claims, mount, words, spoils' gold); dfo-items (the gear roll) |
 | `src/scenes/droppedLoot.js` | 477 | Dropped loot piles: the pile flat, pickup. | both | dfo-items (contents); dfo-hosts::marks (pile look) |
 | `src/scenes/dungeonContext.js` | 10836 | The shared dungeon build: layout, foes, loot, lights, actions. | both | dfo-scene (layout); dfo-hosts (lights); dfo-combat/dfo-items (rules) |
 | `src/scenes/holdDoor.js` | 149 | Opening a ship's hold anywhere. | rule | dfo-items |
@@ -87,7 +87,7 @@ these; the client only shows the answer.
 | Entry | Lines | The rule part | Kind | Split |
 |---|---:|---|---|---|
 | `src/scenes/camps.js` | 862 | Survival camps: ground, sprite, mesh, light. | both | dfo-sheet (camp law); dfo-hosts (look) |
-| `src/scenes/dragonKeepHost.js` | 467 | A tamed dragon as a mount. | both | dfo-sheet (ownership); dfo-mobiles |
+| `src/scenes/dragonKeepHost.js` | 467 | A tamed dragon as a mount. | both | dfo-events::dragon (keep, keep wire, mount); dfo-sheet (ownership); dfo-mobiles |
 | `src/scenes/dungeonIdentity.js` | 41 | A dungeon's identity key as the professions name it. | rule | dfo-sheet |
 | `src/scenes/fishHost.js` | 424 | Fishing with the net in the streamed world. | both | dfo-sheet (profession); dfo-hosts (look) |
 | `src/scenes/foragingWait.js` | 202 | Foraging's online wait. | rule | dfo-sheet |
@@ -121,7 +121,7 @@ these; the client only shows the answer.
 | `src/scenes/seaSeasonHost.js` | 102 | Sea season. | rule | dfo-quest |
 | `src/scenes/seaVenturesHost.js` | 291 | Sea ventures. | rule | dfo-quest |
 | `src/scenes/seasonHost.js` | 684 | The battle-pass season in the world. | both | dfo-quest; dfo-ui |
-| `src/scenes/starfall/` | 1762 | Starfall event and rewards. | both | dfo-quest; dfo-render::fx |
+| `src/scenes/starfall/` | 1762 | Starfall event and rewards. | both | dfo-events::starfall (festival, nights, covens, sites, timer rows, words, receipt, claims, spoils' gold and glass); dfo-render::fx |
 | `src/scenes/startsHost.js` | 266 | Alternate starts. | rule | dfo-quest |
 
 ## dfo-combat
@@ -132,7 +132,7 @@ these; the client only shows the answer.
 | `src/scenes/cityGuards.js` | 2046 | City guards: crime response, spawning and their look (Knight_CityWatch 146). | both | dfo-society/dfo-combat (response); dfo-hosts::guards (look) |
 | `src/scenes/crewAshore.js` | 341 | Crew as companions ashore that follow and fight. | both | dfo-combat (AI); dfo-mobiles (look) |
 | `src/scenes/doorBash.js` | 37 | Bashing a street door (DFU's roll). | rule | dfo-combat |
-| `src/scenes/dragonHost.js` | 494 | The world-boss dragon: telegraphs, attacks, flight. | both | dfo-combat (AI); dfo-mobiles (look) |
+| `src/scenes/dragonHost.js` | 494 | The world-boss dragon: telegraphs, attacks, flight. | both | dfo-events::dragon (law, body, brain's blows, words, site, link fold); dfo-combat (AI loop); dfo-mobiles (look) |
 | `src/scenes/droppedTorches.js` | 546 | Dropped and thrown torches, their lights, burning foes. | both | dfo-combat (burn); dfo-hosts::marks (torch look) |
 | `src/scenes/dungeon.js` | 1223 | The standalone dungeon scene host: textures, lights, camera, crawl. | both | dfo-hosts::dungeon (display); dfo-combat (foes) |
 | `src/scenes/dungeonDivers.js` | 536 | Living-world adventurer parties met inside dungeons. | both | dfo-combat (AI); dfo-mobiles |
@@ -144,11 +144,11 @@ these; the client only shows the answer.
 | `src/scenes/hostCombat.js` | 1030 | The combat and spawn laws shared by the hosts. | rule | dfo-combat |
 | `src/scenes/interiorNav.js` | 520 | Indoor navigation for the watch and AI. | rule | dfo-combat |
 | `src/scenes/raidAshore.js` | 134 | Pirate raid ashore. | rule | dfo-combat |
-| `src/scenes/raidHost.js` | 72 | Raids' wiring. | rule | dfo-combat |
-| `src/scenes/raidSitesHost.js` | 227 | A raided town's places and people. | both | dfo-combat; dfo-scene |
+| `src/scenes/raidHost.js` | 72 | Raids' wiring. | rule | dfo-events::raid::parties, dfo-events::staff::spoils; dfo-combat |
+| `src/scenes/raidSitesHost.js` | 227 | A raided town's places and people. | both | dfo-events::raid::kinds; dfo-combat; dfo-scene |
 | `src/scenes/roadFights.js` | 284 | Fights on the road. | rule | dfo-combat |
 | `src/scenes/seaWreckHost.js` | 271 | A ship wrecked and boarded. | rule | dfo-combat |
-| `src/scenes/serpentHost.js` | 930 | The sea serpent world event. | both | dfo-combat; dfo-mobiles |
+| `src/scenes/serpentHost.js` | 930 | The sea serpent world event. | both | dfo-events::serpent (clock, site, omen, body, blows, receipt, claims, hoard's gold, link fold); dfo-mobiles |
 | `src/scenes/spawnGroundHost.js` | 71 | Where spawns may stand. | rule | dfo-combat |
 | `src/scenes/spawnStandHost.js` | 95 | Standing spawns. | rule | dfo-combat |
 | `src/scenes/tamrielPlacesHost.js` | 514 | Places past the Bay stood. | both | dfo-scene; dfo-combat (spawns) |
@@ -210,12 +210,12 @@ these; the client only shows the answer.
 | Entry | Lines | The rule part | Kind | Split |
 |---|---:|---|---|---|
 | `src/scenes/arena/` | 3820 | The Arena: bouts, its gate, the online arena's client half. | both | dfo-arena (rules); dfo-hosts (look) |
-| `src/scenes/delve/` | 3009 | Delve dungeons: benches, bodies, labs, vault. | both | dfo-arena (rules); dfo-scene (look) |
-| `src/scenes/eliteGates/` | 10550 | Elite gates: arches, fights, orrery, lord's fall, looks. | both | dfo-arena (rules); dfo-hosts (looks) |
-| `src/scenes/gate/` | 4109 | Oblivion gate events: arsenal, captive, court, flame, lanes, vanguard. | both | dfo-arena (rules); dfo-hosts (looks) |
-| `src/scenes/ketch/` | 3400 | The Sky-Ketch: deck, fight, sky, stations. | both | dfo-arena; dfo-scene |
+| `src/scenes/delve/` | 3009 | Delve dungeons: benches, bodies, labs, vault. | both | dfo-events::delve (site law, ledger, kill tags, words; the client folds are not ported yet); dfo-scene (look) |
+| `src/scenes/eliteGates/` | 10550 | Elite gates: arches, fights, orrery, lord's fall, looks. | both | dfo-events::elite (law, shape, floor, span, frags, lords, vestige, pay, link, clock, spire); dfo-hosts (looks) |
+| `src/scenes/gate/` | 4109 | Oblivion gate events: arsenal, captive, court, flame, lanes, vanguard. | both | dfo-events::gate (law, strike verdicts, floors, profiles, host, rite, crowd, score); dfo-hosts (looks) |
+| `src/scenes/ketch/` | 3400 | The Sky-Ketch: deck, fight, sky, stations. | both | dfo-events::ketch (voyage, stations, deck, constructs, Warden's blows, waves, receipt, claims, link fold); dfo-scene |
 | `src/scenes/riteHost.js` | 961 | The faithful's rite at a breach's circle. | both | dfo-arena; dfo-hosts (look) |
-| `src/scenes/superDungeon/` | 7985 | Super dungeon (Hollow): halls, remnant, spoils, fx. | both | dfo-arena; dfo-hosts (looks) |
+| `src/scenes/superDungeon/` | 7985 | Super dungeon (Hollow): halls, remnant, spoils, fx. | both | dfo-events::super_dungeon (law, marks, Orrery, Remnant, fight fold, strikes, omens, score, slots, receipts); dfo-hosts (looks) |
 
 ## unsorted
 
