@@ -29,6 +29,7 @@ pub mod names;
 pub mod notices;
 pub mod party;
 pub mod party_ping;
+pub mod party_ping_labels;
 pub mod pickup;
 pub mod profile_icons;
 pub mod roll_notice;
