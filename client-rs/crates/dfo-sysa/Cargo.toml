@@ -24,6 +24,11 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-arena = { path = "../dfo-arena" }
 # part b: graphemes.js reads grapheme clusters (UAX 29), as Intl.Segmenter does
 unicode-segmentation = "1"
+# part c: the sheet (Master Skills, the character), the text core's English formatter
+dfo-sheet = { path = "../dfo-sheet" }
+# part c: the item record (a JSON map) and the trade window's Identify roll
+dfo-economy = { path = "../dfo-economy" }
+regex = "1"
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

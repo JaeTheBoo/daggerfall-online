@@ -250,6 +250,35 @@ pub fn mulberry32(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
+// Part c helpers
+
+pub use dfo_society::guild_words::Arg;
+
+/// `t(key, en, args)` in English: the port's own string, formatted as the text core formats it (ICU plurals,
+/// `{n, number}`). The English pattern is the answer while no locale table is loaded, as in the conformance run.
+pub fn t(en: &str, args: &[(&str, Arg)]) -> String {
+    dfo_society::guild_words::format_message(en, args)
+}
+
+/// The mulberry32 draw `seededRng(seed)` makes (systems/wind/wind.js): one call, one draw in [0, 1).
+pub struct SeededRng(u32);
+
+impl SeededRng {
+    /// `seededRng(seed)`; the seed read as `seed >>> 0`.
+    pub fn new(seed: u32) -> Self {
+        SeededRng(seed)
+    }
+
+    /// The next draw.
+    pub fn next_f64(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x6d2b79f5);
+        let mut t = self.0;
+        t = (t ^ (t >> 15)).wrapping_mul(t | 1);
+        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
+        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
+    }
+}
+
 /// `blockHash.js` `hash32`: FNV-1a over 32-bit words, each step mixed.
 pub fn hash32(ns: &[u32]) -> u32 {
     let mut h: u32 = 0x811c_9dc5;
@@ -307,4 +336,27 @@ mod part_b_tests {
         assert!((0.0..1.0).contains(&r()));
         assert_eq!(hash32(&[]), 0x811c_9dc5);
     }
+}
+
+/// `x?.[k]` as JSON: the field, or None where `x` is no object or has no `k`.
+pub fn field<'a>(x: Option<&'a serde_json::Value>, k: &str) -> Option<&'a serde_json::Value> {
+    x.and_then(|o| o.get(k))
+}
+
+/// `a ?? b`: a field that is missing or null is None.
+pub fn nn(v: Option<&serde_json::Value>) -> Option<&serde_json::Value> {
+    v.filter(|x| !x.is_null())
+}
+
+/// An object's own keys in JavaScript's order: the array-index keys first, ascending, then the rest as inserted.
+pub fn js_keys(m: &serde_json::Map<String, serde_json::Value>) -> Vec<String> {
+    let index = |k: &str| -> Option<u32> {
+        let ok = !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()) && (k == "0" || !k.starts_with('0'));
+        ok.then(|| k.parse::<u64>().ok()).flatten().filter(|&n| n < 4_294_967_295).map(|n| n as u32)
+    };
+    let mut ints: Vec<(u32, String)> = m.keys().filter_map(|k| index(k).map(|n| (n, k.clone()))).collect();
+    ints.sort();
+    let mut out: Vec<String> = ints.into_iter().map(|(_, k)| k).collect();
+    out.extend(m.keys().filter(|k| index(k).is_none()).cloned());
+    out
 }

@@ -92,3 +92,31 @@ pub mod hero_threat;
 // --------------------------------------------------------------------------------------------------------------
 
 // Part c: hitFlash.js .. mysticism.js
+
+pub mod home_claims;
+pub mod hunt_journal;
+pub mod identify_ask;
+pub mod immersive_travel_tables;
+pub mod instance_places;
+pub mod inventory_session;
+pub mod key_codes;
+pub mod knightly_gifts;
+pub mod lamp_keeper;
+pub mod lands_switch;
+pub mod law_acts;
+pub mod law_held;
+pub mod layout_pins;
+pub mod light_source;
+pub mod locale_catalog;
+pub mod localized_book;
+pub mod loiter_home;
+pub mod made_level;
+pub mod made_words;
+pub mod martial_paths;
+pub mod martial_powers;
+pub mod materials_bag;
+pub mod mend_told;
+pub mod mentor_text;
+pub mod music_box;
+pub mod music_sheet_row;
+pub mod mysticism;
