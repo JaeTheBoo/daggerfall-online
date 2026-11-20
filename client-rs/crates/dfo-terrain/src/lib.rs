@@ -26,6 +26,7 @@ pub mod deep;
 pub mod dress;
 pub mod ether;
 pub mod floracover;
+pub mod gateroads;
 pub mod groundedge;
 pub mod jungle;
 pub mod location;
