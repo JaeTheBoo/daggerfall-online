@@ -12,3 +12,5 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 dfo-motor = { path = "../dfo-motor" }
 # the name filter a ship's name goes through, and the trade goods' item templates
 dfo-items = { path = "../dfo-items" }
+# Math.acos as V8 answers it: fdlibm's routine (dfo_motor::jsmath has none yet).
+libm = "0.2"
