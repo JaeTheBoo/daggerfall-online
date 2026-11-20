@@ -1,17 +1,19 @@
 //! The frame: the JS Renderer's world passes in its order (src/render/renderer.js), on wgpu. Opaque world meshes
-//! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (skyRenderer.js), into one colour
-//! target and one depth buffer.
+//! (VS + FS), then the cut-out flats (BB_VS + BB_FS), then the sky behind them (skyRenderer.js), then the optional
+//! passes: the water sheets (waterSurface.js) and the blended flats (BB_FS's spectral and concealed phase, farthest
+//! first), into one colour target and one depth buffer.
 
 use bytemuck::{Pod, Zeroable};
 use wgpu::util::DeviceExt;
 
 use crate::camera::Camera;
 use crate::gpu::Gpu;
-use crate::scene::{BillboardBatch, MeshData, SceneData};
+use crate::scene::{BillboardBatch, FlatBlend, MeshData, SceneData, ScenePasses, WaterFrame};
 use crate::sky::SkyPanorama;
 use crate::textures::{upload_rgba, TexKey, TextureStore};
+use crate::water::WaterPass;
 
-const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+pub(crate) const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 
 /// The lights and fog a frame draws with: the uniforms renderer.js uploads to its world programs.
 #[derive(Clone, Debug, PartialEq)]
@@ -159,6 +161,8 @@ struct GpuBatch {
     index_count: u32,
     size: wgpu::BindGroup,
     texture: TexKey,
+    /// The mean of the bases: the blended phase sorts by it, as the JS by a batch's origin.
+    centre: [f32; 3],
 }
 
 pub struct Renderer {
@@ -169,12 +173,17 @@ pub struct Renderer {
     world: wgpu::RenderPipeline,
     flats: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
+    flats_blended: wgpu::RenderPipeline,
+    blended: Vec<GpuBatch>,
+    water: WaterPass,
     sky_layout: wgpu::BindGroupLayout,
     sky_buf: wgpu::Buffer,
     sky_bg: wgpu::BindGroup,
     sky_clear: [f32; 3],
     sky_fill: [f32; 3],
     sky_span: f32,
+    /// Inside (a dungeon, a building): no sky, the frame clears to this (renderer.js setClearColor(INTERIOR_CLEAR)).
+    inside_clear: Option<[f32; 3]>,
     meshes: Vec<GpuMesh>,
     batches: Vec<GpuBatch>,
     depth: Option<(wgpu::TextureView, u32, u32)>,
@@ -238,6 +247,7 @@ struct PipeDesc<'a> {
     cull: Option<wgpu::Face>,
     depth_write: bool,
     depth_compare: wgpu::CompareFunction,
+    blend: Option<wgpu::BlendState>,
 }
 
 fn pipeline(
@@ -278,7 +288,11 @@ fn pipeline(
             module: d.module,
             entry_point: Some("fs_main"),
             compilation_options: Default::default(),
-            targets: &[Some(format.into())],
+            targets: &[Some(wgpu::ColorTargetState {
+                format,
+                blend: d.blend,
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
         }),
         multiview_mask: None,
         cache: None,
@@ -290,7 +304,8 @@ impl Renderer {
     pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Renderer {
         let device = &gpu.device;
         let frame_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
-        let draw_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX);
+        // The flats' batch block is read by the fragment stage too (the spectral and conceal looks).
+        let draw_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
         let sky_layout = sky_layout(device);
         let textures = TextureStore::new(device, &gpu.queue);
         let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default());
@@ -313,6 +328,7 @@ impl Renderer {
                 cull: Some(wgpu::Face::Back),
                 depth_write: true,
                 depth_compare: wgpu::CompareFunction::Less,
+                blend: None,
             },
         );
         let bb_mod = shader(device, "billboard", include_str!("shaders/billboard.wgsl"));
@@ -331,8 +347,30 @@ impl Renderer {
                 cull: None, // the flats' pass draws both faces
                 depth_write: true,
                 depth_compare: wgpu::CompareFunction::Less,
+                blend: None,
             },
         );
+        // The blended phase: the same program, alpha blended, no depth writes (renderer.js drawBillboards).
+        let flats_blended = pipeline(
+            device,
+            format,
+            PipeDesc {
+                label: "billboard blended",
+                module: &bb_mod,
+                layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: 20,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2],
+                })],
+                cull: None,
+                depth_write: false,
+                depth_compare: wgpu::CompareFunction::Less,
+                blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+            },
+        );
+        let water_mod = shader(device, "water", &crate::water::source());
+        let water = WaterPass::new(device, format, &frame_layout, &water_mod);
         let sky_mod = shader(device, "sky", include_str!("shaders/sky.wgsl"));
         let sky = pipeline(
             device,
@@ -345,6 +383,7 @@ impl Renderer {
                 cull: None,
                 depth_write: false,
                 depth_compare: wgpu::CompareFunction::LessEqual,
+                blend: None,
             },
         );
         let sky_buf = device.create_buffer(&wgpu::BufferDescriptor {
@@ -363,12 +402,16 @@ impl Renderer {
             world,
             flats,
             sky,
+            flats_blended,
+            blended: Vec::new(),
+            water,
             sky_layout,
             sky_buf,
             sky_bg,
             sky_clear: pano.clear_color,
             sky_fill: pano.fill_color,
             sky_span: pano.v_span(),
+            inside_clear: None,
             meshes: Vec::new(),
             batches: Vec::new(),
             depth: None,
@@ -401,7 +444,14 @@ impl Renderer {
         self.sky_span = pano.v_span();
     }
 
-    /// The seam: replace everything drawn with `scene`. Textures stay; upload them with `add_texture`.
+    /// Inside a dungeon or a building: `Some(colour)` draws no sky and clears to the colour (black, as DFU's
+    /// CameraClearManager does inside); `None` is outside again.
+    pub fn set_inside(&mut self, clear: Option<[f32; 3]>) {
+        self.inside_clear = clear;
+    }
+
+    /// The seam: replace everything drawn with `scene`, the optional passes too (hand the new area's to
+    /// `load_passes` after). Textures stay; upload them with `add_texture`.
     /// A bad mesh refuses the whole scene and keeps the last one on screen.
     pub fn load_scene(&mut self, gpu: &Gpu, scene: &SceneData) -> Result<(), String> {
         for m in &scene.meshes {
@@ -409,6 +459,8 @@ impl Renderer {
         }
         self.meshes.clear();
         self.batches.clear();
+        self.blended.clear();
+        self.water.clear();
         for m in &scene.meshes {
             self.add_mesh(gpu, m)?;
         }
@@ -454,12 +506,53 @@ impl Renderer {
     }
 
     pub fn add_billboards(&mut self, gpu: &Gpu, batch: &BillboardBatch) {
+        if let Some(b) = self.upload_batch(gpu, batch, None) {
+            self.batches.push(b);
+        }
+    }
+
+    /// Add a flat batch to the blended phase (a ghost, a concealed foe).
+    pub fn add_blended_billboards(&mut self, gpu: &Gpu, batch: &BillboardBatch, blend: FlatBlend) {
+        if let Some(b) = self.upload_batch(gpu, batch, Some(blend)) {
+            self.blended.push(b);
+        }
+    }
+
+    /// The optional passes: replace the blended flats and the water sheets with `passes`. A bad water sheet refuses
+    /// them all and keeps the last ones.
+    pub fn load_passes(&mut self, gpu: &Gpu, passes: &ScenePasses) -> Result<(), String> {
+        for w in &passes.water {
+            w.check()?;
+        }
+        self.blended.clear();
+        self.water.clear();
+        for b in &passes.blended {
+            self.add_blended_billboards(gpu, &b.batch, b.blend);
+        }
+        for w in &passes.water {
+            self.water.add(&gpu.device, &gpu.queue, w);
+        }
+        Ok(())
+    }
+
+    /// The water's clock, wind, rain and sky for the frames that follow.
+    pub fn set_water_frame(&mut self, gpu: &Gpu, frame: &WaterFrame) {
+        self.water.set_frame(&gpu.queue, frame);
+    }
+
+    fn upload_batch(
+        &self,
+        gpu: &Gpu,
+        batch: &BillboardBatch,
+        blend: Option<FlatBlend>,
+    ) -> Option<GpuBatch> {
         if batch.bases.is_empty() {
-            return;
+            return None;
         }
         const CORNERS: [[f32; 2]; 4] = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
         let mut verts = Vec::with_capacity(batch.bases.len() * 20);
         let mut idx = Vec::with_capacity(batch.bases.len() * 6);
+        let mut centre = [0.0f32; 3];
         for (q, base) in batch.bases.iter().enumerate() {
             for c in CORNERS {
                 verts.extend_from_slice(base);
@@ -467,11 +560,30 @@ impl Renderer {
             }
             let o = q as u32 * 4;
             idx.extend_from_slice(&[o, o + 1, o + 2, o, o + 2, o + 3]);
+            for (k, v) in centre.iter_mut().enumerate() {
+                *v += base[k] / batch.bases.len() as f32;
+            }
         }
         let device = &gpu.device;
-        let size = [batch.size[0], batch.size[1], 0.0, 0.0];
-        let (_, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&size));
-        self.batches.push(GpuBatch {
+        // billboard.wgsl's Batch: the size, uSpectral, uConceal.
+        let (spectral, conceal) = match blend {
+            Some(FlatBlend::Spectral) => (1.0, [0.0; 4]),
+            Some(FlatBlend::Conceal {
+                mode,
+                opacity,
+                seconds,
+                phase,
+            }) => (0.0, [mode as i32 as f32, opacity, seconds, phase]),
+            None => (0.0, [0.0; 4]),
+        };
+        #[rustfmt::skip]
+        let block: [f32; 12] = [
+            batch.size[0], batch.size[1], 0.0, 0.0,
+            spectral, 0.0, 0.0, 0.0,
+            conceal[0], conceal[1], conceal[2], conceal[3],
+        ];
+        let (_, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&block));
+        Some(GpuBatch {
             vbuf: buffer(
                 device,
                 bytemuck::cast_slice(&verts),
@@ -485,7 +597,8 @@ impl Renderer {
             index_count: idx.len() as u32,
             size,
             texture: batch.texture,
-        });
+            centre,
+        })
     }
 
     /// Draw one frame into `target` (`width` x `height`, the format given to `new`).
@@ -532,7 +645,7 @@ impl Renderer {
 
         let mut enc = device.create_command_encoder(&Default::default());
         {
-            let c = self.sky_clear;
+            let c = self.inside_clear.unwrap_or(self.sky_clear);
             let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("world"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -572,6 +685,13 @@ impl Renderer {
                     pass.draw_indexed(range.clone(), 0, 0..1);
                 }
             }
+            if self.inside_clear.is_none() {
+                pass.set_pipeline(&self.sky);
+                pass.set_bind_group(1, &self.sky_bg, &[]);
+                pass.draw(0..3, 0..1);
+            }
+            // The water before every flat, as the JS hosts draw it: a flat standing in it is not tinted by it.
+            self.water.draw(&mut pass);
             pass.set_pipeline(&self.flats);
             for b in &self.batches {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
@@ -580,9 +700,24 @@ impl Renderer {
                 pass.set_bind_group(2, &b.size, &[]);
                 pass.draw_indexed(0..b.index_count, 0, 0..1);
             }
-            pass.set_pipeline(&self.sky);
-            pass.set_bind_group(1, &self.sky_bg, &[]);
-            pass.draw(0..3, 0..1);
+            if !self.blended.is_empty() {
+                // Back to front, so a translucent foe behind another shows through it.
+                let d2 = |b: &GpuBatch| {
+                    (0..3)
+                        .map(|k| (b.centre[k] - cam.eye[k]).powi(2))
+                        .sum::<f32>()
+                };
+                let mut order: Vec<&GpuBatch> = self.blended.iter().collect();
+                order.sort_by(|a, b| d2(b).total_cmp(&d2(a)));
+                pass.set_pipeline(&self.flats_blended);
+                for b in order {
+                    pass.set_vertex_buffer(0, b.vbuf.slice(..));
+                    pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+                    pass.set_bind_group(1, self.textures.get(b.texture), &[]);
+                    pass.set_bind_group(2, &b.size, &[]);
+                    pass.draw_indexed(0..b.index_count, 0, 0..1);
+                }
+            }
         }
         gpu.queue.submit([enc.finish()]);
     }

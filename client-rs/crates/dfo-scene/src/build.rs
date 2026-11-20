@@ -11,6 +11,13 @@
 //!   and TRANS: transform = rotate + 2 * flip).
 //! - The size a flat draws is `rmbFlats.js` `scaledBillboardSize` over the record's own size and scale.
 //!
+//! - A whole dungeon (`crate::dungeon`): each block at its origin, models through the dungeon's own texture table
+//!   (dungeonContext.js `applyTextureTable(archive, textureTable, climateBaseType)`), the doors RemoveOverlappingDoors
+//!   took out not drawn (DFU's SetActive(false)), the camera at the start marker.
+//! - An interior (`crate::interior`, `src/scenes/interiorContext.js`): models through `applyClimate` in summer (an
+//!   interior's season is always summer), its action doors closed, flats standing on their points, a light on each
+//!   light flat, the camera where `interiorLanding` stands the player, facing into the room.
+//!
 //! Departures, each named: one block of a dungeon draws DFU's default texture table and a lone town block draws in a
 //! temperate climate (neither has a location to pick them); the season is summer; no texture emission (windows,
 //! lit lanterns) and no animation frames past the first; the town's ground is its tiles alone, without the terrain
@@ -28,8 +35,10 @@ use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_render::{BillboardBatch, MeshData, MeshDraw, SceneData, TexKey};
 
 use crate::climate::{self, Season};
+use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
+use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
 use crate::mat::Mat4;
-use crate::mesh::{model_mesh, ModelMesh};
+use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::rdb::{layout_rdb_block, Flat, Light, Placed};
 use crate::rmb::{layout_rmb_block, GroundTile, RmbLayout, GROUND_OFFSET, GROUND_TILE_DIM};
 use crate::GLOBAL_SCALE;
@@ -69,8 +78,10 @@ pub struct Built {
     pub eye: [f32; 3],
     pub yaw: f32,
     pub pitch: f32,
-    /// World-space point lights (a dungeon's; none outside).
+    /// World-space point lights (a dungeon's or a room's; none outside).
     pub lights: Vec<Light>,
+    /// The scene's ambient light: a dungeon's, a room's, or daylight's.
+    pub ambient: [f32; 3],
 }
 
 /// ARENA2 files by name, case-insensitively (the data ships upper case).
@@ -144,6 +155,7 @@ struct Builder<'p> {
     /// Texture keys and whether they cut out (the first asker's choice, as the JS's first upload of a key wins).
     wanted: BTreeMap<TexKey, bool>,
     model_cache: HashMap<u32, Option<ModelMesh>>,
+    door_cache: HashMap<u32, Vec<ModelDoor>>,
 }
 
 impl<'p> Builder<'p> {
@@ -156,6 +168,7 @@ impl<'p> Builder<'p> {
             flats: BTreeMap::new(),
             wanted: BTreeMap::new(),
             model_cache: HashMap::new(),
+            door_cache: HashMap::new(),
         })
     }
 
@@ -177,6 +190,19 @@ impl<'p> Builder<'p> {
             self.model_cache.insert(id, built);
         }
         Ok(self.model_cache[&id].clone())
+    }
+
+    /// A model's door faces (none where ARCH3D has no such model).
+    fn doors(&mut self, id: u32) -> Vec<ModelDoor> {
+        if let Some(d) = self.door_cache.get(&id) {
+            return d.clone();
+        }
+        let doors = Arch3dFile::new(&self.arch)
+            .ok()
+            .and_then(|mut a| a.record_index(id).and_then(|i| a.mesh(i).ok()))
+            .map_or_else(Vec::new, |m| model_doors(&m));
+        self.door_cache.insert(id, doors.clone());
+        doors
     }
 
     /// One placed model, its textures through `remap`, moved by `origin`.
@@ -253,11 +279,28 @@ impl<'p> Builder<'p> {
         self.meshes.push(m);
     }
 
-    fn finish(mut self, place: Place, eye: [f32; 3], yaw: f32, lights: Vec<Light>) -> Built {
+    fn finish(self, place: Place, eye: [f32; 3], yaw: f32, lights: Vec<Light>) -> Built {
+        let ambient = match place {
+            Place::Dungeon => DUNGEON_AMBIENT,
+            Place::Exterior => DAYLIGHT_AMBIENT,
+        };
+        self.finish_lit(place, eye, yaw, lights, [ambient; 3])
+    }
+
+    fn finish_lit(mut self, place: Place, eye: [f32; 3], yaw: f32, lights: Vec<Light>, ambient: [f32; 3]) -> Built {
         let textures = self.wanted.iter().filter_map(|(&k, &cut)| self.textures.decode(k, cut)).collect();
         let billboards =
             self.flats.into_iter().map(|(texture, (bases, size))| BillboardBatch { texture, size, bases }).collect();
-        Built { scene: SceneData { meshes: self.meshes, billboards }, textures, place, eye, yaw, pitch: 0.0, lights }
+        Built {
+            scene: SceneData { meshes: self.meshes, billboards },
+            textures,
+            place,
+            eye,
+            yaw,
+            pitch: 0.0,
+            lights,
+            ambient,
+        }
     }
 }
 
@@ -311,7 +354,11 @@ pub fn load_block(arena2: &Path, name: &str) -> Result<Built, String> {
 }
 
 /// An RDB block's side in metres (rdbLayout.js RDB_SIDE).
-pub const RDB_SIDE: f64 = 2048.0 * GLOBAL_SCALE;
+pub const RDB_SIDE: f64 = dungeon::RDB_SIDE;
+/// The dungeon's ambient (dungeonLights.js DUNGEON_AMBIENT).
+pub const DUNGEON_AMBIENT: f32 = 0.12;
+/// The town's fixed daylight ambient (dfo-app's, until the sky drives it).
+const DAYLIGHT_AMBIENT: f32 = 0.45;
 
 /// Daggerfall's climate (climate type, ground archive, nature archive): a lone block's.
 const TEMPERATE: (i32, i32, i32) = (300, 302, 504);
@@ -371,4 +418,126 @@ pub fn load_town(arena2: &Path, region: &str, location: &str) -> Result<Built, S
         }
     }
     Ok(b.finish(Place::Exterior, town_eye(ext.width, ext.height), 0.0, vec![]))
+}
+
+/// A whole dungeon by region and location name, laid out as the JS lays it: at the world's size for it when `online`
+/// (dungeonLocationFor's online arm), else whole; in its own texture table and climate.
+pub fn load_dungeon(arena2: &Path, region: &str, location: &str, online: bool) -> Result<Built, String> {
+    let (maps_b, climate_b, politic_b) =
+        (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
+    let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
+    let r = maps.region_index(region).ok_or_else(|| format!("no region {region}"))?;
+    let reg = maps.region(r).map_err(|e| e.0)?;
+    let l = reg.location_by_name(location).ok_or_else(|| format!("no location {location} in {region}"))?;
+    let loc = maps.location_in(&reg, r, l).map_err(|e| e.0)?;
+    let site = DungeonSite::of_location(&loc).ok_or_else(|| format!("{location} has no dungeon"))?;
+    let size = if online { dungeon::online_size(&site, false) } else { DungeonSize::Full };
+    load_site(arena2, &site, size)
+}
+
+/// A dungeon past the Bay: the lair of kind `kind` (a LAIR_TYPES location type) on the lair cell of world pixel
+/// (px, py), copying the template lairPick's hash takes of that kind and laid out to its own plan, in `world_climate`.
+/// Whether a lair stands there at all is the world's roll (`crate::dungeon` docs).
+pub fn load_lair(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32) -> Result<Built, String> {
+    let (maps_b, climate_b, politic_b) =
+        (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
+    let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
+    let rows = all_locations(&maps);
+    let templates = dungeon::lair_templates(&rows);
+    let pools = dungeon::lair_pools(&templates);
+    let c = dungeon::lair_cell_of(px, py).ok_or("that pixel is off the lair grid")?;
+    let template = dungeon::lair_template_at(&templates, kind, c).ok_or("no template of that kind")?;
+    let base = dfo_assets::maps::world_climate_settings(world_climate).climate_type;
+    let site = dungeon::lair_site_of(template, &pools, c, world_climate, base).ok_or("its kind lays no plan")?;
+    let size = dungeon::online_size(&site, false);
+    load_site(arena2, &site, size)
+}
+
+/// Every MAPS.BSA location (the lairs' templates read them all); a region or location that does not read is skipped,
+/// as the JS's null.
+pub fn all_locations(maps: &MapsFile) -> Vec<dfo_assets::maps::Location> {
+    let mut rows = Vec::new();
+    for r in 0..maps.region_count() {
+        let Ok(reg) = maps.region(r) else { continue };
+        rows.extend((0..reg.location_count as usize).filter_map(|l| maps.location_in(&reg, r, l).ok()));
+    }
+    rows
+}
+
+/// A dungeon site laid out at `size` and built.
+pub fn load_site(arena2: &Path, site: &DungeonSite, size: DungeonSize) -> Result<Built, String> {
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let mut b = Builder::new(arena2)?;
+    let plan = dungeon::plan_dungeon(site, size, false);
+    let laid = dungeon::layout_dungeon(&blocks, site, &plan.blocks, |id| b.doors(id))?;
+    let (eye, lights) = dungeon_scene(&mut b, &laid, site.climate_base)?;
+    // StartDungeonInterior faces north (yaw 0): the player did not come through a door.
+    Ok(b.finish(Place::Dungeon, eye, 0.0, lights))
+}
+
+/// Every block of a laid dungeon into the builder; the eye and the world-space lights.
+fn dungeon_scene(b: &mut Builder, laid: &DungeonLayout, climate_base: i32) -> Result<([f32; 3], Vec<Light>), String> {
+    let table = laid.texture_table;
+    let remap = |a: u32, _r: u32| climate::apply_texture_table(a as i32, &table, climate_base);
+    let mut lights = Vec::new();
+    for block in &laid.blocks {
+        let l = &block.layout;
+        let doors = l.action_doors.iter().zip(&l.door_info).filter(|(_, i)| !i.disabled).map(|(p, _)| p);
+        for p in l.placements.iter().chain(doors) {
+            b.place(p, block.origin, &remap)?;
+        }
+        for f in &l.flats {
+            b.flat(f, block.origin, true);
+        }
+        let o = block.origin;
+        lights.extend(
+            l.lights.iter().map(|li| Light { pos: [li.pos[0] + o[0], li.pos[1], li.pos[2] + o[1]], ..li.clone() }),
+        );
+    }
+    let eye = match laid.start_marker {
+        Some(m) => {
+            let half = b.textures.billboard_size(EDITOR_FLATS_ARCHIVE, START_MARKER_RECORD).map_or(0.0, |s| s[1] / 2.0);
+            [m[0] as f32, (m[1] - half + EYE_HEIGHT) as f32, m[2] as f32]
+        }
+        None => [(RDB_SIDE / 2.0) as f32, EYE_HEIGHT as f32, (RDB_SIDE / 2.0) as f32],
+    };
+    Ok((eye, lights))
+}
+
+/// A building's interior: subrecord `record` of RMB block `name`, in a temperate climate (a lone block has no
+/// location to pick one; the season of an interior is always summer).
+pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, String> {
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let upper = name.to_ascii_uppercase();
+    let index = blocks.block_index(&upper).ok_or_else(|| format!("no block {upper}"))?;
+    let block = blocks.block(index).map_err(|e| e.0)?;
+    let rmb = block.rmb_block.as_ref().ok_or_else(|| format!("{upper} is no RMB block"))?;
+    let mut b = Builder::new(arena2)?;
+    let laid = interior::layout_interior(rmb, index, record, |id| interior_model(&mut b, id))?;
+    let climate_base = TEMPERATE.0;
+    let remap = |a: u32, r: u32| climate::apply_climate(a as i32, r as i32, climate_base, Season::Summer);
+    for p in laid.placements.iter().map(|p| &p.placed).chain(laid.action_doors.iter().map(|d| &d.placed)) {
+        b.place(p, [0.0; 2], &remap)?;
+    }
+    for f in &laid.flats {
+        b.flat(f, [0.0; 2], false);
+    }
+    let lights = interior::interior_lights(&laid.flats, |r| b.textures.billboard_size(210, r));
+    let ambient = if lights.is_empty() { INTERIOR_AMBIENT_ONLY } else { INTERIOR_AMBIENT };
+    // interiorLanding from the room's own enter marker (no street door to come from), facing into the room. The
+    // landing point is the capsule's middle; the motor drops the feet to the floor, so the eye is the capsule's half
+    // height (0.9 m) under it plus the eye height.
+    let (eye, yaw) =
+        laid.landing(laid.enter_marker().unwrap_or_default()).map_or(([0.0, EYE_HEIGHT as f32, 0.0], 0.0), |(p, n)| {
+            ([p[0] as f32, (p[1] - 0.9 + EYE_HEIGHT) as f32, p[2] as f32], n[0].atan2(n[2]) as f32)
+        });
+    Ok(b.finish_lit(Place::Dungeon, eye, yaw, lights, [ambient; 3]))
+}
+
+/// What the interior layout reads of a model: its lowest y and its doors; `None` where ARCH3D has no such model.
+fn interior_model(b: &mut Builder, id: u32) -> Option<InteriorModel> {
+    let mesh = b.model(id).ok()??;
+    Some(InteriorModel { lowest_y: interior::lowest_y(&mesh.positions), doors: b.doors(id) })
 }

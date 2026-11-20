@@ -5,8 +5,7 @@
 //! the JS throws: a DataView read past the end fails, a plain byte read past the end is `undefined` (written as 0),
 //! `subarray` clamps, `Uint8Array.set` past the end fails and a typed-array write past the end is dropped.
 //!
-//! Not ported (no caller in the game): GetSpectralEmissionColors32 and GetFireWallColors32 with their Unity colour
-//! helpers.
+//! Not ported yet: GetFireWallColors32 with its Unity colour helpers (the Mantellan Crux fire walls' emission map).
 
 use crate::palette::DfPalette;
 use crate::{FormatError, Result};
@@ -227,6 +226,47 @@ pub fn set_spectral(bitmap: &mut DfBitmap) {
             *d = SPECTRAL_GRAY_START.wrapping_sub(*d);
         }
     }
+}
+
+/// GetSpectralEmissionColors32, verbatim: a spectral flat's emission map. Texels of `eyes_index` emit `eye` (opaque);
+/// every other texel lerps `other` (RGBA) toward the albedo by V^1.9 (V the albedo's largest channel, 0..1), alpha
+/// with it, so the lighter features glow. `bitmap` is the remapped one ([`set_spectral`]); `albedo` its RGBA with the
+/// same `border`; rows flipped as [`get_color32`]. The game calls it with eyes 247, eye red, other opaque black.
+pub fn get_spectral_emission_colors32(
+    bitmap: &DfBitmap,
+    albedo: &Rgba,
+    border: u32,
+    eyes_index: u8,
+    eye: [u8; 3],
+    other: [u8; 4],
+) -> Result<Rgba> {
+    let (sw, sh) = (bitmap.width as i64, bitmap.height as i64);
+    let (dw, dh) = (sw + border as i64 * 2, sh + border as i64 * 2);
+    let mut colors = alloc(dw * dh * 4)?;
+    // Math.round, which rounds a half up (Rust's round takes it away from zero).
+    let lerp = |a: u8, b: u8, t: f64| (a as f64 + (b as f64 - a as f64) * t + 0.5).floor().clamp(0.0, 255.0) as u8;
+    for y in 0..sh {
+        let dst_row = (dh - 1 - border as i64 - y) * dw;
+        for x in 0..sw {
+            let d = ((dst_row + border as i64 + x) * 4) as usize;
+            let eyes = bitmap.data.get((y * sw + x) as usize) == Some(&eyes_index);
+            // A texel past the albedo's end reads `undefined` in the JS, NaN through the maths, 0 in the store.
+            let Some(a) = albedo.colors.get(d..d + 4).map(|s| [s[0], s[1], s[2], s[3]]) else {
+                if eyes {
+                    colors[d..d + 4].copy_from_slice(&[eye[0], eye[1], eye[2], 255]);
+                }
+                continue;
+            };
+            colors[d..d + 4].copy_from_slice(&if eyes {
+                [eye[0], eye[1], eye[2], 255]
+            } else {
+                let v = a[0].max(a[1]).max(a[2]) as f64 / 255.0;
+                let t = v.powf(1.9).clamp(0.0, 1.0);
+                [lerp(other[0], a[0], t), lerp(other[1], a[1], t), lerp(other[2], a[2], t), lerp(other[3], a[3], t)]
+            });
+        }
+    }
+    Ok(Rgba { width: dw as i32, height: dh as i32, colors })
 }
 
 /// ImageProcessing.ChangeMask: a copy with the mask index 0xff turned into `replace_with` (0 is the cutout).

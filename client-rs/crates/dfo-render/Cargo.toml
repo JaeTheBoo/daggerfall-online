@@ -10,3 +10,7 @@ dfo-assets = { path = "../dfo-assets" }
 wgpu = "30"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1"
+
+[dev-dependencies]
+serde_json.workspace = true
+png = "0.18"

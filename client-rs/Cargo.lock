@@ -478,7 +478,9 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "dfo-assets",
+ "png",
  "pollster",
+ "serde_json",
  "wgpu",
 ]
 
@@ -488,6 +490,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-render",
+ "png",
  "serde_json",
 ]
 
@@ -508,6 +511,15 @@ dependencies = [
  "bytemuck",
  "dfo-assets",
  "dfo-render",
+ "png",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-video"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
  "png",
  "serde_json",
 ]

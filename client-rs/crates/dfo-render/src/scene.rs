@@ -70,3 +70,160 @@ impl MeshData {
         Ok(n)
     }
 }
+
+/// How a translucent flat blends (renderer.js BB_FS's blended phase). Every blended flat writes no depth and is
+/// drawn after the opaque world, farthest first.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FlatBlend {
+    /// A ghost, wraith or Lysandus (`uSpectral`): the texel's own alpha (180 on the body), cut under 0.1.
+    Spectral,
+    /// A concealed foe (`uConceal`): the texel's alpha times `opacity`, cut under 0.1. `seconds` is the host's clock
+    /// and `phase` the foe's, for the chameleon's ripple; for `Struck`, `seconds` is the red's strength 0..1.
+    Conceal {
+        mode: ConcealMode,
+        opacity: f32,
+        seconds: f32,
+        phase: f32,
+    },
+}
+
+/// The conceal modes (systems/concealDraw.js), with the shader's numbers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConcealMode {
+    /// A slow horizontal ripple across the sprite.
+    Chameleon = 1,
+    /// Its silhouette: the lit colour pulled to SHADE_DARK.
+    Shade = 2,
+    /// Seen for a moment after a hit: plain, at the opacity.
+    HitReveal = 3,
+    /// Eye Of The Beholder's shade: black at the opacity.
+    Black = 4,
+    /// A player struck: the colour pulled to red by the strength.
+    Struck = 5,
+}
+
+/// A flat batch drawn in the blended phase.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BlendedBatch {
+    pub batch: BillboardBatch,
+    pub blend: FlatBlend,
+}
+
+/// A water surface sheet (render/waterSurface.js WATER_SURFACE_VS + waterSurfaceFs, its classic-lane arm: no copy of
+/// the frame under it, the blend shows the ground). The grid is the terrain's, before its bed was carved.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WaterSheet {
+    /// xyz, local to `model`; x and z run along the tilemap (a tile is `tile_size` wide).
+    pub positions: Vec<f32>,
+    /// The bed's depth under each vertex (attribute 1). Negative: water on ground never carved (no swell; its
+    /// magnitude is the depth the tint reads).
+    pub depths: Vec<f32>,
+    pub indices: Vec<u32>,
+    pub model: Mat4,
+    /// World units a tile (6.4 on the ground).
+    pub tile_size: f32,
+    /// The tilemap's side.
+    pub tile_dim: u32,
+    /// `tile_dim` x `tile_dim` converted tile bytes (record << 2 | turn), row-major by z.
+    pub tilemap: Vec<u8>,
+    /// The water corners of each tile byte (WATER_DRAW_MASK_TABLE: bit 1 corner (0,0), 2 (1,0), 4 (0,1), 8 (1,1)).
+    pub corners: Vec<u8>,
+    /// The climate's water texel (ground record 0) averaged to one colour, 0..1.
+    pub body_color: [f32; 3],
+    /// The puddle records' art masks (world/puddleMask.js PUDDLE_RECORDS): only the texels the art paints are water.
+    pub puddles: Vec<PuddleMask>,
+    /// The open sea (Deep Waters' top): no tilemap, all water, swelling everywhere. Bake the mod's top colour
+    /// (uOpenColor) into `body_color`.
+    pub open: bool,
+}
+
+/// A puddle record's mask: the ground record's alpha, `size` x `size`, rows bottom-up as the tile art's.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PuddleMask {
+    pub record: u8,
+    pub size: u32,
+    pub alpha: Vec<u8>,
+}
+
+/// The frame's water state (waterSurface.js waterUniforms).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WaterFrame {
+    /// Real seconds (0 is a still sea).
+    pub seconds: f32,
+    /// The wind's unit direction on XZ.
+    pub wind_dir: [f32; 2],
+    /// 0..1 on the sky's row scale.
+    pub wind_strength: f32,
+    /// The front's rain, 0..1.
+    pub rain: f32,
+    pub sky_zenith: [f32; 3],
+    pub sky_horizon: [f32; 3],
+}
+
+impl Default for WaterFrame {
+    /// waterUniforms() with nothing known: a calm, dry, plain day.
+    fn default() -> Self {
+        WaterFrame {
+            seconds: 0.0,
+            wind_dir: [0.7, (1.0f32 - 0.49).sqrt()],
+            wind_strength: 0.0,
+            rain: 0.0,
+            sky_zenith: [0.17, 0.35, 0.72],
+            sky_horizon: [0.66, 0.78, 0.92],
+        }
+    }
+}
+
+/// The optional passes, beside [`SceneData`] (whose shape other crates build by name): leave any of them empty and
+/// the frame is drawn without it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ScenePasses {
+    pub blended: Vec<BlendedBatch>,
+    pub water: Vec<WaterSheet>,
+}
+
+impl WaterSheet {
+    /// Why the sheet cannot be drawn, if it cannot.
+    pub fn check(&self) -> Result<(), String> {
+        let n = self.positions.len() / 3;
+        if !self.positions.len().is_multiple_of(3) || self.depths.len() != n {
+            return Err(format!(
+                "water arrays disagree: {} positions, {} depths",
+                self.positions.len(),
+                self.depths.len()
+            ));
+        }
+        if let Some(i) = self.indices.iter().find(|&&i| i as usize >= n) {
+            return Err(format!("water index {i} past {n} vertices"));
+        }
+        if !self.open
+            && (self.tilemap.len() != (self.tile_dim * self.tile_dim) as usize
+                || self.tile_dim == 0)
+        {
+            return Err(format!(
+                "tilemap holds {} bytes, not {}^2",
+                self.tilemap.len(),
+                self.tile_dim
+            ));
+        }
+        if self.corners.len() != 256 {
+            return Err(format!(
+                "the corner table holds {} entries, not 256",
+                self.corners.len()
+            ));
+        }
+        for p in &self.puddles {
+            if p.alpha.len() != (p.size * p.size) as usize
+                || p.size != self.puddles[0].size
+                || p.size == 0
+                || p.record >= 64
+            {
+                return Err(format!(
+                    "puddle mask {} is not {}^2 bytes of a record under 64, the masks' one size",
+                    p.record, p.size
+                ));
+            }
+        }
+        Ok(())
+    }
+}

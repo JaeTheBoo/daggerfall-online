@@ -11,3 +11,4 @@ dfo-render = { path = "../dfo-render" }
 
 [dev-dependencies]
 serde_json.workspace = true
+png = "0.18"

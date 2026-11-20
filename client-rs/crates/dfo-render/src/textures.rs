@@ -37,42 +37,92 @@ pub(crate) fn upload_rgba(
     h: u32,
     rgba: &[u8],
 ) -> wgpu::TextureView {
+    upload_levels(device, queue, &[(w, h, rgba.to_vec())])
+}
+
+/// A world texture with its whole mip chain (renderer.js uploadTexture/uploadEmissionTexture: generateMipmap on every
+/// numeric archive's picture, DFU's TextureReader `mipMaps = true`).
+pub(crate) fn upload_mipped(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    w: u32,
+    h: u32,
+    rgba: &[u8],
+) -> wgpu::TextureView {
+    upload_levels(device, queue, &mip_chain(w, h, rgba))
+}
+
+fn upload_levels(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    levels: &[(u32, u32, Vec<u8>)],
+) -> wgpu::TextureView {
+    let (w, h, rgba) = &levels[0];
     assert_eq!(
         rgba.len(),
         (w * h * 4) as usize,
         "RGBA8 is width * height * 4 bytes"
     );
-    let size = wgpu::Extent3d {
-        width: w,
-        height: h,
-        depth_or_array_layers: 1,
-    };
     let tex = device.create_texture(&wgpu::TextureDescriptor {
         label: None,
-        size,
-        mip_level_count: 1,
+        size: wgpu::Extent3d {
+            width: *w,
+            height: *h,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: levels.len() as u32,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format: wgpu::TextureFormat::Rgba8Unorm,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     });
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture: &tex,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
-        rgba,
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(w * 4),
-            rows_per_image: Some(h),
-        },
-        size,
-    );
+    for (level, (lw, lh, data)) in levels.iter().enumerate() {
+        queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &tex,
+                mip_level: level as u32,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(lw * 4),
+                rows_per_image: Some(*lh),
+            },
+            wgpu::Extent3d {
+                width: *lw,
+                height: *lh,
+                depth_or_array_layers: 1,
+            },
+        );
+    }
     tex.create_view(&Default::default())
+}
+
+/// The mip chain GL's generateMipmap makes: each level half the last (floored, at least 1), each texel the mean of
+/// the 2x2 block under it (a block past an odd edge takes the edge texel again), every channel alpha included.
+/// Level 0 is `rgba` itself.
+pub fn mip_chain(w: u32, h: u32, rgba: &[u8]) -> Vec<(u32, u32, Vec<u8>)> {
+    let mut levels = vec![(w, h, rgba.to_vec())];
+    while let Some((pw, ph, prev)) = levels.last().filter(|(pw, ph, _)| *pw > 1 || *ph > 1) {
+        let (pw, ph) = (*pw, *ph);
+        let (nw, nh) = ((pw / 2).max(1), (ph / 2).max(1));
+        let mut next = Vec::with_capacity((nw * nh * 4) as usize);
+        for y in 0..nh {
+            for x in 0..nw {
+                let (x0, y0) = ((x * 2).min(pw - 1), (y * 2).min(ph - 1));
+                let (x1, y1) = ((x * 2 + 1).min(pw - 1), (y * 2 + 1).min(ph - 1));
+                for c in 0..4 {
+                    let at = |xx: u32, yy: u32| prev[((yy * pw + xx) * 4 + c) as usize] as u32;
+                    next.push(((at(x0, y0) + at(x1, y0) + at(x0, y1) + at(x1, y1) + 2) / 4) as u8);
+                }
+            }
+        }
+        levels.push((nw, nh, next));
+    }
+    levels
 }
 
 impl TextureStore {
@@ -100,12 +150,14 @@ impl TextureStore {
                 },
             ],
         });
-        // Point sampling, repeat: the numeric archives' FilterMode.Point (MaterialReader.cs:104).
-        // shortcut: no mip chain yet, so far textures shimmer; add mips when the world draws at distance.
+        // Point sampling over the mip chain, repeat: the numeric archives' FilterMode.Point (MaterialReader.cs:104),
+        // renderer.js's NEAREST_MIPMAP_NEAREST min and NEAREST mag. A one-texel line dissolves with distance
+        // instead of shimmering.
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("texture"),
             address_mode_u: wgpu::AddressMode::Repeat,
             address_mode_v: wgpu::AddressMode::Repeat,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
             ..Default::default()
         });
         let black = upload_rgba(device, queue, 1, 1, &[0, 0, 0, 255]);
@@ -129,8 +181,9 @@ impl TextureStore {
         rgba: &[u8],
         emission: Option<&[u8]>,
     ) {
-        let tex = upload_rgba(&gpu.device, &gpu.queue, w, h, rgba);
-        let em = emission.map(|e| upload_rgba(&gpu.device, &gpu.queue, w, h, e));
+        // The emission map carries the same chain: the shader subtracts one from the other at one level.
+        let tex = upload_mipped(&gpu.device, &gpu.queue, w, h, rgba);
+        let em = emission.map(|e| upload_mipped(&gpu.device, &gpu.queue, w, h, e));
         let bg = bind(
             &gpu.device,
             &self.layout,

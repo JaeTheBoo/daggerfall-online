@@ -5,16 +5,21 @@
 
 pub mod camera;
 pub mod gpu;
+pub mod lights;
 pub mod renderer;
 pub mod scene;
 pub mod sky;
 pub mod textures;
+pub mod water;
 
 pub use camera::Camera;
 pub use gpu::{Gpu, GpuError, OFFSCREEN_FORMAT};
 pub use renderer::{Fog, Lighting, PointLight, Renderer};
-pub use scene::{BillboardBatch, MeshData, MeshDraw, SceneData, IDENTITY};
-pub use sky::SkyPanorama;
+pub use scene::{
+    BillboardBatch, BlendedBatch, ConcealMode, FlatBlend, MeshData, MeshDraw, PuddleMask,
+    SceneData, ScenePasses, WaterFrame, WaterSheet, IDENTITY,
+};
+pub use sky::{NetRandom, SkyPanorama};
 pub use textures::TexKey;
 /// The wgpu this renderer is built on, so the window shell uses the same one.
 pub use wgpu;
