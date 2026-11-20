@@ -52,7 +52,7 @@ impl Fonts {
 impl Measure for Fonts {
     fn width(&self, face: Face, text: &str) -> f64 {
         let (f, s) = self.of(face);
-        measure_text(&f.fnt, text) * s
+        measure_text(&f.fnt, &fold_typography(text)) * s
     }
     fn line_h(&self, face: Face) -> f64 {
         let (f, s) = self.of(face);
@@ -158,6 +158,8 @@ pub enum Item<R> {
     Backdrop { r: Rect },
     /// Where a press answers `req`. Later hits stand over earlier ones.
     Hit { r: Rect, req: R },
+    /// From here on, only what falls inside `r` is drawn or pressed (`None` lifts it): a scrolling list's window.
+    Clip { r: Option<Rect> },
 }
 
 /// A built screen.
@@ -195,6 +197,13 @@ impl<R: Clone> Sheet<R> {
     pub fn hit(&mut self, r: Rect, req: R) {
         self.items.push(Item::Hit { r, req });
     }
+    /// Cut what follows to `r`, until `unclip`.
+    pub fn clip(&mut self, r: Rect) {
+        self.items.push(Item::Clip { r: Some(r) });
+    }
+    pub fn unclip(&mut self) {
+        self.items.push(Item::Clip { r: None });
+    }
     pub fn text(&mut self, x: f64, y: f64, text: impl Into<String>, face: Face, ink: Ink, align: Align) {
         self.items.push(Item::Text { x, y, text: text.into(), face, ink, align });
     }
@@ -230,23 +239,36 @@ impl<R: Clone> Sheet<R> {
         }
     }
 
-    /// The topmost request under `(x, y)`.
+    /// The topmost request under `(x, y)`; a hit cut away by a clip does not answer there.
     pub fn hit_at(&self, x: f64, y: f64) -> Option<R> {
-        self.items.iter().rev().find_map(|i| match i {
-            Item::Hit { r, req } if r.contains(x, y) => Some(req.clone()),
-            _ => None,
-        })
+        self.hits().into_iter().rev().find(|(r, _)| r.contains(x, y)).map(|(_, req)| req)
     }
 
-    /// Every request with its box, in order (for pad focus and tests).
+    /// Every request with its box (cut to the clip in force), in order (for pad focus and tests).
     pub fn hits(&self) -> Vec<(Rect, R)> {
-        self.items
-            .iter()
-            .filter_map(|i| match i {
-                Item::Hit { r, req } => Some((*r, req.clone())),
-                _ => None,
-            })
-            .collect()
+        let mut clip: Option<Rect> = None;
+        let mut out = Vec::new();
+        for i in &self.items {
+            match i {
+                Item::Clip { r } => clip = *r,
+                Item::Hit { r, req } => {
+                    let r = match clip {
+                        Some(c) => {
+                            let (x0, y0) = (r.x.max(c.x), r.y.max(c.y));
+                            let (x1, y1) = (r.right().min(c.right()), r.bottom().min(c.bottom()));
+                            if x1 <= x0 || y1 <= y0 {
+                                continue;
+                            }
+                            Rect::new(x0, y0, x1 - x0, y1 - y0)
+                        }
+                        None => *r,
+                    };
+                    out.push((r, req.clone()));
+                }
+                _ => {}
+            }
+        }
+        out
     }
 
     /// Every word drawn, in order (for tests).
@@ -274,6 +296,7 @@ impl<R: Clone> Sheet<R> {
                     Item::Image { r, tex, uv, tint } => Item::Image { r, tex, uv, tint },
                     Item::Backdrop { r } => Item::Backdrop { r },
                     Item::Hit { r, req } => Item::Hit { r, req: f(req) },
+                    Item::Clip { r } => Item::Clip { r },
                 })
                 .collect(),
         }
@@ -286,7 +309,9 @@ impl<R: Clone> Sheet<R> {
 
     /// The quads, in order, painted by `kit` with `fonts`.
     pub fn draw(&self, kit: &Kit, fonts: &Fonts, out: &mut Quads) {
+        let mut clip: Option<Rect> = None;
         for item in &self.items {
+            let from = out.len();
             match item {
                 Item::Box { r, role, look } => kit.paint(out, *role, *r, *look),
                 Item::Fill { r, color } => kit.fill(out, *r, *color),
@@ -298,6 +323,7 @@ impl<R: Clone> Sheet<R> {
                     out.push(Quad { tex: Some(*tex), x: r.x, y: r.y, w: r.w, h: r.h, uv: *uv, color: *tint })
                 }
                 Item::Text { x, y, text, face, ink, align } => {
+                    let text = &fold_typography(text);
                     let (font, s) = fonts.of(*face);
                     let w = fonts.width(*face, text);
                     let x = match align {
@@ -308,9 +334,36 @@ impl<R: Clone> Sheet<R> {
                     draw_words(out, font, *s, text, x, *y, *ink);
                 }
                 Item::Hit { .. } => {}
+                Item::Clip { r } => clip = *r,
+            }
+            if let Some(c) = clip {
+                let cut: Vec<Quad> =
+                    out.drain(from..).filter_map(|q| dfo_ui::clip_quad(q, [c.x, c.y, c.w, c.h])).collect();
+                out.extend(cut);
             }
         }
     }
+}
+
+/// The JS's typographic marks as the FNT faces' ASCII (they have no curly quote, dash or ellipsis glyph).
+pub fn fold_typography(text: &str) -> String {
+    text.chars()
+        .flat_map(|ch| match ch {
+            '\u{2018}' | '\u{2019}' => vec!['\''],
+            '\u{201c}' | '\u{201d}' => vec!['"'],
+            '\u{2013}' | '\u{2014}' => vec!['-'],
+            '\u{2026}' => vec!['.', '.', '.'],
+            '\u{a0}' => vec![' '],
+            '\u{2192}' => vec!['-', '>'],
+            '\u{2190}' => vec!['<', '-'],
+            '\u{b7}' | '\u{2022}' => vec!['-'],
+            '\u{2715}' | '\u{d7}' => vec!['x'],
+            '\u{2039}' => vec!['<'],
+            '\u{203a}' => vec!['>'],
+            '\u{2212}' => vec!['-'],
+            c => vec![c],
+        })
+        .collect()
 }
 
 /// Words with the dress's shadow: Plus outlines them (`OUTLINED`, a 1px dark rim and a drop), plain drops them.
@@ -345,5 +398,10 @@ mod tests {
         assert_eq!(s.hit_at(20.0, 50.0), Some(1));
         assert_eq!(s.hit_at(200.0, 50.0), None);
         assert_eq!(s.words(), vec!["Go", "No"]);
+        s.clip(Rect::new(0.0, 0.0, 15.0, 15.0));
+        s.hit(Rect::new(10.0, 10.0, 50.0, 50.0), 4);
+        s.unclip();
+        assert_eq!(s.hit_at(12.0, 12.0), Some(4));
+        assert_eq!(s.hit_at(30.0, 50.0), Some(1));
     }
 }
