@@ -34,7 +34,12 @@ fn items_read_as_the_pack_and_the_shelf_read_them() {
         let js = &case["item"];
         let mut it = Item::default();
         fill_item(&mut it, js);
-        let dye = js["dye"].as_f64().filter(|d| d.fract() == 0.0 && (0.0..=255.0).contains(d)).map(|d| d as u8);
+        let icon = &case["icon"];
+        let dye = (!icon["dyeTarget"].is_null())
+            .then(|| icon["dye"].as_f64())
+            .flatten()
+            .filter(|d| d.fract() == 0.0 && (0.0..=255.0).contains(d))
+            .map(|d| d as u8);
         assert_eq!(it.dye, dye, "{js}");
         assert_eq!(it.page.map(i64::from), case["page"].as_i64(), "{js}");
         let cond = (case["showsCondition"] == true)
@@ -64,6 +69,8 @@ fn the_dolls_numbers_and_figure() {
         }
         assert_eq!(f64::from(armour_figure(&doll, false)), f64::from(f(&case["stock"]) as f32), "{case}");
         assert_eq!(f64::from(armour_figure(&doll, true)), f64::from(f(&case["redone"]) as f32), "{case}");
+        assert_eq!(format!("{:.1}", armour_figure(&doll, false)), case["stockText"].as_str().unwrap(), "{case}");
+        assert_eq!(format!("{:.1}", armour_figure(&doll, true)), case["redoneText"].as_str().unwrap(), "{case}");
     }
     // a part's display mod rides on its number
     let av = serde_json::json!([100, 90]);

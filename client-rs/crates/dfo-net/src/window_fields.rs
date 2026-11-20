@@ -26,6 +26,8 @@ const BOUNTY_LABEL: &str = "Bounty";
 const REVENANT_LABEL: &str = "Revenant lair";
 /// `readBountyMarks`' label cut, in UTF-16 units.
 const MARK_LABEL_MAX: usize = 40;
+/// bountyMapMark.js `BOUNTY_MARKS_MAX`: the circles a map reads of each kind, the hunts and the lairs apart.
+const BOUNTY_MARKS_MAX: usize = 8;
 
 fn num(v: &Value, k: &str) -> Option<f64> {
     v.get(k).and_then(Value::as_f64)
@@ -40,12 +42,18 @@ fn is_survival_item(it: &Value) -> bool {
 }
 
 /// Fills an item's dye, enhanced page and condition from its JS record.
-/// - dye: `item.dye`, the DyeColors value the icon is tinted with (`line.image.dye`).
+/// - dye: itemDye.js `itemDyeColor`, the DyeColors value the icon is tinted with (`inventoryItemImage(item).dye`),
+///   only where `itemDyeTarget` names a tint (weapons, armour, clothing); other icons are drawn as they are.
 /// - page: packPages.js `pageOf`, as an index into `PACK_PAGES`.
 /// - condition: `(currentCondition, maxCondition)` where the row shows a condition (`itemLine`: a positive
 ///   maxCondition, and not a survival piece, whose uses are said in words).
 pub fn fill_item(it: &mut Item, js: &Value) {
-    it.dye = num(js, "dye").filter(|d| d.fract() == 0.0 && (0.0..=255.0).contains(d)).map(|d| d as u8);
+    let item = dfo_items::Item::from_value(js);
+    it.dye = item
+        .filter(|i| dfo_items::picture::item_dye_target(i).is_some())
+        .map(|i| dfo_items::picture::item_dye_color(&i))
+        .filter(|d| d.fract() == 0.0 && (0.0..=255.0).contains(d))
+        .map(|d| d as u8);
     let page = page_of(js);
     it.page = PACK_PAGES.iter().position(|(id, _)| *id == page).map(|i| i as u8);
     let max = num(js, "maxCondition").unwrap_or(0.0);
@@ -76,7 +84,8 @@ pub fn doll_armour(armor_values: &Value, display_mods: &[f64; 7]) -> [i32; 7] {
 pub fn armour_figure(parts: &[i32; 7], redone: bool) -> f32 {
     let table = if redone { &PCAAO_BODY_PARTS } else { &STRUCK_BODY_PARTS };
     let sum: f64 = table.iter().map(|&p| f64::from(parts[p as usize])).sum();
-    (dfo_js::round(sum / table.len() as f64 * 10.0) / 10.0) as f32
+    // + 0.0 turns -0 into 0, as toFixed(1) prints it
+    (dfo_js::round(sum / table.len() as f64 * 10.0) / 10.0 + 0.0) as f32
 }
 
 /// What the enhanced pack's remote side shows (enhancedInventory.js `remoteModel`'s inputs).
@@ -135,10 +144,11 @@ fn read_marks<'a>(list: &'a [Value], kind: MapMarkKind, fallback: &str) -> impl 
 
 /// The travel map's circles (`Player::map_marks`): the world's bounty marks (world.js `bounties`: the hunts held, the
 /// named mark, the house's fallen) then the lairs heard of (revenant.js `revenantMapMarks`), each read as
-/// bountyMapMark.js `readBountyMarks` reads it (finite, a positive radius, the label cut to 40). The map's own bounds
-/// and its cap of eight are the map's to apply: a pixel past the Bay is kept here.
+/// bountyMapMark.js `readBountyMarks` reads it (finite, a positive radius, the label cut to 40, at most
+/// `BOUNTY_MARKS_MAX` of each kind). The map's own bounds are the map's to apply: a pixel past the Bay is kept here.
 pub fn map_marks(bounties: &[Value], revenants: &[Value]) -> Vec<MapMark> {
     read_marks(bounties, MapMarkKind::Bounty, BOUNTY_LABEL)
-        .chain(read_marks(revenants, MapMarkKind::Revenant, REVENANT_LABEL))
+        .take(BOUNTY_MARKS_MAX)
+        .chain(read_marks(revenants, MapMarkKind::Revenant, REVENANT_LABEL).take(BOUNTY_MARKS_MAX))
         .collect()
 }

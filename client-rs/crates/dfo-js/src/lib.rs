@@ -50,7 +50,14 @@ fn shortest(x: f64) -> (String, i64) {
     };
     let (digits, point) = split(&format!("{x:e}"));
     let k = digits.len();
-    if digits.ends_with(['1', '3', '5', '7', '9']) {
+    // An integer below 2^53 prints exactly, so no tie. Otherwise a tie needs the next digit to be 5: check that with
+    // one digit more before the slow exact form.
+    let exact_int = x.fract() == 0.0 && x < 9_007_199_254_740_992.0;
+    let next_is_5 = || {
+        let (more, at) = split(&format!("{x:.k$e}"));
+        at == point && more.as_bytes().get(k) == Some(&b'5')
+    };
+    if !exact_int && digits.ends_with(['1', '3', '5', '7', '9']) && next_is_5() {
         // the exact value: an f64 has at most 767 significant digits
         let (exact, at) = split(&format!("{x:.800e}"));
         let tail = exact.get(k..).unwrap_or("");

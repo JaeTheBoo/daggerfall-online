@@ -57,6 +57,10 @@ dfo-netrest = { path = "../dfo-netrest" }
 dfo-sysb = { path = "../dfo-sysb" }
 # the tactics numbers, the tell law, the live blow marks and the navmesh the enemy motor and its brain run on
 dfo-actors = { path = "../dfo-actors" }
+# mintGem (gems.js): an extracted gem whole again; the haggle's skills a tavern room is priced with (tradeModes.js)
+dfo-economy = { path = "../dfo-economy" }
+# the JS string order the item maker sorts its secondary lists by, and Number to string
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 

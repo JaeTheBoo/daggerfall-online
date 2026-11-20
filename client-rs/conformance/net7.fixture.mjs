@@ -25,6 +25,7 @@ const { dollArmour, overallArmour, tenth } = await import(`${src}ui/armourCard.j
 const { STRUCK_BODY_PARTS } = await import(`${src}combat/formulas.js`);
 const { PCAAO_BODY_PARTS } = await import(`${src}combat/pcaao.js`);
 const { remoteModel } = await import(`${src}ui/enhanced/enhancedInventory.js`);
+const { inventoryItemImage } = await import(`${src}systems/item/itemTemplates.js`);
 const { readBountyMarksIn, BOUNTY_LEGEND_TEXT, REVENANT_LEGEND_TEXT } = await import(`${src}ui/bounty/bountyMapMark.js`);
 
 // ---- items ----
@@ -46,6 +47,11 @@ const ITEMS = [
   { templateIndex: 541, currentCondition: 1, maxCondition: 2 },
   { group: 'UselessItems2', templateIndex: 247, currentCondition: 40, maxCondition: 50 },
   { group: 'Weapons', templateIndex: 113, material: 0, stackCount: 3, currentCondition: 800, maxCondition: 1600 },
+  { group: 'Weapons', templateIndex: 120, material: 0 },
+  { group: 'Armor', templateIndex: 102, material: 0x203 },
+  { group: 'Armor', templateIndex: 102, material: 0x203, dyeColor: 12 },
+  { group: 'Weapons', templateIndex: 120, material: 3, artifact: true },
+  { group: 'MensClothing', templateIndex: 154, dyeColor: 10 },
 ];
 const CTXS = [
   { quality: 0, skills: { mercantile: 0, personality: 50 } },
@@ -55,6 +61,8 @@ const CTXS = [
 const counter = { online: isOnlinePage(), cond: rriModule('conditionBasedPrices'), wear: !!wagonUpkeepRules()?.wearPrices };
 const items = ITEMS.map((it) => ({
   item: it,
+  // the icon's tint: inventoryItemImage's dye, drawn only where dyeTarget is set
+  icon: (({ dye, dyeTarget }) => ({ dye, dyeTarget }))(inventoryItemImage(it) ?? {}),
   page: PAGE_IDS.indexOf(pageOf(it)),
   showsCondition: (it.maxCondition ?? 0) > 0 && !isSurvivalItem(it),
   prices: CTXS.map((ctx) => {
@@ -84,7 +92,8 @@ const armour = ENTITIES.map((e) => {
   };
 });
 // the figure on parts with display mods of their own (the doll's numbers as the fold leaves them)
-for (const doll of [[3, 0, 5, 9, 2, 7, 1], [-2, 4, 4, 11, 0, 6, 3], [1, 1, 1, 1, 1, 1, 1]]) {
+// a lone -1 on the head or the feet rounds to -0 under one table: the plaque still says 0.0
+for (const doll of [[3, 0, 5, 9, 2, 7, 1], [-2, 4, 4, 11, 0, 6, 3], [1, 1, 1, 1, 1, 1, 1], [-1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, -1]]) {
   armour.push({ doll, stock: tenth(overallArmour(doll, STRUCK_BODY_PARTS)), redone: tenth(overallArmour(doll, PCAAO_BODY_PARTS)) });
 }
 
@@ -127,12 +136,18 @@ const LAIRS = [
   { cx: 226.5, cy: 205.5, r: 1.5, label: 'Grushnak', id: 'r1' },
   { cx: -1200.5, cy: -800.5, r: 1.5, id: 'r2' },
 ];
+for (let i = 0; i < 9; i++) {
+  BOUNTIES.push({ cx: 300 + i, cy: 300, r: 1, label: `extra hunt ${i}` });
+  LAIRS.push({ cx: 400 + i, cy: 300, r: 1, label: `extra lair ${i}` });
+}
 const BOX = { x0: -(2 ** 30), y0: -(2 ** 30), w: Infinity, h: Infinity };
 const marks = {
   bounties: BOUNTIES, lairs: LAIRS,
-  out: [...readBountyMarksIn(() => BOUNTIES, BOX, BOUNTY_LEGEND_TEXT, Infinity).map((m) => ({ kind: 'Bounty', ...m })),
-    ...readBountyMarksIn(() => LAIRS, BOX, REVENANT_LEGEND_TEXT, Infinity).map((m) => ({ kind: 'Revenant', ...m }))],
+  out: [...readBountyMarksIn(() => BOUNTIES, BOX, BOUNTY_LEGEND_TEXT).map((m) => ({ kind: 'Bounty', ...m })),
+    ...readBountyMarksIn(() => LAIRS, BOX, REVENANT_LEGEND_TEXT).map((m) => ({ kind: 'Revenant', ...m }))],
 };
 
 mkdirSync(OUT, { recursive: true });
+// the plaque's words (armourPlaque's toFixed(1))
+for (const a of armour) Object.assign(a, { stockText: a.stock.toFixed(1), redoneText: a.redone.toFixed(1) });
 writeFileSync(join(OUT, 'fields.json'), JSON.stringify({ counter, ctxs: CTXS, items, armour, remote, marks }));
