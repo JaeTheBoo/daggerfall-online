@@ -1,0 +1,17 @@
+[package]
+name = "dfo-scenerules"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rules inside src/scenes and src/ui that no other crate ports: the records, words, laws and timers the client shows and the intents it sends, ported from the JS and tested against it."
+
+[dependencies]
+# JS value semantics (truthiness, Number to string, Math.round, ToInt32) and the V8 math port
+dfo-motor = { path = "../dfo-motor" }
+dfo-items = { path = "../dfo-items" }
+# format_message: the ICU subset `t` speaks (English), for every window line
+dfo-actors = { path = "../dfo-actors" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

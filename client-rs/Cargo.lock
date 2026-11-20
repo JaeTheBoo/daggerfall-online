@@ -839,6 +839,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-scenerules"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-motor",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-sea"
 version = "0.1.0"
 dependencies = [

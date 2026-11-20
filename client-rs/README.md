@@ -315,3 +315,11 @@ real JS client signs in, joins a dungeon room with a second page in it, takes it
 ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
 goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. It is a recording, not a fixture: run-all.mjs skips it (guest names and times differ per run), so re-record it by hand with `node conformance/replay.record.mjs` and commit the new file. `cargo test -p dfo-replay`
 feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
+## Scene and window rules (`dfo-scenerules`)
+`crates/dfo-scenerules` holds the rules inside `src/scenes` and `src/ui` that no other crate ports: the pure functions
+of the scene hosts and windows that read records, word what the client shows, keep its timers and build the intents it
+sends. Drawing, layout and input wiring stay with the drawing thread's crates. Modules follow the source folders
+(`scenes::<folder>`, `ui::<folder>`, `top` for files directly in the folder). `conformance/scenerules.fixture.mjs` runs
+each `conformance/scenerules/<part>.mjs` against the real JS and writes `fixtures/scenerules/<part>.json` (no ARENA2
+data); `cargo test -p dfo-scenerules` holds every case to it. The triage of every file is
+`/mnt/project-files/rust-client/scenes-ui-triage.md`.

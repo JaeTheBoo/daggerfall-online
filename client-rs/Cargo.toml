@@ -44,6 +44,7 @@ members = [
     "crates/dfo-wire",
     "crates/dfo-worldrules",
     "crates/dfo-sysb",
+    "crates/dfo-scenerules",
 ]
 
 [workspace.package]
