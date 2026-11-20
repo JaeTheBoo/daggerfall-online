@@ -2,6 +2,8 @@
 //! half (`revenantArtFrame`: the channels, the thrown marks and their timers) drives the foe's AI each frame and stays
 //! in the runtime; its numbers are here. The sworn half's clocks (`_sworn`, `_sideMendReady`) are [`SwornArts`],
 //! which the caller owns; its scene door is [`ArtDoor`].
+//!
+//! Full paths of the JS this module ports: `src/systems/revenant/revenantArts.js`.
 
 use serde_json::{json, Value};
 

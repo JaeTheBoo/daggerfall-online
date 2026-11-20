@@ -1,5 +1,7 @@
 //! `provinceNodes.js`: the provinces' ground - what each province past the Bay is rich in, its own ore, and Cyrodiil
 //! rich in all of it. On confirmed ground alone; both ends read it through nodeLaw.js.
+//!
+//! Full paths of the JS this module ports: `src/net/provinceNodes.js`.
 
 /// `mapsTables.js` CLIMATES' numbers the ground reads.
 pub mod climate {

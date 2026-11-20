@@ -1,6 +1,8 @@
 //! The Firmament's law (firmamentLaw.js): what a star gives, what a character may spend, which allocations are whole,
 //! what a refund costs, the budget every channel is capped to, the row's packing and the shared build code. Both ends
 //! read the same law: the account service validates and applies, the client draws and predicts.
+//!
+//! Full paths of the JS this module ports: `src/net/firmament/firmamentLaw.js`.
 
 use std::collections::HashSet;
 

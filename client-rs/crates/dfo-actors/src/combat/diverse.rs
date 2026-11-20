@@ -2,6 +2,8 @@
 //! hasDiverseWeaponsSprite and DIVERSE_WEAPONS_SPRITE_COUNT, `diverseWeaponsIcons.js` diverseWeaponsIconEntries):
 //! whether the shipped set carries a name, how many it carries, and the icons it registers. The bundle, the fetches
 //! and the texture door are the drawing thread's.
+//!
+//! Full paths of the JS this module ports: `src/combat/diverseWeapons/diverseWeaponsIcons.js`.
 
 pub use super::diverse_index::{BARE, METALS, ODD, STEMS};
 

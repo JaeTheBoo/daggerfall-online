@@ -1,5 +1,7 @@
 //! travel/travelFarPlaces.js: the settlements the Overworld's edge names beyond the view's grid, nearest first, and a
 //! distance in words.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/travelFarPlaces.js`.
 
 use serde_json::Value;
 

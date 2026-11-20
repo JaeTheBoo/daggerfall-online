@@ -1,6 +1,8 @@
 //! The guns' sprite geometry: the contact sheet's cells and their shared box (`src/combat/gun/gunSheet.js`), the strips
 //! (`pistolStrip.js`, `thunderlockStrip.js`) and the classic weapon rect (`gunPlacement.js` placeSprite). Pixel work
 //! (the background key, the content box, the alpha cut) needs the image and stays with the render thread.
+//!
+//! Full paths of the JS this module ports: `src/combat/gun/gunPlacement.js`.
 use dfo_sheet::js::round as js_round;
 
 /// A rectangle: left, top, width, height.

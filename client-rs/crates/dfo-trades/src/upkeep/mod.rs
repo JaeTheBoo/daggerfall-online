@@ -3,6 +3,8 @@
 //! [`steed`]) and the frame machine that runs both over a pack and a clock (upkeepRuntime.js, [`runtime`]).
 //!
 //! Wagon upkeep's own law and its tiers' rules are the travel crate's (`dfo_travel::wagon`); this module reads them.
+//!
+//! Full paths of the JS this module ports: `src/systems/upkeep/upkeepItemRows.js`.
 // The JS's NaN-aware comparisons are written as the JS writes them.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 

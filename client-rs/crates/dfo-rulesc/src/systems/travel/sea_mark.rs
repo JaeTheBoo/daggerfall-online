@@ -1,5 +1,7 @@
 //! travel/seaMark.js: the point a sailed leg into a map pixel is aimed at - its middle where that floats her, else the
 //! nearest five-by-five block of water to it - or word that its ground is not built yet, or that nothing in it floats.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/seaMark.js`.
 
 use crate::js::jsmath::hypot2;
 

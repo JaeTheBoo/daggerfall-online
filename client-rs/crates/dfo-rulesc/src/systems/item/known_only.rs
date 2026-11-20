@@ -1,4 +1,6 @@
 //! item/knownItemsOnly.js: a save from a newer realm loses the pieces whose template this build does not have.
+//!
+//! Full paths of the JS this module ports: `src/systems/item/knownItemsOnly.js`.
 
 use dfo_items::templates::TemplateBook;
 use dfo_realm::save::{saved_item_lists, ListKind};

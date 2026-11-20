@@ -15,7 +15,7 @@ use dfo_sysb::nr::portal_stone::{shards_held, spend_shards};
 use serde_json::{json, Value};
 
 /// `LETTER_OF_CREDIT_TEMPLATE` (inventory.js).
-const LETTER_OF_CREDIT_TEMPLATE: i64 = 275;
+pub(crate) const LETTER_OF_CREDIT_TEMPLATE: i64 = 275;
 /// `PATRON_COUNTER_MARK`, `COUNTER_PAID_MARK`, `COUNTER_VALUE_MARK` (net/patronLaw.js).
 use dfo_items::inventory::{COUNTER_PAID_MARK, COUNTER_VALUE_MARK, PATRON_COUNTER_MARK};
 

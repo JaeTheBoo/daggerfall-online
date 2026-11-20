@@ -3,6 +3,8 @@
 //! A line becomes the action of the first pattern in [`create`]'s list that matches it, in the order of
 //! `defaultActionTemplates`; a line that pattern's reader refuses becomes a pending line, never the next pattern's.
 //! Each action's save data is its serialisation, field for field the JS `getSaveData`.
+//!
+//! Full paths of the JS this module ports (in part): `src/systems/questlines/qlActions.js`.
 
 use regex::Captures;
 use serde::Serialize;

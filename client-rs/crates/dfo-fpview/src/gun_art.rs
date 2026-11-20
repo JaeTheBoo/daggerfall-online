@@ -2,6 +2,8 @@
 //! gilded or shimmered, and (the Pistolet) the forearm carried on past the cut. Pure pixel laws over decoded RGBA; the
 //! caller decodes the PNG and uploads the frames. Port of src/combat/thunderlockArt.js, src/combat/gun/pistoletArt.js
 //! and the leaves they read (pistolStrip.js, gunFlash.js, gunSheet.js contentBox/unionBox).
+//!
+//! Full paths of the JS this module ports: `src/combat/gun/pistolStrip.js`.
 
 use dfo_mw::jsmath::{hypot, js_round};
 

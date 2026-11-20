@@ -1,6 +1,8 @@
 //! The Firmament in force (firmamentLive.js): the tree this page plays under, whether it plays online, and the
 //! mentor's share. The JS keeps these in module state and tells listeners; here the host owns a `FirmamentLive`
 //! and each setter answers whether the listeners would have been told.
+//!
+//! Full paths of the JS this module ports: `src/systems/firmamentLive.js`.
 
 use super::law::{stat_def, tree_stats, Capped};
 use super::tree::Ring;

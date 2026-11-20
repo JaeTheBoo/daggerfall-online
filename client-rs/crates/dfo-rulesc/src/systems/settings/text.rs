@@ -1,6 +1,8 @@
 //! settings/settingsText.js: the settings screen's words (DFU's GameSettings.txt): a setting's, a page's or a
 //! section's label, and a setting's one-line tooltip. A table the JS bakes from the vendored text; this one is written
 //! from the JS, in its order.
+//!
+//! Full paths of the JS this module ports: `src/systems/settings/settingsText.js`.
 
 /// `SETTINGS_LABELS`: key, label.
 pub const SETTINGS_LABELS: [(&str, &str); 139] = [

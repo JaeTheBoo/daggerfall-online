@@ -2,6 +2,8 @@
 //!
 //! Left out: parseLocalizedQuestText, localizedQuestDisplayName and localizedQuestMessage, the text manager's cache
 //! and tables (the host's), which take this parse's answer.
+//!
+//! Full paths of the JS this module ports: `src/systems/quest/localizedQuest.js`.
 
 use dfo_quest::table::Table;
 use dfo_quest::text::{field_string_value, split_field};

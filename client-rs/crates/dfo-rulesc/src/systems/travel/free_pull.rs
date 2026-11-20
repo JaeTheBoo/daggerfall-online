@@ -1,5 +1,7 @@
 //! travel/freePull.js: an all-open route pulled taut - each kept pixel on to the farthest later one a straight
 //! eight-connected line reaches over no water and no blocked step.
+//!
+//! Full paths of the JS this module ports: `src/systems/travel/freePull.js`.
 
 /// A map pixel.
 pub type Px = (i64, i64);

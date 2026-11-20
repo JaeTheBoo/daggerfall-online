@@ -1,6 +1,8 @@
 //! Weapon Widget's movement modules, ported from src/combat/weapon/weaponWidgetMotion.js (the mod's Offset, Bob and
 //! Inertia, and GetWeaponRect's transform), and its swing clock from weaponWidget.js's widgetAnimTickTime. The
 //! Offset module is the sheathe pose: a sheathed weapon eases off the bottom of the screen and slides back when drawn.
+//!
+//! Full paths of the JS this module ports: `src/combat/weapon/weaponWidget.js`.
 use crate::machine::{melee_anim_time, SwingCtx, CLASSIC_UPDATE_INTERVAL};
 use dfo_mw::jsmath::{hypot, v8math::sin};
 

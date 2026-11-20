@@ -10,6 +10,8 @@
 //!
 //! English only: the language's names, its grammar pass and its strings are the identity here (the JS reads them
 //! through the text manager, which answers the English it is given).
+//!
+//! Full paths of the JS this module ports: `src/systems/legalBands.js`.
 
 use crate::bind::{faction_race_from_race, Faction, Inside, Places, Region};
 use crate::message::Token;

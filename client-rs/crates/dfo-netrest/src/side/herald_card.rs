@@ -1,4 +1,6 @@
 //! herald/heraldCard.js: the heralds' one Discord card. Pure and the relay's; nothing here fetches.
+//!
+//! Full paths of the JS this module ports: `src/net/herald/heraldCard.js`.
 
 use serde_json::{json, Map, Value};
 

@@ -1,6 +1,8 @@
 //! `src/systems/createItem.js` (with its rows, createItemRows.js): the Create Item spell - the picker's rows, the
 //! temporary piece it mints and its lifetime, and which conjured pieces have expired. CLIENT-DECIDES: offline the
 //! client mints the conjured piece into its own pack.
+//!
+//! Full paths of the JS this module ports: `src/systems/item/armorVariant.js`.
 
 use dfo_items::inventory::{is_summoned, ARROW_TEMPLATE};
 use dfo_items::item::Item;

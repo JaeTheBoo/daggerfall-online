@@ -1,4 +1,6 @@
 //! `postLaw.js`: the server's post as the box lists it, checked on the way in. Nothing a player sends writes a piece.
+//!
+//! Full paths of the JS this module ports: `src/net/postLaw.js`.
 
 use serde_json::{json, Map, Value};
 

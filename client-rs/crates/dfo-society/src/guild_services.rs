@@ -1,6 +1,8 @@
 //! What a guild's NPCs offer and to whom (`src/systems/guild/guildServices.js` and `guildNpcServices.js`, DFU's
 //! GuildServices and each guild's CanAccessService): the service each NPC faction gives, training, who may use a
 //! service, and a member's benefits (rests, free healing, rooms and ships, Stendarr's mercy, the rank's prices).
+//!
+//! Full paths of the JS this module ports: `src/systems/guild/guildNpcServices.js`.
 
 use crate::guild_words::{localized_text, Words};
 use crate::guilds::{is_member, GuildDef, GuildKind, Membership, Memberships};

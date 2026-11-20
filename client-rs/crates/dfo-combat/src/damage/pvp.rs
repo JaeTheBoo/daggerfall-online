@@ -2,6 +2,9 @@
 //! `pvpSpellCrit.js`, `pvpBuffs.js`, `pvpArmourCasting.js`, `pvpGuard.js`, `pvpEvade.js`, `pvpDeclare.js` and
 //! `pvpPotions.js`'s clock. The referee on the relay clips every number the page sends; the page still rolls the blow
 //! (CLIENT-DECIDES in the crate's README).
+//!
+//! Full paths of the JS this module ports: `src/combat/pvpBuffs.js`, `src/combat/pvpDeclare.js`,
+//! `src/combat/pvpTriangle.js`.
 
 use super::pcaao::{pcaao_part_kept, BlowKind, Modules};
 use super::rules::js_round;

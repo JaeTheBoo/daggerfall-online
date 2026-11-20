@@ -1,6 +1,9 @@
 //! Levels: the cap (levelCap.js), the online health floor (levelEven.js), the online climb shared out to 45
 //! (levelClimb.js) and the level-up act's rule (levelUpAct.js), which the page runs before it asks and again on
 //! the server's yes, and the server's judge runs on its own copy.
+//!
+//! Full paths of the JS this module ports: `src/systems/levelCap.js`, `src/systems/levelClimb.js`,
+//! `src/systems/levelEven.js`.
 
 use crate::advance::{check_for_level_up, earned_level};
 use crate::character::{Career, Character, Skills, Stat};
