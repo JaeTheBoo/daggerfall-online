@@ -294,7 +294,7 @@ impl PlayerMotor {
     }
 
     /// _beginUnsink: the standing capsule back, the eye climbing from the swim eye.
-    fn begin_unsink(&mut self) {
+    pub(crate) fn begin_unsink(&mut self) {
         self.client.cam_from = SWIM_EYE_HEIGHT;
         self.client.sunk = false;
         self.crouching = false;

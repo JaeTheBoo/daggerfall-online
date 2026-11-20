@@ -825,6 +825,10 @@ impl PlayerMotor {
         lip_y: Option<f64>,
         key: Option<usize>,
     ) {
+        if self.client.sunk {
+            self.begin_unsink();
+            self.client.toggle_sink = false;
+        }
         self.pk.wall = Some(WallHold {
             mode,
             normal: [normal[0], 0.0, normal[2]],
@@ -843,10 +847,14 @@ impl PlayerMotor {
             corner: None,
             carrier: key.and_then(|k| c.bucket_pose(k)),
         });
+        self.client.tech_flight = false;
         self.pk.side = None;
         self.pk.wall_tally = 0.0;
         self.pk.fc_start = None;
         self.pk.off_edge = None;
+        if let Some(cl) = self.climb.as_mut() {
+            cl.hold();
+        }
         self.pk_hold();
         self.pk_emit_hold(mode, normal);
     }
@@ -932,10 +940,16 @@ impl PlayerMotor {
         self.pk.drop_req = false;
         self.pk.left_wall = true;
         self.pk.jump_latch = true;
+        if let Some(cl) = self.climb.as_mut() {
+            cl.stop();
+        }
     }
 
     /// On the wall, one step.
     fn wall_step(&mut self, c: &Collider, dt: f64, input: &Input, yaw: f64) -> bool {
+        if let Some(cl) = self.climb.as_mut() {
+            cl.was_climbing = true;
+        }
         self.pk_carry_hold(c);
         let refusal = self.deps_refusal();
         if refusal.is_some() || self.pk.drop_req {
