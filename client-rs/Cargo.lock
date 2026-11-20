@@ -922,7 +922,13 @@ dependencies = [
 name = "dfo-rulese"
 version = "0.1.0"
 dependencies = [
+ "dfo-events",
  "dfo-items",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-sysa",
+ "dfo-travel",
  "serde_json",
 ]
 

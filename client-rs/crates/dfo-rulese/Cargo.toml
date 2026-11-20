@@ -17,7 +17,12 @@ dfo-sysa = { path = "../dfo-sysa" }
 dfo-travel = { path = "../dfo-travel" }
 # signedDegrees and the survival readout (survival/status.js)
 dfo-rulesc = { path = "../dfo-rulesc" }
+# the Warden's attacks, profiles and marked blows (gateBrain.js, gateStrike.js)
+dfo-events = { path = "../dfo-events" }
+# V8's hypot
+dfo-motor = { path = "../dfo-motor" }
 
 [dev-dependencies]
+dfo-events = { path = "../dfo-events" }
 dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
