@@ -9,6 +9,62 @@ belong to the drawing thread, DATA files are read where a rule needs them.
 
 ## net (src/net)
 
+Under `src/net`, each module names its JS file. Tests are `tests/net_*.rs`; parts are `conformance/rulesc/net_*.mjs`.
+
+Ported:
+
+- realm: guildReps, killRenown, rewardBook, siteTerms, stockAsk, saveOwners (with heldGroups), theftLaw, handPlace,
+  ownRead, pocketLaw, questKeptPieces, giftBook, madeBook, servedPieceLaw, spoilBook and spoilKills (not spoilOpen,
+  the server's), practicePace, pieceBookShape, realmSaveCodec (its text and size; the gzip streams are the host's),
+  leapLaw, ownSeats, proofBook, lawBook (its page half), craftBook, charHome (its page half), homeChange, ownedFields
+  (not applyOwn).
+- eliteGates: egFloor, egFeats, egTally. chainLaw, bossBody, raiseWord, stepLaw (its page half), boardLaw, loneSleep
+  (its pure part), seaSeasonLaw.
+
+Skipped, already in a crate: patronLaw's marks (dfo-items inventory), MADE_PER_ENTRY (dfo-sysa made_words),
+questlineClaims (dfo-quest), overworldLaw's page functions (dfo-net relay laws), bodyMeasureValid (dfo-events
+receipt), pvpDeclare and pvpPotions (dfo-combat damage::pvp), equipRules (dfo-items equip), moveScanner (dfo-motor),
+thunderlockIds' templates (dfo-items, dfo-combat; its orb colour is drawing), the board window's constants
+(dfo-ui-social notices), handsLaw (dfo-combat hands).
+
+Skipped, waiting on JS no crate ports yet: ownUses and ownedFields' applyOwn (skills.js skillUseGain), questKept
+(questBook.js), temperLaw, masterLaw and productRecord (recipeLaw.js RECIPES).
+
+Skipped, session glue: royalSession, caravanVisitLink, sailingCabinLink, wildInsureBook, wildInsureSlot, loneSleep's
+aloneOf, loneWake and loneAhead, realmSaveCodec's gzip streams. worldDataPatch needs buildingToDfuJson over BLOCKS.BSA,
+which dfo-actors' world_data does not build: it is data, not a rule.
+
+## characters, combat, ai (src/characters, src/combat, src/ai)
+
+- `characters::wardrobe` (wardrobe.js; its role and kit tables are generated from the JS and held to it by the test),
+  `characters::custom_enemies` (enemy/customEnemies.js), `characters::paperdoll` (paperdollOrder).
+- `combat::pvp_gear` (pvpGearPowers.js).
+- `ai::puppet_blows` (puppetBlows.js, the owner's half: blowWire, blowWireKey). The puppet's half drives the brain's
+  state and dfo-actors' BlowBoard, whose Blow has no serial, feint, signature or late sample: it ports with the brain
+  (ai/tactics.js). blowClassOf is dfo-actors' blow_k and behind.
+- `systems::decor::pack` (decor/decorPack.js, the pure part: decorHome's list, returnUnstood's pick and line). The
+  pack moves wait on itemTransfer.js applyTransfer, which no crate ports.
+
+Skipped: ai/enhancedMotor.js subclasses the enemy motor (characters/enemy/enemyMotor.js), which no crate ports, over
+the navmesh; it ports with that motor.
+
+CLIENT-DECIDES (ported; the server should own them):
+
+- `src/combat/pvpGearPowers.js:56` pvpGearBlowPct, `:79` pvpGearBlowFlat, `:120` pvpGuardWithGear: a piece's power
+  in a PvP blow and guard. The game server needs the worn powers and the blow's read to roll it.
+- `src/systems/decor/decorPack.js:27` decorPackTake and `:43` decorPackGive: the page moves the owner's things
+  between the pack and a room; the realm needs each move as an act.
+
+DEAD? (exported, no caller outside tests):
+
+- `src/net/realm/homeChange.js:247` goldMoved: no caller anywhere, tests included.
+- `src/net/realm/homeChange.js:237` movedBy and `src/characters/wardrobe.js:673` wornByRole: tests only.
+- `src/ai/puppetBlows.js` puppetBlow: tests only, by its own comment.
+- `src/systems/naval/etherShips.js:229` legendClass, `src/systems/sea/seaEvents.js:234` fleetBandAt,
+  `src/systems/potions.js:157` potionRecipeKeys: tests only.
+- A bug kept as the JS has it: `src/systems/save/save.js:742` hands `listsOf` the decorOwn values as one list, so a
+  room's decorOwn lists are never walked. dfo-realm and `possessed_items` read it the same way.
+
 ## systems A (quest, questlines, travel, map, item, spell, card, bounty, settings, roleplayRealismItems)
 
 `src/systems/{travel,map,item,spell,quest,settings}`, each module tested against the JS by a `tests/sys_a_*.rs` over
@@ -31,6 +87,10 @@ itemTemplatesData, lawLeafRows (dfo-items); chaseYields (dfo-sysb); pickNearPlac
 Skipped, DRAW or host: rriIndex (the paper-doll sprite table), itemDye (icon dye colours), planSlices (a frame
 scheduler), landPiecesKept (an IndexedDB cache), videoQueue, craftDoor, heldOut, bookActs, curseBookAsk, cardPackAsk
 (async act wiring and timers).
+
+Not reached: the clock leftovers, sceneMount, questRepair, offerFlow, resourceBehaviour, questLists, noAsksAgain,
+questActionsExtension, questFoeLine, qlLadders. Waiting on pieces no crate has: itemActs, cardPackActs, bountyQuarry,
+spellActs' buy and make, itemTransfer.
 
 CLIENT-DECIDES (ported; the server should own them):
 
