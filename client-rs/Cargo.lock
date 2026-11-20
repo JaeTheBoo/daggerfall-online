@@ -845,6 +845,7 @@ dependencies = [
  "dfo-actors",
  "dfo-events",
  "dfo-items",
+ "dfo-loot",
  "dfo-motor",
  "dfo-worldrules",
  "serde_json",

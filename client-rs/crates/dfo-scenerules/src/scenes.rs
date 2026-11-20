@@ -2,4 +2,5 @@
 // `!(x > 0.0)` is the JS's own test: it holds for NaN as the JS's does.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub mod elite_gates;
 pub mod super_dungeon;
