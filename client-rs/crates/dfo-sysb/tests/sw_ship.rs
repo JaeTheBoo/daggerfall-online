@@ -36,7 +36,7 @@ fn sw_ship_matches_js() {
         "shipTransition" => {
             let p = holder(&a[0]);
             let mp = px(&a[1]);
-            let board = (a[2] == Value::Bool(true)).then(|| Boarding {
+            let board = (a[2] == Value::Bool(true)).then_some(Boarding {
                 map_pixel: (3.0, 4.0),
                 pos: [1.0, 2.0, 3.0],
                 compensation_free: true,
