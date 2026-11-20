@@ -26,6 +26,9 @@ pub fn shots(ctx: &mut Ctx) -> R {
     if ctx.wants("tutorials") {
         tutorials(ctx)?;
     }
+    if ctx.wants("hometransfer") {
+        home_transfer(ctx)?;
+    }
     if ctx.wants("skin") {
         skin(ctx, false)?;
         skin(ctx, true)?;
@@ -174,4 +177,17 @@ fn tutorials(ctx: &mut Ctx) -> R {
     let mut q = Quads::new();
     s.draw(&ctx.kit, &ctx.fonts, &mut q);
     ctx.save("tutorials", &q)
+}
+
+/// The same walk as conformance/shots/uib/panesc-hometransfer.js: Aldric, 500 gold, then the furnishings question.
+fn home_transfer(ctx: &mut Ctx) -> R {
+    use dfo_ui::talk::ChoiceWindow;
+    use dfo_ui_panes::cards::home_transfer::{HomeTransfer, Shown};
+    let mut h = HomeTransfer::open(7, 42, None);
+    h.submit("Aldric");
+    h.submit("500");
+    let Some(Shown::Choice { lines, options }) = h.shown() else { return Err("not a choice".into()) };
+    let mut q = Quads::new();
+    ChoiceWindow::new(lines, options).draw(&mut q, &ctx.f3, crate::W as f64, crate::H as f64, 3.0, None);
+    ctx.save("hometransfer", &q)
 }
