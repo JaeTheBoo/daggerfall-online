@@ -1,3 +1,4 @@
 target/
 conformance/fixtures/sheet/
 conformance/fixtures/society/
+conformance/fixtures/society_*/
