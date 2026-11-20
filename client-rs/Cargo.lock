@@ -769,10 +769,14 @@ dependencies = [
 name = "dfo-sysa"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
+ "dfo-combat",
  "dfo-events",
  "dfo-items",
+ "dfo-loot",
  "dfo-magic",
  "dfo-motor",
+ "dfo-sea",
  "dfo-seats",
  "dfo-society",
  "dfo-tail",
@@ -780,6 +784,7 @@ dependencies = [
  "dfo-travel",
  "serde",
  "serde_json",
+ "unicode-segmentation",
 ]
 
 [[package]]
