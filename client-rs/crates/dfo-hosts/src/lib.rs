@@ -34,5 +34,6 @@ pub mod npc_marks;
 pub mod snowfall;
 pub mod street;
 pub mod weather;
+pub mod wind_drive;
 pub mod windfall;
 pub mod windfall_model;
