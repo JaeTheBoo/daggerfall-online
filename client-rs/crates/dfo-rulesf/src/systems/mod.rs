@@ -5,6 +5,7 @@ pub mod bounty;
 pub mod elite_gates;
 pub mod enemy_expansion;
 pub mod faction;
+pub mod immersive_travel;
 pub mod lockpick;
 pub mod map;
 pub mod online;

@@ -17,6 +17,14 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-events = { path = "../dfo-events" }
 # isShopShelfModel (shopStock.js)
 dfo-tail = { path = "../dfo-tail" }
+# Immersive Travel's tables (immersiveTravelTables.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# isHallMapId (wire.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# inBay (tamrielFrame.js)
+dfo-travel = { path = "../dfo-travel" }
+# JS ToNumber of a setting's value
+dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # a foe's flat skill (enemyEntity.js skillsLevel)
 dfo-actors = { path = "../dfo-actors" }
