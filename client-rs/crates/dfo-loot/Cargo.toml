@@ -9,6 +9,7 @@ description = "The loot ladder (src/systems/loot) and the world events' leftover
 dfo-motor = { path = "../dfo-motor" }
 dfo-items = { path = "../dfo-items" }
 dfo-events = { path = "../dfo-events" }
+dfo-magic = { path = "../dfo-magic" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
