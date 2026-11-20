@@ -161,15 +161,8 @@ impl<'a> Checked<'a> {
 }
 
 /// `drawBelow` (`src/net/dice.js`): one unbiased draw in 0..m-1, m in 1..2^32.
-// shortcut: private copy of net/dice.js:drawBelow (owned by module card), dedupe at merge.
 pub fn draw_below(m: u64, r: &mut Checked) -> Result<u64, RandError> {
-    let limit = (1u64 << 32) - ((1u64 << 32) % m.max(1));
-    loop {
-        let x = u64::from(r.draw()?);
-        if x < limit {
-            return Ok(x % m.max(1));
-        }
-    }
+    crate::common::draw_below(m, || r.draw())
 }
 
 /// `nextDouble`: a [0, 1) draw, rand32 / 2^32.

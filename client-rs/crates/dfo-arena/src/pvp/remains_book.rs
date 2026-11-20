@@ -35,10 +35,10 @@ pub struct PileTag {
     pub label: String,
 }
 
-// shortcut: private copy of src/systems/wild/wildZone.js:WILD_TEXT.mine and remainsName (owned by module wild), dedupe at merge.
+/// `WILD_TEXT.mine` and `WILD_TEXT.remainsName` (`src/systems/wild/wildZone.js`), over any JS value as a name.
 fn label_of(mine: bool, nm: &Value) -> String {
     if mine {
-        return "Your remains".into();
+        return crate::wild::text::MINE.into();
     }
     match nm {
         Value::String(s) if !s.is_empty() => format!("{s}'s remains"),

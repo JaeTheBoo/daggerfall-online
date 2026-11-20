@@ -181,8 +181,7 @@ impl Default for PvpFlagHost {
 }
 
 /// `WILD_TEXT.stranger` (src/systems/wild/wildZone.js).
-// shortcut: private copy of src/systems/wild/wildZone.js:WILD_TEXT.stranger (owned by module wild), dedupe at merge.
-const STRANGER: &str = "Stranger";
+use crate::wild::text::STRANGER;
 
 fn id_of(v: Option<&Value>) -> String {
     match v {

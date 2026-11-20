@@ -59,16 +59,11 @@ pub fn fresh_deck() -> Vec<u8> {
     (0..DECK_SIZE as u8).collect()
 }
 
-// shortcut: private copy of src/net/dice.js:drawBelow (owned by module gambit), dedupe at merge.
 /// `src/net/dice.js` `drawBelow`: an unbiased draw in 0..m off a source of uniform 32-bit integers.
 pub fn draw_below(m: u32, rand32: &mut impl FnMut() -> u32) -> u32 {
-    let m = u64::from(m.max(1));
-    let limit = (1u64 << 32) - ((1u64 << 32) % m);
-    loop {
-        let x = u64::from(rand32());
-        if x < limit {
-            return (x % m) as u32;
-        }
+    match crate::common::draw_below(u64::from(m), || Ok::<u32, std::convert::Infallible>(rand32())) {
+        Ok(v) => v as u32,
+        Err(never) => match never {},
     }
 }
 

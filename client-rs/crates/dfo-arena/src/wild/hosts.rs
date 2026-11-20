@@ -116,8 +116,7 @@ pub fn act_threw(tries: u32, now: f64) -> (f64, u32) {
 }
 
 /// `src/net/wild/wildReceipt.js` `WILD_FALL_GRACE_S`.
-// shortcut: private copy of src/net/wild/wildReceipt.js:WILD_FALL_GRACE_S (owned by module pvp), dedupe at merge.
-pub const WILD_FALL_GRACE_S: f64 = 30.0;
+pub use crate::pvp::receipt::WILD_FALL_GRACE_S;
 
 /// What a seizure does after a fall that laid nothing.
 #[derive(Clone, Debug, PartialEq)]

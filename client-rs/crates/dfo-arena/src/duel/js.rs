@@ -3,6 +3,8 @@
 //! as `atob` reads it, UTF-16 lengths and the type tests the validators make on a JSON value.
 use serde_json::Value;
 
+pub(crate) use crate::common::{b64url_decode, id_ok};
+
 /// `Number.isSafeInteger(x)`.
 pub(crate) fn is_safe_int(x: f64) -> bool {
     x.is_finite() && x.fract() == 0.0 && x.abs() <= 9_007_199_254_740_991.0
@@ -242,37 +244,6 @@ pub(crate) fn utf16_prefix(s: &str, n: usize) -> String {
     String::from_utf16_lossy(&units)
 }
 
-/// Bytes from base64url as identityToken.js `bytesFromB64url` reads them (`atob` after padding): only the url
-/// alphabet, at least one character, and never a length that leaves one character over.
-pub(crate) fn b64url_decode(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || s.len() % 4 == 1 {
-        return None;
-    }
-    let val = |c: u8| -> Option<u32> {
-        Some(match c {
-            b'A'..=b'Z' => c - b'A',
-            b'a'..=b'z' => c - b'a' + 26,
-            b'0'..=b'9' => c - b'0' + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        } as u32)
-    };
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    let mut acc = 0u32;
-    let mut bits = 0u32;
-    for c in s.bytes() {
-        acc = (acc << 6) | val(c)?;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
-
 /// `JSON.parse(new TextDecoder().decode(bytes))`: invalid UTF-8 replaced, a leading byte-order mark dropped.
 pub(crate) fn json_of_bytes(bytes: &[u8]) -> Option<Value> {
     let text = String::from_utf8_lossy(bytes);
@@ -294,11 +265,6 @@ pub(crate) fn receipt_body(r: &str, v: &str, max: usize) -> Option<(Value, bool)
     let raw = b64url_decode(parts[1])?;
     let c = json_of_bytes(&raw)?;
     Some((c, !parts[2].is_empty()))
-}
-
-/// identityToken.js `ID_RE`: `^[A-Za-z0-9_-]{4,40}$`.
-pub(crate) fn id_ok(s: &str) -> bool {
-    (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
 /// Lower-case hex of exactly `n` characters.

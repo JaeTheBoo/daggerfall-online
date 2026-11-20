@@ -7,6 +7,7 @@
 
 pub mod arena;
 pub mod card;
+mod common;
 pub mod duel;
 pub mod gambit;
 pub mod pvp;

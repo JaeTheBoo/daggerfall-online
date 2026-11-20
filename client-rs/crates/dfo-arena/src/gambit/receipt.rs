@@ -1,6 +1,8 @@
 //! A rated game's receipt as the client reads it (`src/net/gambit/gambitReceipt.js`): `g1.<body>.<signature>`. The
 //! client reads the claims and never judges the signature; minting and verifying are the relay's and the service's.
 
+use crate::common::{b64url_decode, id_ok};
+
 use super::js::{get, js_len, safe_int, string};
 use serde_json::Value;
 
@@ -18,12 +20,6 @@ const NOT_A_GAMES: [&str; 17] = ["a", "s", "q", "u", "z", "w", "n", "k", "t", "g
 pub fn game_id_ok(s: &str) -> bool {
     s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
-// shortcut: private copy of net/identityToken.js ID_RE (owned by no arena module), dedupe at merge.
-/// `ID_RE`: `^[A-Za-z0-9_-]{4,40}$`.
-pub fn id_ok(s: &str) -> bool {
-    (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-}
-
 /// `gambitReceiptValid(c)`: everything a well-formed game receipt's claims must be.
 pub fn gambit_receipt_valid(c: &Value) -> bool {
     if !c.is_object() || NOT_A_GAMES.iter().any(|k| get(c, k).is_some()) {
@@ -44,34 +40,6 @@ pub fn gambit_receipt_valid(c: &Value) -> bool {
     }
 }
 
-// shortcut: private copy of net/identityToken.js bytesFromB64url (owned by no arena module), dedupe at merge.
-/// `bytesFromB64url(s)`: base64url to bytes as `atob` decodes it (trailing bits ignored), or None.
-pub fn bytes_from_b64url(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || s.len() % 4 == 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    let (mut acc, mut bits) = (0u32, 0u32);
-    for b in s.bytes() {
-        let v = match b {
-            b'A'..=b'Z' => b - b'A',
-            b'a'..=b'z' => b - b'a' + 26,
-            b'0'..=b'9' => b - b'0' + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        };
-        acc = (acc << 6) | u32::from(v);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
-}
-
 /// `readGambitReceipt(r)`: the claims of a receipt, signed or not, with `signed`; None for anything that is not a
 /// well-formed game receipt.
 // shortcut: serde_json refuses a number past f64's range and a lone surrogate escape, which JSON.parse takes; such a
@@ -83,7 +51,7 @@ pub fn read_gambit_receipt(r: &Value) -> Option<Value> {
     if *v != GAMBIT_RECEIPT_V {
         return None;
     }
-    let raw = bytes_from_b64url(body)?;
+    let raw = b64url_decode(body)?;
     let text = String::from_utf8_lossy(&raw);
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     let mut c: Value = serde_json::from_str(text).ok()?;

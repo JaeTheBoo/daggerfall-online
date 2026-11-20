@@ -9,8 +9,7 @@ use super::js::{json_len, to_number};
 use super::mask::{wild_inside, wild_near, wild_ring_at, WildMask};
 
 /// `src/net/wire.js` `WILD_ITEMS_MAX`: the most items a wild frame carries.
-// shortcut: private copy of src/net/wire.js:WILD_ITEMS_MAX (owned by module pvp), dedupe at merge.
-pub const WILD_ITEMS_MAX: usize = 16;
+pub use crate::pvp::remains::WILD_ITEMS_MAX;
 /// `wildDropLaw.js` `WILD_FALL_PACKS`.
 pub const WILD_FALL_PACKS: u32 = 1;
 /// `wildDropLaw.js` `WILD_FALL_LETTERS`.

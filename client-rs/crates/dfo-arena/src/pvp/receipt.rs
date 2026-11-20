@@ -5,6 +5,7 @@
 use serde_json::{Map, Value};
 
 use super::js::is_safe_int;
+use crate::common::{b64url_decode, id_ok};
 
 /// The fall receipt's version (src/net/wild/wildReceipt.js `WILD_RECEIPT_V`).
 pub const WILD_RECEIPT_V: &str = "f1";
@@ -49,11 +50,7 @@ pub fn wild_fall_grace_s(claims: Option<&Value>) -> f64 {
     }
 }
 
-// shortcut: private copy of src/net/identityToken.js:ID_RE, REALM_CHARACTER_RE and _b64url.decode (owned by the net port), dedupe at merge.
-/// `ID_RE`: /^[A-Za-z0-9_-]{4,40}$/.
-fn id_ok(s: &str) -> bool {
-    (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-}
+// shortcut: private copy of src/net/identityToken.js:REALM_CHARACTER_RE (owned by the net port), dedupe at merge.
 /// `REALM_CHARACTER_RE`: /^r[0-9a-f]{20}$/.
 fn realm_ok(s: &str) -> bool {
     s.len() == 21 && s.starts_with('r') && s.bytes().skip(1).all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
@@ -70,33 +67,6 @@ fn room_ok(s: &str) -> bool {
         && s.as_bytes().get(head) == Some(&b':')
         && (1..=80).contains(&rest.len())
         && rest.bytes().all(|b| (0x21..=0x7e).contains(&b))
-}
-
-/// `_b64url.decode`: base64url without padding to bytes, None for anything else (atob's own refusals).
-fn b64url_decode(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || s.len() % 4 == 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    let (mut acc, mut bits) = (0u32, 0u32);
-    for b in s.bytes() {
-        let v = match b {
-            b'A'..=b'Z' => b - b'A',
-            b'a'..=b'z' => b - b'a' + 26,
-            b'0'..=b'9' => b - b'0' + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        };
-        acc = (acc << 6) | u32::from(v);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    Some(out)
 }
 
 fn str_of<'a>(c: &'a Map<String, Value>, k: &str) -> Option<&'a str> {

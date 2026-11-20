@@ -4,6 +4,8 @@
 
 use serde_json::{Map, Value};
 
+use crate::common::{b64url_decode, id_ok};
+
 use super::holdem::{js_len, stake_id_ok};
 use super::js::safe_int_of;
 use super::law::HOLDEM_SEATS_MAX;
@@ -23,12 +25,6 @@ pub const CARD_CASHOUT_MAX: i64 = STAKE_GOLD_MAX * HOLDEM_SEATS_MAX as i64;
 
 /// Another signed shape's fields: refused outright.
 const FOREIGN: [&str; 11] = ["n", "k", "t", "o", "d", "b", "x", "y", "c", "q", "a"];
-
-// shortcut: private copy of src/net/identityToken.js:ID_RE (owned by the wire crate), dedupe at merge.
-/// `ID_RE` = /^[A-Za-z0-9_-]{4,40}$/.
-fn id_ok(s: &str) -> bool {
-    (4..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-}
 
 /// `src/net/card/cardReceipt.js` `cardReceiptValid`: everything a well-formed cash-out's claims must be.
 pub fn card_receipt_valid(c: &Value) -> bool {
@@ -51,41 +47,6 @@ pub fn card_receipt_valid(c: &Value) -> bool {
     e > i && e - i <= CARD_RECEIPT_TTL_S as f64
 }
 
-// shortcut: private copy of src/net/identityToken.js:bytesFromB64url (owned by the wire crate), dedupe at merge.
-/// `bytesFromB64url`: the bytes of an unpadded base64url string, or `None` (atob refuses a length of 4k+1).
-pub fn bytes_from_b64url(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
-        return None;
-    }
-    if s.len() % 4 == 1 {
-        return None;
-    }
-    let val = |b: u8| -> u32 {
-        match b {
-            b'A'..=b'Z' => u32::from(b - b'A'),
-            b'a'..=b'z' => u32::from(b - b'a') + 26,
-            b'0'..=b'9' => u32::from(b - b'0') + 52,
-            b'-' => 62,
-            _ => 63,
-        }
-    };
-    let mut out = Vec::with_capacity(s.len() * 3 / 4);
-    for chunk in s.as_bytes().chunks(4) {
-        let mut n = 0u32;
-        for (k, &b) in chunk.iter().enumerate() {
-            n |= val(b) << (18 - 6 * k);
-        }
-        out.push((n >> 16) as u8);
-        if chunk.len() > 2 {
-            out.push((n >> 8) as u8);
-        }
-        if chunk.len() > 3 {
-            out.push(n as u8);
-        }
-    }
-    Some(out)
-}
-
 /// `TextDecoder().decode`: UTF-8 with replacement, a leading byte-order mark dropped.
 fn decode_utf8(raw: &[u8]) -> String {
     let raw = raw.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(raw);
@@ -103,7 +64,7 @@ pub fn read_card_receipt(r: &Value) -> Option<Value> {
     if parts.len() != 3 || parts[0] != CARD_RECEIPT_V {
         return None;
     }
-    let raw = bytes_from_b64url(parts[1])?;
+    let raw = b64url_decode(parts[1])?;
     let c: Value = serde_json::from_str(&decode_utf8(&raw)).ok()?;
     if !card_receipt_valid(&c) {
         return None;

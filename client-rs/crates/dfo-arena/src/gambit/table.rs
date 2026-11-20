@@ -33,12 +33,11 @@ pub const GAMBIT_LATE_MS: f64 = 3000.0;
 /// `WORD_MAX`: the longest refusal word on the wire.
 const WORD_MAX: usize = 40;
 
-// shortcut: private copies of net/card/cardLaw.js HOLDEM_SEATS_MIN/MAX and net/holdemTable.js HOLDEM_TABLES_MAX,
-// HOLDEM_STAKE_MAX (owned by module card), dedupe at merge.
-const HOLDEM_SEATS_MIN: f64 = 2.0;
-const HOLDEM_SEATS_MAX: f64 = 6.0;
-const HOLDEM_TABLES_MAX: f64 = 16.0;
-const HOLDEM_STAKE_MAX: usize = 1024;
+// King's Gambit tables borrow the hold'em table's seats, table count and stake order length.
+const HOLDEM_SEATS_MIN: f64 = crate::card::law::HOLDEM_SEATS_MIN as f64;
+const HOLDEM_SEATS_MAX: f64 = crate::card::law::HOLDEM_SEATS_MAX as f64;
+const HOLDEM_TABLES_MAX: f64 = crate::card::holdem::HOLDEM_TABLES_MAX as f64;
+const HOLDEM_STAKE_MAX: usize = crate::card::holdem::HOLDEM_STAKE_MAX;
 
 const GAMBIT_OPS: [&str; 8] = ["sit", "stand", "ready", "unready", "act", "forfeit", "look", "ack"];
 
