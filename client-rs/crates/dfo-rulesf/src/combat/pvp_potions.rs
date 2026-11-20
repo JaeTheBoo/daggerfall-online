@@ -4,6 +4,9 @@
 //!
 //! Left out: the listeners (`setPotionListener`, `setBossPotionListener`, `registerPotionClockHere`) and the fight
 //! switch (`setPvpFight`, `playerInPvpFight`, `resetPvpPotions`), which the host keeps as a flag it passes in.
+//!
+//! CLIENT-DECIDES: only the page cuts a bundle to its first effect in a fight (`src/combat/pvpPotions.js:130`, laid
+//! by `src/scenes/hostMagic.js:1803`); a client can skip it.
 
 use serde_json::Value;
 
@@ -26,9 +29,9 @@ fn effect_kind(e: &Value) -> &'static str {
     }
 }
 
-/// `pvpPotionKind(item)`: the kind of the bundle's first effect, or None for a bundle with none.
+/// `pvpPotionKind(item)`: the kind of the bundle's first effect, or None for a bundle with none (or a falsy first).
 pub fn pvp_potion_kind(effects: &[Value]) -> Option<&'static str> {
-    effects.first().map(effect_kind)
+    effects.first().filter(|e| dfo_items::js::truthy(Some(e))).map(effect_kind)
 }
 
 /// `potionKindsOf(item, whole)`: the kinds a drink lands, in the clock's order. Out of a fight (`whole`) every effect

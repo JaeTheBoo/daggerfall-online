@@ -4,6 +4,10 @@
 //! `setRacialCurseDeployer`, `setInfectionHost` and `runInfections`, the host's wiring that pushes the videos and
 //! mints the curses (`src/systems/curses/`).
 //!
+//! CLIENT-DECIDES: the page starts an infection from a monster's hit (`src/systems/infection.js:195` startInfection,
+//! called at `src/systems/diseases.js:425`, `:440`, `:458`) and times its dream and its turn on its own day clock
+//! (`:235` infectionStep, `:390` runInfections). The forms and powers follow from the page's word.
+//!
 //! The entity and its entries are JSON as the save carries them. Where the JS would throw (an `activeEffects` that
 //! is no array, a null entry) the port reads no infection.
 

@@ -91,7 +91,13 @@ impl MineAct {
         }
         let n = MINE_POINTS.len() as i64;
         loop {
-            let g = (rng() * n as f64).floor() as i64;
+            let g = (rng() * n as f64).floor();
+            // a NaN die ends the draw on a glint JS never counts (NaN >= 0 is false): none, here
+            if g.is_nan() {
+                self.glint = -1;
+                break;
+            }
+            let g = g as i64;
             if g != self.glint {
                 self.glint = g;
                 break;
@@ -141,8 +147,10 @@ impl MineAct {
             return;
         }
         self.swing = MINE_ACT.swing_s;
-        let on_glint =
-            !self.gentle && self.glint >= 0 && aim_off(aim, MINE_POINTS[self.glint as usize]) <= MINE_ACT.radius_deg;
+        // a die past 1 names no point: the JS throws there, this strike is plain
+        let on_glint = !self.gentle
+            && self.glint >= 0
+            && MINE_POINTS.get(self.glint as usize).is_some_and(|&p| aim_off(aim, p) <= MINE_ACT.radius_deg);
         self.strikes += 1.0;
         self.points += if on_glint { 2.0 } else { 1.0 };
         if on_glint {

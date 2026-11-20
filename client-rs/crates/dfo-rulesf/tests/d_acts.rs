@@ -138,3 +138,15 @@ fn acts_match_js() {
         _ => panic!("unknown case {name}"),
     });
 }
+
+/// mineAct.js moveGlint and the strike: a NaN die names a glint `st.glint >= 0` never counts, and a die of 1 names
+/// no point (the JS throws reading it; here the strike is plain, never a panic).
+#[test]
+fn an_odd_die_names_no_glint() {
+    for die in [f64::NAN, 1.0] {
+        let mut act = MineAct::new(1.0, 1.0, false, false, &mut || die);
+        act.tick(0.01, true, Some((0.0, 0.0)), &mut || 0.5);
+        assert_eq!(act.last, Some(Strike::Plain), "die {die}");
+        assert_eq!(act.glints, 0.0, "die {die}");
+    }
+}

@@ -1,6 +1,10 @@
 //! What a player's spells let by, as the referee's health share reads it (`src/combat/pvpGuard.js`): `pvpWardKept`,
 //! `pvpReflectChance`, `pvpAbsorbChance` and `pvpShielded`. `pvpArmorKept` and `pvpShieldShare` are dfo-combat
 //! `damage::pvp`. The host hands each element's resistance and saving throw (dfo-rulese `scenes::stats_resist`).
+//!
+//! CLIENT-DECIDES: the page reports these numbers to the relay referee (`src/net/siege/refereeHealthMirror.js:239-242`
+//! guard, ward, shield, evasion), which reads the page's figure. A modified client can report a full guard; the
+//! referee should compute them from the character it holds.
 
 use serde_json::Value;
 

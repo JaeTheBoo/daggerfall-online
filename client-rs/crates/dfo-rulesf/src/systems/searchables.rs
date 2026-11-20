@@ -201,10 +201,22 @@ impl SearchOutcome {
             SearchOutcome::Nothing => "nothing",
         }
     }
+
+    /// The outcome by its key, or None. The JS acts out whatever word the server serves; the host reads the word
+    /// with this and treats any other as no word served.
+    pub fn of(key: &str) -> Option<SearchOutcome> {
+        match key {
+            "foe" => Some(SearchOutcome::Foe),
+            "loot" => Some(SearchOutcome::Loot),
+            "nothing" => Some(SearchOutcome::Nothing),
+            _ => None,
+        }
+    }
 }
 
 /// `rollSearchOutcome({ graveyard, rolls, served })`: the server's word when it gave one (none is rolled), else a
-/// third each in a dungeon; a graveyard's headstone two in three nothing, the last third split evenly.
+/// third each in a dungeon; a graveyard's headstone two in three nothing, the last third split evenly. The JS
+/// returns the served word unchecked; here it is one of the three (see [`SearchOutcome::of`]).
 pub fn roll_search_outcome(
     graveyard: bool,
     rolls: &mut dyn FnMut() -> f64,
@@ -639,6 +651,31 @@ fn nothing_rows(kind: SearchKind) -> Rows {
     }
 }
 
+/// `s.replace(pat, with)` for a string pattern: the first match only, with GetSubstitution's `$$`, `$&`, `` $` `` and
+/// `$'` (a `$` that names nothing stays as written).
+fn replace_first(s: &str, pat: &str, with: &str) -> String {
+    let Some(at) = s.find(pat) else { return s.to_string() };
+    let (before, after) = (&s[..at], &s[at + pat.len()..]);
+    let mut out = String::from(before);
+    let mut it = with.chars().peekable();
+    while let Some(c) = it.next() {
+        let sub = match (c, it.peek()) {
+            ('$', Some('$')) => "$",
+            ('$', Some('&')) => pat,
+            ('$', Some('`')) => before,
+            ('$', Some('\'')) => after,
+            _ => {
+                out.push(c);
+                continue;
+            }
+        };
+        out.push_str(sub);
+        it.next();
+    }
+    out.push_str(after);
+    out
+}
+
 fn pick_rows(pool: Rows, rolls: &mut dyn FnMut() -> f64) -> Vec<String> {
     pool[pick_index(pool.len(), rolls())].iter().map(|s| s.to_string()).collect()
 }
@@ -658,7 +695,7 @@ pub fn search_message(
         "foe" => {
             let grave = k.grave();
             let mut rows: Vec<String> =
-                pick_rows(foe_rows(k), rolls).into_iter().map(|r| r.replacen("%s", foe_name, 1)).collect();
+                pick_rows(foe_rows(k), rolls).into_iter().map(|r| replace_first(&r, "%s", foe_name)).collect();
             if elite {
                 rows.push(
                     if grave { "It burns with a cold, unholy light..." } else { "It moves with a terrible purpose..." }

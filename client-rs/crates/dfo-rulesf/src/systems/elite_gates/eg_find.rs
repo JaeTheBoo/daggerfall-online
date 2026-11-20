@@ -58,7 +58,8 @@ impl<E: Eq + Hash + Clone> EgFind<E> {
 
 /// The service's answer (None: the ask threw): `{ ok, data: { found, keys } }`. A find answers the account's balance of
 /// keys and whether its face lies on the body (false: a room's body, or the player stands in another visit now: the
-/// pack takes it).
+/// pack takes it). The JS compares the visits by identity; `V` compares by value, so the host hands a value unique
+/// to each entry (an entry counter, never the dungeon's name), or two entries of one dungeon read as one visit.
 pub fn eg_find_answered<V: PartialEq>(
     a: Option<&Value>,
     room: bool,
@@ -87,7 +88,8 @@ struct Face<B, V> {
 }
 
 /// The faces thrown onto bodies (weirKey.js `_lying`). `here` is the visit door: None away from a dungeon (and with
-/// no door, every stay is one visit: hand `Some` of one constant).
+/// no door, every stay is one visit: hand `Some` of one constant). A visit is unique to its entry, as in
+/// [`eg_find_answered`].
 #[derive(Clone, Debug)]
 pub struct WeirKeyFaces<B, V> {
     lying: Vec<Face<B, V>>,

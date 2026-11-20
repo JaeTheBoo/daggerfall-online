@@ -29,7 +29,9 @@ for (let i = 0; i < 60; i++) {
   const o = S.rollSearchOutcome({ graveyard, rolls: rec.roll });
   add('rollSearchOutcome', [graveyard, rec.rolls], o);
 }
-add('rollSearchOutcome served', [], S.rollSearchOutcome({ served: { o: 'loot' }, rolls: () => 0 }));
+for (const graveyard of [false, true])
+  for (const o of ['loot', 'foe', 'nothing'])
+    add('rollSearchOutcome served', [graveyard, { o }], S.rollSearchOutcome({ graveyard, served: { o }, rolls: () => 0.9 }));
 for (const level of [1, 5, 8, 9, 12, 17, 18, 30, 0, -4, 2.7]) {
   for (let i = 0; i < 6; i++) {
     const rec = recorder(level * 31 + i);
@@ -73,5 +75,11 @@ for (const k of KINDS) for (const outcome of ['foe', 'loot', 'nothing']) for (le
   const rec = recorder(i + k.length * 5);
   const opts = { foeName: i % 2 ? 'Lich' : 'Skeletal Warrior', elite: i > 1, count: i === 3 ? 2 : 1, rolls: rec.roll };
   add('searchMessage', [k, outcome, opts.foeName, opts.elite, opts.count, rec.rolls], S.searchMessage(k, outcome, opts));
+}
+// String.replace's $ patterns in the foe's name: $$, $&, $`, $' and a $ that names nothing
+for (const foeName of ['$&', '$$x', "a$`b$'c", '$1$<n>$']) for (const k of ['coffin', 'chest']) {
+  const rec = recorder(foeName.length * 7 + k.length);
+  const opts = { foeName, elite: false, count: 1, rolls: rec.roll };
+  add('searchMessage', [k, 'foe', foeName, false, 1, rec.rolls], S.searchMessage(k, 'foe', opts));
 }
 console.log(`rulesf s_searchables: ${write('s_searchables.json')} cases`);

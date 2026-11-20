@@ -24,8 +24,7 @@ fn n(v: Option<&Value>) -> f64 {
         Some(Value::Null) => 0.0,
         Some(Value::Bool(b)) => f64::from(u8::from(*b)),
         Some(Value::Number(x)) => x.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(s)) if s.trim().is_empty() => 0.0,
-        Some(Value::String(s)) => s.trim().parse().unwrap_or(f64::NAN),
+        Some(Value::String(s)) => dfo_items::js::string_to_number(s),
         Some(_) => f64::NAN,
     }
 }
@@ -73,7 +72,7 @@ pub fn roll_enemy_class_max_health(level: f64, hit_points_per_level: f64, roll: 
 /// `skillSoftcap.js rawSkillForEffective(target)`: the least raw value whose effective value reaches the target.
 pub fn raw_skill_for_effective(target: f64) -> f64 {
     if target.is_nan() || target <= SKILL_SOFT_CAP {
-        return dfo_js::round(target).max(0.0);
+        return dfo_js::max(0.0, dfo_js::round(target));
     }
     let mut v = SKILL_SOFT_CAP;
     while v <= SKILL_HARD_CAP {
@@ -86,7 +85,8 @@ pub fn raw_skill_for_effective(target: f64) -> f64 {
 }
 
 /// `applyProgressionScaling(entity, scaling)`: a foe grown to the place and the player (skills, health, damage, the
-/// challenge level) in place. Either missing leaves the entity as it is.
+/// challenge level) in place. Either missing leaves the entity as it is. A NaN the JS keeps
+/// (a scaling without `skillGain` or `healthMult`) is written as JSON null.
 pub fn apply_progression_scaling(entity: &mut Value, scaling: &Value) {
     let (Some(e), Some(s)) = (entity.as_object_mut(), scaling.as_object()) else {
         return;
@@ -95,7 +95,7 @@ pub fn apply_progression_scaling(entity: &mut Value, scaling: &Value) {
         let sk = sk.as_f64().unwrap_or(0.0);
         e.insert("skills".into(), json!(raw_skill_for_effective(effective_skill(sk) + n(s.get("skillGain")))));
     }
-    let max_health = (1.0f64).max(dfo_js::round(n(e.get("maxHealth")) * n(s.get("healthMult"))));
+    let max_health = dfo_js::max(1.0, dfo_js::round(n(e.get("maxHealth")) * n(s.get("healthMult"))));
     e.insert("maxHealth".into(), json!(max_health));
     e.insert("health".into(), json!(max_health));
     let hero_health = n(s.get("heroHealth"));

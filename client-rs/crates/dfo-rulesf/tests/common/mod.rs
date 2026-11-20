@@ -34,9 +34,14 @@ pub fn f(v: &Value) -> f64 {
         Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
         Value::Null => 0.0,
         Value::Bool(b) => f64::from(u8::from(*b)),
-        Value::String(s) if s.trim().is_empty() => 0.0,
-        Value::String(s) => s.trim().parse().unwrap_or(f64::NAN),
-        _ => f64::NAN,
+        Value::String(s) => dfo_items::js::string_to_number(s),
+        // an array reads as its one element's string: [] and [null] are "" (0), [x] is x
+        Value::Array(a) => match a.as_slice() {
+            [] | [Value::Null] => 0.0,
+            [x @ (Value::Number(_) | Value::String(_) | Value::Array(_))] => f(x),
+            _ => f64::NAN,
+        },
+        Value::Object(_) => f64::NAN,
     }
 }
 

@@ -45,6 +45,8 @@ const scales = [
   { skillGain: 10, healthMult: 1.25, heroHealth: 1, damageMult: 1.1, challengeLevels: 2, share: 0.5, veteran: 0.2, edge: 1, heroDamage: 1.3 },
   { skillGain: 40, healthMult: 0.001, heroHealth: 2, damageMult: 1, challengeLevels: 0, share: 1, veteran: 0, place: 3, edge: 0 },
   { skillGain: 0, healthMult: 3, damageMult: 2, challengeLevels: 5 },
+  // no skill gain nor health share: JS Math.max keeps the NaN
+  { damageMult: 1, challengeLevels: 0 },
 ];
 for (const e of ents)
   for (const s of scales) add('applyProgressionScaling', [e, s], applyProgressionScaling(structuredClone(e), s));

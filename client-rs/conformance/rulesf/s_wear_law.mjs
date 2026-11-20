@@ -41,4 +41,24 @@ for (let n = 0; n < 500; n++) {
     moved, after: moved == null ? null : equipTableOf(e).map((x) => (x ? x.uid ?? '?' : null)),
   });
 }
+// a bow or a two-hander in the right hand beside anything in the left (and one-handers as the control)
+{
+  const { EQUIP_SLOTS } = await import('../../../src/systems/equip.js');
+  for (const right of [115, 122, 123, 125, 128, 129, 130, 113, 121]) for (const left of [['Weapons', 113], ['Armor', 109], ['Armor', 111]]) {
+    const e = { items: [{ group: 'Weapons', templateIndex: right, material: 0, uid: 'a'.repeat(16) },
+      { group: left[0], templateIndex: left[1], material: 0, uid: 'b'.repeat(16) }], career: null };
+    const view = JSON.parse(JSON.stringify(e));
+    const table = tableOut(e);
+    const worn = W.wornOf(e), keep = W.unnamedSlots(e);
+    const told = [['a'.repeat(16), EQUIP_SLOTS.RightHand], ['b'.repeat(16), EQUIP_SLOTS.LeftHand]];
+    const v = W.wearVerdict(e, told);
+    const verdict = v.ok ? { ok: true, bySlot: [...v.bySlot].map(([s, it]) => [s, e.items.indexOf(it)]) } : v;
+    const pieces = [...W.wornPieces(e, told)].map(([s, it]) => [s, e.items.indexOf(it)]);
+    const moved = v.ok ? W.layWorn(e, v.bySlot, []) : null;
+    add('wear', [view, table, told, []], {
+      worn, keep, key: W.wornKey(worn, keep), slots: view.items.map((it) => W.wearSlots(it)), verdict, pieces,
+      moved, after: moved == null ? null : equipTableOf(e).map((x) => (x ? x.uid ?? '?' : null)),
+    });
+  }
+}
 console.log(`rulesf s_wear_law: ${write('s_wear_law.json')} cases`);

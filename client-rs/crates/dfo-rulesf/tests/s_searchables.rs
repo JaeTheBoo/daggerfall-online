@@ -50,7 +50,9 @@ fn searchables_match_js() {
             json!(s::roll_search_outcome(a[0] == json!(true), &mut replay(&a[1]), None).key())
         }
         "rollSearchOutcome served" => {
-            json!(s::roll_search_outcome(false, &mut || 0.0, Some(SearchOutcome::Loot)).key())
+            let served = a[1]["o"].as_str().and_then(SearchOutcome::of);
+            assert!(served.is_some(), "served {}", a[1]);
+            json!(s::roll_search_outcome(a[0] == json!(true), &mut || 0.9, served).key())
         }
         "pickSearchUndead" => {
             let mut n = 0;

@@ -256,7 +256,7 @@ console.log(`sys_item_acts: ${e.write('sys_item_acts.json')} cases`);
 
 // ---- the Item Maker's enchant (itemActs.js CRAFT_RULES.enchant) ---------------------------------------------------
 // The payer holds no equip table (the JS makes an empty one on the unequip's first ask): it is stripped with the rest.
-// No piece is a stack here: a split's part is the host's splitStack, checked in the Rust's own test.
+// The random cases hold no stack; the cases after the loop split stacks through the real splitStack.
 const { enumerateFilledTraps } = await import(`${src}systems/mysticism.js`);
 const { stackKeyOf } = await import(`${src}net/realm/pieceBook.js`);
 const g = rulesdCases();
@@ -304,6 +304,44 @@ for (let n = 0; n < 240; n++) {
   const out = CRAFT_RULES.enchant(p, a);
   delete p.equip;
   g.add('enchant', [before, a, on], { out, payer: strip(p) });
+}
+// The piece held by identity: a letter of credit the payment spends (whole, so the JS enchants a piece the pack no
+// longer holds; or in part, so it stays), and stacks split through the real splitStack after the gold is spent. The
+// fourth arg is the part splitStack mints from the held stack (null for no stack), which the Rust host hands back.
+{
+  const { splitStack } = await import(`${src}systems/inventory.js`);
+  setPref(R.LOOT_RARITY_KEY, true);
+  const letter = (uid, value, extra = {}) => ({ group: 'UselessItems2', templateIndex: 275, value, uid, ...extra });
+  const blade = { group: 'Weapons', templateIndex: 113, uid: 'w1' };
+  const ring = (n) => ({ group: 'Jewellery', templateIndex: 133, uid: 'r1', stackCount: n });
+  const e = [['FeatherWeight', -1, 0], ['HealthLeech', 0, 1]];
+  const packs = [
+    ['L1', [blade, letter('L1', 1)], 999],
+    ['L1', [letter('L1', 1), letter('L2', 500000), blade], 0],
+    ['L2', [letter('L1', 1), letter('L2', 500000), blade], 0],
+    ['r1', [ring(3), blade], 90000],
+    ['r1', [letter('L1', 300), ring(3), letter('L2', 500000)], 0],
+    ['r1', [ring(2), letter('L1', 500000)], 0],
+    ['L1', [letter('L1', 1, { stackCount: 3 }), blade], 10],
+    ['L1', [letter('L1', 500000, { stackCount: 3 }), blade], 0],
+    ['L1', [blade, letter('L0', 1), letter('L1', 2, { stackCount: 2 }), letter('L2', 500000)], 0],
+  ];
+  for (const [u, items, goldPieces] of packs) {
+    for (const byKey of [false, true]) {
+      const p = clone({ items, goldPieces });
+      const held = p.items.find((x) => x.uid === u);
+      const a = { r: 'f'.repeat(64), e };
+      if (byKey && (held.stackCount ?? 1) > 1) a.k = stackKeyOf(held);
+      else if (byKey) continue;
+      else a.u = u;
+      const copy = clone(p);
+      const part = (held.stackCount ?? 1) > 1 ? clone(splitStack(copy.items, copy.items.find((x) => x.uid === u), 1)) : null;
+      const before = clone(p);
+      const out = CRAFT_RULES.enchant(p, a);
+      delete p.equip;
+      g.add('enchant', [before, a, true, part], { out, payer: strip(p) });
+    }
+  }
 }
 setPref(R.LOOT_RARITY_KEY, true);
 console.log(`sys_item_enchant: ${g.write('sys_item_enchant.json')} cases`);

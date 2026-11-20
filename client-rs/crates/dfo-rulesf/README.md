@@ -327,6 +327,14 @@ Line numbers are of the JS function's `export` line.
 - `src/systems/levelUpAct.js:126` and `:155`: the page splices the Oghma book from its own pack.
 - `src/systems/allyCast.js:170`: the receiver decides which effects of a cast land.
 - `src/systems/infection.js:433`: the cemetery pick uses the page's die.
+- `src/systems/infection.js:195` startInfection (called at `src/systems/diseases.js:425`, `:440`, `:458`), `:235`
+  infectionStep and `:390` runInfections: the page starts vampirism and lycanthropy from a monster's hit and times
+  the dream and the turn on its own day clock.
+- `src/combat/pvpGuard.js:30` pvpWardKept, `:41` pvpReflectChance, `:43` pvpAbsorbChance, `:51` pvpShielded (and
+  dfo-combat's pvpArmorKept, pvpShieldShare): the page reports its guard to the relay referee
+  (`src/net/siege/refereeHealthMirror.js:239-242`), which reads the page's figure.
+- `src/combat/pvpArmourCasting.js:34` pvpArmourCastSpeed and `src/combat/pvpPotions.js:130` pvpPotionBundle: only
+  the page slows its casts in armour and lands a bundle's first effect alone in a fight.
 - `src/systems/herbAct.js`, `src/systems/mineAct.js`: the page rolls the glint, spot and window dice.
 - `src/systems/town/townPopulation.js:150` and `:176`: the street's walkers (sight only).
 

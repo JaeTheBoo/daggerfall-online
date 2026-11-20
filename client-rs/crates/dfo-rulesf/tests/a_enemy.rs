@@ -38,6 +38,12 @@ fn enemy_matches_js() {
         "applyProgressionScaling" => {
             let mut e = a[0].clone();
             enemy_entity::apply_progression_scaling(&mut e, &a[1]);
+            // the Rust writes the JS NaN as null; these keys are numbers in the JS answer
+            for k in ["skills", "maxHealth", "health"] {
+                if let Some(v) = e.get_mut(k).filter(|v| v.is_null()) {
+                    *v = common::num(f64::NAN);
+                }
+            }
             e
         }
         "castEnemySpell" => {

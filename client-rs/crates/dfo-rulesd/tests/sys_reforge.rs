@@ -271,8 +271,14 @@ fn enchant_rule_matches_the_js() {
             Seat::Unknown => ActPlace::Unknown,
             Seat::At(p) => ActPlace::At { kind: p["kind"].as_str().unwrap_or_default().into(), building: None },
         };
-        // no piece in the fixture is a stack
-        let mut split = |_: &mut Vec<Item>, _: usize, _: f64| -> Option<Item> { panic!("no stack is split here") };
+        // splitStack's minted part is the host's: hand the JS's own back (the fixture's fourth arg), the stack lowered
+        let minted = a.get(3).and_then(Value::as_object).cloned();
+        let mut split = |l: &mut Vec<Item>, at: usize, n: f64| -> Option<Item> {
+            let part = minted.clone().expect("the fixture names the part of every stack it splits");
+            let had = l[at].num("stackCount").unwrap_or(1.0);
+            l[at].set_num("stackCount", had - n);
+            Some(Item(part))
+        };
         let out = enchant_rule(&forge, &mut p, &a[1], &place, &mut split);
         json!({ "out": { "ok": out.ok, "text": out.text }, "payer": payer_value(&p) })
     });
@@ -351,12 +357,12 @@ fn a_stack_is_split_once_and_only_into_a_minted_part() {
         };
         let out = enchant_rule(&forge, &mut p, &a, &ActPlace::Unseated, &mut split);
         if !pushes {
-            // no fresh piece minted: refused before any gold is spent, the stack untouched
-            assert!(!out.ok);
-            assert_eq!(p.gold_pieces, 90000.0);
+            // no fresh piece minted: splitStack(...) ?? held, the gold spent and the whole stack enchanted
+            assert!(out.ok, "{}", out.text);
+            assert_eq!(p.gold_pieces, 89000.0);
             assert_eq!(p.items.len(), 2);
             assert_eq!(p.items[0].num("stackCount"), Some(3.0));
-            assert!(p.items.iter().all(|i| i.get("enchantments").is_none()));
+            assert!(p.items[0].get("enchantments").is_some());
             continue;
         }
         assert!(out.ok, "{}", out.text);
