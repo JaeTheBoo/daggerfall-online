@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::MapsFile;
+use dfo_render::TexKey;
 use dfo_scene::build::{all_locations, read_arena2};
 use dfo_scene::climate::{self, Season};
 use dfo_scene::own::OwnBake;
@@ -29,7 +30,8 @@ fn inputs() -> Option<(PathBuf, Value, OwnBake)> {
     let arena2 = dfo_assets::arena2_path()?;
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/placesown.json");
     let fx = serde_json::from_str(&std::fs::read_to_string(p).ok()?).expect("fixture is JSON");
-    let bake = OwnBake::load_default().ok()?;
+    // the fixture and the bake are written by one run: a fixture without a bake that loads is a failure, not a skip
+    let bake = OwnBake::load_default().expect("own bake loads");
     Some((arena2, fx, bake))
 }
 
@@ -88,8 +90,13 @@ fn own_blocks_and_models_match_the_js() {
         assert_eq!(Value::Array(draws), w["subMeshes"], "model {id} draws");
         assert_eq!(bake.climate_free.contains(&id.parse().unwrap()), w["climateFree"].as_bool().unwrap());
     }
-    // every picture a model wears is in ARENA2 or the bake (placesown.mjs bakes the painted ones)
-    assert_eq!(bake.textures.len() as u64, fx["counts"]["textures"].as_u64().unwrap());
+    // every painted picture's texels, rows bottom-up as the JS uploads them
+    let want = fx["textures"].as_object().unwrap();
+    assert_eq!(bake.textures.len(), want.len());
+    for t in bake.textures.values() {
+        let w = &want[&format!("{}_{}", t.key.archive, t.key.record)];
+        assert_eq!(serde_json::json!([t.width, t.height, fnv(&t.rgba)]), *w, "picture {:?}", t.key);
+    }
 }
 
 #[test]
@@ -124,7 +131,22 @@ fn the_rust_grid_names_the_js_blocks_and_lays_them() {
         for n in &grid.block_names {
             assert!(bake.blocks.contains_key(n) || !blocks.check_name(n).is_empty(), "{px},{py}: {n} lays nothing");
         }
+        // the own blocks' models, ground and pictures are laid on top of the classic blocks
         let built = dfo_scene::build::lay_grid_with(&arena2, &blocks, &grid, Some(&bake)).unwrap();
-        assert!(!built.scene.meshes.is_empty(), "{px},{py}: nothing laid");
+        let classic = dfo_scene::build::lay_grid_with(&arena2, &blocks, &grid, None).unwrap();
+        let own_models: usize = grid
+            .block_names
+            .iter()
+            .filter_map(|n| bake.blocks.get(n))
+            .map(|b| layout_rmb_block(b, 0).models.len() + 1) // every own block's models (baked or ARCH3D's) and its ground
+            .sum();
+        assert_eq!(built.scene.meshes.len(), classic.scene.meshes.len() + own_models, "{px},{py}");
+        // a painted picture a laid model wears is uploaded from the bake
+        let painted = grid.block_names.iter().filter_map(|n| bake.blocks.get(n)).any(|b| {
+            layout_rmb_block(b, 0).models.iter().filter_map(|m| bake.models.get(&m.model_id)).any(|m| {
+                m.draws.iter().any(|d| bake.textures.contains_key(&TexKey::new(d.archive as u16, d.record as u16, 0)))
+            })
+        });
+        assert_eq!(built.textures.iter().any(|t| bake.textures.contains_key(&t.key)), painted, "{px},{py}");
     }
 }

@@ -490,8 +490,17 @@ pub fn load_place(arena2: &Path, bake: &PlacesBake, px: i32, py: i32) -> Result<
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let templates = Templates::new(&all_locations(&maps));
     match place_at(bake, &templates, &blocks, px, py) {
-        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing, as before
-        Some((_, grid)) => lay_grid_with(arena2, &blocks, &grid, OwnBake::load_default().ok().as_ref()).map(Some),
+        // the port's own blocks from the JS's bake (`crate::own`); without it they stand nothing
+        Some((_, grid)) => {
+            let own = OwnBake::load_default()
+                .map_err(|e| {
+                    if crate::own::default_path().exists() {
+                        eprintln!("own blocks not laid: {e}")
+                    }
+                })
+                .ok();
+            lay_grid_with(arena2, &blocks, &grid, own.as_ref()).map(Some)
+        }
         None => Ok(None),
     }
 }

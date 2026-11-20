@@ -130,11 +130,6 @@ impl OwnBake {
         }
         Ok(bake)
     }
-
-    /// The baked place on a pixel.
-    pub fn place(&self, px: i32, py: i32) -> Option<&OwnPlace> {
-        self.places.iter().find(|p| p.px == px && p.py == py)
-    }
 }
 
 fn int(v: &Value, k: &str) -> i64 {

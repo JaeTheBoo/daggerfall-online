@@ -1,17 +1,8 @@
-// The port's OWN blocks on the places past the Bay: what BLOCKS.BSA does not hold and the world-data door serves - the
-// capitals' landmark blocks (world/tamrielCapitals.js, capitalModels.js installCapitals), the Imperial City's cells
-// (world/imperialBlocks.js imperialBlockJson, imperialFabricBuildings.js), a walled town's wall carrier (TESW*,
-// world/townWalls.js registerTownWall) and the open cell (TESAOPEN, world/townOutline.js).
-//
-// Their models are the port's procedural meshes (MeshBuilder: capitalImperial.js, capitalSolitude.js, capitalMournhold.js,
-// imperialFabric*.js, townWalls.js townWallModel) and their pictures are painted (capitalModels.js capitalArt,
-// urban/urbanArt.js). The Rust crate does NOT port those makers; so the JS's answer is BAKED to a cache OUTSIDE the repo
-// (ownPath(): own.json + own.bin beside places.json), for the place pixels named below: each own block's RMB record as
-// the door serves it, each custom model's arrays, each painted picture's texels. The Rust crate ports what comes after
-// (dfo_scene::own): the block read back into an RmbBlock, laid by layout_rmb_block, its models placed, its pictures used.
-//
-// Recorded (fixture, hashes only): for each own block, layoutRmbBlock's models (id + f32 matrix), flats and ground tiles
-// (as scene.mjs digests them); for each baked model, its arrays' hashes.
+// The port's OWN blocks past the Bay, served by the world-data door and not in BLOCKS.BSA: the capitals' landmarks
+// (capitalModels.js installCapitals), the Imperial City's cells (imperialBlocks.js), a town's wall carrier (TESW*,
+// townWalls.js) and the open cell (townOutline.js). Their models are procedural meshes and their pictures painted; the
+// Rust crate does not port those makers, so the JS's answer is BAKED outside the repo (ownPath(): own.json + own.bin):
+// each own block's record, each custom model's arrays, each painted picture. dfo_scene::own lays them.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { MapsFile, getWorldClimateSettings } from '../../../src/formats/mapsFile.js';
@@ -43,8 +34,11 @@ import { dfMeshToModel } from '../../../src/world/meshReader.js';
 import { placesPath } from './places.mjs';
 import { fnv, readArena2 } from './_util.mjs';
 
+// Recorded (fixture, hashes only): each own block's layoutRmbBlock digest (as scene.mjs's), each model's arrays, each
+// picture's texels.
+
 /** The bake's two files: the Rust crate reads the same paths (dfo_scene::own::default_path). */
-export const ownPath = () => join(dirname(placesPath()), 'own.json');
+export const ownPath = () => process.env.DFO_OWN || join(dirname(placesPath()), 'own.json');
 /** Moves when what the bake holds changes shape. */
 const VERSION = 1;
 /** The place pixels baked: the Imperial City (its centre and a slice of its fabric), Mournhold, Solitude and a walled Arena city-state. */
@@ -136,7 +130,7 @@ export default async function (arena2) {
       return loc;
     };
 
-    const own = {}, models = {}, textures = {}, places = [], fixture = { places: [], blocks: {}, models: {} };
+    const own = {}, models = {}, textures = {}, places = [], fixture = { places: [], blocks: {}, models: {}, textures: {} };
     const bin = [];
     let binLen = 0;
     const put = (typed) => {
@@ -196,7 +190,8 @@ export default async function (arena2) {
       const pic = await pictures.get(key).build();
       if (!pic) continue;
       const c = toColor32(pic);
-      textures[key] = { width: c.width, height: c.height, cutout: pictures.get(key).cutout === true, rgba: put(Uint8Array.from(c.colors)) };
+      textures[key] = { width: c.width, height: c.height, rgba: put(Uint8Array.from(c.colors)) };
+      fixture.textures[key] = [c.width, c.height, fnv(Uint8Array.from(c.colors))];
     }
     for (const k of Object.keys(textures)) if (!textures[k]) delete textures[k];
     for (const k of Object.keys(models)) if (!models[k]) delete models[k];
