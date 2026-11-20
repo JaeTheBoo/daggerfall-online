@@ -969,6 +969,7 @@ dependencies = [
  "dfo-magic",
  "dfo-motor",
  "dfo-quest",
+ "dfo-realm",
  "dfo-society",
  "serde_json",
 ]
