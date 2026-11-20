@@ -283,6 +283,52 @@ pub fn seat_banner_anchors(
     out
 }
 
+/// seatFestival.js FESTIVAL_BANNERS_MAX: how many more banners a Festival hangs in its town at most.
+pub const FESTIVAL_BANNERS_MAX: usize = 6;
+/// FESTIVAL_LANTERN_DROP_M, FESTIVAL_LANTERN_OUT_M: a Festival lantern hangs below its banner's top and out before it.
+pub const FESTIVAL_LANTERN_DROP_M: f64 = 0.4;
+pub const FESTIVAL_LANTERN_OUT_M: f64 = 0.6;
+
+/// seatFestival.js festivalBannerAnchors: two banners beside each tavern's door (`taverns` the taverns' door frames,
+/// None for a key the pixel has no frame for), in order, at most FESTIVAL_BANNERS_MAX.
+pub fn festival_banner_anchors<'a, 'b: 'a>(
+    taverns: impl IntoIterator<Item = Option<&'a DoorFrame<'b>>>,
+) -> Vec<Anchor> {
+    let mut out = Vec::new();
+    for f in taverns {
+        if let Some(two) = f.and_then(hall_banner_anchors) {
+            if out.len() + 2 <= FESTIVAL_BANNERS_MAX {
+                out.extend(two);
+            }
+        }
+    }
+    out
+}
+
+/// seatFestival.js festivalLanternsOf: one lantern before each banner the town flies, below its top and out before it.
+pub fn festival_lanterns_of(anchors: &[Anchor]) -> Vec<[f64; 3]> {
+    anchors
+        .iter()
+        .map(|a| {
+            [
+                a.top[0] + a.out[0] * FESTIVAL_LANTERN_OUT_M,
+                a.top[1] - FESTIVAL_LANTERN_DROP_M,
+                a.top[2] + a.out[2] * FESTIVAL_LANTERN_OUT_M,
+            ]
+        })
+        .collect()
+}
+
+/// seatFestival.js festivalEnvironment: in a Festival town the streets' City music is the Tavern's; any other music
+/// environment (songManager.js MUSIC_ENV's values: "city", "tavern" ...) is kept.
+pub fn festival_environment(environment: &str, festival: bool) -> &str {
+    if festival && environment == "city" {
+        "tavern"
+    } else {
+        environment
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,0 +1,44 @@
+//! The sea's scene hosts' display side (src/scenes: portHost.js, serpentHost.js, oceanHolesHost.js, crewAshore.js,
+//! comeSailAway/comeSailAwayAboard.js, naval/navalFeel.js, navalFlames.js, navalTally.js, passageHelm.js): what the
+//! port's places show, the sea serpent's cues and telegraphs, a passenger's place on a moving deck, a broadside's feel,
+//! the deck fires, the volley's tally line, the passenger's helm and the ocean pits' records. Nothing here decides an
+//! outcome: a blow, a coil, a wreck and a fare are the server's and the rule crates'.
+//!
+//! - [`port`]: the shipyard's and lighthouse's people, rows, words, lamp light, glow and beams.
+//! - [`serpent`]: the serpent's sound and spray cues, its telegraphs on the sea and its bar's attack row.
+//! - [`aboard`]: a place on a deck in a boat's own frame, carried by her bob.
+//! - [`feel`]: near misses, the blow's side, a magazine's late blast and a burning deck's smoke line.
+//! - [`flames`]: the deck fires' billboards.
+//! - [`tally`]: the last volley's hits, shown on the HUD.
+//! - [`passage`]: a passenger's keys and helm card.
+//! - [`ocean_holes`]: the pits' sliders and the records their discs and miasma are drawn from.
+//! - [`crew`]: a companion's person seed, the same in every place.
+
+pub mod aboard;
+pub mod crew;
+pub mod feel;
+pub mod flames;
+pub mod ocean_holes;
+pub mod passage;
+pub mod port;
+pub mod serpent;
+pub mod tally;
+
+pub type V3 = [f64; 3];
+
+/// systems/livingWorld/seed.js textSeed: FNV-1a over a string's UTF-16 code units.
+pub fn fnv_utf16(s: &str) -> u32 {
+    let mut h: u32 = 0x811c9dc5;
+    for c in s.encode_utf16() {
+        h = (h ^ u32::from(c)).wrapping_mul(0x01000193);
+    }
+    h
+}
+
+/// Math.sin and Math.cos as V8 answers them.
+pub(crate) fn js_sin(x: f64) -> f64 {
+    dfo_motor::jsmath::sin(x)
+}
+pub(crate) fn js_cos(x: f64) -> f64 {
+    dfo_motor::jsmath::cos(x)
+}

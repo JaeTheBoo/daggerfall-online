@@ -11,6 +11,18 @@ dfo-render = { path = "../dfo-render" }
 dfo-mobiles = { path = "../dfo-mobiles" }
 # perlin_noise (world/perlin.js): the camera shake's noise.
 dfo-terrain = { path = "../dfo-terrain" }
+# The Sky-Ketch's, the gate's and the Hour's meshes and look numbers (ketch, gate, sd hosts).
+dfo-scene = { path = "../dfo-scene" }
+# The events' deck plans, courts and clocks the hosts read (ketch, gate, sd hosts).
+dfo-events = { path = "../dfo-events" }
+# decorLaw.js (dfo-tail::decor): which base keys a room may keep out.
+dfo-tail = { path = "../dfo-tail" }
+# V8's hypot (jsmath), so a distance sorts and compares as the JS's does.
+dfo-motor = { path = "../dfo-motor" }
+# The link's bodies and the room's words reach the hosts as the JSON the relay sends.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# A place of interest's matrices and lights (poiRuntime.js), placed by the land host.
+dfo-actors = { path = "../dfo-actors" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }

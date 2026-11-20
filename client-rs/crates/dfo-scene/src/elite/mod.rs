@@ -9,6 +9,7 @@ pub mod keyart;
 pub mod kit;
 pub mod platform;
 pub mod room;
+pub mod span;
 pub mod underside;
 
 /// pseudoArchives.js EG_BAND_ARCHIVES: each band's own picture archive.

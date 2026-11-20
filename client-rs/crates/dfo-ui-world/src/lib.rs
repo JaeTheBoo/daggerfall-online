@@ -8,6 +8,7 @@
 //! 2D canvas.
 
 pub mod canvas;
+pub mod caravan;
 pub mod elitegates;
 pub mod etherchart;
 pub mod extautomap;

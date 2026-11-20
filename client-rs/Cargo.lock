@@ -648,9 +648,14 @@ dependencies = [
 name = "dfo-hosts"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
+ "dfo-events",
  "dfo-intent",
  "dfo-mobiles",
+ "dfo-motor",
  "dfo-render",
+ "dfo-scene",
+ "dfo-tail",
  "dfo-terrain",
  "naga",
  "serde_json",

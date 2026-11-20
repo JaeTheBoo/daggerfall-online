@@ -25,6 +25,8 @@ pub mod ketch;
 pub mod legacy;
 pub mod questlines;
 pub mod revenant;
+pub mod scene_doors;
+pub mod staff;
 pub mod starfall;
 pub mod superdungeon;
 
