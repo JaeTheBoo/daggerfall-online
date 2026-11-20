@@ -1190,6 +1190,7 @@ dependencies = [
  "dfo-scene",
  "libm",
  "miniz_oxide 0.8.9",
+ "naga",
  "png",
  "serde_json",
 ]
