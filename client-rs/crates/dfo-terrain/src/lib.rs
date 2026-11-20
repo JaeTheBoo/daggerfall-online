@@ -40,6 +40,7 @@ pub mod snowcap;
 pub mod stream;
 pub mod surface;
 pub mod tamriel_land;
+pub mod tamriel_lines;
 pub mod tiles;
 pub mod town;
 pub mod underwater;
