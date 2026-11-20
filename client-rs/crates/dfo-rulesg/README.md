@@ -19,7 +19,10 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `living_watch` | scenes/livingWorld/livingWatch.js watchStep | `b_living` |
 | `road_strike` | scenes/livingWorld/roadStrike.js strikeRoad (with townTalk.js nearestPerson) | `b_living` |
 | `trouble_foes` | scenes/livingWorld/troubleFoes.js troubleFoesOf | `b_living` |
-| `remains_goods` | scenes/livingWorld/remainsGoods.js: the goods (`own`) | `b_living` |
+| `remains_goods` | scenes/livingWorld/remainsGoods.js: the goods (`own`), and `remains_served_goods` (them under the home) | `b_living` |
+| `site_served` | scenes/livingWorld/siteServed.js: chestServed, remainsServed, served, laid (the home is the caller's `SpoilHome`) | `e_site_pack` |
+| `quest_pack` | scenes/quest/questData.js loadQuestPack: the pack off disk from a root, getQuestSourceLines, readListTable | `e_site_pack` |
+| `forage_fix` | systems/foraging/foragingLaw.js FORAGE_FIX_PATCHES, applyForageFix (questData.js's need; no crate had it) | `e_site_pack` |
 | `naval_rams` | scenes/naval/navalRams.js: helm, galleys, peer, clear | `c_naval` (rams in `c_naval_rams`) |
 | `ship_damage` | systems/naval/navalDamage.js createShipDamage: `apply` and `settle`, the states (what a ram lays) | `c_naval` (in `c_naval_rams`) |
 | `naval_pvp` | scenes/naval/navalPvp.js: helm, struck, wreck, takeHold, captainNear | `c_naval` |
@@ -37,8 +40,13 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 - peerHulls.js reads a boat's box from its collider meshes (prefabColliders.js): the host hands the posed points and
   the root's inverse in. The zone's word (wildZone.js wildHere) comes in as `meet`.
 - navalPvp.js `attach`, `open`, `shot` and `peerAt` hand through to the guns' module (seaBroadsides.js).
-- remainsGoods.js: the corpse picture and the class's loot key (travellerSprites.js classLookOf, dfo-mobiles), the
-  home's served roll (siteServed.js) and the dungeon's laying.
+- remainsGoods.js: the corpse picture and the class's loot key (travellerSprites.js classLookOf, dfo-mobiles) and the
+  dungeon's laying.
+- siteServed.js: the home's half (spoilHome.js `spoilsServed`, `spoilsNow`: asking the session, keeping its answers)
+  is the caller's `SpoilHome`; a coin's claim (coinOrigin.js `coinMarked`) comes back as `LaidPiece::coin` for the
+  host to register.
+- questData.js: the pack's lines are the quest machine's input (dfo-quest); the patched entry's words in the player's
+  language come in as `sham_trail`, and the questlines' switch as `questlines`.
 
 - The galleys' rams are the exception: `galleys` lays each hurt and recoil itself, in the JS order, because the next
   galley reads them. The host does the rest of its strike (provoking, the state change's words) from the answers.
@@ -58,7 +66,9 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 - src/scenes/naval/navalRams.js:92 `helm`, :157 `onMine`, :183 `onShip`: the rammer's client deals the blow and rolls
   the men. Server: both hulls and the contact.
 - src/scenes/livingWorld/remainsGoods.js:31 `own`: the remains' goods are rolled on the page's dice. Server: roll them
-  from the resident and the key.
+  from the resident and the key. Under a home that holds the rules the home's roll is laid instead (siteServed.js).
+- src/scenes/livingWorld/siteServed.js:33 `served`: with no home that holds the rules (or a home that answers `off`),
+  a hideout's chest and a resident's remains lay the page's own roll. Under the home the server rolls them.
 - src/scenes/livingWorld/troubleFoes.js:26 `troubleFoesOf`: the trouble's foes are rolled on the page. Server: roll
   them from the trouble's place.
 - src/world/haulSpecies.js:24 `speciesOfHaul`: the page names the fish; the judge mints the trophy by the same law.

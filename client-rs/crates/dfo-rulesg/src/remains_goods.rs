@@ -3,7 +3,7 @@
 //! laid each time.
 //!
 //! Display and wiring stay the host's: the corpse picture and the class's loot key (travellerSprites.js classLookOf,
-//! dfo-mobiles), the home's served roll (siteServed.js remainsServed) and the dungeon's laying.
+//! dfo-mobiles) and the dungeon's laying. [`remains_served_goods`] lays the home's served roll (site_served).
 //!
 //! CLIENT-DECIDES: src/scenes/livingWorld/remainsGoods.js:31 `own`: the page rolls the remains' goods on its own dice.
 //! Under a character's home the home's roll is served first (siteServed.js); elsewhere the server would roll them
@@ -55,6 +55,28 @@ pub fn remains_goods(gen: &Gen, res: &FallenResident, loot_table_key: Option<&st
     items.push(gen.gold_stack(5.0 + (rolls() * 20.0 * level).floor()));
     items.push(keepsake_item(gen, res));
     items
+}
+
+/// What a fallen resident's remains lay (`livingRemainsLay`'s `remainsServed(res, key, () => own(...))`): under a
+/// character's home the home's roll, else [`remains_goods`].
+pub fn remains_served_goods(
+    gen: &Gen,
+    home: crate::site_served::SpoilHome,
+    res: &FallenResident,
+    loot_table_key: Option<&str>,
+    key: &str,
+) -> crate::site_served::SiteLay {
+    let terms = crate::site_served::RemainsResident {
+        id: Some(&res.id),
+        name: Some(&res.name),
+        cls: res.cls as f64,
+        female: res.female,
+        town: res.town,
+        home: res.home,
+    };
+    crate::site_served::remains_served(gen, home, &terms, key, || {
+        remains_goods(gen, res, loot_table_key, key).iter().map(Item::to_value).collect()
+    })
 }
 
 /// A fallen resident's keepsake as an item (keepsake.js mintKeepsake).
