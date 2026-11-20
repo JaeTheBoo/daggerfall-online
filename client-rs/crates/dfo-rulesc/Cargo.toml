@@ -14,6 +14,8 @@ dfo-items = { path = "../dfo-items" }
 dfo-intent = { path = "../dfo-intent" }
 # the towns' navgrid and its A* (townPaths.js) the town walk searches over
 dfo-society = { path = "../dfo-society" }
+# deedsOfHouses (net/homeLaw.js): the house deeds whose rooms a character holds
+dfo-seats = { path = "../dfo-seats" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
