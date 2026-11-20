@@ -72,10 +72,7 @@ mod tests {
     fn overlapping_match_repeats_the_run() {
         // "ab" then a match of 6 at offset 2, then the literal tail "c"
         let block = [0x22, b'a', b'b', 2, 0, 0x10, b'c'];
-        assert_eq!(
-            lz4_block_decompress(&block, 9).unwrap(),
-            b"abababab"[..].iter().copied().chain([b'c']).collect::<Vec<_>>()
-        );
+        assert_eq!(lz4_block_decompress(&block, 9).unwrap(), b"ababababc".to_vec());
         assert!(lz4_block_decompress(&block, 10).is_err());
         assert!(lz4_block_decompress(&[0x10, b'a', 5, 0], 8).is_err());
     }

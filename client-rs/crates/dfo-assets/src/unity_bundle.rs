@@ -858,7 +858,7 @@ fn stream_of(tex: &Value, resource: Option<Resource>, span: Option<(usize, usize
     }
     let Some(st) = tex.get("m_StreamData") else { return Ok(None) };
     let size = st.field_num("size").unwrap_or(0.0);
-    if !(size > 0.0) {
+    if size.is_nan() || size <= 0.0 {
         return Ok(None);
     }
     let path = st.get("path").and_then(Value::str).unwrap_or("");
