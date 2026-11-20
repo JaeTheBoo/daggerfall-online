@@ -70,10 +70,11 @@ fn marker_at(p: [f64; 3]) -> Marker {
     Marker { pos: p, ..Marker::default() }
 }
 
+/// The rays a replay was asked.
+type Asked = std::rc::Rc<std::cell::RefCell<Vec<Value>>>;
+
 /// A ray that answers the JS's recorded stream, logging what it was asked.
-fn replay(
-    answers: &[Value],
-) -> (impl FnMut([f64; 3], [f64; 3], f64) -> f64 + '_, std::rc::Rc<std::cell::RefCell<Vec<Value>>>) {
+fn replay(answers: &[Value]) -> (impl FnMut([f64; 3], [f64; 3], f64) -> f64 + '_, Asked) {
     let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let l = log.clone();
     let mut i = 0;

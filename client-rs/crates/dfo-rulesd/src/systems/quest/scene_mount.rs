@@ -460,14 +460,14 @@ pub fn beside_spot(at: [f64; 3], ray: Ray<'_>, lift: f64, w: f64, crowd: &[Crowd
     None
 }
 
+/// `freeLodgedFeet` as the host's collider answers it: frees `feet` lodged in a model (a body `height` tall) and
+/// answers whether it moved them.
+pub type FreeFeet<'a> = &'a mut dyn FnMut(&mut [f64; 3], f64) -> bool;
+
 /// `freeQuestStand`: the feet a dungeon quest Person stands at. `free_lodged_feet(feet, height)` frees feet lodged in
 /// a model and answers whether it moved them (characters/foeSpacing.js `freeLodgedFeet`, the host's collider); `None`
 /// where there is no collider.
-pub fn free_quest_stand(
-    free_lodged_feet: Option<&mut dyn FnMut(&mut [f64; 3], f64) -> bool>,
-    feet: [f64; 3],
-    height: f64,
-) -> [f64; 3] {
+pub fn free_quest_stand(free_lodged_feet: Option<FreeFeet<'_>>, feet: [f64; 3], height: f64) -> [f64; 3] {
     let mut f = feet;
     let Some(free) = free_lodged_feet else { return feet };
     if !free(&mut f, height) {

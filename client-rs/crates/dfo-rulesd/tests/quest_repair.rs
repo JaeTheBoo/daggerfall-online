@@ -107,12 +107,10 @@ fn build(recipe: &Value) -> Vec<Quest> {
         }
         quests.push(q);
     }
-    let mut seq = 0;
-    for l in recipe["links"].as_array().unwrap() {
+    for (seq, l) in recipe["links"].as_array().unwrap().iter().enumerate() {
         let uid = f(&l[0]) as u64;
         let q = quests.iter_mut().find(|q| q.uid == uid).unwrap();
-        link(q, l[1].as_str().unwrap(), seq);
-        seq += 1;
+        link(q, l[1].as_str().unwrap(), seq as u64);
     }
     quests
 }
@@ -185,11 +183,11 @@ impl RepairHost for Host<'_> {
         self.seq += 1;
         link(q, place, 1000 + self.seq);
     }
-    fn discover_location(&mut self, region: &str, location: &str) -> Result<bool, ()> {
+    fn discover_location(&mut self, region: &str, location: &str) -> Result<bool, Threw> {
         self.log.push(json!(["discover", region, location]));
         match &self.recipe["discover"][location] {
             Value::Bool(b) => Ok(*b),
-            _ => Err(()),
+            _ => Err(Threw),
         }
     }
     fn has_quest_topics(&self, q: &Quest) -> bool {
@@ -201,10 +199,10 @@ impl RepairHost for Host<'_> {
     fn carries_quest_item(&self, q: &Quest, item: &str) -> bool {
         self.recipe["carried"].as_array().unwrap().iter().any(|c| f(&c[0]) as u64 == q.uid && c[1] == item)
     }
-    fn mount_current_site(&mut self) -> Result<bool, ()> {
+    fn mount_current_site(&mut self) -> Result<bool, Threw> {
         self.log.push(json!(["mount"]));
         match self.recipe["mount"].as_str().unwrap() {
-            "throw" => Err(()),
+            "throw" => Err(Threw),
             m => Ok(m == "elsewhere"),
         }
     }

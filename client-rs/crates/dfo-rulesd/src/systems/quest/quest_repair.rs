@@ -54,6 +54,13 @@ pub enum DungeonRead {
     },
 }
 
+/// A host seam that threw (the JS's `catch`): the pass counts the part as not checked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Threw;
+
+/// A filter over a dungeon Place's site and whether its build moved.
+type Only<'a> = Option<&'a dyn Fn(&Site, bool) -> bool>;
+
 /// What the repair asks of the machine and the world.
 pub trait RepairHost {
     /// `Place.assignQuestResource(target, marker, pref, false)` on the quest's Place; `false` where it throws.
@@ -61,7 +68,7 @@ pub trait RepairHost {
     /// `machine.createSiteLink`: a link for the quest's Place at its site.
     fn create_site_link(&mut self, quest: &mut Quest, place: &str);
     /// `discoverLocation`: `Ok(true)` when newly filed; `Err` where it cannot resolve the name.
-    fn discover_location(&mut self, _region: &str, _location: &str) -> Result<bool, ()> {
+    fn discover_location(&mut self, _region: &str, _location: &str) -> Result<bool, Threw> {
         Ok(false)
     }
     /// `hasQuestTopics`; the default (no seam) says yes, so nothing is added.
@@ -76,7 +83,7 @@ pub trait RepairHost {
     }
     /// `mountCurrentSite`: `Ok(true)` where the room is a re-laid public room that stands none of them
     /// (`'elsewhere'`); `Err` where it threw.
-    fn mount_current_site(&mut self) -> Result<bool, ()> {
+    fn mount_current_site(&mut self) -> Result<bool, Threw> {
         Ok(false)
     }
     /// The dungeon the world builds now for a dungeon Place's site (`relayDungeonPlaces`).
@@ -268,11 +275,7 @@ fn relay_site(site: &mut Site, markers: DungeonMarkers) {
 
 /// `relayDungeonPlaces`: each dungeon Place compared with the dungeon its world builds now (`only` filters by the
 /// site and whether the build moved); answers (moved, unread).
-fn relay_dungeon_places(
-    q: &mut Quest,
-    host: &mut dyn RepairHost,
-    only: Option<&dyn Fn(&Site, bool) -> bool>,
-) -> (bool, bool) {
+fn relay_dungeon_places(q: &mut Quest, host: &mut dyn RepairHost, only: Only<'_>) -> (bool, bool) {
     let (mut moved, mut unread) = (false, false);
     for i in 0..q.resources.len() {
         let Some(sd) = q.resources[i].place().and_then(|p| p.site.clone()) else { continue };
@@ -445,7 +448,7 @@ pub fn repair_quest(q: &mut Quest, host: &mut dyn RepairHost, report: &mut Repai
         match host.discover_location(&sd.region_name, &sd.location_name) {
             Ok(true) => report.revealed += 1,
             Ok(false) => {}
-            Err(()) => report.failed += 1,
+            Err(Threw) => report.failed += 1,
         }
     }
     if !host.has_quest_topics(q) {
@@ -469,7 +472,7 @@ pub fn repair_active_quests<'q>(
     match host.mount_current_site() {
         Ok(true) => report.elsewhere = true,
         Ok(false) => {}
-        Err(()) => report.failed += 1,
+        Err(Threw) => report.failed += 1,
     }
     let text = quest_repair_text(&report);
     (report, text)
