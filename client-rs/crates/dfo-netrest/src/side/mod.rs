@@ -8,6 +8,7 @@ pub mod body_loot;
 pub mod cache_proof;
 pub mod canon;
 pub mod cell_tree;
+pub mod chapter_sheet;
 pub mod chat;
 pub mod crew_sign;
 pub mod foe_bounds;
