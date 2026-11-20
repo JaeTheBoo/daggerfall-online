@@ -8,10 +8,14 @@
 
 use std::collections::HashMap;
 
-use dfo_ui::text::Font;
+use crate::plus::{self, bevel, line_top, px};
+use dfo_ui::text::{wrap_text, Font};
+use dfo_ui::Quads;
+use dfo_ui_world::canvas::hex;
 use dfo_ui_world::fleet::{
     refit_line, refit_row_words, where_words, RefitOffer, Ship, CREW_ROLES, REFIT_NUMERALS, SHIP_NAME_MAX,
 };
+use dfo_ui_world::gate::Hud;
 use dfo_ui_world::kit::{Cell, Page, PageHit, Row, Tone};
 use dfo_ui_world::naval::yard::{yard_text, YardState};
 use dfo_ui_world::naval::{gold, plural, ActPage, WIDE_LABEL_W};
@@ -688,9 +692,299 @@ impl ShipyardWindow {
     }
 }
 
+/// The Plus window's measures (shipyardWindow.js SHIPYARD_CSS on the naval kit), in CSS px.
+pub const YARD_W: f64 = 768.0;
+pub const YARD_H: f64 = 410.0;
+const TAB_GAP: f64 = 7.0;
+const SIDE: f64 = 22.0;
+
+/// Where the drawn window's presses fall: window-pixel rects and the page hit each answers.
+pub type YardHits = Vec<([f64; 4], PageHit)>;
+
+/// The window's border box at the screen's middle (window pixels).
+pub fn yard_rect(w: f64, h: f64) -> [f64; 4] {
+    let hud = Hud::new(w, h);
+    let (ww, wh) = (hud.css(YARD_W), hud.css(YARD_H));
+    [((w - ww) / 2.0).round(), ((h - wh) / 2.0).round(), ww, wh]
+}
+
+/// The five tabs' rects: each as wide as its icon and word, the row's spare width shared out.
+pub fn tab_rects(hud: &Hud, font: &Font, win: [f64; 4], labels: &[String]) -> Vec<[f64; 4]> {
+    let k = |v: f64| hud.css(v);
+    let row = win[2] - k(SIDE * 2.0);
+    let natural: Vec<f64> = labels.iter().map(|l| hud.text_w(font, l, px(13.0)) + k(44.0)).collect();
+    let spare = (row - natural.iter().sum::<f64>() - k(TAB_GAP) * (labels.len() as f64 - 1.0)) / labels.len() as f64;
+    let mut x = win[0] + k(SIDE);
+    natural
+        .iter()
+        .map(|n| {
+            let r = [x, win[1] + k(81.0), n + spare.max(0.0), k(30.0)];
+            x += r[2] + k(TAB_GAP);
+            r
+        })
+        .collect()
+}
+
+/// A small pixel glyph for a tab (and the ship cards' hull, at `size`): drawn in rects on a 12-cell grid.
+fn glyph(hud: &Hud, out: &mut Quads, which: YardPage, x: f64, y: f64, size: f64, c: [f64; 4]) {
+    let u = size / 12.0;
+    let cells: &[[f64; 4]] = match which {
+        // a hull, a mast and a flag
+        YardPage::Ships => &[
+            [5.0, 0.0, 1.0, 9.0],
+            [6.0, 1.0, 3.0, 1.0],
+            [6.0, 2.0, 2.0, 1.0],
+            [6.0, 3.0, 1.0, 1.0],
+            [1.0, 8.0, 10.0, 1.0],
+            [2.0, 9.0, 8.0, 1.0],
+            [3.0, 10.0, 6.0, 1.0],
+        ],
+        YardPage::Fleet => &[
+            [5.0, 1.0, 2.0, 2.0],
+            [5.5, 3.0, 1.0, 8.0],
+            [3.0, 4.0, 6.0, 1.0],
+            [2.0, 8.0, 1.0, 2.0],
+            [9.0, 8.0, 1.0, 2.0],
+            [3.0, 10.0, 6.0, 1.0],
+        ],
+        YardPage::Yard => &[[0.0, 4.0, 4.0, 4.0], [4.0, 5.5, 8.0, 1.0], [9.0, 6.5, 1.0, 1.5], [11.0, 6.5, 1.0, 1.5]],
+        YardPage::Refits => &[[1.0, 2.0, 10.0, 3.0], [4.0, 5.0, 4.0, 3.0], [2.0, 8.0, 8.0, 2.0]],
+        YardPage::Crew => &[
+            [5.0, 0.0, 2.0, 2.0],
+            [4.0, 3.0, 4.0, 4.0],
+            [3.0, 3.0, 1.0, 3.0],
+            [8.0, 3.0, 1.0, 3.0],
+            [4.0, 7.0, 1.0, 4.0],
+            [7.0, 7.0, 1.0, 4.0],
+        ],
+    };
+    for r in cells {
+        hud.rect(out, x + r[0] * u, y + r[1] * u, r[2] * u, r[3] * u, c);
+    }
+}
+
+impl ShipyardWindow {
+    /// The window in the Plus dress: the framed head with the keeper's line and Leave, the five tabs, the page's
+    /// section head, then the ship cards (Ships) or the built page's rows (the other pages). Answers where its
+    /// presses fall; [`ShipyardWindow::hit_at`] turns a point into the [`PageHit`] that [`ShipyardWindow::press`] takes.
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw(
+        &self,
+        out: &mut Quads,
+        font: &Font,
+        s: &dyn ShipyardState,
+        built: &ActPage<YardPress>,
+        w: f64,
+        h: f64,
+    ) -> YardHits {
+        let hud = Hud::new(w, h);
+        let k = |v: f64| hud.css(v);
+        let mut hits: YardHits = Vec::new();
+        let win = yard_rect(w, h);
+        let [x0, y0, ww, wh] = win;
+        plus::window_frame(&hud, out, win);
+        hud.rect(out, x0 + 5.0, y0 + 5.0, ww - 10.0, k(66.0), hex(0x17191d, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(71.0), ww - 10.0, wh - 10.0 - k(66.0), hex(0x0e1014, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(71.0), ww - 10.0, k(2.0), hex(plus::RING, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(73.0), ww - 10.0, 1.0, hex(0x363532, 1.0));
+        let left = x0 + k(SIDE + 1.0);
+        hud.text(out, font, &built.view.title.to_uppercase(), left, y0 + k(20.0), px(20.0), hex(0xefe0b8, 1.0));
+        if let Some(r) = built.view.rows.first() {
+            let line = hud.fit(font, &r.label, px(12.0), ww - k(160.0));
+            hud.text(out, font, &line, left, y0 + k(48.0), px(12.0), hex(0xb9ab93, 1.0));
+        }
+        // Leave: the naval kit's white-edged press
+        let leave = [x0 + ww - k(SIDE + 79.0), y0 + k(17.0), k(79.0), k(35.0)];
+        hud.frame(out, leave, 1.0, hex(0xffffff, 1.0));
+        hud.frame(out, [leave[0] + 1.0, leave[1] + 1.0, leave[2] - 2.0, leave[3] - 2.0], k(2.0), hex(0x101010, 1.0));
+        let li = [leave[0] + k(3.0), leave[1] + k(3.0), leave[2] - k(6.0), leave[3] - k(6.0)];
+        hud.rect(out, li[0], li[1], li[2], li[3], hex(0x262a33, 1.0));
+        hud.rect(out, li[0], li[1], li[2], k(2.0), hex(0x373b43, 1.0));
+        hud.rect(out, li[0], li[1] + li[3] - k(3.0), li[2], k(3.0), hex(0x1a1d23, 1.0));
+        let ty = line_top(&hud, font, leave[1], 35.0, px(13.0));
+        hud.text_c(out, font, "Leave", leave[0] + leave[2] / 2.0, ty, px(13.0), hex(0xd9d5cc, 1.0));
+        hits.push((leave, PageHit::Close));
+
+        for (i, r) in tab_rects(&hud, font, win, &built.view.tabs).into_iter().enumerate() {
+            let on = i == built.view.tab;
+            let edge = hex(if on { 0xf3d58a } else { 0xd8cfae }, 1.0);
+            hud.rect(out, r[0], r[1], r[2], r[3], hex(if on { 0x1d1a12 } else { 0x0a0b0f }, 1.0));
+            hud.frame(out, r, k(2.0), edge);
+            let label = &built.view.tabs[i];
+            let tw = hud.text_w(font, label, px(13.0)) + k(18.0);
+            let gx = r[0] + (r[2] - tw) / 2.0;
+            glyph(&hud, out, SHIPYARD_TABS[i].0, gx, r[1] + k(9.0), k(12.0), edge);
+            hud.text(out, font, label, gx + k(18.0), line_top(&hud, font, r[1], 30.0, px(13.0)), px(13.0), edge);
+            hits.push((r, PageHit::Tab(i)));
+        }
+
+        let inner_w = ww - k(SIDE * 2.0);
+        let foot = y0 + wh - k(6.0);
+        let mut y = y0 + k(124.0);
+        let section = |out: &mut Quads, y: &mut f64, label: &str, count: &str| {
+            hud.text(out, font, &label.to_uppercase(), left - k(1.0), *y, px(12.0), hex(plus::INK, 1.0));
+            if !count.is_empty() {
+                let cw = hud.text_w(font, count, px(11.0));
+                hud.text(out, font, count, x0 + ww - k(SIDE) - cw, *y + k(1.0), px(11.0), hex(0xb3a684, 1.0));
+            }
+            hud.rect(out, left - k(1.0), *y + k(19.0), inner_w, k(2.0), hex(plus::RING, 1.0));
+            hud.rect(out, left - k(1.0), *y + k(21.0), inner_w, 1.0, hex(0x32302d, 1.0));
+            *y += k(29.0);
+        };
+        if self.view == YardPage::Ships {
+            let m = s.model(self.view, self.uid.as_deref());
+            section(out, &mut y, "Ships for sale", &format!("{} on the slips", m.ships.len()));
+            let cw = (inner_w - k(11.0)) / 2.0;
+            for (i, sale) in m.ships.iter().enumerate() {
+                let card = [left - k(1.0) + (cw + k(11.0)) * (i % 2) as f64, y, cw, foot - y - k(17.0)];
+                if i >= 2 {
+                    break; // shortcut: two cards show; the JS's grid scrolls to the rest, which this window does not yet
+                }
+                let row = built.acts.iter().position(|a| {
+                    a.iter()
+                        .flatten()
+                        .any(|p| matches!(p, YardPress::Confirm(_, _, ShipyardRequest::Buy(hl)) if *hl == sale.hull))
+                });
+                self.ship_card(&hud, out, font, sale, card, row, &mut hits);
+            }
+            return hits;
+        }
+
+        // the other pages: the built rows in the Plus face
+        for (ri, row) in built.view.rows.iter().enumerate().skip(1) {
+            if y + k(20.0) > foot {
+                break;
+            }
+            if row.tone == Tone::Title {
+                let (label, count) = match row.label.split_once(" (") {
+                    Some((l, c)) => (l.to_string(), c.trim_end_matches(')').to_string()),
+                    None => (row.label.clone(), String::new()),
+                };
+                section(out, &mut y, &label, &count);
+                continue;
+            }
+            let c = hex(
+                match row.tone {
+                    Tone::Dim => 0xb3a684,
+                    Tone::Bad => 0xe59a8e,
+                    _ if row.selected => 0xf3d58a,
+                    _ => 0xc9bfa4,
+                },
+                1.0,
+            );
+            let rh = if row.cells.is_empty() { k(18.0) } else { k(32.0) };
+            hud.text(out, font, &row.label, left, line_top(&hud, font, y, rh / k(1.0), px(12.0)), px(12.0), c);
+            let mut bx = x0 + ww - k(SIDE);
+            for (ci, cell) in row.cells.iter().enumerate().rev() {
+                let (label, live) = match cell {
+                    Cell::Button { label, enabled } => (label.clone(), *enabled),
+                    Cell::Step(v) => (format!("< {v} >"), true),
+                    Cell::Text(t) => (t.clone(), false),
+                    _ => continue,
+                };
+                let bw = hud.text_w(font, &label, px(12.0)) + k(24.0);
+                bx -= bw;
+                let r = [bx, y + k(2.0), bw, k(28.0)];
+                self.press_box(&hud, out, font, r, &label, live);
+                if live {
+                    hits.push((r, PageHit::Cell { row: ri, cell: ci, dir: 0 }));
+                }
+                bx -= k(8.0);
+            }
+            y += rh;
+        }
+        hits
+    }
+
+    /// The ship card: its glyph, name, line, figures, the quay note, the red why, and the Buy press.
+    #[allow(clippy::too_many_arguments)]
+    fn ship_card(
+        &self,
+        hud: &Hud,
+        out: &mut Quads,
+        font: &Font,
+        sale: &ForSale,
+        card: [f64; 4],
+        row: Option<usize>,
+        hits: &mut YardHits,
+    ) {
+        let k = |v: f64| hud.css(v);
+        hud.rect(out, card[0], card[1], card[2], card[3], hex(0x090b0e, 1.0));
+        hud.frame(out, card, k(2.0), hex(0xd8cfae, 1.0));
+        let t = ship_card_text(sale);
+        let (x, w) = (card[0] + k(13.0), card[2] - k(26.0));
+        let big = sale.length >= 30.0;
+        let gh = if big { k(38.0) } else { k(24.0) };
+        let mut y = card[1] + k(if big { 10.0 } else { 14.0 });
+        glyph(hud, out, YardPage::Ships, x, y, gh, hex(0xc9bba1, 1.0));
+        y += gh + k(12.0);
+        hud.text(out, font, &sale.name.to_uppercase(), x, y, px(15.0), hex(plus::INK, 1.0));
+        y += k(21.0);
+        let wrap = |t: &str| wrap_text(&font.fnt, t, w / (hud.u * px(12.0)));
+        let lines = |out: &mut Quads, y: &mut f64, text: &str, c: u32, after: f64| {
+            for l in wrap(text) {
+                hud.text(out, font, &l, x, *y, px(12.0), hex(c, 1.0));
+                *y += k(14.0);
+            }
+            *y += k(after);
+        };
+        lines(out, &mut y, &sale.line, 0xc9bfa4, 5.0);
+        lines(out, &mut y, &t.figs, 0xb3a684, 6.0);
+        if let Some(n) = &t.note {
+            lines(out, &mut y, n, 0xb3a684, 6.0);
+        }
+        if let Some(why) = &sale.why {
+            lines(out, &mut y, why, 0xe59a8e, 6.0);
+        }
+        let label = if self.confirming(&format!("buy:{}", sale.hull)) {
+            format!("Yes - buy for {}", gold(sale.asked))
+        } else {
+            t.press
+        };
+        let r = [x, y + k(2.0), w, k(30.0)];
+        let live = sale.why.is_none();
+        self.press_box(hud, out, font, r, &label, live);
+        if let (true, Some(row)) = (live, row) {
+            hits.push((r, PageHit::Cell { row, cell: 0, dir: 0 }));
+        }
+    }
+
+    /// A card press: brass-edged and lit when it can be taken, a dark slot when not.
+    fn press_box(&self, hud: &Hud, out: &mut Quads, font: &Font, r: [f64; 4], label: &str, live: bool) {
+        let k = |v: f64| hud.css(v);
+        let role = if live {
+            plus::Role { sides: [0xf3cf86, 0xf3cf86, 0x5c3f1a, 0x5c3f1a], ground: 0x2a2217 }
+        } else {
+            plus::Role { sides: [0x2d2b28; 4], ground: 0x0a0b10 }
+        };
+        bevel(hud, out, r, role);
+        let c = hex(if live { 0xe9e4d9 } else { 0x9c937d }, 1.0);
+        hud.text(out, font, label, r[0] + k(12.0), line_top(hud, font, r[1], r[3] / k(1.0), px(12.0)), px(12.0), c);
+    }
+
+    /// The press under window `(x, y)` on the drawn window, the topmost first.
+    pub fn hit_at(hits: &YardHits, x: f64, y: f64) -> Option<PageHit> {
+        hits.iter().rev().find(|(r, _)| x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]).map(|h| h.1)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_plus_window_keeps_the_js_measures() {
+        let hud = Hud::new(960.0, 600.0);
+        let win = yard_rect(960.0, 600.0);
+        assert_eq!(win, [96.0, 95.0, 768.0, 410.0]);
+        let labels: Vec<String> = SHIPYARD_TABS.iter().map(|t| t.1.to_string()).collect();
+        let tabs = tab_rects(&hud, &crate::test_font(), win, &labels);
+        // the five tabs fill the row between the 22 px sides, 7 apart
+        assert_eq!(tabs[0][0], 118.0);
+        assert!((tabs[4][0] + tabs[4][2] - 842.0).abs() < 1e-9);
+        assert_eq!(tabs[1][0], tabs[0][0] + tabs[0][2] + 7.0);
+        assert_eq!((tabs[0][1], tabs[0][3]), (176.0, 30.0));
+    }
 
     #[test]
     fn card_words_match_the_js() {

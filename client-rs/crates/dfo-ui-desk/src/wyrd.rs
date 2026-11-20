@@ -8,6 +8,7 @@
 //! words are dfo-trades' festival module. The rows are drawn on the page kit, so the insignia's signs and the
 //! pieces' pictures are not drawn.
 
+use crate::plus::{self, bevel, line_top, px};
 use dfo_society::guild_words::{English, Words};
 use dfo_trades::festival::words::{
     cakes_text, festival_name, festival_night_text, festival_refusal_text, finds_today_full_text, finds_today_text,
@@ -16,6 +17,9 @@ use dfo_trades::festival::words::{
 use dfo_trades::festival::{account_ware, festival_wares, HEARTHKEEPER_GIVEN, SOULCAKE_TAKEN};
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
 use dfo_ui::text::{wrap_text, Font};
+use dfo_ui::Quads;
+use dfo_ui_world::canvas::hex;
+use dfo_ui_world::gate::Hud;
 
 /// The window's parts, each heading and line.
 pub const PARTS: [(&str, &str, &str); 4] = [
@@ -376,6 +380,190 @@ impl WyrdWindow {
     }
 }
 
+/// The Plus window's measures (wyrdWindow.js WYRD_CSS), in CSS px.
+pub const WYRD_W: f64 = 930.0;
+pub const WYRD_H: f64 = 560.0;
+/// A ware row's pitch, its sign's side, and its press box.
+pub const ROW_PITCH: f64 = 66.0;
+pub const SIGN: f64 = 44.0;
+const PRESS: [f64; 2] = [148.0, 46.0];
+const GREEN: u32 = 0x7dd654;
+
+/// Where the drawn window's presses fall: window-pixel rects and the page hit each answers.
+pub type WyrdHits = Vec<([f64; 4], PageHit)>;
+
+/// The window's border box at the screen's middle (window pixels).
+pub fn wyrd_rect(w: f64, h: f64) -> [f64; 4] {
+    let hud = Hud::new(w, h);
+    let (ww, wh) = (hud.css(WYRD_W), hud.css(WYRD_H));
+    [((w - ww) / 2.0).round(), ((h - wh) / 2.0).round(), ww, wh]
+}
+
+/// A ware row's sign and press boxes for a row whose top is `y` in the window `win`.
+pub fn row_boxes(hud: &Hud, win: [f64; 4], y: f64) -> ([f64; 4], [f64; 4]) {
+    let k = |v: f64| hud.css(v);
+    let sign = [win[0] + k(33.0), y + k(1.0), k(SIGN), k(SIGN)];
+    let press = [win[0] + win[2] - k(32.0 + PRESS[0]), y, k(PRESS[0]), k(PRESS[1])];
+    (sign, press)
+}
+
+/// An insignia's sign: a green-rimmed plate with its mark (a title's letter, an aura's ring, an icon's dark disc).
+fn sign(hud: &Hud, out: &mut Quads, font: &Font, r: [f64; 4], kind: &str, name: &str) {
+    let k = |v: f64| hud.css(v);
+    hud.rect(out, r[0], r[1], r[2], r[3], hex(0x10200c, 1.0));
+    hud.rect(out, r[0], r[1], r[2], r[3] / 2.0, hex(0x0c1909, 1.0));
+    hud.frame(out, r, k(2.0), hex(GREEN, 1.0));
+    let (cx, cy) = (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0);
+    let mark = hex(0x82d859, 1.0);
+    match kind {
+        "title" => {
+            let l: String = name.chars().take(1).collect::<String>().to_uppercase();
+            let ty = cy - hud.line_h(font, px(20.0)) / 2.0;
+            hud.text_c(out, font, &l, cx, ty, px(20.0), mark);
+        }
+        "aura" => {
+            // a ring in four bars and four corner steps
+            let (o, t) = (k(14.0), k(3.0));
+            hud.rect(out, cx - k(7.0), cy - o, k(14.0), t, mark);
+            hud.rect(out, cx - k(7.0), cy + o - t, k(14.0), t, mark);
+            hud.rect(out, cx - o, cy - k(7.0), t, k(14.0), mark);
+            hud.rect(out, cx + o - t, cy - k(7.0), t, k(14.0), mark);
+            for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                hud.rect(out, cx + dx * k(9.5) - t / 2.0, cy + dy * k(9.5) - t / 2.0, t, t, mark);
+            }
+        }
+        _ => {
+            let d = k(32.0);
+            hud.rect(out, cx - d / 2.0 + k(4.0), cy - d / 2.0, d - k(8.0), d, hex(0x1c1d33, 1.0));
+            hud.rect(out, cx - d / 2.0, cy - d / 2.0 + k(4.0), d, d - k(8.0), hex(0x1c1d33, 1.0));
+        }
+    }
+}
+
+impl WyrdWindow {
+    /// The window in the Plus dress: the framed head (the green name, the festival's line, the night's purple line,
+    /// the purse chip and Close), then each part's green head and line over its ware rows (a sign, the name and kind,
+    /// the price, the press box), a picked row's card lines under it. Answers where its presses fall;
+    /// [`WyrdWindow::hit_at`] turns a point into the [`PageHit`] that [`WyrdWindow::press`] takes. Call it after
+    /// [`WyrdWindow::build`], which it reads.
+    pub fn draw(&self, out: &mut Quads, font: &Font, s: &dyn WyrdState, built: &PageView, w: f64, h: f64) -> WyrdHits {
+        let hud = Hud::new(w, h);
+        let k = |v: f64| hud.css(v);
+        let words = &English;
+        let mut hits: WyrdHits = Vec::new();
+        let win = wyrd_rect(w, h);
+        let [x0, y0, ww, wh] = win;
+        plus::window_frame(&hud, out, win);
+        hud.rect(out, x0 + 5.0, y0 + 5.0, ww - 10.0, k(81.0), hex(0x17191d, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(86.0), ww - 10.0, wh - 10.0 - k(81.0), hex(0x0e1014, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(86.0), ww - 10.0, k(2.0), hex(plus::RING, 1.0));
+        hud.rect(out, x0 + 5.0, y0 + k(88.0), ww - 10.0, 1.0, hex(0x363532, 1.0));
+        let left = x0 + k(22.0);
+        hud.text(out, font, &built.title.to_uppercase(), left, y0 + k(21.0), px(19.0), hex(0xd5f9b0, 1.0));
+        let held = s.held();
+        let mut ly = y0 + k(46.0);
+        if let Some(r) = built.rows.first() {
+            hud.text(out, font, &r.label, left, ly, px(12.0), hex(0xb9ab93, 1.0));
+            ly += k(16.0);
+        }
+        if s.night() {
+            hud.text(out, font, &festival_night_text(words), left, ly, px(12.0), hex(0xb56bf0, 1.0));
+        }
+        // the purse chip and Close
+        let close = [x0 + ww - k(21.0 + 85.0), y0 + k(23.0), k(85.0), k(46.0)];
+        bevel(&hud, out, close, plus::BUTTON);
+        hud.rect(out, close[0] + k(2.0), close[1] + k(2.0), close[2] - k(4.0), k(2.0), hex(0x2e3137, 1.0));
+        let ty = line_top(&hud, font, close[1], 46.0, px(14.0));
+        hud.text_c(out, font, "Close", close[0] + close[2] / 2.0, ty, px(14.0), hex(0xb9b2a1, 1.0));
+        hits.push((close, PageHit::Close));
+        let purse = held.cakes.map_or("Soul Cakes: ?".into(), |n| cakes_text(words, n as f64));
+        let pw = (hud.text_w(font, &purse, px(12.0)) + k(26.0)).max(k(115.0));
+        let chip = [close[0] - k(14.0) - pw, y0 + k(33.0), pw, k(26.0)];
+        hud.rect(out, chip[0], chip[1], chip[2], chip[3], hex(0x1a291a, 1.0));
+        hud.frame(out, chip, 1.0, hex(0x2e6628, 1.0));
+        let ty = line_top(&hud, font, chip[1], 26.0, px(12.0));
+        hud.text_c(out, font, &purse, chip[0] + pw / 2.0, ty, px(12.0), hex(0xf6e2b8, 1.0));
+
+        // the body: the brass rule, then each part
+        hud.rect(out, left, y0 + k(108.0), ww - k(44.0), 1.0, hex(0x453d2e, 1.0));
+        let foot = y0 + wh - k(5.0);
+        let rows = wyrd_rows(&held, &s.worn(), &|kd, key| s.name(kd, key));
+        let shut = s.shut();
+        let mut y = y0 + k(122.0);
+        let price_x = x0 + ww - k(315.0);
+        for (part, head, line) in PARTS {
+            if y + k(30.0) > foot {
+                break;
+            }
+            hud.text(out, font, &head.to_uppercase(), left + k(10.0), y, px(11.0), hex(GREEN, 1.0));
+            hud.text(out, font, line, left + k(10.0), y + k(16.0), px(10.0), hex(0xb9ab93, 1.0));
+            y += k(45.0);
+            for r in rows.iter().filter(|r| r.part == part) {
+                if y + k(PRESS[1]) > foot {
+                    break;
+                }
+                let Some(ri) = self.acts.iter().position(|a| a.first() == Some(&Some(Press::Pick(r.id.clone()))))
+                else {
+                    continue;
+                };
+                let (sg, press) = row_boxes(&hud, win, y);
+                if part == "insignia" {
+                    sign(&hud, out, font, sg, &r.kind, &r.name);
+                } else {
+                    hud.rect(out, sg[0], sg[1], sg[2], sg[3], hex(0x14161a, 1.0));
+                    hud.frame(out, sg, k(2.0), hex(0x5a5446, 1.0));
+                }
+                let earned_locked = r.earned.is_some() && !r.owned;
+                let nc = hex(if earned_locked { 0xa69d90 } else { 0xe8dcc6 }, 1.0);
+                let tx = sg[0] + sg[2] + k(15.0);
+                hud.text(out, font, &r.name, tx, y + k(10.0), px(13.0), nc);
+                let kind = match part {
+                    "insignia" => kind_word(&r.kind),
+                    "offering" => line,
+                    _ => head,
+                };
+                hud.text(out, font, kind, tx, y + k(26.0), px(10.0), hex(0xb9ab93, 1.0));
+                let price = if r.worn {
+                    "Worn".to_string()
+                } else if r.owned {
+                    "Owned".to_string()
+                } else {
+                    r.price.map(|p| cakes_text(words, p as f64)).unwrap_or_default()
+                };
+                hud.text(out, font, &price, price_x, y + k(17.0), px(11.0), hex(0xf6e2b8, 1.0));
+                let (label, _) = wyrd_press(words, r, held.cakes, shut.as_deref());
+                let label = if self.pending.as_deref() == Some(&r.id) { "...".to_string() } else { label };
+                hud.rect(out, press[0], press[1], press[2], press[3], hex(0x0d0f14, 1.0));
+                hud.frame(out, press, 1.0, hex(0x2e2d2a, 1.0));
+                let ty = line_top(&hud, font, press[1], PRESS[1], px(13.0));
+                hud.text(out, font, &label, press[0] + k(20.0), ty, px(13.0), hex(0x9c937d, 1.0));
+                hits.push(([left, y, press[0] - left, k(SIGN)], PageHit::Row(ri)));
+                hits.push((press, PageHit::Cell { row: ri, cell: 1, dir: 0 }));
+                y += k(52.0);
+                // a picked row's card lines
+                for l in built.rows.iter().skip(ri + 1).take_while(|l| l.label.starts_with("  ")) {
+                    if y + k(14.0) <= foot {
+                        hud.text(out, font, l.label.trim_start(), tx, y, px(11.0), hex(0xb9ab93, 1.0));
+                    }
+                    y += k(14.0);
+                }
+                hud.rect(out, left, y, ww - k(44.0), 1.0, hex(0x07080b, 1.0));
+                hud.rect(out, left, y + 1.0, ww - k(44.0), 1.0, hex(0x1a1a1c, 1.0));
+                y += k(ROW_PITCH - 52.0);
+            }
+        }
+        if !built.foot.is_empty() && y + k(16.0) <= foot {
+            hud.text(out, font, &built.foot, left, y + k(4.0), px(11.0), hex(0xe59a8e, 1.0));
+        }
+        hits
+    }
+
+    /// The press under window `(x, y)` on the drawn window, the topmost first.
+    pub fn hit_at(hits: &WyrdHits, x: f64, y: f64) -> Option<PageHit> {
+        hits.iter().rev().find(|(r, _)| x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]).map(|h| h.1)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -408,6 +596,55 @@ mod tests {
         assert!(rows[5].owned);
         assert_eq!(rows[7].progress.as_deref(), Some("?/10"));
         assert_eq!(rows[6].progress, None);
+    }
+
+    struct Fest;
+    impl WyrdState for Fest {
+        fn held(&self) -> Held {
+            Held { cakes: Some(12), ..Held::default() }
+        }
+        fn worn(&self) -> Worn {
+            Worn::default()
+        }
+        fn shut(&self) -> Option<String> {
+            None
+        }
+        fn last_day(&self) -> String {
+            "the 2nd of Evening Star".into()
+        }
+        fn night(&self) -> bool {
+            true
+        }
+        fn today(&self) -> Option<Today> {
+            None
+        }
+        fn name(&self, k: &str, key: &str) -> String {
+            name(k, key)
+        }
+        fn card_lines(&self, _: &str) -> Vec<String> {
+            Vec::new()
+        }
+    }
+
+    #[test]
+    fn the_plus_rows_keep_the_js_measures_and_press_through() {
+        let hud = Hud::new(960.0, 600.0);
+        let win = wyrd_rect(960.0, 600.0);
+        assert_eq!(win, [15.0, 20.0, 930.0, 560.0]);
+        let (sg, press) = row_boxes(&hud, win, 187.0);
+        assert_eq!(sg, [48.0, 188.0, 44.0, 44.0]);
+        assert_eq!(press, [765.0, 187.0, 148.0, 46.0]);
+        let mut wy = WyrdWindow::default();
+        let built = wy.build(&Fest, &crate::test_font());
+        let hits = wy.draw(&mut Vec::new(), &crate::test_font(), &Fest, &built, 960.0, 600.0);
+        // the first ware's rows stand 66 apart; its press asks for the ware's cakes it lacks
+        let presses: Vec<[f64; 4]> =
+            hits.iter().filter(|(_, h)| matches!(h, PageHit::Cell { .. })).map(|(r, _)| *r).collect();
+        assert_eq!(presses[1][1] - presses[0][1], 66.0);
+        let hit = WyrdWindow::hit_at(&hits, presses[0][0] + 1.0, presses[0][1] + 1.0).unwrap();
+        assert_eq!(wy.press(&Fest, hit), None);
+        assert!(wy.note.as_ref().is_some_and(|n| !n.1), "a press that cannot says why");
+        assert_eq!(WyrdWindow::hit_at(&hits, 880.0, 60.0), Some(PageHit::Close));
     }
 
     #[test]

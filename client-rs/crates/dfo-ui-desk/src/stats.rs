@@ -6,8 +6,13 @@
 //! armourCard.js `dollArmour`, temperatureCard.js's rows), handed in as a [`StatsView`]; this file words and lays it
 //! out on the page kit. The 3D turn is kept as its timing ([`flip_edge_ms`]): the face swaps when the card is edge-on.
 
+use crate::plus::{self, bevel, line_top, px, DIM, HI, INK, SOFT};
 use dfo_actors::combat::stats::signed;
 use dfo_ui::page::{Cell, Page, PageHit, PageView, Row, Tone};
+use dfo_ui::text::{wrap_text, Font};
+use dfo_ui::Quads;
+use dfo_ui_world::canvas::hex;
+use dfo_ui_world::gate::Hud;
 
 pub const FLIP_MS: f64 = 900.0;
 pub const FLIP_MID: f64 = 0.45;
@@ -180,6 +185,17 @@ pub struct StatsCard {
     pub page: Page,
     /// When the turn started (ms), while it runs.
     turned_at: Option<f64>,
+    /// The back's scroll (CSS px).
+    pub scroll: f64,
+}
+
+/// Where the drawn back's presses fall (window pixels).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct StatsHits {
+    pub chips: Vec<[f64; 4]>,
+    pub tiles: Vec<[f64; 4]>,
+    pub wells: Vec<[f64; 4]>,
+    pub button: [f64; 4],
 }
 
 /// The foe chips' row index on the built page.
@@ -383,6 +399,332 @@ impl StatsCard {
     }
 }
 
+/// The Plus card's measures (statsCard.js STATS_CARD_CSS), in CSS px.
+const PAD: [f64; 2] = [12.0, 14.0];
+const CHIP_H: f64 = 12.0 * 1.2 + 6.0 + 4.0;
+const ROW_H: f64 = 13.0 * 1.4 + 4.0;
+
+fn in_r(r: [f64; 4], x: f64, y: f64) -> bool {
+    x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]
+}
+
+fn tone_color(t: Tone) -> u32 {
+    match t {
+        Tone::Good => 0x7fbf8a,
+        Tone::Bad => 0xe0786c,
+        Tone::Dim => DIM,
+        _ => INK,
+    }
+}
+
+impl StatsCard {
+    /// The back in the Plus dress, laid in the card's border box `card` (window pixels): the head, the foe chips, the
+    /// five tiles, the swing table, then a well per section of [`StatsCard::build`]; the Paperdoll button stands at
+    /// the foot. Content past the card's foot is cut (the JS scrolls it).
+    pub fn draw(&mut self, out: &mut Quads, font: &Font, s: &StatsView, card: [f64; 4], w: f64, h: f64) -> StatsHits {
+        let hud = Hud::new(w, h);
+        let k = |v: f64| hud.css(v);
+        let mut hits = StatsHits::default();
+        bevel(&hud, out, card, plus::PANEL);
+        hud.frame(
+            out,
+            [card[0] + k(2.0), card[1] + k(2.0), card[2] - k(4.0), card[3] - k(4.0)],
+            1.0,
+            hex(0x07080b, 1.0),
+        );
+        let built = self.build(s);
+        let (x0, cw) = (card[0] + k(2.0 + PAD[1]), card[2] - k(4.0 + PAD[1] * 2.0));
+        let (top, foot) = (card[1] + k(2.0), card[1] + card[3] - k(2.0));
+        let mut y = card[1] + k(2.0 + PAD[0] - self.scroll);
+        let shows = |y: f64, hgt: f64| y >= top && y + hgt <= foot;
+        let mid = x0 + cw / 2.0;
+        let text_c = |out: &mut Quads, t: &str, y: f64, line: f64, size: f64, c: u32| {
+            if shows(y, k(line)) {
+                hud.text_c(out, font, t, mid, line_top(&hud, font, y, line, px(size)), px(size), hex(c, 1.0));
+            }
+        };
+        text_c(out, &built.title.to_uppercase(), y, 23.0, 20.0, HI);
+        y += k(23.0);
+        if !s.ok || s.foes.is_empty() || s.head.is_empty() {
+            let msg = built.rows.first().map(|r| r.label.clone()).unwrap_or_default();
+            text_c(out, &msg, y + k(6.0), 15.4, 11.0, DIM);
+            return hits;
+        }
+        let note = &built.rows[0].label;
+        text_c(out, note, y + k(4.0), 16.8, 12.0, SOFT);
+        y += k(4.0 + 16.8 + 8.0 + 4.0);
+
+        // the foe chips: a centred, wrapping row after the "Against" word
+        let against = format!("Against a level-{}:", s.level);
+        let mut items: Vec<(f64, Option<usize>)> = vec![(hud.text_w(font, &against, px(11.0)) + k(2.0), None)];
+        items.extend(s.foes.iter().enumerate().map(|(i, f)| (hud.text_w(font, f, px(12.0)) + k(24.0), Some(i))));
+        let mut lines: Vec<Vec<(f64, Option<usize>)>> = vec![Vec::new()];
+        let mut run = 0.0;
+        for it in items {
+            let last = lines.last_mut().expect("a line");
+            if !last.is_empty() && run + k(6.0) + it.0 > cw {
+                lines.push(vec![it]);
+                run = it.0;
+            } else {
+                run += if last.is_empty() { it.0 } else { k(6.0) + it.0 };
+                last.push(it);
+            }
+        }
+        for line in &lines {
+            let lw: f64 = line.iter().map(|i| i.0).sum::<f64>() + k(6.0) * (line.len() as f64 - 1.0);
+            let mut x = mid - lw / 2.0;
+            for &(iw, foe) in line {
+                match foe {
+                    None => {
+                        if shows(y, k(CHIP_H)) {
+                            let ty = line_top(&hud, font, y, CHIP_H, px(11.0));
+                            hud.text(out, font, &against, x, ty, px(11.0), hex(DIM, 1.0));
+                        }
+                    }
+                    Some(i) => {
+                        let r = [x, y, iw - k(4.0), k(CHIP_H)];
+                        if shows(y, k(CHIP_H)) {
+                            let on = i == self.foe;
+                            bevel(&hud, out, r, if on { plus::CHIP_ON } else { plus::CHIP });
+                            let ty = line_top(&hud, font, y, CHIP_H, px(12.0));
+                            let c = hex(if on { HI } else { SOFT }, 1.0);
+                            hud.text_c(out, font, &s.foes[i], x + r[2] / 2.0, ty, px(12.0), c);
+                            hits.chips.push(r);
+                        }
+                    }
+                }
+                x += iw + k(6.0);
+            }
+            y += k(CHIP_H + 6.0);
+        }
+        y += k(10.0 - 6.0);
+
+        // the five tiles
+        let foe = &s.foes[self.foe];
+        let head = &s.head[self.foe];
+        let d = &head.dmg;
+        let range = if d.min == d.max { d.min.to_string() } else { format!("{}-{}", d.min, d.max) };
+        let tiles: [(&str, String, String); 5] = [
+            (
+                "Damage",
+                range,
+                if s.crit_damage {
+                    format!("avg {} - crit {}-{}", one(d.avg), d.crit_min, d.crit_max)
+                } else {
+                    format!("average {}", one(d.avg))
+                },
+            ),
+            ("Hit chance", pct(head.hit), format!("vs {}", foe.to_lowercase())),
+            (
+                "Critical",
+                pct(s.crit_chance),
+                if s.crit_damage {
+                    format!("+{} hit - x{:.2} dmg", s.crit_hit_bonus, s.crit_damage_mult)
+                } else {
+                    format!("+{} to hit", s.crit_hit_bonus)
+                },
+            ),
+            (
+                "Backstab",
+                pct(s.backstab_chance),
+                if s.backstab_chance > 0.0 {
+                    format!("x{} from behind", s.backstab_mult)
+                } else {
+                    "needs skill 2+".into()
+                },
+            ),
+            ("Per swing", one(head.per_swing), "expected damage".into()),
+        ];
+        let tw = (cw - k(32.0)) / 5.0;
+        let wrap = |t: &str, size: f64, max: f64| wrap_text(&font.fnt, t, max / (hud.u * px(size)));
+        let laid: Vec<(Vec<String>, Vec<String>)> = tiles
+            .iter()
+            // the key's 0.12em letter spacing is not drawn, so it wraps as if it were
+            .map(|(key, _, sub)| (wrap(&key.to_uppercase(), 10.0, (tw - k(16.0)) / 1.3), wrap(sub, 11.0, tw - k(16.0))))
+            .collect();
+        let th = laid
+            .iter()
+            .map(|(kl, sl)| k(7.0 + 8.0 + 4.0 + 6.0 + 24.2) + k(14.0) * kl.len() as f64 + k(15.4) * sl.len() as f64)
+            .fold(0.0, f64::max);
+        for (i, ((_, big, _), (kl, sl))) in tiles.iter().zip(&laid).enumerate() {
+            let r = [x0 + (tw + k(8.0)) * i as f64, y, tw, th];
+            if !shows(y, th) {
+                continue;
+            }
+            bevel(&hud, out, r, plus::TILE);
+            hits.tiles.push(r);
+            let cx = r[0] + tw / 2.0;
+            let mut ty = y + k(2.0 + 7.0);
+            for l in kl {
+                hud.text_c(out, font, l, cx, line_top(&hud, font, ty, 14.0, px(10.0)), px(10.0), hex(SOFT, 1.0));
+                ty += k(14.0);
+            }
+            ty += k(3.0);
+            hud.text_c(out, font, big, cx, line_top(&hud, font, ty, 24.2, px(22.0)), px(22.0), hex(HI, 1.0));
+            ty += k(24.2 + 3.0);
+            for l in sl {
+                hud.text_c(out, font, l, cx, line_top(&hud, font, ty, 15.4, px(11.0)), px(11.0), hex(DIM, 1.0));
+                ty += k(15.4);
+            }
+        }
+        y += th + k(10.0);
+
+        // the swing table, then a well per section of the built page
+        let swing_title = if s.is_bow { "The shot" } else { "Swing directions" };
+        let mut sections: Vec<(String, Vec<Row>)> = Vec::new();
+        let mut in_swings = false;
+        for r in &built.rows {
+            if r.tone == Tone::Title {
+                in_swings = r.label == swing_title;
+                if !in_swings {
+                    sections.push((r.label.clone(), Vec::new()));
+                }
+            } else if !in_swings {
+                if let Some(sec) = sections.last_mut() {
+                    sec.1.push(r.clone());
+                }
+            }
+        }
+        let cols = [1.3, 1.0, 0.7, 0.9];
+        let inner = cw - k(4.0 + 20.0);
+        let col_w = (inner - k(8.0) - k(18.0)) / 3.9;
+        let col_x = |c: usize| k(4.0) + cols[..c].iter().sum::<f64>() * col_w + k(6.0) * c as f64;
+        let table: Vec<(Vec<String>, bool, bool)> =
+            std::iter::once((vec![String::new(), "DAMAGE".into(), "HIT".into(), "PER SWING".into()], true, false))
+                .chain(s.swings.iter().filter_map(|w| {
+                    let m = w.by_foe.get(self.foe)?;
+                    Some((
+                        vec![w.label.clone(), format!("{}-{}", m.min, m.max), pct(m.hit), one(m.per_swing)],
+                        false,
+                        w.key == s.headline_key,
+                    ))
+                }))
+                .collect();
+        let well_h = |rows: f64| k(2.0 + 7.0 + 13.2 + 4.0 + 2.0 + 6.0 + 8.0 + 2.0) + rows;
+        let table_h = k(14.0 + 4.0 + 1.0) + (k(ROW_H) + k(1.0)) * (table.len() as f64 - 1.0);
+        let mut wells: Vec<(String, f64)> = vec![(swing_title.to_uppercase(), table_h)];
+        wells.extend(sections.iter().map(|(t, rows)| (t.to_uppercase(), k(ROW_H + 1.0) * rows.len() as f64)));
+        for (wi, (title, body)) in wells.iter().enumerate() {
+            let wh = well_h(*body);
+            let r = [x0, y, cw, wh];
+            if y >= foot {
+                break;
+            }
+            if y >= top {
+                // a well cut at the card's foot shows its top
+                let cut = [r[0], r[1], r[2], r[3].min(foot - r[1])];
+                bevel(&hud, out, cut, plus::WELL);
+                hits.wells.push(r);
+            }
+            let ix = x0 + k(2.0 + 10.0);
+            let mut ry = y + k(2.0 + 7.0);
+            if shows(ry, k(13.2)) {
+                hud.text(out, font, title, ix, line_top(&hud, font, ry, 13.2, px(12.0)), px(12.0), hex(HI, 1.0));
+            }
+            ry += k(13.2 + 4.0);
+            if shows(ry, k(3.0)) {
+                hud.rect(out, ix, ry, inner, k(2.0), hex(plus::RING, 1.0));
+                hud.rect(out, ix, ry + k(2.0), inner, 1.0, hex(0x32302c, 1.0));
+            }
+            ry += k(2.0 + 6.0);
+            let rule = |out: &mut Quads, ry: f64| {
+                hud.rect(out, ix, ry, inner, 1.0, hex(0x07090b, 1.0));
+                hud.rect(out, ix, ry + 1.0, inner, 1.0, hex(0x1e1f1e, 1.0));
+            };
+            if wi == 0 {
+                for (cells, th_row, on) in &table {
+                    let (lh, size) = if *th_row { (14.0, 10.0) } else { (13.0 * 1.4, 13.0) };
+                    let rh = k(lh + 4.0);
+                    if shows(ry, rh) {
+                        if *on {
+                            hud.rect(out, ix, ry, inner, rh, hex(0x181512, 1.0));
+                            hud.rect(out, ix, ry, k(2.0), rh, hex(0xc08a3e, 1.0));
+                        }
+                        let c = hex(
+                            if *th_row {
+                                DIM
+                            } else if *on {
+                                HI
+                            } else {
+                                INK
+                            },
+                            1.0,
+                        );
+                        let ty = line_top(&hud, font, ry + k(2.0), lh, px(size));
+                        for (ci, t) in cells.iter().enumerate() {
+                            let cx = ix + col_x(ci);
+                            if ci == 0 {
+                                hud.text(out, font, t, cx, ty, px(size), c);
+                            } else {
+                                let right = cx + cols[ci] * col_w;
+                                hud.text(out, font, t, right - hud.text_w(font, t, px(size)), ty, px(size), c);
+                            }
+                        }
+                        if *th_row {
+                            rule(out, ry + rh);
+                        }
+                    }
+                    ry += rh + k(1.0);
+                }
+            } else {
+                for row in &sections[wi - 1].1 {
+                    let rh = k(ROW_H + 1.0);
+                    if shows(ry, rh) {
+                        let ty = line_top(&hud, font, ry + k(2.0), 18.2, px(13.0));
+                        let kc = if row.tone == Tone::Dim { DIM } else { SOFT };
+                        hud.text(out, font, &row.label, ix, ty, px(13.0), hex(kc, 1.0));
+                        if let Some(Cell::Text(v)) = row.cells.first() {
+                            let vw = hud.text_w(font, v, px(13.0));
+                            hud.text(out, font, v, ix + inner - vw, ty, px(13.0), hex(tone_color(row.tone), 1.0));
+                        }
+                        rule(out, ry + rh - k(1.0) - 1.0);
+                    }
+                    ry += rh;
+                }
+            }
+            y += wh + k(10.0);
+        }
+
+        // the button, over the content at the card's foot
+        let label = self.button_label().to_uppercase();
+        let bw = (hud.text_w(font, &label, px(12.0)) + k(32.0)).max(k(92.0));
+        let b = [card[0] + (card[2] - bw) / 2.0, card[1] + card[3] - k(6.0 + 28.0), bw, k(28.0)];
+        bevel(&hud, out, b, plus::BUTTON);
+        hud.rect(out, b[0] + k(2.0), b[1] + k(2.0), b[2] - k(4.0), k(2.0), hex(0x2e3137, 1.0));
+        hud.text_c(
+            out,
+            font,
+            &label,
+            b[0] + bw / 2.0,
+            line_top(&hud, font, b[1], 28.0, px(12.0)),
+            px(12.0),
+            hex(INK, 1.0),
+        );
+        hits.button = b;
+        hits
+    }
+
+    /// A press on the drawn back: a foe chip scores against that foe, the button turns the card.
+    pub fn click(&mut self, hits: &StatsHits, x: f64, y: f64, now: f64) -> bool {
+        if in_r(hits.button, x, y) {
+            self.press_button(now);
+            return true;
+        }
+        match hits.chips.iter().position(|r| in_r(*r, x, y)) {
+            Some(i) => {
+                self.foe = i;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// The wheel scrolls the back (CSS px), never above its top.
+    pub fn wheel(&mut self, dy: f64) {
+        self.scroll = (self.scroll + dy).max(0.0);
+    }
+}
+
 /// The first leg's cubic-bezier easing, `FLIP_EASE` solved for x then read as y.
 fn ease(x: f64) -> f64 {
     let [x1, y1, x2, y2] = FLIP_EASE;
@@ -440,6 +782,31 @@ mod tests {
         assert!(v.rows.iter().any(|r| r.label == "Hit chance (vs rat)" && r.cells == vec![Cell::Text("73%".into())]));
         c.press(&s, PageHit::Cell { row: FOE_ROW, cell: 0, dir: 1 }, 0.0);
         assert_eq!(c.foe, 1);
+    }
+
+    #[test]
+    fn the_plus_back_keeps_the_js_measures() {
+        let s = StatsView {
+            ok: true,
+            skill_name: "Hand-to-Hand".into(),
+            level: 1,
+            foes: vec!["Soft".into(), "Tough".into()],
+            head: vec![Headline::default(); 2],
+            ..StatsView::default()
+        };
+        let mut c = StatsCard { flipped: true, ..StatsCard::default() };
+        let hits = c.draw(&mut Vec::new(), &crate::test_font(), &s, [270.0, 20.0, 420.0, 560.0], 960.0, 600.0);
+        // five tiles over the 388 px content row, 8 apart; the button 6 px over the card's foot
+        assert_eq!(hits.tiles.len(), 5);
+        assert_eq!(hits.tiles[0][0], 286.0);
+        assert!((hits.tiles[0][2] - 71.2).abs() < 1e-9);
+        assert_eq!(hits.button[1] + hits.button[3], 574.0);
+        assert_eq!(hits.wells[0][0], 286.0);
+        let r = hits.chips[1];
+        assert!(c.click(&hits, r[0] + 1.0, r[1] + 1.0, 0.0));
+        assert_eq!(c.foe, 1);
+        assert!(c.click(&hits, hits.button[0] + 1.0, hits.button[1] + 1.0, 0.0));
+        assert!(!c.flipped);
     }
 
     #[test]

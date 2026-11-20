@@ -17,9 +17,11 @@ use dfo_ui_world::firmament::{seeded, sky as plus, NodeKind, StatLine};
 use dfo_ui_world::gate::Hud;
 use dfo_ui_world::kit::{draw_art, in_rect, upload_image};
 
+use crate::plus as role;
+
 pub const Z_CEIL: f64 = 2.5;
 /// PLUS_SKY.figure and .halo.
-const FIGURE: Rgba = [194.0 / 255.0, 183.0 / 255.0, 154.0 / 255.0, 0.11];
+const FIGURE: Rgba = [0x26 as f64 / 255.0, 0x30 as f64 / 255.0, 0x45 as f64 / 255.0, 1.0];
 const HALO: Rgba = [6.0 / 255.0, 8.0 / 255.0, 12.0 / 255.0, 0.92];
 
 /// A star's colours: its line dim and lit, its way's fill, its rim dim and lit, its fill lit.
@@ -83,6 +85,15 @@ pub struct SkyWords {
     pub no_points: Option<String>,
 }
 
+/// The side panel's lore (the descriptor's `side`): its head, each aspect's name and what its stars give, and a
+/// closing note.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SkyLore {
+    pub head: Option<String>,
+    pub parts: Vec<(String, String)>,
+    pub note: Option<String>,
+}
+
 /// A sky, as the window draws it (the JS's `SkyDesc`).
 pub trait SkyState {
     fn label(&self) -> String;
@@ -117,6 +128,10 @@ pub trait SkyState {
     fn accept_n(&self, n: usize) -> String;
     fn back_many(&self, n: usize) -> String;
     fn take(&self, n: usize) -> String;
+    /// The side panel's lore; a sky with none shows the summary alone.
+    fn lore(&self) -> SkyLore {
+        SkyLore::default()
+    }
 }
 
 /// What the window asks of the host.
@@ -144,6 +159,28 @@ struct Dust {
     y: f64,
     r: f64,
     a: f64,
+}
+
+/// The bar's framed box across the top (window pixels).
+pub fn bar_rect(w: f64) -> [f64; 4] {
+    [13.0, 6.0, w - 25.0, 53.0]
+}
+
+/// The side panel's framed box, standing in the right 320 px under the bar.
+pub fn side_rect(w: f64, h: f64) -> [f64; 4] {
+    [w - SIDE_W + 4.0, 94.0, SIDE_W - 11.0, h - 143.0]
+}
+
+/// The sky's dark edge: bands darkening toward the window's rim.
+fn vignette(out: &mut Quads, hud: &Hud, w: f64, h: f64) {
+    for i in 0..12 {
+        let d = i as f64 * 8.0;
+        let a = 0.05;
+        hud.rect(out, d, d, w - 2.0 * d, 8.0, [0.0, 0.0, 0.0, a]);
+        hud.rect(out, d, h - d - 8.0, w - 2.0 * d, 8.0, [0.0, 0.0, 0.0, a]);
+        hud.rect(out, d, d + 8.0, 8.0, h - 2.0 * d - 16.0, [0.0, 0.0, 0.0, a]);
+        hud.rect(out, w - d - 8.0, d + 8.0, 8.0, h - 2.0 * d - 16.0, [0.0, 0.0, 0.0, a]);
+    }
 }
 
 /// The window: its pending sky, view and hover. `w`, `h` are its size in pixels.
@@ -477,8 +514,7 @@ impl SkyWindow {
     /// Paints the sky (ground, dust, lines, stars) at the window's size.
     pub fn paint_sky(&self, s: &dyn SkyState) -> UiImage {
         let mut c = Canvas::new(self.w as u32, self.h as u32);
-        c.clear(plus::ground1());
-        c.fill_circle((self.w / 2.0, self.h / 2.0), self.w.max(self.h) * 0.45, [0.067, 0.094, 0.153, 0.6]);
+        c.clear(hex(0x0c121d, 1.0));
         let (px, py, z) = (self.x * 0.35, self.y * 0.35, 0.35 + self.z * 0.25);
         for d in &self.dust {
             let (x, y) = (self.w / 2.0 + px + d.x * z, self.h / 2.0 + py + d.y * z);
@@ -529,10 +565,11 @@ impl SkyWindow {
             let is_back = back(&st.id) && st.id != start;
             let rim = if is_held { t.lit_rim } else { t.rim };
             let shape: Vec<Pt> = if st.kind == NodeKind::Keystone {
-                (0..16)
+                // a cog: eight square teeth
+                (0..32)
                     .map(|i| {
-                        let a = i as f64 / 16.0 * std::f64::consts::TAU;
-                        let rr = if i % 2 == 1 { r * 0.78 } else { r * 1.12 };
+                        let a = (i as f64 + 0.5) / 32.0 * std::f64::consts::TAU;
+                        let rr = if (i / 2) % 2 == 1 { r * 0.8 } else { r * 1.18 };
                         (sx + rr * a.cos(), sy + rr * a.sin())
                     })
                     .collect()
@@ -580,7 +617,7 @@ impl SkyWindow {
         let mut placed: Vec<[f64; 4]> = Vec::new();
         let mut out = Vec::new();
         for st in want {
-            let scale = if st.kind == NodeKind::Keystone { 1.0 } else { 0.85 };
+            let scale = if st.kind == NodeKind::Keystone { role::px(9.0) } else { role::px(8.0) };
             let text = s.name(&st.id);
             let (w, h) = (hud.text_w(font, &text, scale), hud.line_h(font, scale));
             let gap = st.kind.radius() * self.z + 6.0;
@@ -638,35 +675,30 @@ impl SkyWindow {
         let hud = Hud::new(self.w, self.h);
         let sky_art: Art = upload_image(&self.paint_sky(s), upload);
         draw_art(out, sky_art, Metrics { s: 1.0, ox: 0.0, oy: 0.0 }, [0.0, 0.0, self.w, self.h]);
+        vignette(out, &hud, self.w, self.h);
         for (text, x, y) in s.figures() {
             let (sx, sy) = self.to_screen(x, y);
-            hud.text_c(out, font, &text, sx, sy, 2.0 * self.z.max(0.6), FIGURE);
+            hud.text_c(out, font, &text, sx, sy, role::px(11.0), FIGURE);
         }
         for (id, text, cx, y, scale) in self.labels(s, font, hud) {
             let w = hud.text_w(font, &text, scale);
-            hud.rect(
-                out,
-                cx - w / 2.0 - 2.0,
-                y - 1.0,
-                w + 4.0,
-                hud.line_h(font, scale) + 2.0,
-                [HALO[0], HALO[1], HALO[2], 0.6],
-            );
+            hud.rect(out, cx - w / 2.0 - 3.0, y - 2.0, w + 6.0, hud.line_h(font, scale) + 4.0, HALO);
             let col = if self.pending.contains(&id) {
                 plus::text_lit()
-            } else if scale < 1.0 {
+            } else if scale < role::px(9.0) {
                 plus::text_dim()
             } else {
-                plus::text()
+                hex(0xe9e4d9, 1.0)
             };
             hud.text_c(out, font, &text, cx, y, scale, col);
         }
         let words = s.words();
         let (a, r) = self.changes();
         let n = a + r;
-        hud.rect(out, 0.0, 0.0, self.w, BAR_H, [0.07, 0.07, 0.08, 0.92]);
-        hud.rect(out, 0.0, BAR_H - 1.0, self.w, 1.0, hex(0xc08a3e, 0.7));
         self.bar.clear();
+        let bar = bar_rect(self.w);
+        role::window_frame(&hud, out, bar);
+        hud.rect(out, bar[0] + 5.0, bar[1] + 5.0, bar[2] - 10.0, bar[3] - 10.0, hex(0x0e1015, 1.0));
         let accept = if n > 0 { s.accept_n(n) } else { words.accept.clone() };
         let mut buttons = vec![
             (words.home.clone(), Bar::Home, true),
@@ -677,40 +709,90 @@ impl SkyWindow {
         if !self.embed {
             buttons.push((words.close.clone(), Bar::Close, true));
         }
-        let mut bx = self.w - 8.0;
+        let (by, bh) = (bar[1] + 11.0, 31.0);
+        let mut bx = bar[0] + bar[2] - 18.0;
         for (label, act, enabled) in buttons.into_iter().rev() {
-            let bw = hud.text_w(font, &label, 0.9) + 14.0;
+            let label = label.to_uppercase();
+            let bw = hud.text_w(font, &label, role::px(12.0)) + 36.0;
             bx -= bw;
-            let rr = [bx, 8.0, bw, BAR_H - 16.0];
-            let ground = if act == Bar::Accept && enabled { hex(0x5a3a14, 1.0) } else { plus::node() };
-            hud.rect(out, rr[0], rr[1], rr[2], rr[3], ground);
-            hud.frame(out, rr, 1.0, plus::rim());
-            let col = if enabled { plus::text() } else { plus::text_dim() };
-            hud.text_c(out, font, &label, bx + bw / 2.0, rr[1] + (rr[3] - hud.line_h(font, 0.9)) / 2.0, 0.9, col);
+            let rr = [bx, by, bw, bh];
+            match act {
+                // the sky's home: the naval kit's white-edged press, lit
+                Bar::Home => {
+                    hud.frame(out, rr, 1.0, hex(0xffffff, 1.0));
+                    hud.frame(out, [rr[0] + 1.0, rr[1] + 1.0, rr[2] - 2.0, rr[3] - 2.0], 2.0, hex(0x101010, 1.0));
+                    hud.rect(out, rr[0] + 3.0, rr[1] + 3.0, rr[2] - 6.0, rr[3] - 6.0, hex(0x262a33, 1.0));
+                }
+                Bar::Close => {
+                    hud.frame(out, [rr[0] - 1.0, rr[1] - 1.0, rr[2] + 2.0, rr[3] + 2.0], 1.0, hex(role::RING, 1.0));
+                    hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x241514, 1.0));
+                }
+                _ if enabled => role::bevel(&hud, out, rr, role::BUTTON),
+                _ => {
+                    hud.rect(out, rr[0], rr[1], rr[2], rr[3], hex(0x0d0f14, 1.0));
+                    hud.frame(out, rr, 1.0, hex(0x090b0f, 1.0));
+                }
+            }
+            let col = match act {
+                Bar::Close => hex(0xf4dfd8, 1.0),
+                _ if enabled => hex(0xe9e4d9, 1.0),
+                _ => hex(0x6f6e6c, 1.0),
+            };
+            let ty = role::line_top(&hud, font, rr[1], bh, role::px(12.0));
+            hud.text_c(out, font, &label, bx + bw / 2.0, ty, role::px(12.0), col);
             if enabled {
                 self.bar.push((rr, act));
             }
-            bx -= 6.0;
+            bx -= 9.0;
         }
-        let ty = (BAR_H - hud.line_h(font, 1.0)) / 2.0;
-        let mut x = 12.0;
-        x += hud.text(out, font, &hud.fit(font, &s.label(), 1.2, (bx - x).max(0.0)), x, ty, 1.2, plus::text_lit())
-            + 16.0;
+        let ty = role::line_top(&hud, font, bar[1], bar[3], role::px(17.0));
+        let mut x = bar[0] + 20.0;
+        let title = hud.fit(font, &s.label(), role::px(17.0), (bx - x).max(0.0));
+        x += hud.text(out, font, &title, x, ty, role::px(17.0), plus::text_lit()) + 16.0;
         for chip in s.chips(&self.pending) {
-            let t = hud.fit(font, &chip, 1.0, (bx - x).max(0.0));
-            x += hud.text(out, font, &t, x, ty, 1.0, plus::text()) + 12.0;
+            let t = hud.fit(font, &chip, role::px(12.0), (bx - x - 24.0).max(0.0));
+            let cw = hud.text_w(font, &t, role::px(12.0)) + 24.0;
+            if x + cw > bx {
+                break;
+            }
+            let r = [x, by, cw, bh];
+            hud.frame(out, [r[0] - 1.0, r[1] - 1.0, r[2] + 2.0, r[3] + 2.0], 1.0, hex(role::RING, 1.0));
+            hud.rect(out, r[0], r[1], r[2], r[3], hex(0x0c0f12, 1.0));
+            let cy = role::line_top(&hud, font, by, bh, role::px(12.0));
+            hud.text(out, font, &t, x + 12.0, cy, role::px(12.0), hex(0xe9e4d9, 1.0));
+            x += cw + 10.0;
         }
         if self.side_open {
-            let sx = self.w - SIDE_W;
-            hud.rect(out, sx, BAR_H, SIDE_W, self.h - BAR_H, [0.05, 0.05, 0.06, 0.88]);
-            hud.rect(out, sx, BAR_H, 1.0, self.h - BAR_H, hex(0xc08a3e, 0.5));
-            let mut y = BAR_H + 12.0;
-            for l in s.summary(&self.pending) {
-                let col = if l.neg { plus::refuse() } else { plus::text() };
-                for t in wrap_text(&font.fnt, &l.text, (SIDE_W - 24.0) / hud.u / 0.85) {
-                    hud.text(out, font, &t, sx + 12.0, y, 0.85, col);
-                    y += hud.line_h(font, 0.85) + 2.0;
+            let side = side_rect(self.w, self.h);
+            role::window_frame(&hud, out, side);
+            hud.rect(out, side[0] + 5.0, side[1] + 5.0, side[2] - 10.0, side[3] - 10.0, hex(0x0e1015, 1.0));
+            let (sx, sw) = (side[0] + 18.0, side[2] - 36.0);
+            let bottom = side[1] + side[3] - 8.0;
+            let mut y = side[1] + 18.0;
+            let put = |out: &mut Quads, y: &mut f64, t: &str, size: f64, c: Rgba, pitch: f64| {
+                for l in wrap_text(&font.fnt, t, sw / hud.u / role::px(size)) {
+                    if *y + pitch <= bottom {
+                        hud.text(out, font, &l, sx, *y, role::px(size), c);
+                    }
+                    *y += pitch;
                 }
+            };
+            let lore = s.lore();
+            if let Some(head) = &lore.head {
+                put(out, &mut y, head, 16.0, hex(0xf3cf86, 1.0), 26.0);
+            }
+            for l in s.summary(&self.pending) {
+                let col = if l.neg { plus::refuse() } else { hex(0xe9e4d9, 1.0) };
+                put(out, &mut y, &l.text, 12.0, col, 18.0);
+            }
+            for (name, line) in &lore.parts {
+                y += 8.0;
+                put(out, &mut y, name, 15.0, hex(0xf3cf86, 1.0), 23.0);
+                put(out, &mut y, line, 13.0, hex(0xc2b79a, 1.0), 18.0);
+            }
+            if let Some(note) = &lore.note {
+                y += 6.0;
+                put(out, &mut y, note, 11.0, hex(0xb9b2a1, 1.0), 16.5);
             }
         }
         if let Some(id) = self.hover.clone() {
@@ -727,8 +809,16 @@ impl SkyWindow {
             let col = if *refused { plus::refuse() } else { plus::text_lit() };
             hud.text_c(out, font, &t, cx, BAR_H + 15.0, 0.9, col);
         }
-        let hint = hud.fit(font, &words.hint, 0.8, self.room() - 24.0);
-        hud.text_c(out, font, &hint, self.room() / 2.0, self.h - hud.line_h(font, 0.8) - 10.0, 0.8, plus::text_dim());
+        // the whole hint on one line: the classic face is wider, so it shrinks to the JS's line when it must
+        let hs = role::px(11.0).min((self.w - 160.0) / hud.text_w(font, &words.hint, 1.0).max(1.0));
+        let hint = words.hint.clone();
+        let hw = (hud.text_w(font, &hint, hs) + 32.0).min(self.w - 32.0);
+        let hr = [(self.w - hw) / 2.0, self.h - 36.0, hw, 26.0];
+        hud.frame(out, [hr[0] - 1.0, hr[1] - 1.0, hr[2] + 2.0, hr[3] + 2.0], 1.0, hex(role::RING, 1.0));
+        hud.rect(out, hr[0], hr[1], hr[2], hr[3], hex(0x0e1116, 1.0));
+        hud.rect(out, hr[0], hr[1] + 1.0, hr[2], 1.0, hex(0x181a1f, 1.0));
+        let ty = role::line_top(&hud, font, hr[1], 26.0, hs);
+        hud.text_c(out, font, &hint, self.w / 2.0, ty, hs, hex(0xc2b79a, 1.0));
     }
 
     /// `showTip`: the star's name, kind and lines, and what a press would do (or why not).
@@ -878,6 +968,12 @@ mod tests {
         fn take(&self, n: usize) -> String {
             format!("Take {n}")
         }
+    }
+
+    #[test]
+    fn the_bar_and_the_side_keep_the_js_boxes() {
+        assert_eq!(bar_rect(960.0), [13.0, 6.0, 935.0, 53.0]);
+        assert_eq!(side_rect(960.0, 600.0), [644.0, 94.0, 309.0, 457.0]);
     }
 
     #[test]

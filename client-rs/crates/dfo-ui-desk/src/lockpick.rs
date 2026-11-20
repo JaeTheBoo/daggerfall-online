@@ -472,6 +472,10 @@ impl LockpickWindow {
         hud.rect(out, ix, y0 + 4.0, iw, k(66.0), hex(0x1d1f22, 1.0));
         hud.rect(out, ix, y0 + 4.0 + k(66.0), iw, win_h - 8.0 - k(66.0), hex(0x0e1014, 1.0));
         hud.rect(out, ix, y0 + k(70.0), iw, 1.0, hex(0x363532, 1.0));
+        // a pale outline outside the frame, a dark lip inside it, and a brass stud at each corner
+        hud.frame(out, [x0 - 1.0, y0 - 1.0, win_w + 2.0, win_h + 2.0], 1.0, hex(0xc2b79a, 1.0));
+        hud.frame(out, [x0 + 4.0, y0 + 4.0, win_w - 8.0, win_h - 8.0], 1.0, hex(0x16140f, 1.0));
+        crate::plus::studs(&hud, out, [x0 - 1.0, y0 - 1.0, win_w + 2.0, win_h + 2.0]);
         hud.text(out, font, &self.title(), x0 + k(21.0), y0 + k(24.0), 1.05, hex(0xefe0b8, 1.0));
         hud.text(out, font, &self.difficulty, x0 + k(21.0), y0 + k(47.0), 0.8, hex(0xd9d0bc, 1.0));
 

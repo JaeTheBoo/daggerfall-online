@@ -7,6 +7,7 @@ pub mod bank;
 pub mod iconpicker;
 pub mod itemmaker;
 pub mod lockpick;
+pub mod plus;
 pub mod profile;
 pub mod pvpmenu;
 pub mod shipyard;

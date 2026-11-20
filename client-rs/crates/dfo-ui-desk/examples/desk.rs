@@ -11,7 +11,6 @@ use dfo_ui::image::img_rgba;
 use dfo_ui::image::{load_img_art, UiImage};
 use dfo_ui::inventory::ItemCell;
 use dfo_ui::native::{draw_rect, Metrics};
-use dfo_ui::page::Page;
 use dfo_ui::spellbook::spell_icon_rect;
 use dfo_ui::Quads;
 use dfo_ui_desk::bank::{price_row, BankPurchaseWindow, PurchaseArt, PurchaseRow};
@@ -19,9 +18,9 @@ use dfo_ui_desk::iconpicker::{panel_origin, SpellIconPicker, CLASSIC_ICONS_HEADE
 use dfo_ui_desk::itemmaker::{EnchantRow, ItemMakerArt, ItemMakerState, ItemMakerWindow, MakerLabels, MakerTab};
 use dfo_ui_desk::lockpick::{LockView, LockpickWindow, Pin, PinPhase};
 use dfo_ui_desk::profile::{ProfileState, ProfileView, ProfileWindow};
-use dfo_ui_desk::pvpmenu::{PvpMenuView, PvpSpellMenu};
+use dfo_ui_desk::pvpmenu::{draw_drop_bar, PvpMenuView, PvpSpellMenu};
 use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, ShipyardWindow};
-use dfo_ui_desk::sky::{tone_life, tone_main, SkyStar, SkyState, SkyTone, SkyWindow, SkyWords};
+use dfo_ui_desk::sky::{tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWindow, SkyWords};
 use dfo_ui_desk::social::{PeerActions, SocialMenu};
 use dfo_ui_desk::spyglass::{tube_image, GlassCard, GlassKeys, GlassModel, GlassTone, SpyglassView};
 use dfo_ui_desk::stats::{Attribute, Damage, Headline, Resist, StatsCard, StatsView, Swing, SwingFoe, Terms};
@@ -398,6 +397,23 @@ impl SkyState for Revenant {
     fn take(&self, n: usize) -> String {
         format!("Click to take: {n} points.")
     }
+    fn lore(&self) -> SkyLore {
+        SkyLore {
+            head: Some("What its stars do".into()),
+            parts: vec![
+                ("The Blade".into(), "Its body: health and damage.".into()),
+                (
+                    "The Grave".into(),
+                    "Its art: how strong it is, how often it can use it, and an art for a revenant born without one."
+                        .into(),
+                ),
+                ("The Road".into(), "Missions and loyalty: mission odds, loot, travel time, loyalty and rest.".into()),
+            ],
+            note: Some(
+                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into(),
+            ),
+        }
+    }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -520,13 +536,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut q = Quads::new();
     let mut wyrd = WyrdWindow::default();
     let built = wyrd.build(&Night, &s.f3);
-    Page::default().draw(&mut q, &built, w, h, &s.f3);
+    wyrd.draw(&mut q, &s.f3, &Night, &built, w, h);
     shots.push(("wyrd", q));
 
     let mut q = Quads::new();
     let mut yard = ShipyardWindow::default();
     let built = yard.build(&Slips, &s.f3);
-    yard.page.draw(&mut q, &built.view, w, h, &s.f3);
+    yard.draw(&mut q, &s.f3, &Slips, &built, w, h);
     shots.push(("shipyard", q));
 
     let mut q = Quads::new();
@@ -549,8 +565,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut q = Quads::new();
     let mut card = StatsCard::default();
     card.flipped = true;
-    let built = card.build(&wanderer());
-    card.page.draw(&mut q, &built, w, h, &s.f3);
+    card.draw(&mut q, &s.f3, &wanderer(), [270.0, 20.0, 420.0, 560.0], w, h);
     shots.push(("stats", q));
 
     let mut q = Quads::new();
@@ -587,6 +602,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut menu = PvpSpellMenu::default();
     menu.open_menu();
     menu.draw(&mut q, &s.f3, &PvpMenuView { made, lock_ms: 0.0, armed: None }, w, h, &|i| cut.get(i as usize).copied());
+    draw_drop_bar(&mut q, &s.f3, w, h, &[], &|i| cut.get(i as usize).copied());
     shots.push(("pvpmenu", q));
 
     for (name, q) in shots {

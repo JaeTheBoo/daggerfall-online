@@ -184,12 +184,16 @@ impl PvpSpellMenu {
         }
         let hud = Hud::new(w, h);
         let pw = hud.css(440.0).min(w - hud.css(32.0));
-        let pad = hud.css(8.0);
-        let lh = |s: f64| hud.line_h(font, s) + hud.css(4.0);
-        let bh = lh(0.9) + hud.css(2.0);
+        let (pad, edge) = (hud.css(8.0), hud.css(2.0));
+        // the JS measures: a button is 12px serif in 2/6 padding with a 2px margin; a text line is 13px serif
+        let m = hud.css(2.0);
+        let bh = hud.css(21.0);
+        let pitch = bh + m * 2.0;
+        let tl = hud.css(15.0);
+        let mid = |box_h: f64, s: f64| (box_h - hud.line_h(font, s)) / 2.0;
         let icon_sz = hud.css(22.0);
-        let row_sz = hud.css(24.0).max(lh(0.9));
-        let inner = pw - pad * 2.0;
+        let row_sz = pitch + hud.css(6.0);
+        let inner = pw - pad * 2.0 - edge * 2.0;
         // lay out first (a dry run measures the height), then draw at the panel's place
         let mut items: Vec<(Kind, [f64; 4], Option<Hit>)> = Vec::new();
         let mut y = 0.0;
@@ -197,42 +201,54 @@ impl PvpSpellMenu {
             |items: &mut Vec<(Kind, [f64; 4], Option<Hit>)>, t: String, s: f64, c: [f64; 4], x: f64, y: f64| {
                 items.push((Kind::Text(t, s, c), [x, y, 0.0, 0.0], None));
             };
-        let buttons = |items: &mut Vec<(Kind, [f64; 4], Option<Hit>)>, y: &mut f64, list: Vec<(String, bool, Hit)>| {
-            let mut x = 0.0;
-            for (label, chosen, hit) in list {
-                let bw = hud.text_w(font, &label, 0.9) + hud.css(12.0);
-                if x + bw > inner && x > 0.0 {
-                    x = 0.0;
-                    *y += bh + hud.css(4.0);
+        // inline buttons from `x0` on the line at `y`, wrapping to the left edge; `y` ends past the last line
+        let buttons =
+            |items: &mut Vec<(Kind, [f64; 4], Option<Hit>)>, y: &mut f64, x0: f64, list: Vec<(String, bool, Hit)>| {
+                let mut x = x0;
+                for (label, chosen, hit) in list {
+                    let bw = hud.text_w(font, &label, 0.9) + hud.css(14.0);
+                    if x + bw + m * 2.0 > inner && x > 0.0 {
+                        x = 0.0;
+                        *y += pitch;
+                    }
+                    items.push((Kind::Button(label, chosen), [x + m, *y + m, bw, bh], Some(hit)));
+                    x += bw + m * 2.0;
                 }
-                items.push((Kind::Button(label, chosen), [x, *y, bw, bh], Some(hit)));
-                x += bw + hud.css(4.0);
-            }
-            *y += bh + hud.css(4.0);
-        };
-        push_text(&mut items, TITLE.into(), 1.1, hex(0xe8b62c, 1.0), 0.0, y);
-        let cw = hud.text_w(font, "Close", 0.9) + hud.css(12.0);
-        items.push((Kind::Button("Close".into(), false), [inner - cw, y, cw, bh], Some(Hit::Close)));
-        y += bh + hud.css(4.0);
+                *y += pitch;
+            };
+        push_text(&mut items, TITLE.into(), 1.08, hex(0xe8b62c, 1.0), 0.0, y + mid(pitch, 1.08));
+        let cw = hud.text_w(font, "Close", 0.9) + hud.css(14.0);
+        items.push((Kind::Button("Close".into(), false), [inner - cw - m, y + m, cw, bh], Some(Hit::Close)));
+        y += pitch + hud.css(4.0);
         let locked = v.lock_ms > 0.0;
         if locked {
-            push_text(&mut items, pvp_set_lock_line(v.lock_ms).english(), 0.9, hex(0xf0b8ae, 1.0), 0.0, y);
-            y += lh(0.9);
+            y += hud.css(6.0);
+            push_text(
+                &mut items,
+                pvp_set_lock_line(v.lock_ms).english(),
+                0.9,
+                hex(0xf0b8ae, 1.0),
+                0.0,
+                y + mid(tl, 0.9),
+            );
+            y += tl + hud.css(4.0);
         }
-        push_text(&mut items, "Make a spell".into(), 0.9, hex(0xe8dcc0, 1.0), 0.0, y);
-        y += lh(0.9);
+        y += m;
+        push_text(&mut items, "Make a spell".into(), 1.0, hex(0xe8dcc0, 1.0), 0.0, y + mid(tl, 1.0));
+        y += tl + m;
         let spells = KIT_SPELLS
             .iter()
             .map(|d| (kit_base_name(d.id).english(), self.draft.id == d.id, Hit::Spell(d.id)))
             .collect();
-        buttons(&mut items, &mut y, spells);
+        buttons(&mut items, &mut y, 0.0, spells);
         if let Some(kind) = kit_def(&self.draft.id).and_then(|d| d.pick) {
             let (word, picks): (&str, &[i64]) = match kind {
                 KitPick::Element => ("Element", &KIT_ELEMENTS),
                 KitPick::Attribute => ("Attribute", &KIT_ATTRIBUTES),
             };
-            push_text(&mut items, word.into(), 0.9, hex(0xe8dcc0, 1.0), 0.0, y);
-            y += lh(0.9);
+            // the label and its picks share one line
+            y += m;
+            push_text(&mut items, word.into(), 1.0, hex(0xe8dcc0, 1.0), 0.0, y + mid(pitch, 1.0));
             let list = picks
                 .iter()
                 .map(|&p| {
@@ -243,48 +259,50 @@ impl PvpSpellMenu {
                     (name, self.draft.pick == Some(p), Hit::Pick(p))
                 })
                 .collect();
-            buttons(&mut items, &mut y, list);
+            buttons(&mut items, &mut y, hud.text_w(font, word, 1.0) + hud.css(4.0), list);
         }
-        push_text(&mut items, "Icon".into(), 0.9, hex(0xe8dcc0, 1.0), 0.0, y);
-        y += lh(0.9);
+        y += m;
+        push_text(&mut items, "Icon".into(), 1.0, hex(0xe8dcc0, 1.0), 0.0, y + mid(tl, 1.0));
+        y += tl + m;
         // shortcut: the JS scrolls its icon well (56 px high); here the well shows the rows that fit whole and does
         // not scroll, so an icon past them cannot be picked by pointer until the well scrolls.
-        let per = ((inner / (icon_sz + hud.css(2.0))).floor() as i64).max(1);
+        let cell = icon_sz + hud.css(2.0);
+        let per = ((inner / cell).floor() as i64).max(1);
         let well = hud.css(56.0);
         for n in 0..ICONS {
-            let (cx, cy) = ((n % per) as f64 * (icon_sz + hud.css(2.0)), (n / per) as f64 * (icon_sz + hud.css(2.0)));
+            let (cx, cy) = ((n % per) as f64 * cell + hud.css(1.0), (n / per) as f64 * cell + hud.css(1.0));
             if cy + icon_sz <= well {
                 items.push((Kind::Icon(n, n == self.draft.icon), [cx, y + cy, icon_sz, icon_sz], Some(Hit::Icon(n))));
             }
         }
-        y += well + hud.css(2.0);
-        buttons(&mut items, &mut y, vec![(format!("Make: {}", slot_name(&self.draft)), false, Hit::Make)]);
-        items.push((Kind::Rule, [0.0, y, inner, 1.0], None));
+        y += well;
+        buttons(&mut items, &mut y, 0.0, vec![(format!("Make: {}", slot_name(&self.draft)), false, Hit::Make)]);
         y += hud.css(4.0);
-        push_text(&mut items, "Your spells".into(), 0.9, hex(0xe8dcc0, 1.0), 0.0, y);
-        y += lh(0.9);
+        items.push((Kind::Rule, [0.0, y, inner, 1.0], None));
+        y += 1.0 + hud.css(4.0);
+        push_text(&mut items, "Your spells".into(), 1.0, hex(0xe8dcc0, 1.0), 0.0, y + mid(tl, 1.0));
+        y += tl + m;
         for (i, s) in v.made.iter().enumerate() {
             let picked = v.armed.as_ref() == Some(s);
             items.push((Kind::Row(s.clone(), picked), [0.0, y, inner, row_sz], Some(Hit::Row(i))));
-            let xw = hud.text_w(font, "x", 0.9) + hud.css(12.0);
+            let xw = hud.text_w(font, "x", 0.9) + hud.css(14.0);
             items.push((
                 Kind::Button("x".into(), false),
-                [inner - xw, y + (row_sz - bh) / 2.0, xw, bh],
+                [inner - hud.css(5.0) - m - xw, y + (row_sz - bh) / 2.0, xw, bh],
                 Some(Hit::Remove(i)),
             ));
-            y += row_sz + hud.css(2.0);
+            y += row_sz;
         }
         if !self.note.is_empty() {
             push_text(&mut items, self.note.clone(), 0.9, hex(0xe9d9b0, 1.0), 0.0, y + hud.css(4.0));
-            y += lh(0.9) + hud.css(4.0);
+            y += tl + hud.css(4.0);
         }
-        let ph = (y + pad * 2.0).min(h * 0.6 + pad * 2.0);
-        let (px, py) = ((w - pw) / 2.0, (h - hud.css(150.0) - ph).max(4.0));
+        let (ph, (px, py)) = panel_rect(&hud, y, w, h, pw);
         hud.rect(out, px, py, pw, ph, [0x1c as f64 / 255.0, 0x18 as f64 / 255.0, 0x12 as f64 / 255.0, 0.93]);
-        hud.frame(out, [px, py, pw, ph], hud.css(2.0), hex(0x8a7246, 1.0));
-        let (ox, oy) = (px + pad, py + pad);
-        let bottom = py + ph - pad;
-        let m = Metrics { s: 1.0, ox: 0.0, oy: 0.0 };
+        hud.frame(out, [px, py, pw, ph], edge, hex(0x8a7246, 1.0));
+        let (ox, oy) = (px + edge + pad, py + edge + pad);
+        let bottom = py + ph - edge;
+        let mx = Metrics { s: 1.0, ox: 0.0, oy: 0.0 };
         for (kind, r, hit) in items {
             let r = [r[0] + ox, r[1] + oy, r[2], r[3]];
             if r[1] + r[3] > bottom {
@@ -309,7 +327,7 @@ impl PvpSpellMenu {
                 }
                 Kind::Icon(n, on) => {
                     if let Some(a) = icon(n) {
-                        draw_art(out, a, m, r);
+                        draw_art(out, a, mx, r);
                     }
                     if on {
                         hud.frame(out, r, 2.0, hex(0xe8b62c, 1.0));
@@ -322,17 +340,20 @@ impl PvpSpellMenu {
                         hud.frame(out, r, 1.0, hex(0xe8b62c, 1.0));
                     }
                     let isz = hud.css(24.0).min(r[3]);
+                    let ix = r[0] + hud.css(5.0);
                     if let Some(a) = icon(s.icon) {
-                        draw_art(out, a, m, [r[0], r[1] + (r[3] - isz) / 2.0, isz, isz]);
+                        draw_art(out, a, mx, [ix, r[1] + (r[3] - isz) / 2.0, isz, isz]);
                     }
-                    let ty = r[1] + (r[3] - hud.line_h(font, 0.9)) / 2.0;
-                    hud.text(out, font, &slot_name(&s), r[0] + isz + hud.css(6.0), ty, 0.9, hex(0xe8dcc0, 1.0));
+                    let ty = r[1] + mid(r[3], 1.0);
+                    hud.text(out, font, &slot_name(&s), ix + isz + hud.css(6.0), ty, 1.0, hex(0xe8dcc0, 1.0));
                     // the cost and the tag stand right, before the remove press
                     let (cost, tag) = (kit_cost_line(&s.id).english(), kit_tag(&s.id).english());
-                    let tag_x = r[0] + r[2] - hud.css(36.0) - hud.text_w(font, &tag, 0.8);
-                    hud.text(out, font, &tag, tag_x, ty, 0.8, hex(0x8fb4e8, 1.0));
-                    let cost_x = tag_x - hud.css(6.0) - hud.text_w(font, &cost, 0.8);
-                    hud.text(out, font, &cost, cost_x, ty, 0.8, hex(0xcbbf9e, 1.0));
+                    let xw = hud.text_w(font, "x", 0.9) + hud.css(14.0);
+                    let ty = r[1] + mid(r[3], 0.85);
+                    let tag_x = r[0] + r[2] - hud.css(11.0) - m * 2.0 - xw - hud.text_w(font, &tag, 0.85);
+                    hud.text(out, font, &tag, tag_x, ty, 0.85, hex(0x8fb4e8, 1.0));
+                    let cost_x = tag_x - hud.css(6.0) - hud.text_w(font, &cost, 0.85);
+                    hud.text(out, font, &cost, cost_x, ty, 0.85, hex(0xcbbf9e, 1.0));
                 }
             }
             if let Some(hit) = hit {
@@ -340,6 +361,63 @@ impl PvpSpellMenu {
             }
         }
     }
+}
+
+/// The panel's height and place: its content plus padding and border, at most 55% of the screen (the JS scrolls the
+/// rest), standing 150 CSS px over the screen's foot, centred.
+fn panel_rect(hud: &Hud, content: f64, w: f64, h: f64, pw: f64) -> (f64, (f64, f64)) {
+    let ph = (content + hud.css(8.0) * 2.0 + hud.css(2.0) * 2.0).min(h * 0.55);
+    (ph, ((w - pw) / 2.0, (h - hud.css(150.0) - ph).max(4.0)))
+}
+
+/// The hot bar's ten drop slots while the panel is open (enhancedHotbar.js `.hb.dropping`), as the shot measures them:
+/// 52 CSS px boxes 3 apart, centred, their tops 129 CSS px over the screen's foot.
+pub fn drop_bar_slots(w: f64, h: f64) -> [[f64; 4]; 10] {
+    let hud = Hud::new(w, h);
+    let (cell, pitch) = (hud.css(52.0), hud.css(55.0));
+    let x0 = ((w - (pitch * 10.0 - hud.css(3.0))) / 2.0).round();
+    std::array::from_fn(|i| [x0 + pitch * i as f64, h - hud.css(129.0), cell, cell])
+}
+
+/// Draws the hot bar's drop mode under the open panel: the ten slots with their keys, the set's icons, and the hint.
+/// The host's hot bar owns the drop and the drag; a host that draws its own bar skips this.
+pub fn draw_drop_bar(
+    out: &mut Quads,
+    font: &Font,
+    w: f64,
+    h: f64,
+    set: &[Option<KitSlot>],
+    icon: &dyn Fn(i64) -> Option<Art>,
+) {
+    let hud = Hud::new(w, h);
+    let mx = Metrics { s: 1.0, ox: 0.0, oy: 0.0 };
+    let slots = drop_bar_slots(w, h);
+    let (one, face) = (hud.css(1.0), hud.css(6.0));
+    for (i, r) in slots.iter().enumerate() {
+        hud.rect(out, r[0], r[1], r[2], r[3], hex(0x050608, 1.0));
+        let full = set.get(i).and_then(|s| s.as_ref());
+        // the 2 px frame inset 1: lit on its top and left, dim on its foot and right
+        let (lit, dim) = if full.is_some() {
+            (hex(0x6d665a, 1.0), hex(0x4a453d, 1.0))
+        } else {
+            (hex(0x2a2928, 1.0), hex(0x191816, 1.0))
+        };
+        let (x, y, s) = (r[0] + one, r[1] + one, r[2] - one * 2.0);
+        let t = hud.css(2.0);
+        hud.rect(out, x, y, s, t, lit);
+        hud.rect(out, x, y, t, s, lit);
+        hud.rect(out, x, y + s - t, s, t, dim);
+        hud.rect(out, x + s - t, y, t, s, dim);
+        hud.rect(out, r[0] + face, r[1] + face, r[2] - face * 2.0, r[3] - face * 2.0, hex(0x090b10, 1.0));
+        if let Some(a) = full.and_then(|s| icon(s.icon)) {
+            draw_art(out, a, mx, [r[0] + face, r[1] + face, r[2] - face * 2.0, r[3] - face * 2.0]);
+        }
+        let key = ((i + 1) % 10).to_string();
+        hud.text(out, font, &key, r[0] + hud.css(4.0), r[1] + hud.css(2.0), 0.66, hex(0xa89f88, 1.0));
+    }
+    // the classic font runs wider than the JS pixel face: 0.66 keeps the hint's JS width
+    let foot = slots[0][1] + slots[0][3] + hud.css(7.0);
+    hud.text_c(out, font, HINT, w / 2.0, foot, 0.66, hex(0xa89f88, 1.0));
 }
 
 enum Kind {
@@ -375,6 +453,19 @@ mod tests {
         assert_eq!(press_hit(&mut m, &v, &Hit::Row(0)), vec![PvpMenuRequest::Arm(Some(made[0].clone()))]);
         assert_eq!(m.note, "Now click a slot on your hot bar.");
         assert_eq!(m.key("Escape"), vec![PvpMenuRequest::Arm(None), PvpMenuRequest::Close]);
+    }
+
+    #[test]
+    fn the_panel_and_the_bar_keep_the_js_measures() {
+        let hud = Hud::new(960.0, 600.0);
+        // a long list fills the 55vh cap; the panel's foot stands 150 px over the screen's
+        let (ph, (px, py)) = panel_rect(&hud, 900.0, 960.0, 600.0, 440.0);
+        assert_eq!((px, py, ph), (260.0, 120.0, 330.0));
+        let (ph, (_, py)) = panel_rect(&hud, 100.0, 960.0, 600.0, 440.0);
+        assert_eq!((py + ph, ph), (450.0, 120.0));
+        let bar = drop_bar_slots(960.0, 600.0);
+        assert_eq!(bar[0], [207.0, 471.0, 52.0, 52.0]);
+        assert_eq!(bar[9][0] + bar[9][2], 754.0);
     }
 
     #[test]
