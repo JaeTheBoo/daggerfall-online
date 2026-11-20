@@ -5,6 +5,7 @@ mod common;
 use common::{check, f, num};
 use dfo_realm::iliac::cards::card_by_id;
 use dfo_scenerules::ui::top::pack_pages as pp;
+use dfo_scenerules::ui::top::store_bulk as sb;
 use dfo_scenerules::ui::top::store_filter as sf;
 use dfo_scenerules::ui::top::work_sift as ws;
 use dfo_scenerules::ui::top::work_tab as wt;
@@ -231,6 +232,32 @@ fn ui_top_iz_matches_js() {
             f(&a[5]) as u32
         )),
         "characterLine" => json!(pb::character_line(&a[0])),
+        "bulkVerdict" => json!(sb::bulk_verdict(&a[0], &a[1])),
+        "runBulk" => {
+            let r = a[0].as_array().unwrap();
+            let items: Vec<usize> = (0..r.len()).collect();
+            let verdict = |v: &str| ["skip", "stop", "partial", "move"].into_iter().find(|x| *x == v).unwrap();
+            let mut got = Vec::new();
+            let (moved, notice) = sb::run_bulk(
+                &items,
+                |i| sb::BulkDecision {
+                    verdict: verdict(r[*i][0].as_str().unwrap()),
+                    refusal_text: r[*i][1].as_str().map(String::from),
+                },
+                |i, _| got.push(*i),
+            );
+            json!({ "moved": moved, "notice": notice, "committed": got })
+        }
+        "listAtCap" => {
+            // rows by index: the stacking answers are the JS inventory's own stacksWith, per row
+            let n = f(&a[0]) as usize;
+            let stacks = a[2].as_array().unwrap();
+            let me = a[3].as_i64().unwrap();
+            let dest: Vec<usize> = (0..n).collect();
+            let cap = a[1].as_f64().map(|c| c as usize);
+            json!(sb::list_at_cap(&dest, cap, |h| *h as i64 == me, |h| stacks[*h].as_bool().unwrap()))
+        }
+        "containerFull" => json!(sb::container_full()),
         _ => panic!("unknown case {name}"),
     }
     });

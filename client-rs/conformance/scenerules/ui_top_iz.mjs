@@ -16,6 +16,8 @@ import * as LM from '../../../src/ui/lodeMapMark.js';
 import * as SW from '../../../src/ui/storesWalled.js';
 import * as SS from '../../../src/ui/screenshot.js';
 import * as PB from '../../../src/ui/profileBadge.js';
+import * as SB from '../../../src/ui/storeBulk.js';
+import { stacksWith } from '../../../src/systems/inventory.js';
 import { sceneCases } from './cases.mjs';
 
 const c = sceneCases();
@@ -203,5 +205,32 @@ for (const s of [null, {}, { bought: 4, gold: 2.9, loose: -1 }]) for (const cur 
 for (const k of ['full', null, 'ok', 'id-3']) for (const dl of [false, true]) c.add('keptLine', [k, dl], SS.keptLine(k, dl));
 for (const d of [new Date(2026, 0, 5, 7, 8, 9), new Date(2026, 10, 20, 23, 59, 0)]) c.add('screenshotName', [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()], SS.screenshotName(d));
 for (const s of [null, {}, { name: 'Ysolde', level: 12 }, { name: '', level: 3.5 }, { name: 'Bo', level: '4' }, { level: NaN }]) c.add('characterLine', [s], PB.characterLine(s));
+
+// storeBulk.js
+const plans = [null, { map: true, ok: true }, { claimsChoice: 1, ok: true }, { ok: false, refusal: { reason: 'packFull' } }, { ok: false, refusal: { reason: 'quest' } }, { ok: false },
+  { ok: true }, { ok: true, amount: 2 }, { ok: true, amount: 5 }, { ok: true, amount: 0 }];
+for (const it of [null, {}, { stackCount: 5 }, { stackCount: 1 }]) for (const p of plans) c.add('bulkVerdict', [it, p], SB.bulkVerdict(it, p));
+const runs = [
+  [['skip', null], ['skip', 'Too heavy.'], ['skip', 'Other.']],
+  [['skip', 'A'], ['move', null], ['move', null]],
+  [['move', null], ['stop', 'Pack full.'], ['move', null]],
+  [['move', null], ['partial', null], ['move', null]],
+  [['stop', null]],
+  [],
+];
+for (const r of runs) {
+  const items = r.map((_, i) => i);
+  const got = [];
+  const out = SB.runBulk(items, (i) => ({ verdict: r[i][0], refusal: r[i][1] == null ? null : { text: r[i][1] } }), (i) => got.push(i));
+  c.add('runBulk', [r], { ...out, committed: got });
+}
+for (const [n, cap] of [[3, 3], [2, 3], [3, null], [4, 3]]) {
+  const dest = Array.from({ length: n }, (_, i) => (i === 1 ? { group: 'Weapons', templateIndex: 131, stackCount: 20 } : { group: 'MiscItems', templateIndex: 200 + i }));
+  for (const item of [{ group: 'Weapons', templateIndex: 131, stackCount: 5 }, { group: 'MiscItems', templateIndex: 900 }, dest[0]]) {
+    const stacks = dest.map((h) => h !== item && stacksWith(h, item));
+    c.add('listAtCap', [n, cap, stacks, dest.indexOf(item)], SB.listAtCap(dest, item, cap));
+  }
+}
+c.add('containerFull', [], SB.containerFull());
 
 console.log(`scenerules ui_top_iz: ${c.write('ui_top_iz.json')} cases`);

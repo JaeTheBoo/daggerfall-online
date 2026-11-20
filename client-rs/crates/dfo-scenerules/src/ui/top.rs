@@ -12,6 +12,7 @@ pub mod profile_badge;
 pub mod profile_window;
 pub mod save_tile;
 pub mod screenshot;
+pub mod store_bulk;
 pub mod store_filter;
 pub mod stores_walled;
 pub mod work_sift;
