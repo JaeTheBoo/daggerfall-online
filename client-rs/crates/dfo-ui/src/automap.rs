@@ -673,6 +673,31 @@ pub fn rasterize_plan(tris: &[PlanTri], view: PlanView, w: u32, h: u32) -> UiIma
     UiImage { width: w, height: h, rgba }
 }
 
+/// The town's layout picture ([`build_exterior_layout`]) seen through `view`, onto a `w` x `h` picture. The view's
+/// frame is the layout's pixels about its centre, north (+z, row 0) up; a pixel off the layout is transparent.
+pub fn view_layout(layout: &UiImage, view: PlanView, w: u32, h: u32) -> UiImage {
+    let (lw, lh) = (layout.width as f64, layout.height as f64);
+    let yaw = view.yaw_deg.to_radians();
+    let (c, s) = (yaw.cos(), yaw.sin());
+    let mut rgba = vec![0u8; (w * h * 4) as usize];
+    for py in 0..h {
+        for px in 0..w {
+            // rasterize_plan's turn, undone
+            let sx = (px as f64 + 0.5 - w as f64 / 2.0) / view.scale;
+            let sy = (h as f64 / 2.0 - (py as f64 + 0.5)) / view.scale;
+            let (x, z) = (sx * c + sy * s + view.centre.0, -sx * s + sy * c + view.centre.1);
+            let (lx, ly) = ((x + lw / 2.0).floor(), (lh / 2.0 - z).floor());
+            if lx < 0.0 || ly < 0.0 || lx >= lw || ly >= lh {
+                continue;
+            }
+            let i = ((ly as u32 * layout.width + lx as u32) * 4) as usize;
+            let o = ((py * w + px) * 4) as usize;
+            rgba[o..o + 4].copy_from_slice(&layout.rgba[i..i + 4]);
+        }
+    }
+    UiImage { width: w, height: h, rgba }
+}
+
 /// The window's art: AMAP00I0 and the HUD compass pair.
 #[derive(Debug, Clone, Copy)]
 pub struct AutomapArt {
@@ -784,4 +809,36 @@ pub fn draw_window_marked(
     );
     let label = Label { center_in: Some(NATIVE_W), shadow_offset: 0.0, ..Label::default() };
     shadow_text(out, font, hover_text, m, 0.0, HOVER_LABEL_Y, label);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 2 x 2 layout, row 0 north: its NW texel red, its SE texel blue.
+    fn layout() -> UiImage {
+        let mut rgba = vec![0u8; 16];
+        rgba[0..4].copy_from_slice(&[255, 0, 0, 255]);
+        rgba[12..16].copy_from_slice(&[0, 0, 255, 255]);
+        UiImage { width: 2, height: 2, rgba }
+    }
+
+    fn view(yaw_deg: f64) -> PlanView {
+        PlanView { centre: (0.0, 0.0), scale: 2.0, yaw_deg, slice_y: f64::INFINITY }
+    }
+
+    #[test]
+    fn the_layout_is_seen_north_up_and_turned_with_the_view() {
+        let px = |img: &UiImage, x: u32, y: u32| img.rgba[((y * img.width + x) * 4) as usize..][..4].to_vec();
+        let up = view_layout(&layout(), view(0.0), 4, 4);
+        assert_eq!(px(&up, 0, 0), [255, 0, 0, 255], "the north-west texel at the top left");
+        assert_eq!(px(&up, 3, 3), [0, 0, 255, 255], "the south-east texel at the bottom right");
+        assert_eq!(px(&up, 3, 0), [0; 4], "byte 0 stays clear");
+        // turned half round: north-west now at the bottom right
+        let round = view_layout(&layout(), view(180.0), 4, 4);
+        assert_eq!(px(&round, 3, 3), [255, 0, 0, 255]);
+        // off the layout is clear
+        let far = PlanView { centre: (50.0, 50.0), ..view(0.0) };
+        assert!(view_layout(&layout(), far, 4, 4).rgba.iter().all(|&b| b == 0));
+    }
 }

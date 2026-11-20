@@ -2,7 +2,7 @@
 // for each item of settingsMap.js's CATEGORIES, read from the JS that owns it (settingsLaw.js widgetFor,
 // blockedReason and the enum and number laws; settingsCopy.js labelOf and helpOf; settings.js DEFAULTS; features.js
 // resolveControl). The JSON is the game's own words and ranges, never ARENA2's. Run it again when those files change.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const src = (p) => new URL(`../../../../src/${p}`, import.meta.url);
 const { CATEGORIES } = await import(src('ui/settings/settingsMap.js'));
@@ -26,12 +26,21 @@ function setting(key, label, help) {
     if (n.stops) row.number.stops = n.stops;
     if (n.offBelow !== undefined) row.number.off_below = n.offBelow;
   }
-  if (kind === 'blocked') row.blocked = law.blockedReason(key);
+  if (kind === 'blocked') Object.assign(row, { blocked: law.blockedReason(key), readout: law.formatValue(key, row.default) });
   return row;
 }
 
-// shortcut: a port row's label is its id in words, not enhancedMenu.js's own copy; read that copy when rows open here.
+// A port row's words are enhancedMenu.js's own copy (`prefRow('id', t(key, 'Label'), t(key, 'Note'))`, choiceRow
+// alike); a row written any other way is its id in words.
+const menu = readFileSync(src('ui/enhanced/enhancedMenu.js'), 'utf8');
+const quoted = String.raw`t\('[^']*',\s*'((?:[^'\\]|\\.)*)'\)`;
+const portCopy = new Map(
+  [...menu.matchAll(new RegExp(String.raw`(?:prefRow|choiceRow)\('(\w+)',\s*${quoted}(?:,\s*${quoted})?`, 'g'))].map(
+    (m) => [m[1], { label: m[2].replace(/\\(.)/g, '$1'), help: (m[3] ?? '').replace(/\\(.)/g, '$1') }],
+  ),
+);
 const title = (id) =>
+  portCopy.get(id)?.label ??
   id
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/[-_]/g, ' ')
@@ -48,7 +57,7 @@ for (const tab of CATEGORIES) {
       const [kind, id] = item.split(/:(.*)/s);
       const f = kind === 'feat' ? FEATURES.find((x) => x.id === id) : null;
       if (!f) {
-        items.push({ item, key: item, label: title(id ?? item), help: '', kind: 'open', default: '' });
+        items.push({ item, key: item, label: title(id ?? item), help: portCopy.get(id)?.help ?? '', kind: 'open', default: '' });
         continue;
       }
       const c = resolveControl(f);

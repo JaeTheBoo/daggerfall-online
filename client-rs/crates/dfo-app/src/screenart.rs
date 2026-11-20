@@ -15,7 +15,10 @@ use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_intent::{Look, Player};
 use dfo_render::{wgpu, Gpu, SceneData};
 use dfo_scene::build::read_arena2;
-use dfo_ui::automap::{rasterize_plan, AutomapArt, PlanTri, PlanView};
+use dfo_ui::automap::{
+    build_exterior_layout, rasterize_plan, view_layout, AutomapArt, LayoutBlock, PlanTri, PlanView, ViewMode,
+    CLASSIC_COLOURS,
+};
 use dfo_ui::automapcam::{disc_image, stamp_image, MarkerArt, STAMP_PX};
 use dfo_ui::charsheet::CharSheetArt;
 use dfo_ui::gpu::UiRenderer;
@@ -29,6 +32,8 @@ use dfo_ui::text::{build_font_atlas, Font};
 use dfo_ui::trade::{TradeArt, TradeMode};
 use dfo_ui::travelmap::{self, TravelMapArt, TravelMapState, LOCATION_PIXEL_COLOR_INDICES};
 use dfo_ui::TexId;
+
+use crate::places::TownMap;
 
 /// The automap panel's picture: the panel (318x169 native) at three times its size.
 pub const PLAN_W: u32 = 318 * 3;
@@ -97,6 +102,8 @@ pub struct ScreenArt {
     pub plan: Option<TexId>,
     plan_view: Option<PlanView>,
     plan_tris: Vec<PlanTri>,
+    /// A town's layout picture (the town map), drawn in the plan's stead.
+    layout: Option<UiImage>,
 }
 
 impl ScreenArt {
@@ -195,6 +202,7 @@ impl ScreenArt {
             plan: None,
             plan_view: None,
             plan_tris: Vec::new(),
+            layout: None,
             arena2: arena2.to_path_buf(),
             palette,
             fmap,
@@ -261,15 +269,19 @@ impl ScreenArt {
 
     /// The automap's source: the place's floors and roofs from above (`scene` about the eye's height), read when the
     /// automap opens; its picture is made at the camera's first view.
-    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32) {
-        self.plan_tris = plan_tris(scene, eye_y);
+    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>) {
+        self.layout = town.map(town_layout);
+        self.plan_tris = if self.layout.is_some() { Vec::new() } else { plan_tris(scene, eye_y) };
         self.plan_view = None;
     }
 
     /// The top view at `view` (a view for a [`PLAN_H`]-pixel picture), made again only when the view moved.
     pub fn plan_at(&mut self, gpu: &Gpu, view: PlanView) -> Option<TexId> {
         if self.plan_view != Some(view) {
-            let pic = rasterize_plan(&self.plan_tris, view, PLAN_W, PLAN_H);
+            let pic = match &self.layout {
+                Some(l) => view_layout(l, view, PLAN_W, PLAN_H),
+                None => rasterize_plan(&self.plan_tris, view, PLAN_W, PLAN_H),
+            };
             self.plan = Some(self.ui.upload(gpu, pic.width, pic.height, &pic.rgba));
             self.plan_view = Some(view);
         }
@@ -336,6 +348,14 @@ fn icon_rgba(arena2: &Path, palette: &DfPalette, (archive, record): (u16, u16)) 
     let t = TextureFile::load(&bytes, &name, Some(palette.clone())).map_err(|e| e.to_string())?;
     let bmp = t.bitmap(record as i32, 0).map_err(|e| e.to_string())?.unwrap_or_default();
     Ok(bitmap_rgba(&bmp, palette, Some(0)))
+}
+
+/// The town map's picture in its first view mode (Original), DFU's quarter colours.
+fn town_layout(t: &TownMap) -> UiImage {
+    let cells = t.cells.iter().enumerate();
+    let blocks: Vec<LayoutBlock> =
+        cells.map(|(i, c)| LayoutBlock { x: i % t.width.max(1), y: i / t.width.max(1), auto_map: c }).collect();
+    build_exterior_layout(t.width, t.height, &blocks, ViewMode::Original, CLASSIC_COLOURS)
 }
 
 /// The scene's floors and roofs seen from above: each triangle that is not a wall, placed by its mesh's model
@@ -462,5 +482,41 @@ mod tests {
         let tris = plan_tris(&SceneData { meshes: vec![mesh], billboards: vec![] }, 1.7);
         assert_eq!(tris.len(), 2, "the wall is left out");
         assert_eq!(tris[0].xz[0], (10.0, 0.0), "placed by the model matrix");
+    }
+}
+
+#[cfg(test)]
+mod town_map {
+    use super::*;
+    use dfo_intent::Place;
+
+    /// The town map's buildings lie where the town's roofs stand: the layout bytes are not mirrored.
+    #[test]
+    fn the_town_map_lies_under_the_roofs() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let place = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
+        let l = crate::places::load(&a, &place, false).unwrap();
+        let t = l.town.clone().expect("a town's map");
+        let ground = l.scene.meshes.iter().flat_map(|m| m.positions.chunks(3).map(|p| p[1])).fold(f32::MAX, f32::min);
+        let roofs: Vec<PlanTri> = plan_tris(&l.scene, 0.0).into_iter().filter(|p| p.y > ground as f64 + 3.0).collect();
+        let k = dfo_scene::build::RMB_SIDE / 64.0;
+        let (w, h) = (t.width as f64 * 64.0, t.height as f64 * 64.0);
+        let centre = (t.origin[0] as f64 + w * k / 2.0, t.origin[1] as f64 + h * k / 2.0);
+        let plan = rasterize_plan(
+            &roofs,
+            PlanView { centre, scale: 1.0 / k, yaw_deg: 0.0, slice_y: f64::INFINITY },
+            w as u32,
+            h as u32,
+        );
+        let view = PlanView { centre: (0.0, 0.0), scale: 1.0, yaw_deg: 0.0, slice_y: f64::INFINITY };
+        let map = view_layout(&town_layout(&t), view, w as u32, h as u32);
+        let (mut both, mut any) = (0, 0);
+        for i in 0..(w * h) as usize {
+            let (p, q) = (plan.rgba[i * 4 + 3] > 0, map.rgba[i * 4 + 3] > 0);
+            both += (p && q) as i32;
+            any += (p || q) as i32;
+        }
+        // 0.77 as laid; a block mirrored either way falls under 0.2
+        assert!(both as f64 / any as f64 > 0.6, "{both} of {any}");
     }
 }

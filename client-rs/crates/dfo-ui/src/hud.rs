@@ -245,6 +245,12 @@ impl HudText {
         }
     }
 
+    /// Where the rows [`HudText::draw`] shows end (virtual pixels), or None when it shows none.
+    pub fn bottom(&self, font: &Font) -> Option<f64> {
+        let rows = self.lines.len().min(HUD_TEXT_MAX_ROWS + 1);
+        (rows > 0).then_some(HUD_TEXT_TOP + rows as f64 * (font.fnt.fixed_height as f64 + HUD_TEXT_SPACING))
+    }
+
     /// `HudText.draw` (the classic skin): each row centred on the 320-wide virtual screen from y 4, at most 8 rows
     /// (DFU's Draw breaks after the row that passes 7).
     pub fn draw(&self, out: &mut Quads, width: f64, height: f64, font: &Font) {

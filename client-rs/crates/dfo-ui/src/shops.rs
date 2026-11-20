@@ -10,7 +10,9 @@
 use crate::hud::Art;
 use crate::menu::in_rect;
 use crate::msgbox::{js_round, MsgBoxArt};
-use crate::native::{draw_backdrop, draw_img, draw_rect, native_metrics, Metrics, DEFAULT_TEXT_COLOR, SCREEN_DIM};
+use crate::native::{
+    draw_backdrop, draw_img, draw_img_crop, draw_rect, native_metrics, Metrics, DEFAULT_TEXT_COLOR, SCREEN_DIM,
+};
 use crate::servicebox::{Answered, ServiceBoxes};
 use crate::text::{draw_text, measure_text, shadow_text, Font, Label};
 use crate::Quads;
@@ -38,6 +40,9 @@ pub const GUILD_EXIT: [f64; 4] = [44.0, 33.0, 43.0, 15.0];
 pub const REFORGE_RECT: [f64; 4] = [5.0, 53.0, 120.0, 10.0];
 /// The port-drawn rows' parchment dark.
 pub const ROW_BG: [f64; 4] = [0.16, 0.11, 0.06, 0.92];
+/// A row's inset frame over the stone: shadowed top and left, lit bottom and right, as the classic buttons are.
+const ROW_EDGE_DARK: [f64; 4] = [0.12, 0.12, 0.13, 1.0];
+const ROW_EDGE_LIGHT: [f64; 4] = [0.62, 0.62, 0.64, 1.0];
 const SERVICE_LABEL_OFFSET_Y: f64 = 1.0;
 
 /// `shopRowRect`: the `i`-th port row under a panel `panel_h` tall (panel-relative).
@@ -108,19 +113,36 @@ impl ShopRows {
         }
     }
 
-    fn draw(&self, out: &mut Quads, m: Metrics, font: &Font, panel: [f64; 4]) {
+    fn draw(&self, out: &mut Quads, m: Metrics, font: &Font, panel: [f64; 4], art: Option<Art>) {
         let rows = [(0, &self.portal), (self.wardrobe_index(), &self.wardrobe)];
         for (i, label) in rows {
             if let Some(l) = label {
-                draw_row(out, m, font, at(panel, shop_row_rect(panel[3], i)), l);
+                draw_row(out, m, font, panel, shop_row_rect(panel[3], i), l, art);
             }
         }
     }
 }
 
-/// `drawShopRow`: the dark row and its centred label.
-fn draw_row(out: &mut Quads, m: Metrics, font: &Font, r: [f64; 4], label: &str) {
-    draw_rect(out, m, r[0], r[1], r[2], r[3], ROW_BG);
+/// `drawShopRow`: a row (panel-relative `r`) and its centred label. The JS draws a flat dark bar; here the row is a
+/// slab of the panel's own stone (the plain stone left of its Exit) with the classic buttons' dark inset frame, so the
+/// port's rows read as part of the DFU panel. With no art, the JS's bar.
+fn draw_row(out: &mut Quads, m: Metrics, font: &Font, panel: [f64; 4], r: [f64; 4], label: &str, art: Option<Art>) {
+    let r = at(panel, r);
+    match art {
+        Some(a) => {
+            let slab = [panel[0], r[1] - 1.0, panel[2], r[3] + 2.0];
+            draw_img_crop(out, a, m, [4.0, panel[3] - 16.0, 38.0, 12.0], slab);
+            for (x, y, w, h, c) in [
+                (r[0], r[1], r[2], 1.0, ROW_EDGE_DARK),
+                (r[0], r[1], 1.0, r[3], ROW_EDGE_DARK),
+                (r[0], r[1] + r[3] - 1.0, r[2], 1.0, ROW_EDGE_LIGHT),
+                (r[0] + r[2] - 1.0, r[1], 1.0, r[3], ROW_EDGE_LIGHT),
+            ] {
+                draw_rect(out, m, x, y, w, h, c);
+            }
+        }
+        None => draw_rect(out, m, r[0], r[1], r[2], r[3], ROW_BG),
+    }
     shadow_text(out, font, label, m, r[0], r[1] + 2.0, Label { center_in: Some(r[2]), ..Label::default() });
 }
 
@@ -174,7 +196,7 @@ impl MerchantServiceWindow {
             draw_img(out, a, m, MERCHANT_PANEL[0], MERCHANT_PANEL[1]);
         }
         centred_label(out, m, font, MERCHANT_PANEL, MERCHANT_SERVICE, &self.label);
-        self.rows.draw(out, m, font, MERCHANT_PANEL);
+        self.rows.draw(out, m, font, MERCHANT_PANEL, self.art);
         m
     }
 }
@@ -218,7 +240,7 @@ impl MerchantRepairWindow {
         let m = native_metrics(width, height);
         draw_backdrop(out, width, height, SCREEN_DIM);
         draw_img(out, self.art, m, TALL_PANEL[0], TALL_PANEL[1]);
-        self.rows.draw(out, m, font, TALL_PANEL);
+        self.rows.draw(out, m, font, TALL_PANEL, Some(self.art));
         m
     }
 }
@@ -322,13 +344,14 @@ impl GuildServiceWindow {
         let p = TALL_PANEL;
         draw_img(out, if s.member() { self.member_art } else { self.art }, m, p[0], p[1]);
         centred_label(out, m, font, p, GUILD_SERVICE, &s.service_label());
+        let art = Some(if s.member() { self.member_art } else { self.art });
         if s.reforge() {
-            draw_row(out, m, font, at(p, REFORGE_RECT), REFORGE_ROW);
+            draw_row(out, m, font, p, REFORGE_RECT, REFORGE_ROW, art);
         } else if s.lift() {
-            draw_row(out, m, font, at(p, REFORGE_RECT), LIFT_ROW);
+            draw_row(out, m, font, p, REFORGE_RECT, LIFT_ROW, art);
         }
         if s.heal_curse() {
-            draw_row(out, m, font, at(p, heal_curse_rect(s.reforge() || s.lift())), HEAL_CURSE_ROW);
+            draw_row(out, m, font, p, heal_curse_rect(s.reforge() || s.lift()), HEAL_CURSE_ROW, art);
         }
         self.boxes.draw(out, m, font, boxes);
         m

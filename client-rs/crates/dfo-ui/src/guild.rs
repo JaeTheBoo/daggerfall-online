@@ -192,8 +192,11 @@ impl GuildWindow {
                             };
                             let label = format!("{} - {}", w.name, w.price);
                             push(Row::plain(label, vec![cell]), Act::Ware(w.key.clone()));
-                            let why = w.why.as_ref().map_or(w.state.clone(), |y| format!("{} ({y})", w.state));
-                            push(Row::note(why), Act::None);
+                            push(Row::note(w.state.clone()), Act::None);
+                            // the JS gives the reason on the Buy button; here it is its own line, so it is not cut
+                            if let Some(y) = &w.why {
+                                push(Row::note(y.clone()), Act::None);
+                            }
                         }
                     }
                 }

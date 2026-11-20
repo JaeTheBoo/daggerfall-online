@@ -47,8 +47,9 @@ use dfo_ui::vendor::{ago_text, left_text, Trader, VendorIntent, VendorLine, Vend
 use dfo_ui::{Quads, TexId};
 use winit::keyboard::KeyCode;
 
-use crate::bindings::{key_label, Bindings, Staged};
+use crate::bindings::{button_text, Bindings, Staged};
 use crate::input::Button;
+use crate::places::TownMap;
 use crate::screenart::{ScreenArt, PLAN_H};
 use crate::store::{self, Store};
 
@@ -346,10 +347,34 @@ enum Cam {
     Dungeon(DungeonCam),
 }
 
-/// The automap's chrome and camera.
+/// The automap's chrome and camera, and a town map's frame.
 struct MapView {
     chrome: AutomapChrome,
     cam: Cam,
+    frame: Option<MapFrame>,
+}
+
+/// Metres one town map pixel spans: an RMB block's side over its 64 automap pixels.
+const MAP_PX_METRES: f64 = dfo_scene::build::RMB_SIDE / 64.0;
+
+/// A town map's frame: block (0, 0)'s corner (x, z metres) and the layout's size in its pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct MapFrame {
+    origin: [f64; 2],
+    size: (f64, f64),
+}
+
+impl MapFrame {
+    fn of(t: &TownMap) -> MapFrame {
+        let size = (t.width as f64 * 64.0, t.height as f64 * 64.0);
+        MapFrame { origin: [t.origin[0] as f64, t.origin[1] as f64], size }
+    }
+
+    /// The eye in the town map's frame: layout pixels about the layout's centre, as DFU's camera sees it.
+    fn at(&self, e: [f64; 3]) -> (f64, f64) {
+        let f = |v: f64, o: f64, side: f64| (v - o) / MAP_PX_METRES - side / 2.0;
+        (f(e[0], self.origin[0], self.size.0), f(e[2], self.origin[1], self.size.1))
+    }
 }
 
 enum Window {
@@ -453,6 +478,8 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// The town the player stands in, for the town map.
+    town: Option<TownMap>,
     /// The questions and fields over the window up, and what each answer is for.
     boxes: ServiceBoxes,
     asks: Vec<(u32, Ask)>,
@@ -767,6 +794,11 @@ impl JournalState for Shows<'_> {
 }
 
 impl Screens {
+    /// The town the player now stands in (None out of town or inside), for the town map.
+    pub fn set_town(&mut self, town: Option<TownMap>) {
+        self.town = town;
+    }
+
     /// The screens over `art`, with the settings and bindings kept in `config` (None keeps nothing past this run).
     pub fn new(art: Option<ScreenArt>, config: Option<&std::path::Path>) -> Screens {
         Screens {
@@ -783,6 +815,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            town: None,
             boxes: ServiceBoxes::default(),
             asks: Vec::new(),
             next_box: 0,
@@ -823,13 +856,15 @@ impl Screens {
                 self.plan_due = true;
                 let inside = matches!(ctx.place, Some(Place::Dungeon { .. } | Place::Interior { .. }));
                 let e = ctx.eye.map(f64::from);
+                let frame = self.town.as_ref().filter(|_| !inside).map(MapFrame::of);
                 let (table, cam) = if inside {
                     (Table::Dungeon, Cam::Dungeon(DungeonCam::new(e)))
                 } else {
                     let zoom = self.store.get("Map/ExteriorMapDefaultZoomLevel", "8").parse().unwrap_or(8.0);
-                    (Table::Exterior, Cam::Town(ExteriorCam::new(f64::clamp(zoom, 4.0, 31.0), (e[0], e[2]))))
+                    let at = frame.map_or((e[0], e[2]), |f| f.at(e));
+                    (Table::Exterior, Cam::Town(ExteriorCam::new(f64::clamp(zoom, 4.0, 31.0), at)))
                 };
-                Window::Automap(Box::new(MapView { chrome: AutomapChrome::new(table), cam }))
+                Window::Automap(Box::new(MapView { chrome: AutomapChrome::new(table), cam, frame }))
             }
             Screen::Logbook => Window::Journal(QuestJournal::new(JournalMode::ActiveQuests)),
             Screen::Notebook => Window::Journal(QuestJournal::new(JournalMode::Notebook)),
@@ -1344,7 +1379,7 @@ impl Screens {
                             staged.bind(action, &code);
                         } else {
                             let rows = vec![
-                                format!("{} is on {}.", key_label(&code), others.join(", ")),
+                                format!("{} is on {}.", button_text(&code, true), others.join(", ")),
                                 "Replace it?".into(),
                             ];
                             cw.ask_replace(action, code, rows, true);
@@ -1591,8 +1626,8 @@ impl Screens {
                 art.load_icons(gpu, icons.chain(wares));
                 art.update_doll(gpu, ctx.player);
             }
-            Window::Automap(_) if self.plan_due => {
-                art.make_plan(scene, eye[1]);
+            Window::Automap(v) if self.plan_due => {
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()));
                 self.plan_due = false;
             }
             _ => {}
@@ -1624,7 +1659,8 @@ impl Screens {
                 let plan = art.plan_at(gpu, views(PLAN_H as f64));
                 let marker = art.marker_at(gpu, marker_rad(yaw, &mv));
                 let table = v.chrome.table;
-                Some((plan, Marked { view: mv, at: (player[0], player[2]), yaw, art: marker }, table, mv.yaw_deg))
+                let at = v.frame.map_or((player[0], player[2]), |f| f.at(player));
+                Some((plan, Marked { view: mv, at, yaw, art: marker }, table, mv.yaw_deg))
             }
             _ => None,
         };
@@ -1729,9 +1765,13 @@ fn shop_act(i: ShopIntent) -> Act {
 /// One automap verb on its camera.
 fn run_map_verb(v: &mut MapView, verb: &str, dt: f64, ctx: &Ctx) -> MapAct {
     let e = ctx.eye.map(f64::from);
+    let frame = v.frame;
     match &mut v.cam {
-        // shortcut: the town map's layout is the place's own floors, so its border jumps use a block's span.
-        Cam::Town(c) => c.run_verb(verb, dt, (e[0], e[2]), (RDB_SPAN, RDB_SPAN), 8.0),
+        Cam::Town(c) => match frame {
+            Some(f) => c.run_verb(verb, dt, f.at(e), f.size, 8.0),
+            // shortcut: a place with no town shows its own floors, so its border jumps use a block's span.
+            None => c.run_verb(verb, dt, (e[0], e[2]), (RDB_SPAN, RDB_SPAN), 8.0),
+        },
         Cam::Dungeon(c) => c.run_verb(verb, dt, e),
     }
 }

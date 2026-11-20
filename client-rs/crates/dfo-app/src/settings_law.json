@@ -81,7 +81,8 @@
   "help": "",
   "kind": "blocked",
   "default": "True",
-  "blocked": "the browser always waits for the screen refresh"
+  "blocked": "the browser always waits for the screen refresh",
+  "readout": "always"
  },
  {
   "item": "port:graphicsBackend",
@@ -94,8 +95,8 @@
  {
   "item": "port:showFps",
   "key": "port:showFps",
-  "label": "Show fps",
-  "help": "",
+  "label": "FPS counter",
+  "help": "Frame rate in the top-right corner.",
   "kind": "open",
   "default": ""
  },
@@ -106,7 +107,8 @@
   "help": "Enable fullscreen",
   "kind": "blocked",
   "default": "True",
-  "blocked": "your browser controls fullscreen"
+  "blocked": "your browser controls fullscreen",
+  "readout": "browser"
  },
  {
   "item": "Video/ExclusiveFullscreen",
@@ -115,7 +117,8 @@
   "help": "Enable exclusive fullscreen",
   "kind": "blocked",
   "default": "False",
-  "blocked": "your browser controls fullscreen"
+  "blocked": "your browser controls fullscreen",
+  "readout": "browser"
  },
  {
   "item": "Video/ResolutionWidth",
@@ -124,7 +127,8 @@
   "help": "Screen resolution",
   "kind": "blocked",
   "default": "1920",
-  "blocked": "the game fills your browser window"
+  "blocked": "the game fills your browser window",
+  "readout": "your window"
  },
  {
   "item": "Video/ResolutionHeight",
@@ -133,7 +137,8 @@
   "help": "Screen resolution",
   "kind": "blocked",
   "default": "1080",
-  "blocked": "the game fills your browser window"
+  "blocked": "the game fills your browser window",
+  "readout": "your window"
  },
  {
   "item": "Video/QualityLevel",
@@ -1346,7 +1351,8 @@
   "help": "Climb walls in all directions & jump off them and grab them.",
   "kind": "blocked",
   "default": "False",
-  "blocked": "this game uses the classic climbing"
+  "blocked": "this game uses the classic climbing",
+  "readout": "classic"
  },
  {
   "item": "feat:resource-highlights",
@@ -1459,7 +1465,8 @@
   "help": "Enable various enhancements to combat AI not in original Daggerfall",
   "kind": "blocked",
   "default": "True",
-  "blocked": "this game uses the classic enemy AI"
+  "blocked": "this game uses the classic enemy AI",
+  "readout": "classic"
  },
  {
   "item": "feat:mod-meanermonsters",
@@ -2023,8 +2030,8 @@
  {
   "item": "port:shopHidden",
   "key": "port:shopHidden",
-  "label": "Shop hidden",
-  "help": "",
+  "label": "Hide the shop",
+  "help": "Take the shop off the pause screen. Your Aurum and your items stay on your account.",
   "kind": "open",
   "default": ""
  },
@@ -2930,8 +2937,8 @@
  {
   "item": "port:touchAnalogStick",
   "key": "port:touchAnalogStick",
-  "label": "Touch analog stick",
-  "help": "",
+  "label": "Analog stick",
+  "help": "Push farther to run. Off: any push is a full step.",
   "kind": "open",
   "default": ""
  },
@@ -2946,8 +2953,8 @@
  {
   "item": "port:touchGyroLook",
   "key": "port:touchGyroLook",
-  "label": "Touch gyro look",
-  "help": "",
+  "label": "Gyro aim",
+  "help": "Tilt the phone to aim.",
   "kind": "open",
   "default": ""
  },
@@ -2962,8 +2969,8 @@
  {
   "item": "port:touchHaptics",
   "key": "port:touchHaptics",
-  "label": "Touch haptics",
-  "help": "",
+  "label": "Haptics",
+  "help": "A short buzz on presses, swings and locks.",
   "kind": "open",
   "default": ""
  },
@@ -2994,8 +3001,8 @@
  {
   "item": "port:touchFullscreen",
   "key": "port:touchFullscreen",
-  "label": "Touch fullscreen",
-  "help": "",
+  "label": "Fullscreen on touch",
+  "help": "Fullscreen on the first touch. On iPhone, add the game to the home screen.",
   "kind": "open",
   "default": ""
  },
@@ -3058,7 +3065,7 @@
   "item": "port:reducedMotion",
   "key": "port:reducedMotion",
   "label": "Reduced motion",
-  "help": "",
+  "help": "Nothing on the HUD pulses, flies or rises. Your system's own setting does the same.",
   "kind": "open",
   "default": ""
  },
@@ -3153,16 +3160,16 @@
  {
   "item": "port:dangerPalette",
   "key": "port:dangerPalette",
-  "label": "Danger palette",
-  "help": "",
+  "label": "Danger colors",
+  "help": "The color of a blow's edge, of safe ground and of a hazard.",
   "kind": "open",
   "default": ""
  },
  {
   "item": "port:telegraphFill",
   "key": "port:telegraphFill",
-  "label": "Telegraph fill",
-  "help": "",
+  "label": "Danger fill",
+  "help": "How brightly a blow's ground fills. Its edge stays whole.",
   "kind": "open",
   "default": ""
  },
@@ -3237,7 +3244,8 @@
   "help": "Enable support for mods.",
   "kind": "blocked",
   "default": "True",
-  "blocked": "there is no mod loader to set up"
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
  },
  {
   "item": "Enhancements/AssetInjection",
@@ -3254,7 +3262,8 @@
   "help": "Import textures with a compressed format which uses less graphics memory.",
   "kind": "blocked",
   "default": "True",
-  "blocked": "there is no mod loader to set up"
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
  },
  {
   "item": "Experimental/CustomBooksImport",
@@ -3263,7 +3272,8 @@
   "help": "",
   "kind": "blocked",
   "default": "True",
-  "blocked": "there is no mod loader to set up"
+  "blocked": "there is no mod loader to set up",
+  "readout": "none"
  },
  {
   "item": "Daggerfall/MyDaggerfallPath",
@@ -3272,7 +3282,8 @@
   "help": "",
   "kind": "blocked",
   "default": "",
-  "blocked": "you choose a folder or zip in your browser instead of a path"
+  "blocked": "you choose a folder or zip in your browser instead of a path",
+  "readout": "your files"
  },
  {
   "item": "Daggerfall/MyDaggerfallUnitySavePath",
@@ -3281,7 +3292,8 @@
   "help": "",
   "kind": "blocked",
   "default": "",
-  "blocked": "saves are kept in your browser"
+  "blocked": "saves are kept in your browser",
+  "readout": "this browser"
  },
  {
   "item": "Daggerfall/MyDaggerfallUnityScreenshotsPath",
@@ -3290,7 +3302,8 @@
   "help": "",
   "kind": "blocked",
   "default": "",
-  "blocked": "your browser decides where downloads go"
+  "blocked": "your browser decides where downloads go",
+  "readout": "downloads"
  },
  {
   "item": "mods-index",

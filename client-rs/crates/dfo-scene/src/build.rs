@@ -38,6 +38,7 @@ use crate::climate::{self, Season};
 use crate::dungeon::{self, DungeonLayout, DungeonSite, DungeonSize};
 use crate::interior::{self, InteriorModel, INTERIOR_AMBIENT, INTERIOR_AMBIENT_ONLY};
 use crate::makers;
+use crate::makers::paint::{CAPITAL_ARCHIVE, CAPITAL_CUT_RECORDS};
 use crate::mat::Mat4;
 use crate::mesh::{model_doors, model_mesh, ModelDoor, ModelMesh};
 use crate::outline::wall_bay_city;
@@ -137,6 +138,16 @@ impl Textures<'_> {
             rgba: rgba.colors,
         })
     }
+}
+
+/// The world shader drops a texel under half alpha, but the JS cuts only a flat's picture and the capitals' sprays
+/// (RW_MAIN_CUTOUT): any other own picture a mesh wears is drawn whole.
+fn opaque_unless_cut(mut t: SceneTexture, cut: bool) -> SceneTexture {
+    let spray = t.key.archive as u32 == CAPITAL_ARCHIVE && CAPITAL_CUT_RECORDS.contains(&(t.key.record as u32));
+    if !cut && !spray {
+        t.rgba.iter_mut().skip(3).step_by(4).for_each(|a| *a = 255);
+    }
+    t
 }
 
 /// scaledBillboardSize: the record's size grown by its scale fields, in metres; `None` past the last record.
@@ -309,7 +320,9 @@ impl<'p> Builder<'p> {
         let textures = self
             .wanted
             .iter()
-            .filter_map(|(&k, &cut)| own.get(&k).cloned().or_else(|| self.textures.decode(k, cut)))
+            .filter_map(|(&k, &cut)| {
+                own.get(&k).cloned().map(|t| opaque_unless_cut(t, cut)).or_else(|| self.textures.decode(k, cut))
+            })
             .collect();
         let billboards =
             self.flats.into_iter().map(|(texture, (bases, size))| BillboardBatch { texture, size, bases }).collect();
@@ -672,4 +685,23 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
 fn interior_model(b: &mut Builder, id: u32) -> Option<InteriorModel> {
     let mesh = b.model(id).ok()??;
     Some(InteriorModel { lowest_y: interior::lowest_y(&mesh.positions), doors: b.doors(id) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_cut_picture_keeps_its_clear_texels() {
+        let t = |archive: u32, record: u32| SceneTexture {
+            key: TexKey { archive: archive as u16, record: record as u16, frame: 0 },
+            width: 1,
+            height: 1,
+            rgba: vec![9, 9, 9, 0],
+        };
+        let spray = CAPITAL_CUT_RECORDS[0];
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, 0), false).rgba, [9, 9, 9, 255]);
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, spray), false).rgba[3], 0);
+        assert_eq!(opaque_unless_cut(t(CAPITAL_ARCHIVE, 0), true).rgba[3], 0);
+    }
 }
