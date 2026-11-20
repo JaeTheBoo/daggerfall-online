@@ -481,6 +481,25 @@ pub struct Guild {
     pub logo_take_down: bool,
     /// The line under the window: the last act's answer.
     pub foot: String,
+    /// The guild's arms as the guild service holds them (heraldryLaw.js `heraldryOf` checks them); None: none drawn
+    /// yet.
+    #[serde(default)]
+    pub arms: Option<GuildArms>,
+}
+
+/// A guild's arms, unchecked: the field, the border and the device (colour and device keys), and the division, its
+/// second colour and the device's own colour where the arms have them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildArms {
+    pub field: String,
+    pub border: String,
+    pub device: String,
+    #[serde(default)]
+    pub division: Option<String>,
+    #[serde(default)]
+    pub field2: Option<String>,
+    #[serde(default)]
+    pub charge: Option<String>,
 }
 
 /// One piece on a trader, or one sold: its name, its price and its time (server seconds: when it lapses, or when

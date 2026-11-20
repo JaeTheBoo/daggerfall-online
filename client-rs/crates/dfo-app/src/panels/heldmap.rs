@@ -7,11 +7,13 @@ use dfo_intent::Player;
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
 use dfo_ui::{Quads, TexId};
+use dfo_ui_world::automapsheet::{draw_labels, draw_strip_words, AutomapSheet};
 use dfo_ui_world::canvas::Canvas;
 use dfo_ui_world::heldmap::{
     extend_cuffs, key_thumb_pixels, FindEntry, HeldMap, HeldMapState, HeldPick, HeldRequest, TravelOpts, CUFF_BAND,
     HAND_CHROMA, PAPER, THUMB_GROW, THUMB_ZONES,
 };
+use dfo_ui_world::ink::Limits;
 use dfo_ui_world::ink::{ink_names, paint_caret, paint_ink_static, pen, to_paper, InkOpts};
 use dfo_ui_world::inkplan::{draw_floor_strip, floor_strip_layout, paint_plan, FloorMarks};
 use dfo_ui_world::kit::upload_image;
@@ -27,7 +29,29 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         (PanelId::HeldDungeon, Some((plan, _, _, me))) => NoWorld(plan_frame(plan), *me),
         _ => NoWorld([0.0, 0.0, 1.0, 1.0], None),
     };
-    ok.then(|| Box::new(Held { id, win: None, art: None, tried: false, sheet: None, plain }) as Box<dyn Panel>)
+    ok.then(|| {
+        Box::new(Held { id, win: None, art: None, tried: false, sheet: None, plain, amap: None }) as Box<dyn Panel>
+    })
+}
+
+/// questMarks.js on the sheet (inkMap.js `paintQuestMark`): one gold diamond a place the journal's quests stand at,
+/// `QUEST_MARK_LIFT` above it and tied to it, filled with the pen's ink for the followed quest.
+fn quest_marks(canvas: &mut Canvas, view: dfo_ui_world::ink::View, f: &Feed) {
+    use dfo_ui_world::ink::pen;
+    const LIFT: f64 = 17.0;
+    const GOLD: [f64; 4] = [0xc9 as f64 / 255.0, 0x96 as f64 / 255.0, 0x2c as f64 / 255.0, 1.0];
+    let pixel_of = |find: &dfo_ui_marks::quest::Find| f.find_pixels.iter().find(|(k, _)| k == find).map(|(_, p)| *p);
+    for m in dfo_ui_marks::quest::quest_map_marks(&f.quests, f.tracked_quest.as_deref(), &pixel_of) {
+        let (x, y) = to_paper(view, m.px as f64 + 0.5, m.py as f64 + 0.5);
+        let (cy, r) = (y - LIFT, 6.0);
+        canvas.stroke(&[(x, y - 5.0), (x, cy + r)], 1.0, pen::SOFT);
+        let ring = [(x, cy - r), (x + r, cy), (x, cy + r), (x - r, cy), (x, cy - r)];
+        if m.tracked {
+            canvas.fill_poly(&ring[..4], pen::LINE);
+        }
+        canvas.stroke(&ring, 2.4, pen::LINE);
+        canvas.stroke(&ring, 1.4, GOLD);
+    }
 }
 
 /// The feed holds what the sheet draws from (it can go while the sheet is up: the sheet then draws nothing).
@@ -35,7 +59,7 @@ fn has_state(id: PanelId, f: &Feed) -> bool {
     match id {
         PanelId::HeldMap => f.held.is_some() && f.ink.is_some(),
         PanelId::HeldTown => f.town.is_some() && f.town_map.is_some(),
-        PanelId::HeldDungeon => f.plan.is_some(),
+        PanelId::HeldDungeon => f.plan.is_some() || f.automap.is_some(),
         _ => false,
     }
 }
@@ -134,6 +158,8 @@ struct Held {
     /// The town sheet and its view, made from the place's town map.
     sheet: Option<(TownSheet, SheetView)>,
     plain: NoWorld,
+    /// The dungeon's automap sheet, framed once from the feed's rows.
+    amap: Option<AutomapSheet>,
 }
 
 /// The sheet's state: the world's for the world sheet, else the plain frame.
@@ -212,6 +238,7 @@ impl Panel for Held {
                     let (px, py) = to_paper(win.view, x, y);
                     paint_caret(&mut canvas, px, py, yaw, pen::PLAYER);
                 }
+                quest_marks(&mut canvas, win.view, c.feed);
                 if let Some(sel) = &win.selected {
                     let (sx, sy) = to_paper(win.view, sel.pixel.0 as f64 + 0.5, sel.pixel.1 as f64 + 0.5);
                     canvas.stroke_circle((sx, sy), 9.0, 1.6, pen::SELECT);
@@ -251,6 +278,34 @@ impl Panel for Held {
                 });
                 sheet.paint(&mut canvas, view, (c.now * 0.8).fract(), town);
                 MapContext::Town
+            }
+            _ if c.feed.automap.is_some() => {
+                let feed = c.feed.automap.as_ref().expect("checked above");
+                let feet = feed.world.player.map(|(f, _)| f[1]);
+                let sheet = self.amap.get_or_insert_with(|| AutomapSheet::new(feed.rows.clone(), feet));
+                let limits = Limits {
+                    map_w: sheet.size().0,
+                    map_h: sheet.size().1,
+                    paper_w: pw as f64,
+                    paper_h: ph as f64,
+                    map_x0: 0.0,
+                    map_y0: 0.0,
+                };
+                // shortcut: the sheet stands at its home view (the player centred); the held map's pan and zoom do
+                // not reach it yet. Upgrade with the sheet's own drag and wheel.
+                let view = sheet.home_view(&feed.world, &limits);
+                let measure = font_measure(c.font);
+                let mut labels = sheet.paint_static(&mut canvas, &feed.world, view, 30.0, &[], Some(&measure));
+                labels.extend(sheet.paint_overlay(&mut canvas, &feed.world, view, (c.now * 0.8).fract()));
+                let paper = upload_image(&canvas.image(), up);
+                win.draw(q, Some(art.sprite), paper, &art.thumbs, &[], c.font, s);
+                draw_labels(q, c.font, &labels, at);
+                if let Some(st) = sheet.strip() {
+                    draw_strip_words(q, c.font, st, at);
+                }
+                let slot: SheetSlot = SheetSlot::new(MapContext::Dungeon, None, None);
+                draw_strip(q, c.font, &strip_layout(&slot, pw as f64, Some(&measure), false), at);
+                return;
             }
             _ => {
                 let (plan, floors, live, me) = c.feed.plan.as_ref().expect("checked by has_state");

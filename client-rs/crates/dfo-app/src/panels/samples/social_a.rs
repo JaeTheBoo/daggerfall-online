@@ -5,8 +5,9 @@ use dfo_ui::hud::Art;
 use dfo_ui::image::load_cif_arts;
 use dfo_ui::Quads;
 use dfo_ui_social::chat::{
-    fill, Channel, ChatLine, ChatPanel, ChatState, ChatTab, LineKind, Roster, RosterRow, RowAction, CHAT_TABS,
+    fill, Channel, ChatLine, ChatPanel, ChatState, ChatTab, LineAct, LineKind, Roster, RosterRow, RowAction, CHAT_TABS,
 };
+use dfo_ui_social::chat_safety::{line_acts, staff_line_acts, staff_rows};
 use dfo_ui_social::companions::{CompanionState, CompanionsPage, Crewman, Destination, Sheet, Standing, Sworn};
 use dfo_ui_social::party::{draw_party, Effect, Mate, PartyHudState, Pose, Seat};
 use dfo_ui_social::social::{
@@ -117,6 +118,12 @@ impl ChatState for Log {
     }
     fn name_color(&self, id: &str) -> Option<[f64; 4]> {
         id.starts_with("acct-Brisienna").then_some([0x73 as f64 / 255.0, 1.0, 0x73 as f64 / 255.0, 1.0])
+    }
+    /// The sample reader is a Moderator: a line's menu is the staff rows, then Block (Unblock for Gortwog).
+    fn line_actions(&self, line: &ChatLine) -> Vec<LineAct> {
+        let acts = staff_line_acts(&["mod"]);
+        let rows = staff_rows(&acts, &line.id, true, "", &line.name, true, true);
+        line_acts(&line.id, Some(rows), &[], line.name == "Gortwog")
     }
 }
 

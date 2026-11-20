@@ -365,7 +365,13 @@ impl<R: Clone> Sheet<R> {
 
     /// The quads, in order, painted by `kit` with `fonts`.
     pub fn draw(&self, kit: &Kit, fonts: &Fonts, out: &mut Quads) {
+        self.draw_spans(kit, fonts, out);
+    }
+
+    /// [`Sheet::draw`], answering the run of quads each item drew (a HUD piece's quads are moved after).
+    pub fn draw_spans(&self, kit: &Kit, fonts: &Fonts, out: &mut Quads) -> Vec<std::ops::Range<usize>> {
         let mut clip: Option<Rect> = None;
+        let mut spans = Vec::with_capacity(self.items.len());
         for item in &self.items {
             let from = out.len();
             match item {
@@ -406,7 +412,9 @@ impl<R: Clone> Sheet<R> {
                     out.drain(from..).filter_map(|q| dfo_ui::clip_quad(q, [c.x, c.y, c.w, c.h])).collect();
                 out.extend(cut);
             }
+            spans.push(from..out.len());
         }
+        spans
     }
 }
 

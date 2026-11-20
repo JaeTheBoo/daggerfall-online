@@ -10,8 +10,9 @@
 //! state's ([`ChatState`]); a press comes back as a [`ChatRequest`]. A moderation result is a line the server sent.
 //!
 //! Departures: the classic bitmap font stands in for the pixel face (non-ASCII is folded by [`plain`]), so the emoji
-//! picker, the item links' hover cards, the staff voice switch, line menus and the resize grip are not drawn; the time
-//! of a line comes from the state as words (the JS formats the local clock).
+//! picker, the item links' hover cards, the staff voice switch, the line menus' tooltips and the resize grip are
+//! not drawn; the time of a line comes from the state as words (the JS formats the local clock). A speaker's name
+//! opens the line's own menu ([`ChatState::line_actions`]) under the line.
 use dfo_ui::text::{draw_text, measure_text, Font};
 use dfo_ui::{Quad, Quads, FULL_UV};
 
@@ -250,6 +251,33 @@ pub struct RowAction {
     pub why: String,
 }
 
+/// What a spoken line's menu row asks for (chatSafetyHost.js `lineActions`). `sub` is the line's account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LinePress {
+    Report {
+        sub: String,
+        reason: String,
+    },
+    Block {
+        sub: String,
+    },
+    Unblock {
+        sub: String,
+    },
+    /// A staff member's row (chat_safety's `staff_rows`).
+    Staff(crate::chat_safety::StaffPress),
+}
+
+/// One row of a spoken line's menu: a press, or a level of rows that opens in its place (a mute's lengths).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct LineAct {
+    pub label: String,
+    /// The row's tooltip (whether the player sees a staff act); not drawn, the bitmap chat has no hover.
+    pub title: String,
+    pub press: Option<LinePress>,
+    pub menu: Vec<LineAct>,
+}
+
 /// What the chat reads.
 pub trait ChatState {
     fn tabs(&self) -> Vec<ChatTab>;
@@ -274,6 +302,11 @@ pub trait ChatState {
         None
     }
     fn row_actions(&self, _peer: &str) -> Vec<RowAction> {
+        Vec::new()
+    }
+    /// A spoken line's own menu (Report with its reasons or a staff member's rows, then Block or Unblock); empty
+    /// opens none. Never asked for my own line or a notice.
+    fn line_actions(&self, _line: &ChatLine) -> Vec<LineAct> {
         Vec::new()
     }
     /// The joinable channels; `None` draws no `+`.
@@ -320,6 +353,8 @@ pub enum ChatRequest {
         peer: String,
         index: usize,
     },
+    /// A spoken line's menu row.
+    Line(LinePress),
 }
 
 /// Which field holds the keyboard.
@@ -345,6 +380,8 @@ pub struct ChatPanel {
     pub channels_open: bool,
     /// The roster row whose action menu is open.
     pub menu_for: Option<String>,
+    /// The spoken line (by `seq`) whose menu is open, and the levels opened inside it (row indexes).
+    pub line_menu: Option<(u64, Vec<usize>)>,
     /// The player's own size (`chatWidth`, `chatListHeight`), or the sheet's.
     pub width: Option<f64>,
     pub list_height: Option<f64>,
@@ -532,7 +569,119 @@ fn flow(font: &Font, scale: f64, pieces: &[(String, [f64; 4])], w: f64) -> Vec<V
     rows
 }
 
+/// One drawn row of the open list: a wrapped row of a line (`name`: the line's seq and its name's x span, on the row
+/// that holds the name of a line with a menu), or a row of its open menu's buttons (row index, x, width, label).
+enum ListRow {
+    Words { row: Vec<(f64, String, [f64; 4])>, ping: bool, name: Option<(u64, f64, f64)> },
+    Menu(Vec<(usize, f64, f64, String)>),
+}
+
+/// The level of a line's menu that `path` has opened.
+fn menu_level<'a>(acts: &'a [LineAct], path: &[usize]) -> &'a [LineAct] {
+    path.iter().fold(acts, |level, &i| level.get(i).map_or(&[], |a| a.menu.as_slice()))
+}
+
 impl ChatPanel {
+    /// The open list's rows: each line wrapped, its open menu's buttons wrapped under it.
+    fn list_rows(&self, s: &dyn ChatState, font: &Font, l: &ChatLayout) -> Vec<ListRow> {
+        let ts = self.text_scale();
+        let q = find_query(&self.search);
+        let (active, tabs) = (s.active(), s.tabs());
+        let w = l.list[2] - 2.0 * PAD;
+        let mut rows = Vec::new();
+        for line in &self.shown_lines(s) {
+            let mut p = pieces(s, line, true);
+            let mut name_at = usize::from(!line.time.is_empty());
+            if !q.is_empty() && line.tab != active {
+                let label = tabs.iter().find(|t| t.id == line.tab).map_or(line.tab.clone(), |t| t.label.clone());
+                p.insert(0, (format!("[{label}]"), channel_colour(&line.tab)));
+                name_at += 1;
+            }
+            let acts = if line.mine || line.system { Vec::new() } else { s.line_actions(line) };
+            let mut at = 0;
+            for row in flow(font, ts, &p, w) {
+                let name = (!acts.is_empty() && (at..at + row.len()).contains(&name_at)).then(|| {
+                    let (x, t, _) = &row[name_at - at];
+                    (line.seq, *x, x + width_of(font, t, ts))
+                });
+                at += row.len();
+                rows.push(ListRow::Words { row, ping: line.ping, name });
+            }
+            let Some((_, path)) = self.line_menu.as_ref().filter(|(seq, _)| *seq == line.seq) else { continue };
+            let mut buttons: Vec<(usize, f64, f64, String)> = Vec::new();
+            let mut x = 0.0;
+            for (i, a) in menu_level(&acts, path).iter().enumerate() {
+                let bw = width_of(font, &a.label, ts * 0.85) + 12.0;
+                if x > 0.0 && x + bw > w {
+                    rows.push(ListRow::Menu(std::mem::take(&mut buttons)));
+                    x = 0.0;
+                }
+                buttons.push((i, x, bw, a.label.clone()));
+                x += bw + 3.0;
+            }
+            if !buttons.is_empty() {
+                rows.push(ListRow::Menu(buttons));
+            }
+        }
+        if rows.is_empty() && !q.is_empty() {
+            let none = format!("No lines from or about \"{}\" on any tab.", self.search.trim());
+            for row in flow(font, ts, &[(none, DIM)], w) {
+                rows.push(ListRow::Words { row, ping: false, name: None });
+            }
+        }
+        rows
+    }
+
+    /// How many rows the list holds.
+    fn list_fit(&self, font: &Font, l: &ChatLayout) -> usize {
+        ((l.list[3] - 2.0 * 6.0) / (self.row_h(font) + 2.0)).floor().max(1.0) as usize
+    }
+
+    /// The rows drawn, `start..end`, of `n` at the scroll.
+    fn list_window(&self, n: usize, fit: usize) -> (usize, usize) {
+        let end = n - self.scroll.min(n.saturating_sub(fit));
+        (end.saturating_sub(fit), end)
+    }
+
+    /// A press on the list: a speaker's name opens or closes its line's menu, a menu row opens its level or answers.
+    fn click_list(&mut self, s: &dyn ChatState, font: &Font, l: &ChatLayout, x: f64, y: f64) -> ChatRequest {
+        let rows = self.list_rows(s, font, l);
+        let (start, end) = self.list_window(rows.len(), self.list_fit(font, l));
+        let rh = self.row_h(font);
+        let i = ((y - l.list[1] - 6.0) / (rh + 2.0)).floor();
+        let Some(row) = (i >= 0.0).then(|| start + i as usize).filter(|r| *r < end).map(|r| &rows[r]) else {
+            return ChatRequest::None;
+        };
+        let x = x - l.list[0] - PAD;
+        match row {
+            ListRow::Words { name: Some((seq, x0, x1)), .. } if x >= *x0 && x < *x1 => {
+                let was = self.line_menu.take();
+                if was.is_none_or(|(w, _)| w != *seq) {
+                    self.line_menu = Some((*seq, Vec::new()));
+                }
+                ChatRequest::None
+            }
+            ListRow::Menu(buttons) => {
+                let Some((i, ..)) = buttons.iter().find(|(_, bx, bw, _)| x >= *bx && x < bx + bw) else {
+                    return ChatRequest::None;
+                };
+                let Some((seq, mut path)) = self.line_menu.take() else { return ChatRequest::None };
+                let Some(line) = self.shown_lines(s).into_iter().find(|l| l.seq == seq) else {
+                    return ChatRequest::None;
+                };
+                let acts = s.line_actions(&line);
+                let Some(a) = menu_level(&acts, &path).get(*i) else { return ChatRequest::None };
+                if !a.menu.is_empty() {
+                    path.push(*i);
+                    self.line_menu = Some((seq, path));
+                    return ChatRequest::None;
+                }
+                a.press.clone().map_or(ChatRequest::None, ChatRequest::Line)
+            }
+            _ => ChatRequest::None,
+        }
+    }
+
     fn scale(&self) -> f64 {
         chat_scale_for(self.width.unwrap_or(CHAT_WIDTH_BASE))
     }
@@ -677,6 +826,7 @@ impl ChatPanel {
         self.open = on;
         self.channels_open = false;
         self.menu_for = None;
+        self.line_menu = None;
         self.focus = Focus::Field;
         self.scroll = 0;
         self.unseen = 0;
@@ -825,6 +975,9 @@ impl ChatPanel {
             if in_box(who, x, y) {
                 return self.click_who(s, font, who, x, y);
             }
+        }
+        if in_box(l.list, x, y) {
+            return self.click_list(s, font, &l, x, y);
         }
         ChatRequest::None
     }
@@ -1029,40 +1182,32 @@ impl ChatPanel {
                 say(out, font, &said, field[0] + field[2] - sw - 5.0, fy, st, DIM);
             }
         }
-        let mut rows = Vec::new();
-        for line in &lines {
-            let found = !q.is_empty();
-            let mut p = pieces(s, line, true);
-            if found && line.tab != active {
-                let label = tabs.iter().find(|t| t.id == line.tab).map_or(line.tab.clone(), |t| t.label.clone());
-                p.insert(0, (format!("[{label}]"), channel_colour(&line.tab)));
-            }
-            for row in flow(font, ts, &p, l.list[2] - 2.0 * PAD) {
-                rows.push((row, line.ping));
-            }
-        }
-        if rows.is_empty() && !q.is_empty() {
-            let none = format!("No lines from or about \"{}\" on any tab.", self.search.trim());
-            for row in flow(font, ts, &[(none, DIM)], l.list[2] - 2.0 * PAD) {
-                rows.push((row, false));
-            }
-        }
-        let fit = ((l.list[3] - 2.0 * 6.0) / (rh + 2.0)).floor().max(1.0) as usize;
+        let rows = self.list_rows(s, font, &l);
+        let fit = self.list_fit(font, &l);
         self.scroll = self.scroll.min(rows.len().saturating_sub(fit));
-        let end = rows.len() - self.scroll;
-        let start = end.saturating_sub(fit);
+        let (start, end) = self.list_window(rows.len(), fit);
         let mut y = l.list[1] + 6.0;
-        for (row, ping) in &rows[start..end] {
-            if *ping {
-                fill(
-                    out,
-                    [l.list[0] + 2.0, y - 1.0, l.list[2] - 4.0, rh + 2.0],
-                    [1.0, 200.0 / 255.0, 70.0 / 255.0, 0.16],
-                );
-                fill(out, [l.list[0] + 2.0, y - 1.0, 3.0, rh + 2.0], hex(0xffc845));
-            }
-            for (x, t, c) in row {
-                draw_text(out, font, &plain(t), l.list[0] + PAD + x, y + (rh - fh * ts) / 2.0, ts, *c);
+        for row in &rows[start..end] {
+            match row {
+                ListRow::Words { row, ping, .. } => {
+                    if *ping {
+                        fill(
+                            out,
+                            [l.list[0] + 2.0, y - 1.0, l.list[2] - 4.0, rh + 2.0],
+                            [1.0, 200.0 / 255.0, 70.0 / 255.0, 0.16],
+                        );
+                        fill(out, [l.list[0] + 2.0, y - 1.0, 3.0, rh + 2.0], hex(0xffc845));
+                    }
+                    for (x, t, c) in row {
+                        draw_text(out, font, &plain(t), l.list[0] + PAD + x, y + (rh - fh * ts) / 2.0, ts, *c);
+                    }
+                }
+                // `.dfchat-linemenu`: the menu's buttons in a wrapping row under the line
+                ListRow::Menu(buttons) => {
+                    for (_, x, w, label) in buttons {
+                        button(out, font, [l.list[0] + PAD + x, y, *w, rh], label, ts * 0.85, true);
+                    }
+                }
             }
             y += rh + 2.0;
         }
@@ -1341,6 +1486,58 @@ pub(crate) mod tests {
         let (x, y) = mid(b[0].1);
         assert_eq!(p.click(&Log, &f, w, h, x, y), ChatRequest::Show);
         assert!(!p.hidden);
+    }
+
+    #[test]
+    fn a_speakers_name_opens_the_lines_menu_and_its_levels() {
+        struct Menu;
+        impl ChatState for Menu {
+            fn tabs(&self) -> Vec<ChatTab> {
+                Log.tabs()
+            }
+            fn active(&self) -> String {
+                Log.active()
+            }
+            fn lines(&self, tab: &str) -> Vec<ChatLine> {
+                Log.lines(tab)
+            }
+            fn line_actions(&self, line: &ChatLine) -> Vec<LineAct> {
+                let rows = crate::chat_safety::staff_rows(&["mute"], &line.id, true, "", &line.name, false, false);
+                crate::chat_safety::line_acts(&line.id, Some(rows), &[], false)
+            }
+        }
+        let f = font();
+        let (w, h) = (1280.0, 800.0);
+        let mut p = ChatPanel { open: true, ..ChatPanel::default() };
+        let l = p.layout(&Menu, &f, w, h);
+        let rows = p.list_rows(&Menu, &f, &l);
+        let name_of = |rows: &[ListRow], seq: u64| {
+            rows.iter().enumerate().find_map(|(i, r)| match r {
+                ListRow::Words { name: Some((s, x0, _)), .. } if *s == seq => Some((i, *x0)),
+                _ => None,
+            })
+        };
+        let (start, _) = p.list_window(rows.len(), p.list_fit(&f, &l));
+        let rh = p.row_h(&f);
+        let row_y = |i: usize| l.list[1] + 6.0 + (i - start) as f64 * (rh + 2.0) + 2.0;
+        let (i, x0) = name_of(&rows, 2).expect("Bo's line has a name to press");
+        assert_eq!(p.click(&Menu, &f, w, h, l.list[0] + PAD + x0 + 1.0, row_y(i)), ChatRequest::None);
+        assert_eq!(p.line_menu, Some((2, vec![])));
+        // the menu's row under the line: Mute... opens its lengths in place
+        let rows = p.list_rows(&Menu, &f, &l);
+        let at = |rows: &[ListRow]| rows.iter().position(|r| matches!(r, ListRow::Menu(_))).unwrap();
+        let m = at(&rows);
+        assert_eq!(p.click(&Menu, &f, w, h, l.list[0] + PAD + 2.0, row_y(m)), ChatRequest::None);
+        assert_eq!(p.line_menu, Some((2, vec![0])));
+        let rows = p.list_rows(&Menu, &f, &l);
+        let m = at(&rows);
+        let want = LinePress::Staff(crate::chat_safety::StaffPress::Mute { sub: "acct-Bo".into(), minutes: 30 });
+        assert_eq!(p.click(&Menu, &f, w, h, l.list[0] + PAD + 2.0, row_y(m)), ChatRequest::Line(want));
+        assert_eq!(p.line_menu, None);
+        // the same name pressed twice closes the menu
+        p.click(&Menu, &f, w, h, l.list[0] + PAD + x0 + 1.0, row_y(i));
+        p.click(&Menu, &f, w, h, l.list[0] + PAD + x0 + 1.0, row_y(i));
+        assert_eq!(p.line_menu, None);
     }
 
     #[test]
