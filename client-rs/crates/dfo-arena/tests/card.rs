@@ -671,3 +671,61 @@ fn panel_words() {
         assert_eq!(f64::from(hud::copies_allowed(c[0].as_str())), n(&c[1]), "{c}");
     }
 }
+
+/// A wallet move as the fixture's fake wallet logs it: the realm act's phase, the move.
+fn logged(phase: &str, e: &stakes::StakeEffect) -> Value {
+    let mut v = to(e);
+    if !matches!(e, stakes::StakeEffect::Say { .. }) {
+        v["phase"] = Value::from(phase);
+    }
+    v
+}
+
+#[test]
+fn stakes_asking_steps() {
+    let f = load("stakes");
+    let mut book = stakes::CardStakesBook::default();
+    let mut rand = unit_rng(4242);
+    for step in f["asking"]["steps"].as_array().unwrap() {
+        let op = step["op"].as_str().unwrap();
+        let realm = step["book"] == "on";
+        let who = step["who"].as_str();
+        let now = n(&step["now"]);
+        let mut answers = step["answers"].as_array().unwrap().iter().cloned();
+        let mut next = move || answers.next().unwrap_or(Value::Null);
+        let (mut calls, mut log) = (Vec::new(), Vec::new());
+        let ret = if op.starts_with("stake") {
+            match book.stake_begin(&step["args"], realm, who, 7.0, now, &mut rand) {
+                Err(v) => v,
+                Ok(ask) => {
+                    calls.push(json!({"kind": "stake", "req": ask.call}));
+                    log.extend(ask.reserve.iter().map(|e| logged("reserve", e)));
+                    let (ret, effects) = book.stake_answered(&ask, &next(), now);
+                    log.extend(effects.iter().map(|e| logged("apply", e)));
+                    ret
+                }
+            }
+        } else if op.starts_with("recover") {
+            for ask in book.recover_begin(realm, who) {
+                calls.push(json!({"kind": "stake", "req": ask.call}));
+                let effects = book.recover_answered(&ask, &next(), now);
+                log.extend(effects.iter().map(|e| logged("apply", e)));
+            }
+            Value::Null
+        } else if op == "receive" {
+            Value::Array(step["args"].as_array().unwrap().iter().map(|r| to(&book.receive(r, 7.0))).collect())
+        } else {
+            let mut round = stakes::ClaimRound::default();
+            while let Some(ask) = book.claim_next(&mut round, realm, who) {
+                calls.push(json!({"kind": "cashout", "req": ask.call}));
+                let effects = book.claim_answered(&ask, &next());
+                log.extend(effects.iter().map(|e| logged("apply", e)));
+            }
+            Value::Null
+        };
+        check(&format!("{op} ret"), &ret, &step["ret"]);
+        check(&format!("{op} calls"), &Value::Array(calls), &step["calls"]);
+        check(&format!("{op} log"), &Value::Array(log), &step["log"]);
+        check(&format!("{op} kept"), &book.kept(), &step["kept"]);
+    }
+}

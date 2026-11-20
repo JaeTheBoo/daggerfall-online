@@ -514,6 +514,78 @@ save('remote', remoteOut);
   rec('elsewhereOther', book.elsewhere('r3'));
   o.book = { start: { stakes, now: 10_000_000 }, ops };
   o.consts = { kept: stk.CARD_KEPT_MAX, keepMs: stk.CARD_STAKE_KEEP_MS, voidAfter: stk.CARD_VOID_AFTER_MS };
+  // the asking half: a fake realm act (realmSaves.js realmGoldAct's order - the call, the reserve, the answer's apply)
+  // and a fake door answering from a script; every request, every wallet move and the book after each step written down
+  {
+    const mem2 = new Map();
+    const storage2 = { get: (k) => mem2.get(k), set: (k, v) => mem2.set(k, structuredClone(v)) };
+    let clock2 = 50_000_000;
+    let who2 = 'hero';
+    let answers = [], calls = [], log = [], phase = null;
+    const wallet = (reg) => ({
+      gold: () => 1000,
+      pay: (n) => (log.push({ phase, op: 'pay', reg, n }), () => {}),
+      bank: (n) => log.push({ phase, op: 'bank', reg, n }),
+    });
+    const realm = {
+      act: async (a) => {
+        const out = a.call({ id: 'R' });
+        phase = 'reserve';
+        a.reserve?.();
+        phase = null;
+        const r = await out;
+        phase = 'apply';
+        if (r?.ok) a.apply?.(r);
+        phase = null;
+        return r;
+      },
+    };
+    const strip = (req) => { const { realm: _r, ...rest } = req; return rest; };
+    const door = {
+      stake: async (req) => (calls.push({ kind: 'stake', req: strip(req) }), answers.shift()),
+      cashout: async (req) => (calls.push({ kind: 'cashout', req: strip(req) }), answers.shift()),
+    };
+    const say = (text) => log.push({ op: 'say', text });
+    const mk = (realmOn) =>
+      stk.createCardStakes({ door, realm: realmOn ? realm : null, wallet: realmOn ? wallet : null, character: () => who2, region: () => 7, storage: storage2, now: () => clock2, rand: unitRng(4242) });
+    const books = { on: mk(true), off: mk(false) };
+    const steps = [];
+    const run = async (op, book, args, script, f) => {
+      answers = script.slice(); calls = []; log = [];
+      const ret = await f(books[book]);
+      steps.push({ op, book, who: who2, now: clock2, args, answers: script, calls, log, ret: ret === undefined ? null : ret, kept: books.on.kept() });
+      clock2 += 1000;
+    };
+    const st = (id) => ({ ok: true, data: { stake: `ORD-${id}`, id } });
+    const sid = (k) => `stake${'abcdefghijkl'[k]}${'x'.repeat(10)}0${k}`;
+    const at = (room, amount, extra = {}) => ({ room, table: 1, bb: 10, amount, ...extra });
+    const stake = (name, args, ans) => run(name, 'on', args, [ans], (b) => b.stake(args));
+    await stake('stake ok', at('r1', 200), st(sid(0)));
+    await stake('stake refused', at('r1', 201), { ok: false, error: 'cards-bad-amount' });
+    await stake('stake busy', at('r1', 202), { ok: false, error: 'busy' });
+    await stake('stake lost', at('r2', 203), { ok: false, error: 'offline', unknown: true });
+    await stake('stake no answer', at('r2', 204), null);
+    await stake('stake topup', at('r3', 205, { topup: true, place: 'The Rusty Mug, in Daggerfall' }), st(sid(1)));
+    await stake('stake no order', at('r3', 206), { ok: true, data: {} });
+    await stake('stake lost again', at('r1', 207, { place: '' }), { ok: false, error: 'offline', unknown: true });
+    await stake('stake offline told', at('r1', 208), { ok: false, error: 'offline', why: 'offline' });
+    await run('recover', 'on', null, [{ ok: true, data: { stake: 'ORD-d', id: sid(3), repeat: true } }, { ok: true, data: { stake: 'ORD-e', id: sid(4) } }, { ok: false, error: 'cards-no-stake' }, { ok: false, error: 'offline', unknown: true }], (b) => b.recover());
+    const mintR = (j, r, w) => `c1.${Buffer.from(JSON.stringify({ s: 'acct_1234', j, r, w, i: 1, e: 2 })).toString('base64url')}.`;
+    const rcpts = [mintR(sid(0), 300, 'stood'), mintR(sid(1), 0, 'broke'), ...[5, 6, 7, 8, 9].map((k) => mintR(sid(k), 10 * k, 'stood'))];
+    await run('receive', 'on', rcpts, [], async (b) => rcpts.map((r) => b.receive(r)));
+    await run('claim', 'on', null, [
+      { ok: true, data: { gold: 300 } }, { ok: true, data: { gold: 0, repeat: true } }, { ok: false, error: 'cards-receipt', why: 'signature' },
+      { ok: false, error: 'cards-not-yours' }, { ok: false, error: 'cards-receipt', why: 'shape' }, { ok: false, error: 'offline', unknown: true }, null,
+    ], (b) => b.claim(say));
+    await run('claim again', 'on', null, [{ ok: true, data: { gold: 0 } }, { ok: true, data: { gold: 1234567 } }, { ok: true, data: { gold: 2.5 } }], (b) => b.claim(say));
+    await run('claim off', 'off', null, [], (b) => b.claim(say));
+    await run('stake off', 'off', at('r1', 300), [], (b) => b.stake(at('r1', 300)));
+    who2 = null;
+    await run('stake nobody', 'on', at('r1', 301), [], (b) => b.stake(at('r1', 301)));
+    who2 = 'hero';
+    await run('recover off', 'off', null, [], (b) => b.recover());
+    o.asking = { start: 50_000_000, steps };
+  }
   save('stakes', o);
 }
 
