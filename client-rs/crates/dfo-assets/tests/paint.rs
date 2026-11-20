@@ -15,6 +15,6 @@ fn paint_matches_the_js_reader() {
     for (i, h) in records.iter().enumerate() {
         assert_eq!(common::fnv(f.read(i as i64).unwrap()), h.as_str().unwrap(), "record {i}");
     }
-    assert!(fx["pastEnd"].is_null() && f.read(records.len() as i64).is_none());
-    assert!(fx["negative"].is_null() && f.read(-1).is_none());
+    assert!(fx.get("pastEnd").unwrap().is_null() && f.read(records.len() as i64).is_none());
+    assert!(fx.get("negative").unwrap().is_null() && f.read(-1).is_none());
 }

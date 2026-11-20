@@ -19,8 +19,9 @@ fn spells_and_magic_items_match_the_js_readers() {
     restcommon::same_as("raw", &raw, &fx["raw"]);
     let by_index: Vec<_> = spells_by_index(&spells).into_iter().map(|(i, s)| json!([i, s.name])).collect();
     restcommon::same_as("byIndex", &by_index, &fx["byIndex"]);
-    assert!(fx["short"].is_null() && read_spell_record(&std[..SPELL_RECORD_SIZE - 1], 0).is_none());
-    assert!(fx["gated"].is_null() && read_spell_record(&[0xff; SPELL_RECORD_SIZE], 0).is_none());
+    assert!(fx.get("short").unwrap().is_null() && read_spell_record(&std[..SPELL_RECORD_SIZE - 1], 0).is_none());
+    assert!(fx.get("gated").unwrap().is_null() && read_spell_record(&[0xff; SPELL_RECORD_SIZE], 0).is_none());
+    assert!(read_spell_record(&std, usize::MAX).is_none());
     let magic = read_magic_def(&common::read_arena2(&arena2, "MAGIC.DEF")).unwrap();
     restcommon::same_as("magic", &magic, &fx["magic"]);
 }

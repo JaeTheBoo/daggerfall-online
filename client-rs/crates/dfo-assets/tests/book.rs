@@ -20,7 +20,7 @@ fn every_book_matches_the_js_reader() {
     assert_eq!(books.len(), 90);
     for (name, want) in books {
         let bytes = common::read_arena2(&dir, name);
-        let b = BookFile::load(&bytes, name);
+        let b = BookFile::load(&bytes);
         if want.get("error").is_some() {
             assert!(b.is_err(), "{name}");
             continue;
@@ -29,7 +29,11 @@ fn every_book_matches_the_js_reader() {
         assert_eq!(b.title, want["title"].as_str().unwrap(), "{name}");
         assert_eq!(b.author, want["author"].as_str().unwrap(), "{name}");
         assert_eq!(b.is_naughty, want["isNaughty"].as_bool().unwrap(), "{name}");
-        assert_eq!(b.price as u64, want["price"].as_u64().unwrap(), "{name}");
+        assert_eq!(b.price as u64, want["headerPrice"].as_u64().unwrap(), "{name}");
+        assert_eq!(b.price_seed as u64, want["seed"].as_u64().unwrap(), "{name}");
+        // The JS reader's classic price is one DFRandom draw from that seed, 300..=800: pinned here for the rules.
+        let next = b.price_seed.wrapping_mul(1103515245).wrapping_add(12345);
+        assert_eq!((((next >> 16) & 0x7fff) % 501 + 300) as u64, want["price"].as_u64().unwrap(), "{name}");
         assert_eq!(b.page_count as u64, want["pageCount"].as_u64().unwrap(), "{name}");
         assert_eq!(serde_json::to_value(&b.page_offsets).unwrap(), want["pageOffsets"], "{name}");
         for (i, h) in want["pages"].as_array().unwrap().iter().enumerate() {

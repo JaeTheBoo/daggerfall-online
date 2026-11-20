@@ -1,14 +1,12 @@
 //! TEXT.RSC, ported from `src/formats/textRsc.js` (DFU's TextFile.cs) with the carried Internal_RSC rows of
 //! `src/formats/rscTable.js`.
 //!
-//! A u16 header length, `headerLength / 6 - 1` record headers {id u16, offset u32}, and each record's bytes from its
-//! offset up to and including the 0xFE EndOfRecord. Text bytes are 0x20..0x7F; NewLine 0x00, JustifyLeft 0xFC and
-//! JustifyCenter 0xFD break a row; 0xFF separates variants; FontPrefix 0xF9 and PositionPrefix 0xFB carry one
-//! operand byte.
+//! A u16 header length, `headerLength / 6 - 1` headers {id u16, offset u32}, and each record's bytes up to and
+//! including 0xFE. Text bytes are 0x20..0x7F; 0x00, 0xFC and 0xFD break a row; 0xFF separates variants; 0xF9 and
+//! 0xFB carry one operand byte.
 //!
-//! Departures: data only. The random variant draws (GetRandomTokens, GetRandomText) and their DFRandom stream are
-//! game rules and are not here; [`TextRsc::variant_tokens`] and [`TextRsc::lines_by_id`] take the variant index.
-//! A translation's locale rows (textManager.js) are not read: the English text is the file's and the carried rows'.
+//! Departures: data only. The random variant draws are game rules: [`TextRsc::variant_tokens`] and
+//! [`TextRsc::lines_by_id`] take the variant index. A translation's locale rows are not read.
 
 use crate::cstr::latin1;
 use crate::le::{u16_at, u32_at};

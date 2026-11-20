@@ -64,12 +64,13 @@ impl<'a> SkyFile<'a> {
     }
 
     /// `getColor32`: RGBA through the frame's palette, rows bottom-up. A pixel past the end of the file is black,
-    /// as the JS's clamped array stores a missing lookup. `None` out of range (the JS throws).
+    /// as the JS's clamped array stores a missing lookup. `None` for a bad frame (the JS throws); empty for a bad
+    /// record with a good frame (the JS's empty bitmap).
     pub fn color32(&self, record: i32, frame: i32) -> Option<Vec<u8>> {
-        if !(0..=1).contains(&record) {
-            return None;
-        }
         let palette = self.palette(frame)?;
+        if !(0..=1).contains(&record) {
+            return Some(Vec::new());
+        }
         let (pal, head) = (palette.buffer(), palette.header_length());
         let data = self.bitmap(record, frame);
         let (w, h) = (SKY_FRAME_WIDTH, SKY_FRAME_HEIGHT);

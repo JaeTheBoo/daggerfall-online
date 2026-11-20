@@ -1,13 +1,11 @@
 //! FLIC animations (*.FLC, and the chargen *.CEL files), ported from `src/formats/flcFile.js` (DFU's FlcFile.cs).
 //!
-//! A 128-byte header, then NumOfFrames + 1 frame headers (the last is the ring frame that loops back), each with
-//! sub-chunks. The shipped files use COLOR_256, DELTA_FLC, BYTE_RUN and PSTAMP; COLOR_64 and DELTA_FLI are ported
-//! too. DFU's behaviour is kept: the frame buffer is bottom-up (FLIC row 0 is the buffer's last row; [`FlcFile::frame`]
-//! answers top-down), the frame after the last wraps to 1, and an unknown chunk's skip is an absolute position
-//! applied as a relative one. Palette entries and pixels are packed RGBA words (`r | g << 8 | b << 16 | a << 24`).
+//! A 128-byte header, then NumOfFrames + 1 frame headers (the last loops back), each with sub-chunks. DFU's
+//! behaviour is kept: the frame buffer is bottom-up ([`FlcFile::frame`] answers top-down), the frame after the last
+//! wraps to 1, and an unknown chunk's absolute skip is applied as a relative one. Colours are packed RGBA words.
 //!
-//! Departure: a read past the end of the file is an Err for every width; the JS throws for 16- and 32-bit reads but
-//! reads a missing byte as undefined.
+//! Departures: a read past the end is an Err for every width, where the JS reads a missing u8 as undefined; a pixel
+//! depth above 24 or a frame above 2^24 pixels is refused at load (the JS allocates it, up to gigabytes).
 
 use crate::{FormatError, Result};
 use serde::Serialize;
@@ -130,8 +128,8 @@ impl<'a> FlcFile<'a> {
         f.color_count = 1usize << depth.ok_or_else(|| FormatError("FlcFile: Invalid typed array length".into()))?;
         f.palette = vec![0; f.color_count];
         let size = f.header.width as i64 * f.header.height as i64;
-        f.frame_buffer =
-            vec![0; usize::try_from(size).map_err(|_| FormatError("FlcFile: Invalid typed array length".into()))?];
+        let size = usize::try_from(size).ok().filter(|&n| n <= 1 << 24);
+        f.frame_buffer = vec![0; size.ok_or_else(|| FormatError("FlcFile: Invalid typed array length".into()))?];
         f.frame_headers = vec![FrameHeader::default(); (f.header.num_of_frames as i64 + 1).max(0) as usize];
         if !f.read_frame_headers()? {
             return Ok(Some(f));
@@ -431,7 +429,7 @@ impl<'a> FlcFile<'a> {
         }
         let w = self.header.width.max(0) as usize;
         if w == 0 {
-            return Vec::new();
+            return vec![0; self.frame_buffer.len()]; // no rows to copy, as the JS's flip loop
         }
         self.frame_buffer.chunks(w).rev().flatten().copied().collect()
     }

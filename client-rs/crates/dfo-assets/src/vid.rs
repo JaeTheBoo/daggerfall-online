@@ -1,14 +1,11 @@
 //! *.VID movies, ported from `src/formats/vidFile.js` (DFU's VidFile.cs).
 //!
-//! A 15-byte header ("VID", unknown u16, frame count, width, height, global delay, unknown u16), a palette block
-//! (type 2 + 768 bytes of 6-bit VGA, x4), then typed blocks read one at a time by [`VidFile::read_next_block`]:
-//! 0 null, 1 incremental frame, 2 palette, 3 start frame, 4 incremental frame from a row, 20 end of file,
-//! 124 audio start, 125 audio incremental. Video blocks decode into one persistent RGBA frame buffer.
+//! A 15-byte header, a palette block (768 bytes of 6-bit VGA, x4), then typed blocks read one at a time by
+//! [`VidFile::read_next_block`]. Video blocks decode into one persistent RGBA frame buffer. DFU's quirks are kept: a
+//! mid-stream palette block is not skipped; the frame delay comes from the last audio block, at least 740/11025 s;
+//! a block that fails leaves the stream on it, so the next call reads it again.
 //!
-//! DFU's quirks are kept: a mid-stream palette block is not skipped (the stream desyncs); the frame delay comes from
-//! the last audio block's length, at least 740/11025 s; a block that fails inside the switch leaves the stream where
-//! it was, so the next call reads it again; an audio start block with a playback rate other than 166 fails after its
-//! data replaced the audio buffer.
+//! Departure: a frame of more than 2^24 pixels is refused at open (the JS allocates it, up to 17 GB).
 
 use crate::{FormatError, Result};
 use serde::Serialize;
@@ -16,6 +13,8 @@ use serde::Serialize;
 pub const VID_SAMPLE_RATE: u32 = 11025;
 pub const VID_MIN_FRAME_DELAY: f64 = 740.0 / 11025.0;
 const PALETTE_DATA_LENGTH: usize = 768;
+/// The largest frame open accepts (4096 x 4096); the shipped movies are 320 x 200.
+pub const MAX_FRAME_PIXELS: usize = 1 << 24;
 
 pub mod block {
     pub const NULL: u8 = 0;
@@ -107,7 +106,11 @@ impl<'a> VidFile<'a> {
             global_delay: v.read_u16()?,
             unknown2: v.read_u16()?,
         };
-        v.frame_buffer = vec![0; v.header.frame_width as usize * v.header.frame_height as usize * 4];
+        let pixels = v.header.frame_width as usize * v.header.frame_height as usize;
+        if pixels > MAX_FRAME_PIXELS {
+            return Err(FormatError(format!("VidFile: a {pixels}-pixel frame is too large.")));
+        }
+        v.frame_buffer = vec![0; pixels * 4];
         if v.read_byte()? != block::PALETTE {
             return Err(FormatError("VidFile: Palette block not encountered after header.".into()));
         }
@@ -165,7 +168,11 @@ impl<'a> VidFile<'a> {
             return Ok(());
         }
         let read = match block_type {
-            block::PALETTE => Ok(()), // the skip is undone below, as in DFU
+            block::PALETTE => {
+                // Undone below once the block succeeds, as in DFU; it stays when the audio check fails.
+                self.stream_position += PALETTE_DATA_LENGTH;
+                Ok(())
+            }
             block::AUDIO_START_FRAME => self.audio_start_frame(),
             block::AUDIO_INCREMENTAL_FRAME => self.read_u16().map(|n| {
                 self.audio_buffer = Some(self.read_bytes(n as usize));
@@ -261,5 +268,17 @@ impl<'a> VidFile<'a> {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_huge_frame_is_refused_not_allocated() {
+        let mut h = b"VID".to_vec();
+        h.extend_from_slice(&[0, 2, 1, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 14, 0, 2]);
+        assert!(VidFile::open(&h).is_err());
+        assert!(VidFile::open(&[]).unwrap().is_none());
     }
 }

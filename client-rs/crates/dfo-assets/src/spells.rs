@@ -48,7 +48,7 @@ pub struct SpellRecord {
 /// `readSpellRecord`: one record at `offset`, or `None` when it runs past the end or no effect type is above -1.
 /// No Free Action patch here (that is [`read_spells_std`]'s).
 pub fn read_spell_record(b: &[u8], offset: usize) -> Option<SpellRecord> {
-    if offset + SPELL_RECORD_SIZE > b.len() {
+    if offset.checked_add(SPELL_RECORD_SIZE).is_none_or(|end| end > b.len()) {
         return None;
     }
     let u = |o: usize| b[offset + o];

@@ -13,7 +13,7 @@ fn faction_matches_the_js_reader() {
     restcommon::same_as("factions", &f.factions, &fx["factions"]);
     for pair in fx["names"].as_array().unwrap() {
         let name = pair[0].as_str().unwrap();
-        assert_eq!(f.faction_id(name) as i64, pair[1].as_i64().unwrap(), "{name}");
+        assert_eq!(f.faction_id(name), pair[1].as_i64().unwrap(), "{name}");
     }
     assert_eq!(f.faction_id("no such faction"), -1);
 }
