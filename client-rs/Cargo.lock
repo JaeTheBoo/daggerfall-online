@@ -25,6 +25,7 @@ name = "dfo-sea"
 version = "0.1.0"
 dependencies = [
  "dfo-motor",
+ "libm",
  "serde",
  "serde_json",
 ]
