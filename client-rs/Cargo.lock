@@ -593,6 +593,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-loot"
+version = "0.1.0"
+dependencies = [
+ "dfo-combat",
+ "dfo-events",
+ "dfo-items",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-sheet",
+ "dfo-travel",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-magic"
 version = "0.1.0"
 dependencies = [

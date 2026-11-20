@@ -227,3 +227,16 @@ layouts, rent, looks, listings and votes. `seat_book` gives the moderators' chat
 the net's act and the cast's rules. The service referees every outcome; the client words it and sends the intent.
 `conformance/seats.fixture.mjs` writes `fixtures/seats/*.json` from the real JS, past the Bay too, and
 `cargo test -p dfo-seats` holds every case to it.
+## The loot ladder and the events' leftovers (`dfo-loot`)
+`crates/dfo-loot` ports `src/systems/loot` and its net part: the ladder (`rarity`, `level_gate`, `gems`, `curse`,
+`imprint`, `drought`, `scry`, `codex`), the item generator (`generate::Gen` with `tables`, `themes`, `abyss`, `claims`,
+`body_loot` and the small modules), the pile rolls (`piles`) and the Legendary powers (`powers`, with
+`powers::REGISTRIES` naming the combat hook each answer feeds). `spoils` rolls the item pieces of every world event's
+spoils (gate, Elite, Super Dungeon, raid, staff event, dragon, ketch, starfall, delve vault, serpent). `left` holds
+what dfo-events left: the gate, Elite and delve folds and the Elite hall generator. dfo-loot depends on dfo-events,
+so the host that holds both makes the calls. Rare and Legendary gear is rarer early on and more common as a character
+grows (`level_gate`). The shared helpers (rolls, `seeded_rolls`, `round`, `jsmath`) are in `dfo_loot::shared`.
+The servers roll and award loot; the client keeps these rolls to show and predict what it does today.
+`conformance/loot.fixture.mjs` runs each `conformance/loot/<part>.mjs` against the JS; the fixtures read ARENA2 and
+stay out of git, so run the fixture script before `cargo test -p dfo-loot`. `data/*.json` are copies of the JS's
+constant tables; a test fails when the JS changes one, then copy the fixture's dump over it.

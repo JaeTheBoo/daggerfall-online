@@ -1,0 +1,20 @@
+[package]
+name = "dfo-loot"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The loot ladder (src/systems/loot) and the world events' leftovers: every spoils' item pieces, the gate, Elite and delve folds, and the Elite hall generator."
+
+[dependencies]
+dfo-motor = { path = "../dfo-motor" }
+dfo-items = { path = "../dfo-items" }
+dfo-events = { path = "../dfo-events" }
+dfo-magic = { path = "../dfo-magic" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-combat = { path = "../dfo-combat" }
+dfo-travel = { path = "../dfo-travel" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

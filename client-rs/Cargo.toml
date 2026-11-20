@@ -11,6 +11,7 @@ members = [
     "crates/dfo-hosts",
     "crates/dfo-intent",
     "crates/dfo-items",
+    "crates/dfo-loot",
     "crates/dfo-magic",
     "crates/dfo-mobiles",
     "crates/dfo-motor",
