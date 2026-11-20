@@ -711,6 +711,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-trades"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-assets",
+ "dfo-items",
+ "dfo-magic",
+ "dfo-motor",
+ "dfo-quest",
+ "dfo-sheet",
+ "dfo-society",
+ "dfo-travel",
+ "dfo-wire",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-travel"
 version = "0.1.0"
 dependencies = [
