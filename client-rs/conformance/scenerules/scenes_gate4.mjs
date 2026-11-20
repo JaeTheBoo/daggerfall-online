@@ -22,6 +22,7 @@ const gc = createGateCourt({
   send: (h) => (out.push(['send', h]), true),
   sendHeal: (h) => (out.push(['heal', h.h]), true),
   soulTrap: (t) => out.push(['trap', t.chance]),
+  takeSpoil: () => { if (!out.some((o) => o[0] === 'take')) out.push(['take']); },
 });
 const ops = [];
 const op = (o, f) => {
@@ -31,7 +32,7 @@ const op = (o, f) => {
 };
 const state = (o) => {
   s = o && { ...base, ...o };
-  ops.push([['state', o && { day: s.day, shieldUntil: s.shieldUntil, stunUntil: s.stunUntil, sd: !!s.sd, fell: s.fell?.at ?? null, wrath: s.wrath ?? null }], null]);
+  ops.push([['state', o && { day: s.day, shieldUntil: s.shieldUntil, stunUntil: s.stunUntil, sd: !!s.sd, fell: s.fell?.at ?? null, wrath: s.wrath ?? null, tithe: s.tithe?.c ?? null }], null]);
 };
 const at = (t) => { clock = t; ops.push([['now', t], null]); };
 const stand = (f) => { feet = f; ops.push([['feet', f], null]); };
@@ -85,6 +86,12 @@ frame();
 at(16200); frame();
 at(18500); frame();
 at(19000); frame();
+// a Tithe-Imp's tithe: taken once a seed, never by a watcher, again for a new seed
+state({ day: 7, tithe: { c: 11, at: 19000 } });
+frame(); frame();
+state({ day: 7, tithe: { c: 12, at: 19000 } });
+watch(true); frame(); watch(false);
+frame(); frame();
 // a new fight: the trap forgotten, a receipt that will not read
 state({ day: 8 });
 frame();
