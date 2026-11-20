@@ -2,6 +2,7 @@
 
 pub mod armour_card;
 pub mod bank_act_ask;
+pub mod bank_window;
 pub mod boat_marks;
 pub mod book_tokens;
 pub mod captain_page;
@@ -20,11 +21,13 @@ pub mod name_cone;
 pub mod node_marks;
 pub mod pack_pages;
 pub mod pack_picker;
+pub mod potion_maker_window;
 pub mod profile_badge;
 pub mod profile_window;
 pub mod revenant_stars_window;
 pub mod save_tile;
 pub mod screenshot;
+pub mod spell_maker_window;
 pub mod stats_card;
 pub mod store_bulk;
 pub mod store_filter;
