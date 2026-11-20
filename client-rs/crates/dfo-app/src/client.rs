@@ -97,7 +97,7 @@ pub struct Client {
     pub staged: Option<Loaded>,
     /// The Travel Options follow journey and its junction map (junction.rs), over Basic Roads' net.
     pub junction: crate::junction::JunctionHost,
-    roads: Option<std::sync::Arc<crate::junction::NetRoads>>,
+    roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
     /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
     fx_batches: Vec<(usize, u64)>,
 }

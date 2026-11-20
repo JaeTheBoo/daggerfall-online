@@ -6,10 +6,16 @@ use std::path::Path;
 use dfo_hosts::events::eg_look_draw::{eg_to_dungeon, Lamp};
 use dfo_hosts::events::starfall::{SkyPhase, StarInSky};
 use dfo_intent::{Place, Pose};
+use dfo_render::TexKey;
+use dfo_scene::build::SceneTexture;
 use dfo_scene::build::{load_models, EYE_HEIGHT};
 use dfo_scene::elite::atmos::eg_atmos_of;
+use dfo_scene::elite::band_archive;
+use dfo_scene::elite::floors::{eg_floor_models, FloorSpec};
+use dfo_scene::elite::ground::HallSpec;
 use dfo_scene::elite::ruin::hall::{build_ruin_part, HallIn};
 use dfo_scene::elite::ruin::spec::Spec;
+use dfo_scene::sd::realm_art::realm_art;
 use serde_json::{json, Value};
 
 use super::frame::{EliteCircle, FoeTells, Rocket, WorldScene};
@@ -142,9 +148,24 @@ pub fn elite_hall(arena2: &Path) -> Result<Loaded, String> {
         let spec: Spec = serde_json::from_value(v.clone()).map_err(|e| format!("the sample hall: {e}"))?;
         models
             .push(build_ruin_part(&HallIn { spec: &spec, niches: vec![], along: None, route_len: None }, false).model);
+        let ground: HallSpec =
+            serde_json::from_value(v.clone()).map_err(|e| format!("the sample hall's ground: {e}"))?;
+        let floors: FloorSpec =
+            serde_json::from_value(v.clone()).map_err(|e| format!("the sample hall's floors: {e}"))?;
+        models.extend(eg_floor_models(&ground, &floors, 0));
     }
     let atmos = eg_atmos_of(0);
-    let built = load_models(arena2, models, elite_entry().eye, 0.0, vec![], atmos.tri_equator.map(|v| v as f32))?;
+    let mut built = load_models(arena2, models, elite_entry().eye, 0.0, vec![], atmos.tri_equator.map(|v| v as f32))?;
+    // shortcut: the band's dress wears the realm's own pictures, not egBandArt's recoloured ones (not ported yet);
+    // records only the band art draws (the kit's 60..81) stay missing until egBandArt is ported.
+    let archive = band_archive(0) as u16;
+    for (rec, art) in realm_art() {
+        let key = TexKey::new(archive, rec as u16, 0);
+        if !built.textures.iter().any(|t| t.key == key) {
+            let (width, height) = (art.albedo.width as u32, art.albedo.height as u32);
+            built.textures.push(SceneTexture { key, width, height, rgba: art.albedo.colors });
+        }
+    }
     Ok(Loaded::from_built(built, Kind::Dungeon))
 }
 

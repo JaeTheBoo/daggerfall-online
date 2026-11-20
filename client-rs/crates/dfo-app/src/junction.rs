@@ -5,6 +5,7 @@
 //! [`Feed::junction`](crate::panels::Feed): while the map is up, the pixel and the heading it was drawn for; the HUD
 //! layer redraws the buffer only when either moves.
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use dfo_terrain::arena_roads::ArenaLayer;
@@ -212,9 +213,9 @@ impl JunctionHost {
 /// not load.
 // shortcut: the places a pixel holds are not read (no dots but the player's) and past the Bay no Arena layer is
 // joined; hand `places` world.js's locationAt and `past` the layer once the world holds them.
-pub fn load_roads(bag: &Value) -> Option<Arc<NetRoads>> {
+pub fn load_roads(bag: &Value) -> Option<Rc<NetRoads>> {
     match RoadNet::load(&dfo_terrain::roads::default_dir()) {
-        Ok(net) => Some(Arc::new(NetRoads {
+        Ok(net) => Some(Rc::new(NetRoads {
             net: Arc::new(net),
             past: None,
             places: Box::new(|_, _| None),
@@ -229,7 +230,7 @@ pub fn load_roads(bag: &Value) -> Option<Arc<NetRoads>> {
 }
 
 /// The road net shared between the journey's reads and the feed's (the HUD redraws from it).
-pub struct SharedRoads(pub Arc<NetRoads>);
+pub struct SharedRoads(pub Rc<NetRoads>);
 
 impl SectionSource for SharedRoads {
     fn paths_at(&self, x: i64, y: i64, kind: usize) -> u8 {
