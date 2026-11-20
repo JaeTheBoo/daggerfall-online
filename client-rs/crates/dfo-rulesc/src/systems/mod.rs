@@ -21,3 +21,4 @@ pub mod town;
 pub mod unload_guard;
 pub mod season_book;
 pub mod port_books;
+pub mod survival;

@@ -815,6 +815,7 @@ dependencies = [
  "dfo-motor",
  "dfo-seats",
  "dfo-tail",
+ "dfo-travel",
  "dfo-worldrules",
  "serde",
  "serde_json",

@@ -22,6 +22,8 @@ dfo-tail = { path = "../dfo-tail" }
 dfo-arena = { path = "../dfo-arena" }
 # the Seats' week and Season clock (townSeatLaw.js)
 dfo-seats = { path = "../dfo-seats" }
+# survival's needs, tiers, temperature words and rest (needs.js, difficulty.js, temperature.js, rest.js)
+dfo-travel = { path = "../dfo-travel" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
