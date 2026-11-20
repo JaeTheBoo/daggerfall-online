@@ -21,6 +21,24 @@ pub fn number(v: Option<&Value>) -> Option<f64> {
     v.and_then(Value::as_f64)
 }
 
+/// `Number(v)` on a JSON value (absent is NaN): an array reads as its one element's string, an object as NaN.
+pub fn to_number(v: Option<&Value>) -> f64 {
+    match v {
+        None => f64::NAN,
+        Some(Value::Null) => 0.0,
+        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
+        Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
+        Some(Value::String(s)) => number_of_str(s),
+        Some(Value::Array(a)) => match a.as_slice() {
+            [] | [Value::Null] => 0.0,
+            [Value::Number(n)] => n.as_f64().unwrap_or(f64::NAN),
+            [Value::String(s)] => number_of_str(s),
+            _ => f64::NAN,
+        },
+        Some(Value::Object(_)) => f64::NAN,
+    }
+}
+
 /// `Number.isSafeInteger(v)` on a JSON value.
 pub fn safe_int(v: Option<&Value>) -> Option<i64> {
     number(v).filter(|x| is_safe_integer(*x)).map(|x| x as i64)
@@ -100,5 +118,17 @@ mod tests {
         assert!(number_of_str("inf").is_nan());
         assert!(number_of_str("12abc").is_nan());
         assert_eq!(slice16("ab\u{1F600}c", 3), "ab\u{FFFD}");
+    }
+
+    #[test]
+    fn to_number_reads_as_js() {
+        use serde_json::json;
+        assert!(to_number(None).is_nan());
+        assert_eq!(to_number(Some(&json!(null))), 0.0);
+        assert_eq!(to_number(Some(&json!([null]))), 0.0);
+        assert!(to_number(Some(&json!([true]))).is_nan());
+        assert_eq!(to_number(Some(&json!(["7"]))), 7.0);
+        assert!(to_number(Some(&json!([1, 2]))).is_nan());
+        assert!(to_number(Some(&json!({}))).is_nan());
     }
 }

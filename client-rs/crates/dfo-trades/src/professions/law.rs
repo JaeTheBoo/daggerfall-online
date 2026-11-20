@@ -343,18 +343,7 @@ fn num_of(v: Option<&Value>) -> f64 {
     // Number(v ?? NaN) as the law reads a row's field
     match v {
         None | Some(Value::Null) => f64::NAN,
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
-        Some(Value::String(s)) => crate::bounty::js::number_of_str(s),
-        Some(Value::Array(a)) if a.is_empty() => 0.0,
-        // Number([x]) is Number(String(x)): [null] is 0, [true] is NaN.
-        Some(Value::Array(a)) if a.len() == 1 => match &a[0] {
-            Value::Null => 0.0,
-            Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
-            Value::String(s) => crate::bounty::js::number_of_str(s),
-            _ => f64::NAN,
-        },
-        Some(_) => f64::NAN,
+        _ => crate::bounty::js::to_number(v),
     }
 }
 pub(crate) fn js_number(v: Option<&Value>) -> f64 {

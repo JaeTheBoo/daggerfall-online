@@ -52,14 +52,7 @@ pub const ROGUE_LOCKPICKS: [(i64, f64, f64); 7] = [
 
 /// `Number(v)` as JS reads a JSON value (absent is NaN).
 pub(crate) fn number(v: Option<&Value>) -> f64 {
-    match v {
-        None => f64::NAN,
-        Some(Value::Null) => 0.0,
-        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(s)) => crate::bounty::js::number_of_str(s),
-        Some(_) => f64::NAN,
-    }
+    crate::bounty::js::to_number(v)
 }
 /// `Math.trunc(Number(v) || d)`.
 fn trunc_or(v: Option<&Value>, d: f64) -> f64 {

@@ -293,15 +293,9 @@ pub fn reconcile_horse_name_ownership(name: &Value, has_horse: bool) -> String {
     }
 }
 
-/// JS ToNumber of a JSON value (an object or array: NaN).
+/// JS ToNumber of a JSON value.
 pub fn to_number(v: &Value) -> f64 {
-    match v {
-        Value::Null => 0.0,
-        Value::Bool(b) => f64::from(u8::from(*b)),
-        Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
-        Value::String(s) => crate::bounty::js::number_of_str(s),
-        _ => f64::NAN,
-    }
+    crate::bounty::js::to_number(Some(v))
 }
 /// `Number(v) || 0`.
 fn or_zero(v: &Value) -> f64 {

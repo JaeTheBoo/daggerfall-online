@@ -1037,16 +1037,7 @@ impl BountyLedger {
 
 /// `Number(v)` for the values a save may hold where a number is wanted (`| 0` reads them).
 fn number_like(v: Option<&Value>) -> f64 {
-    match v {
-        None => f64::NAN,
-        Some(Value::Null) => 0.0,
-        Some(Value::Bool(b)) => f64::from(u8::from(*b)),
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(s)) => js::number_of_str(s),
-        Some(Value::Array(a)) if a.is_empty() => 0.0,
-        Some(Value::Array(a)) if a.len() == 1 => number_like(a.first()),
-        Some(_) => f64::NAN,
-    }
+    js::to_number(v)
 }
 
 /// `bountyMinutesLeft(row, now)`.
