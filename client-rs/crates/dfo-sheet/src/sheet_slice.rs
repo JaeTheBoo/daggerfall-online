@@ -16,20 +16,15 @@ pub const SLOT_MAX: f64 = 63.0;
 
 /// `PIECE_UID_RE`: 16 lower-case hex digits.
 pub fn piece_uid_ok(s: &str) -> bool {
-    s.len() == 16
-        && s.bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    s.len() == 16 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn slot(v: &Value) -> Option<f64> {
-    v.as_f64()
-        .filter(|&n| js::is_safe_integer(n) && (0.0..=SLOT_MAX).contains(&n))
+    v.as_f64().filter(|&n| js::is_safe_integer(n) && (0.0..=SLOT_MAX).contains(&n))
 }
 
 fn uid_of(it: &Value) -> Option<&str> {
-    it.get("uid")
-        .and_then(Value::as_str)
-        .filter(|u| piece_uid_ok(u))
+    it.get("uid").and_then(Value::as_str).filter(|u| piece_uid_ok(u))
 }
 
 /// The slice: `worn` (each piece worn, by id, with its slot) and `fx` (the effects).
@@ -67,10 +62,7 @@ fn json_len(v: &Value) -> usize {
         Value::Number(n) => js::number_to_string(n.as_f64().unwrap_or(f64::NAN)).len(),
         Value::Array(a) => 2 + a.len().saturating_sub(1) + a.iter().map(json_len).sum::<usize>(),
         Value::Object(o) => {
-            2 + o.len().saturating_sub(1)
-                + o.iter()
-                    .map(|(k, x)| str_len(k) + 1 + json_len(x))
-                    .sum::<usize>()
+            2 + o.len().saturating_sub(1) + o.iter().map(|(k, x)| str_len(k) + 1 + json_len(x)).sum::<usize>()
         }
         _ => serde_json::to_string(v).map_or(usize::MAX, |s| s.encode_utf16().count()),
     }
@@ -83,19 +75,11 @@ fn str_len(s: &str) -> usize {
 /// `sheetFrameOk(m)`: a sheet frame within its bounds.
 pub fn sheet_frame_ok(m: &Value) -> bool {
     let Some(o) = m.as_object() else { return false };
-    let count = |k: &str| {
-        o.get(k)
-            .and_then(Value::as_f64)
-            .is_some_and(|n| js::is_safe_integer(n) && n >= 0.0)
-    };
+    let count = |k: &str| o.get(k).and_then(Value::as_f64).is_some_and(|n| js::is_safe_integer(n) && n >= 0.0);
     if !count("q") || !count("n") {
         return false;
     }
-    let Some(fx) = o
-        .get("fx")
-        .and_then(Value::as_array)
-        .filter(|f| f.len() <= SHEET_FX_MAX)
-    else {
+    let Some(fx) = o.get("fx").and_then(Value::as_array).filter(|f| f.len() <= SHEET_FX_MAX) else {
         return false;
     };
     if !worn_pairs_ok(o.get("worn").unwrap_or(&Value::Null)) {
@@ -131,11 +115,7 @@ pub fn worn_list_ok(worn: &Value) -> bool {
         return false;
     }
     let list = worn.as_array().map(Vec::as_slice).unwrap_or(&[]);
-    let slots: HashSet<u64> = list
-        .iter()
-        .filter_map(|w| w[1].as_f64())
-        .map(f64::to_bits)
-        .collect();
+    let slots: HashSet<u64> = list.iter().filter_map(|w| w[1].as_f64()).map(f64::to_bits).collect();
     slots.len() == list.len()
 }
 
@@ -161,9 +141,7 @@ pub fn worn_applied(save: &mut Value, worn: &[(String, f64)]) -> bool {
             let Some(uid) = uid_of(it).map(str::to_string) else {
                 continue;
             };
-            let now = at
-                .get(uid.as_str())
-                .map_or(Value::Null, |&s| js_number_value(s));
+            let now = at.get(uid.as_str()).map_or(Value::Null, |&s| js_number_value(s));
             if same(it.get("equipSlot"), &now) {
                 continue;
             }
@@ -188,13 +166,9 @@ fn js_number_value(n: f64) -> Value {
 fn json_equal(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-        (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| json_equal(p, q))
-        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| json_equal(p, q)),
         (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len()
-                && x.iter()
-                    .all(|(k, v)| y.get(k).is_some_and(|w| json_equal(v, w)))
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| json_equal(v, w)))
         }
         _ => a == b,
     }

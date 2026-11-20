@@ -44,24 +44,13 @@ impl Stat {
 
     /// The attribute a key names, or `None`.
     pub fn from_key(key: &str) -> Option<Stat> {
-        STAT_KEYS
-            .iter()
-            .position(|k| *k == key)
-            .map(|i| Stat::ALL[i])
+        STAT_KEYS.iter().position(|k| *k == key).map(|i| Stat::ALL[i])
     }
 }
 
 /// `STAT_KEYS_ORDER`.
-pub const STAT_KEYS: [&str; 8] = [
-    "strength",
-    "intelligence",
-    "willpower",
-    "agility",
-    "endurance",
-    "personality",
-    "speed",
-    "luck",
-];
+pub const STAT_KEYS: [&str; 8] =
+    ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
 
 /// A value per attribute, as a JS object keyed by attribute name. Unknown keys are ignored; anything but an
 /// object holds no attribute.
@@ -532,10 +521,7 @@ fn career<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Career>, D::Error> {
     Ok(match &v {
         Value::Null => None,
         Value::Object(_) => serde_json::from_value(v).ok(),
-        _ => Some(Career {
-            falsy: !JsNum::from_value(&v).truthy(),
-            ..Career::default()
-        }),
+        _ => Some(Career { falsy: !JsNum::from_value(&v).truthy(), ..Career::default() }),
     })
 }
 
@@ -586,8 +572,7 @@ impl Character {
 
     /// `entity.skills[key]` for a key as a save holds it (a skill id out of a class list).
     pub fn skill_at(&self, key: &JsNum) -> JsNum {
-        key.as_index()
-            .map_or(JsNum::Undefined, |i| self.skill_raw(i))
+        key.as_index().map_or(JsNum::Undefined, |i| self.skill_raw(i))
     }
 
     /// `entity.skills?.[id]`, the JS value (undefined past a list's end or for a flat value).
@@ -606,10 +591,7 @@ impl Character {
 /// unreadable entry stands for it. `None` for a falsy value.
 fn effect_list<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Vec<ActiveEffect>>, D::Error> {
     let v = Value::deserialize(d)?;
-    let unreadable = ActiveEffect {
-        unreadable: true,
-        ..ActiveEffect::default()
-    };
+    let unreadable = ActiveEffect { unreadable: true, ..ActiveEffect::default() };
     Ok(match &v {
         Value::Array(a) => Some(
             a.iter()
@@ -637,14 +619,8 @@ mod tests {
 
     #[test]
     fn reads_odd_lists_as_the_js_walks_them() {
-        assert_eq!(
-            read(json!({"skillProgress": 5})).skill_progress,
-            Bank::Fixed
-        );
-        assert_eq!(
-            read(json!({"skillProgress": null})).skill_progress,
-            Bank::None
-        );
+        assert_eq!(read(json!({"skillProgress": 5})).skill_progress, Bank::Fixed);
+        assert_eq!(read(json!({"skillProgress": null})).skill_progress, Bank::None);
         assert_eq!(
             read(json!({"skillProgress": {"1": 0.5}})).skill_progress,
             Bank::Keys(vec![JsNum::Undefined, JsNum::Num(0.5)])
@@ -660,11 +636,9 @@ mod tests {
     fn raises_land_where_the_js_writes_them() {
         use crate::advance::raise_skills;
         let save = |skills: Value, recent: Value| {
-            read(
-                json!({"chargenDone": true, "skills": skills, "skillUses": [15000, 0],
+            read(json!({"chargenDone": true, "skills": skills, "skillUses": [15000, 0],
                 "career": {"advancementMultiplier": 1, "primarySkills": [], "majorSkills": [], "minorSkills": []},
-                "lastSkillCheckTime": 0, "reflexes": 2, "level": 1, "skillsRecentlyRaised": recent}),
-            )
+                "lastSkillCheckTime": 0, "reflexes": 2, "level": 1, "skillsRecentlyRaised": recent}))
         };
         // an object skill list takes the raise on its key
         let mut e = save(json!({"0": 50, "1": 50}), Value::Null);

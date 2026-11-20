@@ -35,8 +35,7 @@ impl CareerGroup {
     }
 
     /// The three groups, in order.
-    pub const ALL: [CareerGroup; 3] =
-        [CareerGroup::Primary, CareerGroup::Major, CareerGroup::Minor];
+    pub const ALL: [CareerGroup; 3] = [CareerGroup::Primary, CareerGroup::Major, CareerGroup::Minor];
 }
 
 /// `masterSkillsActive(entity)`: always on online; offline only when switched on.
@@ -93,26 +92,15 @@ pub struct MasterySlots {
 /// `masterySlots(entity, group)`.
 pub fn mastery_slots(e: &Character, group: CareerGroup) -> MasterySlots {
     let max = group.slots();
-    let used = mastered_skills(e)
-        .iter()
-        .filter(|id| career_group_of_key(e, id) == Some(group))
-        .count();
-    MasterySlots {
-        used,
-        max,
-        left: max.saturating_sub(used),
-    }
+    let used = mastered_skills(e).iter().filter(|id| career_group_of_key(e, id) == Some(group)).count();
+    MasterySlots { used, max, left: max.saturating_sub(used) }
 }
 
 /// `masterableCount(entity, ids)`: how many of `ids` are mastered or can still be.
 pub fn masterable_count(e: &Character, ids: &[usize]) -> usize {
     let mut n = 0;
     for g in CareerGroup::ALL {
-        let mine: Vec<usize> = ids
-            .iter()
-            .copied()
-            .filter(|&id| career_group_of(e, id) == Some(g))
-            .collect();
+        let mine: Vec<usize> = ids.iter().copied().filter(|&id| career_group_of(e, id) == Some(g)).collect();
         let have = mine.iter().filter(|&&id| is_mastered_skill(e, id)).count();
         n += have + mastery_slots(e, g).left.min(mine.len() - have);
     }
@@ -149,9 +137,7 @@ impl MasteryRefusal {
     pub fn text(self) -> String {
         match self {
             MasteryRefusal::Off => "Master Skills is off.".into(),
-            MasteryRefusal::NotCareer => {
-                "Only primary, major and minor skills can be mastered.".into()
-            }
+            MasteryRefusal::NotCareer => "Only primary, major and minor skills can be mastered.".into(),
             MasteryRefusal::Already => "Already mastered.".into(),
             MasteryRefusal::Below100 => "A skill can be mastered once it reaches 100.".into(),
             MasteryRefusal::SlotsTaken(g) => {

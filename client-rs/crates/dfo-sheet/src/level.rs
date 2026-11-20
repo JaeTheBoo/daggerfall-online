@@ -109,17 +109,12 @@ pub fn even_hp_of(e: &Character, stored: Option<f64>, endurance: f64) -> f64 {
     let Some(stored) = stored.filter(|s| s.is_finite()) else {
         return 0.0;
     };
-    js::max(
-        0.0,
-        even_hp_floor(e.career.as_ref(), &e.level, endurance) - stored,
-    )
+    js::max(0.0, even_hp_floor(e.career.as_ref(), &e.level, endurance) - stored)
 }
 
 /// `skillsWhole(skills)`: 35 finite numbers.
 pub fn skills_whole(e: &Character) -> bool {
-    e.skill_list().is_some_and(|l| {
-        l.len() == SKILL_COUNT && l.iter().all(|v| v.number().is_some_and(f64::is_finite))
-    })
+    e.skill_list().is_some_and(|l| l.len() == SKILL_COUNT && l.iter().all(|v| v.number().is_some_and(f64::is_finite)))
 }
 
 fn live_sum(e: &Character) -> f64 {
@@ -147,28 +142,19 @@ pub fn held_sum(e: &Character) -> JsNum {
 /// `sumsFinite(entity)`: both stored sums and the live one are finite numbers.
 pub fn sums_finite(e: &Character) -> bool {
     let finite = |v: &JsNum| v.number().is_some_and(f64::is_finite);
-    finite(&e.starting_level_up_skill_sum)
-        && finite(&e.current_level_up_skill_sum)
-        && live_sum(e).is_finite()
+    finite(&e.starting_level_up_skill_sum) && finite(&e.current_level_up_skill_sum) && live_sum(e).is_finite()
 }
 
 /// `birthSkillOk(save, { legacy })`: a new character's skills as chargen could have made them.
 pub fn birth_skill_ok(e: &Character, legacy: bool) -> bool {
-    let max = if legacy {
-        legacy_start_max()
-    } else {
-        rolled_start_max()
-    };
+    let max = if legacy { legacy_start_max() } else { rolled_start_max() };
     let Some(start) = e.starting_level_up_skill_sum.number() else {
         return false;
     };
-    if !(start.trunc() == start && start.is_finite() && start >= rolled_start_min() && start <= max)
-    {
+    if !(start.trunc() == start && start.is_finite() && start >= rolled_start_min() && start <= max) {
         return false;
     }
-    if !e.current_level_up_skill_sum.is(start)
-        || e.skill_list().is_none_or(|l| l.len() != SKILL_COUNT)
-    {
+    if !e.current_level_up_skill_sum.is(start) || e.skill_list().is_none_or(|l| l.len() != SKILL_COUNT) {
         return false;
     }
     let Some(c) = e.career.as_ref().filter(|_| e.has_career()) else {
@@ -183,9 +169,7 @@ pub fn birth_skill_ok(e: &Character, legacy: bool) -> bool {
     let mut ids = Vec::new();
     for v in p.iter().chain(m).chain(n) {
         match v.number() {
-            Some(id) if id.trunc() == id && (0.0..SKILL_COUNT as f64).contains(&id) => {
-                ids.push(id as usize)
-            }
+            Some(id) if id.trunc() == id && (0.0..SKILL_COUNT as f64).contains(&id) => ids.push(id as usize),
             _ => return false,
         }
     }
@@ -218,8 +202,7 @@ pub fn online_level_fraction(starting_sum: f64, current_sum: f64) -> f64 {
     if !(room > 0.0) {
         return 1.0;
     }
-    let exact =
-        (HEAD_START + (CLIMB_SHARE * js::min(current_sum - starting_sum, room)) / room) / PER_LEVEL;
+    let exact = (HEAD_START + (CLIMB_SHARE * js::min(current_sum - starting_sum, room)) / room) / PER_LEVEL;
     if exact >= LEVEL_CAP {
         1.0
     } else {
@@ -228,41 +211,26 @@ pub fn online_level_fraction(starting_sum: f64, current_sum: f64) -> f64 {
 }
 
 fn level_start(level: f64, room: f64) -> f64 {
-    js::max(
-        0.0,
-        (((PER_LEVEL * level - HEAD_START) * room) / CLIMB_SHARE).ceil(),
-    )
+    js::max(0.0, (((PER_LEVEL * level - HEAD_START) * room) / CLIMB_SHARE).ceil())
 }
 
 /// `onlineLevelPoints(startingSum, currentSum)`: `(now, max)`, the sum's points into the level and the level's
 /// size.
 pub fn online_level_points(starting_sum: f64, current_sum: f64) -> (f64, f64) {
-    points_at(
-        starting_sum,
-        current_sum,
-        online_level_for(starting_sum, current_sum),
-    )
+    points_at(starting_sum, current_sum, online_level_for(starting_sum, current_sum))
 }
 
 /// `onlineLevelPoints` on the sums as a save holds them: the level reads them by `Number.isFinite` (only numbers
 /// count), the arithmetic by `Number()`.
 fn online_level_points_js(starting_sum: &JsNum, current_sum: &JsNum) -> (f64, f64) {
     let strict = |v: &JsNum| v.number().unwrap_or(f64::NAN);
-    points_at(
-        starting_sum.num(),
-        current_sum.num(),
-        online_level_for(strict(starting_sum), strict(current_sum)),
-    )
+    points_at(starting_sum.num(), current_sum.num(), online_level_for(strict(starting_sum), strict(current_sum)))
 }
 
 fn points_at(starting_sum: f64, current_sum: f64, level: f64) -> (f64, f64) {
     let room = level_sum_top() - starting_sum;
     if !(room > 0.0) || level >= LEVEL_CAP {
-        let max = if room > 0.0 {
-            level_start(LEVEL_CAP, room) - level_start(LEVEL_CAP - 1.0, room)
-        } else {
-            1.0
-        };
+        let max = if room > 0.0 { level_start(LEVEL_CAP, room) - level_start(LEVEL_CAP - 1.0, room) } else { 1.0 };
         return (max, max);
     }
     let climbed = js::max(0.0, js::min(current_sum - starting_sum, room));
@@ -276,11 +244,7 @@ fn counted_rate(e: &Character) -> f64 {
         Some(Skills::Flat(v)) => v.truthy(),
         None => false,
     };
-    let Some(c) = e
-        .career
-        .as_ref()
-        .filter(|_| e.has_career() && truthy_skills)
-    else {
+    let Some(c) = e.career.as_ref().filter(|_| e.has_career() && truthy_skills) else {
         return 1.0;
     };
     let at = |id: &JsNum| {
@@ -299,30 +263,19 @@ fn counted_rate(e: &Character) -> f64 {
     let past = raw_per_point_past();
     let climbing: Vec<&(JsNum, f64)> = six
         .iter()
-        .filter(|(id, v)| {
-            *v < SKILL_SOFT_CAP || (*v < 2.0 * SKILL_SOFT_CAP && skill_can_pass_cap_key(e, id))
-        })
+        .filter(|(id, v)| *v < SKILL_SOFT_CAP || (*v < 2.0 * SKILL_SOFT_CAP && skill_can_pass_cap_key(e, id)))
         .collect();
     if climbing.is_empty() {
-        return if six.iter().any(|(_, v)| *v >= SKILL_SOFT_CAP) {
-            past
-        } else {
-            1.0
-        };
+        return if six.iter().any(|(_, v)| *v >= SKILL_SOFT_CAP) { past } else { 1.0 };
     }
-    let total = climbing.iter().fold(0.0, |t, (_, v)| {
-        t + if *v < SKILL_SOFT_CAP { 1.0 } else { past }
-    });
+    let total = climbing.iter().fold(0.0, |t, (_, v)| t + if *v < SKILL_SOFT_CAP { 1.0 } else { past });
     total / climbing.len() as f64
 }
 
 /// `onlineLevelRawPoints(entity)`: the level's progress in raw skill points, `(now, max)`.
 pub fn online_level_raw_points(e: &Character) -> (f64, f64) {
     let or0 = |v: JsNum| if v.nullish() { JsNum::Num(0.0) } else { v };
-    let (now, max) = online_level_points_js(
-        &or0(e.starting_level_up_skill_sum.clone()),
-        &or0(held_sum(e)),
-    );
+    let (now, max) = online_level_points_js(&or0(e.starting_level_up_skill_sum.clone()), &or0(held_sum(e)));
     let rate = counted_rate(e);
     (js::round(now * rate), js::max(1.0, js::round(max * rate)))
 }
@@ -330,10 +283,7 @@ pub fn online_level_raw_points(e: &Character) -> (f64, f64) {
 /// `levelRolls(entity)`: the dice of the next level's health roll, one stream for each character and level.
 pub fn level_rolls(e: &Character) -> SeededRolls {
     let id = e.character_id.to_js_string();
-    SeededRolls::new(&format!(
-        "lvl:{id}:{}",
-        js::number_to_string(e.level_or1() + 1.0)
-    ))
+    SeededRolls::new(&format!("lvl:{id}:{}", js::number_to_string(e.level_or1() + 1.0)))
 }
 
 /// `levelHealthGain(entity)`: the stored maximum health the next level's roll adds.
@@ -347,10 +297,7 @@ pub fn level_health_gain(e: &Character) -> f64 {
 pub fn level_health_preview(e: &Character, spread: Option<&[f64]>) -> (f64, f64, f64) {
     let level = e.level_or1() + 1.0;
     let raw = stored_max_health(e) + level_health_gain(e);
-    let points = spread
-        .and_then(|s| s.get(Stat::Endurance as usize).copied())
-        .filter(|p| p.is_finite())
-        .unwrap_or(0.0);
+    let points = spread.and_then(|s| s.get(Stat::Endurance as usize).copied()).filter(|p| p.is_finite()).unwrap_or(0.0);
     let max = max_health_with(e, raw, level, e.stat(Stat::Endurance) + points);
     (level, max, max - max_health(e))
 }
@@ -391,12 +338,8 @@ impl LevelUpRefusal {
     pub fn text(&self) -> String {
         match self {
             LevelUpRefusal::Virtue => "This character levels up another way.".into(),
-            LevelUpRefusal::Class => {
-                "Your class does not follow the class rules, so it cannot level up.".into()
-            }
-            LevelUpRefusal::Sums => {
-                "Your skills cannot be read. Load your character again first.".into()
-            }
+            LevelUpRefusal::Class => "Your class does not follow the class rules, so it cannot level up.".into(),
+            LevelUpRefusal::Sums => "Your skills cannot be read. Load your character again first.".into(),
             LevelUpRefusal::None => "No level is owed yet.".into(),
             LevelUpRefusal::To(next) => {
                 format!("Your next level is {}.", JsNum::Num(*next).number_arg())
@@ -407,10 +350,7 @@ impl LevelUpRefusal {
 }
 
 fn class_lawful(e: &Character) -> bool {
-    let hp = e
-        .career
-        .as_ref()
-        .and_then(|c| c.hit_points_per_level.number());
+    let hp = e.career.as_ref().and_then(|c| c.hit_points_per_level.number());
     hp.is_some_and(|hp| hp.is_finite() && hp.trunc() == hp && (HP_MIN..=HP_MAX).contains(&hp))
 }
 
@@ -437,12 +377,7 @@ pub fn level_up_refusal(e: &Character, a: Option<&LevelUpAsk>) -> Option<LevelUp
     if a.and_then(|a| a.to) != Some(next) {
         return Some(LevelUpRefusal::To(next));
     }
-    spread_refusal(
-        e.stats.as_ref(),
-        a.and_then(|a| a.s.as_deref()),
-        ONLINE_BONUS_POOL,
-    )
-    .map(LevelUpRefusal::Spread)
+    spread_refusal(e.stats.as_ref(), a.and_then(|a| a.s.as_deref()), ONLINE_BONUS_POOL).map(LevelUpRefusal::Spread)
 }
 
 /// The act's answer: whether it took and its words.
@@ -481,17 +416,13 @@ pub fn apply_level_up(e: &mut Character, spread: &[f64], mut rolls: SeededRolls)
     }
     e.level = JsNum::Num(e.level.num() + 1.0);
     let career = e.career.clone().unwrap_or_default();
-    let endurance = e
-        .stats
-        .as_ref()
-        .map_or(f64::NAN, |s| s.arith(Stat::Endurance));
+    let endurance = e.stats.as_ref().map_or(f64::NAN, |s| s.arith(Stat::Endurance));
     // `rawMaxHealth ?? maxHealth`: a null stored maximum reads the live one
     let stored = match &e.max_health {
         JsNum::Null => max_health(e),
         _ => stored_raw(e),
     };
-    e.max_health =
-        JsNum::Num(stored + hit_points_per_level_up(&career, endurance, rolls.next_roll()));
+    e.max_health = JsNum::Num(stored + hit_points_per_level_up(&career, endurance, rolls.next_roll()));
     e.health = JsNum::Num(js::min(e.health.num(), max_health(e)));
     add_spread(e.stats.get_or_insert_with(Default::default), spread);
     refresh_online_layer(e, true);
@@ -510,10 +441,7 @@ fn stored_raw(e: &Character) -> f64 {
 /// `levelUpAct(entity, a)`: the level-up act, run on the server's yes (and by the judge on its copy).
 pub fn level_up_act(e: &mut Character, a: &LevelUpAsk) -> ActAnswer {
     if let Some(why) = level_up_refusal(e, Some(a)) {
-        return ActAnswer {
-            ok: false,
-            text: why.text(),
-        };
+        return ActAnswer { ok: false, text: why.text() };
     }
     let_go(e);
     e.oghma_level_up = false;
@@ -522,8 +450,5 @@ pub fn level_up_act(e: &mut Character, a: &LevelUpAsk) -> ActAnswer {
     let spread = a.s.clone().unwrap_or_default();
     apply_level_up(e, &spread, rolls);
     e.current_level_up_skill_sum = held_sum(e);
-    ActAnswer {
-        ok: true,
-        text: format!("You are now level {}.", e.level.number_arg()),
-    }
+    ActAnswer { ok: true, text: format!("You are now level {}.", e.level.number_arg()) }
 }

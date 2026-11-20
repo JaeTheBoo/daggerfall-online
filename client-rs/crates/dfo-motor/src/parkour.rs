@@ -202,11 +202,7 @@ pub struct Hit {
 
 fn ray_hit(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> Hit {
     let (h, normal) = c.raycast_normal(o, d, reach, false);
-    Hit {
-        dist: h.dist,
-        normal,
-        key: h.bucket,
-    }
+    Hit { dist: h.dist, normal, key: h.bucket }
 }
 fn ray(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> f64 {
     c.raycast(o, d, reach, false)
@@ -214,11 +210,7 @@ fn ray(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> f64 {
 /// collider.js surfaceHit: the meshes' ray, or the drawn ground nearer on the way down.
 fn surface_hit(c: &Collider, o: [f64; 3], d: [f64; 3], reach: f64) -> Hit {
     let h = c.surface_hit(o, d, reach, false);
-    Hit {
-        dist: h.dist,
-        normal: h.normal,
-        key: h.bucket,
-    }
+    Hit { dist: h.dist, normal: h.normal, key: h.bucket }
 }
 
 // ---- the skill's laws -------------------------------------------------------------------------------------------
@@ -238,25 +230,13 @@ pub struct ParkourInputs {
 
 impl Default for ParkourInputs {
     fn default() -> Self {
-        ParkourInputs {
-            climbing: 0.0,
-            jumping: 0.0,
-            khajiit: false,
-            enhanced: false,
-            fatigue: 1.0,
-            load: 0.0,
-        }
+        ParkourInputs { climbing: 0.0, jumping: 0.0, khajiit: false, enhanced: false, fatigue: 1.0, load: 0.0 }
     }
 }
 
 /// The Climbing skill the moves read, held to 0..100.
 pub fn parkour_skill(i: &ParkourInputs) -> f64 {
-    let mut s = i.climbing
-        + if i.khajiit {
-            KHAJIIT_CLIMBING_BONUS
-        } else {
-            0.0
-        };
+    let mut s = i.climbing + if i.khajiit { KHAJIIT_CLIMBING_BONUS } else { 0.0 };
     if i.enhanced {
         s *= 2.0;
     }
@@ -273,19 +253,12 @@ pub fn parkour_reach(skill: f64, load: f64) -> f64 {
 }
 /// The fall a caught lip still holds at this skill.
 pub fn parkour_catch_hold(skill: f64) -> f64 {
-    lerp(
-        PARKOUR_CATCH_HOLD_MIN,
-        PARKOUR_CATCH_HOLD_MAX,
-        clamp01(skill / 100.0),
-    )
+    lerp(PARKOUR_CATCH_HOLD_MIN, PARKOUR_CATCH_HOLD_MAX, clamp01(skill / 100.0))
 }
 /// The seconds a fresh hold lasts at this skill and Fatigue.
 pub fn grip_seconds(skill: f64, fatigue: f64) -> f64 {
-    lerp(
-        PARKOUR_GRIP_MIN_S,
-        PARKOUR_GRIP_MAX_S,
-        clamp01(skill / 100.0),
-    ) * lerp(PARKOUR_GRIP_TIRED, 1.0, clamp01(fatigue))
+    lerp(PARKOUR_GRIP_MIN_S, PARKOUR_GRIP_MAX_S, clamp01(skill / 100.0))
+        * lerp(PARKOUR_GRIP_TIRED, 1.0, clamp01(fatigue))
 }
 /// skillSoftcap.js overcapClimbSpeed: the climb's pace for the points of the live Climbing past 100.
 pub fn overcap_climb_speed(live: f64) -> f64 {
@@ -302,24 +275,15 @@ pub fn climbing_speed(base: f64, enhanced: bool, live: f64) -> f64 {
 }
 /// The shimmy's pace along a lip, m/s.
 pub fn shimmy_speed(skill: f64, live: f64) -> f64 {
-    lerp(
-        PARKOUR_SHIMMY_MIN,
-        PARKOUR_SHIMMY_MAX,
-        clamp01(skill / 100.0),
-    ) * overcap_climb_speed(live)
+    lerp(PARKOUR_SHIMMY_MIN, PARKOUR_SHIMMY_MAX, clamp01(skill / 100.0)) * overcap_climb_speed(live)
 }
 /// The free climb's pace, m/s.
 pub fn free_climb_speed(speed: f64, skill: f64, spell: bool, live: f64) -> f64 {
-    climbing_speed(speed, spell, live)
-        * lerp(PARKOUR_CLIMB_MIN, PARKOUR_CLIMB_MAX, clamp01(skill / 100.0))
+    climbing_speed(speed, spell, live) * lerp(PARKOUR_CLIMB_MIN, PARKOUR_CLIMB_MAX, clamp01(skill / 100.0))
 }
 /// How long Forward is held against a wall before the free climb.
 pub fn free_start_seconds(skill: f64) -> f64 {
-    lerp(
-        PARKOUR_START_MIN_S,
-        PARKOUR_START_MAX_S,
-        clamp01(skill / 100.0),
-    )
+    lerp(PARKOUR_START_MIN_S, PARKOUR_START_MAX_S, clamp01(skill / 100.0))
 }
 /// Seconds a mantle takes.
 pub fn mantle_duration(rise: f64, skill: f64) -> f64 {
@@ -331,40 +295,21 @@ pub fn vault_duration(rise: f64, skill: f64) -> f64 {
 }
 /// Seconds the lower into a hang takes.
 pub fn lower_duration(skill: f64) -> f64 {
-    lerp(
-        PARKOUR_LOWER_MIN_S,
-        PARKOUR_LOWER_MAX_S,
-        clamp01(skill / 100.0),
-    )
+    lerp(PARKOUR_LOWER_MIN_S, PARKOUR_LOWER_MAX_S, clamp01(skill / 100.0))
 }
 pub fn leap_side_reach(jumping: f64) -> f64 {
-    lerp(
-        PARKOUR_LEAP_SIDE_MIN,
-        PARKOUR_LEAP_SIDE_MAX,
-        clamp01(jumping / 100.0),
-    )
+    lerp(PARKOUR_LEAP_SIDE_MIN, PARKOUR_LEAP_SIDE_MAX, clamp01(jumping / 100.0))
 }
 pub fn leap_up_reach(jumping: f64) -> f64 {
-    lerp(
-        PARKOUR_LEAP_UP_MIN,
-        PARKOUR_LEAP_UP_MAX,
-        clamp01(jumping / 100.0),
-    )
+    lerp(PARKOUR_LEAP_UP_MIN, PARKOUR_LEAP_UP_MAX, clamp01(jumping / 100.0))
 }
 pub fn leap_speed(jumping: f64) -> f64 {
-    lerp(
-        PARKOUR_LEAP_SPEED_MIN,
-        PARKOUR_LEAP_SPEED_MAX,
-        clamp01(jumping / 100.0),
-    )
+    lerp(PARKOUR_LEAP_SPEED_MIN, PARKOUR_LEAP_SPEED_MAX, clamp01(jumping / 100.0))
 }
 /// The eject's launch, (out, up) m/s.
 pub fn eject_launch(jumping: f64) -> (f64, f64) {
     let t = clamp01(jumping / 100.0);
-    (
-        lerp(PARKOUR_EJECT_OUT_MIN, PARKOUR_EJECT_OUT_MAX, t),
-        lerp(PARKOUR_EJECT_UP_MIN, PARKOUR_EJECT_UP_MAX, t),
-    )
+    (lerp(PARKOUR_EJECT_OUT_MIN, PARKOUR_EJECT_OUT_MAX, t), lerp(PARKOUR_EJECT_UP_MIN, PARKOUR_EJECT_UP_MAX, t))
 }
 /// The running leap's launch, (along, up) m/s, under this gravity.
 pub fn run_leap_launch(jumping: f64, gravity: f64) -> (f64, f64) {
@@ -408,13 +353,7 @@ pub struct Path {
 }
 
 fn path(from: [f64; 3], up: [f64; 3], to: [f64; 3], split: f64, arc: f64) -> Path {
-    Path {
-        from,
-        up,
-        to,
-        split,
-        arc,
-    }
+    Path { from, up, to, split, arc }
 }
 fn split_for(rise: f64) -> f64 {
     min(0.75, max(0.45, 0.35 + 0.2 * rise))
@@ -603,11 +542,7 @@ fn face_hit(c: &Collider, origin: [f64; 3], dir: [f64; 3], reach: f64) -> Option
     if -(nx * dir[0] + nz * dir[2]) / l < facing_dot() {
         return None;
     }
-    Some(Face {
-        dist: hit.dist,
-        normal: [nx / l, 0.0, nz / l],
-        key: hit.key,
-    })
+    Some(Face { dist: hit.dist, normal: [nx / l, 0.0, nz / l], key: hit.key })
 }
 
 /// The wall the scans found: its first rung, and where the face is no longer there.
@@ -620,14 +555,7 @@ struct Wall {
     face_dist: f64,
 }
 
-fn scan_face(
-    c: &Collider,
-    feet: [f64; 3],
-    dir: [f64; 3],
-    low: f64,
-    high: f64,
-    reach: f64,
-) -> Option<Wall> {
+fn scan_face(c: &Collider, feet: [f64; 3], dir: [f64; 3], low: f64, high: f64, reach: f64) -> Option<Wall> {
     let mut wall: Option<Wall> = None;
     let mut face_dist = 0.0;
     let mut i = 0.0;
@@ -643,13 +571,7 @@ fn scan_face(
                 break;
             }
             if let Some(f) = face_hit(c, [feet[0], y, feet[2]], dir, reach) {
-                wall = Some(Wall {
-                    y,
-                    normal: f.normal,
-                    key: f.key,
-                    open_y: None,
-                    face_dist: f.dist,
-                });
+                wall = Some(Wall { y, normal: f.normal, key: f.key, open_y: None, face_dist: f.dist });
                 face_dist = f.dist;
             }
             continue;
@@ -657,34 +579,18 @@ fn scan_face(
         let d = ray(c, [feet[0], y, feet[2]], dir, face_dist + PARKOUR_FACE_LEAN);
         if !d.is_finite() {
             if !face_goes_on(c, feet[0], y, feet[2], dir, face_dist, PARKOUR_SCAN_STEP) {
-                return Some(Wall {
-                    open_y: Some(y),
-                    face_dist,
-                    ..w
-                });
+                return Some(Wall { open_y: Some(y), face_dist, ..w });
             }
             continue;
         }
         face_dist = d;
     }
-    wall.map(|w| Wall {
-        open_y: None,
-        face_dist,
-        ..w
-    })
+    wall.map(|w| Wall { open_y: None, face_dist, ..w })
 }
 
 /// Is the opening a level ray at `y` passed through a crack - the face going on over it, the slot no taller than a
 /// crack's?
-fn face_goes_on(
-    c: &Collider,
-    x: f64,
-    y: f64,
-    z: f64,
-    dir: [f64; 3],
-    dist: f64,
-    below: f64,
-) -> bool {
+fn face_goes_on(c: &Collider, x: f64, y: f64, z: f64, dir: [f64; 3], dist: f64, below: f64) -> bool {
     let meets = |yy: f64| {
         let d = ray(c, [x, yy, z], dir, dist + PARKOUR_FACE_LEAN);
         d.is_finite() && (d - dist).abs() <= PARKOUR_FACE_LEAN
@@ -727,12 +633,7 @@ fn scan_slab(
         if ray(c, [feet[0], y0, feet[2]], dir, d + 0.02).is_finite() {
             continue;
         }
-        let down = surface_hit(
-            c,
-            [feet[0] + dir[0] * d, y0, feet[2] + dir[2] * d],
-            DOWN,
-            high + 0.05 - low,
-        );
+        let down = surface_hit(c, [feet[0] + dir[0] * d, y0, feet[2] + dir[2] * d], DOWN, high + 0.05 - low);
         let Some(n) = down.normal else { continue };
         if !down.dist.is_finite() || n[1] < top_min_ny() - PARKOUR_RAY_SCATTER {
             continue;
@@ -741,14 +642,7 @@ fn scan_slab(
         let Some(f) = face_hit(c, [feet[0], top_y - PARKOUR_UNDER, feet[2]], dir, reach) else {
             continue;
         };
-        if ray(
-            c,
-            [feet[0], top_y + 0.05, feet[2]],
-            dir,
-            f.dist + PARKOUR_FACE_LEAN,
-        )
-        .is_finite()
-        {
+        if ray(c, [feet[0], top_y + 0.05, feet[2]], dir, f.dist + PARKOUR_FACE_LEAN).is_finite() {
             continue;
         }
         return Some(Wall {
@@ -802,14 +696,7 @@ fn top_profile(c: &Collider, face: [f64; 3], into: [f64; 3], lip_y: f64) -> Opti
 }
 
 /// THE CREST over a face a level ray from `o` along `dir` meets at about `dist`: its top's height, or None.
-pub fn crest_top(
-    c: &Collider,
-    o: [f64; 3],
-    dir: [f64; 3],
-    dist: f64,
-    lo: f64,
-    hi: f64,
-) -> Option<f64> {
+pub fn crest_top(c: &Collider, o: [f64; 3], dir: [f64; 3], dist: f64, lo: f64, hi: f64) -> Option<f64> {
     let reach = dist + PARKOUR_FACE_LEAN;
     let meets = |y: f64| ray(c, [o[0], y, o[2]], dir, reach);
     if !meets(lo).is_finite() || meets(hi).is_finite() {
@@ -830,10 +717,7 @@ pub fn crest_top(
     if ray(c, [px, a + 0.005, pz], UP, PARKOUR_CREST_OPEN).is_finite() {
         return None;
     }
-    if surface_hit(c, [px, a + 0.005, pz], DOWN, 0.005 + PARKOUR_CREST_DROP)
-        .dist
-        .is_finite()
-    {
+    if surface_hit(c, [px, a + 0.005, pz], DOWN, 0.005 + PARKOUR_CREST_DROP).dist.is_finite() {
         None
     } else {
         Some(a)
@@ -863,11 +747,7 @@ fn landing_at(
         }
         let ny = n[1];
         let y = oy - h.dist;
-        let tan = if ny > 0.0 {
-            sqrt(max(0.0, 1.0 - ny * ny)) / ny
-        } else {
-            f64::INFINITY
-        };
+        let tan = if ny > 0.0 { sqrt(max(0.0, 1.0 - ny * ny)) / ny } else { f64::INFINITY };
         if ny >= top_min_ny() - PARKOUR_RAY_SCATTER && y - lip_y <= s * tan + PARKOUR_SLOPE_SLACK {
             // the ground's own arm (restFloor) never answers: this collider has no ground
             return Some((y + radius / ny - radius, h.key));
@@ -882,11 +762,8 @@ fn landing_at(
 
 /// The path, proven: the body fits at every point of it at least every PARKOUR_PATH_STEP.
 fn path_clear(c: &Collider, m: &Path, body: f64) -> bool {
-    let len = hypot3(
-        m.up[0] - m.from[0],
-        m.up[1] - m.from[1],
-        m.up[2] - m.from[2],
-    ) + hypot3(m.to[0] - m.up[0], m.to[1] - m.up[1], m.to[2] - m.up[2])
+    let len = hypot3(m.up[0] - m.from[0], m.up[1] - m.from[1], m.up[2] - m.from[2])
+        + hypot3(m.to[0] - m.up[0], m.to[1] - m.up[1], m.to[2] - m.up[2])
         + 2.0 * m.arc;
     let n = max(6.0, ceil(len / PARKOUR_PATH_STEP));
     let mut i = 1.0;
@@ -903,12 +780,7 @@ fn path_clear(c: &Collider, m: &Path, body: f64) -> bool {
 
 /// THE LEDGE SENSOR: from the feet, looking along `dir`, the lip the hands can take and where the body would go.
 /// Err is the reason there is no lip in reach.
-pub fn sense_ledge(
-    c: &Collider,
-    feet: [f64; 3],
-    dir: [f64; 3],
-    opts: &Opts,
-) -> Result<Ledge, &'static str> {
+pub fn sense_ledge(c: &Collider, feet: [f64; 3], dir: [f64; 3], opts: &Opts) -> Result<Ledge, &'static str> {
     let (low, high, radius) = (opts.low, opts.high, opts.radius);
     let reach = radius + PARKOUR_WALL_REACH;
     let wall = scan_face(c, feet, dir, low, high, reach)
@@ -923,25 +795,11 @@ pub fn sense_ledge(
     let down = surface_hit(c, [ex, ey, ez], DOWN, ey - (wall.y - 0.05));
     let mut lip_y = ey - down.dist;
     let mut crest = false;
-    let flat = down.dist.is_finite()
-        && down
-            .normal
-            .is_some_and(|n| !(n[1] < top_min_ny() - PARKOUR_RAY_SCATTER));
+    let flat = down.dist.is_finite() && down.normal.is_some_and(|n| !(n[1] < top_min_ny() - PARKOUR_RAY_SCATTER));
     if !flat {
-        let c0 = crest_top(
-            c,
-            feet,
-            dir,
-            wall.face_dist,
-            max(wall.y, open_y - PARKOUR_SCAN_STEP),
-            open_y,
-        );
+        let c0 = crest_top(c, feet, dir, wall.face_dist, max(wall.y, open_y - PARKOUR_SCAN_STEP), open_y);
         let Some(y) = c0 else {
-            return Err(if down.dist.is_finite() {
-                "steep-top"
-            } else {
-                "no-top"
-            });
+            return Err(if down.dist.is_finite() { "steep-top" } else { "no-top" });
         };
         lip_y = y;
         crest = true;
@@ -953,28 +811,15 @@ pub fn sense_ledge(
     if rise < low - 0.05 {
         return Err("too-low");
     }
-    let under = ray_hit(
-        c,
-        [feet[0], lip_y - PARKOUR_UNDER, feet[2]],
-        dir,
-        wall.face_dist + 0.3,
-    );
+    let under = ray_hit(c, [feet[0], lip_y - PARKOUR_UNDER, feet[2]], dir, wall.face_dist + 0.3);
     if !under.dist.is_finite() {
         return Err("no-lip");
     }
-    let face = [
-        feet[0] + dir[0] * under.dist,
-        lip_y,
-        feet[2] + dir[2] * under.dist,
-    ];
+    let face = [feet[0] + dir[0] * under.dist, lip_y, feet[2] + dir[2] * under.dist];
     if opts.footing {
         let f = surface_hit(
             c,
-            [
-                face[0] + wn[0] * 0.1,
-                lip_y - PARKOUR_UNDER,
-                face[2] + wn[2] * 0.1,
-            ],
+            [face[0] + wn[0] * 0.1, lip_y - PARKOUR_UNDER, face[2] + wn[2] * 0.1],
             DOWN,
             lip_y - feet[1] + 0.5,
         );
@@ -982,23 +827,9 @@ pub fn sense_ledge(
             return Err("riser");
         }
     }
-    let depth = if crest {
-        Some(0.0)
-    } else {
-        top_profile(c, face, into, lip_y)
-    };
-    let mut ledge = Ledge {
-        lip_y,
-        rise,
-        normal: wn,
-        into,
-        face,
-        depth,
-        face_key: wall.key,
-        mantle: None,
-        why: None,
-        crest,
-    };
+    let depth = if crest { Some(0.0) } else { top_profile(c, face, into, lip_y) };
+    let mut ledge =
+        Ledge { lip_y, rise, normal: wn, into, face, depth, face_key: wall.key, mantle: None, why: None, crest };
     land_on(c, feet, &mut ledge, opts);
     Ok(ledge)
 }
@@ -1028,13 +859,7 @@ pub fn sense_eave_ledge(c: &Collider, feet: [f64; 3], grip: &Grip, opts: &Opts) 
 /// The ledge sensor's landing: `mantle`, or the refusal's `why`.
 fn land_on(c: &Collider, feet: [f64; 3], ledge: &mut Ledge, opts: &Opts) {
     let (radius, crouch, height) = (opts.radius, opts.crouch, opts.height);
-    let (lip_y, rise, wn, into, face) = (
-        ledge.lip_y,
-        ledge.rise,
-        ledge.normal,
-        ledge.into,
-        ledge.face,
-    );
+    let (lip_y, rise, wn, into, face) = (ledge.lip_y, ledge.rise, ledge.normal, ledge.into, ledge.face);
     let full = radius + PARKOUR_TOP_INSET;
     let s = match ledge.depth {
         None => full,
@@ -1046,11 +871,7 @@ fn land_on(c: &Collider, feet: [f64; 3], ledge: &mut Ledge, opts: &Opts) {
         }
     };
     let tangent = [-into[2], 0.0, into[0]];
-    let bodies: &[f64] = if height > crouch + 1e-6 {
-        &[height, crouch]
-    } else {
-        &[height]
-    };
+    let bodies: &[f64] = if height > crouch + 1e-6 { &[height, crouch] } else { &[height] };
     let split = split_for(rise);
     let mut stage = 0;
     for &body in bodies {
@@ -1067,25 +888,15 @@ fn land_on(c: &Collider, feet: [f64; 3], ledge: &mut Ledge, opts: &Opts) {
             }
             stage = 2;
             let up_off = radius + PARKOUR_UP_GAP;
-            let up = [
-                fx + wn[0] * up_off,
-                lip_y + PARKOUR_UP_GAP,
-                fz + wn[2] * up_off,
-            ];
+            let up = [fx + wn[0] * up_off, lip_y + PARKOUR_UP_GAP, fz + wn[2] * up_off];
             if !capsule_fits(c, up, body) {
                 continue;
             }
             if !path_clear(c, &path(feet, up, top, split, PARKOUR_MANTLE_ARC), body) {
                 continue;
             }
-            ledge.mantle = Some(Mantle {
-                up,
-                top,
-                crouch: body < height - 1e-6,
-                split,
-                arc: PARKOUR_MANTLE_ARC,
-                key: land_key,
-            });
+            ledge.mantle =
+                Some(Mantle { up, top, crouch: body < height - 1e-6, split, arc: PARKOUR_MANTLE_ARC, key: land_key });
             return;
         }
     }
@@ -1093,13 +904,7 @@ fn land_on(c: &Collider, feet: [f64; 3], ledge: &mut Ledge, opts: &Opts) {
 }
 
 /// Over a thin top: the way up and over to past its far edge, a floor behind it within `max_drop` of the lip.
-pub fn sense_over(
-    c: &Collider,
-    feet: [f64; 3],
-    ledge: &Ledge,
-    opts: &Opts,
-    max_drop: f64,
-) -> Option<Over> {
+pub fn sense_over(c: &Collider, feet: [f64; 3], ledge: &Ledge, opts: &Opts, max_drop: f64) -> Option<Over> {
     let depth = ledge.depth?;
     if depth > PARKOUR_VAULT_DEPTH {
         return None;
@@ -1112,18 +917,9 @@ pub fn sense_over(
     for n in PARKOUR_NUDGE {
         let fx = face[0] + tangent[0] * n;
         let fz = face[2] + tangent[2] * n;
-        let up = [
-            fx + normal[0] * (radius + PARKOUR_UP_GAP),
-            y,
-            fz + normal[2] * (radius + PARKOUR_UP_GAP),
-        ];
+        let up = [fx + normal[0] * (radius + PARKOUR_UP_GAP), y, fz + normal[2] * (radius + PARKOUR_UP_GAP)];
         let over = [fx + into[0] * out, y, fz + into[2] * out];
-        let below = surface_hit(
-            c,
-            [over[0], y + 0.05, over[2]],
-            DOWN,
-            max_drop + PARKOUR_VAULT_CLEAR + 0.05,
-        );
+        let below = surface_hit(c, [over[0], y + 0.05, over[2]], DOWN, max_drop + PARKOUR_VAULT_CLEAR + 0.05);
         if !below.dist.is_finite() {
             continue;
         }
@@ -1133,13 +929,7 @@ pub fn sense_over(
         if !path_clear(c, &path(feet, up, over, 0.4, 0.1), height) {
             continue;
         }
-        return Some(Over {
-            up,
-            over,
-            depth,
-            floor_y: y + 0.05 - below.dist,
-            key: ledge.face_key,
-        });
+        return Some(Over { up, over, depth, floor_y: y + 0.05 - below.dist, key: ledge.face_key });
     }
     None
 }
@@ -1173,29 +963,13 @@ pub fn plan_clamber(feet: [f64; 3], ledge: &Ledge, over: &Over, skill: f64) -> M
         mantle_duration(ledge.rise, skill) * 1.15,
         over.key,
     );
-    mv.exit = Some([
-        ledge.into[0] * PARKOUR_OVER_EXIT,
-        ledge.into[2] * PARKOUR_OVER_EXIT,
-    ]);
+    mv.exit = Some([ledge.into[0] * PARKOUR_OVER_EXIT, ledge.into[2] * PARKOUR_OVER_EXIT]);
     mv
 }
 
 /// A vault's move: over the top and out past its far edge at `exit_speed` (at least the vault's slowest).
-pub fn plan_vault(
-    feet: [f64; 3],
-    ledge: &Ledge,
-    vault: &Over,
-    skill: f64,
-    exit_speed: f64,
-) -> Move {
-    let s = max(
-        PARKOUR_VAULT_EXIT_MIN,
-        if exit_speed == 0.0 || exit_speed.is_nan() {
-            0.0
-        } else {
-            exit_speed
-        },
-    );
+pub fn plan_vault(feet: [f64; 3], ledge: &Ledge, vault: &Over, skill: f64, exit_speed: f64) -> Move {
+    let s = max(PARKOUR_VAULT_EXIT_MIN, if exit_speed == 0.0 || exit_speed.is_nan() { 0.0 } else { exit_speed });
     let mut mv = Move::plain(
         MoveKind::Vault,
         path(feet, vault.up, vault.over, 0.4, 0.1),
@@ -1212,19 +986,11 @@ pub fn move_point(m: &Path, t: f64) -> [f64; 3] {
     let u = clamp01(t);
     if u <= m.split {
         let k = smooth(if m.split > 0.0 { u / m.split } else { 1.0 });
-        [
-            lerp(m.from[0], m.up[0], k),
-            lerp(m.from[1], m.up[1], k),
-            lerp(m.from[2], m.up[2], k),
-        ]
+        [lerp(m.from[0], m.up[0], k), lerp(m.from[1], m.up[1], k), lerp(m.from[2], m.up[2], k)]
     } else {
         let v = (u - m.split) / (1.0 - m.split);
         let k = smooth(v);
-        [
-            lerp(m.up[0], m.to[0], k),
-            lerp(m.up[1], m.to[1], v) + m.arc * sin(PI * v),
-            lerp(m.up[2], m.to[2], k),
-        ]
+        [lerp(m.up[0], m.to[0], k), lerp(m.up[1], m.to[1], v) + m.arc * sin(PI * v), lerp(m.up[2], m.to[2], k)]
     }
 }
 
@@ -1266,13 +1032,7 @@ pub fn carry_move(m: &mut Move, was: &Pose, now: &Pose) {
 }
 
 /// A hold's wall turned with its bucket, its lip raised as far as the body under it.
-pub fn carry_lip(
-    normal: &mut [f64; 3],
-    lip_y: Option<&mut f64>,
-    rise: f64,
-    was: &Pose,
-    now: &Pose,
-) {
+pub fn carry_lip(normal: &mut [f64; 3], lip_y: Option<&mut f64>, rise: f64, was: &Pose, now: &Pose) {
     let mut n = [normal[0], 0.0, normal[2]];
     carry_point(&mut n, was, now, true);
     let l = or_one(hypot2(n[0], n[2]));
@@ -1288,11 +1048,9 @@ pub fn carry_point(p: &mut [f64; 3], was: &Pose, now: &Pose, turn: bool) {
     let y = p[1] - (if turn { 0.0 } else { was.t[1] });
     let z = p[2] - (if turn { 0.0 } else { was.t[2] });
     let (lx, ly, lz) = match &was.r {
-        Some(wr) => (
-            wr[0] * x + wr[1] * y + wr[2] * z,
-            wr[3] * x + wr[4] * y + wr[5] * z,
-            wr[6] * x + wr[7] * y + wr[8] * z,
-        ),
+        Some(wr) => {
+            (wr[0] * x + wr[1] * y + wr[2] * z, wr[3] * x + wr[4] * y + wr[5] * z, wr[6] * x + wr[7] * y + wr[8] * z)
+        }
         None => (x, y, z),
     };
     let (ax, ay, az) = match &now.r {
@@ -1309,13 +1067,7 @@ pub fn carry_point(p: &mut [f64; 3], was: &Pose, now: &Pose, turn: bool) {
 }
 
 /// A hold on what moves rides it: the body carried, the wall turned, the lip risen with the body.
-pub fn carry_hold(
-    pos: &mut [f64; 3],
-    normal: &mut [f64; 3],
-    lip_y: Option<&mut f64>,
-    was: &Pose,
-    now: &Pose,
-) {
+pub fn carry_hold(pos: &mut [f64; 3], normal: &mut [f64; 3], lip_y: Option<&mut f64>, was: &Pose, now: &Pose) {
     let y0 = pos[1];
     carry_point(pos, was, now, false);
     carry_lip(normal, lip_y, pos[1] - y0, was, now);
@@ -1416,9 +1168,7 @@ fn plain_grip(
             i += 1;
             continue;
         }
-        if !at(i - 1).is_finite()
-            && face_goes_on(c, ox, rung_y(i - 1), oz, dir, dist, PARKOUR_GRIP_RUNG)
-        {
+        if !at(i - 1).is_finite() && face_goes_on(c, ox, rung_y(i - 1), oz, dir, dist, PARKOUR_GRIP_RUNG) {
             i += 1;
             continue;
         }
@@ -1442,29 +1192,14 @@ fn plain_grip(
     let ex = ox + dir[0] * (d0 + PARKOUR_EDGE_INSET);
     let ez = oz + dir[2] * (d0 + PARKOUR_EDGE_INSET);
     let top = surface_hit(c, [ex, hi_y + 0.01, ez], DOWN, hi_y - lo_y + 0.06);
-    let flat = top.dist.is_finite()
-        && top
-            .normal
-            .is_some_and(|n| n[1] >= top_min_ny() - PARKOUR_RAY_SCATTER);
-    let y = if flat {
-        hi_y + 0.01 - top.dist
-    } else {
-        crest_top(c, [ox, 0.0, oz], dir, d0, lo_y, hi_y)?
-    };
+    let flat = top.dist.is_finite() && top.normal.is_some_and(|n| n[1] >= top_min_ny() - PARKOUR_RAY_SCATTER);
+    let y = if flat { hi_y + 0.01 - top.dist } else { crest_top(c, [ox, 0.0, oz], dir, d0, lo_y, hi_y)? };
     if (y - lip_y).abs() > PARKOUR_LIP_FOLLOW + 0.01 {
         return None;
     }
-    let under = face_hit(c, [ox, y - PARKOUR_UNDER, oz], dir, far).or_else(|| {
-        face_hit(
-            c,
-            [ox, min(y - PARKOUR_UNDER, lo_y - PARKOUR_GRIP_RUNG), oz],
-            dir,
-            far,
-        )
-    })?;
-    if under.normal[0] * normal[0] + under.normal[2] * normal[2]
-        < face_follow() - PARKOUR_RAY_SCATTER
-    {
+    let under = face_hit(c, [ox, y - PARKOUR_UNDER, oz], dir, far)
+        .or_else(|| face_hit(c, [ox, min(y - PARKOUR_UNDER, lo_y - PARKOUR_GRIP_RUNG), oz], dir, far))?;
+    if under.normal[0] * normal[0] + under.normal[2] * normal[2] < face_follow() - PARKOUR_RAY_SCATTER {
         return None;
     }
     let n = under.normal;
@@ -1485,14 +1220,7 @@ fn plain_grip(
 }
 
 /// THE EAVE over the face through `face`: a lip near `lip_y` standing out from it.
-fn sense_eave(
-    c: &Collider,
-    face: [f64; 3],
-    normal: [f64; 3],
-    lip_y: f64,
-    opts: &Opts,
-    fit: bool,
-) -> Option<Grip> {
+fn sense_eave(c: &Collider, face: [f64; 3], normal: [f64; 3], lip_y: f64, opts: &Opts, fit: bool) -> Option<Grip> {
     let (radius, stand) = (opts.radius, opts.stand);
     let n = normal;
     let back = radius + PARKOUR_HANG_GAP;
@@ -1502,10 +1230,7 @@ fn sense_eave(
         let h = ray_hit(c, [face[0] + n[0] * s, y0, face[2] + n[2] * s], DOWN, len);
         (h.dist.is_finite() && h.normal.is_some()).then_some(h)
     };
-    let is_top = |h: &Option<Hit>| {
-        h.and_then(|h| h.normal)
-            .is_some_and(|n| n[1] >= top_min_ny() - PARKOUR_RAY_SCATTER)
-    };
+    let is_top = |h: &Option<Hit>| h.and_then(|h| h.normal).is_some_and(|n| n[1] >= top_min_ny() - PARKOUR_RAY_SCATTER);
     let mut a = PARKOUR_EAVE_OUT + PARKOUR_EAVE_STEP;
     let mut b = None;
     if down(a).is_some() {
@@ -1548,11 +1273,7 @@ fn sense_eave(
     if (y - lip_y).abs() > PARKOUR_LIP_FOLLOW + 0.01 || y0 - deep.dist < y - PARKOUR_TOP_DROP {
         return None;
     }
-    let q = [
-        ex + n[0] * back,
-        min(edge_y, y) - PARKOUR_UNDER,
-        ez + n[2] * back,
-    ];
+    let q = [ex + n[0] * back, min(edge_y, y) - PARKOUR_UNDER, ez + n[2] * back];
     let under = ray_hit(c, q, [-n[0], 0.0, -n[2]], back + PARKOUR_GRIP_DEPTH);
     if under.dist.is_finite() {
         let mut fresh: Seen = Vec::new();
@@ -1574,14 +1295,7 @@ fn sense_eave(
     }
     let feet = [ex + nn[0] * back, y - PARKOUR_HANG_DROP, ez + nn[2] * back];
     let hangs = !fit || capsule_fits(c, feet, stand);
-    hangs.then_some(Grip {
-        lip_y: y,
-        normal: nn,
-        face: [ex, y, ez],
-        feet,
-        key: inset.key,
-        eave: true,
-    })
+    hangs.then_some(Grip { lip_y: y, normal: nn, face: [ex, y, ez], feet, key: inset.key, eave: true })
 }
 
 /// THE EAVE AHEAD: a roof met by down rays ahead, its edge toward the body the hold (an overhang's only).
@@ -1601,15 +1315,8 @@ pub fn sense_eave_ahead(c: &Collider, feet: [f64; 3], dir: [f64; 3], opts: &Opts
             continue;
         }
         for k in 0..4 {
-            let g = sense_grip(
-                c,
-                [px, 0.0, pz],
-                n,
-                y0 - h.dist - k as f64 * 2.0 * PARKOUR_LIP_FOLLOW,
-                opts,
-                true,
-                true,
-            );
+            let g =
+                sense_grip(c, [px, 0.0, pz], n, y0 - h.dist - k as f64 * 2.0 * PARKOUR_LIP_FOLLOW, opts, true, true);
             if let Some(g) = g {
                 return (g.eave && g.lip_y - feet[1] >= low - 0.05).then_some(g);
             }
@@ -1624,20 +1331,12 @@ pub fn catch_clear(c: &Collider, feet: [f64; 3], grip: &Grip, height: f64) -> bo
 }
 
 fn hang_of(g: &Grip) -> Option<Hang> {
-    Some(Hang {
-        normal: g.normal,
-        lip_y: g.lip_y,
-    })
+    Some(Hang { normal: g.normal, lip_y: g.lip_y })
 }
 
 /// A catch's move into the hang under the lip.
 pub fn plan_catch(feet: [f64; 3], grip: &Grip) -> Move {
-    let mut mv = Move::plain(
-        MoveKind::Catch,
-        path(feet, grip.feet, grip.feet, 1.0, 0.0),
-        PARKOUR_CATCH_S,
-        grip.key,
-    );
+    let mut mv = Move::plain(MoveKind::Catch, path(feet, grip.feet, grip.feet, 1.0, 0.0), PARKOUR_CATCH_S, grip.key);
     mv.hang = hang_of(grip);
     mv
 }
@@ -1650,11 +1349,7 @@ pub fn move_clear(c: &Collider, m: &Move, height: f64) -> bool {
 /// A corner's move: the hang carried round by `mid` into the hang on the other face.
 pub fn plan_corner(from: [f64; 3], mid: [f64; 3], grip: &Grip, skill: f64, live: f64) -> Move {
     let len = hypot3(mid[0] - from[0], mid[1] - from[1], mid[2] - from[2])
-        + hypot3(
-            grip.feet[0] - mid[0],
-            grip.feet[1] - mid[1],
-            grip.feet[2] - mid[2],
-        );
+        + hypot3(grip.feet[0] - mid[0], grip.feet[1] - mid[1], grip.feet[2] - mid[2]);
     let mut mv = Move::plain(
         MoveKind::Corner,
         path(from, mid, grip.feet, 0.5, 0.0),
@@ -1685,23 +1380,14 @@ pub fn wall_contact(
 ) -> Option<Contact> {
     let mut best: Option<Contact> = None;
     for k in PARKOUR_CONTACT_AT {
-        let h = ray_hit(
-            c,
-            [feet[0], feet[1] + height * k, feet[2]],
-            dir,
-            radius + reach,
-        );
+        let h = ray_hit(c, [feet[0], feet[1] + height * k, feet[2]], dir, radius + reach);
         let Some(n) = h.normal else { continue };
         if !h.dist.is_finite() || n[1].abs() > wall_max_ny() {
             continue;
         }
         let l = hypot2(n[0], n[2]);
         if best.is_none_or(|b| h.dist < b.dist) {
-            best = Some(Contact {
-                dist: h.dist,
-                normal: [n[0] / l, 0.0, n[2] / l],
-                key: h.key,
-            });
+            best = Some(Contact { dist: h.dist, normal: [n[0] / l, 0.0, n[2] / l], key: h.key });
         }
     }
     best
@@ -1711,35 +1397,21 @@ pub fn wall_contact(
 
 fn floor_at(c: &Collider, x: f64, top: f64, z: f64, reach: f64) -> Option<f64> {
     let h = surface_hit(c, [x, top, z], DOWN, reach);
-    (h.dist.is_finite() && h.normal.is_some_and(|n| n[1] >= edge_floor_ny()))
-        .then_some(top - h.dist)
+    (h.dist.is_finite() && h.normal.is_some_and(|n| n[1] >= edge_floor_ny())).then_some(top - h.dist)
 }
 
 /// The face under a lip, out from `edge` along `out`: (point, normal), or None.
-fn face_under(
-    c: &Collider,
-    edge: [f64; 3],
-    out: [f64; 3],
-    lip_y: f64,
-) -> Option<([f64; 3], [f64; 3])> {
+fn face_under(c: &Collider, edge: [f64; 3], out: [f64; 3], lip_y: f64) -> Option<([f64; 3], [f64; 3])> {
     let o = [
         edge[0] + out[0] * PARKOUR_EDGE_FACE_OUT,
         lip_y - PARKOUR_EDGE_FACE_DROP,
         edge[2] + out[2] * PARKOUR_EDGE_FACE_OUT,
     ];
-    let h = face_hit(
-        c,
-        o,
-        [-out[0], 0.0, -out[2]],
-        PARKOUR_EDGE_FACE_OUT + PARKOUR_WALL_REACH,
-    )?;
+    let h = face_hit(c, o, [-out[0], 0.0, -out[2]], PARKOUR_EDGE_FACE_OUT + PARKOUR_WALL_REACH)?;
     if h.normal[0] * out[0] + h.normal[2] * out[2] < facing_dot() {
         return None;
     }
-    Some((
-        [o[0] - out[0] * h.dist, lip_y, o[2] - out[2] * h.dist],
-        h.normal,
-    ))
+    Some(([o[0] - out[0] * h.dist, lip_y, o[2] - out[2] * h.dist], h.normal))
 }
 
 /// THE EDGE: the floor ending at the body's front over a drop, with a lip there the hands can hang from.
@@ -1747,15 +1419,7 @@ pub fn sense_edge(c: &Collider, feet: [f64; 3], dir: [f64; 3], opts: &Opts) -> O
     let top = feet[1] + PARKOUR_TOP_PROBE;
     let reach = PARKOUR_TOP_PROBE + PARKOUR_EDGE_DROP;
     let ahead = opts.radius + PARKOUR_EDGE_AHEAD;
-    if floor_at(
-        c,
-        feet[0] + dir[0] * ahead,
-        top,
-        feet[2] + dir[2] * ahead,
-        reach,
-    )
-    .is_some()
-    {
+    if floor_at(c, feet[0] + dir[0] * ahead, top, feet[2] + dir[2] * ahead, reach).is_some() {
         return None;
     }
     let mut lo = 0.0;
@@ -1763,13 +1427,7 @@ pub fn sense_edge(c: &Collider, feet: [f64; 3], dir: [f64; 3], opts: &Opts) -> O
     let mut lip_y = floor_at(c, feet[0], top, feet[2], reach)?;
     for _ in 0..PARKOUR_EDGE_BISECT {
         let mid = (lo + hi) / 2.0;
-        match floor_at(
-            c,
-            feet[0] + dir[0] * mid,
-            top,
-            feet[2] + dir[2] * mid,
-            reach,
-        ) {
+        match floor_at(c, feet[0] + dir[0] * mid, top, feet[2] + dir[2] * mid, reach) {
             None => hi = mid,
             Some(y) => {
                 lo = mid;
@@ -1795,11 +1453,7 @@ pub fn sense_edge(c: &Collider, feet: [f64; 3], dir: [f64; 3], opts: &Opts) -> O
 pub fn plan_lower(feet: [f64; 3], grip: &Grip, skill: f64) -> Move {
     let n = grip.normal;
     let off = PARKOUR_BODY_RADIUS + PARKOUR_UP_GAP;
-    let up = [
-        grip.face[0] + n[0] * off,
-        max(feet[1], grip.lip_y) + PARKOUR_UP_GAP,
-        grip.face[2] + n[2] * off,
-    ];
+    let up = [grip.face[0] + n[0] * off, max(feet[1], grip.lip_y) + PARKOUR_UP_GAP, grip.face[2] + n[2] * off];
     let mut mv = Move::plain(
         MoveKind::Lower,
         path(feet, up, grip.feet, PARKOUR_LOWER_SPLIT, 0.0),
@@ -1820,12 +1474,7 @@ pub struct OverHang {
 }
 
 /// OVER A THIN TOP, INTO A HANG: the near face's way up and over, and the far face's hold.
-pub fn sense_over_hang(
-    c: &Collider,
-    feet: [f64; 3],
-    ledge: &Ledge,
-    opts: &Opts,
-) -> Option<OverHang> {
+pub fn sense_over_hang(c: &Collider, feet: [f64; 3], ledge: &Ledge, opts: &Opts) -> Option<OverHang> {
     let depth = ledge.depth?;
     if depth > PARKOUR_VAULT_DEPTH {
         return None;
@@ -1837,12 +1486,8 @@ pub fn sense_over_hang(
     for n in PARKOUR_NUDGE {
         let fx = face[0] + tangent[0] * n;
         let fz = face[2] + tangent[2] * n;
-        let Some((point, fnorm)) = face_under(
-            c,
-            [fx + into[0] * depth, lip_y, fz + into[2] * depth],
-            into,
-            lip_y,
-        ) else {
+        let Some((point, fnorm)) = face_under(c, [fx + into[0] * depth, lip_y, fz + into[2] * depth], into, lip_y)
+        else {
             continue;
         };
         let Some(grip) = sense_grip(c, point, fnorm, lip_y, opts, true, true) else {
@@ -1850,11 +1495,7 @@ pub fn sense_over_hang(
         };
         let off = radius + PARKOUR_UP_GAP;
         let up = [fx + normal[0] * off, y, fz + normal[2] * off];
-        let over = [
-            grip.face[0] + grip.normal[0] * off,
-            y,
-            grip.face[2] + grip.normal[2] * off,
-        ];
+        let over = [grip.face[0] + grip.normal[0] * off, y, grip.face[2] + grip.normal[2] * off];
         if !capsule_fits(c, up, stand) || !capsule_fits(c, over, stand) {
             continue;
         }
@@ -1937,12 +1578,7 @@ pub fn sense_leap_hold(
         let mut best: Option<f64> = None;
         let mut y = lip_y - PARKOUR_LIP_FOLLOW - PARKOUR_GRIP_RUNG;
         while y <= lip_y + PARKOUR_LIP_FOLLOW + 1e-9 {
-            let h = face_hit(
-                c,
-                [ox, y, oz],
-                [-n[0], 0.0, -n[2]],
-                back + PARKOUR_WALL_REACH,
-            );
+            let h = face_hit(c, [ox, y, oz], [-n[0], 0.0, -n[2]], back + PARKOUR_WALL_REACH);
             if let Some(h) = h {
                 if best.is_none_or(|b| h.dist < b) {
                     best = Some(h.dist);
@@ -1957,41 +1593,26 @@ pub fn sense_leap_hold(
     };
     let try_grip = |face: [f64; 3], lip_y: f64, arc: f64| -> Option<LeapHold> {
         let g = sense_grip(c, face_near(face, lip_y), n, lip_y, opts, true, true)?;
-        if (g.lip_y - held.lip_y).abs() < 1e-3
-            && hypot2(g.feet[0] - feet[0], g.feet[2] - feet[2]) < 0.05
-        {
+        if (g.lip_y - held.lip_y).abs() < 1e-3 && hypot2(g.feet[0] - feet[0], g.feet[2] - feet[2]) < 0.05 {
             return None;
         }
-        let out = max(
-            feet[0] * n[0] + feet[2] * n[2],
-            g.feet[0] * n[0] + g.feet[2] * n[2],
-        );
+        let out = max(feet[0] * n[0] + feet[2] * n[2], g.feet[0] * n[0] + g.feet[2] * n[2]);
         let mut mid = if up_way {
             [g.feet[0], feet[1] + 0.25 * (g.feet[1] - feet[1]), g.feet[2]]
         } else {
-            [
-                (feet[0] + g.feet[0]) / 2.0,
-                max(feet[1], g.feet[1]) + arc,
-                (feet[2] + g.feet[2]) / 2.0,
-            ]
+            [(feet[0] + g.feet[0]) / 2.0, max(feet[1], g.feet[1]) + arc, (feet[2] + g.feet[2]) / 2.0]
         };
         let shift = out - (mid[0] * n[0] + mid[2] * n[2]);
         mid[0] += n[0] * shift;
         mid[2] += n[2] * shift;
         let split = if up_way { 0.3 } else { 0.5 };
-        path_clear(c, &path(feet, mid, g.feet, split, 0.0), stand).then_some(LeapHold {
-            grip: g,
-            up: mid,
-            split,
-        })
+        path_clear(c, &path(feet, mid, g.feet, split, 0.0), stand).then_some(LeapHold { grip: g, up: mid, split })
     };
     if up_way {
         let mut d = 2.0 * PARKOUR_LIP_FOLLOW;
         while d - PARKOUR_LIP_FOLLOW <= reach + 1e-9 {
             if let Some(g) = try_grip(held.face, held.lip_y + d, 0.0) {
-                if g.grip.lip_y > held.lip_y + PARKOUR_LIP_FOLLOW
-                    && g.grip.lip_y - held.lip_y <= reach + 1e-9
-                {
+                if g.grip.lip_y > held.lip_y + PARKOUR_LIP_FOLLOW && g.grip.lip_y - held.lip_y <= reach + 1e-9 {
                     return Some(g);
                 }
             }
@@ -2006,11 +1627,7 @@ pub fn sense_leap_hold(
         let tt = [-at_normal[2] * side, 0.0, at_normal[0] * side];
         let g = sense_grip(
             c,
-            [
-                at_face[0] + tt[0] * PARKOUR_HAND_SPAN,
-                at_lip,
-                at_face[2] + tt[2] * PARKOUR_HAND_SPAN,
-            ],
+            [at_face[0] + tt[0] * PARKOUR_HAND_SPAN, at_lip, at_face[2] + tt[2] * PARKOUR_HAND_SPAN],
             at_normal,
             at_lip,
             opts,
@@ -2018,9 +1635,7 @@ pub fn sense_leap_hold(
             true,
         );
         let Some(g) = g else { break };
-        if g.normal[0] * at_normal[0] + g.normal[2] * at_normal[2]
-            < face_follow() - PARKOUR_RAY_SCATTER
-        {
+        if g.normal[0] * at_normal[0] + g.normal[2] * at_normal[2] < face_follow() - PARKOUR_RAY_SCATTER {
             break;
         }
         run.push(g);
@@ -2046,8 +1661,7 @@ pub fn sense_leap_hold(
                 continue;
             }
             if let Some(g) = try_grip(face, held.lip_y + dy, PARKOUR_LEAP_ARC) {
-                if !((g.grip.lip_y - held.lip_y).abs() < PARKOUR_LIP_FOLLOW
-                    && s <= runs + PARKOUR_HAND_SPAN)
+                if !((g.grip.lip_y - held.lip_y).abs() < PARKOUR_LIP_FOLLOW && s <= runs + PARKOUR_HAND_SPAN)
                     && !on_run(&g.grip)
                 {
                     return Some(g);
@@ -2062,11 +1676,7 @@ pub fn sense_leap_hold(
 /// A leap's move into the hold found, at the leap's pace.
 pub fn plan_leap(feet: [f64; 3], g: &LeapHold, jumping: f64) -> Move {
     let len = hypot3(g.up[0] - feet[0], g.up[1] - feet[1], g.up[2] - feet[2])
-        + hypot3(
-            g.grip.feet[0] - g.up[0],
-            g.grip.feet[1] - g.up[1],
-            g.grip.feet[2] - g.up[2],
-        );
+        + hypot3(g.grip.feet[0] - g.up[0], g.grip.feet[1] - g.up[1], g.grip.feet[2] - g.up[2]);
     let mut mv = Move::plain(
         MoveKind::Leap,
         path(feet, g.up, g.grip.feet, g.split, 0.0),
@@ -2097,12 +1707,7 @@ pub fn sense_wall_run(
     opts: &Opts,
 ) -> Option<WallRun> {
     let (radius, stand) = (opts.radius, opts.stand);
-    let hit = face_hit(
-        c,
-        [feet[0], feet[1] + stand * 0.5, feet[2]],
-        dir,
-        radius + PARKOUR_WALLRUN_REACH,
-    )?;
+    let hit = face_hit(c, [feet[0], feet[1] + stand * 0.5, feet[2]], dir, radius + PARKOUR_WALLRUN_REACH)?;
     let n = hit.normal;
     let back = radius + PARKOUR_HANG_GAP;
     let fx = feet[0] + dir[0] * hit.dist;
@@ -2111,14 +1716,7 @@ pub fn sense_wall_run(
     let mut lip_top = None;
     let mut y = feet[1] + stand * 0.5;
     while y <= feet[1] + height + reach + 1e-9 {
-        if !ray(
-            c,
-            [up[0], y, up[2]],
-            [-n[0], 0.0, -n[2]],
-            back + PARKOUR_FACE_LEAN + 0.05,
-        )
-        .is_finite()
-        {
+        if !ray(c, [up[0], y, up[2]], [-n[0], 0.0, -n[2]], back + PARKOUR_FACE_LEAN + 0.05).is_finite() {
             lip_top = Some(y);
             break;
         }
@@ -2127,15 +1725,7 @@ pub fn sense_wall_run(
     let mut grip = None;
     let mut top = feet[1] + height;
     if let Some(lt) = lip_top {
-        let g = sense_grip(
-            c,
-            [fx, lt, fz],
-            n,
-            lt - PARKOUR_SCAN_STEP / 2.0,
-            opts,
-            true,
-            true,
-        )?;
+        let g = sense_grip(c, [fx, lt, fz], n, lt - PARKOUR_SCAN_STEP / 2.0, opts, true, true)?;
         top = g.feet[1];
         grip = Some(g);
     }
@@ -2146,13 +1736,7 @@ pub fn sense_wall_run(
     if to[1] <= feet[1] + 0.2 {
         return None;
     }
-    path_clear(c, &path(feet, up, to, 0.25, 0.0), stand).then_some(WallRun {
-        up,
-        to,
-        grip,
-        normal: n,
-        key: hit.key,
-    })
+    path_clear(c, &path(feet, up, to, 0.25, 0.0), stand).then_some(WallRun { up, to, grip, normal: n, key: hit.key })
 }
 
 /// The wall run's move.
@@ -2177,13 +1761,7 @@ pub fn sense_drop(c: &Collider, feet: [f64; 3], dir: [f64; 3], radius: f64, ahea
     let mut prev = feet[1];
     let mut s = radius;
     while s <= radius + ahead + 1e-9 {
-        match floor_at(
-            c,
-            feet[0] + dir[0] * s,
-            prev + PARKOUR_TOP_PROBE,
-            feet[2] + dir[2] * s,
-            reach,
-        ) {
+        match floor_at(c, feet[0] + dir[0] * s, prev + PARKOUR_TOP_PROBE, feet[2] + dir[2] * s, reach) {
             None => return true,
             Some(y) => prev = y,
         }

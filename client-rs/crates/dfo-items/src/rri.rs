@@ -19,25 +19,14 @@ pub struct Rri {
 impl Default for Rri {
     /// Every switch on, as the mod ships.
     fn default() -> Self {
-        Rri {
-            enabled: true,
-            bandaging: true,
-            weapon_balance: true,
-            new_weapons: true,
-            new_armor: true,
-        }
+        Rri { enabled: true, bandaging: true, weapon_balance: true, new_weapons: true, new_armor: true }
     }
 }
 
 impl Rri {
     /// Every switch off.
-    pub const OFF: Rri = Rri {
-        enabled: false,
-        bandaging: false,
-        weapon_balance: false,
-        new_weapons: false,
-        new_armor: false,
-    };
+    pub const OFF: Rri =
+        Rri { enabled: false, bandaging: false, weapon_balance: false, new_weapons: false, new_armor: false };
 
     /// `rriModule(key)`.
     pub fn module(&self, on: bool) -> bool {
@@ -52,12 +41,7 @@ pub const BANDAGE_TEMPLATE: i64 = 249;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClassKind {
     /// The Archer's Axe and the Light Flail: their own damage and skill, held in either hand.
-    Weapon {
-        group_index: i64,
-        min: i64,
-        max: i64,
-        skill: i64,
-    },
+    Weapon { group_index: i64, min: i64, max: i64, skill: i64 },
     /// The mail set (515-519): chain-mail armour values.
     Chain,
     /// The light set (520-526): leather, fur and brigandine.
@@ -76,23 +60,10 @@ pub struct Class {
 use crate::equip::slot as s;
 
 const fn weapon(index: i64, group_index: i64, min: i64, max: i64, skill: i64) -> Class {
-    Class {
-        index,
-        kind: ClassKind::Weapon {
-            group_index,
-            min,
-            max,
-            skill,
-        },
-        slot: None,
-    }
+    Class { index, kind: ClassKind::Weapon { group_index, min, max, skill }, slot: None }
 }
 const fn armour(index: i64, kind: ClassKind, slot: i32) -> Class {
-    Class {
-        index,
-        kind,
-        slot: Some(slot),
-    }
+    Class { index, kind, slot: Some(slot) }
 }
 
 /// The fourteen classes.
@@ -157,12 +128,7 @@ impl Rri {
         }
         let i = template_index.and_then(crate::js::index_of).unwrap_or(-1);
         let table: &[(&[i64], i64)] = if max { &RRI_MAX } else { &RRI_MIN };
-        Some(
-            table
-                .iter()
-                .find(|(ws, _)| ws.contains(&i))
-                .map_or(0, |&(_, v)| v),
-        )
+        Some(table.iter().find(|(ws, _)| ws.contains(&i)).map_or(0, |&(_, v)| v))
     }
 
     /// `isRriStackable`: the bandage stacks under the bandaging module.

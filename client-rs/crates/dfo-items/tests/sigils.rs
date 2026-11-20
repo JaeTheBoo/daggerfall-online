@@ -5,16 +5,13 @@ use std::path::PathBuf;
 
 use dfo_items::js::number;
 use dfo_items::sigils::{
-    set_rise_line, sigil_lines, sigil_progress_text, sigil_rise_line, sigil_view, SigilSession,
-    SIGILS_JSON,
+    set_rise_line, sigil_lines, sigil_progress_text, sigil_rise_line, sigil_view, SigilSession, SIGILS_JSON,
 };
 use dfo_items::{Item, ItemRules};
 use serde_json::{json, Value};
 
 fn fixture(path: &str) -> Value {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/sigils")
-        .join(path);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/sigils").join(path);
     let text = std::fs::read_to_string(&p)
         .unwrap_or_else(|e| panic!("{}: {e} (run node conformance/run-all.mjs)", p.display()));
     serde_json::from_str(&text).expect("fixture JSON")
@@ -42,14 +39,9 @@ fn a_sigil_reads_as_the_js() {
     let cases = fixture("cases.json");
     let mut bad = Vec::new();
     for c in cases["sigils"].as_array().expect("sigils") {
-        let session = SigilSession {
-            online: true,
-            renown: c["renown"].as_i64(),
-            dueling: false,
-        };
+        let session = SigilSession { online: true, renown: c["renown"].as_i64(), dueling: false };
         let s: Value = serde_json::from_str(c["sigil"].as_str().expect("sigil")).expect("JSON");
-        let it = Item::from_value(&json!({ "group": "Weapons", "templateIndex": 120, "sigil": s }))
-            .expect("an object");
+        let it = Item::from_value(&json!({ "group": "Weapons", "templateIndex": 120, "sigil": s })).expect("an object");
         let v = sigil_view(&it, &session);
         let view = v.as_ref().map_or(Value::Null, |v| {
             json!({
@@ -67,32 +59,18 @@ fn a_sigil_reads_as_the_js() {
         ];
         for (k, g) in got {
             if g != c[k] {
-                bad.push(format!(
-                    "{k} of {s} at {}: got {g} want {}",
-                    c["renown"], c[k]
-                ));
+                bad.push(format!("{k} of {s} at {}: got {g} want {}", c["renown"], c[k]));
             }
         }
     }
     for r in cases["rises"].as_array().expect("rises") {
-        let session = SigilSession {
-            online: true,
-            renown: r[0].as_i64(),
-            dueling: false,
-        };
-        let got: Vec<Option<String>> = (0..6)
-            .map(|k| sigil_rise_line("Longsword", k, &session))
-            .collect();
+        let session = SigilSession { online: true, renown: r[0].as_i64(), dueling: false };
+        let got: Vec<Option<String>> = (0..6).map(|k| sigil_rise_line("Longsword", k, &session)).collect();
         if json!(got) != r[1] {
             bad.push(format!("rise at {}: got {got:?} want {}", r[0], r[1]));
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ:\n{}",
-        bad.len(),
-        bad[..bad.len().min(25)].join("\n")
-    );
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad[..bad.len().min(25)].join("\n"));
 }
 
 #[test]
@@ -101,12 +79,8 @@ fn a_worn_set_reads_as_the_js() {
     let rules = ItemRules::default();
     let mut bad = Vec::new();
     for c in cases["sets"].as_array().expect("sets") {
-        let slots: Vec<Option<Item>> = c["slots"]
-            .as_array()
-            .expect("slots")
-            .iter()
-            .map(|s| s.as_str().map(item))
-            .collect();
+        let slots: Vec<Option<Item>> =
+            c["slots"].as_array().expect("slots").iter().map(|s| s.as_str().map(item)).collect();
         let carried = item(c["carried"].as_str().expect("carried"));
         let session = SigilSession {
             online: c["online"].as_bool().expect("online"),
@@ -118,10 +92,7 @@ fn a_worn_set_reads_as_the_js() {
                 Some(s) if s >= 0 => slots[s as usize].as_ref().expect("a worn piece"),
                 _ => &carried,
             };
-            let recorded = rules
-                .set_id_of(it)
-                .and_then(|id| c["recorded"][id].as_i64())
-                .unwrap_or(-1);
+            let recorded = rules.set_id_of(it).and_then(|id| c["recorded"][id].as_i64()).unwrap_or(-1);
             let card = rules
                 .set_card_view(it, &slots, &session, recorded)
                 .map_or(Value::Null, |v| {
@@ -139,18 +110,12 @@ fn a_worn_set_reads_as_the_js() {
                 });
             let got = [
                 ("card", card),
-                (
-                    "lines",
-                    json!(rules.set_lines(it, &slots, &session, recorded)),
-                ),
+                ("lines", json!(rules.set_lines(it, &slots, &session, recorded))),
                 ("sigilLines", json!(rules.set_sigil_lines(it, &session))),
             ];
             for (k, g) in got {
                 if g != a[k] {
-                    bad.push(format!(
-                        "{k} of slot {}: got {g}\n  want {}",
-                        a["slot"], a[k]
-                    ));
+                    bad.push(format!("{k} of slot {}: got {g}\n  want {}", a["slot"], a[k]));
                 }
             }
         }
@@ -162,10 +127,5 @@ fn a_worn_set_reads_as_the_js() {
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ:\n{}",
-        bad.len(),
-        bad[..bad.len().min(20)].join("\n")
-    );
+    assert!(bad.is_empty(), "{} differ:\n{}", bad.len(), bad[..bad.len().min(20)].join("\n"));
 }

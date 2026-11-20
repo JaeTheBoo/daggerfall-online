@@ -6,9 +6,7 @@ use serde_json::Value;
 use crate::armor::{is_plate, plate_metal, ARMOR_LEATHER};
 use crate::item::Item;
 use crate::js;
-use crate::weapons::{
-    w, weight_for_material, PELLET_TEMPLATE, PISTOLET_TEMPLATE, THUNDERLOCK_TEMPLATE,
-};
+use crate::weapons::{w, weight_for_material, PELLET_TEMPLATE, PISTOLET_TEMPLATE, THUNDERLOCK_TEMPLATE};
 use crate::ItemRules;
 
 /// Gold pieces' template.
@@ -105,8 +103,7 @@ pub fn weight_in_gp_units(kg: f64) -> f64 {
 pub fn can_hold_amount(units: f64, unit_kg: f64, capacity_kg: f64, load_kg: f64) -> f64 {
     let round_unit = weight_in_gp_units(unit_kg);
     if round_unit > 0.0 {
-        let room =
-            ((weight_in_gp_units(capacity_kg) - weight_in_gp_units(load_kg)) / round_unit).trunc();
+        let room = ((weight_in_gp_units(capacity_kg) - weight_in_gp_units(load_kg)) / round_unit).trunc();
         // Math.min: a NaN wins
         if room.is_nan() || units.is_nan() {
             return f64::NAN;
@@ -118,17 +115,13 @@ pub fn can_hold_amount(units: f64, unit_kg: f64, capacity_kg: f64, load_kg: f64)
 
 /// `ammoTemplateFor(weapon)`: what a gun spends; `None` for a bow's arrows.
 pub fn ammo_template_for(weapon: &Item) -> Option<i64> {
-    (weapon.is_template(THUNDERLOCK_TEMPLATE) || weapon.is_template(PISTOLET_TEMPLATE))
-        .then_some(PELLET_TEMPLATE)
+    (weapon.is_template(THUNDERLOCK_TEMPLATE) || weapon.is_template(PISTOLET_TEMPLATE)).then_some(PELLET_TEMPLATE)
 }
 
 /// `ammoCountFor(list, weapon)`: the rounds a ranged weapon has in the pack.
 pub fn ammo_count_for(list: &[Item], weapon: &Item) -> f64 {
     let t = ammo_template_for(weapon).unwrap_or(ARROW_TEMPLATE);
-    list.iter()
-        .filter(|it| it.is_template(t))
-        .map(|it| it.num_or("stackCount", 1.0).max(0.0))
-        .sum()
+    list.iter().filter(|it| it.is_template(t)).map(|it| it.num_or("stackCount", 1.0).max(0.0)).sum()
 }
 
 /// `getItem`'s choices.
@@ -141,11 +134,7 @@ pub struct GetItem {
 
 impl Default for GetItem {
     fn default() -> Self {
-        GetItem {
-            allow_enchanted: true,
-            allow_quest: true,
-            priority_to_conjured: false,
-        }
+        GetItem { allow_enchanted: true, allow_quest: true, priority_to_conjured: false }
     }
 }
 
@@ -169,10 +158,7 @@ pub fn get_item(list: &[Item], group: &str, template_index: i64, opts: GetItem) 
             let replace = match selected.map(|s| &list[s]) {
                 None => true,
                 Some(sel) if !is_summoned(sel) => true,
-                Some(sel) => {
-                    sel.num_or_nan("timeForItemToDisappear")
-                        > item.num_or_nan("timeForItemToDisappear")
-                }
+                Some(sel) => sel.num_or_nan("timeForItemToDisappear") > item.num_or_nan("timeForItemToDisappear"),
             };
             if replace {
                 selected = Some(i);
@@ -223,12 +209,8 @@ impl ItemRules {
     pub fn stacks_with(&self, a: &Item, b: &Item) -> bool {
         let zero = Value::from(0);
         let null = Value::Null;
-        let same = |k: &str, d: &Value| {
-            js::strict_eq(
-                Some(js::nullish_or(a.get(k), d)),
-                Some(js::nullish_or(b.get(k), d)),
-            )
-        };
+        let same =
+            |k: &str, d: &Value| js::strict_eq(Some(js::nullish_or(a.get(k), d)), Some(js::nullish_or(b.get(k), d)));
         self.is_stackable(a)
             && self.is_stackable(b)
             && js::strict_eq(a.get("group"), b.get("group"))
@@ -271,10 +253,7 @@ impl ItemRules {
         if let Some(kg) = item.num("weightInKg").filter(|x| x.is_finite()) {
             return kg + water.unwrap_or(0.0);
         }
-        let mut base = self
-            .book
-            .of(item.template_index())
-            .map_or(0.0, |t| t.base_weight);
+        let mut base = self.book.of(item.template_index()).map_or(0.0, |t| t.base_weight);
         if let Some(w) = water {
             base += w;
         }
@@ -294,11 +273,7 @@ impl ItemRules {
 
     /// `effectiveUnitWeightInKg(item)`: nothing for a template that weighs nothing to carry.
     pub fn effective_unit_weight_kg(&self, item: &Item) -> f64 {
-        if self
-            .book
-            .of(item.template_index())
-            .is_some_and(|t| t.has_no_encumbrance == Some(true))
-        {
+        if self.book.of(item.template_index()).is_some_and(|t| t.has_no_encumbrance == Some(true)) {
             return 0.0;
         }
         self.unit_weight_kg(item)
@@ -321,11 +296,7 @@ impl ItemRules {
 
     /// `pieceKg(item, n)`: what `n` of a piece weigh, gold at a gold piece's weight.
     pub fn piece_kg(&self, item: &Item, n: f64) -> f64 {
-        let unit = if is_gold_pieces(item) {
-            GOLD_PIECE_WEIGHT_KG
-        } else {
-            self.effective_unit_weight_kg(item)
-        };
+        let unit = if is_gold_pieces(item) { GOLD_PIECE_WEIGHT_KG } else { self.effective_unit_weight_kg(item) };
         // Math.max(0, n): a NaN count stays NaN
         (if n.is_nan() { n } else { 0f64.max(n) }) * unit
     }
@@ -341,11 +312,7 @@ pub fn absorb_stack(held: &mut Item, item: &Item) {
     for k in [COUNTER_PAID_MARK, COUNTER_VALUE_MARK] {
         if item.is_integer(k) {
             let theirs = item.num_or(k, 0.0);
-            let v = if held.is_integer(k) {
-                held.num_or(k, 0.0).min(theirs)
-            } else {
-                theirs
-            };
+            let v = if held.is_integer(k) { held.num_or(k, 0.0).min(theirs) } else { theirs };
             held.set_num(k, v);
         }
     }

@@ -24,9 +24,7 @@ use serde_json::Value;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
 const NAN: f64 = f64::NAN;
 
@@ -150,11 +148,7 @@ fn pose_at(tt: f64, base: [f64; 3]) -> DeckPose {
     let (c, s) = (cos(a), sin(a));
     DeckPose {
         a,
-        t: [
-            base[0] + VX * tt,
-            base[1] + DECK_Y + BOB * sin(tt * 2.0),
-            base[2] + VZ * tt,
-        ],
+        t: [base[0] + VX * tt, base[1] + DECK_Y + BOB * sin(tt * 2.0), base[2] + VZ * tt],
         r: [c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c],
     }
 }
@@ -190,12 +184,7 @@ impl ClimbDeps for Climb {
     fn inputs(&mut self) -> ClimbInputs {
         let mut h = self.0.borrow_mut();
         h.calls.push('I');
-        ClimbInputs {
-            climbing: h.climb[0],
-            luck: h.climb[1],
-            khajiit: false,
-            enhanced: false,
-        }
+        ClimbInputs { climbing: h.climb[0], luck: h.climb[1], khajiit: false, enhanced: false }
     }
     fn tally(&mut self) {
         self.0.borrow_mut().calls.push('Y');
@@ -399,12 +388,10 @@ fn state_of(m: &mut PlayerMotor, c: &Collider, k: &Camera, calls: &str) -> State
     s.put(
         "mvKind",
         mv.map_or(NAN, |m| {
-            [
-                "mantle", "vault", "catch", "corner", "lower", "leap", "wallrun", "reach",
-            ]
-            .iter()
-            .position(|&n| n == m.kind.name())
-            .unwrap() as f64
+            ["mantle", "vault", "catch", "corner", "lower", "leap", "wallrun", "reach"]
+                .iter()
+                .position(|&n| n == m.kind.name())
+                .unwrap() as f64
         }),
     );
     s.opt("mvT", mv.map(|m| m.t));
@@ -425,18 +412,8 @@ fn state_of(m: &mut PlayerMotor, c: &Collider, k: &Camera, calls: &str) -> State
         };
         s.put(&format!("{p}type"), ty);
         s.put(&format!("{p}kind"), e.kind.map_or(NAN, kind_index));
-        s.put(
-            &format!("{p}mode"),
-            e.mode
-                .map_or(NAN, |m| if m == HoldMode::Hang { 0.0 } else { 1.0 }),
-        );
-        for (k, x) in [
-            ("dur", e.dur),
-            ("rise", e.rise),
-            ("speed", e.speed),
-            ("along", e.along),
-            ("up", e.up),
-        ] {
+        s.put(&format!("{p}mode"), e.mode.map_or(NAN, |m| if m == HoldMode::Hang { 0.0 } else { 1.0 }));
+        for (k, x) in [("dur", e.dur), ("rise", e.rise), ("speed", e.speed), ("along", e.along), ("up", e.up)] {
             s.opt(&format!("{p}{k}"), x);
         }
     }
@@ -476,15 +453,10 @@ fn full() -> Option<Value> {
 /// The first field that differs from the JS's full state, for the report.
 fn first_diff(full: &Option<Value>, name: &str, frame: usize, st: &State) -> String {
     let Some(t) = full.as_ref().map(|f| &f[name]) else {
-        return "(run MOTOR_FIXTURE_FULL=1 node conformance/mixed.fixture.mjs for the fields)"
-            .into();
+        return "(run MOTOR_FIXTURE_FULL=1 node conformance/mixed.fixture.mjs for the fields)".into();
     };
     let row = &t["frames"][frame];
-    let names = if row["names"].is_array() {
-        &row["names"]
-    } else {
-        &t["names"]
-    };
+    let names = if row["names"].is_array() { &row["names"] } else { &t["names"] };
     let want = row["v"].as_array().unwrap();
     for (i, (w, &g)) in want.iter().zip(&st.v).enumerate() {
         let w = from_hex(w);
@@ -493,12 +465,7 @@ fn first_diff(full: &Option<Value>, name: &str, frame: usize, st: &State) -> Str
         }
     }
     if want.len() != st.v.len() {
-        return format!(
-            "{} numbers (JS {}): {:?}",
-            st.v.len(),
-            want.len(),
-            st.names.get(want.len())
-        );
+        return format!("{} numbers (JS {}): {:?}", st.v.len(), want.len(), st.names.get(want.len()));
     }
     "hash only".into()
 }
@@ -561,13 +528,8 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
         calls: String::new(),
         roll: Rng::new(11),
     }));
-    let mut m = PlayerMotor::new(Stats {
-        speed: 50.0,
-        running: 40.0,
-        swimming: 35.0,
-        jump: Some(1.15),
-    })
-    .with_climbing();
+    let mut m =
+        PlayerMotor::new(Stats { speed: 50.0, running: 40.0, swimming: 35.0, jump: Some(1.15) }).with_climbing();
     let h = host.clone();
     m.client.enhanced_jumping = Some(Box::new(move || h.borrow().ench));
     let h = host.clone();
@@ -577,10 +539,7 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
     let start = hexes(&t["start"]);
     m.place([start[0], start[1], start[2]]);
     let mut k = Camera {
-        cam: Look {
-            yaw: from_hex(&t["face"]),
-            pitch: 0.0,
-        },
+        cam: Look { yaw: from_hex(&t["face"]), pitch: 0.0 },
         look: LookFilter::default(),
         frame_look: FrameLook::default(),
         bob: HeadBobber::default(),
@@ -655,8 +614,7 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
             Some("pool") => {
                 let surf = in_pool(m.pos[0] as f64, m.pos[2] as f64).then_some(0.0);
                 m.water_surface_y = surf;
-                let swim = surf
-                    .is_some_and(|s| m.pos[1] as f64 + m.height() / 2.0 + 50.0 * 0.025 - 0.95 < s);
+                let swim = surf.is_some_and(|s| m.pos[1] as f64 + m.height() / 2.0 + 50.0 * 0.025 - 0.95 < s);
                 m.set_swimming(swim);
                 m.is_player_swimming = swim;
             }
@@ -691,19 +649,8 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
         k.bob_out = k.bob.update(dt, &mut k.cam, &bf).offset;
         let (cy, sy) = (cos(k.cam.yaw), sin(k.cam.yaw));
         m.view.bob_offset = [cy * k.bob_out[0], k.bob_out[1], -sy * k.bob_out[0]];
-        let input = Input::of(
-            from_hex(&row[3]),
-            from_hex(&row[4]),
-            row[5].as_u64().unwrap() as u32,
-        );
-        m.update_with(
-            &c,
-            dt,
-            &input,
-            k.cam.yaw,
-            k.cam.pitch,
-            Some(&mut climb_deps),
-        );
+        let input = Input::of(from_hex(&row[3]), from_hex(&row[4]), row[5].as_u64().unwrap() as u32);
+        m.update_with(&c, dt, &input, k.cam.yaw, k.cam.pitch, Some(&mut climb_deps));
         let dir = match lift_state.as_str() {
             "forward" => 1.0,
             "reverse" => -1.0,
@@ -722,10 +669,7 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
         let calls = host.borrow().calls.clone();
         let st = state_of(&mut m, &c, &k, &calls);
         if hash_of(&st.v) != hashes[f * 8..f * 8 + 8] {
-            return Err(format!(
-                "{name} frame {f}: {}",
-                first_diff(full, name, f, &st)
-            ));
+            return Err(format!("{name} frame {f}: {}", first_diff(full, name, f, &st)));
         }
     }
     Ok(frames)
@@ -734,8 +678,7 @@ fn replay(t: &Value, scene: &Value, full: &Option<Value>) -> Result<usize, Strin
 #[test]
 fn mixed_lanes_match_js_bit_for_bit() {
     let fx: Value = serde_json::from_str(
-        &std::fs::read_to_string(format!("{DIR}mixed/mixed.json"))
-            .expect("run node conformance/run-all.mjs"),
+        &std::fs::read_to_string(format!("{DIR}mixed/mixed.json")).expect("run node conformance/run-all.mjs"),
     )
     .unwrap();
     let full = full();
@@ -746,12 +689,7 @@ fn mixed_lanes_match_js_bit_for_bit() {
             Err(e) => bad.push(e),
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} traces differ:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(bad.is_empty(), "{} traces differ:\n{}", bad.len(), bad.join("\n"));
     assert!(frames > 5000, "only {frames} frames");
     println!("mixed: {frames} frames, 0 mismatches");
 }

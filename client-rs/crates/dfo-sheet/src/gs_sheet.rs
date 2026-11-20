@@ -56,24 +56,18 @@ pub fn gs_sheet_of(e: &Character, hand: Option<HandWeapon>) -> Option<GsSheet> {
             .iter()
             .map(|&s| clamped(skill_value(e, s), SKILL_HARD_CAP))
             .collect(),
-        st: GS_SHEET_STATS
-            .iter()
-            .map(|&s| clamped(live_stat(e, s), MAX_STAT_VALUE))
-            .collect(),
+        st: GS_SHEET_STATS.iter().map(|&s| clamped(live_stat(e, s), MAX_STAT_VALUE)).collect(),
         w: hand.map(|h| (h.template, clamped(h.material, GS_SHEET_MATERIAL_MAX))),
     })
 }
 
 fn whole(v: &Value, most: f64) -> bool {
-    v.as_f64()
-        .is_some_and(|n| n.trunc() == n && (0.0..=most).contains(&n))
+    v.as_f64().is_some_and(|n| n.trunc() == n && (0.0..=most).contains(&n))
 }
 
 fn wholes(v: Option<&Value>, count: usize, most: f64) -> Option<Vec<f64>> {
     let list = v?.as_array().filter(|l| l.len() == count)?;
-    list.iter()
-        .map(|x| if whole(x, most) { x.as_f64() } else { None })
-        .collect()
+    list.iter().map(|x| if whole(x, most) { x.as_f64() } else { None }).collect()
 }
 
 /// `readGsSheet(raw)`: the hello's `sheet` as the server reads it; `None` for none or a malformed one.

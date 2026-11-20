@@ -2,16 +2,11 @@
 //! rolls or hashes. Each matches its JS (named in its doc) on `conformance/fixtures/gs/vectors.json`.
 
 use super::js::{self, get, num};
-use super::laws::{
-    GS_ADDRESS_MAX, GS_PASS_MAX, GS_REACHES, GS_SHEET_MATERIAL_MAX, GS_SHEET_SKILLS,
-};
+use super::laws::{GS_ADDRESS_MAX, GS_PASS_MAX, GS_REACHES, GS_SHEET_MATERIAL_MAX, GS_SHEET_SKILLS};
 use super::other::{DUEL_TEMPLATE_MAX, MAX_STAT_VALUE, SKILL_HARD_CAP};
 use super::read::{pick_box, pick_door};
 use super::up::Pick;
-use super::{
-    door_step, GS_GUARD_REGISTRIES, GS_PICK_SNAPS_MAX, GS_TOLD_WHY, JUMP_BOOST_MAX,
-    SPELL_EFFECT_KEYS,
-};
+use super::{door_step, GS_GUARD_REGISTRIES, GS_PICK_SNAPS_MAX, GS_TOLD_WHY, JUMP_BOOST_MAX, SPELL_EFFECT_KEYS};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -28,10 +23,7 @@ pub fn roll_code(name: &str) -> u32 {
     if name == "mercy" {
         return door_step::MERCY as u32;
     }
-    GS_GUARD_REGISTRIES
-        .iter()
-        .position(|r| *r == name)
-        .map_or(0, |i| i as u32 + 1)
+    GS_GUARD_REGISTRIES.iter().position(|r| *r == name).map_or(0, |i| i as u32 + 1)
 }
 
 /// gsWire.js `spellKey`: FNV-1a over the spell's range, element and each real effect's numbers.
@@ -48,11 +40,7 @@ pub fn spell_key(spell: &Value) -> u32 {
     };
     mix(get(spell, "rangeType"));
     mix(get(spell, "element"));
-    for e in get(spell, "effects")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-    {
+    for e in get(spell, "effects").and_then(Value::as_array).into_iter().flatten() {
         // `!e || !(e.type >= 0)`: JS coerces the type, so "1", null and [] pass.
         let t = js::to_number(get(e, "type"));
         if !js::truthy(Some(e)) || t.is_nan() || t < 0.0 {
@@ -83,35 +71,15 @@ pub struct MotorInput {
 
 impl MotorInput {
     fn bits(&self) -> [bool; 8] {
-        [
-            self.run,
-            self.auto_run,
-            self.back,
-            self.sneak,
-            self.jump,
-            self.up,
-            self.down,
-            self.crouch,
-        ]
+        [self.run, self.auto_run, self.back, self.sneak, self.jump, self.up, self.down, self.crouch]
     }
 }
 
 /// gsWire.js `encodeFrame`: one motor update as `[dt, yaw, pitch, forward, strafe, bits]`.
 pub fn encode_frame(dt: f64, input: &MotorInput, yaw: f64, pitch: f64) -> [f64; 6] {
-    let bits = input
-        .bits()
-        .iter()
-        .enumerate()
-        .fold(0u32, |b, (i, on)| if *on { b | 1 << i } else { b });
+    let bits = input.bits().iter().enumerate().fold(0u32, |b, (i, on)| if *on { b | 1 << i } else { b });
     let axis = |v: f64| if v.is_nan() { 0.0 } else { v };
-    [
-        dt,
-        yaw,
-        pitch,
-        axis(input.forward),
-        axis(input.strafe),
-        f64::from(bits),
-    ]
+    [dt, yaw, pitch, axis(input.forward), axis(input.strafe), f64::from(bits)]
 }
 
 /// gsWire.js `inputOf`: the input back out of a frame's fields.
@@ -145,25 +113,11 @@ fn after_head<'a>(key: &'a str, heads: &[&str], sep: char) -> Option<&'a str> {
 /// `snaps` is the JS `Number(snaps)`: NaN reads as 0.
 pub fn pick_frame_of(key: &str, snaps: f64) -> Option<Pick> {
     let t = snaps.trunc();
-    let sn = if t.is_nan() || t == 0.0 {
-        0.0
-    } else {
-        t.clamp(0.0, GS_PICK_SNAPS_MAX)
-    } as u32;
+    let sn = if t.is_nan() || t == 0.0 { 0.0 } else { t.clamp(0.0, GS_PICK_SNAPS_MAX) } as u32;
     if let Some(door) = after_head(key, &["door:", "inner:"], ':').filter(|d| pick_door(d)) {
-        return Some(Pick {
-            k: door.into(),
-            sn,
-            b: None,
-        });
+        return Some(Pick { k: door.into(), sn, b: None });
     }
-    after_head(key, &["d"], '|')
-        .filter(|b| pick_box(b))
-        .map(|b| Pick {
-            k: b.into(),
-            sn,
-            b: Some(1),
-        })
+    after_head(key, &["d"], '|').filter(|b| pick_box(b)).map(|b| Pick { k: b.into(), sn, b: Some(1) })
 }
 
 /// A damage door's word of a blow (gsWire.js `gsToldWhy`'s `how`).
@@ -184,11 +138,7 @@ pub fn told_why(kind: &str, how: How, striker: bool) -> Option<&'static str> {
         return Some(GS_TOLD_WHY[1]);
     }
     if !how.from_player {
-        return Some(if striker {
-            GS_TOLD_WHY[2]
-        } else {
-            GS_TOLD_WHY[3]
-        });
+        return Some(if striker { GS_TOLD_WHY[2] } else { GS_TOLD_WHY[3] });
     }
     (kind != "arrow" && kind != "spell").then_some(GS_TOLD_WHY[4])
 }
@@ -199,11 +149,7 @@ pub fn deed_mark_of(s: &str) -> Option<String> {
     let m: String = s
         .encode_utf16()
         .take(super::laws::DEED_MARK_MAX)
-        .map(|u| {
-            char::from_u32(u32::from(u))
-                .filter(|c| js::word_char(*c) || ":.,|-".contains(*c))
-                .unwrap_or('_')
-        })
+        .map(|u| char::from_u32(u32::from(u)).filter(|c| js::word_char(*c) || ":.,|-".contains(*c)).unwrap_or('_'))
         .collect();
     (!m.is_empty()).then_some(m)
 }
@@ -229,10 +175,7 @@ pub fn address_of(value: &str) -> Option<String> {
 /// gsReach.js `gsReachOf`: the reach a word names, or `bay`.
 pub fn reach_of(v: &str) -> &'static str {
     let word = v.trim_matches(js::js_space).to_lowercase();
-    GS_REACHES
-        .into_iter()
-        .find(|r| *r == word)
-        .unwrap_or(GS_REACHES[0])
+    GS_REACHES.into_iter().find(|r| *r == word).unwrap_or(GS_REACHES[0])
 }
 
 /// gsWire.js `readStats`: a hello's motor stats as the server holds them.
@@ -248,8 +191,7 @@ pub struct Stats {
 
 /// gsWire.js `readStats`: each stat held to [0, 1000] or its fallback; `jump` to [1, JUMP_BOOST_MAX] where it is.
 pub fn read_stats(stats: &Value) -> Stats {
-    let stat =
-        |k: &str, fallback: f64| num(get(stats, k)).map_or(fallback, |v| v.clamp(0.0, 1000.0));
+    let stat = |k: &str, fallback: f64| num(get(stats, k)).map_or(fallback, |v| v.clamp(0.0, 1000.0));
     Stats {
         speed: stat("speed", 50.0),
         running: stat("running", 30.0),
@@ -269,13 +211,9 @@ pub struct SheetRead {
 
 /// gsSheet.js `readGsSheet`: the sheet, or None for none or a malformed one (the hello still stands).
 pub fn read_sheet(raw: &Value) -> Option<SheetRead> {
-    let whole = |v: &Value, most: f64| {
-        js::integer(Some(v)) && num(Some(v)).is_some_and(|n| (0.0..=most).contains(&n))
-    };
+    let whole = |v: &Value, most: f64| js::integer(Some(v)) && num(Some(v)).is_some_and(|n| (0.0..=most).contains(&n));
     let wholes = |k: &str, n: usize, most: f64| {
-        get(raw, k)
-            .and_then(Value::as_array)
-            .filter(|a| a.len() == n && a.iter().all(|v| whole(v, most)))
+        get(raw, k).and_then(Value::as_array).filter(|a| a.len() == n && a.iter().all(|v| whole(v, most)))
     };
     let as_u32 = |a: &Vec<Value>| a.iter().map(|v| v.as_f64().unwrap_or(0.0) as u32).collect();
     let sk = wholes("sk", GS_SHEET_SKILLS, SKILL_HARD_CAP)?;
@@ -283,22 +221,13 @@ pub fn read_sheet(raw: &Value) -> Option<SheetRead> {
     let w = match get(raw, "w") {
         None => None,
         Some(Value::Array(w))
-            if w.len() == 2
-                && whole(&w[0], DUEL_TEMPLATE_MAX)
-                && whole(&w[1], GS_SHEET_MATERIAL_MAX) =>
+            if w.len() == 2 && whole(&w[0], DUEL_TEMPLATE_MAX) && whole(&w[1], GS_SHEET_MATERIAL_MAX) =>
         {
-            Some([
-                w[0].as_f64().unwrap_or(0.0) as u32,
-                w[1].as_f64().unwrap_or(0.0) as u32,
-            ])
+            Some([w[0].as_f64().unwrap_or(0.0) as u32, w[1].as_f64().unwrap_or(0.0) as u32])
         }
         Some(_) => return None,
     };
-    Some(SheetRead {
-        sk: as_u32(sk),
-        st: as_u32(st),
-        w,
-    })
+    Some(SheetRead { sk: as_u32(sk), st: as_u32(st), w })
 }
 
 /// base64url text to bytes, as gsPass.js `unb64u` reads it (atob refuses a length of 1 mod 4).
@@ -317,10 +246,7 @@ fn unb64u(text: &str) -> Option<Vec<u8>> {
     let sextets: Vec<u8> = text.bytes().map(val).collect::<Option<_>>()?;
     let mut out = Vec::with_capacity(sextets.len() * 3 / 4);
     for chunk in sextets.chunks(4) {
-        let n = chunk
-            .iter()
-            .enumerate()
-            .fold(0u32, |n, (i, s)| n | u32::from(*s) << (18 - 6 * i));
+        let n = chunk.iter().enumerate().fold(0u32, |n, (i, s)| n | u32::from(*s) << (18 - 6 * i));
         let bytes = [(n >> 16) as u8, (n >> 8) as u8, n as u8];
         out.extend_from_slice(&bytes[..chunk.len() - 1]);
     }

@@ -25,21 +25,9 @@ pub struct SoftcapTier {
 
 /// `SOFTCAP_TIERS`.
 pub const SOFTCAP_TIERS: [SoftcapTier; 3] = [
-    SoftcapTier {
-        from: 100.0,
-        to: 125.0,
-        mult: 1.5,
-    },
-    SoftcapTier {
-        from: 125.0,
-        to: 150.0,
-        mult: 2.0,
-    },
-    SoftcapTier {
-        from: 150.0,
-        to: 200.0,
-        mult: 4.0,
-    },
+    SoftcapTier { from: 100.0, to: 125.0, mult: 1.5 },
+    SoftcapTier { from: 125.0, to: 150.0, mult: 2.0 },
+    SoftcapTier { from: 150.0, to: 200.0, mult: 4.0 },
 ];
 
 /// A milestone: effective points granted once a skill reaches `at`, and the title the notice prints.
@@ -55,34 +43,15 @@ pub struct Milestone {
 
 /// `SKILL_MILESTONES`.
 pub const SKILL_MILESTONES: [Milestone; 4] = [
-    Milestone {
-        at: 125.0,
-        bonus: 2.0,
-        title: "Expert",
-    },
-    Milestone {
-        at: 150.0,
-        bonus: 3.0,
-        title: "Master",
-    },
-    Milestone {
-        at: 175.0,
-        bonus: 4.0,
-        title: "Grandmaster",
-    },
-    Milestone {
-        at: 200.0,
-        bonus: 6.0,
-        title: "Legend",
-    },
+    Milestone { at: 125.0, bonus: 2.0, title: "Expert" },
+    Milestone { at: 150.0, bonus: 3.0, title: "Master" },
+    Milestone { at: 175.0, bonus: 4.0, title: "Grandmaster" },
+    Milestone { at: 200.0, bonus: 6.0, title: "Legend" },
 ];
 
 /// `clampSkill(v)`: 0..200, a non-number reading 0.
 pub fn clamp_skill(v: f64) -> f64 {
-    js::max(
-        0.0,
-        js::min(SKILL_HARD_CAP, if v.is_finite() { v } else { 0.0 }),
-    )
+    js::max(0.0, js::min(SKILL_HARD_CAP, if v.is_finite() { v } else { 0.0 }))
 }
 
 /// `softcapCostMultiplier(v)`: the uses multiplier for raising a skill that reads `v`; infinite at the hard cap.
@@ -90,10 +59,7 @@ pub fn softcap_cost_multiplier(v: f64) -> f64 {
     if !(v >= SKILL_SOFT_CAP) {
         return 1.0;
     }
-    SOFTCAP_TIERS
-        .iter()
-        .find(|t| v < t.to)
-        .map_or(f64::INFINITY, |t| t.mult)
+    SOFTCAP_TIERS.iter().find(|t| v < t.to).map_or(f64::INFINITY, |t| t.mult)
 }
 
 /// `milestoneAt(v)`: the milestone a skill reaching exactly `v` has just passed.
@@ -103,10 +69,7 @@ pub fn milestone_at(v: f64) -> Option<&'static Milestone> {
 
 /// `milestoneBonus(v)`: every milestone bonus at or below `v`.
 pub fn milestone_bonus(v: f64) -> f64 {
-    SKILL_MILESTONES
-        .iter()
-        .filter(|m| v >= m.at)
-        .fold(0.0, |b, m| b + m.bonus)
+    SKILL_MILESTONES.iter().filter(|m| v >= m.at).fold(0.0, |b, m| b + m.bonus)
 }
 
 /// `effectiveSkill(v)`: what a formula sees. 1..100 verbatim; above it a quarter a point plus the milestones.

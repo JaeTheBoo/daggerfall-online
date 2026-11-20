@@ -68,13 +68,7 @@ pub const GS_RISE_SAY_MS: u32 = 5000;
 /// No health, magicka or fatigue a report carries reaches this.
 pub const GS_VIT_MOST: f64 = 1_000_000.0;
 /// The guards' registries a report's claims name, coded from 1 by their place here.
-pub const GS_GUARD_REGISTRIES: [&str; 5] = [
-    "lootPowers",
-    "sigilSets",
-    "martialPowers",
-    "firmament",
-    "arcanePowers",
-];
+pub const GS_GUARD_REGISTRIES: [&str; 5] = ["lootPowers", "sigilSets", "martialPowers", "firmament", "arcanePowers"];
 /// The codes of a claim's other steps (gsWire.js `GS_DOOR_STEP`).
 pub mod door_step {
     /// Shield, and the points its pool took.
@@ -89,14 +83,8 @@ pub mod door_step {
 /// The most claims one report carries.
 pub const GS_VIT_CLAIMS_MAX: usize = 32;
 /// The ways a swing strikes, a `hit` frame's `sw` by place.
-pub const GS_SWING_WAYS: [&str; 6] = [
-    "StrikeLeft",
-    "StrikeRight",
-    "StrikeDown",
-    "StrikeUp",
-    "StrikeDownLeft",
-    "StrikeDownRight",
-];
+pub const GS_SWING_WAYS: [&str; 6] =
+    ["StrikeLeft", "StrikeRight", "StrikeDown", "StrikeUp", "StrikeDownLeft", "StrikeDownRight"];
 /// A technique's press number wraps here.
 pub const GS_PRESS_MAX: f64 = 65535.0;
 /// Why a page tells its own number for a held foe, a `hit` frame's `wy` by place.
@@ -134,13 +122,7 @@ pub const GS_PULL_NAME_MAX: usize = 64;
 /// The longest power name a follow-up's number is told with.
 pub const GS_FOLLOW_UP_WORD_MAX: usize = 40;
 /// The game files the server marks for a page to check.
-pub const GS_MARKED_FILES: [&str; 5] = [
-    "MAPS.BSA",
-    "BLOCKS.BSA",
-    "ARCH3D.BSA",
-    "MAGIC.DEF",
-    "SPELLS.STD",
-];
+pub const GS_MARKED_FILES: [&str; 5] = ["MAPS.BSA", "BLOCKS.BSA", "ARCH3D.BSA", "MAGIC.DEF", "SPELLS.STD"];
 /// The skills' ids run below this.
 pub const GS_SKILL_IDS: f64 = 35.0;
 /// The most held foes one held foe's spell names.
@@ -243,9 +225,7 @@ pub mod other {
     /// statMods.js `MAX_STAT_VALUE`.
     pub const MAX_STAT_VALUE: f64 = 100.0;
     /// gsItemUses.js `GS_VIT_ITEMS`: the templates a report may name as used.
-    pub const GS_VIT_ITEMS: [f64; 8] = [
-        1703.0, 1704.0, 1605.0, 1608.0, 1609.0, 1610.0, 1611.0, 573.0,
-    ];
+    pub const GS_VIT_ITEMS: [f64; 8] = [1703.0, 1704.0, 1605.0, 1608.0, 1609.0, 1610.0, 1611.0, 573.0];
     /// gsPlaceUses.js `GS_VIT_PLACES`: heal, drink, recharge.
     pub const GS_VIT_PLACES: [f64; 3] = [1.0, 2.0, 3.0];
 }

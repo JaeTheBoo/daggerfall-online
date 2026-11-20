@@ -19,11 +19,7 @@ pub fn recoil_timer_start(percent_health_lost: f64) -> f64 {
 
 /// CalculateRotationScalar. A setting outside 0..4 has no fraction (0).
 pub fn recoil_rotation_scalar(setting: i32, health_lost: f64, timer: f64, timer_start: f64) -> f64 {
-    let fraction = usize::try_from(setting)
-        .ok()
-        .and_then(|i| RECOIL_FRACTION.get(i))
-        .copied()
-        .unwrap_or(0.0);
+    let fraction = usize::try_from(setting).ok().and_then(|i| RECOIL_FRACTION.get(i)).copied().unwrap_or(0.0);
     let max_rotation_scalar = BASE_MAX_RECOIL_SEVERITY * fraction;
     let health_lost_factor = min(max(health_lost * 0.015, 0.015), 1.0);
     max_rotation_scalar * (timer / timer_start) * health_lost_factor
@@ -57,13 +53,7 @@ impl CameraRecoiler {
     }
 
     /// Update: answers whether the look was rotated this frame.
-    pub fn update(
-        &mut self,
-        dt: f64,
-        cam: &mut Look,
-        f: &RecoilFrame,
-        roll: &mut dyn FnMut() -> f64,
-    ) -> bool {
+    pub fn update(&mut self, dt: f64, cam: &mut Look, f: &RecoilFrame, roll: &mut dyn FnMut() -> f64) -> bool {
         cam.pitch += self.applied[0] * DEG;
         cam.yaw -= self.applied[1] * DEG;
         self.applied = [0.0, 0.0];

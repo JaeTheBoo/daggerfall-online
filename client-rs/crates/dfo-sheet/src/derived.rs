@@ -23,9 +23,7 @@ pub fn max_encumbrance(strength: f64) -> f64 {
 
 /// `entityWeightMult(entity)`: Increased Weight Allowance's multiplier plus the channels'.
 pub fn entity_weight_mult(e: &Character) -> f64 {
-    e.enchant_mods
-        .as_ref()
-        .map_or(0.0, |x| x.weight_allowance_mult.or(0.0))
+    e.enchant_mods.as_ref().map_or(0.0, |x| x.weight_allowance_mult.or(0.0))
         + e.mods.as_ref().map_or(0.0, |x| x.weight_mult.or(0.0))
 }
 
@@ -115,10 +113,7 @@ pub struct DerivedStats {
 pub fn derived_stats(e: &Character, pcaao_fixed_strength: bool) -> DerivedStats {
     let ls = |s| live_stat(e, s);
     // `spellPointMultiplier(e.career?.abilityFlagsAndSpellPointsBitfield ?? 0x1000)`
-    let mult = e.career.as_ref().map_or(
-        spell_point_multiplier(4096.0),
-        career_spell_point_multiplier,
-    );
+    let mult = e.career.as_ref().map_or(spell_point_multiplier(4096.0), career_spell_point_multiplier);
     DerivedStats {
         damage_modifier: if pcaao_fixed_strength {
             pcaao_damage_modifier(ls(Stat::Strength))

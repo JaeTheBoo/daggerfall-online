@@ -46,10 +46,8 @@ pub const SKILL_ARCHERY: i64 = 33;
 
 /// `weightMultipliersByMaterial`, `valueMultipliersByMaterial`, `conditionMultipliersByMaterial` (Iron..Daedric).
 pub const WEIGHT_MULTIPLIERS: [f64; 10] = [4.0, 5.0, 4.0, 4.0, 3.0, 4.0, 4.0, 2.0, 4.0, 5.0];
-pub const VALUE_MULTIPLIERS: [f64; 10] =
-    [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0];
-pub const CONDITION_MULTIPLIERS: [f64; 10] =
-    [4.0, 6.0, 6.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0];
+pub const VALUE_MULTIPLIERS: [f64; 10] = [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0];
+pub const CONDITION_MULTIPLIERS: [f64; 10] = [4.0, 6.0, 6.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0];
 /// `WEAPON_CONDITION_POOL`: every weapon type's condition before its material.
 pub const WEAPON_CONDITION_POOL: f64 = 1600.0;
 
@@ -60,28 +58,8 @@ pub fn ladder(table: &[f64; 10], material: Option<f64>) -> Option<f64> {
 }
 
 const MIN_DAMAGE: [(&[i64], i64); 4] = [
-    (
-        &[
-            w::DAGGER,
-            w::TANTO,
-            w::WAKAZASHI,
-            w::SHORTSWORD,
-            w::BROADSWORD,
-            w::STAFF,
-            w::MACE,
-        ],
-        1,
-    ),
-    (
-        &[
-            w::LONGSWORD,
-            w::CLAYMORE,
-            w::BATTLE_AXE,
-            w::WAR_AXE,
-            w::FLAIL,
-        ],
-        2,
-    ),
+    (&[w::DAGGER, w::TANTO, w::WAKAZASHI, w::SHORTSWORD, w::BROADSWORD, w::STAFF, w::MACE], 1),
+    (&[w::LONGSWORD, w::CLAYMORE, w::BATTLE_AXE, w::WAR_AXE, w::FLAIL], 2),
     (&[w::SABER, w::KATANA, w::DAI_KATANA, w::WARHAMMER], 3),
     (&[w::SHORT_BOW, w::LONG_BOW], 5),
 ];
@@ -98,21 +76,8 @@ const MAX_DAMAGE: [(&[i64], i64); 10] = [
     (&[w::DAI_KATANA], 21),
 ];
 const SKILL_USED: [(&[i64], i64); 5] = [
-    (
-        &[w::DAGGER, w::TANTO, w::WAKAZASHI, w::SHORTSWORD],
-        SKILL_SHORT_BLADE,
-    ),
-    (
-        &[
-            w::BROADSWORD,
-            w::LONGSWORD,
-            w::SABER,
-            w::KATANA,
-            w::CLAYMORE,
-            w::DAI_KATANA,
-        ],
-        SKILL_LONG_BLADE,
-    ),
+    (&[w::DAGGER, w::TANTO, w::WAKAZASHI, w::SHORTSWORD], SKILL_SHORT_BLADE),
+    (&[w::BROADSWORD, w::LONGSWORD, w::SABER, w::KATANA, w::CLAYMORE, w::DAI_KATANA], SKILL_LONG_BLADE),
     (&[w::BATTLE_AXE, w::WAR_AXE], SKILL_AXE),
     (&[w::FLAIL, w::MACE, w::WARHAMMER, w::STAFF], SKILL_BLUNT),
     (&[w::SHORT_BOW, w::LONG_BOW], SKILL_ARCHERY),
@@ -120,10 +85,7 @@ const SKILL_USED: [(&[i64], i64); 5] = [
 
 fn lookup(table: &[(&[i64], i64)], i: Option<i64>) -> Option<i64> {
     let i = i?;
-    table
-        .iter()
-        .find(|(ws, _)| ws.contains(&i))
-        .map(|&(_, v)| v)
+    table.iter().find(|(ws, _)| ws.contains(&i)).map(|&(_, v)| v)
 }
 
 fn damage(template_index: Option<f64>, rri: &Rri, max: bool) -> i64 {
@@ -133,10 +95,7 @@ fn damage(template_index: Option<f64>, rri: &Rri, max: bool) -> i64 {
         Some(PISTOLET_TEMPLATE) => return if max { 15 } else { 4 },
         _ => {}
     }
-    if let Some(ClassKind::Weapon {
-        min: lo, max: hi, ..
-    }) = rri.class(template_index).map(|c| c.kind)
-    {
+    if let Some(ClassKind::Weapon { min: lo, max: hi, .. }) = rri.class(template_index).map(|c| c.kind) {
         return if max { hi } else { lo };
     }
     if let Some(v) = rri.weapon_damage(template_index, max) {

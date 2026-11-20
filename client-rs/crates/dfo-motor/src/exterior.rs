@@ -5,9 +5,7 @@
 //! down from the capsule's centre and the terrain tile under the feet. Where it is Swimming the host sets the motor's
 //! `on_exterior_water`, and the motor sinks the capsule to the swim height.
 
-use crate::motor::{
-    HeightAction, PlayerMotor, CAPSULE_RADIUS, CROUCH_EYE_HEIGHT, EYE_HEIGHT, HEIGHT_TIMER_FAST,
-};
+use crate::motor::{HeightAction, PlayerMotor, CAPSULE_RADIUS, CROUCH_EYE_HEIGHT, EYE_HEIGHT, HEIGHT_TIMER_FAST};
 
 /// motor.js SWIM_HEIGHT: the sunk capsule.
 pub const SWIM_HEIGHT: f64 = 0.30;
@@ -56,10 +54,7 @@ pub fn ray_distance_for(on_foot: bool) -> f64 {
 
 /// onShallowWaterTile: the shore records that wade.
 pub fn on_shallow_water_tile(tile_index: i32) -> bool {
-    matches!(
-        tile_index,
-        5 | 6 | 8 | 20 | 21 | 23 | 30 | 31 | 33..=36 | 49
-    )
+    matches!(tile_index, 5 | 6 | 8 | 20 | 21 | 23 | 30 | 31 | 33..=36 | 49)
 }
 
 /// onPathTile: the road records.
@@ -100,37 +95,15 @@ pub struct DownProbe {
 /// down (`mesh_dist`, Infinity or NaN for none) within twice `ray_distance`; a tie is the mesh's.
 pub fn down_probe(centre_y: f64, terrain_y: f64, mesh_dist: f64, ray_distance: f64) -> DownProbe {
     let max_dist = ray_distance * 2.0;
-    let ty = if terrain_y.is_finite() {
-        terrain_y
-    } else {
-        f64::NEG_INFINITY
-    };
-    let terrain_dist = if ty <= centre_y {
-        centre_y - ty
-    } else {
-        f64::INFINITY
-    };
-    let md = if !(mesh_dist >= 0.0) {
-        f64::INFINITY
-    } else {
-        mesh_dist
-    };
+    let ty = if terrain_y.is_finite() { terrain_y } else { f64::NEG_INFINITY };
+    let terrain_dist = if ty <= centre_y { centre_y - ty } else { f64::INFINITY };
+    let md = if !(mesh_dist >= 0.0) { f64::INFINITY } else { mesh_dist };
     let dist = crate::jsmath::min(terrain_dist, md);
     if !(dist <= max_dist) {
-        return DownProbe {
-            hit: false,
-            terrain: false,
-            static_geometry: false,
-            dist: f64::INFINITY,
-        };
+        return DownProbe { hit: false, terrain: false, static_geometry: false, dist: f64::INFINITY };
     }
     let terrain = terrain_dist < md;
-    DownProbe {
-        hit: true,
-        terrain,
-        static_geometry: !terrain,
-        dist,
-    }
+    DownProbe { hit: true, terrain, static_geometry: !terrain, dist }
 }
 
 /// GetOnExteriorGroundMethod: on terrain, outdoors.
@@ -152,11 +125,7 @@ pub fn exterior_water_method(
     coverage: Option<f64>,
 ) -> ExteriorWater {
     if on_ground && coverage.is_some_and(|c| c >= SWIM_COVERAGE) {
-        return if water_walking {
-            ExteriorWater::WaterWalking
-        } else {
-            ExteriorWater::Swimming
-        };
+        return if water_walking { ExteriorWater::WaterWalking } else { ExteriorWater::Swimming };
     }
     let shallow = on_shallow_water_tile(tile_index);
     if !on_ground || (tile_index != WATER_TILE_INDEX && !shallow) {
@@ -183,11 +152,7 @@ pub fn water_coverage(mask: u8, fx: f64, fy: f64) -> f64 {
 /// feetWaterCoverage: the drawn water's coverage at the feet's fraction in the tile, None off a built pixel.
 pub fn feet_water_coverage(raw_tile: Option<u8>, feet: Option<[f64; 2]>) -> Option<f64> {
     let (t, f) = (raw_tile?, feet?);
-    Some(water_coverage(
-        WATER_MASK_TABLE[convert_tile(t) as usize],
-        f[0],
-        f[1],
-    ))
+    Some(water_coverage(WATER_MASK_TABLE[convert_tile(t) as usize], f[0], f[1]))
 }
 
 /// exteriorPathMethod: on a road tile.
@@ -217,12 +182,7 @@ pub fn exterior_surfaces(
     let idx = tile_index.unwrap_or_else(|| player_tile_map_index(raw_tile));
     let on_ground = on_exterior_ground_method(inside, probe);
     ExteriorSurfaces {
-        water: exterior_water_method(
-            on_ground,
-            idx,
-            water_walking,
-            feet_water_coverage(raw_tile, feet),
-        ),
+        water: exterior_water_method(on_ground, idx, water_walking, feet_water_coverage(raw_tile, feet)),
         path: exterior_path_method(on_ground, idx),
         static_geometry: on_exterior_static_geometry_method(inside, probe),
         on_ground,
@@ -253,8 +213,7 @@ impl PlayerMotor {
     pub(crate) fn sink_arms(&mut self) -> bool {
         let lev = self.levitating();
         // a body the hands hold (on the wall, or in a move) is out of the water
-        let on_water =
-            self.client.on_exterior_water && !lev && self.pk.wall.is_none() && self.pk.mv.is_none();
+        let on_water = self.client.on_exterior_water && !lev && self.pk.wall.is_none() && self.pk.mv.is_none();
         if lev && self.crouching {
             self.height_action = Some(HeightAction::Stand);
         } else if on_water && !self.client.toggle_sink {
@@ -281,11 +240,7 @@ impl PlayerMotor {
 
     /// _beginSink: the capsule drops to the swim height at once; the eye follows over the slow clock.
     fn begin_sink(&mut self) {
-        self.client.cam_from = if self.crouching {
-            CROUCH_EYE_HEIGHT
-        } else {
-            EYE_HEIGHT
-        };
+        self.client.cam_from = if self.crouching { CROUCH_EYE_HEIGHT } else { EYE_HEIGHT };
         self.crouching = false;
         self.client.sunk = true;
         self.client.cam_to = SWIM_EYE_HEIGHT;
@@ -322,9 +277,7 @@ impl PlayerMotor {
     pub(crate) fn sink_eye(&self, t: f64) -> Option<f64> {
         let c = &self.client;
         match self.height_action {
-            Some(HeightAction::Sink | HeightAction::Unsink) => {
-                Some(c.cam_from + (c.cam_to - c.cam_from) * t)
-            }
+            Some(HeightAction::Sink | HeightAction::Unsink) => Some(c.cam_from + (c.cam_to - c.cam_from) * t),
             _ if c.sunk => Some(SWIM_EYE_HEIGHT),
             _ => None,
         }

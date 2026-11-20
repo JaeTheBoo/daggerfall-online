@@ -46,12 +46,7 @@ fn cell_key(gx: f64, gz: f64) -> Option<i64> {
         return None;
     }
     // Wrapping: coordinates past ~8.8e12 m must not panic; they only ever hold empty space.
-    Some(
-        (gx as i64)
-            .wrapping_add(0x100000)
-            .wrapping_mul(0x200000)
-            .wrapping_add((gz as i64).wrapping_add(0x100000)),
-    )
+    Some((gx as i64).wrapping_add(0x100000).wrapping_mul(0x200000).wrapping_add((gz as i64).wrapping_add(0x100000)))
 }
 
 /// A triangle's corners.
@@ -151,13 +146,7 @@ enum Filed {
     Mover,
     Posed,
     None,
-    Cells {
-        size: f64,
-        x0: f64,
-        x1: f64,
-        z0: f64,
-        z1: f64,
-    },
+    Cells { size: f64, x0: f64, x1: f64, z0: f64, z1: f64 },
     Always,
 }
 
@@ -288,20 +277,12 @@ fn closest_point_on_triangle(px: f64, py: f64, pz: f64, t: &Tri) -> [f64; 3] {
     let va = d3 * d6 - d5 * d4;
     if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
         let w = (d4 - d3) / (d4 - d3 + (d5 - d6));
-        return [
-            b[0] + (c[0] - b[0]) * w,
-            b[1] + (c[1] - b[1]) * w,
-            b[2] + (c[2] - b[2]) * w,
-        ];
+        return [b[0] + (c[0] - b[0]) * w, b[1] + (c[1] - b[1]) * w, b[2] + (c[2] - b[2]) * w];
     }
     let denom = 1.0 / (va + vb + vc);
     let v = vb * denom;
     let w = vc * denom;
-    [
-        a[0] + abx * v + acx * w,
-        a[1] + aby * v + acy * w,
-        a[2] + abz * v + acz * w,
-    ]
+    [a[0] + abx * v + acx * w, a[1] + aby * v + acy * w, a[2] + abz * v + acz * w]
 }
 
 fn face_ny(t: &Tri) -> f64 {
@@ -371,11 +352,7 @@ fn face_ny_turned(t: &Tri, r: &[f64; 9]) -> f64 {
 /// collider.js intoBucket: a world point in a turned bucket's own frame (local = R^T (p - t)).
 fn into_bucket(x: f64, y: f64, z: f64, t: &[f64; 3], r: &[f64; 9]) -> [f64; 3] {
     let (px, py, pz) = (x - t[0], y - t[1], z - t[2]);
-    [
-        r[0] * px + r[1] * py + r[2] * pz,
-        r[3] * px + r[4] * py + r[5] * pz,
-        r[6] * px + r[7] * py + r[8] * pz,
-    ]
+    [r[0] * px + r[1] * py + r[2] * pz, r[3] * px + r[4] * py + r[5] * pz, r[6] * px + r[7] * py + r[8] * pz]
 }
 
 /// collider.js MOVER_TURN_EPS: how far a turn may stray from a rotation's own, over a box's own coordinates.
@@ -385,47 +362,23 @@ const MOVER_TURN_EPS: f64 = 1e-4;
 /// stray; unbounded where its own box is not finite.
 fn mover_box(b: &Bucket) -> [f64; 4] {
     let (mn, mx) = (&b.min, &b.max);
-    let big = max(
-        max(
-            max(max(max(mn[0].abs(), mn[1].abs()), mn[2].abs()), mx[0].abs()),
-            mx[1].abs(),
-        ),
-        mx[2].abs(),
-    );
+    let big = max(max(max(max(max(mn[0].abs(), mn[1].abs()), mn[2].abs()), mx[0].abs()), mx[1].abs()), mx[2].abs());
     if !(big < f64::INFINITY) {
-        return [
-            f64::NEG_INFINITY,
-            f64::INFINITY,
-            f64::NEG_INFINITY,
-            f64::INFINITY,
-        ];
+        return [f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY];
     }
     let e = 2.0 * (2.0 * BOX_SKIN + MOVER_TURN_EPS * big);
     let t = b.t();
     match b.r() {
         Some(r) => {
-            let (cx, cy, cz) = (
-                (mn[0] + mx[0]) / 2.0,
-                (mn[1] + mx[1]) / 2.0,
-                (mn[2] + mx[2]) / 2.0,
-            );
-            let (hx, hy, hz) = (
-                (mx[0] - mn[0]) / 2.0,
-                (mx[1] - mn[1]) / 2.0,
-                (mx[2] - mn[2]) / 2.0,
-            );
+            let (cx, cy, cz) = ((mn[0] + mx[0]) / 2.0, (mn[1] + mx[1]) / 2.0, (mn[2] + mx[2]) / 2.0);
+            let (hx, hy, hz) = ((mx[0] - mn[0]) / 2.0, (mx[1] - mn[1]) / 2.0, (mx[2] - mn[2]) / 2.0);
             let wx = t[0] + r[0] * cx + r[3] * cy + r[6] * cz;
             let ex = r[0].abs() * hx + r[3].abs() * hy + r[6].abs() * hz + e;
             let wz = t[2] + r[2] * cx + r[5] * cy + r[8] * cz;
             let ez = r[2].abs() * hx + r[5].abs() * hy + r[8].abs() * hz + e;
             [wx - ex, wx + ex, wz - ez, wz + ez]
         }
-        None => [
-            mn[0] + t[0] - e,
-            mx[0] + t[0] + e,
-            mn[2] + t[2] - e,
-            mx[2] + t[2] + e,
-        ],
+        None => [mn[0] + t[0] - e, mx[0] + t[0] + e, mn[2] + t[2] - e, mx[2] + t[2] + e],
     }
 }
 
@@ -451,12 +404,7 @@ impl Bucket {
     }
 
     fn wide_tree(&self) -> std::cell::Ref<'_, WideTree> {
-        if self
-            .wide_tree
-            .borrow()
-            .as_ref()
-            .is_none_or(|t| t.order.len() != self.wide.len())
-        {
+        if self.wide_tree.borrow().as_ref().is_none_or(|t| t.order.len() != self.wide.len()) {
             *self.wide_tree.borrow_mut() = Some(self.build_wide_tree());
         }
         std::cell::Ref::map(self.wide_tree.borrow(), |t| t.as_ref().expect("built"))
@@ -641,13 +589,7 @@ impl Bucket {
             left[node] = l as i64;
             stack.extend_from_slice(&[lo, mid, l, mid, hi, l + 1]);
         }
-        WideTree {
-            order,
-            bx,
-            left,
-            start,
-            count,
-        }
+        WideTree { order, bx, left, start, count }
     }
 
     /// collider.js wideNear: the wide triangles whose boxes come within r of the point.
@@ -737,9 +679,7 @@ impl Bucket {
         let mut out: Vec<&[usize]> = Vec::with_capacity(10);
         for ox in -1..=1 {
             for oz in -1..=1 {
-                if let Some(cell) =
-                    cell_key(gx + ox as f64, gz + oz as f64).and_then(|k| self.grid.get(&k))
-                {
+                if let Some(cell) = cell_key(gx + ox as f64, gz + oz as f64).and_then(|k| self.grid.get(&k)) {
                     out.push(cell);
                 }
             }
@@ -808,27 +748,13 @@ impl Collider {
     }
 
     /// collider.js restand: the bucket taken down and, for a matrix, laid again at the walk's end.
-    pub fn restand(
-        &mut self,
-        key: &str,
-        positions: &[f64],
-        indices: &[usize],
-        m: Option<&[f64; 16]>,
-    ) {
+    pub fn restand(&mut self, key: &str, positions: &[f64], indices: &[usize], m: Option<&[f64; 16]>) {
         // collider.js keeps its filing (and the posed boxes in it) when a still bucket filed in the fine cells, or in
         // none, is stood again; any other takes the plain path, which drops it
         let kept = !self.broad_dropped.get()
             && self.bucket_of(key).is_some_and(|bi| {
                 let b = &self.buckets[bi];
-                !b.moves()
-                    && matches!(
-                        Self::file_of(b),
-                        Filed::None
-                            | Filed::Cells {
-                                size: BROAD_CELL,
-                                ..
-                            }
-                    )
+                !b.moves() && matches!(Self::file_of(b), Filed::None | Filed::Cells { size: BROAD_CELL, .. })
             });
         self.remove_bucket(key);
         if kept {
@@ -908,18 +834,9 @@ impl Collider {
 
     /// collider.js capsuleContact (no `beneath`): the nearest point of the buckets (`only` one, or all) within `reach`
     /// of the capsule's surface, or None.
-    pub fn capsule_contact(
-        &self,
-        feet: [f64; 3],
-        height: f64,
-        reach: f64,
-        only: Option<usize>,
-    ) -> Option<[f64; 3]> {
+    pub fn capsule_contact(&self, feet: [f64; 3], height: f64, reach: f64, only: Option<usize>) -> Option<[f64; 3]> {
         let axis = max(0.0, height - 2.0 * CAPSULE_RADIUS);
-        let middles = max(
-            0.0,
-            crate::jsmath::ceil(axis / (2.0 * CAPSULE_RADIUS * BEAD_OVERLAP)) - 1.0,
-        );
+        let middles = max(0.0, crate::jsmath::ceil(axis / (2.0 * CAPSULE_RADIUS * BEAD_OVERLAP)) - 1.0);
         let n = middles + 2.0;
         let lim = CAPSULE_RADIUS + reach;
         let lim2 = lim * lim;
@@ -939,13 +856,8 @@ impl Collider {
             while i < n {
                 let mut ly = feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0) - t[1];
                 if let Some(r) = &rr {
-                    [lx, ly, lz] = into_bucket(
-                        feet[0],
-                        feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0),
-                        feet[2],
-                        &t,
-                        r,
-                    );
+                    [lx, ly, lz] =
+                        into_bucket(feet[0], feet[1] + CAPSULE_RADIUS + (axis * i) / (n - 1.0), feet[2], &t, r);
                 }
                 i += 1.0;
                 if !sphere_touches_box(lx, ly, lz, lim, &bucket.min, &bucket.max) {
@@ -954,11 +866,8 @@ impl Collider {
                 let stamp = self.marks_stamp(bucket);
                 let mut marks = bucket.marks.borrow_mut();
                 let y_reach = lim + SPHERE_Y_SLACK;
-                let wide = if bucket.wide.is_empty() {
-                    Vec::new()
-                } else {
-                    bucket.wide_near(lx, ly, lz, lim + WIDE_MARGIN)
-                };
+                let wide =
+                    if bucket.wide.is_empty() { Vec::new() } else { bucket.wide_near(lx, ly, lz, lim + WIDE_MARGIN) };
                 let mut lists = bucket.near_cells(lx, lz);
                 if !bucket.wide.is_empty() {
                     lists.push(&wide);
@@ -1034,9 +943,7 @@ impl Collider {
                     None => crossings.push((part, vec![h])),
                 }
             };
-            if let Some(cell) =
-                cell_key(floor(lx / CELL), floor(lz / CELL)).and_then(|k| b.grid.get(&k))
-            {
+            if let Some(cell) = cell_key(floor(lx / CELL), floor(lz / CELL)).and_then(|k| b.grid.get(&k)) {
                 for &ti in cell {
                     cross(ti);
                 }
@@ -1065,14 +972,7 @@ impl Collider {
 
     /// collider.js addMesh for a static bucket: `positions` (x, y, z a vertex), `indices` (three a triangle) and a
     /// column-major 4x4 `matrix`. A mesh added to an existing key joins that bucket.
-    pub fn add_mesh(
-        &mut self,
-        key: &str,
-        positions: &[f64],
-        indices: &[usize],
-        m: &[f64; 16],
-        sight: Option<&[bool]>,
-    ) {
+    pub fn add_mesh(&mut self, key: &str, positions: &[f64], indices: &[usize], m: &[f64; 16], sight: Option<&[bool]>) {
         self.add_mesh_posed(key, positions, indices, m, sight, None, None, false);
     }
 
@@ -1177,16 +1077,8 @@ impl Collider {
             let min_z = floor(min3(a[2], b[2], c[2]) / CELL);
             let max_z = floor(max3(a[2], b[2], c[2]) / CELL);
             if (max_x - min_x + 1.0) * (max_z - min_z + 1.0) > FINE_CELLS_MAX {
-                let mn = [
-                    min3(a[0], b[0], c[0]),
-                    min3(a[1], b[1], c[1]),
-                    min3(a[2], b[2], c[2]),
-                ];
-                let mx = [
-                    max3(a[0], b[0], c[0]),
-                    max3(a[1], b[1], c[1]),
-                    max3(a[2], b[2], c[2]),
-                ];
+                let mn = [min3(a[0], b[0], c[0]), min3(a[1], b[1], c[1]), min3(a[2], b[2], c[2])];
+                let mx = [max3(a[0], b[0], c[0]), max3(a[1], b[1], c[1]), max3(a[2], b[2], c[2])];
                 bucket.tri_box[idx] = Some((mn, mx));
                 if (mn[0] + mn[1] + mn[2] + mx[0] + mx[1] + mx[2]).is_finite() {
                     bucket.wide.push(idx);
@@ -1237,22 +1129,13 @@ impl Collider {
         if !(mn[0] <= mx[0] && mn[1] <= mx[1] && mn[2] <= mx[2]) {
             return Filed::None;
         }
-        for (size, span) in [
-            (BROAD_CELL, BROAD_SPAN_MAX),
-            (BROAD_COARSE_CELL, BROAD_COARSE_SPAN_MAX),
-        ] {
+        for (size, span) in [(BROAD_CELL, BROAD_SPAN_MAX), (BROAD_COARSE_CELL, BROAD_COARSE_SPAN_MAX)] {
             let x0 = floor((mn[0] + 0.0 - BOX_SKIN) / size);
             let x1 = floor((mx[0] + 0.0 + BOX_SKIN) / size);
             let z0 = floor((mn[2] + 0.0 - BOX_SKIN) / size);
             let z1 = floor((mx[2] + 0.0 + BOX_SKIN) / size);
             if (x1 - x0 + 1.0) * (z1 - z0 + 1.0) <= span {
-                return Filed::Cells {
-                    size,
-                    x0,
-                    x1,
-                    z0,
-                    z1,
-                };
+                return Filed::Cells { size, x0, x1, z0, z1 };
             }
         }
         Filed::Always
@@ -1265,12 +1148,7 @@ impl Collider {
         if pb.0 == Some(seen) {
             return;
         }
-        let mut u = [
-            f64::INFINITY,
-            f64::NEG_INFINITY,
-            f64::INFINITY,
-            f64::NEG_INFINITY,
-        ];
+        let mut u = [f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY];
         pb.2.clear();
         for &bi in &self.order {
             if !matches!(filed[bi], Filed::Posed) {
@@ -1296,9 +1174,7 @@ impl Collider {
             self.broad_dropped.set(false);
             self.pose_boxes.borrow_mut().0 = None;
         }
-        let first = after.map_or(0, |a| {
-            self.order.iter().position(|&b| b == a).map_or(0, |p| p + 1)
-        });
+        let first = after.map_or(0, |a| self.order.iter().position(|&b| b == a).map_or(0, |p| p + 1));
         let cx0 = floor(x0 / BROAD_CELL);
         let cx1 = floor(x1 / BROAD_CELL);
         let cz0 = floor(z0 / BROAD_CELL);
@@ -1323,21 +1199,10 @@ impl Collider {
                 Filed::None => false,
                 Filed::Always => true,
                 Filed::Mover => !box_misses(&mover_box(&self.buckets[i]), x0, x1, z0, z1),
-                Filed::Posed => {
-                    union_meets && pb.2.get(&i).is_some_and(|w| !box_misses(w, x0, x1, z0, z1))
-                }
-                Filed::Cells {
-                    size,
-                    x0: bx0,
-                    x1: bx1,
-                    z0: bz0,
-                    z1: bz1,
-                } => {
-                    let (qx0, qx1, qz0, qz1) = if size == BROAD_CELL {
-                        (cx0, cx1, cz0, cz1)
-                    } else {
-                        (kx0, kx1, kz0, kz1)
-                    };
+                Filed::Posed => union_meets && pb.2.get(&i).is_some_and(|w| !box_misses(w, x0, x1, z0, z1)),
+                Filed::Cells { size, x0: bx0, x1: bx1, z0: bz0, z1: bz1 } => {
+                    let (qx0, qx1, qz0, qz1) =
+                        if size == BROAD_CELL { (cx0, cx1, cz0, cz1) } else { (kx0, kx1, kz0, kz1) };
                     bx0 <= qx1 && qx0 <= bx1 && bz0 <= qz1 && qz0 <= bz1
                 }
             })
@@ -1351,13 +1216,7 @@ impl Collider {
     }
 
     /// collider.js raycastHit, less the normal (`raycast_normal` answers it).
-    pub fn raycast_hit(
-        &self,
-        origin: [f64; 3],
-        dir: [f64; 3],
-        max_dist: f64,
-        bodies: bool,
-    ) -> RayHit {
+    pub fn raycast_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> RayHit {
         self.ray_walk(origin, dir, max_dist, bodies)
     }
 
@@ -1386,13 +1245,7 @@ impl Collider {
     pub fn sphere_overlaps(&self, center: [f64; 3], radius: f64) -> bool {
         let r2 = radius * radius;
         let g = radius + 2.0 * BOX_SKIN;
-        for bi in self.near(
-            center[0] - g,
-            center[0] + g,
-            center[2] - g,
-            center[2] + g,
-            None,
-        ) {
+        for bi in self.near(center[0] - g, center[0] + g, center[2] - g, center[2] + g, None) {
             let bucket = &self.buckets[bi];
             let t = bucket.t();
             let [lx, ly, lz] = match bucket.r() {
@@ -1405,11 +1258,8 @@ impl Collider {
             let stamp = self.marks_stamp(bucket);
             let mut marks = bucket.marks.borrow_mut();
             let y_reach = radius + SPHERE_Y_SLACK;
-            let wide = if bucket.wide.is_empty() {
-                Vec::new()
-            } else {
-                bucket.wide_near(lx, ly, lz, radius + WIDE_MARGIN)
-            };
+            let wide =
+                if bucket.wide.is_empty() { Vec::new() } else { bucket.wide_near(lx, ly, lz, radius + WIDE_MARGIN) };
             let mut lists = bucket.near_cells(lx, lz);
             if !bucket.wide.is_empty() {
                 lists.push(&wide);
@@ -1465,10 +1315,7 @@ impl Collider {
                     into_bucket(origin[0], origin[1], origin[2], &t, r),
                     into_bucket(dir_w[0], dir_w[1], dir_w[2], &[0.0; 3], r),
                 ),
-                None => (
-                    [origin[0] - t[0], origin[1] - t[1], origin[2] - t[2]],
-                    dir_w,
-                ),
+                None => ([origin[0] - t[0], origin[1] - t[1], origin[2] - t[2]], dir_w),
             };
             let (ox, oy, oz) = (o[0], o[1], o[2]);
             if !segment_hits_box(o, &dir, &bucket.min, &bucket.max, min(max_dist, best)) {
@@ -1478,16 +1325,8 @@ impl Collider {
             let mut cz = floor(oz / CELL);
             let step_x = if dir[0] > 0.0 { 1.0 } else { -1.0 };
             let step_z = if dir[2] > 0.0 { 1.0 } else { -1.0 };
-            let inv_x = if dir[0] != 0.0 {
-                1.0 / dir[0]
-            } else {
-                f64::INFINITY
-            };
-            let inv_z = if dir[2] != 0.0 {
-                1.0 / dir[2]
-            } else {
-                f64::INFINITY
-            };
+            let inv_x = if dir[0] != 0.0 { 1.0 / dir[0] } else { f64::INFINITY };
+            let inv_z = if dir[2] != 0.0 { 1.0 / dir[2] } else { f64::INFINITY };
             let mut t_max_x = if dir[0] != 0.0 {
                 ((cx + if step_x > 0.0 { 1.0 } else { 0.0 }) * CELL - ox) * inv_x
             } else {
@@ -1560,12 +1399,7 @@ impl Collider {
                 }
             }
         }
-        RayHit {
-            dist: best,
-            bucket: best_key,
-            tri: best_tri,
-            turn: best_r,
-        }
+        RayHit { dist: best, bucket: best_key, tri: best_tri, turn: best_r }
     }
 
     /// collider.js raycastHit's `normal`: the hit triangle's unit normal, turned to face the ray along `dir`.
@@ -1607,10 +1441,8 @@ impl Collider {
         max_dist: f64,
         samples: usize,
     ) -> RayHit {
-        const SPOKES: [f64; 18] = [
-            0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, -1.0, 1.0, 1.0, 1.0, -1.0, -1.0, 1.0,
-            -1.0, -1.0,
-        ];
+        const SPOKES: [f64; 18] =
+            [0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, -1.0, 1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0, -1.0];
         let (ax, ay, az) = (p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
         let (mut ux, mut uy, mut uz) = (-dir[2], 0.0, dir[0]);
         let mut ul = hypot3(ux, uy, uz);
@@ -1629,27 +1461,15 @@ impl Collider {
         let reach = max_dist + radius;
         let mut best = f64::INFINITY;
         let mut best_key = None;
-        let n = if ax == 0.0 && ay == 0.0 && az == 0.0 {
-            1
-        } else {
-            std::cmp::max(1, samples)
-        };
+        let n = if ax == 0.0 && ay == 0.0 && az == 0.0 { 1 } else { std::cmp::max(1, samples) };
         for i in 0..n {
-            let t = if n == 1 {
-                0.0
-            } else {
-                i as f64 / (n - 1) as f64
-            };
+            let t = if n == 1 { 0.0 } else { i as f64 / (n - 1) as f64 };
             let (bx, by, bz) = (p1[0] + ax * t, p1[1] + ay * t, p1[2] + az * t);
             let h = radius * std::f64::consts::FRAC_1_SQRT_2;
             for sp in 0..9 {
                 let (su, sv) = (SPOKES[sp * 2], SPOKES[sp * 2 + 1]);
                 let k = if sp >= 5 { h } else { radius };
-                let o = [
-                    bx + (su * ux + sv * vx) * k,
-                    by + (su * uy + sv * vy) * k,
-                    bz + (su * uz + sv * vz) * k,
-                ];
+                let o = [bx + (su * ux + sv * vx) * k, by + (su * uy + sv * vy) * k, bz + (su * uz + sv * vz) * k];
                 let hit = self.raycast_hit(o, dir, min(reach, best), false);
                 if hit.dist < best {
                     best = hit.dist;
@@ -1658,11 +1478,7 @@ impl Collider {
             }
         }
         RayHit {
-            dist: if best.is_finite() {
-                max(0.0, best - radius)
-            } else {
-                f64::INFINITY
-            },
+            dist: if best.is_finite() { max(0.0, best - radius) } else { f64::INFINITY },
             bucket: best_key,
             tri: None,
             turn: None,
@@ -1670,13 +1486,7 @@ impl Collider {
     }
 
     /// collider.js sphereCast.
-    pub fn sphere_cast(
-        &self,
-        origin: [f64; 3],
-        radius: f64,
-        dir: [f64; 3],
-        max_dist: f64,
-    ) -> RayHit {
+    pub fn sphere_cast(&self, origin: [f64; 3], radius: f64, dir: [f64; 3], max_dist: f64) -> RayHit {
         self.capsule_cast(origin, origin, radius, dir, max_dist, 1)
     }
 
@@ -1696,8 +1506,7 @@ impl Collider {
         let mut ceiling = false;
         let mut pushed_down = false;
         let mut ground_key: Option<usize> = None;
-        let (mut lift_y, mut lift_x, mut lift_z, mut into_x, mut into_z) =
-            (f64::NEG_INFINITY, 0.0, 0.0, 0.0, 0.0);
+        let (mut lift_y, mut lift_x, mut lift_z, mut into_x, mut into_z) = (f64::NEG_INFINITY, 0.0, 0.0, 0.0, 0.0);
         let (c0x, c0y, c0z) = (center[0], center[1], center[2]);
         let reach = radius + SKIN;
         let g = reach + BROAD_PAD + 2.0 * BOX_SKIN;
@@ -1779,8 +1588,8 @@ impl Collider {
                         continue;
                     }
                     let d = sqrt(d2);
-                    let wall_above = (dy > 0.0 && center[1] - dy > stand_ceil)
-                        || (mid_body && dy > 0.0 && dy / d >= gn);
+                    let wall_above =
+                        (dy > 0.0 && center[1] - dy > stand_ceil) || (mid_body && dy > 0.0 && dy / d >= gn);
                     let floor_above = !matches!(one_way, OneWay::Off)
                         && d < radius
                         && !wall_above
@@ -1788,11 +1597,7 @@ impl Collider {
                         && (match one_way {
                             OneWay::On => true,
                             OneWay::Below(v) => {
-                                (if rr.is_some() {
-                                    center[1] - dy
-                                } else {
-                                    t[1] + (ly - dy)
-                                }) < center[1] + v
+                                (if rr.is_some() { center[1] - dy } else { t[1] + (ly - dy) }) < center[1] + v
                             }
                             OneWay::Off => false,
                         })
@@ -1803,11 +1608,7 @@ impl Collider {
                     let unstood = floor_above && self.walk.get() != 0.0 && self.walk_refused.get();
                     if floor_above && !unstood {
                         let dh2 = dx * dx + dz * dz;
-                        let cy = if rr.is_some() {
-                            center[1] - dy
-                        } else {
-                            t[1] + (ly - dy)
-                        };
+                        let cy = if rr.is_some() { center[1] - dy } else { t[1] + (ly - dy) };
                         center[1] = cy + sqrt(max(0.0, radius * radius - dh2));
                         grounded = true;
                         if ground_key.is_none() || bucket.key != "dungeon" {
@@ -1857,9 +1658,7 @@ impl Collider {
                 }
             }
         }
-        if lift_y > f64::NEG_INFINITY
-            && !self.stands_on(lift_x, lift_z, into_x, into_z, center[1], radius)
-        {
+        if lift_y > f64::NEG_INFINITY && !self.stands_on(lift_x, lift_z, into_x, into_z, center[1], radius) {
             center[0] = c0x;
             center[1] = c0y;
             center[2] = c0z;
@@ -1890,33 +1689,18 @@ impl Collider {
         let entry_y = feet.get(1);
         let axis = max(0.0, height - 2.0 * CAPSULE_RADIUS);
         let mut low = [feet.get(0), feet.get(1) + CAPSULE_RADIUS, feet.get(2)];
-        let mut high = [
-            feet.get(0),
-            feet.get(1) + CAPSULE_RADIUS + axis,
-            feet.get(2),
-        ];
+        let mut high = [feet.get(0), feet.get(1) + CAPSULE_RADIUS + axis, feet.get(2)];
         let span = 2.0 * CAPSULE_RADIUS * BEAD_OVERLAP;
         let middles = max(0.0, crate::jsmath::ceil(axis / span) - 1.0) as usize;
         let mut mid = vec![[0.0f64; 3]; middles];
         let tall = height > RIDE_HEIGHT || self.keep_floor.get();
-        let low_one_way = if straddle {
-            OneWay::Below(axis)
-        } else {
-            OneWay::On
-        };
+        let low_one_way = if straddle { OneWay::Below(axis) } else { OneWay::On };
         let mut low_floor = f64::NEG_INFINITY;
         for _iter in 0..3 {
             let (sx, sy, sz) = (low[0], low[1], low[2]);
             if tall {
                 let mut lo = MoveOut::default();
-                self.resolve_sphere(
-                    &mut low,
-                    CAPSULE_RADIUS,
-                    &mut lo,
-                    stand_ceil,
-                    low_one_way,
-                    false,
-                );
+                self.resolve_sphere(&mut low, CAPSULE_RADIUS, &mut lo, stand_ceil, low_one_way, false);
                 if lo.grounded {
                     low_floor = low[1];
                 }
@@ -1929,14 +1713,7 @@ impl Collider {
                     }
                 }
             } else {
-                self.resolve_sphere(
-                    &mut low,
-                    CAPSULE_RADIUS,
-                    out,
-                    stand_ceil,
-                    low_one_way,
-                    false,
-                );
+                self.resolve_sphere(&mut low, CAPSULE_RADIUS, out, stand_ceil, low_one_way, false);
             }
             for (i, m2) in mid.iter_mut().enumerate() {
                 m2[0] = low[0];
@@ -1950,19 +1727,8 @@ impl Collider {
             high[0] = low[0];
             high[2] = low[2];
             high[1] = low[1] + axis;
-            let high_one_way = if axis == 0.0 {
-                low_one_way
-            } else {
-                OneWay::Off
-            };
-            self.resolve_sphere(
-                &mut high,
-                CAPSULE_RADIUS,
-                out,
-                stand_ceil,
-                high_one_way,
-                axis != 0.0,
-            );
+            let high_one_way = if axis == 0.0 { low_one_way } else { OneWay::Off };
+            self.resolve_sphere(&mut high, CAPSULE_RADIUS, out, stand_ceil, high_one_way, axis != 0.0);
             low[0] = high[0];
             low[2] = high[2];
             low[1] = high[1] - axis;
@@ -1972,11 +1738,7 @@ impl Collider {
         }
         feet.set(0, low[0]);
         feet.set(1, low[1] - CAPSULE_RADIUS);
-        let floor_feet = if tall && out.hit_ceiling {
-            low_floor - CAPSULE_RADIUS
-        } else {
-            f64::NEG_INFINITY
-        };
+        let floor_feet = if tall && out.hit_ceiling { low_floor - CAPSULE_RADIUS } else { f64::NEG_INFINITY };
         if feet.get(1) < floor_feet {
             feet.set(1, floor_feet);
         }
@@ -1986,14 +1748,7 @@ impl Collider {
             for i in 1..=middles + 1 {
                 let y = feet.get(1) + CAPSULE_RADIUS + (axis * i as f64) / (middles + 1) as f64;
                 let mut probe = [feet.get(0), y, feet.get(2)];
-                self.resolve_sphere(
-                    &mut probe,
-                    CAPSULE_RADIUS,
-                    &mut probe_out,
-                    f64::INFINITY,
-                    OneWay::Off,
-                    false,
-                );
+                self.resolve_sphere(&mut probe, CAPSULE_RADIUS, &mut probe_out, f64::INFINITY, OneWay::Off, false);
                 if probe[1] < y - 1e-4 {
                     feet.set(1, max(entry_y, floor_feet));
                     break;
@@ -2003,11 +1758,7 @@ impl Collider {
         if feet.get(1) - entry_y > SKIN
             && self
                 .raycast(
-                    [
-                        feet.get(0),
-                        entry_y + CAPSULE_RADIUS + axis - SKIN,
-                        feet.get(2),
-                    ],
+                    [feet.get(0), entry_y + CAPSULE_RADIUS + axis - SKIN, feet.get(2)],
                     UP,
                     feet.get(1) - entry_y + SKIN,
                     true,
@@ -2031,12 +1782,7 @@ impl Collider {
         no_step: bool,
         on_ground: bool,
     ) -> MoveOut {
-        let was = (
-            self.keep_floor.get(),
-            self.no_step.get(),
-            self.on_ground.get(),
-            self.walk.get(),
-        );
+        let was = (self.keep_floor.get(), self.no_step.get(), self.on_ground.get(), self.walk.get());
         self.keep_floor.set(keep_floor);
         self.no_step.set(no_step);
         self.on_ground.set(on_ground);
@@ -2050,21 +1796,8 @@ impl Collider {
 
     /// collider.js move: the capsule of `height` moved by (dx, dy, dz) from `feet`, which it writes back. `snap` lets a
     /// walk keep to a floor up to a step below.
-    pub fn move_feet<F: Feet>(
-        &self,
-        feet: &mut F,
-        dx: f64,
-        dy: f64,
-        dz: f64,
-        height: f64,
-        snap: bool,
-    ) -> MoveOut {
-        let was = (
-            self.keep_floor.get(),
-            self.no_step.get(),
-            self.on_ground.get(),
-            self.walk.get(),
-        );
+    pub fn move_feet<F: Feet>(&self, feet: &mut F, dx: f64, dy: f64, dz: f64, height: f64, snap: bool) -> MoveOut {
+        let was = (self.keep_floor.get(), self.no_step.get(), self.on_ground.get(), self.walk.get());
         self.keep_floor.set(false);
         self.no_step.set(false);
         self.on_ground.set(false);
@@ -2076,15 +1809,7 @@ impl Collider {
         r
     }
 
-    fn move_inner<F: Feet>(
-        &self,
-        feet: &mut F,
-        dx: f64,
-        dy: f64,
-        dz: f64,
-        height: f64,
-        snap: bool,
-    ) -> MoveOut {
+    fn move_inner<F: Feet>(&self, feet: &mut F, dx: f64, dy: f64, dz: f64, height: f64, snap: bool) -> MoveOut {
         let max_comp = max(max(dx.abs(), dy.abs()), dz.abs());
         if max_comp > SUBSTEP_LEN {
             let n = min(SUBSTEPS_MAX, crate::jsmath::ceil(max_comp / SUBSTEP_LEN));
@@ -2112,11 +1837,7 @@ impl Collider {
         let ux = if l > 1e-9 { ix / l } else { 0.0 };
         let uz = if l > 1e-9 { iz / l } else { 0.0 };
         for k in STAND_ACROSS {
-            let o = [
-                x + ux * STAND_INSET - uz * k * STAND_SPREAD,
-                cy,
-                z + uz * STAND_INSET + ux * k * STAND_SPREAD,
-            ];
+            let o = [x + ux * STAND_INSET - uz * k * STAND_SPREAD, cy, z + uz * STAND_INSET + ux * k * STAND_SPREAD];
             if self.raycast(o, UP, reach, true).is_finite() {
                 return false;
             }
@@ -2126,15 +1847,7 @@ impl Collider {
 
     /// collider.js _moveStep: the sideways pass (with the step ladder), the vertical pass, the landing search and
     /// the floor snap.
-    fn move_step<F: Feet>(
-        &self,
-        feet: &mut F,
-        dx: f64,
-        dy: f64,
-        dz: f64,
-        height: f64,
-        snap: bool,
-    ) -> MoveOut {
+    fn move_step<F: Feet>(&self, feet: &mut F, dx: f64, dy: f64, dz: f64, height: f64, snap: bool) -> MoveOut {
         let mut out = MoveOut::default();
         let before_x = feet.get(0);
         let before_z = feet.get(2);
@@ -2143,11 +1856,7 @@ impl Collider {
         feet.set(0, feet.get(0) + dx);
         feet.set(2, feet.get(2) + dz);
         let mut h_out = MoveOut::default();
-        self.walk.set(if dy == 0.0 || self.on_ground.get() {
-            height
-        } else {
-            0.0
-        });
+        self.walk.set(if dy == 0.0 || self.on_ground.get() { height } else { 0.0 });
         self.resolve_capsule(feet, &mut h_out, height, f64::INFINITY, true);
         if h_out.refused {
             feet.set(0, before_x);
@@ -2251,28 +1960,17 @@ impl Collider {
                 {
                     let mut settle = [probe[0], probe[1] - SKIN, probe[2]];
                     let mut settle_out = MoveOut::default();
-                    self.resolve_capsule(
-                        &mut settle,
-                        &mut settle_out,
-                        height,
-                        f64::INFINITY,
-                        false,
-                    );
+                    self.resolve_capsule(&mut settle, &mut settle_out, height, f64::INFINITY, false);
                     let settled = settle_out.grounded
                         && !settle_out.pushed_down
                         && settle[1] <= probe[1] + 1e-6
-                        && sq(settle[0] - probe[0]) + sq(settle[2] - probe[2])
-                            <= sq(STEP_OFFSET / 8.0);
+                        && sq(settle[0] - probe[0]) + sq(settle[2] - probe[2]) <= sq(STEP_OFFSET / 8.0);
                     let land = if settled { settle } else { probe };
                     feet.set(0, land[0]);
                     feet.set(1, land[1]);
                     feet.set(2, land[2]);
                     out.grounded = true;
-                    out.ground_key = if settled {
-                        settle_out.ground_key
-                    } else {
-                        probe_out.ground_key
-                    };
+                    out.ground_key = if settled { settle_out.ground_key } else { probe_out.ground_key };
                     break;
                 }
                 y -= STEP_OFFSET / 8.0;

@@ -87,9 +87,7 @@ pub struct TemplateBook {
 }
 
 fn int_list(v: &Value) -> Vec<i64> {
-    v.as_array()
-        .map(|a| a.iter().filter_map(Value::as_i64).collect())
-        .unwrap_or_default()
+    v.as_array().map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default()
 }
 
 fn row(m: Map<String, Value>) -> Result<Template, serde_json::Error> {
@@ -112,11 +110,7 @@ impl TemplateBook {
                 let Some(i) = p.get("index").and_then(Value::as_i64) else {
                     continue;
                 };
-                let Some(base) = book
-                    .rows
-                    .iter()
-                    .find(|r| r.get("index").and_then(Value::as_i64) == Some(i))
-                else {
+                let Some(base) = book.rows.iter().find(|r| r.get("index").and_then(Value::as_i64) == Some(i)) else {
                     continue;
                 };
                 let mut m = base.clone();
@@ -126,36 +120,22 @@ impl TemplateBook {
                 patched.insert(i, row(m)?);
             }
         }
-        let groups: Vec<(String, Vec<i64>)> = book
-            .groups
-            .iter()
-            .map(|(g, l)| (g.clone(), int_list(l)))
-            .collect();
+        let groups: Vec<(String, Vec<i64>)> = book.groups.iter().map(|(g, l)| (g.clone(), int_list(l))).collect();
         let mut classic_groups: HashMap<i64, Vec<String>> = HashMap::new();
         for (g, list) in &groups {
             for &i in list {
                 classic_groups.entry(i).or_default().push(g.clone());
             }
         }
-        let custom_groups = book
-            .custom_groups
-            .iter()
-            .flat_map(|(g, l)| int_list(l).into_iter().map(move |i| (i, g.clone())))
-            .collect();
-        Ok(TemplateBook {
-            rows,
-            patched,
-            groups,
-            custom_groups,
-            classic_groups,
-        })
+        let custom_groups =
+            book.custom_groups.iter().flat_map(|(g, l)| int_list(l).into_iter().map(move |i| (i, g.clone()))).collect();
+        Ok(TemplateBook { rows, patched, groups, custom_groups, classic_groups })
     }
 
     /// The book the client runs with: the embedded table.
     pub fn embedded(rri_patched: bool) -> Self {
         // The embedded table is the fixture's own output, parsed by a test on every build.
-        Self::from_json(TEMPLATES_JSON, rri_patched)
-            .expect("data/templates.json is the fixture's template table")
+        Self::from_json(TEMPLATES_JSON, rri_patched).expect("data/templates.json is the fixture's template table")
     }
 
     /// `templateByIndex`: a patched row first, then the row. `-0` reads as `0`, a fraction as nothing.
@@ -194,11 +174,7 @@ impl TemplateBook {
         if i < CLASSIC_TEMPLATE_COUNT {
             return self.classic_groups.get(&i).cloned().unwrap_or_default();
         }
-        vec![self
-            .custom_groups
-            .get(&i)
-            .cloned()
-            .unwrap_or_else(|| "UselessItems2".into())]
+        vec![self.custom_groups.get(&i).cloned().unwrap_or_else(|| "UselessItems2".into())]
     }
 
     /// Every row, unpatched, by index.

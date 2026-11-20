@@ -30,13 +30,8 @@ pub struct FatigueLoss {
 }
 
 /// `FATIGUE_LOSS`, verbatim.
-pub const FATIGUE_LOSS: FatigueLoss = FatigueLoss {
-    default: 11.0,
-    climbing: 22.0,
-    running: 88.0,
-    swimming: 44.0,
-    jumping: 11.0,
-};
+pub const FATIGUE_LOSS: FatigueLoss =
+    FatigueLoss { default: 11.0, climbing: 22.0, running: 88.0, swimming: 44.0, jumping: 11.0 };
 
 /// `liveStat(entity, stat)`: the permanent attribute (mentored) plus every live mod, clamped to 0..100 plus the
 /// max mods. `skip_kind` leaves one entry kind out, as the survival law reads it.
@@ -105,10 +100,7 @@ pub fn live_stat_skipping(e: &Character, stat: Stat, skip_kind: Option<&str>) ->
     }
     m += curse;
     if survival < 0.0 {
-        survival = -js::min(
-            -survival,
-            js::max(0.0, js::min(base, clamp100(base + m)) - 5.0),
-        );
+        survival = -js::min(-survival, js::max(0.0, js::min(base, clamp100(base + m)) - 5.0));
     }
     m += survival;
     js::min(js::max(base + m, 0.0), MAX_STAT_VALUE + max_mod)
@@ -146,7 +138,5 @@ pub fn any_live_stat_zero(e: &Character) -> bool {
     if e.health.or(0.0) <= 0.0 {
         return false;
     }
-    Stat::ALL
-        .iter()
-        .any(|&s| e.stats.as_ref().and_then(|m| m.get(s)).is_some() && live_stat(e, s) == 0.0)
+    Stat::ALL.iter().any(|&s| e.stats.as_ref().and_then(|m| m.get(s)).is_some() && live_stat(e, s) == 0.0)
 }

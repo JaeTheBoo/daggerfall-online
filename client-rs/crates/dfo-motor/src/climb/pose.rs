@@ -78,11 +78,7 @@ fn lerp(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * t
 }
 fn lerp3(a: V3, b: V3, t: f64) -> V3 {
-    [
-        lerp(a[0], b[0], t),
-        lerp(a[1], b[1], t),
-        lerp(a[2], b[2], t),
-    ]
+    [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 }
 fn add(a: V3, b: V3) -> V3 {
     [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
@@ -127,11 +123,7 @@ pub struct WallFrame {
 
 pub fn wall_frame(normal: V3) -> WallFrame {
     let n = norm([normal[0], 0.0, normal[2]]);
-    WallFrame {
-        n,
-        into: [-n[0], 0.0, -n[2]],
-        right: [-n[2], 0.0, n[0]],
-    }
+    WallFrame { n, into: [-n[0], 0.0, -n[2]], right: [-n[2], 0.0, n[0]] }
 }
 
 /// A gait's answer: the stone held, the next, how far through the reach, and the cycle.
@@ -150,19 +142,9 @@ pub fn gait(travel: f64, stride: f64, phase: f64, duty: f64) -> Gait {
     let f = u - k;
     let centre = (k + duty / 2.0 + phase) * stride;
     if f < duty {
-        return Gait {
-            anchor: centre,
-            next: centre,
-            swing: 0.0,
-            cycle: k,
-        };
+        return Gait { anchor: centre, next: centre, swing: 0.0, cycle: k };
     }
-    Gait {
-        anchor: centre,
-        next: centre + stride,
-        swing: (f - duty) / (1.0 - duty),
-        cycle: k,
-    }
+    Gait { anchor: centre, next: centre + stride, swing: (f - duty) / (1.0 - duty), cycle: k }
 }
 
 /// climbPose.js shimmyGait.
@@ -171,19 +153,9 @@ pub fn shimmy_gait(travel: f64, stride: f64, centre: f64, width: f64) -> Gait {
     let j = floor(v);
     let f = (v - j) * stride;
     if f < width {
-        return Gait {
-            anchor: j * stride,
-            next: (j + 1.0) * stride,
-            swing: f / width,
-            cycle: j,
-        };
+        return Gait { anchor: j * stride, next: (j + 1.0) * stride, swing: f / width, cycle: j };
     }
-    Gait {
-        anchor: (j + 1.0) * stride,
-        next: (j + 1.0) * stride,
-        swing: 0.0,
-        cycle: j,
-    }
+    Gait { anchor: (j + 1.0) * stride, next: (j + 1.0) * stride, swing: 0.0, cycle: j }
 }
 
 /// A limb's slot in the frame's answer.
@@ -267,31 +239,19 @@ pub fn climb_rig_input<'a>(m: &ClimbFrame<'a>, view_yaw: f64) -> Option<RigInput
     let mv = m.mv;
     let on_wall = m.on_wall;
     let classic = !on_wall && mv.is_none() && m.classic;
-    let flight = if !on_wall && mv.is_none() {
-        m.flight_dir.map(|d| (d, m.vel_y))
-    } else {
-        None
-    };
+    let flight = if !on_wall && mv.is_none() { m.flight_dir.map(|d| (d, m.vel_y)) } else { None };
     if !on_wall && mv.is_none() && !classic && flight.is_none() {
         return None;
     }
     let yaw = m.body_yaw_for(view_yaw);
-    let normal = m.wall_normal.or(if classic {
-        Some([-sin(yaw), 0.0, -cos(yaw)])
-    } else {
-        None
-    });
+    let normal = m.wall_normal.or(if classic { Some([-sin(yaw), 0.0, -cos(yaw)]) } else { None });
     Some(RigInput {
         feet: m.feet,
         yaw,
         track: Some(m.track),
         floor_gap: m.floor_gap,
         mode: if on_wall {
-            Some(if m.hanging {
-                HoldMode::Hang
-            } else {
-                HoldMode::Climb
-            })
+            Some(if m.hanging { HoldMode::Hang } else { HoldMode::Climb })
         } else if classic {
             Some(HoldMode::Climb)
         } else {
@@ -375,12 +335,7 @@ impl ClimbPose {
         let dt = min(max(dt, 0.0), 0.1);
         self.t += dt;
         let on = c.is_some_and(|c| c.mode.is_some() || c.mv.is_some() || c.flight.is_some());
-        self.w = ease(
-            self.w,
-            if on { 1.0 } else { 0.0 },
-            if on { IN_TAU } else { OUT_TAU },
-            dt,
-        );
+        self.w = ease(self.w, if on { 1.0 } else { 0.0 }, if on { IN_TAU } else { OUT_TAU }, dt);
         if self.w < 1e-3 && !on {
             self.reset();
             return &self.out;
@@ -389,11 +344,7 @@ impl ClimbPose {
         let c = match c {
             Some(c) if on => c,
             _ => {
-                if self
-                    .move_ref
-                    .as_ref()
-                    .is_some_and(|m| m.kind == MoveKind::Vault && m.t >= 1.0)
-                {
+                if self.move_ref.as_ref().is_some_and(|m| m.kind == MoveKind::Vault && m.t >= 1.0) {
                     self.out.hands[0].w = 0.0;
                     self.out.hands[1].w = 0.0;
                 }
@@ -418,9 +369,7 @@ impl ClimbPose {
         (out.lean_pitch, out.lean_roll) = (0.0, 0.0);
         (out.look_at, out.look_w) = (None, 0.0);
         self.swing_t += dt;
-        let ring = self.swing_amp
-            * exp(-SWING_DAMP * self.swing_t)
-            * cos(2.0 * PI * SWING_HZ * self.swing_t);
+        let ring = self.swing_amp * exp(-SWING_DAMP * self.swing_t) * cos(2.0 * PI * SWING_HZ * self.swing_t);
         let mode = if c.mv.is_some() {
             Some(PoseMode::Move)
         } else {
@@ -443,11 +392,7 @@ impl ClimbPose {
         if c.mode == Some(HoldMode::Hang) || c.mv.is_some_and(|m| m.hang.is_some()) {
             self.out.swing_pitch += ring;
         }
-        let fail = if c.mode.is_some() && c.grip.is_finite() {
-            clamp01((GRIP_LOW - c.grip) / GRIP_LOW)
-        } else {
-            0.0
-        };
+        let fail = if c.mode.is_some() && c.grip.is_finite() { clamp01((GRIP_LOW - c.grip) / GRIP_LOW) } else { 0.0 };
         if fail > 0.0 {
             self.failing(fail);
         }
@@ -474,33 +419,16 @@ impl ClimbPose {
         ]
     }
 
-    fn hand_on_lip(
-        h: &mut Limb,
-        at: At,
-        fr: &WallFrame,
-        lip_y: f64,
-        along: f64,
-        right: bool,
-        lift: f64,
-    ) {
+    fn hand_on_lip(h: &mut Limb, at: At, fr: &WallFrame, lip_y: f64, along: f64, right: bool, lift: f64) {
         let p = Self::lip_point(at, fr, lip_y, along);
-        h.at = Some(add(
-            p,
-            add(
-                scale(UP, WRIST_OVER + lift * HAND_LIFT),
-                scale(fr.n, WRIST_OUT + lift * HAND_AWAY),
-            ),
-        ));
+        h.at = Some(add(p, add(scale(UP, WRIST_OVER + lift * HAND_LIFT), scale(fr.n, WRIST_OUT + lift * HAND_AWAY))));
         h.fingers = Some(norm(add(fr.into, scale(UP, -FINGER_DIP))));
         h.palm = Some([0.0, -1.0, 0.0]);
         h.curl = LIP_CURL * (1.0 - lift);
         h.shrug = SHRUG_HANG;
         h.w = 1.0;
         let lat = lat_of(right);
-        h.pole = Some(norm(add(
-            add(scale(fr.right, 0.75 * lat), scale(fr.n, 0.45)),
-            scale(UP, -0.25),
-        )));
+        h.pole = Some(norm(add(add(scale(fr.right, 0.75 * lat), scale(fr.n, 0.45)), scale(UP, -0.25))));
     }
 
     fn hang(&mut self, dt: f64, c: &RigInput, d: V3) {
@@ -509,9 +437,7 @@ impl ClimbPose {
         let mut along = d[0] * fr.right[0] + d[2] * fr.right[2];
         // `c.lipY - this.hangLip`: a null reads as 0
         let lip = c.lip_y.unwrap_or(0.0);
-        if self.prev_mode != Some(PoseMode::Hang)
-            || !((lip - self.hang_lip.unwrap_or(0.0)).abs() <= LIP_FOLLOW)
-        {
+        if self.prev_mode != Some(PoseMode::Hang) || !((lip - self.hang_lip.unwrap_or(0.0)).abs() <= LIP_FOLLOW) {
             self.travel = 0.0;
             along = 0.0;
             self.settle = [Settle::default(); 4];
@@ -526,23 +452,10 @@ impl ClimbPose {
         let at = At { feet: c.feet };
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
-            let g = shimmy_gait(
-                self.travel,
-                stride,
-                if right { span / 2.0 } else { 1.5 * span },
-                SHIMMY_REACH * span,
-            );
+            let g = shimmy_gait(self.travel, stride, if right { span / 2.0 } else { 1.5 * span }, SHIMMY_REACH * span);
             let sw = self.settled(i, g, moving, dt);
             let a = lerp(g.anchor, g.next, smooth(sw)) - self.travel;
-            Self::hand_on_lip(
-                &mut self.out.hands[i],
-                at,
-                &fr,
-                lip,
-                a + lat * half,
-                right,
-                bump(sw, 0.0, 1.0),
-            );
+            Self::hand_on_lip(&mut self.out.hands[i], at, &fr, lip, a + lat * half, right, bump(sw, 0.0, 1.0));
         }
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
@@ -594,23 +507,11 @@ impl ClimbPose {
             st.prev = sw;
         }
         if !moving {
-            st.v = if st.v >= 0.5 {
-                min(1.0, st.v + dt / SETTLE_S)
-            } else {
-                max(0.0, st.v - dt / SETTLE_S)
-            };
+            st.v = if st.v >= 0.5 { min(1.0, st.v + dt / SETTLE_S) } else { max(0.0, st.v - dt / SETTLE_S) };
         } else if sw >= st.prev {
-            st.v = if st.prev < 1.0 {
-                st.v + ((1.0 - st.v) * (sw - st.prev)) / (1.0 - st.prev)
-            } else {
-                sw
-            };
+            st.v = if st.prev < 1.0 { st.v + ((1.0 - st.v) * (sw - st.prev)) / (1.0 - st.prev) } else { sw };
         } else {
-            st.v = if st.prev > 0.0 {
-                (st.v * sw) / st.prev
-            } else {
-                sw
-            };
+            st.v = if st.prev > 0.0 { (st.v * sw) / st.prev } else { sw };
         }
         st.prev = sw;
         st.v
@@ -624,10 +525,7 @@ impl ClimbPose {
             at.feet[2] + fr.into[2] * back + fr.right[2] * along + fr.n[2] * off,
         ]);
         f.toe = Some(norm(add(fr.into, scale(UP, -0.45))));
-        f.pole = Some(norm(add(
-            add(scale(fr.into, 0.9), scale(fr.right, 0.3 * lat)),
-            scale(UP, 0.1),
-        )));
+        f.pole = Some(norm(add(add(scale(fr.into, 0.9), scale(fr.right, 0.3 * lat)), scale(UP, 0.1))));
         f.hang = 0.0;
         f.w = 1.0;
     }
@@ -663,21 +561,12 @@ impl ClimbPose {
             let to = g.next - me.travel;
             let k = smooth(sw);
             let rel = lerp(from, to, k);
-            (
-                rest_a + ta * rel,
-                c.feet[1] + rest_y + tu * rel,
-                bump(sw, 0.0, 1.0),
-            )
+            (rest_a + ta * rel, c.feet[1] + rest_y + tu * rel, bump(sw, 0.0, 1.0))
         };
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
-            let (along, y, lift) = place(
-                self,
-                i,
-                if right { 0.0 } else { 0.5 },
-                (lat * CLIMB_HAND_APART) / 2.0,
-                CLIMB_HAND_UP,
-            );
+            let (along, y, lift) =
+                place(self, i, if right { 0.0 } else { 0.5 }, (lat * CLIMB_HAND_APART) / 2.0, CLIMB_HAND_UP);
             let h = &mut self.out.hands[i];
             h.at = Some(on_face(along, y, 0.05 + HAND_AWAY * 1.6 * lift));
             h.fingers = Some(norm(add(UP, scale(fr.into, 0.35))));
@@ -685,34 +574,15 @@ impl ClimbPose {
             h.curl = FACE_CURL * (1.0 - 0.7 * lift);
             h.shrug = SHRUG_CLIMB;
             h.w = 1.0;
-            h.pole = Some(norm(add(
-                add(scale(fr.right, 0.6 * lat), scale(UP, -0.65)),
-                scale(fr.n, 0.3),
-            )));
+            h.pole = Some(norm(add(add(scale(fr.right, 0.6 * lat), scale(UP, -0.65)), scale(fr.n, 0.3))));
         }
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
-            let (along, y, lift) = place(
-                self,
-                2 + i,
-                if right { 0.75 } else { 0.25 },
-                (lat * CLIMB_FOOT_APART) / 2.0,
-                CLIMB_FOOT_UP,
-            );
+            let (along, y, lift) =
+                place(self, 2 + i, if right { 0.75 } else { 0.25 }, (lat * CLIMB_FOOT_APART) / 2.0, CLIMB_FOOT_UP);
             let f = &mut self.out.feet[i];
-            Self::foot_on_face(
-                f,
-                At { feet: c.feet },
-                &fr,
-                along,
-                y + 0.06 * lift,
-                CLIMB_FOOT_OFF + 0.08 * lift,
-                lat,
-            );
-            f.pole = Some(norm(add(
-                add(scale(fr.into, 0.25), scale(fr.right, 0.9 * lat)),
-                scale(UP, 0.25),
-            )));
+            Self::foot_on_face(f, At { feet: c.feet }, &fr, along, y + 0.06 * lift, CLIMB_FOOT_OFF + 0.08 * lift, lat);
+            f.pole = Some(norm(add(add(scale(fr.into, 0.25), scale(fr.right, 0.9 * lat)), scale(UP, 0.25))));
         }
         let out = &mut self.out;
         out.offset = scale(fr.into, CLIMB_IN);
@@ -731,16 +601,9 @@ impl ClimbPose {
 
     fn do_move(&mut self, c: &RigInput, m: &ClimbMove, _d: V3) {
         if self.move_ref.as_ref().map(|r| r.id) != Some(m.id) {
-            self.move_start = Some(MoveStart {
-                l: self.cur[0],
-                r: self.cur[1],
-                normal: self.last_normal,
-            });
+            self.move_start = Some(MoveStart { l: self.cur[0], r: self.cur[1], normal: self.last_normal });
             if matches!(m.kind, MoveKind::Catch | MoveKind::Reach | MoveKind::Leap) {
-                self.swing_amp = min(
-                    SWING_MAX,
-                    SWING_BASE + SWING_PER_SPEED * m.speed.unwrap_or(0.0),
-                );
+                self.swing_amp = min(SWING_MAX, SWING_BASE + SWING_PER_SPEED * m.speed.unwrap_or(0.0));
                 self.swing_t = 0.0;
             }
         }
@@ -763,19 +626,9 @@ impl ClimbPose {
         let out = &mut self.out;
         out.frame = Some(fr);
         let lip = hang_lip(m, c);
-        let end = At {
-            feet: m.to.unwrap_or(c.feet),
-        };
+        let end = At { feet: m.to.unwrap_or(c.feet) };
         for (i, right) in [(0, false), (1, true)] {
-            Self::hand_on_lip(
-                &mut out.hands[i],
-                end,
-                &fr,
-                lip,
-                (lat_of(right) * HANDS_APART) / 2.0,
-                right,
-                0.0,
-            );
+            Self::hand_on_lip(&mut out.hands[i], end, &fr, lip, (lat_of(right) * HANDS_APART) / 2.0, right, 0.0);
             out.hands[i].w = smooth(t / reach) * 0.5 + 0.5;
         }
         for (i, right) in [(0, false), (1, true)] {
@@ -805,10 +658,7 @@ impl ClimbPose {
         let n = [-into[0], 0.0, -into[2]];
         let back = BODY_RADIUS + UP_GAP;
         let y = up[1] - UP_GAP;
-        (
-            wall_frame(n),
-            [up[0] + into[0] * back, y, up[2] + into[2] * back],
-        )
+        (wall_frame(n), [up[0] + into[0] * back, y, up[2] + into[2] * back])
     }
 
     fn mantle(&mut self, c: &RigInput, m: &ClimbMove, t: f64) {
@@ -820,45 +670,25 @@ impl ClimbPose {
         let out = &mut self.out;
         out.frame = Some(fr);
         let split = clamp01(m.split.unwrap_or(0.5));
-        let over = if t <= split {
-            0.0
-        } else {
-            (t - split) / max(1e-6, 1.0 - split)
-        };
+        let over = if t <= split { 0.0 } else { (t - split) / max(1e-6, 1.0 - split) };
         let clamber = m.exit;
         let half = HANDS_APART / 2.0;
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
             let h = &mut out.hands[i];
             let grip = add(edge, scale(fr.right, lat * half));
-            let press = add(
-                add(edge, scale(fr.into, MANTLE_PRESS_IN)),
-                scale(fr.right, lat * half * 1.1),
-            );
+            let press = add(add(edge, scale(fr.into, MANTLE_PRESS_IN)), scale(fr.right, lat * half * 1.1));
             let k = smooth(over / 0.35);
-            h.at = Some(add(
-                lerp3(add(grip, scale(fr.n, WRIST_OUT)), press, k),
-                scale(UP, WRIST_OVER),
-            ));
+            h.at = Some(add(lerp3(add(grip, scale(fr.n, WRIST_OUT)), press, k), scale(UP, WRIST_OVER)));
             h.fingers = Some(norm(add(fr.into, scale(UP, -FINGER_DIP * (1.0 - k)))));
             h.palm = Some([0.0, -1.0, 0.0]);
             h.curl = LIP_CURL * (1.0 - k);
             h.shrug = SHRUG_HANG * (1.0 - smooth(over));
-            h.pole = Some(norm(add(
-                add(scale(fr.right, 0.7 * lat), scale(fr.n, 0.5 + 0.4 * k)),
-                scale(UP, 0.2 * k - 0.2),
-            )));
+            h.pole =
+                Some(norm(add(add(scale(fr.right, 0.7 * lat), scale(fr.n, 0.5 + 0.4 * k)), scale(UP, 0.2 * k - 0.2))));
             let held = start.is_some_and(|s| if right { s.r } else { s.l }.is_some());
-            let take = if held {
-                1.0
-            } else {
-                smooth(t / max(0.08, split * 0.4))
-            };
-            let let_go = if clamber {
-                1.0 - smooth((over - 0.45) / 0.3)
-            } else {
-                1.0 - smooth((over - 0.6) / 0.35)
-            };
+            let take = if held { 1.0 } else { smooth(t / max(0.08, split * 0.4)) };
+            let let_go = if clamber { 1.0 - smooth((over - 0.45) / 0.3) } else { 1.0 - smooth((over - 0.6) / 0.35) };
             h.w = take * let_go;
         }
         for (i, right) in [(0, false), (1, true)] {
@@ -881,10 +711,7 @@ impl ClimbPose {
             } else {
                 let k = smooth((over - if lead { 0.05 } else { 0.45 }) / 0.4);
                 let on_top = add(
-                    add(
-                        edge,
-                        scale(fr.into, MANTLE_KNEE_IN + if lead { 0.0 } else { 0.1 }),
-                    ),
+                    add(edge, scale(fr.into, MANTLE_KNEE_IN + if lead { 0.0 } else { 0.1 })),
                     add(scale(fr.right, (lat * FEET_APART) / 2.0), scale(UP, 0.1)),
                 );
                 Self::foot_on_face(
@@ -897,22 +724,14 @@ impl ClimbPose {
                     lat,
                 );
                 f.at = f.at.map(|a| lerp3(a, on_top, k));
-                f.toe = f
-                    .toe
-                    .map(|a| norm(lerp3(a, add(fr.into, scale(UP, -0.1)), k)));
-                f.pole = f
-                    .pole
-                    .map(|a| norm(lerp3(a, add(fr.into, scale(UP, 0.6)), k)));
+                f.toe = f.toe.map(|a| norm(lerp3(a, add(fr.into, scale(UP, -0.1)), k)));
+                f.pole = f.pole.map(|a| norm(lerp3(a, add(fr.into, scale(UP, 0.6)), k)));
                 f.w = (1.0 - smooth((over - 0.75) / 0.25)) * 0.9;
             }
         }
         out.offset = scale(fr.into, HANG_IN * (1.0 - smooth(over)));
         out.fit_up = 0.04;
-        out.fit_down = if t < split {
-            fit_down(c, HANG_FIT_DOWN) * (1.0 - t / split)
-        } else {
-            0.0
-        };
+        out.fit_down = if t < split { fit_down(c, HANG_FIT_DOWN) * (1.0 - t / split) } else { 0.0 };
         let crest = if t <= split {
             smooth((t / max(1e-6, split) - 0.6) / 0.4) * 0.5
         } else {
@@ -934,10 +753,7 @@ impl ClimbPose {
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
             let h = &mut out.hands[i];
-            h.at = Some(add(
-                add(edge, scale(fr.into, 0.08)),
-                add(scale(fr.right, lat * half), scale(UP, WRIST_OVER)),
-            ));
+            h.at = Some(add(add(edge, scale(fr.into, 0.08)), add(scale(fr.right, lat * half), scale(UP, WRIST_OVER))));
             h.fingers = Some(norm(add(fr.into, scale(fr.right, 0.2 * lat))));
             h.palm = Some([0.0, -1.0, 0.0]);
             h.curl = 0.15;
@@ -970,45 +786,24 @@ impl ClimbPose {
         let out = &mut self.out;
         out.frame = Some(fr);
         let lip = hang_lip(m, c);
-        let end = At {
-            feet: m.to.unwrap_or(c.feet),
-        };
+        let end = At { feet: m.to.unwrap_or(c.feet) };
         let from = m.from.unwrap_or(c.feet);
         let to = m.to.unwrap_or(c.feet);
         let k = smooth(t);
         let drawn_y = lerp(from[1], to[1], k) - LOWER_SQUAT * bump(t, 0.0, 0.55);
-        out.offset = add(
-            [0.0, drawn_y - c.feet[1], 0.0],
-            scale(fr.into, HANG_IN * smooth((t - 0.5) / 0.5)),
-        );
+        out.offset = add([0.0, drawn_y - c.feet[1], 0.0], scale(fr.into, HANG_IN * smooth((t - 0.5) / 0.5)));
         for (i, right) in [(0, false), (1, true)] {
-            Self::hand_on_lip(
-                &mut out.hands[i],
-                end,
-                &fr,
-                lip,
-                (lat_of(right) * HANDS_APART) / 2.0,
-                right,
-                0.0,
-            );
+            Self::hand_on_lip(&mut out.hands[i], end, &fr, lip, (lat_of(right) * HANDS_APART) / 2.0, right, 0.0);
             out.hands[i].w = smooth((t - 0.04) / 0.22);
             out.hands[i].shrug = SHRUG_HANG * smooth((t - 0.4) / 0.4);
         }
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
             let f = &mut out.feet[i];
-            let planted = add(
-                from,
-                add(
-                    scale(fr.right, (lat * FEET_APART) / 2.0),
-                    scale(fr.into, 0.05),
-                ),
-            );
+            let planted = add(from, add(scale(fr.right, (lat * FEET_APART) / 2.0), scale(fr.into, 0.05)));
             Self::foot_on_face(
                 f,
-                At {
-                    feet: [c.feet[0], drawn_y, c.feet[2]],
-                },
+                At { feet: [c.feet[0], drawn_y, c.feet[2]] },
                 &fr,
                 (lat * FEET_APART) / 2.0,
                 drawn_y + HANG_FOOT_UP,
@@ -1018,29 +813,20 @@ impl ClimbPose {
             let over = smooth((t - 0.32) / 0.3);
             f.at = f.at.map(|a| lerp3(planted, a, over));
             f.toe = f.toe.map(|a| norm(lerp3(fr.into, a, over)));
-            f.pole = f
-                .pole
-                .map(|a| norm(lerp3(add(fr.into, scale(UP, 0.4)), a, over)));
+            f.pole = f.pole.map(|a| norm(lerp3(add(fr.into, scale(UP, 0.4)), a, over)));
             f.hang = if over >= 1.0 { HANG_LEG } else { 0.0 };
             f.w = 1.0;
         }
         out.fit_up = 0.0;
         out.fit_down = fit_down(c, HANG_FIT_DOWN) * smooth((t - 0.6) / 0.4);
         out.lean_pitch = 0.3 * bump(t, 0.0, 0.7) + HANG_LEAN * smooth((t - 0.6) / 0.4);
-        out.look_at = Some(add(
-            Self::lip_point(end, &fr, lip, 0.0),
-            scale(UP, -1.2 * bump(t, 0.0, 0.8)),
-        ));
+        out.look_at = Some(add(Self::lip_point(end, &fr, lip, 0.0), scale(UP, -1.2 * bump(t, 0.0, 0.8))));
         out.look_w = 0.6;
     }
 
     fn corner(&mut self, c: &RigInput, m: &ClimbMove, t: f64) {
         let was = wall_frame(
-            self.move_start
-                .and_then(|s| s.normal)
-                .or(c.normal)
-                .or(m.hang.map(|h| h.0))
-                .unwrap_or([0.0, 0.0, 1.0]),
+            self.move_start.and_then(|s| s.normal).or(c.normal).or(m.hang.map(|h| h.0)).unwrap_or([0.0, 0.0, 1.0]),
         );
         let now = wall_frame(m.hang.map(|h| h.0).or(c.normal).unwrap_or([0.0, 0.0, 1.0]));
         let out = &mut self.out;
@@ -1059,12 +845,8 @@ impl ClimbPose {
             }
             _ => 1.0,
         };
-        let start_c = At {
-            feet: m.from.unwrap_or(c.feet),
-        };
-        let end_c = At {
-            feet: m.to.unwrap_or(c.feet),
-        };
+        let start_c = At { feet: m.from.unwrap_or(c.feet) };
+        let end_c = At { feet: m.to.unwrap_or(c.feet) };
         let half = HANDS_APART / 2.0;
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
@@ -1115,25 +897,11 @@ impl ClimbPose {
         let out = &mut self.out;
         out.frame = Some(fr);
         let lip = hang_lip(m, c);
-        let end = At {
-            feet: m.to.unwrap_or(c.feet),
-        };
+        let end = At { feet: m.to.unwrap_or(c.feet) };
         for (i, right) in [(0, false), (1, true)] {
             let h = &mut out.hands[i];
-            Self::hand_on_lip(
-                h,
-                end,
-                &fr,
-                lip,
-                (lat_of(right) * HANDS_APART) / 2.0,
-                right,
-                0.0,
-            );
-            h.w = if t < 0.18 {
-                1.0 - 0.6 * smooth(t / 0.18)
-            } else {
-                0.4 + 0.6 * smooth((t - 0.18) / 0.62)
-            };
+            Self::hand_on_lip(h, end, &fr, lip, (lat_of(right) * HANDS_APART) / 2.0, right, 0.0);
+            h.w = if t < 0.18 { 1.0 - 0.6 * smooth(t / 0.18) } else { 0.4 + 0.6 * smooth((t - 0.18) / 0.62) };
             h.curl = LIP_CURL * smooth((t - 0.8) / 0.2);
         }
         for (i, right) in [(0, false), (1, true)] {
@@ -1157,12 +925,7 @@ impl ClimbPose {
     }
 
     fn wallrun(&mut self, c: &RigInput, m: &ClimbMove, t: f64) {
-        let n = m
-            .hang
-            .map(|h| h.0)
-            .or(m.wall)
-            .or(c.normal)
-            .unwrap_or([0.0, 0.0, 1.0]);
+        let n = m.hang.map(|h| h.0).or(m.wall).or(c.normal).unwrap_or([0.0, 0.0, 1.0]);
         let fr = wall_frame(n);
         let out = &mut self.out;
         out.frame = Some(fr);
@@ -1183,55 +946,32 @@ impl ClimbPose {
                 0.08 + 0.12 * bump(k, 0.0, 1.0),
                 lat,
             );
-            out.feet[i].w =
-                1.0 - smooth((t - 0.75) / 0.25) * if m.hang.is_some() { 0.6 } else { 0.0 };
+            out.feet[i].w = 1.0 - smooth((t - 0.75) / 0.25) * if m.hang.is_some() { 0.6 } else { 0.0 };
         }
         for (i, right) in [(0, false), (1, true)] {
             let lat = lat_of(right);
             let h = &mut out.hands[i];
             if let Some((_, lip_y)) = m.hang {
-                let end = At {
-                    feet: m.to.unwrap_or(c.feet),
-                };
-                Self::hand_on_lip(
-                    h,
-                    end,
-                    &fr,
-                    lip_y.unwrap_or(0.0),
-                    (lat * HANDS_APART) / 2.0,
-                    right,
-                    0.0,
-                );
+                let end = At { feet: m.to.unwrap_or(c.feet) };
+                Self::hand_on_lip(h, end, &fr, lip_y.unwrap_or(0.0), (lat * HANDS_APART) / 2.0, right, 0.0);
             } else {
                 let back = FACE_BACK;
                 h.at = Some([
-                    c.feet[0]
-                        + fr.into[0] * back
-                        + (fr.right[0] * lat * CLIMB_HAND_APART) / 2.0
-                        + fr.n[0] * 0.05,
+                    c.feet[0] + fr.into[0] * back + (fr.right[0] * lat * CLIMB_HAND_APART) / 2.0 + fr.n[0] * 0.05,
                     c.feet[1] + CLIMB_HAND_UP,
-                    c.feet[2]
-                        + fr.into[2] * back
-                        + (fr.right[2] * lat * CLIMB_HAND_APART) / 2.0
-                        + fr.n[2] * 0.05,
+                    c.feet[2] + fr.into[2] * back + (fr.right[2] * lat * CLIMB_HAND_APART) / 2.0 + fr.n[2] * 0.05,
                 ]);
                 h.fingers = Some(norm(add(UP, scale(fr.into, 0.35))));
                 h.palm = Some(fr.into);
                 h.curl = FACE_CURL;
                 h.pole = Some(norm(add(scale(fr.right, 0.6 * lat), scale(UP, -0.6))));
             }
-            h.w = 0.2
-                * sin(PI * (ph + if lat > 0.0 { 0.0 } else { 0.5 })).abs()
-                * (1.0 - smooth((t - 0.55) / 0.3))
+            h.w = 0.2 * sin(PI * (ph + if lat > 0.0 { 0.0 } else { 0.5 })).abs() * (1.0 - smooth((t - 0.55) / 0.3))
                 + smooth((t - 0.55) / 0.4);
         }
         out.offset = scale(fr.into, 0.06);
         out.lean_pitch = -0.08 + 0.15 * smooth((t - 0.6) / 0.4);
-        out.fit_up = if m.hang.is_some() {
-            LEAP_REACH_FIT
-        } else {
-            0.0
-        };
+        out.fit_up = if m.hang.is_some() { LEAP_REACH_FIT } else { 0.0 };
         out.fit_down = 0.0;
         out.look_at = Some(add(c.feet, add(scale(fr.into, 0.6), scale(UP, 2.4))));
         out.look_w = 0.5;
@@ -1249,10 +989,7 @@ impl ClimbPose {
             let h = &mut out.hands[i];
             h.at = Some(add(
                 c.feet,
-                add(
-                    add(scale(dir, FLIGHT_REACH), scale(fr.right, lat * 0.24)),
-                    scale(UP, 1.45 + FLIGHT_RISE),
-                ),
+                add(add(scale(dir, FLIGHT_REACH), scale(fr.right, lat * 0.24)), scale(UP, 1.45 + FLIGHT_RISE)),
             ));
             h.fingers = Some(norm(add(dir, scale(UP, 0.4))));
             h.palm = Some(norm(add(scale(dir, 1.0), scale(UP, -0.3))));
@@ -1270,9 +1007,7 @@ impl ClimbPose {
     #[allow(clippy::approx_constant)]
     fn failing(&mut self, k: f64) {
         let t = self.t;
-        let tr = |ph: f64| {
-            sin(t * TREMBLE_HZ * 6.283 + ph) * 0.6 + sin(t * TREMBLE_HZ * 15.7 + ph * 2.3) * 0.4
-        };
+        let tr = |ph: f64| sin(t * TREMBLE_HZ * 6.283 + ph) * 0.6 + sin(t * TREMBLE_HZ * 15.7 + ph * 2.3) * 0.4;
         for (i, right) in [(0, false), (1, true)] {
             let h = &mut self.out.hands[i];
             if let Some(at) = h.at {
@@ -1287,10 +1022,7 @@ impl ClimbPose {
             }
             let f = &mut self.out.feet[i];
             if let Some(at) = f.at {
-                let slip = max(
-                    0.0,
-                    sin(2.0 * PI * SCRABBLE_HZ * t + if right { 0.0 } else { PI }),
-                );
+                let slip = max(0.0, sin(2.0 * PI * SCRABBLE_HZ * t + if right { 0.0 } else { PI }));
                 f.at = Some(add(at, [0.0, -SCRABBLE * k * slip * slip, 0.0]));
             }
         }
@@ -1298,11 +1030,7 @@ impl ClimbPose {
 
     fn ease_limbs(&mut self, dt: f64) {
         for key in 0..4 {
-            let slot = if key < 2 {
-                &mut self.out.hands[key]
-            } else {
-                &mut self.out.feet[key - 2]
-            };
+            let slot = if key < 2 { &mut self.out.hands[key] } else { &mut self.out.feet[key - 2] };
             let Some(at) = slot.at else {
                 self.cur[key] = None;
                 continue;
@@ -1327,10 +1055,6 @@ fn hang_lip(m: &ClimbMove, c: &RigInput) -> f64 {
 
 /// climbPose.js _fitDown: the most the body may be let down, less what the floor leaves.
 fn fit_down(c: &RigInput, most: f64) -> f64 {
-    let gap = if c.floor_gap.is_finite() {
-        c.floor_gap - FLOOR_CLEAR
-    } else {
-        f64::INFINITY
-    };
+    let gap = if c.floor_gap.is_finite() { c.floor_gap - FLOOR_CLEAR } else { f64::INFINITY };
     max(0.0, min(most, gap))
 }

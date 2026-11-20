@@ -39,11 +39,7 @@ pub struct LockOn<T> {
 
 impl<T> Default for LockOn<T> {
     fn default() -> Self {
-        LockOn {
-            target: None,
-            break_distance: LOCK_BREAK_DISTANCE,
-            gain: LOCK_FACE_GAIN,
-        }
+        LockOn { target: None, break_distance: LOCK_BREAK_DISTANCE, gain: LOCK_FACE_GAIN }
     }
 }
 

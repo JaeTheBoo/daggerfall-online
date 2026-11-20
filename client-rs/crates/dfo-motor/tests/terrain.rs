@@ -16,9 +16,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
 fn from_hex(v: &Value) -> f64 {
     f64::from_bits(u64::from_str_radix(v.as_str().expect("hex string"), 16).expect("hex"))
@@ -96,9 +94,7 @@ fn canon(row: &[C]) -> String {
 }
 
 fn fnv(s: &str) -> String {
-    let h = s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
-        (h ^ b as u64).wrapping_mul(0x0100_0000_01b3)
-    });
+    let h = s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
     format!("{h:016x}")
 }
 
@@ -180,10 +176,7 @@ fn collider_of(scene: &Value) -> Collider {
     }));
     for b in scene["buckets"].as_array().unwrap() {
         let raw = base64(b["tris"].as_str().unwrap());
-        let tris: Vec<f64> = raw
-            .chunks(8)
-            .map(|w| f64::from_le_bytes(w.try_into().unwrap()))
-            .collect();
+        let tris: Vec<f64> = raw.chunks(8).map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect();
         let indices: Vec<usize> = (0..tris.len() / 3).collect();
         c.add_mesh(b["key"].as_str().unwrap(), &tris, &indices, &IDENTITY, None);
     }
@@ -195,10 +188,7 @@ fn root() -> String {
 }
 
 fn read(path: &str) -> Value {
-    serde_json::from_str(
-        &std::fs::read_to_string(path).expect("run node client-rs/conformance/run-all.mjs"),
-    )
-    .unwrap()
+    serde_json::from_str(&std::fs::read_to_string(path).expect("run node client-rs/conformance/run-all.mjs")).unwrap()
 }
 
 // ---- the pure rows ------------------------------------------------------------------------------------------------
@@ -216,10 +206,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     let mut out: Vec<(String, Vec<Vec<C>>)> = Vec::new();
     let mut rows = Vec::new();
     for t in -2..64 {
-        rows.push(vec![
-            on_shallow_water_tile(t).into(),
-            on_path_tile(t).into(),
-        ]);
+        rows.push(vec![on_shallow_water_tile(t).into(), on_path_tile(t).into()]);
     }
     out.push(("tiles".into(), rows));
 
@@ -237,11 +224,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     let mut r = Rng::new(5);
     let mut rows = Vec::new();
     for k in 0..600 {
-        let raw = if k < 256 {
-            k as u8
-        } else {
-            floor(r.next() * 256.0) as u8
-        };
+        let raw = if k < 256 { k as u8 } else { floor(r.next() * 256.0) as u8 };
         let mut feet = [r.next(), r.next()];
         if k % 7 == 0 {
             feet[0] = 0.0;
@@ -256,21 +239,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     out.push(("coverage".into(), rows));
 
     let mut r = Rng::new(6);
-    let vals = [
-        0.0,
-        0.5,
-        1.0,
-        1.5,
-        2.0,
-        2.0000001,
-        3.9,
-        4.0,
-        4.5,
-        -0.1,
-        f64::INFINITY,
-        f64::NEG_INFINITY,
-        f64::NAN,
-    ];
+    let vals = [0.0, 0.5, 1.0, 1.5, 2.0, 2.0000001, 3.9, 4.0, 4.5, -0.1, f64::INFINITY, f64::NEG_INFINITY, f64::NAN];
     let pick = |r: &mut Rng| vals[floor(r.next() * vals.len() as f64) as usize];
     let mut rows = Vec::new();
     for k in 0..400 {
@@ -282,19 +251,10 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
         } else {
             centre_y - pick(&mut r)
         };
-        let mesh_dist = if k % 5 == 0 {
-            f64::INFINITY
-        } else {
-            pick(&mut r)
-        };
+        let mesh_dist = if k % 5 == 0 { f64::INFINITY } else { pick(&mut r) };
         let on_foot = r.next() < 0.6;
         let p = down_probe(centre_y, terrain_y, mesh_dist, ray_distance_for(on_foot));
-        rows.push(vec![
-            p.hit.into(),
-            p.terrain.into(),
-            p.static_geometry.into(),
-            p.dist.into(),
-        ]);
+        rows.push(vec![p.hit.into(), p.terrain.into(), p.static_geometry.into(), p.dist.into()]);
     }
     out.push(("probes".into(), rows));
 
@@ -302,14 +262,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     for on_ground in [false, true] {
         for t in -1..60 {
             for ww in [false, true] {
-                for cov in [
-                    None,
-                    Some(0.0),
-                    Some(0.25),
-                    Some(0.5),
-                    Some(0.75),
-                    Some(1.0),
-                ] {
+                for cov in [None, Some(0.0), Some(0.25), Some(0.5), Some(0.75), Some(1.0)] {
                     rows.push(vec![
                         water_code(exterior_water_method(on_ground, t, ww, cov)).into(),
                         exterior_path_method(on_ground, t).into(),
@@ -324,37 +277,17 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     let mut rows = Vec::new();
     for _ in 0..400 {
         let inside = r.next() < 0.15;
-        let raw = if r.next() < 0.1 {
-            None
-        } else {
-            Some(floor(r.next() * 256.0) as u8)
-        };
-        let tile_index = if r.next() < 0.2 {
-            Some(floor(r.next() * 60.0) as i32 - 1)
-        } else {
-            None
-        };
+        let raw = if r.next() < 0.1 { None } else { Some(floor(r.next() * 256.0) as u8) };
+        let tile_index = if r.next() < 0.2 { Some(floor(r.next() * 60.0) as i32 - 1) } else { None };
         let ww = r.next() < 0.3;
         let probe = if r.next() < 0.15 {
             None
         } else {
-            let terrain_y = if r.next() < 0.5 {
-                1.0 - r.next() * 2.5
-            } else {
-                f64::NEG_INFINITY
-            };
-            let mesh_dist = if r.next() < 0.5 {
-                r.next() * 3.0
-            } else {
-                f64::INFINITY
-            };
+            let terrain_y = if r.next() < 0.5 { 1.0 - r.next() * 2.5 } else { f64::NEG_INFINITY };
+            let mesh_dist = if r.next() < 0.5 { r.next() * 3.0 } else { f64::INFINITY };
             Some(down_probe(1.0, terrain_y, mesh_dist, WALKING_RAY_DISTANCE))
         };
-        let feet = if r.next() < 0.2 {
-            None
-        } else {
-            Some([r.next(), r.next()])
-        };
+        let feet = if r.next() < 0.2 { None } else { Some([r.next(), r.next()]) };
         let s = exterior_surfaces(inside, raw, tile_index, ww, probe.as_ref(), feet);
         rows.push(vec![
             water_code(s.water).into(),
@@ -371,10 +304,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
         for sunk in [false, true] {
             for unsunk in [false, true] {
                 for t in [-1, 0, 1, 5] {
-                    rows.push(vec![
-                        exterior_swim_latch(was, t).into(),
-                        exterior_swimming(was, sunk, unsunk, t).into(),
-                    ]);
+                    rows.push(vec![exterior_swim_latch(was, t).into(), exterior_swimming(was, sunk, unsunk, t).into()]);
                 }
             }
         }
@@ -382,9 +312,7 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
     out.push(("swim".into(), rows));
 
     // the scenes in the fixture's order
-    for name in [
-        "flat", "slope", "steep", "hills", "steps", "cliff", "bridge", "ramp",
-    ] {
+    for name in ["flat", "slope", "steep", "hills", "steps", "cliff", "bridge", "ramp"] {
         let scene = &scenes[name];
         let c = collider_of(scene);
         let h = Field::of(&scene["h"]);
@@ -394,34 +322,17 @@ fn pure_rows(scenes: &Value) -> Vec<(String, Vec<Vec<C>>)> {
             let x = (r.next() - 0.5) * 24.0;
             let z = (r.next() - 0.5) * 24.0;
             let n = c.ground_normal(x, z);
-            rest.push(vec![
-                c.rest_floor(x, z).into(),
-                n[0].into(),
-                n[1].into(),
-                n[2].into(),
-                c.ground_at(x, z).into(),
-            ]);
+            rest.push(vec![c.rest_floor(x, z).into(), n[0].into(), n[1].into(), n[2].into(), c.ground_at(x, z).into()]);
         }
         let mut hit = Vec::new();
         for k in 0..120 {
-            let o = [
-                (r.next() - 0.5) * 20.0,
-                (r.next() - 0.3) * 8.0,
-                (r.next() - 0.5) * 20.0,
-            ];
+            let o = [(r.next() - 0.5) * 20.0, (r.next() - 0.3) * 8.0, (r.next() - 0.5) * 20.0];
             let a = r.next() * std::f64::consts::PI * 2.0;
             let e = (r.next() - 0.7) * 2.6;
-            let d = if k % 4 == 0 {
-                [0.0, -1.0, 0.0]
-            } else {
-                [cos(e) * sin(a), sin(e), cos(e) * cos(a)]
-            };
+            let d = if k % 4 == 0 { [0.0, -1.0, 0.0] } else { [cos(e) * sin(a), sin(e), cos(e) * cos(a)] };
             let max = [0.5, 2.5, 8.0, 30.0][k % 4];
             let s = c.surface_hit(o, d, max, false);
-            let mut row: Vec<C> = vec![
-                s.dist.into(),
-                s.bucket.map_or(C::Null, |b| C::S(c.key(b).to_string())),
-            ];
+            let mut row: Vec<C> = vec![s.dist.into(), s.bucket.map_or(C::Null, |b| C::S(c.key(b).to_string()))];
             match s.normal {
                 Some(n) => row.extend(n.map(C::F)),
                 None => row.push(C::Null),
@@ -464,9 +375,7 @@ fn exterior_and_ground_match_js_bit_for_bit() {
     let sections = pure_rows(&scenes);
     assert_eq!(sections.len(), want.as_object().unwrap().len());
     for (name, got) in &sections {
-        let w = want[name.as_str()]
-            .as_array()
-            .unwrap_or_else(|| panic!("{name}"));
+        let w = want[name.as_str()].as_array().unwrap_or_else(|| panic!("{name}"));
         assert_eq!(got.len(), w.len(), "{name}: row count");
         for (k, (g, w)) in got.iter().zip(w).enumerate() {
             rows += 1;
@@ -507,15 +416,7 @@ fn mods(m: &mut PlayerMotor, name: &str) {
             mods.register_run("slow", answer(0.9));
         }
         "foot" => mods.register_foot("cell", answer(0.6)),
-        "cap" => mods.register_cap(
-            "pvp",
-            Some(Box::new(|| {
-                Some(MoveCap {
-                    mps: 3.1,
-                    jump: 0.8,
-                })
-            })),
-        ),
+        "cap" => mods.register_cap("pvp", Some(Box::new(|| Some(MoveCap { mps: 3.1, jump: 0.8 })))),
         "fly" => {
             mods.register_fly("dragon", answer(2.5));
             mods.register_fly_sink("winded", answer(0.3));
@@ -586,9 +487,7 @@ fn op(
                 centre: v3(&v[0]),
                 radius: 1.0,
                 ceil_above: f64::NAN,
-                clamp: Some(Box::new(move |p, rad| {
-                    (p[0] > edge - rad).then_some([edge - rad, p[2]])
-                })),
+                clamp: Some(Box::new(move |p, rad| (p[0] > edge - rad).then_some([edge - rad, p[2]]))),
             })
         }
         "arenaOff" => m.client.arena = None,
@@ -600,9 +499,7 @@ fn op(
         "hold" => m.hold_frame(),
         "snap" => {
             *snap = m.fall_snapshot();
-            return snap.map_or(Value::Null, |s| {
-                Value::Array(vec![hex(s.above), hex(s.vel_y)])
-            });
+            return snap.map_or(Value::Null, |s| Value::Array(vec![hex(s.above), hex(s.vel_y)]));
         }
         "spawn" => {
             let p = v3(&v[0]);
@@ -692,10 +589,7 @@ fn state(m: &PlayerMotor, c: &Collider, afloat: bool) -> (Vec<f64>, u32, u8, Opt
         cl.arena.is_some(),
         afloat,
     ];
-    let b = flags
-        .iter()
-        .enumerate()
-        .fold(0u32, |s, (i, &v)| s | ((v as u32) << i));
+    let b = flags.iter().enumerate().fold(0u32, |s, (i, &v)| s | ((v as u32) << i));
     let h = match m.height_action {
         None => 0,
         Some(HeightAction::Crouch) => 1,
@@ -738,29 +632,16 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
     let root = root();
     let fx = read(&format!("{root}terrain/traces.json"));
     let full_path = format!("{root}terrain-full/traces.json");
-    let full = std::path::Path::new(&full_path)
-        .exists()
-        .then(|| read(&full_path));
-    let fields: Vec<String> = fx["fields"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v.as_str().unwrap().to_string())
-        .collect();
-    let bools: Vec<String> = fx["bools"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v.as_str().unwrap().to_string())
-        .collect();
+    let full = std::path::Path::new(&full_path).exists().then(|| read(&full_path));
+    let fields: Vec<String> =
+        fx["fields"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    let bools: Vec<String> = fx["bools"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
     let mut colliders: HashMap<String, Collider> = HashMap::new();
     let (mut traces, mut frames, mut bad) = (0usize, 0usize, Vec::new());
     for (ti, t) in fx["traces"].as_array().unwrap().iter().enumerate() {
         let name = t["name"].as_str().unwrap();
         let scene = t["scene"].as_str().unwrap();
-        let c = colliders
-            .entry(scene.to_string())
-            .or_insert_with(|| collider_of(&fx["scenes"][scene]));
+        let c = colliders.entry(scene.to_string()).or_insert_with(|| collider_of(&fx["scenes"][scene]));
         let st = &t["stats"];
         let mut m = PlayerMotor::new(Stats {
             speed: st["speed"].as_f64().unwrap(),
@@ -768,10 +649,7 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
             swimming: st["swimming"].as_f64().unwrap_or(0.0),
             jump: st["jump"].as_f64(),
         });
-        let host = Host {
-            weight: Rc::new(Cell::new(0.0)),
-            ench: Rc::new(Cell::new(false)),
-        };
+        let host = Host { weight: Rc::new(Cell::new(0.0)), ench: Rc::new(Cell::new(false)) };
         let (w, e) = (host.weight.clone(), host.ench.clone());
         m.client.carried_weight = Some(Box::new(move || w.get()));
         m.client.enhanced_jumping = Some(Box::new(move || e.get()));
@@ -781,12 +659,8 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
         let mut row: Vec<Value> = vec![Value::Null; 6];
         traces += 1;
         let ops = t["ops"].as_array().unwrap();
-        for (i, (delta, want)) in t["frames"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .zip(t["hashes"].as_array().unwrap())
-            .enumerate()
+        for (i, (delta, want)) in
+            t["frames"].as_array().unwrap().iter().zip(t["hashes"].as_array().unwrap()).enumerate()
         {
             let mut op_bad = None;
             for o in ops.iter().filter(|o| o[0].as_u64() == Some(i as u64)) {
@@ -799,19 +673,9 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
             for kv in delta.as_array().unwrap().chunks(2) {
                 row[kv[0].as_u64().unwrap() as usize] = kv[1].clone();
             }
-            let input = Input::of(
-                from_hex(&row[3]),
-                from_hex(&row[4]),
-                row[5].as_u64().unwrap() as u32,
-            );
+            let input = Input::of(from_hex(&row[3]), from_hex(&row[4]), row[5].as_u64().unwrap() as u32);
             let ww = m.client.water_walking;
-            m.update(
-                c,
-                from_hex(&row[0]),
-                &input,
-                from_hex(&row[1]),
-                from_hex(&row[2]),
-            );
+            m.update(c, from_hex(&row[0]), &input, from_hex(&row[1]), from_hex(&row[2]));
             let afloat = m.afloat_message_step(ww);
             frames += 1;
             let (f, b, h, g) = state(&m, c, afloat);
@@ -837,11 +701,7 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
                 }
                 for (k, name) in bools.iter().enumerate() {
                     if (b as u64 >> k) & 1 != (wb >> k) & 1 {
-                        diffs.push(format!(
-                            "{name} got {} want {}",
-                            (b >> k) & 1,
-                            (wb >> k) & 1
-                        ));
+                        diffs.push(format!("{name} got {} want {}", (b >> k) & 1, (wb >> k) & 1));
                     }
                 }
                 if h as u64 != wh {
@@ -856,14 +716,6 @@ fn motor_on_terrain_matches_js_bit_for_bit() {
         }
     }
     println!("terrain motor: {traces} traces, {frames} frames");
-    assert!(
-        bad.is_empty(),
-        "{} traces part from the JS:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
-    assert!(
-        traces >= 13 && frames >= 4500,
-        "too few frames: {traces} traces, {frames} frames"
-    );
+    assert!(bad.is_empty(), "{} traces part from the JS:\n{}", bad.len(), bad.join("\n"));
+    assert!(traces >= 13 && frames >= 4500, "too few frames: {traces} traces, {frames} frames");
 }

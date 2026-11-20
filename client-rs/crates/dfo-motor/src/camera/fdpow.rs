@@ -60,11 +60,7 @@ pub fn pow(x: f64, y: f64) -> f64 {
     if (iy as u32 | ly) == 0 {
         return 1.0;
     }
-    if ix > 0x7ff00000
-        || (ix == 0x7ff00000 && lx != 0)
-        || iy > 0x7ff00000
-        || (iy == 0x7ff00000 && ly != 0)
-    {
+    if ix > 0x7ff00000 || (ix == 0x7ff00000 && lx != 0) || iy > 0x7ff00000 || (iy == 0x7ff00000 && ly != 0) {
         return x + y;
     }
 
@@ -153,18 +149,10 @@ pub fn pow(x: f64, y: f64) -> f64 {
             }
         }
         if ix < 0x3fefffff {
-            return if hy < 0 {
-                s * HUGE * HUGE
-            } else {
-                s * TINY * TINY
-            };
+            return if hy < 0 { s * HUGE * HUGE } else { s * TINY * TINY };
         }
         if ix > 0x3ff00000 {
-            return if hy > 0 {
-                s * HUGE * HUGE
-            } else {
-                s * TINY * TINY
-            };
+            return if hy > 0 { s * HUGE * HUGE } else { s * TINY * TINY };
         }
         let t = ax - 1.0;
         let w = (t * t) * (0.5 - t * (0.3333333333333333333333 - t * 0.25));
@@ -199,10 +187,7 @@ pub fn pow(x: f64, y: f64) -> f64 {
         let v = 1.0 / (ax + BP[k]);
         let ss = u * v;
         let s_h = with_low(ss, 0);
-        let mut t_h = with_high(
-            0.0,
-            ((ix >> 1) | 0x20000000) + 0x00080000 + ((k as i32) << 18),
-        );
+        let mut t_h = with_high(0.0, ((ix >> 1) | 0x20000000) + 0x00080000 + ((k as i32) << 18));
         let t_l = ax - (t_h - BP[k]);
         let s_l = v * ((u - s_h * t_h) - s_h * t_l);
         let mut s2 = ss * ss;
@@ -232,9 +217,7 @@ pub fn pow(x: f64, y: f64) -> f64 {
         if ((j - 0x40900000) as u32 | i) != 0 || p_l + OVT > z - p_h {
             return s * HUGE * HUGE;
         }
-    } else if (j & 0x7fffffff) >= 0x4090cc00
-        && (((j as u32).wrapping_sub(0xc090cc00) | i) != 0 || p_l <= z - p_h)
-    {
+    } else if (j & 0x7fffffff) >= 0x4090cc00 && (((j as u32).wrapping_sub(0xc090cc00) | i) != 0 || p_l <= z - p_h) {
         return s * TINY * TINY;
     }
 

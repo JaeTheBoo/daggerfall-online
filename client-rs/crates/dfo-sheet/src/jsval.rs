@@ -178,13 +178,7 @@ pub fn value_to_js_string(v: &Value) -> String {
         Value::String(s) => s.clone(),
         Value::Array(a) => a
             .iter()
-            .map(|x| {
-                if x.is_null() {
-                    String::new()
-                } else {
-                    value_to_js_string(x)
-                }
-            })
+            .map(|x| if x.is_null() { String::new() } else { value_to_js_string(x) })
             .collect::<Vec<_>>()
             .join(","),
         Value::Object(_) => "[object Object]".into(),
@@ -193,8 +187,7 @@ pub fn value_to_js_string(v: &Value) -> String {
 
 /// An array's entries; `None` for anything else.
 pub fn list_of(v: &Value) -> Option<Vec<JsNum>> {
-    v.as_array()
-        .map(|a| a.iter().map(JsNum::from_value).collect())
+    v.as_array().map(|a| a.iter().map(JsNum::from_value).collect())
 }
 
 /// `deserialize_with` for a flag the JS reads by truthiness: any value, `!!x`.
@@ -241,11 +234,7 @@ pub fn num_list<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Vec<JsNum>>, D
 /// `x?.[i]` finds nothing.
 pub fn loose_list<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Vec<JsNum>>, D::Error> {
     let v = Value::deserialize(d)?;
-    Ok(if v.is_null() {
-        None
-    } else {
-        Some(list_of(&v).unwrap_or_default())
-    })
+    Ok(if v.is_null() { None } else { Some(list_of(&v).unwrap_or_default()) })
 }
 
 #[cfg(test)]

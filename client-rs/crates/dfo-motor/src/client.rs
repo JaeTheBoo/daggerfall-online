@@ -6,9 +6,7 @@
 
 use crate::collider::Collider;
 use crate::jsmath::{hypot2, max, min, sqrt};
-use crate::motor::{
-    HeightAction, Input, PlayerMotor, CAPSULE_RADIUS, EYE_HEIGHT, GRAVITY, STEP_OFFSET,
-};
+use crate::motor::{HeightAction, Input, PlayerMotor, CAPSULE_RADIUS, EYE_HEIGHT, GRAVITY, STEP_OFFSET};
 
 /// motor.js BLOW_PUSH_DECAY: a blow's push slows by this, m/s a second.
 pub const BLOW_PUSH_DECAY: f64 = 12.0;
@@ -258,12 +256,7 @@ impl ClientState {
 }
 
 /// duelSession.js clampToRing: where feet outside the ring (less the body's radius) are put back, or None.
-pub fn clamp_to_ring(
-    pos: [f64; 3],
-    centre: [f64; 3],
-    radius: f64,
-    body_r: f64,
-) -> Option<[f64; 2]> {
+pub fn clamp_to_ring(pos: [f64; 3], centre: [f64; 3], radius: f64, body_r: f64) -> Option<[f64; 2]> {
     if !pos.iter().chain(centre.iter()).all(|v| v.is_finite()) {
         return None;
     }
@@ -383,11 +376,7 @@ impl PlayerMotor {
         }
         let dx = px * dt;
         let dz = pz * dt;
-        let o = [
-            self.pos[0] as f64 + dx * 4.0,
-            self.pos[1] as f64 + 0.5,
-            self.pos[2] as f64 + dz * 4.0,
-        ];
+        let o = [self.pos[0] as f64 + dx * 4.0, self.pos[1] as f64 + 0.5, self.pos[2] as f64 + dz * 4.0];
         if !collider.ground_below(o, BLOW_PUSH_EDGE + 0.5).is_finite() {
             self.client.push_x = 0.0;
             self.client.push_z = 0.0;
@@ -424,10 +413,7 @@ impl PlayerMotor {
 
     /// fallSnapshot's fall: how far above the feet the fall began and the speed, or None when there is none.
     pub fn fall_snapshot(&self) -> Option<FallSnapshot> {
-        self.falling.then(|| FallSnapshot {
-            above: self.fall_start - self.pos[1] as f64,
-            vel_y: self.vel_y,
-        })
+        self.falling.then(|| FallSnapshot { above: self.fall_start - self.pos[1] as f64, vel_y: self.vel_y })
     }
 
     /// restoreFall's fall half, after the load's spawn: the fall begun again against the feet, each bounded.
@@ -471,10 +457,7 @@ impl PlayerMotor {
             *y += offset[1];
         }
         let wall = self.pk.wall.as_mut().and_then(|w| w.carrier.as_mut());
-        for c in [self.pk.mv.as_mut().and_then(|m| m.carrier.as_mut()), wall]
-            .into_iter()
-            .flatten()
-        {
+        for c in [self.pk.mv.as_mut().and_then(|m| m.carrier.as_mut()), wall].into_iter().flatten() {
             for i in 0..3 {
                 c.t[i] += offset[i];
             }
@@ -485,11 +468,7 @@ impl PlayerMotor {
     pub fn travel_at(&self, alpha: Option<f64>) -> [f64; 3] {
         let a = max(0.0, min(1.0, alpha.unwrap_or(self.alpha)));
         let (p, q) = (self.travel, self.travel_prev);
-        [
-            q[0] + (p[0] - q[0]) * a,
-            q[1] + (p[1] - q[1]) * a,
-            q[2] + (p[2] - q[2]) * a,
-        ]
+        [q[0] + (p[0] - q[0]) * a, q[1] + (p[1] - q[1]) * a, q[2] + (p[2] - q[2]) * a]
     }
 
     /// afloatMessageStep: whether the "too much to stay afloat" line shows this frame (the latch's one step).
@@ -652,18 +631,12 @@ impl PlayerMotor {
     /// CheckAirControl's Jump-spell arm: whether the airborne step steers from the input.
     pub(crate) fn air_control(&self) -> bool {
         // a leap's flight keeps its launch, and a technique's
-        self.client.enhanced_jumping.as_ref().is_some_and(|f| f())
-            && self.pk.leap.is_none()
-            && !self.client.tech_flight
+        self.client.enhanced_jumping.as_ref().is_some_and(|f| f()) && self.pk.leap.is_none() && !self.client.tech_flight
     }
 
     /// SLOW-PRESS: what a face spent of the steered velocity under the slow fall.
     pub(crate) fn slow_pressed(&self, vx: f64, vz: f64) -> (f64, f64) {
-        let n = if self.client.slow_falling {
-            self.client.slow_press
-        } else {
-            None
-        };
+        let n = if self.client.slow_falling { self.client.slow_press } else { None };
         if let Some(n) = n {
             let d = vx * n[0] + vz * n[1];
             if d > 0.0 {
@@ -689,15 +662,7 @@ impl PlayerMotor {
 
     /// SLOW-PRESS after the move: the press a face held the gliding body up with is spent.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn slow_press_after(
-        &mut self,
-        grounded: bool,
-        start: [f64; 3],
-        dy: f64,
-        vx: f64,
-        vz: f64,
-        dt: f64,
-    ) {
+    pub(crate) fn slow_press_after(&mut self, grounded: bool, start: [f64; 3], dy: f64, vx: f64, vz: f64, dt: f64) {
         if !(self.client.slow_falling && self.falling && !grounded) {
             self.client.slow_held = 0.0;
             self.client.slow_press = None;
