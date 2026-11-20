@@ -3,3 +3,4 @@
 
 pub mod tutorials;
 pub mod warm_ashes_ships;
+pub mod world_hover;
