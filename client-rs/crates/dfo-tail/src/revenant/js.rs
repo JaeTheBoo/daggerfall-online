@@ -91,7 +91,7 @@ pub fn to_number(v: Option<&Value>) -> f64 {
 
 /// ToNumber of a string: trimmed, empty is 0, hex/binary/octal prefixes, `Infinity`, otherwise a decimal or NaN.
 pub fn str_to_number(s: &str) -> f64 {
-    let t = s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    let t = s.trim_matches(crate::decor::val::is_js_space);
     if t.is_empty() {
         return 0.0;
     }
@@ -297,7 +297,8 @@ fn format_nodes(c: &[char], i: &mut usize, args: &[(&str, Arg)], pound: Option<&
         while *i < c.len() && c[*i] != '}' && c[*i] != ',' {
             *i += 1;
         }
-        let name: String = c[start..*i].iter().collect::<String>().trim().to_string();
+        let name: String =
+            c[start..*i].iter().collect::<String>().trim_matches(crate::decor::val::is_js_space).to_string();
         if *i < c.len() && c[*i] == '}' {
             *i += 1;
             match arg_of(args, &name) {
@@ -323,7 +324,7 @@ fn format_nodes(c: &[char], i: &mut usize, args: &[(&str, Arg)], pound: Option<&
         let mut chosen: Option<String> = None;
         let mut other: Option<String> = None;
         loop {
-            while *i < c.len() && c[*i].is_whitespace() {
+            while *i < c.len() && crate::decor::val::is_js_space(c[*i]) {
                 *i += 1;
             }
             if *i >= c.len() || c[*i] == '}' {
@@ -331,7 +332,7 @@ fn format_nodes(c: &[char], i: &mut usize, args: &[(&str, Arg)], pound: Option<&
                 break;
             }
             let ks = *i;
-            while *i < c.len() && c[*i] != '{' && !c[*i].is_whitespace() {
+            while *i < c.len() && c[*i] != '{' && !crate::decor::val::is_js_space(c[*i]) {
                 *i += 1;
             }
             let key: String = c[ks..*i].iter().collect();

@@ -1177,3 +1177,13 @@ fn revenant_matches_the_js() {
     assert!(fails.is_empty(), "{} of {count} cases differ:\n{}", fails.len(), fails.join("\n"));
     assert!(count > 1000, "only {count} cases");
 }
+
+/// JS whitespace, not Rust's: U+0085 is no space to `trim` and `\s`, U+FEFF is one; a NaN bearing has no word.
+#[test]
+fn js_whitespace_and_a_nan_bearing() {
+    use dfo_tail::revenant::{events::compass_word, record::first_word};
+    assert_eq!(first_word(Some(" \u{85}Ann")), "\u{85}Ann");
+    assert_eq!(first_word(Some("\u{feff}Ann Bo")), "Ann");
+    assert_eq!(first_word(Some("  ")), "stranger");
+    assert_eq!(compass_word(f64::NAN, 1.0), "undefined");
+}

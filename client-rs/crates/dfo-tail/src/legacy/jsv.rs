@@ -128,7 +128,11 @@ pub fn round(x: f64) -> f64 {
 pub fn kind(p: &Value) -> String {
     match g(Some(p), "kind") {
         None | Some(Value::Null) => "member".into(),
-        Some(x) => value_to_string(x),
+        Some(Value::String(s)) => s.clone(),
+        // the JS compares with `===`: a kind that is not a string never equals one
+        // shortcut: two equal non-string kinds compare equal here (the JS's arrays and objects never do);
+        // only a corrupt save holds one.
+        Some(x) => format!("\u{0}{x}"),
     }
 }
 

@@ -661,7 +661,7 @@ pub fn rumor_words(r: &Value, dx: f64, dy: f64, weak: Option<bool>) -> String {
             name_of(r),
             ambition_rumor(ambition_of(str_of(get(Some(r), "personality"))))
         )
-        .trim()
+        .trim_matches(crate::decor::val::is_js_space)
         .to_string()
     };
     if let Some(named) = weak {
@@ -698,6 +698,10 @@ pub fn compass_word(dx: f64, dy: f64) -> &'static str {
     let a = (dfo_motor::jsmath::atan2(-dy, dx) * 180.0) / std::f64::consts::PI;
     let words = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
     let i = (js::round(a / 45.0) % 8.0 + 8.0) % 8.0;
+    // a NaN offset reads past the table, and the JS template prints `undefined`
+    if i.is_nan() {
+        return "undefined";
+    }
     words[i as usize]
 }
 
