@@ -36,3 +36,9 @@ pub mod made_book;
 pub mod served_piece_law;
 // spoilBookShape.js and spoilKills.js
 pub mod spoil_book;
+// practicePace.js (the page's half)
+pub mod practice_pace;
+// pieceBookShape.js
+pub mod piece_book_shape;
+// realmSaveCodec.js (the part with no stream)
+pub mod save_codec;
