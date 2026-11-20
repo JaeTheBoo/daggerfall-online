@@ -48,6 +48,20 @@ pub fn hash32(ns: &[f64]) -> u32 {
     h
 }
 
+/// A number as JS writes it in a template string, for the values these rules print: whole numbers below 1e21,
+/// NaN and the infinities. Other values fall back to Rust's shortest form, which JS shares for plain decimals.
+pub fn num_text(x: f64) -> String {
+    if x.is_nan() {
+        "NaN".into()
+    } else if x.is_infinite() {
+        (if x > 0.0 { "Infinity" } else { "-Infinity" }).into()
+    } else if x == x.trunc() && x.abs() < 1e21 {
+        format!("{}", x as i128)
+    } else {
+        format!("{x}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
