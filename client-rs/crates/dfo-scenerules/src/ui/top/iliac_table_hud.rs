@@ -6,7 +6,7 @@ use dfo_realm::iliac::cards::{card_by_value, card_rules, Card};
 use dfo_realm::iliac::hand::{ILIAC_HAND_MAX, ILIAC_HOLDINGS};
 use serde_json::{json, Value};
 
-use crate::js::{max, template_string, to_number, truthy, value_to_string};
+use crate::js::{ge, max, strict_eq, template_string, to_number, truthy, value_to_string};
 
 /// `TEMPER_WORDS`: a regular's temper, said.
 pub const TEMPER_WORDS: [(&str, &str); 3] = [("tight", "careful"), ("loose", "reckless"), ("bluffer", "sly")];
@@ -26,6 +26,20 @@ pub const ILIAC_REFUSAL_WORDS: [(&str, &str); 8] = [
 /// A field read as an array index.
 fn idx(v: &Value) -> Option<usize> {
     v.as_f64().filter(|x| x.fract() == 0.0 && *x >= 0.0).map(|x| x as usize)
+}
+
+/// `obj[key]` for an array read by a JS value key: a whole number, or a string that is one's canonical form.
+fn at_key<'a>(arr: &'a Value, key: &Value) -> Option<&'a Value> {
+    let i = match key {
+        Value::String(k) => k.parse::<usize>().ok().filter(|i| i.to_string() == *k),
+        k => idx(k),
+    }?;
+    arr.get(i)
+}
+
+/// `1 - viewer`: the other seat, a number whatever the viewer's type.
+fn other(me: &Value) -> Value {
+    json!(1.0 - to_number(Some(me)))
 }
 
 /// The discounts the ongoing text of `card` gives a card of `kind`.
@@ -157,35 +171,43 @@ pub fn result_line(view: &Value, end: &str) -> String {
     if !truthy(Some(r)) {
         return String::new();
     }
+    // `view.viewer ?? 0`, kept as the JS value: a string seat matches no number under ===
     let me = match view.get("viewer") {
-        None | Some(Value::Null) => 0.0,
-        Some(v) => to_number(Some(v)),
+        None | Some(Value::Null) => json!(0),
+        Some(v) => v.clone(),
     };
-    let held_by = |who: f64| r["held"].as_array().map_or(0, |a| a.iter().filter(|x| x.as_f64() == Some(who)).count());
-    let (held, theirs) = (held_by(me), held_by(1.0 - me));
-    let total = |who: f64| template_string(idx(&json!(who)).and_then(|i| r["total"].get(i)));
+    let them = other(&me);
+    let held_by =
+        |who: &Value| r["held"].as_array().map_or(0, |a| a.iter().filter(|x| strict_eq(Some(x), Some(who))).count());
+    let (held, theirs) = (held_by(&me), held_by(&them));
+    let total = |who: &Value| template_string(at_key(&r["total"], who));
     if r["winner"].is_null() {
-        return format!("A draw: {held} holdings each, and {} power to {}.", total(me), total(1.0 - me));
+        return format!("A draw: {held} holdings each, and {} power to {}.", total(&me), total(&them));
     }
-    let won = r["winner"].as_f64() == Some(me);
+    let won = strict_eq(r.get("winner"), Some(&me));
     let say = if won { "You win" } else { "You lose" };
     if r["by"].as_str() == Some("holdings") {
         format!("{say} - {} of three holdings {}.", if won { held } else { theirs }, if won { "held" } else { "lost" })
     } else {
-        format!("{say} on power, {} to {}.", total(me), total(1.0 - me))
+        format!("{say} on power, {} to {}.", total(&me), total(&them))
     }
 }
 
 /// `holdingLead(view, h)`: who leads holding `h` ("mine", "theirs", or None for a tie or a decided holding held
 /// by nobody).
 pub fn holding_lead(view: &Value, h: usize) -> Option<&'static str> {
-    let me = view["viewer"].as_f64().filter(|v| *v >= 0.0).unwrap_or(0.0);
-    let them = 1.0 - me;
-    let held = view["result"]["held"].get(h).and_then(Value::as_f64);
-    if held == Some(me) {
+    // `view?.viewer >= 0 ? view.viewer : 0`: undefined fails the test, null passes it (null reads 0)
+    let viewer = view.get("viewer");
+    let me = match viewer {
+        Some(v) if ge(Some(v), Some(&json!(0))) => v.clone(),
+        _ => json!(0),
+    };
+    let them = other(&me);
+    let held = view["result"]["held"].get(h);
+    if strict_eq(held, Some(&me)) {
         return Some("mine");
     }
-    if held == Some(them) {
+    if strict_eq(held, Some(&them)) {
         return Some("theirs");
     }
     if truthy(view.get("result")) {
@@ -195,8 +217,8 @@ pub fn holding_lead(view: &Value, h: usize) -> Option<&'static str> {
     let (mine, theirs) = if p.is_null() {
         (0.0, 0.0)
     } else {
-        let at = |w: f64| idx(&json!(w)).and_then(|i| p.get(i)).map_or(f64::NAN, |v| to_number(Some(v)));
-        (at(me), at(them))
+        let at = |w: &Value| at_key(p, w).map_or(f64::NAN, |v| to_number(Some(v)));
+        (at(&me), at(&them))
     };
     if mine > theirs {
         Some("mine")
@@ -210,7 +232,7 @@ pub fn holding_lead(view: &Value, h: usize) -> Option<&'static str> {
 /// `iliacOutcome(view, end)`: the game's end for the viewer (won, lost, drawn, void), None for a watcher or an
 /// open game.
 pub fn iliac_outcome(view: &Value, end: &str) -> Option<&'static str> {
-    if truthy(Some(view)) && !view["viewer"].as_f64().is_some_and(|v| v >= 0.0) {
+    if truthy(Some(view)) && !ge(view.get("viewer"), Some(&json!(0))) {
         return None;
     }
     match end {
@@ -225,7 +247,7 @@ pub fn iliac_outcome(view: &Value, end: &str) -> Option<&'static str> {
     }
     Some(if r["winner"].is_null() {
         "drawn"
-    } else if r["winner"].as_f64().is_some() && r["winner"].as_f64() == view["viewer"].as_f64() {
+    } else if strict_eq(r.get("winner"), view.get("viewer")) {
         "won"
     } else {
         "lost"

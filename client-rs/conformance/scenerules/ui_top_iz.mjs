@@ -103,7 +103,7 @@ for (const v of views) {
 c.add('stagedRefusal', [null, []], IL.stagedRefusal(null, []));
 for (const card of [null, { down: true }, { down: true, id: 'rat' }, { id: 'rat' }, { id: 'rat', power: 9 }, { id: 'x', form: 'shock' }, { id: 'nope' }, { id: 'mages-guild-hall' }]) c.add('iliacFace', [card], IL.iliacFace(card));
 const results = [null, { winner: null, held: [0, 1, null], total: [7, 7], by: 'power' }, { winner: 0, held: [0, 0, 1], total: [9, 4], by: 'holdings' }, { winner: 1, held: [0, 1, 1], total: [9, 4], by: 'holdings' }, { winner: 1, held: [null, null, null], total: [3, 12], by: 'power' }];
-for (const r of results) for (const viewer of [0, 1, -1, undefined]) {
+for (const r of results) for (const viewer of [0, 1, -1, undefined, '1', '0']) {
   const v = { ...mkView(viewer), result: r };
   for (const end of ['', 'left', 'won-left', 'void']) { c.add('resultLine', [v, end], IL.resultLine(v, end)); c.add('iliacOutcome', [v, end], IL.iliacOutcome(v, end)); }
   for (const h of [0, 1, 2]) c.add('holdingLead', [v, h], IL.holdingLead(v, h));
@@ -137,7 +137,8 @@ const goods = [
   {},
 ];
 for (const it of [null, ...goods]) c.add('pageOf', [it], PP.pageOf(it));
-for (const i of [-1, 0, 77, 78, 5.5, NaN]) c.add('isIngredientTemplate', [i], isIngredientTemplate(i));
+for (const i of [-1, 0, 77, 78, 5.5, NaN, null, '5', ' 7 ', '', 'x', true, '0x10']) c.add('isIngredientTemplate', [i], isIngredientTemplate(i));
+for (const tpl of [null, '5', '', '0x4D', true]) c.add('pageOf', [{ group: 'MiscItems', templateIndex: tpl }], PP.pageOf({ group: 'MiscItems', templateIndex: tpl }));
 const tests = goods.map((it) => [isMaterialItem(it), itemSaysMaterial(it), it.name ?? '']);
 // the store once: the Rust test keeps it for the store cases after it
 c.add('goodsList', [goods, tests], null);
@@ -155,6 +156,12 @@ for (const ch of ['all', 'books', 'potions', 'rare', 'gilded', 'Daedric', 'Steel
 
 // workSift.js, workTab.js
 const work = [
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: 'Éclair', words: 'e' },
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: 'eclair', words: 'e' },
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: '-Echo', words: 'e' },
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: 'Ebb', words: 'e' },
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: '"Zed"', words: 'e' },
+  { kind: 'court', open: true, fill: true, pay: 1, ends: 9, name: 'Ecole', words: 'e' },
   { kind: 'court', open: true, fill: true, pay: 120, ends: 5000, name: 'Iron for the Court', words: WS.wordsOf('Iron for the Court', 'Daggerfall') },
   { kind: 'guild', open: false, fill: false, pay: 300, ends: 0, name: 'bolts of linen', words: WS.wordsOf('bolts of linen', null, 'Wayrest') },
   { kind: 'contract', open: true, fill: false, pay: NaN, ends: 2000, name: 'Ebony Dagger', words: WS.wordsOf('Ebony Dagger') },
@@ -201,7 +208,7 @@ for (let i = 0; i < 9; i++) stores.set(`m${i}`, { material: `m${i}`, loose: i + 
 const small = new Map([...stores].slice(0, 3));
 for (const st of [stores, small, new Map()]) for (const whose of ['gold', 'silver', 'guild'])
   c.add('walledText', [[...st.values()], whose], SW.walledText(st, whose, (k) => k.toUpperCase()));
-for (const s of [null, {}, { bought: 4, gold: 2.9, loose: -1 }]) for (const cur of ['gold', 'marks']) c.add('walledUnits', [s, cur], SW.walledUnits(s, cur));
+for (const s of [null, {}, { bought: 4, gold: 2.9, loose: -1 }, { bought: '3', gold: '0x10', loose: ' 2 ' }, { bought: 'x', gold: true, loose: 2 ** 32 + 5 }]) for (const cur of ['gold', 'marks']) c.add('walledUnits', [s, cur], SW.walledUnits(s, cur));
 for (const k of ['full', null, 'ok', 'id-3']) for (const dl of [false, true]) c.add('keptLine', [k, dl], SS.keptLine(k, dl));
 for (const d of [new Date(2026, 0, 5, 7, 8, 9), new Date(2026, 10, 20, 23, 59, 0)]) c.add('screenshotName', [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()], SS.screenshotName(d));
 for (const s of [null, {}, { name: 'Ysolde', level: 12 }, { name: '', level: 3.5 }, { name: 'Bo', level: '4' }, { level: NaN }]) c.add('characterLine', [s], PB.characterLine(s));

@@ -34,8 +34,7 @@ pub fn f(v: &Value) -> f64 {
         Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
         Value::Null => 0.0,
         Value::Bool(b) => f64::from(u8::from(*b)),
-        Value::String(s) if s.trim().is_empty() => 0.0,
-        Value::String(s) => s.trim().parse().unwrap_or(f64::NAN),
+        Value::String(s) => dfo_scenerules::js::string_to_number(s),
         _ => f64::NAN,
     }
 }
@@ -53,17 +52,12 @@ pub fn num(x: f64) -> Value {
     }
 }
 
-/// JSON equality with numbers compared as numbers, and tagged numbers by their value (NaN equals NaN). A Rust
-/// float that serde wrote as null (NaN, infinity) matches the JS's tag.
+/// JSON equality with numbers compared as numbers, and tagged numbers by their value (NaN equals NaN). A null never
+/// matches a number: a Rust answer must tag NaN and the infinities with `num`.
 pub fn same(a: &Value, b: &Value) -> bool {
     let n = |v: &Value| v.as_f64().or_else(|| tagged(v));
-    match (n(a), n(b)) {
-        (Some(x), Some(y)) => {
-            return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan())
-        }
-        (None, Some(y)) if a.is_null() && !y.is_finite() => return true,
-        (Some(x), None) if b.is_null() && !x.is_finite() => return true,
-        _ => {}
+    if let (Some(x), Some(y)) = (n(a), n(b)) {
+        return x == y && x.is_sign_negative() == y.is_sign_negative() || (x.is_nan() && y.is_nan());
     }
     match (a, b) {
         (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q)),
