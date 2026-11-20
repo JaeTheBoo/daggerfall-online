@@ -55,6 +55,8 @@ dfo-sysa = { path = "../dfo-sysa" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the solitary kinds (mobileFactions.js SOLITARY_TYPES)
 dfo-sysb = { path = "../dfo-sysb" }
+# the tactics numbers, the tell law, the live blow marks and the navmesh the enemy motor and its brain run on
+dfo-actors = { path = "../dfo-actors" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
