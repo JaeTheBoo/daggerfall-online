@@ -8,9 +8,7 @@
 //! feel, the pose and the sounds (`climb_frame`).
 
 use super::{HeightAction, Input, PlayerMotor, CAPSULE_HEIGHT, CAPSULE_RADIUS, CROUCH_HEIGHT};
-use super::{
-    DIAGONAL_FACTOR, GRAVITY, GROUNDED_JUMP_GATE_S, JUMP_FWD_BOOST, JUMP_SPEED, STEP_OFFSET,
-};
+use super::{DIAGONAL_FACTOR, GRAVITY, GROUNDED_JUMP_GATE_S, JUMP_FWD_BOOST, JUMP_SPEED, STEP_OFFSET};
 use crate::climb::{ClimbEvent, EventType, HoldMode};
 use crate::collider::Collider;
 use crate::jsmath::{atan2, cos, hypot2, hypot3, max, min, sin};
@@ -250,10 +248,7 @@ impl PlayerMotor {
         self.pos = [p[0] as f32, p[1] as f32, p[2] as f32];
     }
     fn deps_inputs(&mut self) -> ParkourInputs {
-        self.parkour
-            .as_mut()
-            .map(|d| d.inputs())
-            .unwrap_or_default()
+        self.parkour.as_mut().map(|d| d.inputs()).unwrap_or_default()
     }
     fn deps_say(&mut self, line: &str) {
         if let Some(d) = self.parkour.as_mut() {
@@ -291,10 +286,7 @@ impl PlayerMotor {
 
     /// The crouched mantle's stance given back once the whole standing capsule fits.
     pub(super) fn pk_restore_arm(&mut self, collider: &Collider) -> bool {
-        if self.pk.crouch_restore
-            && !self.swimming
-            && pk::capsule_fits(collider, self.p(), CAPSULE_HEIGHT)
-        {
+        if self.pk.crouch_restore && !self.swimming && pk::capsule_fits(collider, self.p(), CAPSULE_HEIGHT) {
             self.pk.crouch_restore = false;
             self.height_action = Some(HeightAction::Stand);
             self.height_timer = 0.0;
@@ -332,10 +324,7 @@ impl PlayerMotor {
         let pressed = input.jump && !self.pk.jump_was;
         self.pk.jump_was = input.jump;
         if pressed {
-            self.pk.arm = Some(Arm {
-                t: 0.0,
-                air: !self.grounded,
-            });
+            self.pk.arm = Some(Arm { t: 0.0, air: !self.grounded });
         } else if let Some(a) = self.pk.arm.as_mut() {
             a.t += dt;
             if !self.grounded {
@@ -356,23 +345,14 @@ impl PlayerMotor {
             return true;
         }
         if self.grounded {
-            self.pk.off_edge =
-                if self.is_running && input.forward > 0.0 && !self.crouching && self.pk_at_pace() {
-                    Some(OffEdge {
-                        t: 0.0,
-                        dir: [sin(yaw), 0.0, cos(yaw)],
-                        at: pos,
-                        ok: None,
-                    })
-                } else {
-                    None
-                };
+            self.pk.off_edge = if self.is_running && input.forward > 0.0 && !self.crouching && self.pk_at_pace() {
+                Some(OffEdge { t: 0.0, dir: [sin(yaw), 0.0, cos(yaw)], at: pos, ok: None })
+            } else {
+                None
+            };
         } else if let Some(mut o) = self.pk.off_edge {
             if o.ok.is_none() {
-                o.ok = Some(
-                    !self.jumping
-                        && pk::sense_drop(c, o.at, o.dir, CAPSULE_RADIUS, pk::PARKOUR_RUNLEAP_EDGE),
-                );
+                o.ok = Some(!self.jumping && pk::sense_drop(c, o.at, o.dir, CAPSULE_RADIUS, pk::PARKOUR_RUNLEAP_EDGE));
             }
             let gone = o.ok != Some(true) || self.jumping || {
                 o.t += dt;
@@ -432,8 +412,7 @@ impl PlayerMotor {
             if !self.grounded {
                 air = Some(true);
             } else if input.jump
-                && (self.climb.as_ref().is_some_and(|c| c.was_climbing)
-                    || self.grounded_time >= GROUNDED_JUMP_GATE_S)
+                && (self.climb.as_ref().is_some_and(|c| c.was_climbing) || self.grounded_time >= GROUNDED_JUMP_GATE_S)
             {
                 air = Some(false);
             }
@@ -455,26 +434,17 @@ impl PlayerMotor {
         let inputs = self.deps_inputs();
         let skill = pk::parkour_skill(&inputs);
         if air
-            && ((self.falling
-                && self.fall_start - self.pos[1] as f64 > pk::parkour_catch_hold(skill))
+            && ((self.falling && self.fall_start - self.pos[1] as f64 > pk::parkour_catch_hold(skill))
                 || self.pk.grip < pk::PARKOUR_GRIP_MIN)
         {
             return false;
         }
         let leap = if air { self.pk.leap } else { None };
         let geo = self.pk_geo(
-            if air {
-                pk::PARKOUR_AIR_LOW
-            } else {
-                STEP_OFFSET
-            },
+            if air { pk::PARKOUR_AIR_LOW } else { STEP_OFFSET },
             pk::parkour_reach(skill, inputs.load)
                 + (if air { pk::PARKOUR_AIR_REACH } else { 0.0 })
-                + (if leap.is_some() {
-                    pk::PARKOUR_LEAP_REACH
-                } else {
-                    0.0
-                }),
+                + (if leap.is_some() { pk::PARKOUR_LEAP_REACH } else { 0.0 }),
             !air,
         );
         let look = leap.unwrap_or([sin(yaw), 0.0, cos(yaw)]);
@@ -487,13 +457,7 @@ impl PlayerMotor {
             if !(tap_only && l.rise < pk::PARKOUR_HANG_LOW) {
                 if !air && fwd {
                     if let Some(v) = pk::sense_vault(c, pos, l, &geo) {
-                        mv = Some(pk::plan_vault(
-                            pos,
-                            l,
-                            &v,
-                            pk::jumping_skill(&inputs),
-                            self.speed,
-                        ));
+                        mv = Some(pk::plan_vault(pos, l, &v, pk::jumping_skill(&inputs), self.speed));
                     }
                 }
                 let high = air && l.rise >= pk::PARKOUR_HANG_LOW;
@@ -511,13 +475,7 @@ impl PlayerMotor {
                         mv = Some(pk::plan_over_hang(pos, l, &oh, skill));
                     }
                     if mv.is_none() && fwd && l.rise > pk::PARKOUR_VAULT_MAX {
-                        let over = pk::sense_over(
-                            c,
-                            pos,
-                            l,
-                            &geo,
-                            pk::PARKOUR_HANG_DROP + pk::PARKOUR_VAULT_CLEAR,
-                        );
+                        let over = pk::sense_over(c, pos, l, &geo, pk::PARKOUR_HANG_DROP + pk::PARKOUR_VAULT_CLEAR);
                         if let Some(o) = over {
                             if o.floor_y < l.lip_y - pk::PARKOUR_OVER_DROP {
                                 mv = Some(pk::plan_clamber(pos, l, &o, skill));
@@ -529,9 +487,7 @@ impl PlayerMotor {
         }
         if mv.is_none() && air && ledge.is_err() && !self.crouching {
             if let Some(g) = pk::sense_eave_ahead(c, pos, look, &geo) {
-                if g.lip_y - pos[1] >= pk::PARKOUR_HANG_LOW
-                    && pk::catch_clear(c, pos, &g, CAPSULE_HEIGHT)
-                {
+                if g.lip_y - pos[1] >= pk::PARKOUR_HANG_LOW && pk::catch_clear(c, pos, &g, CAPSULE_HEIGHT) {
                     mv = Some(pk::plan_catch(pos, &g));
                 }
             }
@@ -550,9 +506,7 @@ impl PlayerMotor {
             );
             if let Some(r) = run {
                 mv = Some(pk::plan_wall_run(pos, &r));
-            } else if self.pk_may_leap()
-                && pk::sense_drop(c, pos, look, CAPSULE_RADIUS, pk::PARKOUR_RUNLEAP_EDGE)
-            {
+            } else if self.pk_may_leap() && pk::sense_drop(c, pos, look, CAPSULE_RADIUS, pk::PARKOUR_RUNLEAP_EDGE) {
                 let (along, up) = self.pk_run_leap_speeds(Some(look));
                 self.pk_launch(look, along, up);
                 return false;
@@ -564,11 +518,7 @@ impl PlayerMotor {
             }
             return false;
         };
-        let refusal = if mv.kind == MoveKind::Vault {
-            None
-        } else {
-            self.deps_refusal()
-        };
+        let refusal = if mv.kind == MoveKind::Vault { None } else { self.deps_refusal() };
         if let Some(line) = refusal {
             if !self.pk.said {
                 self.deps_say(&line);
@@ -604,14 +554,9 @@ impl PlayerMotor {
                 return;
             }
         }
-        let Some(w) = pk::wall_contact(
-            c,
-            self.p(),
-            neg(r.normal),
-            self.height(),
-            CAPSULE_RADIUS,
-            pk::PARKOUR_WALL_REACH,
-        ) else {
+        let Some(w) =
+            pk::wall_contact(c, self.p(), neg(r.normal), self.height(), CAPSULE_RADIUS, pk::PARKOUR_WALL_REACH)
+        else {
             return;
         };
         self.wall_begin(c, WallMode::Climb, w.normal, None, w.key);
@@ -639,13 +584,7 @@ impl PlayerMotor {
         }
         let over = pk::sense_over(c, pos, l, geo, pk::PARKOUR_OVER_DROP).or_else(|| {
             if l.crest {
-                pk::sense_over(
-                    c,
-                    pos,
-                    l,
-                    geo,
-                    pk::PARKOUR_HANG_DROP + pk::PARKOUR_VAULT_CLEAR,
-                )
+                pk::sense_over(c, pos, l, geo, pk::PARKOUR_HANG_DROP + pk::PARKOUR_VAULT_CLEAR)
             } else {
                 None
             }
@@ -653,11 +592,7 @@ impl PlayerMotor {
         if let Some(o) = over {
             return Some(pk::plan_clamber(pos, l, &o, skill));
         }
-        let oh = if l.crest {
-            pk::sense_over_hang(c, pos, l, geo)
-        } else {
-            None
-        };
+        let oh = if l.crest { pk::sense_over_hang(c, pos, l, geo) } else { None };
         oh.map(|oh| pk::plan_over_hang(pos, l, &oh, skill))
     }
 
@@ -667,15 +602,7 @@ impl PlayerMotor {
             return None;
         }
         let pos = self.p();
-        let g = pk::sense_grip(
-            c,
-            l.face,
-            l.normal,
-            l.lip_y,
-            &self.pk_geo(0.0, 0.0, false),
-            true,
-            true,
-        )?;
+        let g = pk::sense_grip(c, l.face, l.normal, l.lip_y, &self.pk_geo(0.0, 0.0, false), true, true)?;
         if !pk::catch_clear(c, pos, &g, CAPSULE_HEIGHT) {
             return None;
         }
@@ -687,14 +614,7 @@ impl PlayerMotor {
         if self.crouching {
             return false;
         }
-        let Some(w) = pk::wall_contact(
-            c,
-            self.p(),
-            look,
-            self.height(),
-            CAPSULE_RADIUS,
-            pk::PARKOUR_CONTACT,
-        ) else {
+        let Some(w) = pk::wall_contact(c, self.p(), look, self.height(), CAPSULE_RADIUS, pk::PARKOUR_CONTACT) else {
             return false;
         };
         if let Some(line) = self.deps_refusal() {
@@ -768,11 +688,7 @@ impl PlayerMotor {
             Some(s) => hypot2(pos[0] - s.x, pos[2] - s.z) >= START_CLIMB_HORIZONTAL_TOLERANCE,
         };
         if fresh {
-            self.pk.fc_start = Some(FcStart {
-                x: pos[0],
-                z: pos[2],
-                t: 0.0,
-            });
+            self.pk.fc_start = Some(FcStart { x: pos[0], z: pos[2], t: 0.0 });
             return false;
         }
         let t = {
@@ -784,14 +700,9 @@ impl PlayerMotor {
         if t < pk::free_start_seconds(skill) || self.pk.grip < pk::PARKOUR_GRIP_MIN {
             return false;
         }
-        let Some(w) = pk::wall_contact(
-            c,
-            pos,
-            [sin(yaw), 0.0, cos(yaw)],
-            self.height(),
-            CAPSULE_RADIUS,
-            pk::PARKOUR_CONTACT,
-        ) else {
+        let Some(w) =
+            pk::wall_contact(c, pos, [sin(yaw), 0.0, cos(yaw)], self.height(), CAPSULE_RADIUS, pk::PARKOUR_CONTACT)
+        else {
             return false;
         };
         let blocked = if self.crouching {
@@ -817,14 +728,7 @@ impl PlayerMotor {
     }
 
     /// The body takes the wall: hanging from a lip at `lip_y`, or free-climbing a face.
-    fn wall_begin(
-        &mut self,
-        c: &Collider,
-        mode: WallMode,
-        normal: [f64; 3],
-        lip_y: Option<f64>,
-        key: Option<usize>,
-    ) {
+    fn wall_begin(&mut self, c: &Collider, mode: WallMode, normal: [f64; 3], lip_y: Option<f64>, key: Option<usize>) {
         if self.client.sunk {
             self.begin_unsink();
             self.client.toggle_sink = false;
@@ -898,13 +802,7 @@ impl PlayerMotor {
         pk::carry_point(&mut p, &was, &now, false);
         // the feet are a Float32Array: each write rounds, and the lip rises by the rounded rise
         self.pos = [p[0] as f32, p[1] as f32, p[2] as f32];
-        pk::carry_lip(
-            &mut w.normal,
-            w.lip_y.as_mut(),
-            self.pos[1] as f64 - p0[1],
-            &was,
-            &now,
-        );
+        pk::carry_lip(&mut w.normal, w.lip_y.as_mut(), self.pos[1] as f64 - p0[1], &was, &now);
         w.carrier = Some(now);
         for i in 0..3 {
             self.pk.climb_carried[i] += self.pos[i] as f64 - p0[i];
@@ -972,17 +870,10 @@ impl PlayerMotor {
             let along = cos(yaw) * -n[2] - sin(yaw) * n[0];
             self.pk.side = Some((key, if along.abs() < 0.2 { 1.0 } else { sign(along) }));
         }
-        let side = if key != 0.0 {
-            or0(input.strafe) * self.pk.side.map_or(0.0, |s| s.1)
-        } else {
-            0.0
-        };
+        let side = if key != 0.0 { or0(input.strafe) * self.pk.side.map_or(0.0, |s| s.1) } else { 0.0 };
         let vert = or0(input.forward);
-        let rate = if self.wall().mode == WallMode::Climb && side == 0.0 && vert == 0.0 {
-            pk::PARKOUR_GRIP_REST
-        } else {
-            1.0
-        };
+        let rate =
+            if self.wall().mode == WallMode::Climb && side == 0.0 && vert == 0.0 { pk::PARKOUR_GRIP_REST } else { 1.0 };
         self.pk.grip -= (rate * dt) / pk::grip_seconds(skill, inputs.fatigue);
         if self.pk.grip <= 0.0 {
             self.pk.grip = 0.0;
@@ -1006,20 +897,15 @@ impl PlayerMotor {
             self.pk_hold();
         }
         self.standing = self.grounded;
-        self.moving_less_than_half_speed = if self.grounded {
-            true
-        } else {
-            self.half_speed_base() / 2.0 >= self.speed
-        };
+        self.moving_less_than_half_speed =
+            if self.grounded { true } else { self.half_speed_base() / 2.0 >= self.speed };
         owned
     }
 
     /// The Climbing tally at the classic climb's continue cadence.
     fn wall_tick(&mut self, dt: f64) {
         self.pk.wall_tally += dt;
-        if self.pk.wall_tally
-            > SYSTEM_TIMER_UPDATES_DIVISOR * CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY
-        {
+        if self.pk.wall_tally > SYSTEM_TIMER_UPDATES_DIVISOR * CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY {
             self.pk.wall_tally = 0.0;
             if let Some(d) = self.parkour.as_mut() {
                 d.tally();
@@ -1047,11 +933,7 @@ impl PlayerMotor {
     /// The face point a body hanging off it stands off.
     fn pk_face_of(&self, n: [f64; 3]) -> [f64; 3] {
         let back = CAPSULE_RADIUS + pk::PARKOUR_HANG_GAP;
-        [
-            self.pos[0] as f64 - n[0] * back,
-            0.0,
-            self.pos[2] as f64 - n[2] * back,
-        ]
+        [self.pos[0] as f64 - n[0] * back, 0.0, self.pos[2] as f64 - n[2] * back]
     }
 
     /// The body hangs from this grip.
@@ -1090,13 +972,8 @@ impl PlayerMotor {
         let jump = jump_held && !self.pk.jump_latch;
         if jump && (vert < 0.0 || side != 0.0) {
             self.pk.jump_latch = true;
-            let way = if vert < 0.0 {
-                None
-            } else {
-                Some(LeapWay::Side)
-            };
-            let _ =
-                self.pk_leap_from(c, dt, way, sign(side)) || self.pk_leap_from(c, dt, None, 0.0);
+            let way = if vert < 0.0 { None } else { Some(LeapWay::Side) };
+            let _ = self.pk_leap_from(c, dt, way, sign(side)) || self.pk_leap_from(c, dt, None, 0.0);
             return true;
         }
         if vert <= 0.0 {
@@ -1111,11 +988,7 @@ impl PlayerMotor {
                 c,
                 pos,
                 neg(n),
-                &self.pk_geo(
-                    pk::PARKOUR_HANG_DROP - 0.3,
-                    pk::PARKOUR_HANG_DROP + 0.2,
-                    false,
-                ),
+                &self.pk_geo(pk::PARKOUR_HANG_DROP - 0.3, pk::PARKOUR_HANG_DROP + 0.2, false),
             );
             let mut mv = match &ledge {
                 Ok(l) => self.pk_onto(c, l, &geo, skill),
@@ -1169,20 +1042,8 @@ impl PlayerMotor {
             let w = self.wall();
             (w.normal, w.lip_y.unwrap_or(0.0))
         };
-        let at = [
-            self.pos[0] as f64,
-            lip + pk::PARKOUR_LIP_FOLLOW,
-            self.pos[2] as f64,
-        ];
-        pk::wall_contact(
-            c,
-            at,
-            neg(n),
-            CAPSULE_HEIGHT,
-            CAPSULE_RADIUS,
-            pk::PARKOUR_WALL_REACH,
-        )
-        .is_some()
+        let at = [self.pos[0] as f64, lip + pk::PARKOUR_LIP_FOLLOW, self.pos[2] as f64];
+        pk::wall_contact(c, at, neg(n), CAPSULE_HEIGHT, CAPSULE_RADIUS, pk::PARKOUR_WALL_REACH).is_some()
     }
 
     /// The hold the hands have, as the leap's sensor reads it.
@@ -1193,12 +1054,7 @@ impl PlayerMotor {
             (WallMode::Hang, Some(y)) => y,
             _ => self.pos[1] as f64 + pk::PARKOUR_HANG_DROP,
         };
-        pk::Held {
-            face: [face[0], lip_y, face[2]],
-            normal: w.normal,
-            lip_y,
-            feet: self.p(),
-        }
+        pk::Held { face: [face[0], lip_y, face[2]], normal: w.normal, lip_y, feet: self.p() }
     }
 
     /// A leap from the hold: `way` None ejects off the wall; up or along it, to a hand-hold in reach.
@@ -1210,11 +1066,7 @@ impl PlayerMotor {
         let Some(way) = way else {
             return self.pk_eject(j);
         };
-        let reach = if way == LeapWay::Up {
-            pk::leap_up_reach(j)
-        } else {
-            pk::leap_side_reach(j)
-        };
+        let reach = if way == LeapWay::Up { pk::leap_up_reach(j) } else { pk::leap_side_reach(j) };
         let held = self.pk_held();
         let geo = self.pk_geo(0.0, 0.0, false);
         let Some(g) = pk::sense_leap_hold(c, self.p(), &held, way, reach, &geo, side) else {
@@ -1231,15 +1083,8 @@ impl PlayerMotor {
     fn pk_run_leap_speeds(&mut self, dir: Option<[f64; 3]>) -> (f64, f64) {
         let (along, up) = pk::run_leap_launch(pk::jumping_skill(&self.deps_inputs()), GRAVITY);
         let run = dir.map_or(0.0, |d| self.air_vel_x * d[0] + self.air_vel_z * d[2]);
-        let boost = self
-            .stats
-            .jump
-            .filter(|j| *j != 0.0 && !j.is_nan())
-            .unwrap_or(1.0);
-        (
-            max(along, run + JUMP_SPEED * JUMP_FWD_BOOST),
-            max(up, JUMP_SPEED * boost),
-        )
+        let boost = self.stats.jump.filter(|j| *j != 0.0 && !j.is_nan()).unwrap_or(1.0);
+        (max(along, run + JUMP_SPEED * JUMP_FWD_BOOST), max(up, JUMP_SPEED * boost))
     }
 
     /// Running at pace: the way the body really went last step.
@@ -1249,9 +1094,7 @@ impl PlayerMotor {
 
     /// A leap where the plain jump would go, and where the deps allow one.
     fn pk_may_leap(&mut self) -> bool {
-        !self.client.slow_falling
-            && !self.client.on_exterior_water
-            && self.parkour.as_mut().is_none_or(|d| d.leap())
+        !self.client.slow_falling && !self.client.on_exterior_water && self.parkour.as_mut().is_none_or(|d| d.leap())
     }
 
     /// The eject: off the wall along its normal and up.
@@ -1289,15 +1132,7 @@ impl PlayerMotor {
     }
 
     /// The shimmy along the lip; answers whether the body moved (or a corner began).
-    fn pk_shimmy(
-        &mut self,
-        c: &Collider,
-        dt: f64,
-        side: f64,
-        skill: f64,
-        geo: &Opts,
-        live: f64,
-    ) -> bool {
+    fn pk_shimmy(&mut self, c: &Collider, dt: f64, side: f64, skill: f64, geo: &Opts, live: f64) -> bool {
         let w = *self.wall();
         let n = w.normal;
         let lip = w.lip_y.unwrap_or(f64::NAN);
@@ -1310,15 +1145,7 @@ impl PlayerMotor {
         let d = pk::shimmy_speed(skill, live) * dt * min(1.0, side.abs());
         let face = self.pk_face_of(n);
         let reach = d + pk::PARKOUR_HAND_SPAN;
-        let at = pk::sense_grip(
-            c,
-            [face[0] + tx * d, 0.0, face[2] + tz * d],
-            n,
-            lip,
-            geo,
-            true,
-            true,
-        );
+        let at = pk::sense_grip(c, [face[0] + tx * d, 0.0, face[2] + tz * d], n, lip, geo, true, true);
         let mut lead = at;
         for _ in 0..2 {
             let Some(l) = lead else { break };
@@ -1350,15 +1177,7 @@ impl PlayerMotor {
     }
 
     /// A corner the shimmy turns: an inner one across the lip, or an outer one round the face's end.
-    fn pk_corner(
-        &mut self,
-        c: &Collider,
-        s: f64,
-        reach: f64,
-        skill: f64,
-        geo: &Opts,
-        live: f64,
-    ) -> Option<Move> {
+    fn pk_corner(&mut self, c: &Collider, s: f64, reach: f64, skill: f64, geo: &Opts, live: f64) -> Option<Move> {
         let w = *self.wall();
         let n = w.normal;
         let lip = w.lip_y.unwrap_or(f64::NAN);
@@ -1367,22 +1186,12 @@ impl PlayerMotor {
         let y = lip - 0.3;
         let face = self.pk_face_of(n);
         let pos = self.p();
-        let (ah, an) = c.raycast_normal(
-            [pos[0], y, pos[2]],
-            t,
-            back + pk::PARKOUR_HAND_SPAN + back / TAN_ACOS_FACE_FOLLOW,
-            false,
-        );
-        let ahead = pk::Hit {
-            dist: ah.dist,
-            normal: an,
-            key: ah.bucket,
-        };
+        let (ah, an) =
+            c.raycast_normal([pos[0], y, pos[2]], t, back + pk::PARKOUR_HAND_SPAN + back / TAN_ACOS_FACE_FOLLOW, false);
+        let ahead = pk::Hit { dist: ah.dist, normal: an, key: ah.bucket };
         let across = Self::pk_turned(&ahead, n, t, -1.0);
         let apex = match across {
-            Some(a) => {
-                ahead.dist - (back * (a[0] * n[0] + a[2] * n[2])) / -(a[0] * t[0] + a[2] * t[2])
-            }
+            Some(a) => ahead.dist - (back * (a[0] * n[0] + a[2] * n[2])) / -(a[0] * t[0] + a[2] * t[2]),
             None => f64::INFINITY,
         };
         let (grip, mid);
@@ -1392,38 +1201,19 @@ impl PlayerMotor {
             let hz = pos[2] + t[2] * ahead.dist;
             grip = pk::sense_grip(
                 c,
-                [
-                    hx + n[0] * pk::PARKOUR_CORNER_OFF,
-                    0.0,
-                    hz + n[2] * pk::PARKOUR_CORNER_OFF,
-                ],
+                [hx + n[0] * pk::PARKOUR_CORNER_OFF, 0.0, hz + n[2] * pk::PARKOUR_CORNER_OFF],
                 n2,
                 lip,
                 geo,
                 true,
                 true,
             );
-            mid = grip.map(|g| {
-                [
-                    (pos[0] + g.feet[0]) / 2.0,
-                    (pos[1] + g.feet[1]) / 2.0,
-                    (pos[2] + g.feet[2]) / 2.0,
-                ]
-            });
+            mid = grip.map(|g| [(pos[0] + g.feet[0]) / 2.0, (pos[1] + g.feet[1]) / 2.0, (pos[2] + g.feet[2]) / 2.0]);
         } else {
             let (mut a, mut b) = (0.0, reach);
             for _ in 0..5 {
                 let m = (a + b) / 2.0;
-                if pk::sense_grip(
-                    c,
-                    [face[0] + t[0] * m, 0.0, face[2] + t[2] * m],
-                    n,
-                    lip,
-                    geo,
-                    false,
-                    true,
-                )
-                .is_some()
+                if pk::sense_grip(c, [face[0] + t[0] * m, 0.0, face[2] + t[2] * m], n, lip, geo, false, true).is_some()
                 {
                     a = m;
                 } else {
@@ -1435,13 +1225,8 @@ impl PlayerMotor {
             let ez = face[2] + t[2] * cc;
             let px = ex + t[0] * pk::PARKOUR_CORNER_PROBE + n[0] * back;
             let pz = ez + t[2] * pk::PARKOUR_CORNER_PROBE + n[2] * back;
-            let (oh, on) =
-                c.raycast_normal([px, y, pz], neg(n), back + pk::PARKOUR_HAND_SPAN, false);
-            let other = pk::Hit {
-                dist: oh.dist,
-                normal: on,
-                key: oh.bucket,
-            };
+            let (oh, on) = c.raycast_normal([px, y, pz], neg(n), back + pk::PARKOUR_HAND_SPAN, false);
+            let other = pk::Hit { dist: oh.dist, normal: on, key: oh.bucket };
             let n2 = Self::pk_turned(&other, n, t, 1.0).unwrap_or(t);
             let along = n2[0] * n[0] + n2[2] * n[2];
             let out = n2[0] * t[0] + n2[2] * t[2];
@@ -1449,11 +1234,7 @@ impl PlayerMotor {
             let dz = t[2] * along - n[2] * out;
             grip = pk::sense_grip(
                 c,
-                [
-                    ex + dx * pk::PARKOUR_CORNER_IN,
-                    0.0,
-                    ez + dz * pk::PARKOUR_CORNER_IN,
-                ],
+                [ex + dx * pk::PARKOUR_CORNER_IN, 0.0, ez + dz * pk::PARKOUR_CORNER_IN],
                 n2,
                 lip,
                 geo,
@@ -1465,20 +1246,11 @@ impl PlayerMotor {
             let bl = hypot2(bx, bz);
             let bl = if bl == 0.0 || bl.is_nan() { 1.0 } else { bl };
             let r = back + pk::PARKOUR_CORNER_CLEAR;
-            mid = grip.map(|g| {
-                [
-                    ex + (bx / bl) * r,
-                    (pos[1] + g.feet[1]) / 2.0,
-                    ez + (bz / bl) * r,
-                ]
-            });
+            mid = grip.map(|g| [ex + (bx / bl) * r, (pos[1] + g.feet[1]) / 2.0, ez + (bz / bl) * r]);
         }
         let (g, mid) = (grip?, mid?);
         let mut mv = pk::plan_corner(pos, mid, &g, skill, live);
-        mv.turn = atan2(
-            n[2] * g.normal[0] - n[0] * g.normal[2],
-            n[0] * g.normal[0] + n[2] * g.normal[2],
-        );
+        mv.turn = atan2(n[2] * g.normal[0] - n[0] * g.normal[2], n[0] * g.normal[0] + n[2] * g.normal[2]);
         pk::move_clear(c, &mv, CAPSULE_HEIGHT).then_some(mv)
     }
 
@@ -1497,13 +1269,8 @@ impl PlayerMotor {
         self.wall().down = vert < 0.0;
         let height = self.height();
         let w = *self.wall();
-        let reach = if w.seek || w.past.is_some() || w.down {
-            pk::PARKOUR_WALL_REACH
-        } else {
-            pk::PARKOUR_CONTACT
-        };
-        let Some(ct) = pk::wall_contact(c, self.p(), neg(w.normal), height, CAPSULE_RADIUS, reach)
-        else {
+        let reach = if w.seek || w.past.is_some() || w.down { pk::PARKOUR_WALL_REACH } else { pk::PARKOUR_CONTACT };
+        let Some(ct) = pk::wall_contact(c, self.p(), neg(w.normal), height, CAPSULE_RADIUS, reach) else {
             self.wall_end();
             return false;
         };
@@ -1515,10 +1282,8 @@ impl PlayerMotor {
             return false;
         }
         let into = neg(w.normal);
-        let turns_to = if ct.normal[0] * w.normal[0] + ct.normal[2] * w.normal[2]
-            < pk::PARKOUR_TURN_HOLDS
-            && pk::wall_contact(c, self.p(), neg(ct.normal), height, CAPSULE_RADIUS, reach)
-                .is_none()
+        let turns_to = if ct.normal[0] * w.normal[0] + ct.normal[2] * w.normal[2] < pk::PARKOUR_TURN_HOLDS
+            && pk::wall_contact(c, self.p(), neg(ct.normal), height, CAPSULE_RADIUS, reach).is_none()
         {
             None
         } else {
@@ -1592,9 +1357,7 @@ impl PlayerMotor {
                     self.pk_hang_at(c, &g);
                     return self.hang_step(c, dt, false, 0.0, vert, skill, 0.0);
                 }
-                if (self.wall().stuck || (level && g.eave))
-                    && pk::catch_clear(c, pos, &g, CAPSULE_HEIGHT)
-                {
+                if (self.wall().stuck || (level && g.eave)) && pk::catch_clear(c, pos, &g, CAPSULE_HEIGHT) {
                     let mut mv = pk::plan_catch(pos, &g);
                     mv.kind = MoveKind::Reach;
                     mv.bill = false;
@@ -1615,11 +1378,7 @@ impl PlayerMotor {
             return true;
         }
         let v = pk::free_climb_speed(self.speed, skill, inputs.enhanced, inputs.climbing)
-            * (if side != 0.0 && vert != 0.0 {
-                DIAGONAL_FACTOR
-            } else {
-                1.0
-            });
+            * (if side != 0.0 && vert != 0.0 { DIAGONAL_FACTOR } else { 1.0 });
         let n = ct.normal;
         let was = self.p();
         self.fc_move(c, was, side, vert, v, n, dt, None);
@@ -1634,14 +1393,7 @@ impl PlayerMotor {
         if !self.fc_held(c, n) && vert > 0.0 && !self.wall().seek && self.wall().past.is_none() {
             self.fc_move(c, was, 0.0, vert, v, n, dt, None);
             let s = if self.pos[1] as f64 - was[1] > 1e-4 && pk::bands_clear(c, self.p(), height) {
-                pk::wall_contact(
-                    c,
-                    self.p(),
-                    neg(n),
-                    height,
-                    CAPSULE_RADIUS,
-                    pk::PARKOUR_WALL_REACH,
-                )
+                pk::wall_contact(c, self.p(), neg(n), height, CAPSULE_RADIUS, pk::PARKOUR_WALL_REACH)
             } else {
                 None
             };
@@ -1659,15 +1411,10 @@ impl PlayerMotor {
         let pos1 = self.pos[1] as f64;
         let w = self.wall();
         w.stuck = vert > 0.0 && pos1 - was[1] < 1e-4;
-        if vert <= 0.0
-            || side != 0.0
-            || w.sidestep
-                .is_some_and(|st| pos1 - st.y0 >= pk::PARKOUR_SIDESTEP_CLEAR)
-        {
+        if vert <= 0.0 || side != 0.0 || w.sidestep.is_some_and(|st| pos1 - st.y0 >= pk::PARKOUR_SIDESTEP_CLEAR) {
             w.sidestep = None;
         }
-        if side == 0.0 && vert > 0.0 && (w.stuck || w.sidestep.is_some_and(|st| st.gone < st.want))
-        {
+        if side == 0.0 && vert > 0.0 && (w.stuck || w.sidestep.is_some_and(|st| st.gone < st.want)) {
             self.fc_sidestep(c, v, n, dt);
         }
         true
@@ -1680,14 +1427,9 @@ impl PlayerMotor {
         let into = neg(n);
         let height = self.height();
         let rises = |s: f64| {
-            let q = [
-                from[0] + t[0] * s,
-                from[1] + pk::PARKOUR_SIDESTEP_RISE,
-                from[2] + t[2] * s,
-            ];
+            let q = [from[0] + t[0] * s, from[1] + pk::PARKOUR_SIDESTEP_RISE, from[2] + t[2] * s];
             pk::capsule_fits(c, q, height)
-                && pk::wall_contact(c, q, into, height, CAPSULE_RADIUS, pk::PARKOUR_CONTACT)
-                    .is_some()
+                && pk::wall_contact(c, q, into, height, CAPSULE_RADIUS, pk::PARKOUR_CONTACT).is_some()
         };
         let search = |dirs: &[f64], room: f64| -> Option<(f64, f64)> {
             let mut k = 1.0;
@@ -1704,29 +1446,14 @@ impl PlayerMotor {
         if self.wall().sidestep.is_none() {
             let f = search(&[1.0, -1.0], pk::PARKOUR_SIDESTEP_MAX);
             self.wall().sidestep = Some(match f {
-                Some((s, k)) => Sidestep {
-                    dir: s,
-                    want: k * pk::PARKOUR_SIDESTEP_PROBE,
-                    gone: 0.0,
-                    y0: from[1],
-                },
-                None => Sidestep {
-                    dir: 0.0,
-                    want: 0.0,
-                    gone: 0.0,
-                    y0: from[1],
-                },
+                Some((s, k)) => Sidestep { dir: s, want: k * pk::PARKOUR_SIDESTEP_PROBE, gone: 0.0, y0: from[1] },
+                None => Sidestep { dir: 0.0, want: 0.0, gone: 0.0, y0: from[1] },
             });
             if f.is_none() {
                 return false;
             }
         }
-        let mut st = self.wall().sidestep.unwrap_or(Sidestep {
-            dir: 0.0,
-            want: 0.0,
-            gone: 0.0,
-            y0: 0.0,
-        });
+        let mut st = self.wall().sidestep.unwrap_or(Sidestep { dir: 0.0, want: 0.0, gone: 0.0, y0: 0.0 });
         if st.gone >= st.want {
             if st.dir == 0.0 || st.gone >= pk::PARKOUR_SIDESTEP_MAX {
                 return false;
@@ -1743,16 +1470,7 @@ impl PlayerMotor {
             self.wall().sidestep = Some(st);
         }
         let d = v * DIAGONAL_FACTOR;
-        self.fc_move(
-            c,
-            from,
-            st.dir,
-            0.0,
-            min(d, (st.want - st.gone) / dt),
-            n,
-            dt,
-            None,
-        );
+        self.fc_move(c, from, st.dir, 0.0, min(d, (st.want - st.gone) / dt), n, dt, None);
         let p = self.p();
         let gone = (t[0] * (p[0] - from[0]) + t[2] * (p[2] - from[2])).abs();
         if gone < 1e-4 || !self.fc_held(c, n) {
@@ -1791,15 +1509,7 @@ impl PlayerMotor {
             return None;
         }
         let dir = [-into[2] * side, 0.0, into[0] * side];
-        pk::wall_contact(
-            c,
-            self.p(),
-            dir,
-            self.height(),
-            CAPSULE_RADIUS,
-            pk::PARKOUR_CONTACT,
-        )
-        .map(|_| dir)
+        pk::wall_contact(c, self.p(), dir, self.height(), CAPSULE_RADIUS, pk::PARKOUR_CONTACT).map(|_| dir)
     }
 
     /// The top of the face the hands held, from the feet `at` up.
@@ -1808,10 +1518,7 @@ impl PlayerMotor {
         let height = self.height();
         let mut h = 0.0;
         while h <= height {
-            if !c
-                .raycast([at[0], at[1] + h, at[2]], into, reach, false)
-                .is_finite()
-            {
+            if !c.raycast([at[0], at[1] + h, at[2]], into, reach, false).is_finite() {
                 return at[1] + h;
             }
             h += pk::PARKOUR_STEP_SCAN;
@@ -1831,13 +1538,7 @@ impl PlayerMotor {
     ) -> bool {
         let reach = pk::parkour_reach(skill, inputs.load) + pk::PARKOUR_AIR_REACH;
         let pos = self.p();
-        if c.raycast(
-            [pos[0], pos[1] + reach, pos[2]],
-            into,
-            CAPSULE_RADIUS + pk::PARKOUR_WALL_REACH,
-            false,
-        )
-        .is_finite()
+        if c.raycast([pos[0], pos[1] + reach, pos[2]], into, CAPSULE_RADIUS + pk::PARKOUR_WALL_REACH, false).is_finite()
         {
             return false;
         }
@@ -1877,10 +1578,7 @@ impl PlayerMotor {
         out: Option<f64>,
     ) {
         let (gap, past) = self.pk.wall.map_or((None, None), |w| (w.gap, w.past));
-        let press = min(
-            self.speed * dt,
-            max(0.0, gap.unwrap_or(f64::INFINITY)) + pk::PARKOUR_HUG_PRESS,
-        );
+        let press = min(self.speed * dt, max(0.0, gap.unwrap_or(f64::INFINITY)) + pk::PARKOUR_HUG_PRESS);
         let (nx, nz) = (n[0], n[2]);
         let hug = match out {
             None => {
@@ -1897,11 +1595,7 @@ impl PlayerMotor {
         let mut feet = self.pos;
         c.move_feet_with(
             &mut feet,
-            [
-                -nz * side * v * dt + nx * hug,
-                vert * v * dt,
-                nx * side * v * dt + nz * hug,
-            ],
+            [-nz * side * v * dt + nx * hug, vert * v * dt, nx * side * v * dt + nz * hug],
             height,
             false,
             false,
@@ -1930,11 +1624,7 @@ impl PlayerMotor {
     /// Is the free climber still on the wall, and clear of everything?
     fn fc_held(&self, c: &Collider, n: [f64; 3]) -> bool {
         let Some(w) = self.pk.wall else { return false };
-        let reach = if w.seek || w.past.is_some() || w.down {
-            pk::PARKOUR_WALL_REACH
-        } else {
-            pk::PARKOUR_CONTACT
-        };
+        let reach = if w.seek || w.past.is_some() || w.down { pk::PARKOUR_WALL_REACH } else { pk::PARKOUR_CONTACT };
         let height = self.height();
         pk::wall_contact(c, self.p(), neg(n), height, CAPSULE_RADIUS, reach).is_some()
             && pk::bands_clear(c, self.p(), height)
@@ -1980,10 +1670,7 @@ impl PlayerMotor {
         };
         if m.hang.is_some() && self.parkour.is_some() && !spent {
             let i = self.deps_inputs();
-            self.pk.grip = max(
-                0.0,
-                self.pk.grip - dt / pk::grip_seconds(pk::parkour_skill(&i), i.fatigue),
-            );
+            self.pk.grip = max(0.0, self.pk.grip - dt / pk::grip_seconds(pk::parkour_skill(&i), i.fatigue));
         }
         if self.pk.wall.is_some() && !spent {
             self.wall_tick(dt);
@@ -2060,10 +1747,7 @@ impl PlayerMotor {
             self.pk.mv = Some(m);
         }
         self.standing = self.grounded;
-        self.moving_less_than_half_speed = if self.grounded {
-            true
-        } else {
-            self.half_speed_base() / 2.0 >= self.speed
-        };
+        self.moving_less_than_half_speed =
+            if self.grounded { true } else { self.half_speed_base() / 2.0 >= self.speed };
     }
 }

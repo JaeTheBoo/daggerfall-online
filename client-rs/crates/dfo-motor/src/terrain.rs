@@ -71,16 +71,12 @@ impl Collider {
 
     /// `heightAt(x, z)`.
     pub fn height_at(&self, x: f64, z: f64) -> f64 {
-        self.ground
-            .as_ref()
-            .map_or(f64::NEG_INFINITY, |g| g.height_at(x, z))
+        self.ground.as_ref().map_or(f64::NEG_INFINITY, |g| g.height_at(x, z))
     }
 
     /// `(surfaceAt ?? heightAt)(x, z)`: the drawn ground.
     pub fn surface_at(&self, x: f64, z: f64) -> f64 {
-        self.ground
-            .as_ref()
-            .map_or(f64::NEG_INFINITY, |g| g.surface_at(x, z))
+        self.ground.as_ref().map_or(f64::NEG_INFINITY, |g| g.surface_at(x, z))
     }
 
     /// collider.js restFloor: where a capsule's feet rest on the terrain at (x, z) - its lower sphere sits on the
@@ -104,19 +100,9 @@ impl Collider {
     }
 
     /// collider.js surfaceHit: the nearer of the meshes along the ray and, on the way down, the drawn ground.
-    pub fn surface_hit(
-        &self,
-        origin: [f64; 3],
-        dir: [f64; 3],
-        max_dist: f64,
-        bodies: bool,
-    ) -> SurfaceHit {
+    pub fn surface_hit(&self, origin: [f64; 3], dir: [f64; 3], max_dist: f64, bodies: bool) -> SurfaceHit {
         let hit = self.raycast_hit(origin, dir, max_dist, bodies);
-        let mesh = SurfaceHit {
-            dist: hit.dist,
-            bucket: hit.bucket,
-            normal: self.hit_normal(&hit, dir),
-        };
+        let mesh = SurfaceHit { dist: hit.dist, bucket: hit.bucket, normal: self.hit_normal(&hit, dir) };
         if !(dir[1] < 0.0) {
             return mesh;
         }
@@ -131,11 +117,7 @@ impl Collider {
         if mesh.dist.is_finite() && mesh.dist <= d {
             return mesh;
         }
-        SurfaceHit {
-            dist: d,
-            bucket: None,
-            normal: Some(self.ground_normal(origin[0], origin[2])),
-        }
+        SurfaceHit { dist: d, bucket: None, normal: Some(self.ground_normal(origin[0], origin[2])) }
     }
 
     /// collider.js groundNormal: the drawn ground's unit normal at (x, z), straight up where it has no slope or
@@ -172,16 +154,8 @@ impl Collider {
     ) {
         let floor = self.rest_floor(feet.get(0), feet.get(2));
         let tan_slope_limit = tan((SLOPE_LIMIT_DEG * std::f64::consts::PI) / 180.0);
-        let floor_reach = max(
-            STEP_OFFSET,
-            hypot2(feet.get(0) - before_x, feet.get(2) - before_z) * tan_slope_limit,
-        );
-        if snap
-            && dy <= 0.0
-            && !out.grounded
-            && feet.get(1) > floor
-            && feet.get(1) - floor <= floor_reach
-        {
+        let floor_reach = max(STEP_OFFSET, hypot2(feet.get(0) - before_x, feet.get(2) - before_z) * tan_slope_limit);
+        if snap && dy <= 0.0 && !out.grounded && feet.get(1) > floor && feet.get(1) - floor <= floor_reach {
             let mut probe = [feet.get(0), floor, feet.get(2)];
             let mut probe_out = MoveOut::default();
             self.resolve_capsule(&mut probe, &mut probe_out, height, f64::INFINITY, false);

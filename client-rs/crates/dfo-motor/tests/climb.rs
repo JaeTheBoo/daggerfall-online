@@ -7,17 +7,14 @@ use dfo_motor::climb::feel::ClimbFeel;
 use dfo_motor::climb::pose::{climb_rig_input, ClimbPose, Limb, PoseMode};
 use dfo_motor::climb::sounds::{ClimbSounds, Play, Sound, SoundHost, Voice, CLIP_KEYS};
 use dfo_motor::climb::{
-    ClimbDeps, ClimbEvent, ClimbFrame, ClimbInputs, ClimbMove, EventType, HoldMode, MoveKind,
-    CLIMBING_MODE_TEXT,
+    ClimbDeps, ClimbEvent, ClimbFrame, ClimbInputs, ClimbMove, EventType, HoldMode, MoveKind, CLIMBING_MODE_TEXT,
 };
 use dfo_motor::collider::Collider;
 use dfo_motor::motor::{HeightAction, Input, PlayerMotor, Stats};
 use serde_json::Value;
 use std::collections::{HashMap, VecDeque};
 
-const IDENTITY: [f64; 16] = [
-    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-];
+const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/");
 
 fn from_hex(v: &Value) -> f64 {
@@ -62,10 +59,7 @@ fn collider_of(buckets: &Value) -> Collider {
     let mut c = Collider::new();
     for b in buckets.as_array().unwrap() {
         let raw = base64(b["tris"].as_str().unwrap());
-        let tris: Vec<f64> = raw
-            .chunks(8)
-            .map(|w| f64::from_le_bytes(w.try_into().unwrap()))
-            .collect();
+        let tris: Vec<f64> = raw.chunks(8).map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect();
         let indices: Vec<usize> = (0..tris.len() / 3).collect();
         c.add_mesh(b["key"].as_str().unwrap(), &tris, &indices, &IDENTITY, None);
     }
@@ -76,11 +70,7 @@ fn collider_of(buckets: &Value) -> Collider {
 fn hash_of(v: &[f64]) -> String {
     let mut h: u64 = 0xcbf29ce484222325;
     for &x in v {
-        let bits = if x.is_nan() {
-            0x7ff8000000000000
-        } else {
-            x.to_bits()
-        };
+        let bits = if x.is_nan() { 0x7ff8000000000000 } else { x.to_bits() };
         for b in bits.to_le_bytes() {
             h = (h ^ b as u64).wrapping_mul(0x100000001b3);
         }
@@ -184,16 +174,8 @@ fn motor_vec(m: &PlayerMotor) -> Vec<f64> {
     ]);
     opt(&mut v, c.last_horizontal.as_ref().map(|a| &a[..]), 2);
     opt(&mut v, m.climb_wall_dir.as_ref().map(|a| &a[..]), 3);
-    opt(
-        &mut v,
-        m.view.body_yaw.as_ref().map(std::slice::from_ref),
-        1,
-    );
-    opt(
-        &mut v,
-        m.view.body_yaw_off.as_ref().map(std::slice::from_ref),
-        1,
-    );
+    opt(&mut v, m.view.body_yaw.as_ref().map(std::slice::from_ref), 1);
+    opt(&mut v, m.view.body_yaw_off.as_ref().map(std::slice::from_ref), 1);
     v
 }
 
@@ -225,8 +207,7 @@ fn feel_vec(v: &mut Vec<f64>, f: &ClimbFeel) {
         f.bob_v,
     ]);
     opt(v, f.prev.as_ref().map(|a| &a[..]), 3);
-    let mv =
-        f.mv.map(|m| [m.kind as u8 as f64, m.dur, m.rise, m.turn, m.side, m.speed]);
+    let mv = f.mv.map(|m| [m.kind as u8 as f64, m.dur, m.rise, m.turn, m.side, m.speed]);
     opt(v, mv.as_ref().map(|a| &a[..]), 6);
 }
 
@@ -260,23 +241,12 @@ fn pose_vec(v: &mut Vec<f64>, p: &ClimbPose) {
     }
     opt(v, o.look_at.as_ref().map(|a| &a[..]), 3);
     v.push(o.look_w);
-    let fr = o.frame.map(|f| {
-        [
-            f.n[0], f.n[1], f.n[2], f.into[0], f.into[1], f.into[2], f.right[0], f.right[1],
-            f.right[2],
-        ]
-    });
+    let fr =
+        o.frame.map(|f| [f.n[0], f.n[1], f.n[2], f.into[0], f.into[1], f.into[2], f.right[0], f.right[1], f.right[2]]);
     opt(v, fr.as_ref().map(|a| &a[..]), 9);
     v.extend([p.t, p.w]);
     opt(v, p.prev_feet.as_ref().map(|a| &a[..]), 3);
-    v.extend([
-        p.travel,
-        p.travel_dir[0],
-        p.travel_dir[1],
-        p.still,
-        p.swing_amp,
-        p.swing_t,
-    ]);
+    v.extend([p.travel, p.travel_dir[0], p.travel_dir[1], p.still, p.swing_amp, p.swing_t]);
     let id = p.move_ref.as_ref().map(|m| [m.id as f64]);
     opt(v, id.as_ref().map(|a| &a[..]), 1);
     match &p.move_start {
@@ -354,9 +324,7 @@ impl ClimbDeps for Deps {
     fn inputs(&mut self) -> ClimbInputs {
         self.calls.push('i');
         let a = self.next();
-        a.as_u64()
-            .map(|i| self.answers[i as usize])
-            .unwrap_or_default()
+        a.as_u64().map(|i| self.answers[i as usize]).unwrap_or_default()
     }
     fn tally(&mut self) {
         self.calls.push('t');
@@ -413,11 +381,8 @@ impl SoundHost for Sounds {
 }
 
 fn read(f: &str) -> Value {
-    serde_json::from_str(
-        &std::fs::read_to_string(format!("{DIR}climb/{f}"))
-            .expect("run node conformance/run-all.mjs"),
-    )
-    .unwrap()
+    serde_json::from_str(&std::fs::read_to_string(format!("{DIR}climb/{f}")).expect("run node conformance/run-all.mjs"))
+        .unwrap()
 }
 
 /// The JS's full vectors (CLIMB_FULL=1), when written: name -> frames -> numbers.
@@ -428,10 +393,7 @@ fn full() -> Option<Value> {
 
 /// The first number that differs from the JS's full vector, for the report.
 fn first_diff(full: &Option<Value>, name: &str, frame: usize, v: &[f64]) -> String {
-    let Some(want) = full
-        .as_ref()
-        .and_then(|f| f[name][frame].as_array().cloned())
-    else {
+    let Some(want) = full.as_ref().and_then(|f| f[name][frame].as_array().cloned()) else {
         return "(run CLIMB_FULL=1 node conformance/climb.fixture.mjs for the numbers)".into();
     };
     if want.len() != v.len() {
@@ -464,9 +426,7 @@ fn climb_motor_traces() {
     for t in traces.as_array().unwrap() {
         let name = t["name"].as_str().unwrap();
         let scene = t["scene"].as_str().unwrap();
-        let c = colliders
-            .entry(scene.to_string())
-            .or_insert_with(|| collider_of(&scenes[scene]));
+        let c = colliders.entry(scene.to_string()).or_insert_with(|| collider_of(&scenes[scene]));
         let answers: Vec<ClimbInputs> = t["answers"]
             .as_array()
             .unwrap()
@@ -478,36 +438,15 @@ fn climb_motor_traces() {
                 enhanced: a[3].as_bool().unwrap(),
             })
             .collect();
-        let mut m = PlayerMotor::new(Stats {
-            speed: 50.0,
-            running: 30.0,
-            swimming: 30.0,
-            jump: None,
-        })
-        .with_climbing();
-        let start: Vec<f64> = t["start"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(from_hex)
-            .collect();
+        let mut m = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None }).with_climbing();
+        let start: Vec<f64> = t["start"].as_array().unwrap().iter().map(from_hex).collect();
         m.place([start[0], start[1], start[2]]);
-        let mut deps = Deps {
-            answers,
-            queue: VecDeque::new(),
-            calls: String::new(),
-            starved: false,
-        };
+        let mut deps = Deps { answers, queue: VecDeque::new(), calls: String::new(), starved: false };
         let mut feel = ClimbFeel::new();
         let mut pose = ClimbPose::new();
         let mut snd = ClimbSounds::new();
-        let mut host = Sounds {
-            draws: VecDeque::new(),
-            strains: VecDeque::new(),
-            plays: Vec::new(),
-            on: true,
-            starved: false,
-        };
+        let mut host =
+            Sounds { draws: VecDeque::new(), strains: VecDeque::new(), plays: Vec::new(), on: true, starved: false };
         let hashes = t["hashes"].as_str().unwrap();
         let mut row: Vec<Value> = vec![Value::Null; 7];
         let (mut want_k, mut want_a) = (String::new(), Vec::<Value>::new());
@@ -524,16 +463,8 @@ fn climb_motor_traces() {
             deps.queue = want_a.iter().cloned().collect();
             deps.calls.clear();
             let (dt, yaw, pitch) = (from_hex(&row[0]), from_hex(&row[1]), from_hex(&row[2]));
-            let input = Input::of(
-                from_hex(&row[3]),
-                from_hex(&row[4]),
-                row[5].as_u64().unwrap() as u32,
-            );
-            let surf = if row[6].is_null() {
-                None
-            } else {
-                Some(from_hex(&row[6]))
-            };
+            let input = Input::of(from_hex(&row[3]), from_hex(&row[4]), row[5].as_u64().unwrap() as u32);
+            let surf = if row[6].is_null() { None } else { Some(from_hex(&row[6])) };
             m.set_water(surf);
             m.update_with(c, dt, &input, yaw, pitch, Some(&mut deps));
             let cf = m.climb_frame(c);
@@ -546,19 +477,13 @@ fn climb_motor_traces() {
             }
             frames += 1;
             if deps.calls != want_k || deps.starved || !deps.queue.is_empty() {
-                bad.push(format!(
-                    "{name} frame {i}: calls {:?} (JS {want_k:?})",
-                    deps.calls
-                ));
+                bad.push(format!("{name} frame {i}: calls {:?} (JS {want_k:?})", deps.calls));
                 break;
             }
             let mut v = motor_vec(&m);
             v.extend(frame_vec(&feel, &pose, &snd, &host.plays));
             if hash_of(&v) != hashes[i * 8..i * 8 + 8] {
-                bad.push(format!(
-                    "{name} frame {i}: {}",
-                    first_diff(&full, name, i, &v)
-                ));
+                bad.push(format!("{name} frame {i}: {}", first_diff(&full, name, i, &v)));
                 break;
             }
         }
@@ -612,9 +537,7 @@ fn event_of(e: &Value) -> ClimbEvent {
     o.turn = num(&e["turn"]);
     o.along = num(&e["along"]);
     o.up = num(&e["up"]);
-    o.way = e["way"]
-        .as_array()
-        .map(|a| [num(&a[0]).unwrap(), num(&a[1]).unwrap()]);
+    o.way = e["way"].as_array().map(|a| [num(&a[0]).unwrap(), num(&a[1]).unwrap()]);
     o.normal = v3(&e["normal"]);
     o.dir = v3(&e["dir"]);
     o
@@ -633,9 +556,7 @@ fn move_of(m: &Value) -> ClimbMove {
         from: v3(&m["from"]),
         up: v3(&m["up"]),
         to: v3(&m["to"]),
-        hang: m["hang"]
-            .as_object()
-            .map(|h| (v3(&h["normal"]).unwrap(), num(&h["lipY"]))),
+        hang: m["hang"].as_object().map(|h| (v3(&h["normal"]).unwrap(), num(&h["lipY"]))),
         wall: m["wall"].as_object().map(|w| v3(&w["normal"]).unwrap()),
     }
 }
@@ -648,12 +569,7 @@ fn climb_laws() {
     for sc in scripts.as_array().unwrap() {
         let name = sc["name"].as_str().unwrap();
         let mut host = Sounds {
-            draws: sc["draws"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(from_hex)
-                .collect(),
+            draws: sc["draws"].as_array().unwrap().iter().map(from_hex).collect(),
             strains: sc["strains"]
                 .as_array()
                 .unwrap()
@@ -661,11 +577,7 @@ fn climb_laws() {
                 .map(|s| {
                     s.as_array().map(|a| Voice {
                         clip: a[0].as_f64().unwrap(),
-                        pitch_lift: if a[1].is_null() {
-                            None
-                        } else {
-                            Some(from_hex(&a[1]))
-                        },
+                        pitch_lift: if a[1].is_null() { None } else { Some(from_hex(&a[1])) },
                     })
                 })
                 .collect(),
@@ -717,11 +629,7 @@ fn climb_laws() {
                 track: v3(&row["track"]).unwrap_or(pos),
                 body_yaw: num(&row["bodyYaw"]),
                 body_yaw_off: None,
-                floor_gap: if floor.is_finite() {
-                    dfo_motor::jsmath::max(0.0, floor - 0.05)
-                } else {
-                    f64::INFINITY
-                },
+                floor_gap: if floor.is_finite() { dfo_motor::jsmath::max(0.0, floor - 0.05) } else { f64::INFINITY },
             };
             let dt = num(&row["dt"]).unwrap();
             let yaw = num(&row["yaw"]).unwrap();
@@ -742,18 +650,10 @@ fn climb_laws() {
             }
         }
         if bad.is_empty() && (!host.draws.is_empty() || !host.strains.is_empty()) {
-            bad.push(format!(
-                "{name}: {} draws and {} voices left over",
-                host.draws.len(),
-                host.strains.len()
-            ));
+            bad.push(format!("{name}: {} draws and {} voices left over", host.draws.len(), host.strains.len()));
         }
     }
-    eprintln!(
-        "climb laws: {} scripts, {frames} frames, {} mismatched",
-        scripts.as_array().unwrap().len(),
-        bad.len()
-    );
+    eprintln!("climb laws: {} scripts, {frames} frames, {} mismatched", scripts.as_array().unwrap().len(), bad.len());
     assert!(bad.is_empty(), "{bad:#?}");
     assert!(frames > 1_500);
 }
@@ -761,8 +661,5 @@ fn climb_laws() {
 #[test]
 fn clip_keys_in_fixture_order() {
     assert_eq!(CLIP_KEYS.len(), 11);
-    assert_eq!(
-        Sound::ALL.iter().map(|s| s.clips().len()).sum::<usize>(),
-        11
-    );
+    assert_eq!(Sound::ALL.iter().map(|s| s.clips().len()).sum::<usize>(), 11);
 }

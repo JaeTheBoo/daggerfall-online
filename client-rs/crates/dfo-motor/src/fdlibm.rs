@@ -338,11 +338,7 @@ fn kernel_cos(x: f64, y: f64) -> f64 {
     if ix < 0x3FD33333 {
         1.0 - (0.5 * z - (z * r - x * y))
     } else {
-        let qx = if ix > 0x3FE90000 {
-            0.28125
-        } else {
-            words((ix - 0x00200000) as u32, 0)
-        };
+        let qx = if ix > 0x3FE90000 { 0.28125 } else { words((ix - 0x00200000) as u32, 0) };
         let iz = 0.5 * z - qx;
         let a = 1.0 - qx;
         a - (iz - (z * r - x * y))
@@ -510,11 +506,7 @@ pub fn atan(mut x: f64) -> f64 {
         if ix > 0x7FF00000 || (ix == 0x7FF00000 && low(x) != 0) {
             return x + x;
         }
-        return if hx > 0 {
-            ATANHI[3] + ATANLO[3]
-        } else {
-            -ATANHI[3] - ATANLO[3]
-        };
+        return if hx > 0 { ATANHI[3] + ATANLO[3] } else { -ATANHI[3] - ATANLO[3] };
     }
     let id: i32;
     if ix < 0x3FDC0000 {
@@ -584,11 +576,7 @@ pub fn atan2(y: f64, x: f64) -> f64 {
         };
     }
     if (ix as u32 | lx) == 0 {
-        return if hy < 0 {
-            -PI_O_2 - TINY
-        } else {
-            PI_O_2 + TINY
-        };
+        return if hy < 0 { -PI_O_2 - TINY } else { PI_O_2 + TINY };
     }
     if ix == 0x7FF00000 {
         if iy == 0x7FF00000 {
@@ -607,11 +595,7 @@ pub fn atan2(y: f64, x: f64) -> f64 {
         };
     }
     if iy == 0x7FF00000 {
-        return if hy < 0 {
-            -PI_O_2 - TINY
-        } else {
-            PI_O_2 + TINY
-        };
+        return if hy < 0 { -PI_O_2 - TINY } else { PI_O_2 + TINY };
     }
     let k = (iy - ix) >> 20;
     let z = if k > 60 {
@@ -635,14 +619,8 @@ pub fn exp(mut x: f64) -> f64 {
     const HALF: [f64; 2] = [0.5, -0.5];
     const O_THRESHOLD: f64 = f64::from_bits(0x40862E42FEFA39EF);
     const U_THRESHOLD: f64 = f64::from_bits(0xC0874910D52D3051);
-    const LN2HI: [f64; 2] = [
-        f64::from_bits(0x3FE62E42FEE00000),
-        f64::from_bits(0xBFE62E42FEE00000),
-    ];
-    const LN2LO: [f64; 2] = [
-        f64::from_bits(0x3DEA39EF35793C76),
-        f64::from_bits(0xBDEA39EF35793C76),
-    ];
+    const LN2HI: [f64; 2] = [f64::from_bits(0x3FE62E42FEE00000), f64::from_bits(0xBFE62E42FEE00000)];
+    const LN2LO: [f64; 2] = [f64::from_bits(0x3DEA39EF35793C76), f64::from_bits(0xBDEA39EF35793C76)];
     const INVLN2: f64 = f64::from_bits(0x3FF71547652B82FE);
     const P1: f64 = f64::from_bits(0x3FC555555555553E);
     const P2: f64 = f64::from_bits(0xBF66C16C16BEBD93);
