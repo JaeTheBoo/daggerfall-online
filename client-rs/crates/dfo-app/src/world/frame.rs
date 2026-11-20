@@ -50,6 +50,8 @@ pub struct EliteCircle {
 /// (and a staff event's boss) with its pulse's phase, and a wind-up's glint (rgb, strength).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FoeTells {
+    /// The client that owns it: two owners can share a number, so a foe is `(owner, id)`.
+    pub owner: String,
     pub id: u64,
     pub health: Option<f64>,
     pub elite: bool,
@@ -132,7 +134,7 @@ pub struct WorldFrame {
     bolts_drawn: usize,
     grass: Option<Grass>,
     grass_on: bool,
-    watches: std::collections::HashMap<u64, HitWatch>,
+    watches: std::collections::HashMap<(String, u64), HitWatch>,
     /// Each foe's tells on its flat batch this frame (systems/hitFlash.js): the client writes them to its batch.
     pub foe_fx: std::collections::HashMap<u64, FlatFx>,
     wind: Option<super::wind::Wind>,
@@ -204,10 +206,10 @@ impl WorldFrame {
     /// elite's pulse, a wind-up's glint. Stepped every client frame, drawn or not, so no drop is missed.
     pub fn step_tells(&mut self, now_ms: f64) {
         let secs = now_ms / 1000.0;
-        self.watches.retain(|id, _| self.scene.foes.iter().any(|f| f.id == *id));
+        self.watches.retain(|(o, id), _| self.scene.foes.iter().any(|f| f.id == *id && f.owner == *o));
         self.foe_fx.clear();
         for f in &self.scene.foes {
-            let hit = batch_hit_flash(self.watches.entry(f.id).or_default().step(f.health, secs));
+            let hit = batch_hit_flash(self.watches.entry((f.owner.clone(), f.id)).or_default().step(f.health, secs));
             let glow = elite_glow(f.elite, f.staff_boss, secs, f.phase) as f32;
             let fx = FlatFx {
                 hit_flash: hit as f32,

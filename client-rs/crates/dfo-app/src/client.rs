@@ -392,6 +392,7 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        self.online_rows();
         self.junction_step(false);
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
@@ -731,6 +732,19 @@ impl Client {
         match &self.source.view().place {
             Some(Place::Exterior { location, .. } | Place::Dungeon { location, .. }) => location.clone(),
             _ => String::new(),
+        }
+    }
+
+    /// The relay's world rows this frame (a source that hears the relay answers them) laid on the world's scene.
+    fn online_rows(&mut self) {
+        let wall_ms =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let rows = self.source.scene_rows(wall_ms).and_then(|b| b.downcast::<dfo_net::scene_feed::SceneRows>().ok());
+        if let Some(rows) = rows {
+            // shortcut: no Place names an Elite Gate hall yet, so a dungeon stands for one; the scene's own word
+            // (`elite()`) holds the circle only while its hall is live.
+            let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
+            crate::world::online::lay_rows(&mut self.world.scene, *rows, hall);
         }
     }
 
