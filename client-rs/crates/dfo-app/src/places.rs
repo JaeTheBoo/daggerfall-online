@@ -324,10 +324,10 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
-/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and whether it is a capital's slice.
 type PastTheBay = (Built, Location, TownMap, OwnBake, bool);
 
+/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
 static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
