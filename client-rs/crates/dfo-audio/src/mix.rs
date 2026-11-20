@@ -43,6 +43,16 @@ pub struct Rolloff {
     pub rolloff_factor: f64,
 }
 
+impl Rolloff {
+    /// `loop3d`'s default: linear, max 5 m, or a torch's burning is heard almost everywhere.
+    pub const LOOP: Self = Self {
+        ref_distance: 1.0,
+        max_distance: 5.0,
+        model: DistanceModel::Linear,
+        rolloff_factor: 1.0,
+    };
+}
+
 impl Default for Rolloff {
     fn default() -> Self {
         Self {

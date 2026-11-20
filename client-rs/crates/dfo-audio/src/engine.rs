@@ -3,7 +3,8 @@
 //! limiter's ceiling last. It renders stereo samples and needs no audio device; `device` feeds a sound card from it.
 //!
 //! Not ported: reverb zones and the listener's low-pass, named beds, loose WAV replacements, and the limiter's
-//! compressor (the ceiling after it is kept, so nothing passes LIMIT_CEILING).
+//! compressor (the ceiling after it is kept, so nothing passes LIMIT_CEILING). A pitch of 0 or less plays at 1,
+//! where WebAudio would stall the clip.
 
 use std::sync::Arc;
 
@@ -195,7 +196,7 @@ impl AudioEngine {
         self.play_3d(index, pos, volume, o)
     }
 
-    /// `loop3d`: a looping positional source (a torch: linear rolloff, max 5 m by default in the JS).
+    /// `loop3d`: a looping positional source; `Rolloff::LOOP` is the JS default (a torch).
     pub fn loop_3d(
         &mut self,
         index: usize,

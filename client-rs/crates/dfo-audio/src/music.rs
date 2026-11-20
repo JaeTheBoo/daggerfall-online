@@ -53,7 +53,8 @@ impl MusicService {
         self.player.playing()
     }
 
-    /// Play a song by its MIDI.BSA name. False when there is no archive or no such decodable song.
+    /// Play a song by its MIDI.BSA name. False when nothing sounds and the song cannot start (no archive, no such
+    /// decodable song). While a song sounds the request is taken: a bad name then fades to silence, as in the JS.
     pub fn play_song(&mut self, name: &str) -> bool {
         if let Some(sw) = &mut self.switch {
             if sw.from.as_deref() == Some(name) {

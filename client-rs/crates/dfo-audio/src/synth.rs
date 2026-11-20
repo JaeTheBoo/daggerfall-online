@@ -339,6 +339,9 @@ impl Param {
                 let x = (t - t0) / (t1 - t0);
                 return if kind == 1 {
                     v0 + (v1 - v0) * x
+                } else if v0 * v1 <= 0.0 {
+                    // the spec holds an exponential ramp that would cross or touch zero
+                    v0
                 } else {
                     v0 * (v1 / v0).powf(x)
                 };
@@ -376,6 +379,8 @@ enum VoiceKind {
 
 struct Voice {
     channel: usize,
+    /// Its bend in cents: set as it starts, moved by its channel's bends while it sounds (not by a loop's reset).
+    bend: f64,
     start: f64,
     stop: f64,
     gains: (f64, f64),
@@ -492,8 +497,7 @@ impl SongPlayer {
                 if now < v.start || now >= v.stop {
                     continue;
                 }
-                let s = voice_sample(v, now, dt, self.state[v.channel].bend)
-                    * self.channel_gain[v.channel];
+                let s = voice_sample(v, now, dt, v.bend) * self.channel_gain[v.channel];
                 l += s * v.gains.0;
                 r += s * v.gains.1;
             }
@@ -547,6 +551,15 @@ impl SongPlayer {
                 controller: 7,
                 value,
             } => self.channel_gain[ch] = velocity_gain(value as f64),
+            HmiEventKind::PitchBend { .. } => {
+                for v in self
+                    .voices
+                    .iter_mut()
+                    .filter(|v| v.channel == ch && v.stop > when)
+                {
+                    v.bend = self.state[ch].bend;
+                }
+            }
             HmiEventKind::NoteOn {
                 note,
                 velocity,
@@ -621,6 +634,7 @@ impl SongPlayer {
                 }
             };
             self.voices.push(Voice {
+                bend: state.bend,
                 channel: ch,
                 start: t0,
                 stop: t0 + d.attack + d.decay + 0.02,
@@ -663,6 +677,7 @@ impl SongPlayer {
             depth,
         };
         self.voices.push(Voice {
+            bend: state.bend,
             channel: ch,
             start: t0,
             stop: end + 0.02,
@@ -683,7 +698,7 @@ fn ramp(p: &mut Param, now: f64, level: f64, seconds: f64) {
     };
 }
 
-/// One sample of a voice at `t`, advancing its oscillator by `dt`. `bend` is its channel's bend in cents now.
+/// One sample of a voice at `t`, advancing its oscillator by `dt`. `bend` is its bend in cents now.
 fn voice_sample(v: &mut Voice, t: f64, dt: f64, bend: f64) -> f64 {
     let env = v.env.value(t);
     match &mut v.kind {
@@ -742,6 +757,50 @@ mod tests {
         assert!((p.value(1.5) - 0.5).abs() < 1e-12);
         assert!((p.value(2.5) - 0.1).abs() < 1e-12);
         assert_eq!(p.value(9.0), 0.01);
+    }
+
+    #[test]
+    fn a_ringing_note_keeps_its_bend_across_the_loop_seam() {
+        let ev = |tick, kind| HmiEvent {
+            tick,
+            channel: Some(0),
+            track: 0,
+            kind,
+        };
+        let song = HmiFile {
+            name: "T".into(),
+            header_resolution: 480,
+            beats_per_minute: 120,
+            tracks: vec![],
+            events: vec![
+                ev(0, HmiEventKind::PitchBend { value: 16383 }),
+                // tubular bells: a 1.6 s decay and 1.2 s release ring past the 1 s tail
+                ev(0, HmiEventKind::ProgramChange { program: 14 }),
+                ev(
+                    0,
+                    HmiEventKind::NoteOn {
+                        note: 60,
+                        velocity: 100,
+                        duration: 1,
+                    },
+                ),
+            ],
+            duration_ticks: 1,
+            source_name: String::new(),
+        };
+        let mut p = SongPlayer::new(1000.0);
+        p.play(Arc::new(song));
+        let mut buf = vec![0f32; 2 * 1500];
+        p.render(&mut buf);
+        assert!(
+            p.voices.len() >= 2,
+            "the loop's second note sounds beside the first"
+        );
+        assert!(
+            p.voices.iter().all(|v| (v.bend - 199.98).abs() < 0.01),
+            "{:?}",
+            p.voices.iter().map(|v| v.bend).collect::<Vec<_>>()
+        );
     }
 
     #[test]
