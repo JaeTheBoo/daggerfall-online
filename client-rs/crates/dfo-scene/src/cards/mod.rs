@@ -4,6 +4,7 @@
 
 pub mod hand;
 pub mod iliac;
+pub mod iliac_table_draw;
 pub mod motion;
 pub mod regulars;
 pub mod scene;

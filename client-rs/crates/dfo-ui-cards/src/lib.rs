@@ -13,6 +13,7 @@ pub mod chat_link;
 pub mod daedra;
 pub mod doors;
 pub mod guild;
+pub mod guild_art;
 pub mod hall_of_records;
 pub mod heraldry;
 pub mod history;

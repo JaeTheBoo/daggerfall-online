@@ -11,7 +11,8 @@
 // - `lairs`: lairs past the Bay (west and east of it) laid out from their templates' pools, the same records.
 // - `interiors`: for EVERY RMB subrecord with an interior, a hash of layoutInterior's output; for the gate's tavern
 //   block each record in detail with its lights (point and range hashed, intensity and colour plain), and the block's building doors.
-// A curated block is laid as its record's base (the Rust port's named departure): the plan keeps its NDLV name.
+// A curated block is laid as curatedBlockOf makes it of its base, under its own index (as dungeon/curatedInstall.js
+// installs it on the world-data door, which this reader has not).
 import { BlocksFile } from '../../../src/formats/blocksFile.js';
 import { Arch3dFile } from '../../../src/formats/arch3dFile.js';
 import { TextureFile } from '../../../src/formats/textureFile.js';
@@ -21,7 +22,7 @@ import { dfMeshToModel } from '../../../src/world/meshReader.js';
 import { layoutDungeon } from '../../../src/world/dungeon/dungeonLayout.js';
 import { isMainStoryDungeon } from '../../../src/world/dungeon/dungeonTextures.js';
 import { CURATED_RECORDS } from '../../../src/world/dungeon/curatedRecords.js';
-import { curatedBlockName } from '../../../src/world/dungeon/curatedBlocks.js';
+import { curatedBlockOf, curatedBlockName, CURATED_BLOCK_INDEX } from '../../../src/world/dungeon/curatedBlocks.js';
 import {
   dungeonLocationFor,
   generateSmallerDungeon,
@@ -93,12 +94,18 @@ export default function (arena2) {
     ];
   const point = (m) => (m ? f64([m.x, m.y, m.z]) : null);
 
-  // A curated block is laid as its base (see the header).
-  const baseOf = new Map(CURATED_RECORDS.map((r) => [curatedBlockName(r.n), r.base]));
+  // The curated blocks made of their bases (see the header).
+  const made = new Map(CURATED_RECORDS.map((r) => [CURATED_BLOCK_INDEX + r.n, [curatedBlockName(r.n), r]]));
+  const curatedFile = Object.create(blocks, {
+    getBlockIndex: { value: (name) => [...made].find(([, [n]]) => n === name)?.[0] ?? blocks.getBlockIndex(name) },
+    getBlock: {
+      value: (i) =>
+        made.has(i) ? curatedBlockOf(blocks.readClassicBlock(blocks.getBlockIndex(made.get(i)[1].base)), made.get(i)[1]) : blocks.getBlock(i),
+    },
+  });
   const planRows = (loc) => loc.dungeon.blocks.map((b) => [b.blockName, b.x, b.z, b.isStartingBlock ? 1 : 0]);
   const laidDungeon = (loc) => {
-    const asBase = { ...loc, dungeon: { ...loc.dungeon, blocks: loc.dungeon.blocks.map((b) => ({ ...b, blockName: baseOf.get(b.blockName) ?? b.blockName })) } };
-    const d = layoutDungeon(asBase, blocks, doorModel);
+    const d = layoutDungeon(loc, curatedFile, doorModel);
     return {
       plan: planRows(loc),
       table: d.textureTable,

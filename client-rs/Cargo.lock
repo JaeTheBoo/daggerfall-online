@@ -1053,9 +1053,12 @@ dependencies = [
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
  "dfo-arena",
  "dfo-assets",
  "dfo-js",
+ "dfo-loot",
+ "dfo-realm",
  "dfo-render",
  "dfo-worldrules",
  "libm",
@@ -1213,6 +1216,7 @@ dependencies = [
  "dfo-scene",
  "libm",
  "miniz_oxide 0.8.9",
+ "naga",
  "png",
  "serde_json",
 ]

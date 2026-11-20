@@ -32,6 +32,7 @@ pub mod solitude;
 pub mod torval;
 pub mod town_fabric;
 pub mod town_pictures;
+pub mod town_plan;
 pub mod townwall;
 pub mod trees;
 pub(crate) mod trig;
