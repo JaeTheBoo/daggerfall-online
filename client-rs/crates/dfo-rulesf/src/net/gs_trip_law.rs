@@ -44,7 +44,7 @@ pub fn line_heading(p: [f64; 2], line: &[[f64; 2]]) -> Option<[f64; 2]> {
         let (a, b) = (w[0], w[1]);
         let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
         let len = hypot2(dx, dz);
-        if !(len > 0.0) {
+        if len.is_nan() || len <= 0.0 {
             continue;
         }
         let t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (len * len)));

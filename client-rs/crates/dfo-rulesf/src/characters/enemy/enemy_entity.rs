@@ -72,7 +72,7 @@ pub fn roll_enemy_class_max_health(level: f64, hit_points_per_level: f64, roll: 
 
 /// `skillSoftcap.js rawSkillForEffective(target)`: the least raw value whose effective value reaches the target.
 pub fn raw_skill_for_effective(target: f64) -> f64 {
-    if !(target > SKILL_SOFT_CAP) {
+    if target.is_nan() || target <= SKILL_SOFT_CAP {
         return dfo_js::round(target).max(0.0);
     }
     let mut v = SKILL_SOFT_CAP;
