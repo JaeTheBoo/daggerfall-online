@@ -183,9 +183,11 @@ pub fn eg_chart_of(b: Option<&Value>) -> Value {
     }
     // ties in the company's order: indexOf finds a sub's first place
     let first = |s: &Value| order.iter().position(|o| Some(o.as_str()) == s.as_str()).unwrap_or(usize::MAX);
-    rows.sort_by(|a, b| {
-        let d = to_number(b.get(2)) - to_number(a.get(2));
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then_with(|| first(&a[0]).cmp(&first(&b[0])))
+    dfo_js::sort_by(&mut rows, |a, b| {
+        ({
+            let d = to_number(b.get(2)) - to_number(a.get(2));
+            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then_with(|| first(&a[0]).cmp(&first(&b[0])))
+        }) as i8 as f64
     });
     Value::Array(rows.into_iter().take(EG_TALLY_ROWS).map(Value::Array).collect())
 }

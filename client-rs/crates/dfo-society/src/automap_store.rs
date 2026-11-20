@@ -296,7 +296,7 @@ impl AutomapStore {
             return;
         }
         let mut stamps: Vec<f64> = self.dungeons.iter().map(|(_, r)| r.last_visited).collect();
-        stamps.sort_by(|a, b| crate::automap_floors::by_y(*b, *a));
+        dfo_js::sort_by(&mut stamps, |a, b| b - a);
         let limit = stamps[n - 1];
         let live = self.live_key.clone();
         let gone: Vec<String> = self
@@ -588,8 +588,7 @@ fn sorted_notes(rows: Option<&Value>) -> Vec<(f64, Note)> {
             None => out.push((id, Note { position, note })),
         }
     }
-    // stable, as Array.prototype.sort is
-    out.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a.0 - b.0);
     out
 }
 
@@ -925,7 +924,7 @@ pub fn user_note_id_from_name(name: Option<&str>) -> Option<f64> {
 /// `sortedListAddNext(map, value)`: DFU's AddNext loop over the ascending keys, stopping at the first gap.
 pub fn sorted_list_add_next(notes: &mut Vec<(f64, Note)>, value: Note) -> f64 {
     let mut keys: Vec<f64> = notes.iter().map(|(k, _)| *k).collect();
-    keys.sort_by(|a, b| crate::automap_floors::by_y(*a, *b));
+    dfo_js::sort_by(&mut keys, |a, b| a - b);
     let count = keys.len();
     let mut key = 0.0;
     let mut counter = 0;
@@ -950,7 +949,7 @@ pub fn sorted_list_add_next(notes: &mut Vec<(f64, Note)>, value: Note) -> f64 {
         Some(e) => e.1 = value,
         None => notes.push((key, value)),
     }
-    notes.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(notes, |a, b| a.0 - b.0);
     key
 }
 

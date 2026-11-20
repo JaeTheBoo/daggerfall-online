@@ -211,8 +211,7 @@ impl HudText {
     /// `HudText.add`: a blank row is not queued, and the same row said again at the back of the queue is not queued
     /// twice (alone, it only keeps its dwell). The grammar processor is the caller's (English is unchanged by it).
     pub fn add(&mut self, text: &str, delay: f64) {
-        // JS String.trim also strips U+FEFF, which Rust's trim keeps
-        if text.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}').is_empty() {
+        if dfo_js::trim(text).is_empty() {
             return;
         }
         let repeat = self.lines.last().is_some_and(|b| b == text);

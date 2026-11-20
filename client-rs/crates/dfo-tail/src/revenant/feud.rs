@@ -867,10 +867,7 @@ pub fn deserter_split(
         .map(|a| a.iter().filter(|it| js::is_obj(Some(it))).cloned().collect())
         .unwrap_or_default();
     let mut goods: Vec<Value> = list.iter().filter(|it| !is_gold(it)).cloned().collect();
-    goods.sort_by(|a, b| {
-        let d = value(b) - value(a);
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
-    });
+    dfo_js::sort_by(&mut goods, |a, b| value(b) - value(a));
     let half = goods.len().div_ceil(2) as i32;
     let keep = half.min(room).max(0) as usize;
     let back: Vec<Value> = goods[keep..].iter().cloned().chain(list.iter().filter(|it| is_gold(it)).cloned()).collect();

@@ -322,7 +322,7 @@ pub fn clear_of_team(
                 continue;
             }
             let mut out = [(front - f, 'f'), (f + back, 'b'), (half - r.abs(), 'r')];
-            out.sort_by(|p, q| crate::town_js::order(p.0 - q.0));
+            dfo_js::sort_by(&mut out, |p, q| (crate::town_js::order(p.0 - q.0)) as i8 as f64);
             let (mut nf, mut nr) = (f, r);
             match out[0].1 {
                 'f' => nf = front,

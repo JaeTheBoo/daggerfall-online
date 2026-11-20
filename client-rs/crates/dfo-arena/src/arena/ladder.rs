@@ -179,18 +179,8 @@ pub fn seeded_rng(seed: f64) -> SeededRng {
     SeededRng::new(to_u32(seed))
 }
 
-/// JS's `x >>> 0`.
-pub fn to_u32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let t = x.trunc();
-    (t.rem_euclid(4_294_967_296.0)) as u32
-}
-/// JS's `x | 0`.
-pub fn to_i32(x: f64) -> i32 {
-    to_u32(x) as i32
-}
+pub use dfo_js::to_int32 as to_i32;
+pub use dfo_js::to_uint32 as to_u32;
 
 pub use crate::duel::arena_exhibition::{arena_hash, ARENA_SEED};
 

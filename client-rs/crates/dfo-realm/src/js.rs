@@ -77,33 +77,11 @@ pub fn string_to_number(s: &str) -> f64 {
     t.parse::<f64>().unwrap_or(f64::NAN)
 }
 
-/// Whether `c` is JS white space or a line terminator (what `trim()` and `Number()` strip).
-pub fn is_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+pub use dfo_js::is_space;
 
-/// `s.trim()`.
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(is_space)
-}
+pub use dfo_js::trim;
 
-/// V8's `Math.round`: up from the half, keeping -0 and NaN.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    let c = x.ceil();
-    let r = if c - 0.5 > x { c - 1.0 } else { c };
-    if r == 0.0 && x < 0.0 {
-        -0.0
-    } else {
-        r
-    }
-}
+pub use dfo_js::round;
 
 /// `Math.trunc`, keeping -0.
 pub fn trunc(x: f64) -> f64 {
@@ -121,24 +99,11 @@ pub fn sign(x: f64) -> f64 {
     }
 }
 
-/// ToInt32 (`x | 0`).
-pub fn to_int32(x: f64) -> i32 {
-    to_uint32(x) as i32
-}
+pub use dfo_js::to_int32;
 
-/// ToUint32 (`x >>> 0`).
-pub fn to_uint32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let m = x.trunc().rem_euclid(4_294_967_296.0);
-    m as u32
-}
+pub use dfo_js::to_uint32;
 
-/// `Math.imul(a, b)`.
-pub fn imul(a: f64, b: f64) -> i32 {
-    to_int32(a).wrapping_mul(to_int32(b))
-}
+pub use dfo_js::imul;
 
 /// A JS number as JSON: an integer when it is a safe one, else a float (-0 stays a float -0, so a reader can tell it;
 /// JSON.stringify would write 0); NaN and the infinities as `null`, as JSON.stringify writes them.
@@ -155,41 +120,7 @@ pub fn obj(v: Option<&Value>) -> Option<&Map<String, Value>> {
     v.and_then(Value::as_object)
 }
 
-/// JS `Number.prototype.toString()` (radix 10): the shortest digits that read back, in JS's fixed or exponent form.
-pub fn num_to_string(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    let neg = x < 0.0;
-    // Rust's `{:e}` writes the shortest round-trip digits, as V8's does.
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(char::is_ascii_digit).collect();
-    let k = digits.len() as i32;
-    let n = exp.parse::<i32>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let sign = if n - 1 < 0 { '-' } else { '+' };
-        let tail = if k == 1 { String::new() } else { format!(".{}", &digits[1..]) };
-        format!("{}{tail}e{sign}{}", &digits[..1], (n - 1).abs())
-    };
-    if neg {
-        format!("-{body}")
-    } else {
-        body
-    }
-}
+pub use dfo_js::num_str as num_to_string;
 
 /// `String(v)` (`None` is `"undefined"`); an array joins its items with commas, an object is `[object Object]`.
 pub fn to_js_string(v: Option<&Value>) -> String {
@@ -262,10 +193,7 @@ pub fn as_str(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str)
 }
 
-/// `v.length` of a JS string: its UTF-16 code units.
-pub fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
+pub use dfo_js::utf16_len;
 
 /// `s.slice(0, n)` on UTF-16 code units (a split surrogate pair keeps its half, as `String.fromCharCode` would).
 pub fn utf16_slice(s: &str, start: usize, end: usize) -> String {

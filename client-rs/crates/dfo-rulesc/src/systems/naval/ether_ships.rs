@@ -229,6 +229,10 @@ pub fn compass_point(dx: f64, dy: f64) -> Option<&'static str> {
     }
     let a = (jsmath::atan2(dx, -dy) * 180.0 / std::f64::consts::PI + 360.0) % 360.0;
     let i = round(a / 22.5) % 16.0;
+    // a NaN offset reads POINTS[NaN]: undefined, where `NaN as usize` would be north
+    if !i.is_finite() {
+        return None;
+    }
     COMPASS.get(i as usize).copied()
 }
 
@@ -318,6 +322,21 @@ pub fn rumour_of(legend: &Legend, from: (f64, f64), ended_day: Option<f64>, day:
         legend.name,
         crate::js::number_to_string(leagues),
         if leagues == 1.0 { "league" } else { "leagues" },
-        compass_point(dx, dy).unwrap_or("null"),
+        compass_point(dx, dy).unwrap_or(if (dx == 0.0 || dx.is_nan()) && (dy == 0.0 || dy.is_nan()) {
+            "null"
+        } else {
+            "undefined"
+        }),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_nan_offset_has_no_point() {
+        assert_eq!(compass_point(f64::NAN, 1.0), None);
+        assert_eq!(compass_point(0.0, -1.0), Some("north"));
+    }
 }

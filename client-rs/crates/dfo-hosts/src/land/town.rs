@@ -206,8 +206,10 @@ pub fn prebuild_wanted(x: i32, y: i32, px: i32, py: i32, heading: Option<(i32, i
                 }
             }
         }
-        here.sort_by(|a, b| {
-            b.1.cmp(&a.1).then(a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal)).then(a.0.cmp(&b.0))
+        dfo_js::sort_by(&mut here, |a, b| match (b.1.cmp(&a.1), a.2 - b.2) {
+            (std::cmp::Ordering::Equal, d) if d != 0.0 && !d.is_nan() => d,
+            (std::cmp::Ordering::Equal, _) => f64::from(a.0.cmp(&b.0) as i8),
+            (o, _) => f64::from(o as i8),
         });
         out.extend(here.into_iter().map(|(s, near, _)| Slice { s, near }));
     }

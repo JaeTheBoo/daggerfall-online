@@ -414,9 +414,9 @@ pub fn mw_clothing_record(
             }
         }
         if let (Some(p), false) = (picking, near.is_empty()) {
-            near.sort_by(|a, b| match a.1.partial_cmp(&b.1) {
-                Some(o) if o != std::cmp::Ordering::Equal => o,
-                _ => a.0.id.cmp(&b.0.id),
+            dfo_js::sort_by(&mut near, |a, b| match a.1 - b.1 {
+                d if d != 0.0 && !d.is_nan() => d,
+                _ => f64::from(a.0.id.cmp(&b.0.id) as i8),
             });
             let band = near[0].1 * CLOTH_PICK_BAND[0] + CLOTH_PICK_BAND[1];
             let mut k = CLOTH_PICK_NEAREST.min(near.len());

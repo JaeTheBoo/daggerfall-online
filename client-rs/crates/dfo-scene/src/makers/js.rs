@@ -3,16 +3,7 @@
 //! or vertex would then round apart from the bake).
 
 pub(crate) use crate::mesh::js_hypot as hypot;
-
-/// `Math.round`: the nearest integer, a half rounded up (toward +infinity), unlike `f64::round`.
-pub fn round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub use dfo_js::round;
 
 /// A store into a `Uint8Array` (ToUint8): truncated, then wrapped modulo 256; NaN is 0.
 pub fn to_uint8(v: f64) -> u8 {

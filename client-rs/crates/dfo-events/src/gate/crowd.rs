@@ -56,12 +56,12 @@ pub fn crowd_drawn(
         let held = if was.is_some_and(|w| w.contains(&p.id)) { hold } else { 0.0 };
         rest.push((&p.id, jsmath::hypot2(p.at[0] - me[0], p.at[2] - me[2]) - held));
     }
-    rest.sort_by(|a, b| {
+    dfo_js::sort_by(&mut rest, |a, b| {
         let d = a.1 - b.1;
         if d != 0.0 && !d.is_nan() {
-            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            d
         } else {
-            a.0.cmp(b.0)
+            f64::from(dfo_js::utf16_cmp(a.0, b.0) as i8)
         }
     });
     for (id, _) in rest {

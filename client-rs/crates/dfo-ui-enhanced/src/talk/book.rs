@@ -10,6 +10,7 @@
 
 use crate::kit::{Ink, Rect};
 use crate::sheet::{Align, Face, Sheet, View};
+use dfo_js::round as js_round;
 
 /// Raum's parchment and inks (`PAPER`), and the cover's board (`BOOK.board`).
 pub const PAPER_BASE: [u8; 3] = [216, 201, 168];
@@ -44,11 +45,6 @@ pub fn leaf_size(ui_w: f64, ui_h: f64) -> (f64, f64) {
     let ph = (ui_h * 0.84).floor().max(60.0);
     let pw = (((ui_w - 16.0) / 2.0).floor() - 8.0).min((ph * 0.72).floor()).max(48.0);
     (pw, ph.min((pw * 1.6).floor()))
-}
-
-/// Math.round: halves go up.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
 }
 
 /// One label of the placed stream (`placeBookLabels`' output): its wrapped rows, centring, face and row height.

@@ -312,7 +312,7 @@ impl K {
             add(h[0].min(l).max(0.0));
             add(h[1].min(l).max(0.0));
         }
-        cuts.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut cuts, |a, b| a - b);
         for i in 0..cuts.len().saturating_sub(1) {
             let (t0, t1) = (cuts[i], cuts[i + 1]);
             let tm = (t0 + t1) / 2.0;

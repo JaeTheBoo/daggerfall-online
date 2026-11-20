@@ -351,14 +351,11 @@ pub fn star_timer_rows(sites: &[StarSiteRef], t: f64, decided: &dyn Fn(&str) -> 
             rows.push(coming(s, at, heart, false));
         }
     }
-    rows.sort_by(|a, b| {
-        use std::cmp::Ordering::*;
-        match (a.live, b.live) {
-            (true, false) => Less,
-            (false, true) => Greater,
-            (true, true) => Equal,
-            (false, false) => a.at.partial_cmp(&b.at).unwrap_or(Equal),
-        }
+    dfo_js::sort_by(&mut rows, |a, b| match (a.live, b.live) {
+        (true, false) => -1.0,
+        (false, true) => 1.0,
+        (true, true) => 0.0,
+        (false, false) => a.at - b.at,
     });
     rows
 }

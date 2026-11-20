@@ -140,13 +140,13 @@ pub fn people_page(
     }
     use crate::town_js::{order, text_order};
     let mut friends: Vec<PersonRow> = rows.iter().filter(|p| p.standing == "friend").cloned().collect();
-    friends.sort_by(|a, b| order(b.regard - a.regard).then(order(a.days - b.days)));
+    dfo_js::sort_by(&mut friends, |a, b| (order(b.regard - a.regard).then(order(a.days - b.days))) as i8 as f64);
     let mut enemies: Vec<PersonRow> =
         rows.iter().filter(|p| p.standing == "enemy" || p.standing == "hostile").cloned().collect();
-    enemies.sort_by(|a, b| order(a.regard - b.regard).then(order(a.days - b.days)));
+    dfo_js::sort_by(&mut enemies, |a, b| (order(a.regard - b.regard).then(order(a.days - b.days))) as i8 as f64);
     let mut known: Vec<PersonRow> = rows.iter().filter(|p| p.standing == "neutral").cloned().collect();
     // the JS answers 1 for two equal names (no tie): a stable sort keeps them as given, as V8's does here
-    known.sort_by(|a, b| order(a.days - b.days).then(text_order(&a.name, &b.name)));
+    dfo_js::sort_by(&mut known, |a, b| (order(a.days - b.days).then(text_order(&a.name, &b.name))) as i8 as f64);
     let mut companies: Vec<PageCompany> = Vec::new();
     for p in friends.iter().chain(&enemies).chain(&known) {
         if p.company.is_empty() {

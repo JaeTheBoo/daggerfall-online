@@ -567,7 +567,7 @@ impl LivingTown {
         told("home", &prefix, &mut out);
         told("routed", &format!("O{}.", u32_of(town.area.or(town.region).unwrap_or(-1.0))), &mut out);
         told("held", &format!("R{}.", u32_of(town.region.unwrap_or(-1.0))), &mut out);
-        out.sort_by(|a, b| crate::town_js::order(b.0 - a.0));
+        dfo_js::sort_by(&mut out, |a, b| (crate::town_js::order(b.0 - a.0)) as i8 as f64);
         out.into_iter().map(|(_, v)| v).collect()
     }
 

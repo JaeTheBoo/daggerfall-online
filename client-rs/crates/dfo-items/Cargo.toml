@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The item rules the client shows and predicts with (src/systems/item, inventory, equip, armour, the piece print)."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # float_roundtrip: numbers parsed as JS parses them; preserve_order: an object keeps its keys in the order the wire
 # wrote them, as JSON.stringify and the piece print read them.

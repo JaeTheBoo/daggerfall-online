@@ -12,6 +12,7 @@ pub(crate) mod m {
 }
 mod v8math;
 
+pub use dfo_js::to_uint32 as int32;
 use m::{cos, sin};
 
 pub type V3 = [f64; 3];
@@ -33,15 +34,6 @@ pub fn smooth(x: f64) -> f64 {
 
 pub fn lerp(a: f64, b: f64, k: f64) -> f64 {
     a + (b - a) * k
-}
-
-/// The JS's `x | 0` (ToInt32) as its 32 bits.
-pub fn int32(x: f64) -> u32 {
-    if x.is_finite() {
-        (x.trunc().rem_euclid(4294967296.0)) as u32
-    } else {
-        0
-    }
 }
 
 /// dreadSky.js slotHash: a slot's 32-bit hash.

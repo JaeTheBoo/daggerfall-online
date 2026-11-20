@@ -674,7 +674,7 @@ pub fn event_timer_rows(src: &Value, host: &dyn TimerHost) -> Vec<TimerRow> {
     seat_rows(src, now, seats_open, &mut rows);
 
     let mut out = rows.0;
-    js_sort(&mut out, |a, b| by_time(a.live, a.at, b.live, b.at));
+    dfo_js::sort_by(&mut out, |a, b| by_time(a.live, a.at, b.live, b.at));
     out
 }
 
@@ -686,25 +686,6 @@ pub(crate) fn by_time(a_live: bool, a_at: f64, b_live: bool, b_at: f64) -> f64 {
         -1.0
     } else {
         1.0
-    }
-}
-
-/// `Array.prototype.sort` with a comparator, as V8 sorts a short array: a stable binary insertion sort that reads
-/// the comparator's number (NaN as 0). It never panics on a comparator that is no total order (the JS's mix
-/// distance and time).
-/// shortcut: V8 switches to merging runs past 22 entries; the rows here stay well under that.
-pub(crate) fn js_sort<T>(v: &mut [T], cmp: impl Fn(&T, &T) -> f64) {
-    for i in 1..v.len() {
-        let (mut left, mut right) = (0, i);
-        while left < right {
-            let mid = left + ((right - left) >> 1);
-            if cmp(&v[i], &v[mid]) < 0.0 {
-                right = mid;
-            } else {
-                left = mid + 1;
-            }
-        }
-        v[left..=i].rotate_right(1);
     }
 }
 

@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The frames the game client speaks: relay (src/net/wire.js), game server (src/net/gsWire.js), account service."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 serde.workspace = true
 # float_roundtrip: floats parsed exactly as JS parses them; preserve_order: an object keeps its keys in the order
 # they came, as a JS object does.

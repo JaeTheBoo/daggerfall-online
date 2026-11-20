@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The src/world rules the drawing crates handed back: spawned dungeons, entrances, gates, the sea floor's spawns, interiors, the Abyss's parts and the other rule-only world files."
 
 [dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
 # V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
 dfo-motor = { path = "../dfo-motor" }
 # the world pixel key (TAMRIEL-WIDE)

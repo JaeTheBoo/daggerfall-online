@@ -29,38 +29,7 @@ fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// `Number.prototype.toString()`: the shortest digits that read back, laid out as ECMAScript's Number::toString.
-pub fn js_number_string(f: f64) -> String {
-    if f.is_nan() {
-        return "NaN".into();
-    }
-    if f.is_infinite() {
-        return if f > 0.0 { "Infinity" } else { "-Infinity" }.into();
-    }
-    if f == 0.0 {
-        return "0".into();
-    }
-    let sign = if f < 0.0 { "-" } else { "" };
-    let sci = format!("{:e}", f.abs());
-    let (mant, exp) = sci.split_once('e').unwrap_or((sci.as_str(), "0"));
-    let digits: String = mant.chars().filter(char::is_ascii_digit).collect();
-    let k = digits.len() as i64;
-    let n = exp.parse::<i64>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        let (a, b) = digits.split_at(n as usize);
-        format!("{a}.{b}")
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let (a, b) = digits.split_at(1);
-        let e = n - 1;
-        let frac = if b.is_empty() { String::new() } else { format!(".{b}") };
-        format!("{a}{frac}e{}{}", if e >= 0 { "+" } else { "-" }, e.abs())
-    };
-    format!("{sign}{body}")
-}
+pub use dfo_js::num_str as js_number_string;
 
 /// `String(v)` on a JSON value (an array joins its items, `null` inside it as '').
 pub fn js_string(v: &Value) -> String {
@@ -85,18 +54,9 @@ fn js_string_or_empty(v: &Value) -> String {
     }
 }
 
-/// JavaScript's whitespace (`\s` and `.trim()`): WhiteSpace and LineTerminator.
-fn js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
+use dfo_js::is_space as js_space;
 
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_space)
-}
+use dfo_js::trim as js_trim;
 
 /// `s.slice(0, n)` on UTF-16 units, a pair the bound would split dropped whole (the callers drop its half anyway).
 fn js_slice_to(s: &str, n: usize) -> &str {
@@ -110,10 +70,7 @@ fn js_slice_to(s: &str, n: usize) -> &str {
     s
 }
 
-/// `Math.round`: halves round up.
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
+use dfo_js::round as js_round;
 
 /// One character as a `&str`, to test against a regex.
 fn is_char(re: &Regex, c: char) -> bool {

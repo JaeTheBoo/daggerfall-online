@@ -245,35 +245,11 @@ fn json_str_len(s: &str) -> usize {
         .sum::<usize>()
 }
 
-/// `Number.prototype.toString` of a finite number (ASCII, so its byte length is its JS length).
 fn js_number(f: f64) -> String {
     if !f.is_finite() {
         return "null".into();
     }
-    if f == 0.0 {
-        return "0".into();
-    }
-    let sign = if f < 0.0 { "-" } else { "" };
-    // Rust's `{:e}` writes the shortest round-trip digits, as JS does; only the layout differs.
-    let e = format!("{:e}", f.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
-    let digits: String = mant.chars().filter(char::is_ascii_digit).collect();
-    let k = digits.len() as i64;
-    let n = exp.parse::<i64>().unwrap_or(0) + 1;
-    let body = if k <= n && n <= 21 {
-        format!("{digits}{}", "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        let (a, b) = digits.split_at(n as usize);
-        format!("{a}.{b}")
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{digits}", "0".repeat((-n) as usize))
-    } else {
-        let (a, b) = digits.split_at(1);
-        let frac = if b.is_empty() { String::new() } else { format!(".{b}") };
-        let es = if n > 0 { "+" } else { "-" };
-        format!("{a}{frac}e{es}{}", (n - 1).abs())
-    };
-    format!("{sign}{body}")
+    dfo_js::num_str(f)
 }
 
 /// `wire.js` validChatItem: a plain object of 1..48 keys, each 1..128 units and not `__proto__`, whose JSON fits

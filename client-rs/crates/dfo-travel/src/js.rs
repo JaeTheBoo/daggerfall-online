@@ -1,32 +1,11 @@
 //! JavaScript's number rules where Rust's differ: `Math.round`, `| 0` and `>>> 0`, `Number.isSafeInteger`, and a
 //! number written the way `String(n)` writes it.
 
-/// `Math.round`: halves go up (toward +infinity), unlike Rust's `round`, which goes away from zero.
-pub fn round(x: f64) -> f64 {
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub use dfo_js::round;
 
-/// ECMAScript ToInt32: what `x | 0` and `x >> n` read.
-pub fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let m = x.trunc().rem_euclid(4_294_967_296.0);
-    (if m >= 2_147_483_648.0 { m - 4_294_967_296.0 } else { m }) as i32
-}
+pub use dfo_js::to_int32;
 
-/// ECMAScript ToUint32: what `x >>> 0` reads.
-pub fn to_uint32(x: f64) -> u32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    x.trunc().rem_euclid(4_294_967_296.0) as u32
-}
+pub use dfo_js::to_uint32;
 
 /// `Number.isSafeInteger`.
 pub fn is_safe_integer(x: f64) -> bool {
@@ -38,19 +17,7 @@ pub fn is_integer(x: f64) -> bool {
     x.is_finite() && x.trunc() == x
 }
 
-/// `String(n)` for the numbers the rules print: whole numbers without a point, others in Rust's shortest form (the
-/// same digits as JavaScript's below 1e21).
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        "NaN".into()
-    } else if x.is_infinite() {
-        if x > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else if x.trunc() == x && x.abs() < 1e21 {
-        format!("{}", x as i128)
-    } else {
-        format!("{x}")
-    }
-}
+pub use dfo_js::num_str;
 
 /// `textManager.js formatText`'s `{n:00}`: rounded, the zeros' width, the sign in front.
 pub fn zeros(x: f64, width: usize) -> String {

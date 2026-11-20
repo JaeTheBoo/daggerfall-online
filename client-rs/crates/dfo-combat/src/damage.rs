@@ -224,14 +224,7 @@ pub(crate) fn idx(v: f64) -> Option<usize> {
     (v >= 0.0 && v.fract() == 0.0 && v < 1e9).then_some(v as usize)
 }
 
-/// JS `x | 0` / `x >>> 0` on a number already known to be whole and small enough; ToInt32 for the rest.
-pub(crate) fn to_i32(v: f64) -> i32 {
-    if !v.is_finite() {
-        return 0;
-    }
-    let m = v.trunc().rem_euclid(4294967296.0);
-    (m as u32) as i32
-}
+pub(crate) use dfo_js::to_int32 as to_i32;
 
 /// JS `Math.max(lo, Math.min(hi, v))`, NaN carried through.
 pub(crate) fn clamp_js(v: f64, lo: f64, hi: f64) -> f64 {

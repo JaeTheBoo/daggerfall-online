@@ -3,6 +3,8 @@
 //! own key; nothing of ARENA2 is kept. Loading the frame (record 0, frame 0, spectral ones as the world draws them) and
 //! the upload are dfo-app's.
 
+use dfo_js::round as js_round;
+
 /// The plaque, pixels, and the size it hangs at (m).
 pub const TROPHY_W: usize = 96;
 pub const TROPHY_H: usize = 120;
@@ -16,9 +18,6 @@ const RIM: f64 = 4.0;
 const BEAST: [usize; 4] = [8, TROPHY_W - 8, 6, 89];
 const PLATE: [usize; 4] = [29, 67, 94, 103];
 
-fn js_round(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
 /// shieldHalf: the shield's half width at a row (top-down): straight sides, rounded top corners, a rounded point.
 pub fn shield_half(y: f64) -> f64 {
     let half = TROPHY_W as f64 / 2.0 - 1.0;

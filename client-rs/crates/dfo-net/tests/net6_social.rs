@@ -28,10 +28,7 @@ fn norm(v: &Value) -> Value {
     }
 }
 
-fn round(v: f64) -> f64 {
-    // Math.round: halves up
-    (v + 0.5).floor()
-}
+use dfo_js::round;
 
 #[test]
 fn the_social_book_words_the_picture_as_the_panels_read_it() {

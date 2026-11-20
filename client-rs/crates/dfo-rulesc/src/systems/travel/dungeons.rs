@@ -131,10 +131,10 @@ pub fn near_dungeons(q: &NearAsk) -> Vec<NearDungeon> {
     }
     let in_grid = |g: &NearDungeon| (!g.found || g.spawn) && cheb(g.x, g.y) <= q.grid;
     let (mut keep, mut rest): (Vec<_>, Vec<_>) = out.into_iter().partition(in_grid);
-    rest.sort_by(|a, b| b.found.cmp(&a.found).then(nearer(a, b)));
+    dfo_js::sort_by(&mut rest, |a, b| b.found.cmp(&a.found).then(nearer(a, b)) as i8 as f64);
     rest.truncate(q.max);
     keep.extend(rest);
-    keep.sort_by(nearer);
+    dfo_js::sort_by(&mut keep, |a, b| nearer(a, b) as i8 as f64);
     keep
 }
 

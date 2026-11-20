@@ -169,17 +169,14 @@ fn bit_of(dx: i32, dy: i32) -> u8 {
 fn opposite_of(bit: u8) -> u8 {
     DIR_DELTA.iter().position(|d| d.0 == bit).map_or(0, |k| DIR_DELTA[(k + 4) % 8].0)
 }
-fn js_round(v: f64) -> i32 {
-    (v + 0.5).floor() as i32
-}
 
 /// A straight run from (ax, ay) to (bx, by) laid as links, each pixel's bit toward the next; only where `keep`.
 fn stamp_run(layer: &mut Bits, (ax, ay): (i32, i32), (bx, by): (i32, i32), keep: impl Fn(i32, i32) -> bool) {
     let n = (bx - ax).abs().max((by - ay).abs());
     let (mut px, mut py) = (ax, ay);
     for i in 1..=n {
-        let qx = ax + js_round(((bx - ax) * i) as f64 / n as f64);
-        let qy = ay + js_round(((by - ay) * i) as f64 / n as f64);
+        let qx = ax + dfo_js::round(((bx - ax) * i) as f64 / n as f64) as i32;
+        let qy = ay + dfo_js::round(((by - ay) * i) as f64 / n as f64) as i32;
         let bit = bit_of(qx - px, qy - py);
         if keep(px, py) {
             layer.or(beyond_key(px, py), bit);

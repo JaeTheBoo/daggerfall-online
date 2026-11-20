@@ -1086,7 +1086,7 @@ impl DuelManager {
     /// `asks`: the asks at me, newest first.
     pub fn asks(&self) -> Vec<AskRow> {
         let mut v: Vec<AskRow> = self.incoming.iter().map(|a| AskRow { peer: a.peer.clone(), at: a.at }).collect();
-        v.sort_by(|x, y| y.at.partial_cmp(&x.at).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut v, |x, y| y.at - x.at);
         v
     }
 }

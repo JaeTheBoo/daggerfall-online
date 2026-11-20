@@ -133,7 +133,7 @@ pub fn lane_network(
     far_px: f64,
 ) -> Vec<Lane> {
     let mut sea: Vec<LanePort> = ports.to_vec();
-    sea.sort_by(|p, q| p.id.partial_cmp(&q.id).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut sea, |p, q| p.id - q.id);
     let sea: Vec<LanePort> = sea
         .into_iter()
         .filter_map(|mut p| {
@@ -155,10 +155,13 @@ pub fn lane_network(
             })
             .filter(|x| x.1 > 0.0)
             .collect();
-        by.sort_by(|x, y| {
+        dfo_js::sort_by(&mut by, |x, y| {
             let k = x.1 - y.1;
-            let k = if k != 0.0 { k } else { x.0.id - y.0.id };
-            k.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+            if k != 0.0 && !k.is_nan() {
+                k
+            } else {
+                x.0.id - y.0.id
+            }
         });
         let reached: Vec<_> = by.iter().filter(|x| x.1 <= reach).collect();
         let pool = if reached.is_empty() { by.iter().filter(|x| x.1 <= far_px).collect() } else { reached };

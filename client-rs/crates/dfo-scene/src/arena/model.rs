@@ -360,7 +360,7 @@ pub fn arena_stair_runs(model: &ModelMesh) -> Vec<StairRun> {
 /// nosingHull: the upper hull of a run's nosings, `s` rising.
 pub fn nosing_hull(nosings: &[Nosing]) -> Vec<Nosing> {
     let mut pts = nosings.to_vec();
-    pts.sort_by(|p, q| p.s.partial_cmp(&q.s).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut pts, |p, q| p.s - q.s);
     let mut hull: Vec<Nosing> = Vec::new();
     for p in pts {
         while hull.len() >= 2 {
@@ -683,7 +683,7 @@ pub fn seal_arena_seams(model: &ModelMesh) -> (ModelMesh, SealStats) {
                 }
             }
         }
-        out.sort_by(|u, v| u.0.partial_cmp(&v.0).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut out, |u, v| u.0 - v.0);
         out
     };
     let (mut tjunctions, mut cut) = (0, 0);

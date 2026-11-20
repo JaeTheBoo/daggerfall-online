@@ -742,10 +742,7 @@ impl<R: FnMut() -> f64, W: Fn() -> V3> NavalFx<R, W> {
                 }
                 if idx.len() > n {
                     // The JS's sort is stable: equal shares keep their order.
-                    idx.sort_by(|&a, &b| {
-                        let (ka, kb) = (keep[a].age / keep[a].life, keep[b].age / keep[b].life);
-                        kb.partial_cmp(&ka).unwrap_or(std::cmp::Ordering::Equal)
-                    });
+                    dfo_js::sort_by(idx, |&a, &b| keep[b].age / keep[b].life - keep[a].age / keep[a].life);
                 }
                 for &i in idx.iter() {
                     if n == 0 {

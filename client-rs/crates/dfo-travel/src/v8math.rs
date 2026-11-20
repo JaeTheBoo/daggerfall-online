@@ -19,10 +19,7 @@ pub fn asin(x: f64) -> f64 {
     libm::asin(x)
 }
 
-/// `Math.acos`.
-pub fn acos(x: f64) -> f64 {
-    libm::acos(x)
-}
+pub use dfo_js::jsmath::acos;
 
 /// `Math.pow` and `**`: NaN where `y` is NaN or `x` is ±1 and `y` infinite (ECMAScript's), else V8's ieee754::pow.
 pub fn pow(x: f64, y: f64) -> f64 {
@@ -332,10 +329,7 @@ pub fn log(x: f64) -> f64 {
     }
 }
 
-/// `Math.imul`.
-pub fn imul(a: f64, b: f64) -> i32 {
-    crate::js::to_int32(a).wrapping_mul(crate::js::to_int32(b))
-}
+pub use dfo_js::imul;
 
 /// `Math.max(a, b)` and `Math.min(a, b)`.
 pub fn max(a: f64, b: f64) -> f64 {

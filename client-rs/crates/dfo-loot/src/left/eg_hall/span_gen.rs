@@ -507,7 +507,7 @@ impl SpanGen {
             out.extend(course_of(q, self.check_r));
         }
         out.extend(self.free.iter().cloned());
-        out.sort_by(|a, b| a.i.partial_cmp(&b.i).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut out, |a, b| a.i - b.i);
         out
     }
 }

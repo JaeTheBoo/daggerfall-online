@@ -26,8 +26,9 @@ fn q3(v: f64) -> f64 {
     round(v * 1000.0) / 1000.0
 }
 
+/// A number as the record rides the wire (JSON.stringify): NaN and the infinities null, -0 as 0.
 fn num(v: f64) -> Value {
-    crate::net::v::num(v)
+    crate::net::v::num(v + 0.0)
 }
 
 /// `blowWire(ai, now, toWire)` on `ai._tac`: the live wind-up (never a cut feint, never one past its landing), or its

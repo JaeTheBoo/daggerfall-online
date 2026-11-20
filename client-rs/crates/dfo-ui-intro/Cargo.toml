@@ -7,6 +7,8 @@ description = "DFO Online's front screens: the intro landscape and cue, the titl
 
 [dependencies]
 dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
 dfo-ui = { path = "../dfo-ui" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }

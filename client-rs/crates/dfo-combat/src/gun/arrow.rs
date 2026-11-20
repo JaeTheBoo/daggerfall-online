@@ -77,15 +77,7 @@ pub fn technique_pierces(t: Option<&mut TechniqueShaft>, body: u64) -> bool {
     (t.struck.len() as f64) < t.pierce
 }
 
-/// ECMAScript ToInt32.
-fn to_int32(x: f64) -> i32 {
-    if !x.is_finite() {
-        return 0;
-    }
-    let m = x.trunc() % 4294967296.0;
-    let m = if m < 0.0 { m + 4294967296.0 } else { m };
-    (m as u64 as u32) as i32
-}
+use dfo_js::to_int32;
 
 /// `shaftSequence`: the sequence a piercing shaft is struck under for this body, `q` the one the lane just took.
 pub fn shaft_sequence(t: Option<&mut TechniqueShaft>, q: f64) -> f64 {

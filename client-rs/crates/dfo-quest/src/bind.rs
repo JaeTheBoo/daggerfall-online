@@ -608,6 +608,14 @@ fn indices_within(region: &Region, indices: &[usize], origin: Pixel, reach: f64)
     Some(out)
 }
 
+/// `a[2] - b[2] || a[0] - b[0] || a[1] - b[1]`: nearest first, then by region and row.
+fn by_town(a: &(i32, usize, f64), b: &(i32, usize, f64)) -> f64 {
+    [a.2 - b.2, f64::from(a.0 - b.0), a.1 as f64 - b.1 as f64]
+        .into_iter()
+        .find(|d| *d != 0.0 && !d.is_nan())
+        .unwrap_or(0.0)
+}
+
 /// `nearbyIndices`: the pool a nearby draw takes from.
 fn nearby_indices(region: &Region, indices: Vec<usize>, origin: Pixel, reach: f64) -> Vec<usize> {
     let Some(within) = indices_within(region, &indices, origin, reach) else {
@@ -618,7 +626,14 @@ fn nearby_indices(region: &Region, indices: Vec<usize>, origin: Pixel, reach: f6
     }
     let mut by: Vec<(usize, f64)> =
         indices.iter().map(|&i| (i, row_pixel(region, i).map_or(f64::INFINITY, |p| distance(p, origin)))).collect();
-    by.sort_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)));
+    dfo_js::sort_by(&mut by, |a, b| {
+        let d = a.1 - b.1;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            a.0 as f64 - b.0 as f64
+        }
+    });
     by.into_iter().take(REACH_MIN_CHOICES).map(|p| p.0).collect()
 }
 
@@ -816,7 +831,7 @@ impl PlaceBind<'_, '_, '_> {
                 }
             }
         }
-        towns.sort_by(|a, b| a.2.total_cmp(&b.2).then(a.0.cmp(&b.0)).then(a.1.cmp(&b.1)));
+        dfo_js::sort_by(&mut towns, by_town);
         for (r, i, _) in towns {
             let Some(near) = self.b.places.location(r, i) else {
                 continue;
@@ -1087,7 +1102,7 @@ impl PlaceBind<'_, '_, '_> {
                     }
                 }
             }
-            towns.sort_by(|a, b| a.2.total_cmp(&b.2).then(a.0.cmp(&b.0)).then(a.1.cmp(&b.1)));
+            dfo_js::sort_by(&mut towns, by_town);
             towns.into_iter().map(|t| (t.0, t.1)).collect()
         };
         for (rr, i) in nearest(&*self.b.places, &[r]) {

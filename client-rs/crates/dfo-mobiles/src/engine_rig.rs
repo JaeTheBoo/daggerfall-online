@@ -32,7 +32,7 @@ pub fn derive_classic_ramps(palette: impl Fn(u8) -> [u8; 3], bmp: &IndexedBitmap
                 }
             }
         }
-        seen.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        dfo_js::sort_by(&mut seen, |a, b| a.1 - b.1);
         seen.into_iter().map(|(i, _)| palette(i)).collect::<Vec<_>>()
     };
     let mid = (w as f64 - 1.0) / 2.0;

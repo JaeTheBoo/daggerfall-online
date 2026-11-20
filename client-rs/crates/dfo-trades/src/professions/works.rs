@@ -161,7 +161,14 @@ fn build() -> Works {
     let bear = r.bear_hide().key.clone();
     let mut curing: Vec<&super::materials::Material> =
         r.hides.iter().filter(|h| h.hide.as_ref().is_some_and(|p| p.cures.is_some())).collect();
-    curing.sort_by(|a, b| a.tier.total_cmp(&b.tier).then((a.key == bear).cmp(&(b.key == bear))));
+    dfo_js::sort_by(&mut curing, |a, b| {
+        let d = a.tier - b.tier;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            f64::from(u8::from(a.key == bear)) - f64::from(u8::from(b.key == bear))
+        }
+    });
     let cure = curing
         .iter()
         .map(|h| Work {

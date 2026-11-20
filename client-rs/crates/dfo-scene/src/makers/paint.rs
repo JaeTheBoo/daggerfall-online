@@ -1192,7 +1192,7 @@ fn canopy(stops: &[Rgb], seed: u32, n: usize, len: [f64; 2], wid: [f64; 2], spre
     for l in &mut leaves {
         l[5] = 0.6 * l[5] + 0.4 * clump(l[0].floor(), l[1].floor());
     }
-    leaves.sort_by(|p, q| p[5].partial_cmp(&q[5]).unwrap()); // stable, as the JS's sort
+    dfo_js::sort_by(&mut leaves, |p, q| p[5] - q[5]);
     for l in &leaves {
         rr.leaf(l[0], l[1], l[2], l[3], l[4], 0.22 + l[5] * spread);
     }

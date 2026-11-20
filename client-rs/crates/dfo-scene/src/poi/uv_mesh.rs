@@ -1073,10 +1073,13 @@ fn pcg_hermitian(n: usize, h: &Csc, br: &[f64], bz: &[f64], xr: &mut [f64], xz: 
 /// The convex hull of 2D points (Andrew's monotone chain), counter-clockwise.
 pub fn hull2(pts: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let mut p = pts.to_vec();
-    p.sort_by(|a, b| {
+    dfo_js::sort_by(&mut p, |a, b| {
         let d = a[0] - b[0];
-        let d = if d != 0.0 && !d.is_nan() { d } else { a[1] - b[1] };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else {
+            a[1] - b[1]
+        }
     });
     if p.len() < 3 {
         return p;
@@ -1202,10 +1205,7 @@ pub fn pack_islands(s: &mut UvSession, islands: &[Vec<usize>], margin: f64, rota
         return 0.0;
     }
     let mut order: Vec<usize> = (0..items.len()).collect();
-    order.sort_by(|&a, &b| {
-        let d = items[b].h - items[a].h;
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
-    });
+    dfo_js::sort_by(&mut order, |&a, &b| items[b].h - items[a].h);
     let fits = |k: f64| -> Option<Vec<[f64; 2]>> {
         let (mut x, mut y, mut row_h) = (margin, margin, 0.0f64);
         let mut at = vec![[0.0; 2]; items.len()];

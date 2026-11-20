@@ -575,9 +575,9 @@ impl RelationsFull {
                 .iter()
                 .map(|(id, w)| {
                     let mut gone: Vec<f64> = w.gone.clone();
-                    gone.sort_by(|a, b| crate::town_js::order(a - b));
+                    dfo_js::sort_by(&mut gone, |a, b| (crate::town_js::order(a - b)) as i8 as f64);
                     let mut left = w.left.clone();
-                    left.sort_by(|a, b| crate::town_js::order(a.0 - b.0));
+                    dfo_js::sort_by(&mut left, |a, b| (crate::town_js::order(a.0 - b.0)) as i8 as f64);
                     let g: Vec<Value> =
                         gone.into_iter().map(n).chain(left.into_iter().map(|(p, c)| json!([n(p), n(c)]))).collect();
                     match w.robbed {

@@ -8,6 +8,7 @@
 //! Departure: the JS answers a promise of a blob URL. Here [`ShipPortraits::draw`] answers which asks to draw this
 //! frame (with their box and camera) and which gave up; the caller keeps the pictures it made.
 
+use dfo_js::round as js_round;
 use dfo_render::camera::{look_at, mirror_projection_x, perspective, Mat4};
 
 /// The ground a picture stands on: the decorator's preview's.
@@ -48,11 +49,6 @@ pub fn canvas_box_under(canvas: (f64, f64), shown: PxBox, under: PxBox, w: f64, 
         w: pw,
         h: ph,
     })
-}
-
-/// `Math.round`: halves go up.
-fn js_round(v: f64) -> f64 {
-    (v + 0.5).floor()
 }
 
 /// The ship picture's size in frame pixels.

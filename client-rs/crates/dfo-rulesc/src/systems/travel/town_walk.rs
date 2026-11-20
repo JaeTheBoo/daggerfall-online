@@ -97,10 +97,12 @@ pub fn exit_cells(nav: &dyn NavGrid, toward: [f64; 2], max: usize, ok: Option<&d
         }
     }
     // a stable sort on (distance, y, x): JS's comparator, NaN distances keeping their place as 0 does
-    out.sort_by(|a, b| {
-        let d = a.2 - b.2;
-        let d = if d.is_nan() { 0.0 } else { d };
-        d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0))
+    dfo_js::sort_by(&mut out, |a, b| {
+        ({
+            let d = a.2 - b.2;
+            let d = if d.is_nan() { 0.0 } else { d };
+            d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0))
+        }) as i8 as f64
     });
     out.into_iter().take(max).map(|(x, y, _)| [x, y]).collect()
 }

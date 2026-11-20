@@ -756,7 +756,7 @@ pub fn replay_feed(rec: &Value, t0: f64, centre: [f64; 3], o: Option<&str>, limi
         }
         words.push((tm, json!({ "k": "ev", "e": [Value::Object(ev)] })));
     }
-    words.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut words, |a, b| a.0 - b.0);
     let first: Vec<Value> = poses[0]
         .iter()
         .enumerate()

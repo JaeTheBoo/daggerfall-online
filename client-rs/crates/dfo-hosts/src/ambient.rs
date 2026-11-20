@@ -345,11 +345,6 @@ pub struct CastInput {
     pub density: f64,
 }
 
-/// JS Math.round for the non-negative counts here (halves up).
-fn round(v: f64) -> u32 {
-    (v + 0.5).floor() as u32
-}
-
 /// ambientCast.js ambientCast: the birds seen fly when DFU's ambience hears birds (SunnyDay), the night is the bats'
 /// and the fireflies'; rain, a storm, sand or ash shelter everything that flies.
 pub fn ambient_cast(f: CastInput) -> Cast {
@@ -375,14 +370,16 @@ pub fn ambient_cast(f: CastInput) -> Cast {
     let day = preset == Ambience::SunnyDay && !shelter;
     let dusk = !shelter && hour_of(f.minute_of_day) == DUSK_HOUR - 1;
     let gulls = f.coast && !shelter && p.wander != Kind::Gull;
-    let k = |on: bool, v: f64| if on { round(v) } else { 0 };
+    let k = |on: bool, v: f64| if on { dfo_js::round(v) as u32 } else { 0 };
     Cast {
         flocks: k(day && p.flock.is_some(), AL_BASE_FLOCKS * air.min(1.0)),
         flock_kind: p.flock,
         wanderers: k(day, AL_BASE_WANDERERS * air),
         wander_kind: if gulls { Kind::Gull } else { p.wander },
         // Birds sit out a rain on the roofs, and roost there at night.
-        perched: round(AL_BASE_PERCHED * if f.town { 1.5 } else { 1.0 } * if shelter || night { 0.5 } else { 1.0 } * d),
+        perched: dfo_js::round(
+            AL_BASE_PERCHED * if f.town { 1.5 } else { 1.0 } * if shelter || night { 0.5 } else { 1.0 } * d,
+        ) as u32,
         perch_kind: if f.town {
             p.town
         } else if gulls {

@@ -106,8 +106,7 @@ pub fn item_armor_value(item: &Item, rri: &Rri) -> f64 {
 pub fn clamp_armor_variant(template_index: f64, material: f64, variant: f64) -> f64 {
     let leather = is_leather(material);
     let chain = is_chain(material);
-    // Math.max(lo, Math.min(hi, v)): a NaN stays NaN, where f64::max would drop it
-    let clamp = |v: f64, lo: f64, hi: f64| if v.is_nan() { v } else { lo.max(hi.min(v)) };
+    let clamp = |v: f64, lo: f64, hi: f64| js::max(lo, js::min(hi, v));
     match js::index_of(template_index) {
         Some(102) | Some(105) | Some(106) => {
             if leather {

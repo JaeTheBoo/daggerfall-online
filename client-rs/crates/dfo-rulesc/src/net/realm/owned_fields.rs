@@ -64,7 +64,7 @@ fn slots_of(a: Option<&Value>) -> Value {
             }
         }
     }
-    s.sort_by(f64::total_cmp);
+    dfo_js::sort_by(&mut s, |x, y| x - y);
     Value::Array(s.into_iter().map(num).collect())
 }
 fn defined(m: &Map<String, Value>, k: &str) -> bool {
@@ -89,7 +89,7 @@ fn fnv(s: &str) -> String {
 /// `heldGroupsOf(text)`: the held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order.
 pub fn held_groups_of(text: Option<&Value>) -> Vec<&'static str> {
     let words: Vec<String> =
-        text_of(text).split(',').map(|w| w.split(':').map(str::trim).collect::<Vec<_>>().join(":")).collect();
+        text_of(text).split(',').map(|w| w.split(':').map(crate::js::trim).collect::<Vec<_>>().join(":")).collect();
     OWN_HELD_GROUPS.iter().map(|(g, _)| *g).filter(|g| words.contains(&format!("{g}:server"))).collect()
 }
 
@@ -101,7 +101,7 @@ fn text_of(text: Option<&Value>) -> String {
 }
 
 fn held_word(w: &str) -> bool {
-    let p: Vec<&str> = w.split(':').map(str::trim).collect();
+    let p: Vec<&str> = w.split(':').map(crate::js::trim).collect();
     p.len() == 2 && OWN_HELD_GROUPS.iter().any(|(g, _)| *g == p[0]) && (p[1] == "server" || p[1] == "page")
 }
 
@@ -291,7 +291,7 @@ fn list_of(v: Option<&Value>) -> Vec<Value> {
 }
 
 /// The set `own` moved by what `after` added over `before` and dropped from it, sorted by `cmp`.
-fn shift_set(own: &mut Vec<Value>, after: &[Value], before: &[Value], cmp: fn(&Value, &Value) -> std::cmp::Ordering) {
+fn shift_set(own: &mut Vec<Value>, after: &[Value], before: &[Value], cmp: fn(&Value, &Value) -> f64) {
     let mut set: Vec<Value> = Vec::new();
     for x in own.iter() {
         if !set.contains(x) {
@@ -304,7 +304,7 @@ fn shift_set(own: &mut Vec<Value>, after: &[Value], before: &[Value], cmp: fn(&V
         }
     }
     set.retain(|x| !(before.contains(x) && !after.contains(x)));
-    set.sort_by(cmp);
+    dfo_js::sort_by(&mut set, cmp);
     *own = set;
 }
 
@@ -327,7 +327,8 @@ pub fn own_shift(own: &mut Value, before: &Value, after: &Value) {
     }
     if let Some(sk) = own.get_mut("skills").and_then(Value::as_object_mut) {
         let mut ma = list_of(sk.get("ma"));
-        let num_cmp = |x: &Value, y: &Value| zero_or(Some(x)).total_cmp(&zero_or(Some(y)));
+        // `(x, y) => x - y`
+        let num_cmp = |x: &Value, y: &Value| crate::js::to_number(Some(x)) - crate::js::to_number(Some(y));
         shift_set(&mut ma, &list_of(after.pointer("/skills/ma")), &list_of(before.pointer("/skills/ma")), num_cmp);
         sk.insert("ma".into(), Value::Array(ma));
     }
@@ -336,7 +337,8 @@ pub fn own_shift(own: &mut Value, before: &Value, after: &Value) {
     }
     if let Some(o) = own.as_object_mut() {
         let mut spells = list_of(o.get("spells"));
-        let str_cmp = |x: &Value, y: &Value| units(x.as_str().unwrap_or("")).cmp(&units(y.as_str().unwrap_or("")));
+        let str_cmp =
+            |x: &Value, y: &Value| units(x.as_str().unwrap_or("")).cmp(&units(y.as_str().unwrap_or(""))) as i8 as f64;
         shift_set(&mut spells, &list_of(after.get("spells")), &list_of(before.get("spells")), str_cmp);
         o.insert("spells".into(), Value::Array(spells));
     }
@@ -423,7 +425,7 @@ pub fn own_mode_refusal(text: Option<&Value>) -> Option<String> {
         let j = own.join(",");
         text = if j.is_empty() { "page".into() } else { j };
     }
-    let words: Vec<Vec<&str>> = text.split(',').map(|w| w.split(':').map(str::trim).collect()).collect();
+    let words: Vec<Vec<&str>> = text.split(',').map(|w| w.split(':').map(crate::js::trim).collect()).collect();
     let unheld = words.iter().any(|w| match w.get(1) {
         None => w[0] == "server",
         Some(m) => *m == "server" && !OWN_SERVER_GROUPS.contains(&w[0]),
@@ -445,10 +447,10 @@ pub fn own_mode_refusal(text: Option<&Value>) -> Option<String> {
 pub fn own_modes_of(text: Option<&Value>) -> Map<String, Value> {
     let mut out: Map<String, Value> = OWN_GROUPS.iter().map(|g| ((*g).into(), json!("page"))).collect();
     let text = text_of(text);
-    for w in text.split(',').map(str::trim).filter(|w| !w.is_empty()) {
+    for w in text.split(',').map(crate::js::trim).filter(|w| !w.is_empty()) {
         let (g, m) = match w.find(':') {
             Some(_) => {
-                let mut p = w.split(':').map(str::trim);
+                let mut p = w.split(':').map(crate::js::trim);
                 (p.next().unwrap_or(""), p.next().unwrap_or(""))
             }
             None => ("*", w),
@@ -468,4 +470,17 @@ pub fn own_modes_of(text: Option<&Value>) -> Map<String, Value> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_word_is_trimmed_as_js_trims() {
+        let g = OWN_HELD_GROUPS[0].0;
+        assert_eq!(held_groups_of(Some(&json!(format!("\u{feff}{g} : server\u{feff}")))), vec![g]);
+        // U+0085 is no JS space
+        assert!(held_groups_of(Some(&json!(format!("\u{85}{g}:server")))).is_empty());
+    }
 }

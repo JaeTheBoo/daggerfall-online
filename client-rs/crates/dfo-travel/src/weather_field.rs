@@ -238,7 +238,7 @@ pub fn field_at(
             gx += 1.0;
         }
     }
-    cells.sort_by(|a, b| a.d.total_cmp(&b.d));
+    dfo_js::sort_by(&mut cells, |a, b| a.d - b.d);
     let inside = worn_cell_of(&cells);
     let word = inside.map_or_else(|| base_word_of(&zone_word).to_string(), |c| c.word.to_string());
     FieldAt { word, zone_word, inside, cells }

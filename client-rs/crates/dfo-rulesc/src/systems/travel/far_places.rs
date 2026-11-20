@@ -99,7 +99,9 @@ pub fn far_places(
         found.push(FarPlace { key, summary, x: sx, y: sy, d: hypot2(dx, dy) });
     }
     // shortcut: byte order stands in for localeCompare - the keys are `far:` and a number
-    found.sort_by(|a, b| a.d.partial_cmp(&b.d).unwrap_or(std::cmp::Ordering::Equal).then(a.key.cmp(&b.key)));
+    dfo_js::sort_by(&mut found, |a, b| {
+        (a.d.partial_cmp(&b.d).unwrap_or(std::cmp::Ordering::Equal).then(a.key.cmp(&b.key))) as i8 as f64
+    });
     found.truncate(max);
     found
 }

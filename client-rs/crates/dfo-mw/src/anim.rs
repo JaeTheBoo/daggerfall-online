@@ -16,7 +16,7 @@ pub fn collect_text_keys(nif: &Nif) -> Vec<TextKey> {
         .filter_map(|r| if let Body::TextKeys(t) = &r.body { Some(t.keys.clone()) } else { None })
         .flatten()
         .collect();
-    keys.sort_by(|a, b| a.time.partial_cmp(&b.time).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut keys, |a, b| f64::from(a.time) - f64::from(b.time));
     keys
 }
 

@@ -210,7 +210,7 @@ impl RideBook {
     /// The asks standing, oldest first.
     pub fn asks(&self) -> Vec<(String, f64)> {
         let mut a = self.asks.clone();
-        a.sort_by(|x, y| x.1.total_cmp(&y.1));
+        dfo_js::sort_by(&mut a, |x, y| x.1 - y.1);
         a
     }
     /// Who sits where, by seat.

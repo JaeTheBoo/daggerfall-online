@@ -218,10 +218,16 @@ pub struct QueueEntry {
 /// fighter twice, never a pair `apart` keeps apart, a casual seeker only with another. Indices into `queue`.
 pub fn pair_queue(queue: &[QueueEntry], now: f64, apart: impl Fn(&str, &str) -> bool) -> Vec<(usize, usize)> {
     let mut list: Vec<usize> = (0..queue.len()).collect();
-    // shortcut: two entries of one account and one time keep their order here; V8's comparator answers 1 both ways
-    list.sort_by(|&x, &y| {
+    dfo_js::sort_by(&mut list, |&x, &y| {
         let (x, y) = (&queue[x], &queue[y]);
-        x.at.partial_cmp(&y.at).unwrap_or(std::cmp::Ordering::Equal).then_with(|| x.sub.cmp(&y.sub))
+        let d = x.at - y.at;
+        if d != 0.0 && !d.is_nan() {
+            d
+        } else if dfo_js::utf16_cmp(&x.sub, &y.sub).is_lt() {
+            -1.0
+        } else {
+            1.0
+        }
     });
     let mut taken: Vec<&str> = Vec::new();
     let mut out = Vec::new();

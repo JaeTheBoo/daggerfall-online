@@ -3,21 +3,7 @@
 
 use serde_json::Value;
 
-/// `Math.round(x)`: half up, keeping JS's `-0` for `-0.5 <= x < 0`.
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() || x == 0.0 {
-        return x;
-    }
-    if (-0.5..0.0).contains(&x) {
-        return -0.0;
-    }
-    let f = x.floor();
-    if x - f >= 0.5 {
-        f + 1.0
-    } else {
-        f
-    }
-}
+pub use dfo_js::round;
 
 /// `Math.trunc(x)`.
 pub fn trunc(x: f64) -> f64 {
@@ -141,31 +127,7 @@ pub fn safe_int(v: Option<&Value>) -> Option<i64> {
     (n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0).then_some(n as i64)
 }
 
-/// A number as JS writes it into a string (`${x}`).
-pub fn num_str(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity".into() } else { "-Infinity".into() };
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    let a = x.abs();
-    if (1e-6..1e21).contains(&a) {
-        if x.fract() == 0.0 {
-            return format!("{}", x as i128);
-        }
-        return format!("{x}");
-    }
-    // exponent form: Rust's shortest digits, JS's spelling ("1e+21", "1.5e-7")
-    let s = format!("{x:e}");
-    match s.split_once('e') {
-        Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-        _ => s,
-    }
-}
+pub use dfo_js::num_str;
 
 /// `n.toLocaleString('en-US')`: thousands with commas, at most three decimals (half away from zero).
 pub fn gold_sum(n: f64) -> String {

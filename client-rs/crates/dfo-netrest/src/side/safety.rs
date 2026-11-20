@@ -106,7 +106,7 @@ pub fn report_shape(body: &Value, now_ms: f64) -> Value {
     if !theirs {
         return err("report-no-line");
     }
-    out.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut out, |a, b| a.0 - b.0);
     json!({ "target": target, "reason": reason, "note": js_trim(note), "lines": out.into_iter().map(|(_, l)| l).collect::<Vec<_>>() })
 }
 

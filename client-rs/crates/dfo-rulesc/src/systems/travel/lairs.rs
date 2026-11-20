@@ -118,7 +118,9 @@ impl TravelLairs {
                 y += 1.0;
             }
         }
-        near.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal).then(a.0.total_cmp(&b.0)));
+        dfo_js::sort_by(&mut near, |a, b| {
+            (a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal).then(a.0.total_cmp(&b.0))) as i8 as f64
+        });
         let (mut read, mut owed) = (0, false);
         let mut out = Vec::new();
         for (c, s, _) in near {

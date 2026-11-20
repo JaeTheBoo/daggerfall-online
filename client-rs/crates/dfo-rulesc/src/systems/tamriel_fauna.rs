@@ -264,7 +264,9 @@ pub fn fauna_table(
         .filter(|&&(id, r)| (r == 'C' || r == 'U') && level_of(id).is_some() && get(&used, id) == 0)
         .copied()
         .collect();
-    cover.sort_by(|a, b| rarity(b.1).partial_cmp(&rarity(a.1)).unwrap_or(std::cmp::Ordering::Equal));
+    dfo_js::sort_by(&mut cover, |a, b| {
+        (rarity(b.1).partial_cmp(&rarity(a.1)).unwrap_or(std::cmp::Ordering::Equal)) as i8 as f64
+    });
     for (id, _) in cover {
         let lv = level_of(id).unwrap_or(f64::NAN);
         let mut at = None;

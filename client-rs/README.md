@@ -315,6 +315,14 @@ real JS client signs in, joins a dungeon room with a second page in it, takes it
 ways, sends a pickup (the room memory) and looks at a shop (the region's traders). Every frame both ways, with its time,
 goes to `fixtures/replay/session.jsonl`, with secrets and tokens scrubbed to placeholders. It is a recording, not a fixture: run-all.mjs skips it (guest names and times differ per run), so re-record it by hand with `node conformance/replay.record.mjs` and commit the new file. `cargo test -p dfo-replay`
 feeds it to dfo-net's sessions and `NetWorld`, and holds every request, frame, state and checkpoint to the JS's.
+
+## Shared JS semantics (`crates/dfo-js`)
+
+`dfo-js` is the one home for the JavaScript rules every port leans on: `num_str` (`String(number)`), `round`
+(`Math.round`, -0 kept), `max`/`min`, `trim` and `is_space` (JS whitespace), `utf16_len` and `utf16_cmp`, `sort_by`
+(V8's TimSort with a comparator, NaN read as 0, never panicking), `hash32`, `imul`, `to_int32` and `to_uint32`. It
+re-exports dfo-motor's `jsmath` (V8's `Math`, with `acos`). `conformance/js.fixture.mjs` writes Node's answers to
+`fixtures/js/cases.json`; `cargo test -p dfo-js` holds every helper to them.
 ## The rules left over (`dfo-rulesc`)
 `crates/dfo-rulesc` holds the client rules no other crate ported: the src/net laws (the realm's books and owners, the
 overworld, chain, patron and master laws, the Elite Gates' heralds and tallies) and the remaining src/systems,

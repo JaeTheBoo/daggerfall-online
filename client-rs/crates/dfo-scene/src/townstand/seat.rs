@@ -194,9 +194,10 @@ type P2 = [f64; 2];
 /// The convex hull of points [x, z], counter-clockwise (Andrew's monotone chain).
 fn hull_xz(points: &[P2]) -> Vec<P2> {
     let mut p = points.to_vec();
-    // a NaN compares equal, as the JS comparator's NaN does, rather than panicking
-    let by = |d: f64| d.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal);
-    p.sort_by(|a, b| by(a[0] - b[0]).then(by(a[1] - b[1])));
+    dfo_js::sort_by(&mut p, |a, b| match a[0] - b[0] {
+        d if d != 0.0 && !d.is_nan() => d,
+        _ => a[1] - b[1],
+    });
     if p.len() < 3 {
         return p;
     }

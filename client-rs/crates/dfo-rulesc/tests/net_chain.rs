@@ -52,7 +52,11 @@ fn chain() {
                             .collect()
                     })
                     .unwrap_or_default();
-                json!(cl::chain_works(&ws).iter().map(|w| json!({ "id": w.id, "count": w.count })).collect::<Vec<_>>())
+                json!(cl::chain_works(&ws)
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|w| json!({ "id": w.id, "count": w.count }))
+                    .collect::<Vec<_>>())
             }
             _ => Value::String(format!("unported {name}")),
         }

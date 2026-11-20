@@ -17,9 +17,7 @@ pub const BUBBLE_CHARS: usize = 100;
 /// `BUBBLE_ELLIPSIS`.
 pub const BUBBLE_ELLIPSIS: &str = "...";
 
-fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
+use dfo_js::utf16_len;
 
 /// `graphemeCut(s, max)`: the longest run of whole graphemes within `max` UTF-16 units.
 pub fn grapheme_cut(s: &str, max: usize) -> String {
@@ -46,10 +44,7 @@ pub fn bubble_text(text: &str) -> String {
     grapheme_cut(text, BUBBLE_CHARS).trim_end_matches(js_space).to_string() + BUBBLE_ELLIPSIS
 }
 
-/// JS `trim`'s white space (`String.prototype.trim`): Unicode White_Space plus the BOM.
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
+use dfo_js::is_space as js_space;
 
 /// `bubbleLineOk(line)`: somebody else's line, in character, with something to say.
 pub fn bubble_line_ok(line: &Value) -> bool {

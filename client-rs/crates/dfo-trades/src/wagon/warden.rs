@@ -84,12 +84,12 @@ pub fn landings_of(rect: [f64; 4], at: [f64; 2], stray: f64) -> Vec<[f64; 2]> {
         [along(at[0], x0, x1), z1 + WARDEN_LAND_PAST],
     ];
     let mut idx = [0usize, 1, 2, 3];
-    idx.sort_by(|&i, &j| {
+    dfo_js::sort_by(&mut idx, |&i, &j| {
         let c = d[i] - d[j];
         if c == 0.0 || c.is_nan() {
-            i.cmp(&j)
+            i as f64 - j as f64
         } else {
-            c.total_cmp(&0.0)
+            c
         }
     });
     idx.iter().map(|&i| out[i]).collect()
