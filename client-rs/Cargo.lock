@@ -398,6 +398,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ui"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "dfo-assets",
+ "dfo-render",
+ "png",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-wire"
 version = "0.1.0"
 dependencies = [

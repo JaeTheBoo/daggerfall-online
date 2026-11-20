@@ -12,6 +12,7 @@ pub mod cfa;
 pub mod cifrci;
 pub mod cstr;
 pub mod flats;
+pub mod fnt;
 pub mod img;
 mod le;
 pub mod maps;
