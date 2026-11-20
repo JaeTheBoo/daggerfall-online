@@ -19,11 +19,7 @@ fn arena2_file(name: &str) -> Option<Vec<u8>> {
 fn engine() -> Option<AudioEngine> {
     let snd = arena2_file("DAGGER.SND")?;
     let bank = SoundBank::from_snd(&SndFile::new(&snd).unwrap());
-    Some(AudioEngine::new(
-        RATE,
-        Some(bank),
-        MusicService::new(RATE, arena2_file("MIDI.BSA")),
-    ))
+    Some(AudioEngine::new(RATE, Some(bank), MusicService::new(RATE, arena2_file("MIDI.BSA"))))
 }
 
 /// Render `seconds` and answer (left energy, right energy, peak).
@@ -89,11 +85,7 @@ fn a_switch_fades_out_then_in_and_the_latest_request_wins() {
     assert!(e.music.play_song("FOLK2.HMI"));
     assert_eq!(e.music.current(), Some("FOLK2.HMI"));
     run(&mut e, 0.5);
-    assert_eq!(
-        e.music.player.song().unwrap().name,
-        "DUNGEON.HMI",
-        "the old song sounds through its fade"
-    );
+    assert_eq!(e.music.player.song().unwrap().name, "DUNGEON.HMI", "the old song sounds through its fade");
     run(&mut e, 1.1);
     assert_eq!(e.music.player.song().unwrap().name, "FOLK2.HMI");
     // asked back mid-fade, the fading song turns round and no switch follows
@@ -117,18 +109,10 @@ fn effects_sit_where_they_are_and_the_voice_cap_holds() {
     e.set_sound_volume(1.0);
     e.set_listener([0.0; 3], [0.0, 0.0, 1.0]);
     let clip = (0..e.bank.as_ref().unwrap().clip_count())
-        .find(|&i| {
-            e.bank
-                .as_ref()
-                .unwrap()
-                .clip(i)
-                .is_some_and(|c| (11025..22050).contains(&c.len()))
-        })
+        .find(|&i| e.bank.as_ref().unwrap().clip(i).is_some_and(|c| (11025..22050).contains(&c.len())))
         .unwrap();
     // facing north, east is the right hand
-    assert!(e
-        .play_3d(clip, [4.0, 0.0, 0.0], 1.0, Play3d::default())
-        .is_some());
+    assert!(e.play_3d(clip, [4.0, 0.0, 0.0], 1.0, Play3d::default()).is_some());
     let (l, r, _) = run(&mut e, 0.3);
     assert!(r > 10.0 * l, "{l} {r}");
     run(&mut e, 5.0);
@@ -139,13 +123,9 @@ fn effects_sit_where_they_are_and_the_voice_cap_holds() {
     run(&mut e, 5.0);
     // thirty-two near shots fill the voices; a farther (quieter) one is refused, a flat one always plays
     for _ in 0..32 {
-        assert!(e
-            .play_3d(clip, [1.0, 0.0, 0.0], 1.0, Play3d::default())
-            .is_some());
+        assert!(e.play_3d(clip, [1.0, 0.0, 0.0], 1.0, Play3d::default()).is_some());
     }
-    assert!(e
-        .play_3d(clip, [50.0, 0.0, 0.0], 1.0, Play3d::default())
-        .is_none());
+    assert!(e.play_3d(clip, [50.0, 0.0, 0.0], 1.0, Play3d::default()).is_none());
     assert!(e.play_one_shot(clip, 0.1, 1.0).is_some());
     // inside a scope at 0, a shot makes no sound
     run(&mut e, 6.0);

@@ -31,7 +31,9 @@ fn every_font_and_glyph_matches_the_js_reader() {
         let oor = &want["outOfRange"];
         assert!(oor[0].is_null() && oor[1].is_null());
         assert!(f.glyph_pixels(-1, 127).is_none() && f.glyph_pixels(240, 127).is_none());
-        assert_eq!((f.glyph_width(-1) as u64, f.glyph_width(240) as u64), (oor[2].as_u64().unwrap(), oor[3].as_u64().unwrap()));
+        assert_eq!(
+            (f.glyph_width(-1) as u64, f.glyph_width(240) as u64),
+            (oor[2].as_u64().unwrap(), oor[3].as_u64().unwrap())
+        );
     }
 }
-

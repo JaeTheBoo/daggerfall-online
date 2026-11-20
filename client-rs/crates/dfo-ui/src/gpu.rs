@@ -130,7 +130,15 @@ impl UiRenderer {
 
     /// Draws `quads` in order onto `target` (`width` x `height` pixels), over what it holds, or over `clear` when
     /// given. A quad naming a texture this renderer never made panics.
-    pub fn draw(&self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32, quads: &Quads, clear: Option<wgpu::Color>) {
+    pub fn draw(
+        &self,
+        gpu: &Gpu,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        quads: &Quads,
+        clear: Option<wgpu::Color>,
+    ) {
         let (w, h) = (width as f64, height as f64);
         let mut verts = Vec::with_capacity(quads.len() * 6);
         // runs of quads that share a texture, each one draw call
@@ -223,7 +231,11 @@ pub fn read_rgba(gpu: &Gpu, tex: &wgpu::Texture) -> Vec<u8> {
         tex.as_image_copy(),
         wgpu::TexelCopyBufferInfo {
             buffer: &buf,
-            layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(padded), rows_per_image: Some(size.height) },
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(padded),
+                rows_per_image: Some(size.height),
+            },
         },
         size,
     );

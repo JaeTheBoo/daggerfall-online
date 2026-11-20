@@ -36,8 +36,7 @@ fn matches_the_js_terrain_builder() {
         eprintln!("terrain: no ARENA2, skipped");
         return;
     };
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/fixtures/assets/terrain.json");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/assets/terrain.json");
     let Ok(text) = std::fs::read_to_string(&p) else {
         eprintln!("terrain: no fixture, skipped (node conformance/run-all.mjs)");
         return;
@@ -59,31 +58,15 @@ fn matches_the_js_terrain_builder() {
         let at = format!("pixel ({px}, {py}) stride {stride}");
         assert_eq!(fnv_f32(&t.samples), want["samples"], "{at}: samples");
         assert_eq!(fnv(&t.tilemap), want["tilemap"], "{at}: tilemap");
-        assert_eq!(
-            fnv(&t.tilemap_bytes),
-            want["tilemapBytes"],
-            "{at}: tilemap bytes"
-        );
-        assert_eq!(
-            grid.positions.len() / 3,
-            want["vertices"].as_u64().unwrap() as usize,
-            "{at}: vertices"
-        );
-        assert_eq!(
-            fnv_f32(&grid.positions),
-            want["positions"],
-            "{at}: positions"
-        );
+        assert_eq!(fnv(&t.tilemap_bytes), want["tilemapBytes"], "{at}: tilemap bytes");
+        assert_eq!(grid.positions.len() / 3, want["vertices"].as_u64().unwrap() as usize, "{at}: vertices");
+        assert_eq!(fnv_f32(&grid.positions), want["positions"], "{at}: positions");
         assert_eq!(fnv_f32(&grid.normals), want["normals"], "{at}: normals");
     }
     for want in fx["indices"].as_array().unwrap() {
         let stride = want["stride"].as_u64().unwrap() as usize;
         let idx = build_indices(stride);
-        assert_eq!(
-            idx.len() as u64,
-            want["count"].as_u64().unwrap(),
-            "stride {stride}: index count"
-        );
+        assert_eq!(idx.len() as u64, want["count"].as_u64().unwrap(), "stride {stride}: index count");
         assert_eq!(fnv_u32(&idx), want["hash"], "stride {stride}: indices");
     }
 }

@@ -218,9 +218,8 @@ pub fn layout_nature_in(
     let scale = TERRAIN_SIZE / t_dim as f64;
 
     // the tiles a town's outline keeps clear: within NATURE_CLEARANCE of it
-    let cleared: Option<Vec<bool>> = shape.map(|sh| {
-        crate::town::tile_distance(sh, t_dim, t_dim).iter().map(|&d| d <= NATURE_CLEARANCE as f64).collect()
-    });
+    let cleared: Option<Vec<bool>> = shape
+        .map(|sh| crate::town::tile_distance(sh, t_dim, t_dim).iter().map(|&d| d <= NATURE_CLEARANCE as f64).collect());
     // dfuTiles: DFU's tests and chances for one tile, on the world tile's own dice
     let own_tile = |x: usize, y: usize, steepness: f64, clear: &[bool]| -> Option<NatureFlat> {
         if clear[y * t_dim + x] {

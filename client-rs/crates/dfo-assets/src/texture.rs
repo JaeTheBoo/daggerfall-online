@@ -5,7 +5,9 @@
 //! would loop forever (a transparent-run frame whose data ends before its rows are full) this fails instead.
 //! As in the JS, the caller hands in the palette (always ART_PAL.COL, [`TextureFile::palette_name`]).
 
-use crate::baseimage::{alloc, byte, i16_at, i32_at, put, set_at, subarray, u16_at, u32_at, DfBitmap, IMAGE_RLE, RECORD_RLE};
+use crate::baseimage::{
+    alloc, byte, i16_at, i32_at, put, set_at, subarray, u16_at, u32_at, DfBitmap, IMAGE_RLE, RECORD_RLE,
+};
 use crate::cstr::read_cstring_scan;
 use crate::palette::DfPalette;
 use crate::{FormatError, Result};
@@ -100,7 +102,8 @@ impl<'a> TextureFile<'a> {
     /// Loads an archive. `file_name` (e.g. "TEXTURE.017") drives the solid types and the unsupported files, as DFU's
     /// path checks do. Fails where the JS `load` answers false.
     pub fn load(bytes: &'a [u8], file_name: &str, palette: Option<DfPalette>) -> Result<Self> {
-        let rest = file_name.get(8..).filter(|_| file_name.get(..8).is_some_and(|p| p.eq_ignore_ascii_case("TEXTURE.")));
+        let rest =
+            file_name.get(8..).filter(|_| file_name.get(..8).is_some_and(|p| p.eq_ignore_ascii_case("TEXTURE.")));
         let Some(rest) = rest else {
             return Err(FormatError(format!("{file_name} is not a TEXTURE file.")));
         };

@@ -40,18 +40,13 @@ pub struct SceneData {
     pub billboards: Vec<BillboardBatch>,
 }
 
-pub const IDENTITY: Mat4 = [
-    1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.,
-];
+pub const IDENTITY: Mat4 = [1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.];
 
 impl MeshData {
     /// The vertex count, or why the arrays disagree.
     pub fn check(&self) -> Result<usize, String> {
         let n = self.positions.len() / 3;
-        if !self.positions.len().is_multiple_of(3)
-            || self.normals.len() != n * 3
-            || self.uvs.len() != n * 2
-        {
+        if !self.positions.len().is_multiple_of(3) || self.normals.len() != n * 3 || self.uvs.len() != n * 2 {
             return Err(format!(
                 "mesh arrays disagree: {} positions, {} normals, {} uvs",
                 self.positions.len(),
@@ -79,12 +74,7 @@ pub enum FlatBlend {
     Spectral,
     /// A concealed foe (`uConceal`): the texel's alpha times `opacity`, cut under 0.1. `seconds` is the host's clock
     /// and `phase` the foe's, for the chameleon's ripple; for `Struck`, `seconds` is the red's strength 0..1.
-    Conceal {
-        mode: ConcealMode,
-        opacity: f32,
-        seconds: f32,
-        phase: f32,
-    },
+    Conceal { mode: ConcealMode, opacity: f32, seconds: f32, phase: f32 },
 }
 
 /// The conceal modes (systems/concealDraw.js), with the shader's numbers.
@@ -196,21 +186,11 @@ impl WaterSheet {
         if let Some(i) = self.indices.iter().find(|&&i| i as usize >= n) {
             return Err(format!("water index {i} past {n} vertices"));
         }
-        if !self.open
-            && (self.tilemap.len() != (self.tile_dim * self.tile_dim) as usize
-                || self.tile_dim == 0)
-        {
-            return Err(format!(
-                "tilemap holds {} bytes, not {}^2",
-                self.tilemap.len(),
-                self.tile_dim
-            ));
+        if !self.open && (self.tilemap.len() != (self.tile_dim * self.tile_dim) as usize || self.tile_dim == 0) {
+            return Err(format!("tilemap holds {} bytes, not {}^2", self.tilemap.len(), self.tile_dim));
         }
         if self.corners.len() != 256 {
-            return Err(format!(
-                "the corner table holds {} entries, not 256",
-                self.corners.len()
-            ));
+            return Err(format!("the corner table holds {} entries, not 256", self.corners.len()));
         }
         for p in &self.puddles {
             if p.alpha.len() != (p.size * p.size) as usize

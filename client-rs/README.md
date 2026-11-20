@@ -137,3 +137,6 @@ against the fixture. SPELLS.STD and MAGIC.DEF are read by dfo-assets and handed 
 The enchantment catalogue's costs, the item templates' points, the jeweller's recipes and the arcane paths are
 embedded the same way (`enchanting-data.json`, `paths-data.json`); the port's registered templates are the caller's
 (`enchant::Templates`).
+- `crates/dfo-intent`: the seam the network crates fill: `WorldSource`, `Intent` (requests only), `Place` keyed by
+  world pixel (TAMRIEL-WIDE). `dfo-app` flags: `--place`, `--dungeon` (`Region/Location` in the Bay or `px,py`),
+  `--block`, `--town`, `--snapshot <png>`, `--no-intro`.

@@ -147,8 +147,14 @@ impl WorldSource for OfflineViewer {
         self.clock = 0.0;
         self.walk_mobiles();
         let name = match place {
-            Place::Exterior { location, .. } | Place::Dungeon { location, .. } => location,
-            Place::Block { name } | Place::Interior { block: name, .. } => name,
+            // A place named by its pixel alone (`--dungeon px,py,kind`) is called by its pixel.
+            Place::Exterior { px, py, location, .. } | Place::Dungeon { px, py, location, .. }
+                if location.is_empty() =>
+            {
+                format!("({px}, {py})")
+            }
+            Place::Exterior { location, .. } | Place::Dungeon { location, .. } => location.clone(),
+            Place::Block { name } | Place::Interior { block: name, .. } => name.clone(),
         };
         self.events.push(Event::Notice(format!("Offline viewer: {name}.")));
     }
@@ -159,7 +165,7 @@ mod tests {
     use super::*;
 
     fn dungeon() -> Place {
-        Place::Dungeon { region: "Daggerfall".into(), location: "Privateer's Hold".into() }
+        Place::Dungeon { px: 0, py: 0, kind: 0, region: "Daggerfall".into(), location: "Privateer's Hold".into() }
     }
 
     fn arrived() -> OfflineViewer {
@@ -238,7 +244,7 @@ mod tests {
 
     #[test]
     fn an_exterior_has_a_walker() {
-        let place = Place::Exterior { region: "Daggerfall".into(), location: "Daggerfall".into() };
+        let place = Place::Exterior { px: 0, py: 0, region: "Daggerfall".into(), location: "Daggerfall".into() };
         let mut v = OfflineViewer::new(Some(place.clone()), None);
         v.arrived(&place, Pose::default());
         assert!(v.view().mobiles.iter().any(|m| matches!(m.kind, MobileKind::Person { .. })));

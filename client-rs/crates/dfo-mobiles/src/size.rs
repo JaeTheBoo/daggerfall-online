@@ -38,11 +38,7 @@ impl RecordSizes {
                     let (w, h) = t.size(r);
                     let (sx, sy) = t.scale(r);
                     let (w, h) = scaled_billboard_size(w, h, sx, sy);
-                    RecordSize {
-                        frames: t.frame_count(r),
-                        w,
-                        h,
-                    }
+                    RecordSize { frames: t.frame_count(r), w, h }
                 })
                 .collect(),
         )
@@ -55,9 +51,7 @@ impl RecordSizes {
 
     /// The record's size; (0, 0) for one the file lacks.
     pub fn size(&self, record: u16) -> (f64, f64) {
-        self.0
-            .get(record as usize)
-            .map_or((0.0, 0.0), |r| (r.w, r.h))
+        self.0.get(record as usize).map_or((0.0, 0.0), |r| (r.w, r.h))
     }
 
     /// idleSpriteHeight: record 0's height, which sizes the capsule and anchors a flyer.
@@ -93,19 +87,9 @@ impl SpriteFrame {
     /// A monster's or class foe's frame, as the dungeon's drawFoes sizes and stands it. Pass the unit's live
     /// `basics.behaviour`: the Seducer's transform changes it. Texture 475's casting records
     /// 20-24 read too small from the file; DFU scales them by 1.35 (OrientEnemy).
-    pub fn mobile(
-        archive: u16,
-        pick: Pick,
-        sizes: &RecordSizes,
-        behaviour: Behaviour,
-        feet: [f64; 3],
-    ) -> SpriteFrame {
+    pub fn mobile(archive: u16, pick: Pick, sizes: &RecordSizes, behaviour: Behaviour, feet: [f64; 3]) -> SpriteFrame {
         let (w, h) = sizes.size(pick.record);
-        let k = if archive == 475 && (20..=24).contains(&pick.record) {
-            1.35
-        } else {
-            1.0
-        };
+        let k = if archive == 475 && (20..=24).contains(&pick.record) { 1.35 } else { 1.0 };
         let (w, h) = (w * k, h * k);
         let y = sprite_origin_y(feet[1], sizes.idle_height(), h, behaviour);
         SpriteFrame::at(archive, pick, [w, h], [feet[0], y, feet[2]])
@@ -120,27 +104,11 @@ impl SpriteFrame {
     /// A corpse flat (a dead mobile's picture is its row's corpse texture, a still flat on the floor).
     pub fn corpse(archive: u16, record: u16, sizes: &RecordSizes, at: [f64; 3]) -> SpriteFrame {
         let (w, h) = sizes.size(record);
-        SpriteFrame::at(
-            archive,
-            Pick {
-                record,
-                frame: 0,
-                flip: false,
-            },
-            [w, h],
-            at,
-        )
+        SpriteFrame::at(archive, Pick { record, frame: 0, flip: false }, [w, h], at)
     }
 
     fn at(archive: u16, pick: Pick, size: [f64; 2], base: [f64; 3]) -> SpriteFrame {
-        SpriteFrame {
-            archive,
-            record: pick.record,
-            frame: pick.frame.max(0) as u16,
-            size,
-            mirror: pick.flip,
-            base,
-        }
+        SpriteFrame { archive, record: pick.record, frame: pick.frame.max(0) as u16, size, mirror: pick.flip, base }
     }
 
     /// The size dfo-render's billboard pass takes: a negative width mirrors the quad, as the JS batch's does.

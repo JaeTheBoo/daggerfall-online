@@ -31,20 +31,10 @@ pub struct Anim {
 }
 
 const fn a(record: u16, fps: f64, flip: bool) -> Anim {
-    Anim {
-        record,
-        fps,
-        flip,
-        bounce: false,
-    }
+    Anim { record, fps, flip, bounce: false }
 }
 const fn b(record: u16, fps: f64, flip: bool) -> Anim {
-    Anim {
-        record,
-        fps,
-        flip,
-        bounce: true,
-    }
+    Anim { record, fps, flip, bounce: true }
 }
 
 /// A table indexed by orientation 0..7: front, SW, W, NW, back, NE, E, SE.
@@ -174,16 +164,10 @@ pub fn state_anims(
     let winged = mobile_type == MOBILE_DAEDRA_SEDUCER && winged;
     Some(match state {
         State::Transform1 => {
-            return basics
-                .has_seducer_transform1
-                .unwrap_or(false)
-                .then_some(&SEDUCER_TRANSFORM1_ANIMS)
+            return basics.has_seducer_transform1.unwrap_or(false).then_some(&SEDUCER_TRANSFORM1_ANIMS)
         }
         State::Transform2 => {
-            return basics
-                .has_seducer_transform2
-                .unwrap_or(false)
-                .then_some(&SEDUCER_TRANSFORM2_ANIMS)
+            return basics.has_seducer_transform2.unwrap_or(false).then_some(&SEDUCER_TRANSFORM2_ANIMS)
         }
         State::Move if ghost => &GHOST_WRAITH_MOVE_ANIMS,
         State::Move if winged => &SEDUCER_IDLE_MOVE_ANIMS,
@@ -195,10 +179,7 @@ pub fn state_anims(
         State::Spell if winged => &SEDUCER_ATTACK_ANIMS,
         State::Spell if basics.has_spell_animation.unwrap_or(false) => &RANGED_ATTACK1_ANIMS,
         State::Spell => &PRIMARY_ATTACK_ANIMS,
-        State::Ranged
-            if basics.has_ranged_attack1.unwrap_or(true)
-                && !basics.has_ranged_attack2.unwrap_or(false) =>
-        {
+        State::Ranged if basics.has_ranged_attack1.unwrap_or(true) && !basics.has_ranged_attack2.unwrap_or(false) => {
             &RANGED_ATTACK1_ANIMS
         }
         State::Ranged => &RANGED_ATTACK2_ANIMS,
@@ -245,8 +226,7 @@ pub fn mobile_orientation(yaw: f64, feet: [f64; 3], camera: [f64; 3]) -> usize {
 
 /// mobilePortrayedYaw: the facing that shows `orientation` to a camera at `camera` (the middle of its bucket).
 pub fn portrayed_yaw(orientation: usize, feet: [f64; 3], camera: [f64; 3]) -> f64 {
-    let y = (camera[0] - feet[0]).atan2(camera[2] - feet[2])
-        + orientation as f64 * std::f64::consts::PI / 4.0;
+    let y = (camera[0] - feet[0]).atan2(camera[2] - feet[2]) + orientation as f64 * std::f64::consts::PI / 4.0;
     y.sin().atan2(y.cos())
 }
 
@@ -254,22 +234,10 @@ pub fn portrayed_yaw(orientation: usize, feet: [f64; 3], camera: [f64; 3]) -> f6
 pub fn roll_attack_frames(basics: &Basics, roll100: i32) -> Vec<i32> {
     let mut r = roll100;
     let ladder = [
-        (
-            basics.chance_for_attack2,
-            &basics.primary_attack_anim_frames2,
-        ),
-        (
-            basics.chance_for_attack3,
-            &basics.primary_attack_anim_frames3,
-        ),
-        (
-            basics.chance_for_attack4,
-            &basics.primary_attack_anim_frames4,
-        ),
-        (
-            basics.chance_for_attack5,
-            &basics.primary_attack_anim_frames5,
-        ),
+        (basics.chance_for_attack2, &basics.primary_attack_anim_frames2),
+        (basics.chance_for_attack3, &basics.primary_attack_anim_frames3),
+        (basics.chance_for_attack4, &basics.primary_attack_anim_frames4),
+        (basics.chance_for_attack5, &basics.primary_attack_anim_frames5),
     ];
     for (chance, frames) in ladder {
         let chance = chance.unwrap_or(0);
@@ -278,10 +246,7 @@ pub fn roll_attack_frames(basics: &Basics, roll100: i32) -> Vec<i32> {
         }
         r -= chance;
     }
-    basics
-        .primary_attack_anim_frames
-        .clone()
-        .unwrap_or_else(|| vec![0, 1, 2, 3, 4])
+    basics.primary_attack_anim_frames.clone().unwrap_or_else(|| vec![0, 1, 2, 3, 4])
 }
 
 /// What the server says the mobile is doing this update. The four one-shot words are edges: true on the update the
@@ -349,10 +314,7 @@ impl MobileUnit {
         if self.mobile_type == MOBILE_DAEDRA_SEDUCER {
             let e = &mut self.basics;
             e.behaviour = Behaviour::Flying;
-            e.corpse_texture = Some(crate::basics::Corpse {
-                archive: 400,
-                record: 5,
-            });
+            e.corpse_texture = Some(crate::basics::Corpse { archive: 400, record: 5 });
             e.has_idle = Some(false);
             e.has_spell_animation = Some(true);
             e.spell_anim_frames = Some(vec![0, 1, 2, 3]);
@@ -380,13 +342,7 @@ impl MobileUnit {
 
     fn anims(&self) -> Option<&'static Anims> {
         let female_thief = self.basics.female_texture == 483 && self.female;
-        state_anims(
-            self.state,
-            self.mobile_type,
-            &self.basics,
-            female_thief,
-            self.special_transformation_completed,
-        )
+        state_anims(self.state, self.mobile_type, &self.basics, female_thief, self.special_transformation_completed)
     }
 
     fn change(&mut self, state: State) {
@@ -395,8 +351,7 @@ impl MobileUnit {
 
     /// ApplyEnemyStateChange and ApplyEnemyState: seed the new state's frame.
     fn change_rolled(&mut self, state: State, roll100: i32) {
-        let pair =
-            |x: State, y: State| (self.state == x && state == y) || (self.state == y && state == x);
+        let pair = |x: State, y: State| (self.state == x && state == y) || (self.state == y && state == x);
         // The JS's d100 is always 1..100; a 0 would pick the second attack sequence every time.
         let roll100 = roll100.clamp(1, 100);
         let keep_frame = !self.basics.has_idle.unwrap_or(false) && pair(State::Idle, State::Move);
@@ -429,11 +384,7 @@ impl MobileUnit {
             }
             State::Transform1 | State::Transform2 => {
                 let one = state == State::Transform1;
-                self.basics.behaviour = if one {
-                    Behaviour::Flying
-                } else {
-                    Behaviour::General
-                };
+                self.basics.behaviour = if one { Behaviour::Flying } else { Behaviour::General };
                 self.attack_frames = seed(if one {
                     self.basics.seducer_transform1_frames.as_ref()
                 } else {
@@ -465,14 +416,7 @@ impl MobileUnit {
     }
 
     /// One update: the server's intent, then the orientation against the camera, then the fps clock.
-    pub fn update(
-        &mut self,
-        dt: f64,
-        intent: Intent,
-        yaw: f64,
-        feet: [f64; 3],
-        camera: [f64; 3],
-    ) -> Pick {
+    pub fn update(&mut self, dt: f64, intent: Intent, yaw: f64, feet: [f64; 3], camera: [f64; 3]) -> Pick {
         // A non-finite dt would never leave the clock's loop below.
         let dt = if dt.is_finite() { dt } else { 0.0 };
         let st = self.state;
@@ -487,11 +431,7 @@ impl MobileUnit {
         } else if intent.hurting && st != State::Hurt && st != State::Attack {
             self.change(State::Hurt);
         } else if matches!(st, State::Idle | State::Move) {
-            let want = if intent.moving {
-                State::Move
-            } else {
-                State::Idle
-            };
+            let want = if intent.moving { State::Move } else { State::Idle };
             if want != st {
                 self.change(want);
             }
@@ -511,9 +451,7 @@ impl MobileUnit {
         }
 
         let mut a = anims[self.orientation];
-        let mut fps = if self.basics.behaviour == Behaviour::Flying
-            && matches!(self.state, State::Move | State::Idle)
-        {
+        let mut fps = if self.basics.behaviour == Behaviour::Flying && matches!(self.state, State::Move | State::Idle) {
             FLY_ANIM_SPEED
         } else {
             a.fps
@@ -537,16 +475,8 @@ impl MobileUnit {
             }
         }
         // OrientEnemy: the scorpion's flips are inverted.
-        let flip = if self.mobile_type == MOBILE_GIANT_SCORPION {
-            !a.flip
-        } else {
-            a.flip
-        };
-        Pick {
-            record: a.record,
-            frame: self.frame,
-            flip,
-        }
+        let flip = if self.mobile_type == MOBILE_GIANT_SCORPION { !a.flip } else { a.flip };
+        Pick { record: a.record, frame: self.frame, flip }
     }
 
     fn step_frame(&mut self, a: Anim) {
@@ -568,11 +498,7 @@ impl MobileUnit {
             self.frame = f.min(n - 1);
             return;
         }
-        self.frame = if self.reversed {
-            self.frame - 1
-        } else {
-            self.frame + 1
-        };
+        self.frame = if self.reversed { self.frame - 1 } else { self.frame + 1 };
         if self.frame >= n || (self.reversed && self.frame <= 0) {
             if self.is_one_shot() {
                 let next = match self.state {
@@ -615,10 +541,7 @@ mod tests {
         assert_eq!(mobile_orientation(0.0, feet, [0.0, 0.0, -5.0]), 4);
         for o in 0..8 {
             let cam = [3.0, 1.0, -4.0];
-            assert_eq!(
-                mobile_orientation(portrayed_yaw(o, feet, cam), feet, cam),
-                o
-            );
+            assert_eq!(mobile_orientation(portrayed_yaw(o, feet, cam), feet, cam), o);
         }
     }
 }

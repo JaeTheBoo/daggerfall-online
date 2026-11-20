@@ -83,10 +83,7 @@ impl MusicService {
             loader: None,
             pending: None,
             track: None,
-            track_master: Param {
-                start: 0.5,
-                events: Vec::new(),
-            },
+            track_master: Param { start: 0.5, events: Vec::new() },
         }
     }
 
@@ -94,11 +91,7 @@ impl MusicService {
     /// setting alone), each over 50 ms.
     pub fn set_volume(&mut self, music_volume: f64, muted: bool) {
         self.player.set_volume(music_volume, muted);
-        let v = if muted || music_volume.is_nan() {
-            0.0
-        } else {
-            music_volume.clamp(0.0, 1.0)
-        };
+        let v = if muted || music_volume.is_nan() { 0.0 } else { music_volume.clamp(0.0, 1.0) };
         ramp(&mut self.track_master, self.player.now(), v, 0.05);
     }
 
@@ -121,9 +114,7 @@ impl MusicService {
     }
     /// `hasReplacement`: behind the AssetInjection gate.
     pub fn has_replacement(&self, song: &str) -> bool {
-        self.asset_injection
-            && self.loader.is_some()
-            && self.pack.contains_key(&replacement_key(song))
+        self.asset_injection && self.loader.is_some() && self.pack.contains_key(&replacement_key(song))
     }
 
     /// The song claimed now (during a switch, the one coming).
@@ -171,11 +162,7 @@ impl MusicService {
             return;
         }
         let from = self.current.take();
-        self.switch = Some(Switch {
-            from,
-            to: None,
-            at: self.player.now() + seconds,
-        });
+        self.switch = Some(Switch { from, to: None, at: self.player.now() + seconds });
         self.fade_sounding(0.0, seconds);
     }
 
@@ -193,11 +180,7 @@ impl MusicService {
     }
 
     pub fn render(&mut self, out: &mut [f32]) {
-        if self
-            .switch
-            .as_ref()
-            .is_some_and(|sw| self.player.now() >= sw.at)
-        {
+        if self.switch.as_ref().is_some_and(|sw| self.player.now() >= sw.at) {
             let sw = self.switch.take().unwrap();
             self.stop_players();
             if let Some(to) = sw.to {
@@ -220,10 +203,7 @@ impl MusicService {
                 let t = t0 + k as f64 * dt;
                 let g = (self.track_master.value(t) * tr.fader.value(t)) as f32;
                 let i = tr.at as usize;
-                let (x, j) = (
-                    (tr.at - i as f64) as f32,
-                    if i + 1 < len as usize { i + 1 } else { 0 },
-                );
+                let (x, j) = ((tr.at - i as f64) as f32, if i + 1 < len as usize { i + 1 } else { 0 });
                 for (o, c) in frame.iter_mut().zip(&tr.channels) {
                     *o += (c[i] * (1.0 - x) + c[j] * x) * g;
                 }
@@ -253,26 +233,14 @@ impl MusicService {
             return;
         };
         let now = self.player.now();
-        let mut fader = Param {
-            start: 0.0,
-            events: Vec::new(),
-        };
+        let mut fader = Param { start: 0.0, events: Vec::new() };
         ramp(&mut fader, now, 1.0, MUSIC_FADE_IN_S);
-        self.track = Some(Track {
-            channels,
-            step: rate / self.player.sample_rate,
-            at: 0.0,
-            fader,
-        });
+        self.track = Some(Track { channels, step: rate / self.player.sample_rate, at: 0.0, fader });
     }
 
     fn begin_switch(&mut self, name: String, seconds: f64) {
         let from = self.current.replace(name.clone());
-        self.switch = Some(Switch {
-            from,
-            to: Some(name),
-            at: self.player.now() + seconds,
-        });
+        self.switch = Some(Switch { from, to: Some(name), at: self.player.now() + seconds });
         self.fade_sounding(0.0, seconds);
     }
 
@@ -294,10 +262,7 @@ impl MusicService {
         self.current = Some(name.to_string());
         self.player.stop();
         self.track = None;
-        let (loader, file) = (
-            Arc::clone(self.loader.as_ref().unwrap()),
-            self.pack[&replacement_key(name)].clone(),
-        );
+        let (loader, file) = (Arc::clone(self.loader.as_ref().unwrap()), self.pack[&replacement_key(name)].clone());
         let (tx, rx) = channel();
         std::thread::spawn(move || {
             let _ = tx.send(
@@ -352,12 +317,8 @@ mod tests {
     fn service(bytes: Vec<u8>) -> MusicService {
         let mut m = MusicService::new(RATE, None);
         m.set_volume(1.0, false);
-        let loader: PackLoader =
-            Arc::new(move |name: &str| (name == "Music/song_gday___d.wav").then(|| bytes.clone()));
-        assert_eq!(
-            m.set_music_pack(&["Music/song_gday___d.wav", "cover.png"], loader),
-            1
-        );
+        let loader: PackLoader = Arc::new(move |name: &str| (name == "Music/song_gday___d.wav").then(|| bytes.clone()));
+        assert_eq!(m.set_music_pack(&["Music/song_gday___d.wav", "cover.png"], loader), 1);
         m
     }
 
@@ -384,10 +345,7 @@ mod tests {
         let mut m = service(wav(&[vec![0.5; 4000]], 4000));
         assert_eq!(m.replacement_keys(), vec!["GDAY___D".to_string()]);
         assert!(m.has_replacement("gday___d.hmi"));
-        assert!(
-            m.play_song("GDAY___D.HMI"),
-            "no MIDI.BSA, but the pack has it"
-        );
+        assert!(m.play_song("GDAY___D.HMI"), "no MIDI.BSA, but the pack has it");
         assert!(m.playing());
         let peak = settle(&mut m);
         assert!((peak - 0.5).abs() < 0.01, "{peak}");
@@ -400,10 +358,7 @@ mod tests {
     fn the_gate_and_a_bad_file_fall_back_to_the_song() {
         let mut m = service(wav(&[vec![0.5; 4000]], 4000));
         m.asset_injection = false;
-        assert!(
-            !m.play_song("GDAY___D.HMI"),
-            "gate off: MIDI.BSA only, and there is none"
-        );
+        assert!(!m.play_song("GDAY___D.HMI"), "gate off: MIDI.BSA only, and there is none");
         let mut m = service(b"garbage".to_vec());
         assert!(m.play_song("GDAY___D.HMI"));
         assert_eq!(settle(&mut m), 0.0);

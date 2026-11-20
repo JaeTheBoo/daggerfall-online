@@ -2,9 +2,7 @@
 //! terrainGen.js restrideGrid's ghost rows for the edge normals. Stride 1 is the near grid (129 x 129); a larger
 //! stride is the far ring's coarser grid plus a skirt hung TERRAIN_SKIRT_DEPTH under its edge.
 
-use crate::sampler::{
-    Ghost, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE,
-};
+use crate::sampler::{Ghost, HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE};
 use crate::HeightSource;
 
 pub const TERRAIN_SKIRT_DEPTH: f64 = 40.0;
@@ -40,13 +38,7 @@ pub struct Grid {
 
 /// restrideGrid without landforms, meets or a water bed: the grid at `stride` (1, 2, 4, 8, ...) over `samples`
 /// (generateSamples' layout), its edge normals read off the neighbours' kernels.
-pub fn build_grid(
-    ground: &impl HeightSource,
-    px: i32,
-    py: i32,
-    samples: &[f32],
-    stride: usize,
-) -> Grid {
+pub fn build_grid(ground: &impl HeightSource, px: i32, py: i32, samples: &[f32], stride: usize) -> Grid {
     let h = HEIGHTMAP_DIMENSION as i32;
     let cell = TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1) as f64;
     let world_height = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
@@ -66,11 +58,7 @@ pub fn build_grid(
     for zi in 0..g {
         for xi in 0..g {
             let (x, z) = (xi * s, zi * s);
-            positions.extend([
-                (x as f64 * cell) as f32,
-                at(x, z) as f32,
-                (z as f64 * cell) as f32,
-            ]);
+            positions.extend([(x as f64 * cell) as f32, at(x, z) as f32, (z as f64 * cell) as f32]);
             let nx = at(x - s, z) - at(x + s, z);
             let nz = at(x, z - s) - at(x, z + s);
             let ny = 2.0 * cell * stride as f64;
@@ -119,10 +107,8 @@ pub fn build_indices(stride: usize) -> Vec<u32> {
         for e in 0..4 {
             let base = g * g + e as u32 * g;
             for i in 0..q {
-                let (t0, t1) = (
-                    edge_vertex(e, i as i32, g as i32) as u32,
-                    edge_vertex(e, i as i32 + 1, g as i32) as u32,
-                );
+                let (t0, t1) =
+                    (edge_vertex(e, i as i32, g as i32) as u32, edge_vertex(e, i as i32 + 1, g as i32) as u32);
                 let (b0, b1) = (base + i, base + i + 1);
                 out.extend([t0, b0, b1, t0, b1, t1, t0, b1, b0, t0, t1, b1]);
             }

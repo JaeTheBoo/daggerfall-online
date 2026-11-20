@@ -172,10 +172,7 @@ const DRUMS: [(u8, bool, f64, f64, f64, f64, f64); 53] = [
 /// `percussionSpec`: the nearest drum to `note` (the lower one on a tie).
 pub fn percussion_spec(note: i64) -> DrumSpec {
     let n = note.clamp(0, 127) as u8;
-    let d = DRUMS
-        .iter()
-        .min_by_key(|d| (d.0 as i64 - n as i64).abs())
-        .unwrap();
+    let d = DRUMS.iter().min_by_key(|d| (d.0 as i64 - n as i64).abs()).unwrap();
     DrumSpec {
         note: d.0,
         kind: if d.1 { DrumKind::Noise } else { DrumKind::Tone },
@@ -213,12 +210,7 @@ pub fn music_gain(music_volume: f64, muted: bool) -> f64 {
     if muted {
         0.0
     } else {
-        MUSIC_GAIN
-            * if music_volume.is_nan() {
-                0.0
-            } else {
-                music_volume.clamp(0.0, 1.0)
-            }
+        MUSIC_GAIN * if music_volume.is_nan() { 0.0 } else { music_volume.clamp(0.0, 1.0) }
     }
 }
 
@@ -242,12 +234,7 @@ pub struct ChannelState {
 
 /// `freshChannelState`: CC7 starts full, so a song that never sends one is not silent.
 pub fn fresh_channel_state() -> [ChannelState; 16] {
-    [ChannelState {
-        program: 0,
-        volume: 1.0,
-        pan: 0.0,
-        bend: 0.0,
-    }; 16]
+    [ChannelState { program: 0, volume: 1.0, pan: 0.0, bend: 0.0 }; 16]
 }
 
 /// `applyChannelEvents`: fold programs, bends, CC7 and CC10 onto the state.
@@ -258,14 +245,8 @@ pub fn apply_channel_events(state: &mut [ChannelState; 16], events: &[HmiEvent])
         match e.kind {
             HmiEventKind::ProgramChange { program } => ch.program = program,
             HmiEventKind::PitchBend { value } => ch.bend = bend_cents(value as f64),
-            HmiEventKind::Controller {
-                controller: 7,
-                value,
-            } => ch.volume = velocity_gain(value as f64),
-            HmiEventKind::Controller {
-                controller: 10,
-                value,
-            } => ch.pan = pan_position(value as f64),
+            HmiEventKind::Controller { controller: 7, value } => ch.volume = velocity_gain(value as f64),
+            HmiEventKind::Controller { controller: 10, value } => ch.pan = pan_position(value as f64),
             _ => {}
         }
     }
@@ -285,14 +266,7 @@ pub fn sustain_intervals(events: &[HmiEvent], end_tick: u64) -> BTreeMap<u8, Vec
     // open pedals in the order they went down, as the JS Map iterates
     let mut open: Vec<(u8, u64)> = Vec::new();
     for e in events {
-        let (
-            HmiEventKind::Controller {
-                controller: 64,
-                value,
-            },
-            Some(ch),
-        ) = (&e.kind, e.channel)
-        else {
+        let (HmiEventKind::Controller { controller: 64, value }, Some(ch)) = (&e.kind, e.channel) else {
             continue;
         };
         let at = open.iter().position(|o| o.0 == ch);
@@ -420,14 +394,8 @@ impl SongPlayer {
             origin: 0.0,
             now: 0.0,
             voices: Vec::new(),
-            fader: Param {
-                start: 1.0,
-                events: Vec::new(),
-            },
-            master: Param {
-                start: music_gain(0.5, false),
-                events: Vec::new(),
-            },
+            fader: Param { start: 1.0, events: Vec::new() },
+            master: Param { start: music_gain(0.5, false), events: Vec::new() },
             noise_seed: 0x9e37_79b9,
         }
     }
@@ -471,12 +439,7 @@ impl SongPlayer {
 
     /// `resyncGain`: the master to the MusicVolume setting over 50 ms.
     pub fn set_volume(&mut self, music_volume: f64, muted: bool) {
-        ramp(
-            &mut self.master,
-            self.now,
-            music_gain(music_volume, muted),
-            0.05,
-        );
+        ramp(&mut self.master, self.now, music_gain(music_volume, muted), 0.05);
     }
 
     fn rewind(&mut self, lead: f64) {
@@ -516,10 +479,7 @@ impl SongPlayer {
             return;
         };
         let spt = song.seconds_per_tick();
-        let due = song
-            .events
-            .get(self.next)
-            .is_some_and(|e| self.origin + e.tick as f64 * spt <= self.now);
+        let due = song.events.get(self.next).is_some_and(|e| self.origin + e.tick as f64 * spt <= self.now);
         let tail = self.now - self.origin > song.duration_ticks as f64 * spt + 1.0;
         if !due && !tail {
             return;
@@ -547,36 +507,15 @@ impl SongPlayer {
         let Some(c) = e.channel else { return };
         let ch = (c & 0x0f) as usize;
         match e.kind {
-            HmiEventKind::Controller {
-                controller: 7,
-                value,
-            } => self.channel_gain[ch] = velocity_gain(value as f64),
+            HmiEventKind::Controller { controller: 7, value } => self.channel_gain[ch] = velocity_gain(value as f64),
             HmiEventKind::PitchBend { .. } => {
-                for v in self
-                    .voices
-                    .iter_mut()
-                    .filter(|v| v.channel == ch && v.stop > when)
-                {
+                for v in self.voices.iter_mut().filter(|v| v.channel == ch && v.stop > when) {
                     v.bend = self.state[ch].bend;
                 }
             }
-            HmiEventKind::NoteOn {
-                note,
-                velocity,
-                duration,
-            } if velocity > 0 => {
-                let held = sustained_duration(
-                    e.tick,
-                    duration as u64,
-                    self.sustain.get(&c).map(Vec::as_slice),
-                );
-                self.voice(
-                    ch,
-                    note,
-                    velocity,
-                    when,
-                    note_seconds(Some(held as f64 * spt)),
-                );
+            HmiEventKind::NoteOn { note, velocity, duration } if velocity > 0 => {
+                let held = sustained_duration(e.tick, duration as u64, self.sustain.get(&c).map(Vec::as_slice));
+                self.voice(ch, note, velocity, when, note_seconds(Some(held as f64 * spt)));
             }
             _ => {}
         }
@@ -587,28 +526,17 @@ impl SongPlayer {
         let amp = velocity_gain(velocity as f64);
         let state = self.state[ch];
         // a centred channel takes no panner: WebAudio up-mixes the mono voice to both speakers whole
-        let gains = if state.pan != 0.0 {
-            equal_power(state.pan)
-        } else {
-            (1.0, 1.0)
-        };
+        let gains = if state.pan != 0.0 { equal_power(state.pan) } else { (1.0, 1.0) };
         if ch as u8 == PERCUSSION_CHANNEL {
             let d = percussion_spec(note as i64);
             let peak = amp * d.gain;
             let env = Param {
                 start: 0.0,
-                events: vec![
-                    (t0, 0.0, 0),
-                    (t0 + d.attack, peak, 1),
-                    (t0 + d.attack + d.decay, 0.0001, 2),
-                ],
+                events: vec![(t0, 0.0, 0), (t0 + d.attack, peak, 1), (t0 + d.attack + d.decay, 0.0001, 2)],
             };
             let kind = match d.kind {
                 DrumKind::Tone => {
-                    let mut hz = Param {
-                        start: d.hz,
-                        events: vec![(t0, d.hz, 0)],
-                    };
+                    let mut hz = Param { start: d.hz, events: vec![(t0, d.hz, 0)] };
                     if d.drop != 1.0 {
                         hz.events.push((t0 + d.decay, d.hz * d.drop, 2));
                     }
@@ -618,10 +546,7 @@ impl SongPlayer {
                     let w0 = TAU * d.hz / self.sample_rate;
                     let alpha = w0.sin() / (2.0 * 1.2);
                     let a0 = 1.0 + alpha;
-                    self.noise_seed = self
-                        .noise_seed
-                        .wrapping_mul(747796405)
-                        .wrapping_add(2891336453);
+                    self.noise_seed = self.noise_seed.wrapping_mul(747796405).wrapping_add(2891336453);
                     VoiceKind::Noise {
                         b0: alpha / a0,
                         b2: -alpha / a0,
@@ -664,27 +589,10 @@ impl SongPlayer {
         let depth = (s.index * hz).max(1.0);
         let depth = Param {
             start: depth,
-            events: vec![
-                (t0, depth, 0),
-                (t0 + s.idx_decay.max(0.02), (depth * 0.12).max(1.0), 2),
-            ],
+            events: vec![(t0, depth, 0), (t0 + s.idx_decay.max(0.02), (depth * 0.12).max(1.0), 2)],
         };
-        let kind = VoiceKind::Fm {
-            car_phase: 0.0,
-            mod_phase: 0.0,
-            car_hz: hz * s.car,
-            mod_hz: hz * s.modr,
-            depth,
-        };
-        self.voices.push(Voice {
-            bend: state.bend,
-            channel: ch,
-            start: t0,
-            stop: end + 0.02,
-            gains,
-            env,
-            kind,
-        });
+        let kind = VoiceKind::Fm { car_phase: 0.0, mod_phase: 0.0, car_hz: hz * s.car, mod_hz: hz * s.modr, depth };
+        self.voices.push(Voice { bend: state.bend, channel: ch, start: t0, stop: end + 0.02, gains, env, kind });
     }
 }
 
@@ -692,23 +600,14 @@ impl SongPlayer {
 pub(crate) fn ramp(p: &mut Param, now: f64, level: f64, seconds: f64) {
     let at = p.value(now);
     let kind = if seconds > 0.0 { 1 } else { 0 };
-    *p = Param {
-        start: at,
-        events: vec![(now, at, 0), (now + seconds.max(0.0), level, kind)],
-    };
+    *p = Param { start: at, events: vec![(now, at, 0), (now + seconds.max(0.0), level, kind)] };
 }
 
 /// One sample of a voice at `t`, advancing its oscillator by `dt`. `bend` is its bend in cents now.
 fn voice_sample(v: &mut Voice, t: f64, dt: f64, bend: f64) -> f64 {
     let env = v.env.value(t);
     match &mut v.kind {
-        VoiceKind::Fm {
-            car_phase,
-            mod_phase,
-            car_hz,
-            mod_hz,
-            depth,
-        } => {
+        VoiceKind::Fm { car_phase, mod_phase, car_hz, mod_hz, depth } => {
             // WebAudio's detune scales an oscillator's whole computed frequency, its modulation included
             let detune = 2f64.powf(bend / 1200.0);
             let m = mod_phase.sin() * depth.value(t);
@@ -722,15 +621,7 @@ fn voice_sample(v: &mut Voice, t: f64, dt: f64, bend: f64) -> f64 {
             *phase = (*phase + TAU * hz.value(t) * dt) % TAU;
             out * env
         }
-        VoiceKind::Noise {
-            b0,
-            b2,
-            a1,
-            a2,
-            x,
-            y,
-            seed,
-        } => {
+        VoiceKind::Noise { b0, b2, a1, a2, x, y, seed } => {
             *seed ^= *seed << 13;
             *seed ^= *seed >> 17;
             *seed ^= *seed << 5;
@@ -749,10 +640,7 @@ mod tests {
 
     #[test]
     fn params_follow_webaudio_ramps() {
-        let p = Param {
-            start: 0.0,
-            events: vec![(1.0, 0.0, 0), (2.0, 1.0, 1), (3.0, 0.01, 2)],
-        };
+        let p = Param { start: 0.0, events: vec![(1.0, 0.0, 0), (2.0, 1.0, 1), (3.0, 0.01, 2)] };
         assert_eq!(p.value(0.5), 0.0);
         assert!((p.value(1.5) - 0.5).abs() < 1e-12);
         assert!((p.value(2.5) - 0.1).abs() < 1e-12);
@@ -761,12 +649,7 @@ mod tests {
 
     #[test]
     fn a_ringing_note_keeps_its_bend_across_the_loop_seam() {
-        let ev = |tick, kind| HmiEvent {
-            tick,
-            channel: Some(0),
-            track: 0,
-            kind,
-        };
+        let ev = |tick, kind| HmiEvent { tick, channel: Some(0), track: 0, kind };
         let song = HmiFile {
             name: "T".into(),
             header_resolution: 480,
@@ -776,14 +659,7 @@ mod tests {
                 ev(0, HmiEventKind::PitchBend { value: 16383 }),
                 // tubular bells: a 1.6 s decay and 1.2 s release ring past the 1 s tail
                 ev(0, HmiEventKind::ProgramChange { program: 14 }),
-                ev(
-                    0,
-                    HmiEventKind::NoteOn {
-                        note: 60,
-                        velocity: 100,
-                        duration: 1,
-                    },
-                ),
+                ev(0, HmiEventKind::NoteOn { note: 60, velocity: 100, duration: 1 }),
             ],
             duration_ticks: 1,
             source_name: String::new(),
@@ -792,10 +668,7 @@ mod tests {
         p.play(Arc::new(song));
         let mut buf = vec![0f32; 2 * 1500];
         p.render(&mut buf);
-        assert!(
-            p.voices.len() >= 2,
-            "the loop's second note sounds beside the first"
-        );
+        assert!(p.voices.len() >= 2, "the loop's second note sounds beside the first");
         assert!(
             p.voices.iter().all(|v| (v.bend - 199.98).abs() < 0.01),
             "{:?}",
@@ -805,10 +678,7 @@ mod tests {
 
     #[test]
     fn a_fade_turns_round_where_it_stands() {
-        let mut p = Param {
-            start: 1.0,
-            events: Vec::new(),
-        };
+        let mut p = Param { start: 1.0, events: Vec::new() };
         ramp(&mut p, 0.0, 0.0, 1.0);
         assert!((p.value(0.5) - 0.5).abs() < 1e-12);
         ramp(&mut p, 0.5, 1.0, 1.0);

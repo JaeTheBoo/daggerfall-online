@@ -111,21 +111,12 @@ impl Camera {
     }
     /// The JS's projection (perspective, mirrored), then GL depth to wgpu depth.
     pub fn proj(&self) -> Mat4 {
-        gl_to_wgpu_depth(mirror_projection_x(perspective(
-            self.fov_y_rad,
-            self.aspect,
-            self.near,
-            self.far,
-        )))
+        gl_to_wgpu_depth(mirror_projection_x(perspective(self.fov_y_rad, self.aspect, self.near, self.far)))
     }
 }
 
 fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
+    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -149,11 +140,7 @@ mod tests {
 
     #[test]
     fn depth_maps_near_to_0_and_far_to_1() {
-        let cam = Camera {
-            near: 0.5,
-            far: 100.0,
-            ..Camera::new(1.0)
-        };
+        let cam = Camera { near: 0.5, far: 100.0, ..Camera::new(1.0) };
         let p = multiply(&cam.proj(), &cam.view());
         let n = clip(&p, [0.0, 0.0, 0.5, 1.0]);
         let f = clip(&p, [0.0, 0.0, 100.0, 1.0]);

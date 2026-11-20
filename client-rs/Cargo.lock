@@ -499,6 +499,7 @@ dependencies = [
  "dfo-scene",
  "dfo-terrain",
  "dfo-ui",
+ "dfo-video",
  "png",
  "winit",
 ]

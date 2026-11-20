@@ -68,11 +68,9 @@ impl Basics {
 pub fn table() -> &'static HashMap<u16, Basics> {
     static TABLE: OnceLock<HashMap<u16, Basics>> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let raw: HashMap<String, Basics> = serde_json::from_str(include_str!("basics.json"))
-            .expect("basics.json is the generated table");
-        raw.into_iter()
-            .map(|(k, v)| (k.parse().expect("ids are numbers"), v))
-            .collect()
+        let raw: HashMap<String, Basics> =
+            serde_json::from_str(include_str!("basics.json")).expect("basics.json is the generated table");
+        raw.into_iter().map(|(k, v)| (k.parse().expect("ids are numbers"), v)).collect()
     })
 }
 

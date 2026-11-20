@@ -140,17 +140,11 @@ impl HmiFile {
     /// Decodes a song. `Ok(None)` when the bytes are not an HMI song at all; an error when they are one this reader
     /// cannot fully decode. `name` is used in error messages only.
     pub fn load(bytes: &[u8], name: &str) -> Result<Option<Self>> {
-        if bytes.len() < SONG_TRACK_TABLE + 4
-            || read_cstring_bounded(bytes, 0, SONG_SIGNATURE.len()) != SONG_SIGNATURE
+        if bytes.len() < SONG_TRACK_TABLE + 4 || read_cstring_bounded(bytes, 0, SONG_SIGNATURE.len()) != SONG_SIGNATURE
         {
             return Ok(None);
         }
-        let fail = |m: String| {
-            FormatError(format!(
-                "{}: {m}",
-                if name.is_empty() { "HMI song" } else { name }
-            ))
-        };
+        let fail = |m: String| FormatError(format!("{}: {m}", if name.is_empty() { "HMI song" } else { name }));
         let header_resolution = u16_at(bytes, SONG_RESOLUTION);
         let beats_per_minute = u16_at(bytes, SONG_TEMPO_BPM);
         let track_count = u32_at(bytes, SONG_TRACK_COUNT) as usize;
@@ -180,24 +174,15 @@ impl HmiFile {
         let mut tracks = Vec::with_capacity(track_count);
         let mut merged = Vec::new();
         for i in 0..track_count {
-            let limit = if i + 1 < track_count {
-                offsets[i + 1]
-            } else {
-                bytes.len().saturating_sub(SONG_TRAILER_SIZE)
-            };
-            let (track, ranked) =
-                read_track(bytes, i, offsets[i], limit, &mut seq).map_err(fail)?;
+            let limit =
+                if i + 1 < track_count { offsets[i + 1] } else { bytes.len().saturating_sub(SONG_TRAILER_SIZE) };
+            let (track, ranked) = read_track(bytes, i, offsets[i], limit, &mut seq).map_err(fail)?;
             merged.extend(ranked);
             tracks.push(track);
         }
         merged.sort_by_key(|(e, rank, s)| (e.tick, *rank, *s));
-        let duration_ticks = tracks
-            .iter()
-            .map(|t: &HmiTrack| t.end_tick)
-            .max()
-            .unwrap_or(0);
-        let source_name =
-            read_cstring_bounded(bytes, bytes.len() - SONG_TRAILER_SIZE, SONG_TRAILER_SIZE);
+        let duration_ticks = tracks.iter().map(|t: &HmiTrack| t.end_tick).max().unwrap_or(0);
+        let source_name = read_cstring_bounded(bytes, bytes.len() - SONG_TRAILER_SIZE, SONG_TRAILER_SIZE);
         Ok(Some(Self {
             name: name.to_string(),
             header_resolution,
@@ -286,9 +271,7 @@ fn read_track(
         Ok(b)
     };
     // A payload as the JS `slice`: clamped to the file, while `p` moves its full length (the gate catches a short one).
-    let payload = |p: usize, len: usize| {
-        bytes[p.min(bytes.len())..p.saturating_add(len).min(bytes.len())].to_vec()
-    };
+    let payload = |p: usize, len: usize| bytes[p.min(bytes.len())..p.saturating_add(len).min(bytes.len())].to_vec();
 
     let mut end_tick = loop {
         let delta = vlq(&mut p)?;
@@ -310,16 +293,7 @@ fn read_track(
             return Err(at("running status with no status", p));
         }
         let mut push = |channel: Option<u8>, kind: HmiEventKind, rank: u8| {
-            events.push((
-                HmiEvent {
-                    tick,
-                    channel,
-                    track: index,
-                    kind,
-                },
-                rank,
-                *seq,
-            ));
+            events.push((HmiEvent { tick, channel, track: index, kind }, rank, *seq));
             *seq += 1;
             *seq - 1
         };
@@ -354,28 +328,14 @@ fn read_track(
                 if p + size > limit {
                     return Err(at("HMI event runs past its data", p));
                 }
-                push(
-                    None,
-                    HmiEventKind::Hmi {
-                        subtype,
-                        data: bytes[p + 1..p + size].to_vec(),
-                    },
-                    RANK_EVENT,
-                );
+                push(None, HmiEventKind::Hmi { subtype, data: bytes[p + 1..p + size].to_vec() }, RANK_EVENT);
                 p += size;
             }
             0xf0 | 0xf7 => {
                 let len = vlq(&mut p)? as usize;
                 let d = payload(p, len);
                 p += len;
-                push(
-                    None,
-                    HmiEventKind::SysEx {
-                        status: st,
-                        data: d,
-                    },
-                    RANK_EVENT,
-                );
+                push(None, HmiEventKind::SysEx { status: st, data: d }, RANK_EVENT);
             }
             _ => {
                 status = st;
@@ -388,20 +348,8 @@ fn read_track(
                     0x90 => {
                         let (note, velocity) = (data(&mut p)?, data(&mut p)?);
                         let duration = vlq(&mut p)?;
-                        let on = push(
-                            ch,
-                            HmiEventKind::NoteOn {
-                                note,
-                                velocity,
-                                duration,
-                            },
-                            RANK_EVENT,
-                        );
-                        let rank = if duration == 0 {
-                            RANK_DEGENERATE_NOTE_OFF
-                        } else {
-                            RANK_NOTE_OFF
-                        };
+                        let on = push(ch, HmiEventKind::NoteOn { note, velocity, duration }, RANK_EVENT);
+                        let rank = if duration == 0 { RANK_DEGENERATE_NOTE_OFF } else { RANK_NOTE_OFF };
                         let off = HmiEvent {
                             tick: tick + duration as u64,
                             channel: ch,
@@ -412,19 +360,11 @@ fn read_track(
                     }
                     0xa0 => {
                         let (note, pressure) = (data(&mut p)?, data(&mut p)?);
-                        push(
-                            ch,
-                            HmiEventKind::PolyPressure { note, pressure },
-                            RANK_EVENT,
-                        );
+                        push(ch, HmiEventKind::PolyPressure { note, pressure }, RANK_EVENT);
                     }
                     0xb0 => {
                         let (controller, value) = (data(&mut p)?, data(&mut p)?);
-                        push(
-                            ch,
-                            HmiEventKind::Controller { controller, value },
-                            RANK_EVENT,
-                        );
+                        push(ch, HmiEventKind::Controller { controller, value }, RANK_EVENT);
                     }
                     0xc0 => {
                         let program = data(&mut p)?;
@@ -436,13 +376,7 @@ fn read_track(
                     }
                     0xe0 => {
                         let (lsb, msb) = (data(&mut p)?, data(&mut p)?);
-                        push(
-                            ch,
-                            HmiEventKind::PitchBend {
-                                value: (msb as u16) << 7 | lsb as u16,
-                            },
-                            RANK_EVENT,
-                        );
+                        push(ch, HmiEventKind::PitchBend { value: (msb as u16) << 7 | lsb as u16 }, RANK_EVENT);
                     }
                     _ => return Err(at(&format!("unknown status byte 0x{st:x}"), p - 1)),
                 }
@@ -507,9 +441,7 @@ impl<'a> MidiBsaFile<'a> {
         };
         match HmiFile::load(bytes, name)? {
             Some(s) => Ok(Some(s)),
-            None => Err(FormatError(format!(
-                "{name}: not an {SONG_SIGNATURE} record"
-            ))),
+            None => Err(FormatError(format!("{name}: not an {SONG_SIGNATURE} record"))),
         }
     }
 }
@@ -549,59 +481,21 @@ mod tests {
         assert_eq!(
             kinds,
             vec![
-                (
-                    0,
-                    NoteOn {
-                        note: 60,
-                        velocity: 100,
-                        duration: 10
-                    }
-                ),
-                (
-                    5,
-                    NoteOn {
-                        note: 62,
-                        velocity: 90,
-                        duration: 0
-                    }
-                ),
-                (
-                    5,
-                    NoteOff {
-                        note: 62,
-                        velocity: 0
-                    }
-                ),
-                (
-                    10,
-                    NoteOff {
-                        note: 60,
-                        velocity: 0
-                    }
-                ),
+                (0, NoteOn { note: 60, velocity: 100, duration: 10 }),
+                (5, NoteOn { note: 62, velocity: 90, duration: 0 }),
+                (5, NoteOff { note: 62, velocity: 0 }),
+                (10, NoteOff { note: 60, velocity: 0 }),
             ]
         );
-        assert_eq!(
-            (
-                s.duration_ticks,
-                s.source_name.as_str(),
-                s.tracks[0].channel
-            ),
-            (20, "song.mid", 3)
-        );
+        assert_eq!((s.duration_ticks, s.source_name.as_str(), s.tracks[0].channel), (20, "song.mid", 3));
         assert_eq!(s.seconds_per_tick(), 1.0 / 120.0);
     }
 
     #[test]
     fn a_huge_delta_is_shunted_onto_the_latest_tick() {
-        let b = song(&[
-            7, 0xb0, 7, 100, 0x84, 0x80, 0x00, 0xb0, 91, 0, 0, 0xff, 0x2f, 0,
-        ]);
+        let b = song(&[7, 0xb0, 7, 100, 0x84, 0x80, 0x00, 0xb0, 91, 0, 0, 0xff, 0x2f, 0]);
         let s = HmiFile::load(&b, "T").unwrap().unwrap();
-        assert_eq!(
-            s.events.iter().map(|e| e.tick).collect::<Vec<_>>(),
-            vec![7, 7]
-        );
+        assert_eq!(s.events.iter().map(|e| e.tick).collect::<Vec<_>>(), vec![7, 7]);
         assert_eq!(s.duration_ticks, 7);
     }
 
