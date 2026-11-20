@@ -38,17 +38,10 @@ pub fn hour_index_of(game_minutes: f64) -> f64 {
     (m / 60.0).floor()
 }
 
-/// mulberry32, the port's one seeded die.
-// shortcut: private copy of src/systems/wind/wind.js:seededRng (owned by another crate's port), dedupe at merge.
+/// `src/systems/wind/wind.js` `seededRng` (mulberry32) as a closure.
 pub(crate) fn seeded_rng(seed: u32) -> impl FnMut() -> f64 {
-    let mut a = seed;
-    move || {
-        a = a.wrapping_add(0x6d2b_79f5);
-        let mut t = a;
-        t = (t ^ (t >> 15)).wrapping_mul(t | 1);
-        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
-        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
-    }
+    let mut r = crate::arena::ladder::SeededRng::new(seed);
+    move || r.next()
 }
 
 /// One fighter of the hour's pair.

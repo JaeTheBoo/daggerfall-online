@@ -192,24 +192,7 @@ pub fn to_i32(x: f64) -> i32 {
     to_u32(x) as i32
 }
 
-/// The schedule's seed (`src/net/arena/arenaExhibition.js` `ARENA_SEED`).
-pub const ARENA_SEED: u32 = 0x4152_4e32;
-/// `arenaHash(n, salt)`: a 32-bit mix of a number and a salt.
-// shortcut: private copy of src/net/arena/arenaExhibition.js:arenaHash (owned by module pvp), dedupe at merge.
-pub fn arena_hash(n: f64, salt: f64) -> u32 {
-    let a = (to_i32(n) as u32) ^ ARENA_SEED;
-    let b = (to_i32(salt) as u32).wrapping_add(1);
-    let mut s = a.wrapping_mul(0x9e37_79b1).wrapping_add(b.wrapping_mul(0x85eb_ca6b));
-    if s == 0 {
-        s = 1;
-    }
-    for _ in 0..4 {
-        s ^= s << 13;
-        s ^= s >> 17;
-        s ^= s << 5;
-    }
-    s
-}
+pub use crate::duel::arena_exhibition::{arena_hash, ARENA_SEED};
 
 // ── THE TIERS ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -661,7 +644,8 @@ pub struct Exhibition {
     pub beasts: bool,
 }
 /// `exhibitionFor(gameMinutes)`: the exhibition of the hour, or `None` while the gates are shut.
-// shortcut: private copy of src/net/arena/arenaExhibition.js:exhibitionFor (owned by module pvp), dedupe at merge.
+// shortcut: a second exhibitionFor beside crate::duel::arena_exhibition, shaped for the ladder's Opp; merge the two
+// Exhibition types when a host needs both.
 pub fn exhibition_for(game_minutes: f64) -> Option<Exhibition> {
     if beyond_hours(game_minutes) {
         return None;

@@ -274,12 +274,11 @@ pub struct FighterIdentity {
     pub epithet: Option<String>,
 }
 
-/// `BOUT_LIMIT_MS`: the bout law's own fight limit.
-// shortcut: private copy of src/systems/arena/arenaBout.js:BOUT_LIMIT_MS (owned by module arena), dedupe at merge.
-const BOUT_LIMIT_MS: f64 = 3.0 * 60_000.0;
+use crate::arena::bout::BOUT_LIMIT_MS;
 
 /// `newBout` with `call`'s phase, the fighters given whole.
-// shortcut: private copy of src/systems/arena/arenaBout.js:newBout (owned by module arena), dedupe at merge.
+// shortcut: a second newBout beside crate::arena::bout::new_bout, building the mirror's own MirrorBout; merge the two
+// bout types when the host draws a mirrored bout with the bout law.
 fn new_bout(id: &str, kind: &str, fighters: &[BoutFighter], now: f64, limit_ms: f64, tier: i64) -> Option<MirrorBout> {
     if fighters.len() < 2 {
         return None;

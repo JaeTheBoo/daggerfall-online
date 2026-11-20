@@ -1040,15 +1040,12 @@ pub const ARENA_SEASON_EPOCH_S: f64 = 1_790_553_600.0;
 /// `ARENA_SEASON_S`: eight weeks.
 pub const ARENA_SEASON_S: f64 = 8.0 * 7.0 * 24.0 * 3600.0;
 /// `arenaSeasonOf(nowS)`: the realm's season holding `nowS`.
-// shortcut: private copy of src/net/arena/arenaLaw.js:arenaSeasonOf and arenaSeasonDay (owned by module pvp), dedupe at merge.
 pub fn arena_season_of(now_s: f64) -> i64 {
-    let n = if now_s.is_nan() { 0.0 } else { now_s.floor() };
-    1f64.max(((n - ARENA_SEASON_EPOCH_S) / ARENA_SEASON_S).floor() + 1.0) as i64
+    crate::duel::arena_law::arena_season_of(now_s) as i64
 }
 /// `arenaSeasonDay(nowS)`: the season's day, 1..56.
 pub fn arena_season_day(now_s: f64) -> i64 {
-    let n = if now_s.is_nan() { 0.0 } else { now_s.floor() };
-    ((((n - ARENA_SEASON_EPOCH_S) % ARENA_SEASON_S) + ARENA_SEASON_S) % ARENA_SEASON_S / 86400.0).floor() as i64 + 1
+    crate::duel::arena_law::arena_season_day(now_s) as i64
 }
 fn season_of_row(r: &Value, board: &Value) -> i64 {
     match r.get("at").and_then(Value::as_f64) {
