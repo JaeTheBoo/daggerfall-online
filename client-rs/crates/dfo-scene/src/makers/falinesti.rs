@@ -224,7 +224,7 @@ pub fn build_graht_oak() -> MeshBuilder {
     let keep = move |c: &[V3; 4]| {
         [c[0], c[1], c[2], c[3], mid4(c), mid2(c[0], c[1]), mid2(c[1], c[2]), mid2(c[2], c[3]), mid2(c[3], c[0])]
             .iter()
-            .all(|p| clear(p))
+            .all(&clear)
     };
     for m in graht_crown() {
         let leaf = Mass { c: m.c, r: m.r, squash: m.squash, under: 0.55, push: 0.18, seed: m.seed };
@@ -332,7 +332,7 @@ fn graht_trunk(mb: &mut MeshBuilder) {
     .collect();
     levels.extend_from_slice(&LEADER);
     let flute = |i: u32, y: f64| {
-        let k = if i % 3 == 0 { 1.0 - FURROW } else { 1.0 + RIDGE * if i % 3 == 1 { 1.0 } else { 0.6 } };
+        let k = if i.is_multiple_of(3) { 1.0 - FURROW } else { 1.0 + RIDGE * if i % 3 == 1 { 1.0 } else { 0.6 } };
         k * (1.0 + 0.012 * sin(y * 0.21 + i as f64 * 0.7))
     };
     let o = Column { sides: BARK_SIDES, flute: &flute, twist: TWIST, axis: &|_| [0.0, 0.0], crown: 8.0 };

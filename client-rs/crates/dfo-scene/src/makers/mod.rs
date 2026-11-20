@@ -24,6 +24,7 @@ pub mod solitude;
 pub mod town_pictures;
 pub mod townwall;
 pub mod trees;
+pub mod window_rooms;
 
 use meshkit::{landmark, Model};
 
