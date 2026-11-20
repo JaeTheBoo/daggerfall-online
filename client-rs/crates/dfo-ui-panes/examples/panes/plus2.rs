@@ -16,6 +16,13 @@ pub fn shots(ctx: &mut Ctx) -> R {
         guild_ranks(ctx, false)?;
         guild_ranks(ctx, true)?;
     }
+    if ctx.wants("coven") {
+        use dfo_ui_panes::cards::coven::{CovenWindow, COVEN_IMG};
+        let mut w = CovenWindow { art: Some(ctx.img(COVEN_IMG)), ..CovenWindow::default() };
+        let mut q = Quads::new();
+        w.draw(&mut q, crate::W as f64, crate::H as f64, &ctx.f3);
+        ctx.save("coven", &q)?;
+    }
     if ctx.wants("skin") {
         skin(ctx, false)?;
         skin(ctx, true)?;

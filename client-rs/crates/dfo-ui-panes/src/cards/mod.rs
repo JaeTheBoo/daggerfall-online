@@ -2,3 +2,4 @@
 pub mod guild_ranks;
 pub mod skin;
 pub mod social;
+pub mod coven;
