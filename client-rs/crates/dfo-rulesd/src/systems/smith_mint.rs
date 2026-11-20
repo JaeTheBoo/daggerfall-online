@@ -2,9 +2,8 @@
 //! (a kit, arrows, furniture, a weapon, a garment, a piece of jewellery or of armour, its quality's condition, weight
 //! and roll laid on, a Master's work's lines), a market piece at its wear, whether a piece is still what its record
 //! mints, whether a piece is of a recipe, and the temper and the Reforge with Essence laid on the pack's piece.
-//!
-//! Not reached: a tool's mint (foraging/foragingInstall.js createForagingItem) and a dish's (cookItems.js mintDish), which
-//! no crate ports yet; [`Smith::mint_piece`] answers `None` for both.
+//! A tool is minted as Foraging mints it (foragingInstall.js createForagingItem) and a dish as the cook's (cookItems.js
+//! mintDish).
 
 use dfo_items::{js, Item};
 use dfo_loot::generate::Gen;
@@ -19,6 +18,9 @@ use crate::net::product_record::{MINT_V_LINES, MINT_V_MASTER};
 use crate::net::recipe_law::{jewel_hand_ok, recipe_by_id, MASTERWORK, QUALITY_EFFECTS};
 use crate::net::temper_law::{piece_quality, reforge_essence, temper_refusal, temper_step};
 use crate::systems::smith_items::{METALS, REPAIR_KIT_TEMPLATE};
+
+/// `TOOL_LIFE`: a tool's life by its quality.
+const TOOL_LIFE: [f64; 5] = [37.0, 50.0, 57.0, 65.0, 65.0];
 
 /// `INGOT_MATERIAL`: an ingot's DFU material.
 fn ingot_material(key: &str) -> Option<usize> {
@@ -183,7 +185,8 @@ impl Smith<'_> {
         let ti = num(r, "templateIndex");
         let rid = r.get("id").cloned().unwrap_or(Value::Null);
         match kind {
-            "siege" | "dish" | "tool" => return None,
+            "siege" => return None,
+            "dish" => return Some(self.mint_dish(r, made, prov)),
             "arrows" => {
                 let mut a = self.gen.create_weapon(ti as i64, 0.0, &mut || 0.0);
                 a.set("stackCount", r.get("stack").filter(|s| !s.is_null()).cloned().unwrap_or(json!(1)));
@@ -228,6 +231,19 @@ impl Smith<'_> {
             }
             if made.marked && q != MASTERWORK as usize {
                 item.set("marked", Value::Bool(true));
+            }
+            return Some(item);
+        }
+        if kind == "tool" {
+            item = self.foraging_item(ti)?;
+            let life = TOOL_LIFE[q];
+            item.set_num("maxCondition", life);
+            item.set_num("currentCondition", life);
+            item.set_num("quality", q as f64);
+            item.set("recipe", rid);
+            item.set("provenance", prov.into());
+            if let Some(m) = mark {
+                item.set("maker", m.into());
             }
             return Some(item);
         }
@@ -299,6 +315,43 @@ impl Smith<'_> {
             item.set("maker", m.into());
         }
         Some(item)
+    }
+
+    /// foragingInstall.js `createForagingItem(t)`: Foraging's own range in its group; anything else as survival/items.js
+    /// `createSurvivalItem` mints it (a custom row only, one of it).
+    pub fn foraging_item(&self, ti: f64) -> Option<Item> {
+        use dfo_travel::forage_loot::{ft, FORAGING_GROUP};
+        if ti >= ft::WOOD_AXE as f64 && ti <= ft::EGG as f64 {
+            return Some(self.minted(plain(FORAGING_GROUP, ti)));
+        }
+        self.template(ti).filter(|t| t.custom == Some(true))?;
+        // shortcut: a waterskin's water and a food's stage (createSurvivalItem's options) are not laid here; no recipe
+        // mints either.
+        Some(self.minted(plain(dfo_travel::survival::SURVIVAL_GROUP, ti)))
+    }
+
+    /// cookItems.js `mintDish({ recipe, maker, hand }, provenance)`: a dish on its row, its name the dish's, its cook's
+    /// hand marked (a Provisioner's never spoils, a Chef's feast lasts longer).
+    fn mint_dish(&self, r: &Value, made: &Made, prov: &str) -> Item {
+        use dfo_sysa::cook_items::{dish_of, HAND_CHEF, HAND_PROVISIONER};
+        let mut item = self.minted(plain("UselessItems2", num(r, "templateIndex")));
+        let id = r.get("id").and_then(Value::as_str).unwrap_or("");
+        if let Some(d) = dish_of(id) {
+            item.set("name", d.name.into());
+        }
+        item.set("recipe", id.into());
+        item.set("provenance", prov.into());
+        if let Some(m) = dfo_items::naming::maker_mark(&made.maker) {
+            item.set("maker", m.into());
+        }
+        let hand = made.hand.as_f64();
+        if hand == Some(HAND_PROVISIONER) {
+            item.set("noRot", Value::Bool(true));
+        }
+        if hand == Some(HAND_CHEF) && dish_of(id).is_some_and(|d| d.party) {
+            item.set("chef", Value::Bool(true));
+        }
+        item
     }
 
     /// `mintMarketPiece(piece)`: a market record minted at its wear.

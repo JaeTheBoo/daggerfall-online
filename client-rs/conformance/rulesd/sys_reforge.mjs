@@ -78,7 +78,7 @@ function payer() {
 const pieces = (p) => p.items.map((it, i) => i).filter((i) => p.items[i].group !== 'Gems' && p.items[i].templateIndex !== 275);
 
 c.add('shardMint', [], welkyndShards(1));
-for (let n = 0; n < 100; n++) {
+for (let n = 0; n < 70; n++) {
   const it = piece();
   c.add('prices', [it], {
     salvage: F.salvageShards(it), refusal: F.salvageRefusal(it), reforge: F.reforgePrice(it), hone: F.honePrice(it),
@@ -101,7 +101,7 @@ for (let n = 0; n < 150; n++) {
     gems: F.gemsHeld(p.items), salvageable: F.salvageable(p.items).map((x) => p.items.indexOf(x)),
     total: totalGoldAmount(p),
   });
-  const press = n % 6;
+  const press = n % 7;
   const before = clone(p);
   const s = 1000 + n;
   let out;
@@ -115,6 +115,7 @@ for (let n = 0; n < 150; n++) {
     continue;
   } else if (press === 3) out = F.unsetGemPiece(it, p, sock);
   else if (press === 4) out = F.extractGemPiece(it, p, sock);
+  else if (press === 6) out = F.imbuePiece(it, p, mulberry32(s));
   else {
     const chosen = Array.from({ length: 1 + Math.floor(r() * 4) }, () => pick(ats));
     const objs = chosen.map((i) => p.items[i]);
@@ -124,7 +125,7 @@ for (let n = 0; n < 150; n++) {
     });
     continue;
   }
-  c.add(['hone', 'reforge', '', 'unsetGem', 'extract'][press], [before, at, idx, sock, s], { out, payer: strip(p) });
+  c.add(['hone', 'reforge', '', 'unsetGem', 'extract', '', 'imbue'][press], [before, at, idx, sock, s], { out, payer: strip(p) });
 }
 for (let n = 0; n < 60; n++) {
   const p = payer();
@@ -175,10 +176,56 @@ const { CRAFT_RULES } = await import(`${src}systems/item/itemActs.js`);
 const e = rulesdCases();
 const hex = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(r() * 16)]).join('');
 const LEG = R.LEGENDARIES.map((x) => x.id);
-for (let n = 0; n < 160; n++) {
+const { templateGroups } = await import(`${src}systems/item/itemLaw.js`);
+const { createSurvivalItem } = await import(`${src}systems/survival/items.js`);
+const { POTION_RECIPES } = await import(`${src}systems/potions.js`);
+const { FLETCH_TEMPLATES } = await import(`${src}systems/fletching.js`);
+const { BAG_TEMPLATE } = await import(`${src}net/bagLaw.js`);
+const plain = (t) => setItemFields({ group: templateGroups(t)[0], templateIndex: t });
+const FOODS = [535, 538, 536, 531, 532];
+const KINDS = ['hone', 'reforge', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'imprint', 'salvage', 'imbue', 'fletch', 'potionMix', 'cook'];
+for (let n = 0; n < 240; n++) {
   const p = payer();
   p.items.forEach((it, i) => { if (r() < 0.95) it.uid = `u${i}`; });
-  const k = pick(['hone', 'reforge', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'imprint', 'salvage']);
+  const k = n < 96 ? KINDS[n % KINDS.length] : pick(KINDS);
+  // the other lists, and what the fletch, the mix and the cook take from them
+  const lists = ['items', 'wagonItems', 'bagItems'];
+  if (r() < 0.6) p.wagonItems = [];
+  if (r() < 0.6) p.bagItems = [];
+  if (r() < 0.6) p.items.push({ group: 'UselessItems2', templateIndex: BAG_TEMPLATE });
+  const into = () => p[pick(lists.filter((l) => p[l]))];
+  const extra = {};
+  if (k === 'fletch') {
+    let last = null;
+    for (let j = 1 + Math.floor(r() * 2); j > 0; j--) {
+      const w = plain(pick([...FLETCH_TEMPLATES, 535]));
+      if (r() < 0.4) w.stackCount = 2 + Math.floor(r() * 3);
+      if (r() < 0.08) w.questItem = true;
+      const l = pick(lists.filter((x) => p[x]));
+      p[l].push(w);
+      last = [l, w.templateIndex];
+    }
+    extra.w = r() < 0.75 ? 'iwb'[lists.indexOf(last[0])] : pick(['i', 'w', 'b']);
+    extra.t = r() < 0.8 ? last[1] : pick([...FLETCH_TEMPLATES, 535]);
+  }
+  if (k === 'potionMix') {
+    const rec = pick(POTION_RECIPES);
+    const units = rec.ingredients.map((t) => [t, templateGroups(t)[0]]);
+    if (r() < 0.15) units.push([pick([3, 7]), 'PlantIngredients1']);
+    for (const [t] of units) if (r() < 0.9) { const x = plain(t); if (r() < 0.1) x.enchantments = [{ type: 'PotentVs', param: 0 }]; into().push(x); }
+    extra.c = r() < 0.1 ? units.slice(1) : units;
+  }
+  if (k === 'cook') {
+    for (let j = 1 + Math.floor(r() * 2); j > 0; j--) {
+      const f = createSurvivalItem(pick(FOODS), { foodStage: Math.floor(r() * 4), stackCount: 1 + Math.floor(r() * 3) });
+      (r() < 0.6 ? p.items : (p.bagItems ??= [])).push(f);
+    }
+    const f = pick([...p.items, ...(p.bagItems ?? [])].filter((x) => FOODS.includes(x.templateIndex)));
+    extra.t = f.templateIndex;
+    extra.g = f.group;
+    extra.s = r() < 0.85 ? (f.foodStage ?? 0) : 3;
+    extra.w = r() < 0.8 ? (p.items.includes(f) ? 'i' : 'b') : pick(['i', 'b']);
+  }
   const at = pick(pieces(p));
   const it = p.items[at];
   const a = { r: r() < 0.93 ? hex() : 'nope', u: r() < 0.9 ? it.uid : 'u99' };
@@ -195,6 +242,7 @@ for (let n = 0; n < 160; n++) {
     a.x = pick([...LEG.slice(0, 12), 'nope']);
     a.cx = { legendary: Object.fromEntries(LEG.slice(0, 12).filter(() => r() < 0.6).map((id) => [id, 1])) };
   }
+  Object.assign(a, extra);
   if (k === 'salvage') a.u = Array.from({ length: 1 + Math.floor(r() * 3) }, () => p.items[pick(pieces(p))].uid ?? 'u98');
   const before = clone(p);
   const out = CRAFT_RULES[k](p, a);

@@ -5,8 +5,10 @@ mod common;
 
 use common::{f, num};
 use dfo_items::{Item, ItemRules};
+use dfo_loot::generate::Gen;
 use dfo_loot::rarity::Ladder;
 use dfo_rulesc::systems::item::marks::Binds;
+use dfo_rulesc::systems::potions::Potions;
 use dfo_rulesd::systems::enchant_catalogue::*;
 use dfo_rulesd::systems::reforge::*;
 use dfo_sea::js::Mulberry32;
@@ -19,10 +21,20 @@ fn payer(v: &Value) -> Payer {
     Payer {
         items: v["items"].as_array().unwrap().iter().map(item).collect(),
         gold_pieces: v.get("goldPieces").map_or(0.0, f),
+        wagon_items: v.get("wagonItems").and_then(Value::as_array).map(|l| l.iter().map(item).collect()),
+        bag_items: v.get("bagItems").and_then(Value::as_array).map(|l| l.iter().map(item).collect()),
     }
 }
 fn payer_value(p: &Payer) -> Value {
-    json!({ "items": p.items.iter().map(Item::to_value).collect::<Vec<_>>(), "goldPieces": num(p.gold_pieces) })
+    let list = |l: &[Item]| Value::Array(l.iter().map(Item::to_value).collect());
+    let mut v = json!({ "items": list(&p.items), "goldPieces": num(p.gold_pieces) });
+    if let Some(w) = &p.wagon_items {
+        v["wagonItems"] = list(w);
+    }
+    if let Some(b) = &p.bag_items {
+        v["bagItems"] = list(b);
+    }
+    v
 }
 fn opt_price(p: Option<Price>) -> Value {
     p.map_or(Value::Null, Price::to_value)
@@ -36,8 +48,10 @@ fn refused(why: &str) -> Value {
 
 #[test]
 fn reforge_matches_the_js() {
-    let rules = ItemRules::default();
-    let ladder = Ladder::new(&rules);
+    let gen = Gen::new(ItemRules::default());
+    let rules = &gen.rules;
+    let ladder = Ladder::new(rules);
+    let potions = Potions::default();
     let all = common::cases("sys_reforge.json");
     let shard = item(&all.iter().find(|c| c[0] == "shardMint").unwrap()[2]);
     let mint = move |n: f64| {
@@ -45,7 +59,13 @@ fn reforge_matches_the_js() {
         s.set_num("stackCount", n.trunc().max(1.0));
         s
     };
-    let forge = Forge { ladder: &ladder, binds: Binds { book: &rules.book, realm_locked: &[] }, shards: &mint };
+    let forge = Forge {
+        gen: &gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
     common::check("sys_reforge.json", 400, |name, a| match name {
         "shardMint" => all.iter().find(|c| c[0] == "shardMint").unwrap()[2].clone(),
         "prices" => {
@@ -69,7 +89,7 @@ fn reforge_matches_the_js() {
                 "gems": gems, "salvageable": forge.salvageable(&p.items), "total": num(p.total_gold()),
             })
         }
-        "hone" | "reforge" | "unsetGem" | "extract" => {
+        "hone" | "reforge" | "unsetGem" | "extract" | "imbue" => {
             let mut p = payer(&a[0]);
             let at = a[1].as_u64().unwrap() as usize;
             let (idx, s) = (f(&a[2]), sock(&a[3]));
@@ -87,6 +107,9 @@ fn reforge_matches_the_js() {
                         |(line, price)| json!({ "ok": true, "line": line, "price": price.to_value() }),
                     )
                 }
+                "imbue" => forge
+                    .imbue_piece(&mut p, at, &mut rolls)
+                    .map_or_else(refused, |(t, price)| json!({ "ok": true, "tier": t, "price": price.to_value() })),
                 "unsetGem" => {
                     forge.unset_gem_piece(&mut p, at, s).map_or_else(refused, |g| json!({ "ok": true, "gem": g }))
                 }
@@ -191,15 +214,23 @@ fn enchant_catalogue_matches_the_js() {
 fn craft_rules_match_the_js() {
     use dfo_rulesd::systems::card::card_pack_acts::ActPlace;
     use dfo_rulesd::systems::item::item_acts::craft_rule;
-    let rules = ItemRules::default();
-    let ladder = Ladder::new(&rules);
+    let gen = Gen::new(ItemRules::default());
+    let rules = &gen.rules;
+    let ladder = Ladder::new(rules);
+    let potions = Potions::default();
     let shard = item(&common::cases("sys_reforge.json").iter().find(|c| c[0] == "shardMint").unwrap()[2]);
     let mint = move |n: f64| {
         let mut s = shard.clone();
         s.set_num("stackCount", n.trunc().max(1.0));
         s
     };
-    let forge = Forge { ladder: &ladder, binds: Binds { book: &rules.book, realm_locked: &[] }, shards: &mint };
+    let forge = Forge {
+        gen: &gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
     common::check("sys_item_acts.json", 150, |_, a| {
         let mut p = payer(&a[1]);
         let out = craft_rule(&forge, a[0].as_str().unwrap(), &mut p, &a[2], &ActPlace::Unseated).unwrap();

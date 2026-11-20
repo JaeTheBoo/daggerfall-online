@@ -52,22 +52,28 @@ moveScanner (dfo-motor), dwarvenDragonId (dfo-actors enemy::dragon).
   is the host's closure, the haggle the host's skills).
 
 - `systems::reforge` (reforge.js: the salvage, the Reforge's, the hone's and the Imbue's prices and refusals, the
-  sockets' setting, unsetting and extraction, and the presses made on a payer's pack and purse; court.js
-  totalGoldAmount and deductGold on `Payer`). The shard stack's mint is the host's closure.
+  sockets' setting, unsetting and extraction, the Imbue, and the presses made on a payer's pack and purse; court.js
+  totalGoldAmount and deductGold on `Payer`). The shard stack's mint is the host's closure. The Imbue's law check is
+  dfo-items' item law (`itemFindings`, which loot.js registers as `itemLawFindings`).
 - `systems::enchant_catalogue` (enchantmentCatalogue.js's pickers: settings, forced rows, exclusions, primaryPickerList,
   primaryPick, pickEnchantment, removeEnchantment). The names a secondary list sorts by are the caller's.
-- `systems::item::item_acts` (itemActs.js CRAFT_RULES: hone, reforge, gemSet, gemUnset, gemExtract, curseLift, imprint
-  and salvage). The Rust client sends the act and lays the answer through dfo-rulesc craft_book.
-- `systems::smith_mint` (smithItems.js mintPiece, mintMarketPiece, asMinted, pieceOfRecipe, temperItem,
-  essenceReforgeRefusal, reforgeItem). A host sets `recipe_hook()` on its ladder so a Masterwork's mark names it.
+- `systems::item::item_acts` (itemActs.js CRAFT_RULES: hone, reforge, imbue, gemSet, gemUnset, gemExtract, curseLift,
+  imprint, salvage, fletch, potionMix and cook; inventory.js removeOne). The fletch uses dfo-sysa's arrow mint with
+  its own yield, the mix dfo-rulesc's cauldron and the cook dfo-travel's cookFood. The Rust client sends the act and
+  lays the answer through dfo-rulesc craft_book.
+- `systems::smith_mint` (smithItems.js mintPiece with every kind, mintMarketPiece, asMinted, pieceOfRecipe,
+  temperItem, essenceReforgeRefusal, reforgeItem; foragingInstall.js createForagingItem's tool rows; cookItems.js
+  mintDish). A host sets `recipe_hook()` on its ladder so a Masterwork's mark names it.
 
 Not reached:
 
-- reforge.js imbuePiece: waits on loot.js itemLawFindings (its target, price and refusal are ported).
-- itemActs CRAFT_RULES imbue, fletch, enchant, potionMix and cook: they wait on imbuePiece, a fletch on the judge's Gen,
-  enchanting.js applyEnchantments, inventory.js removeOne and camp.js cookFood over the Materials Bag.
-- smithItems.js mintPiece's tool and dish kinds: they wait on foragingInstall.js createForagingItem and cookItems.js
-  mintDish.
+- itemActs.js CRAFT_RULES enchant (enchantRule): it needs enchanting.js applyEnchantments, whose doEnchantedPayloads,
+  equip.js unequipItem and classicEnchantmentType have no Rust port. Grepped by JS name and snake_case across
+  client-rs/crates: none. makerKeepsName is only in dfo-ui-enhanced.
+
+Found while porting: dfo-sysa `fletching::fletch_yield` reads the Arrow's Roleplay & Realism-patched weight (0.1 kg);
+the JS reads the classic row (0.25 kg), so with the mod on dfo-sysa makes 2.5 times the arrows. `item_acts` keeps its
+own yield until dfo-sysa reads the classic row.
 
 ## CLIENT-DECIDES (the top-level ports; the server should own them)
 
@@ -83,6 +89,10 @@ Not reached:
   unsetGemPiece, `:478` extractGemPiece and `:502` reforgePiece: offline (no craft door served) the page breaks,
   rolls, sets and pays itself (ui/enhanced/enhancedInventory.js, scenes/worldModes.js). The judge runs the same press
   through CRAFT_RULES online; offline nothing referees the shards, the gold or the roll.
+- `src/systems/reforge.js:320` imbuePiece: offline the Reforge door (ui/reforgeDoor.js) rolls and pays itself. Online
+  the judge runs CRAFT_RULES imbue.
+- `src/scenes/camps.js:658` cookFood and `src/ui/potionMakerWindow.js:293` mixCauldron: offline the page cooks and
+  mixes on its own pack. Online the judge runs CRAFT_RULES cook and potionMix; offline nothing referees the spend.
 - `src/systems/smithItems.js:461` temperItem and `:522` reforgeItem: the page lays the service's answer on its own copy
   of the piece. The service already decides the quality and the seed; the home must lay the piece itself.
 

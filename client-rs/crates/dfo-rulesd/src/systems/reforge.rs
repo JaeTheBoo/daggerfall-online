@@ -4,7 +4,7 @@
 //!
 //! A piece is named by its index in the payer's pack (the JS holds the record itself). The presses answer what moved;
 //! the quest hooks (`noteAct`) and the wearer's fold again (`notifyEquipChange`) are the host's, not this module's.
-//! `imbuePiece` waits on loot.js `itemLawFindings`, which no crate ports yet; its target, price and refusal are here.
+//! The Imbue's law check is dfo-items' item law (`itemFindings`, which loot.js registers as `itemLawFindings`).
 
 use dfo_items::{js, Item};
 use dfo_loot::gems::{all_gem_ids, gem_grade, is_gem_id};
@@ -24,6 +24,9 @@ use dfo_items::inventory::{COUNTER_PAID_MARK, COUNTER_VALUE_MARK, PATRON_COUNTER
 pub struct Payer {
     pub items: Vec<Item>,
     pub gold_pieces: f64,
+    /// The wagon's and the Materials Bag's lists (`wagonItems`, `bagItems`), where the character has them.
+    pub wagon_items: Option<Vec<Item>>,
+    pub bag_items: Option<Vec<Item>>,
 }
 
 impl Payer {
@@ -90,6 +93,10 @@ impl Price {
 /// What the Reforge reads beyond a piece: the ladder (its switch, lines and sockets), the bound law, and the mint of a
 /// stack of Welkynd Shards (gateSpoils.js `welkyndShards(n)`).
 pub struct Forge<'a> {
+    /// The generator (its rules are the ladder's): the arrows, the potions and the survival foods a craft mints.
+    pub gen: &'a dfo_loot::generate::Gen,
+    /// The potion maker's recipe book.
+    pub potions: &'a dfo_rulesc::systems::potions::Potions,
     pub ladder: &'a Ladder<'a>,
     pub binds: Binds<'a>,
     pub shards: &'a dyn Fn(f64) -> Item,
@@ -384,6 +391,78 @@ impl Forge<'_> {
             return Some("set");
         }
         short_of(payer, price)
+    }
+
+    /// `imbuePiece(item, player, rolls)`: the piece at `at` rolled at its new tier (a flat roll, its technique lines
+    /// kept, a won sigil at the tier's floor), paid. A piece the item law would hold, or one whose roll fell short of the
+    /// tier, is put back whole with nothing paid. Answers the tier and the price.
+    pub fn imbue_piece(
+        &self,
+        payer: &mut Payer,
+        at: usize,
+        rolls: &mut dyn FnMut() -> f64,
+    ) -> Result<(&'static str, Price), &'static str> {
+        let Some(item) = payer.items.get(at) else { return Err("gone") };
+        if let Some(why) = self.imbue_refusal(item, payer) {
+            return Err(why);
+        }
+        let tier = self.imbue_target(item).ok_or("not")?;
+        let price = self.imbue_price(item).ok_or("not")?;
+        let rules = self.ladder.rules;
+        let kept: Vec<Value> = item
+            .get("affixes")
+            .and_then(Value::as_array)
+            .map(|l| {
+                l.iter()
+                    .filter(|a| a.get("id").and_then(Value::as_str).is_some_and(dfo_loot::rarity::affix::is_technique))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        let was = item.clone();
+        let law_before = rules.item_findings(&item.to_value(), false);
+        let before = item.num("value").filter(|v| v.is_finite()).unwrap_or_else(|| rules.item_base_value(item));
+        let it = &mut payer.items[at];
+        if tier == "rare" {
+            for k in ["rarity", "reforged", "reforges", "honed"] {
+                it.0.shift_remove(k);
+            }
+            it.set("affixes", Value::Array(Vec::new()));
+        }
+        let flat = dfo_loot::rarity::affix::RollOpts { flat: true, ..Default::default() };
+        self.ladder.apply_rarity(it, tier, rolls, None, None, None, flat);
+        let rolled = it.str("rarity") == Some(tier);
+        if rolled {
+            match self.ladder.lines_name(it, tier, &was) {
+                Some(n) => it.set("name", n.into()),
+                None => {
+                    it.0.shift_remove("name");
+                }
+            }
+            for a in &kept {
+                self.ladder.add_technique_line(it, rolls, a.get("param").and_then(Value::as_str));
+            }
+            let power = it.get("sigil").and_then(|s| s.get("power")).and_then(Value::as_f64);
+            if let Some(p) = power.filter(|p| p.is_finite()) {
+                let mut sigil = it.get("sigil").cloned().unwrap_or(Value::Null);
+                let floor = dfo_items::marks::sigil_floor(tier, sigil.get("party"));
+                sigil["power"] = js::number(dfo_motor::jsmath::max(p, floor));
+                it.set("sigil", sigil);
+            }
+        }
+        it.set("imbued", Value::Bool(true));
+        let worth = if was.is_integer("imbueWorth") { was.num_or("imbueWorth", 0.0).max(0.0) } else { 0.0 };
+        let now = it.num("value").filter(|v| v.is_finite()).unwrap_or(before);
+        it.set_num("imbueWorth", worth + dfo_motor::jsmath::max(0.0, dfo_js::round(now - before)));
+        it.set("isIdentified", Value::Bool(true));
+        let new_finding = rules.item_findings(&it.to_value(), false).iter().any(|f| !law_before.contains(f));
+        if !rolled || new_finding {
+            *it = was;
+            return Err("not");
+        }
+        spend_shards(&mut payer.items, price.shards);
+        payer.deduct_gold(price.gold);
+        Ok((tier, price))
     }
 
     // ---- the sockets ----

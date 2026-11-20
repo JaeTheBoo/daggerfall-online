@@ -1,5 +1,5 @@
-// smithItems.js's mint and temper against crates/dfo-rulesd systems::smith_mint: a craft's piece minted (every kind but
-// the tool and the dish), a market piece at its wear, whether a piece is of a recipe and still as its record mints,
+// smithItems.js's mint and temper against crates/dfo-rulesd systems::smith_mint: a craft's piece minted (the tool and the
+// dish among them), a market piece at its wear, whether a piece is of a recipe and still as its record mints,
 // the Reforge with Essence, and the temper laid on a pack's piece.
 import { rulesdCases, mulberry32 } from './cases.mjs';
 await import('../items/boot.mjs');
@@ -47,6 +47,16 @@ for (let n = 0; n < 280; n++) {
     const line = S.reforgeItem(x, idx, n);
     c.add('essence', [before, idx, n], { why, line, item: x });
   }
+}
+// the tool, the dish and the siege piece (none minted): their own branches
+const other = RECIPES.filter((x) => ['tool', 'dish', 'siege'].includes(x.kind));
+for (let n = 0; n < 90; n++) {
+  const made = {
+    recipe: pick(other).id, quality: pick([0, 1, 2, 3, 4, 7, -1, 2.5]), seed: Math.floor(r() * 2 ** 32),
+    maker: pick([null, 'Ann', 42]), hand: pick([null, 1, 2, 3, 4, 5]), marked: r() < 0.3,
+  };
+  const prov = hex(16);
+  c.add('mint', [made, prov], S.mintPiece(made, prov));
 }
 // the temper: a made piece and its record, the service's next quality
 const subtle = globalThis.crypto.subtle;
