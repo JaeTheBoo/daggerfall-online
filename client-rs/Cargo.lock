@@ -766,6 +766,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-sysa"
+version = "0.1.0"
+dependencies = [
+ "dfo-motor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-tail"
 version = "0.1.0"
 dependencies = [
