@@ -12,6 +12,7 @@ use dfo_hosts::events::eg_look_draw::{EgLookDraw, Lamp, LookGpu};
 use dfo_hosts::events::rocket::{placed_mounds, rocket_look, rocket_show};
 use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarInSky};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
+use dfo_render::bolts::{BoltDraw, BoltView, BoltsPass, BOLT_SEEN_M};
 use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, LabGrassPass};
 use dfo_render::lights::nearest_lights;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
@@ -97,6 +98,8 @@ pub struct WorldFrame {
     elite: EgLookDraw,
     elite_on: bool,
     storm: StormLights,
+    bolts: Option<BoltsPass>,
+    bolts_drawn: usize,
     grass: Option<Grass>,
     grass_on: bool,
 }
@@ -115,6 +118,8 @@ impl WorldFrame {
             elite: EgLookDraw::new(false),
             elite_on: false,
             storm: StormLights::default(),
+            bolts: None,
+            bolts_drawn: 0,
             grass: None,
             grass_on: false,
         }
@@ -237,9 +242,23 @@ impl WorldFrame {
                 shown: true,
                 test: self.scene.bolt_test,
             };
-            if let (_, Some(flash)) = self.storm.frame(&f) {
+            let (bolts, flash) = self.storm.frame(&f);
+            if let Some(flash) = flash {
                 lights.push(point(flash.at, flash.range, flash.color.map(|c| c as f32)));
             }
+            // The channels themselves (lightningBolts.js), from the eye the view was built from.
+            let draws: Vec<BoltDraw> = (bolts.iter())
+                .map(|b| BoltDraw {
+                    segs: &b.segs,
+                    bright: b.bright as f32,
+                    color: b.color.map(|c| c.map(|v| v as f32)),
+                })
+                .collect();
+            let pass = self.bolts.get_or_insert_with(|| BoltsPass::new(&gpu.device, self.format, frame_layout));
+            let view = BoltView { proj5: cam.proj()[5].abs(), far: cam.far, view_h: size.1 as f32, seen: BOLT_SEEN_M };
+            self.bolts_drawn = pass.set(&gpu.device, &draws, view);
+        } else {
+            self.bolts_drawn = 0;
         }
 
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
@@ -247,7 +266,7 @@ impl WorldFrame {
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
         self.lighting = lighting;
         self.grass_on = land.is_some_and(|g| self.grow_grass(gpu, g, cam, now_ms, size.1));
-        self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize
+        self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize + self.bolts_drawn
     }
 
     /// world.js frameGrass: the field filled round the eye a few cells a frame, rooted on `land`'s grass tiles, then
@@ -334,9 +353,17 @@ impl WorldPasses for WorldFrame {
                 }
             }
             Stage::Flats if self.elite_on => self.elite.draw_air(pass),
-            Stage::Last if self.elite_on => {
-                self.elite.draw_over(pass);
-                self.elite.draw_lights(pass);
+            Stage::Last => {
+                if self.elite_on {
+                    self.elite.draw_over(pass);
+                    self.elite.draw_lights(pass);
+                }
+                // world.js draws the channels over what the world drew, after the weather's own effects.
+                if self.bolts_drawn > 0 {
+                    if let Some(p) = &self.bolts {
+                        p.draw(pass);
+                    }
+                }
             }
             _ => {}
         }
