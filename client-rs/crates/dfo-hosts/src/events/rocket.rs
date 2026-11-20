@@ -1,11 +1,13 @@
 //! The Rocket's host, its heard side (scenes/rocketHost.js): the sky's neighs and farts since the last frame, the
 //! frenzy's farts held to a budget, a mound's splash near the traveller while the jets are up, the earth's rumble on
 //! the rise and the frenzy, and the made fart (world/rocketEvent.js rocketSounds and rocketFartSamples, which the host
-//! alone reads). The show itself is dfo-scene's `events::rocket`; its pass (render/rocketPass.js) is not ported yet.
+//! alone reads). The show itself is dfo-scene's `events::rocket`; what its drawn side hands dfo-render's `rocket` pass
+//! is [`rocket_look`], [`placed_mounds`] and [`rocket_show`].
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the JS's NaN reads: a NaN fails every test
 
 use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_audio::ears::{ANIMAL_HORSE, SPLASH_LARGE};
+use dfo_render::rocket::{rocket_light, RocketHorse, RocketLook, RocketMound, RocketPuff, RocketShow};
 use dfo_scene::events::rocket::{rocket_horse_at, Flight, Kind, ROCKET_MOUND_CELL_M};
 use dfo_scene::events::{lerp, seed_of, seeded_rng, V3};
 
@@ -217,10 +219,115 @@ impl RocketEars {
     }
 }
 
+/// The event's tables as dfo-render's rocket pass writes them into its shaders (rocketPass.js's generated colours).
+pub fn rocket_look() -> RocketLook {
+    use dfo_scene::events::rocket as r;
+    RocketLook {
+        poop: r::ROCKET_POOP,
+        poop_dark: r::ROCKET_POOP_DARK,
+        poop_shine: r::ROCKET_POOP_SHINE,
+        mound: r::ROCKET_MOUND,
+        mound_top: r::ROCKET_MOUND_TOP,
+        gas: r::ROCKET_GAS,
+        gas_edge: r::ROCKET_GAS_EDGE,
+        frenzy_zenith: r::ROCKET_FRENZY_ZENITH,
+        frenzy_horizon: r::ROCKET_FRENZY_HORIZON,
+        frenzy_swirl: r::ROCKET_FRENZY_SWIRL,
+        wash: r::ROCKET_WASH,
+        coats: r::ROCKET_COATS.to_vec(),
+        manes: r::ROCKET_MANES.to_vec(),
+        rain_span_m: r::ROCKET_RAIN_SPAN_M,
+        rain_top_m: r::ROCKET_RAIN_TOP_M,
+        horse_girth: r::ROCKET_HORSE_GIRTH,
+        horse_legs: r::ROCKET_HORSE_LEGS,
+    }
+}
+
+/// placeMounds: the mounds round the anchored traveller (`rocket_mounds(ax, az)`, the world's own grid) brought into
+/// the scene (`o`, where the scene's origin stands in the world) and stood on `ground` (the traveller's height `stand_y`
+/// where none is streamed).
+pub fn placed_mounds(
+    mounds: &[dfo_scene::events::rocket::Mound],
+    o: [f64; 2],
+    stand_y: f64,
+    ground: &dyn Fn(f64, f64) -> Option<f64>,
+) -> Vec<RocketMound> {
+    mounds
+        .iter()
+        .map(|m| {
+            let (x, z) = (m.x - o[0], m.z - o[1]);
+            let y = ground(x, z).filter(|h| h.is_finite()).unwrap_or(stand_y);
+            RocketMound {
+                at: [x as f32, y as f32, z as f32],
+                r: m.r as f32,
+                h: m.h as f32,
+                jet_h: m.jet_h as f32,
+                flight: m.flight as f32,
+                pulse: m.pulse as f32,
+                seed: m.seed,
+            }
+        })
+        .collect()
+}
+
+/// rocketHost.js draw: the frame's show for dfo-render's rocket pass. `t` the cycle's second, `rise`, `jet` (already
+/// rocketJetScale's) and `frenzy` weighted by the show's weight, `since` the seconds since the show began (the pass's
+/// clock), the sky's horses and clouds round the camera's `eye`, `light` the frame's ambient and sun scale.
+#[allow(clippy::too_many_arguments)]
+pub fn rocket_show(
+    flights: &[Flight],
+    t: f64,
+    rise: f64,
+    jet: f64,
+    frenzy: f64,
+    since: f64,
+    eye: V3,
+    light: ([f32; 3], f32),
+) -> RocketShow {
+    let (horses, puffs) = dfo_scene::events::rocket::rocket_sky(flights, t, eye);
+    let f3 = |v: V3| v.map(|x| x as f32);
+    RocketShow {
+        rise: rise as f32,
+        jet: jet as f32,
+        frenzy: frenzy as f32,
+        horses: horses
+            .iter()
+            .map(|h| RocketHorse {
+                at: f3(h.at),
+                forward: f3(h.forward),
+                len: h.len as f32,
+                coat: h.coat as u32,
+                gallop: h.gallop as f32,
+            })
+            .collect(),
+        puffs: puffs.iter().map(|p| RocketPuff { at: f3(p.at), size: p.size as f32, fade: p.fade as f32 }).collect(),
+        seconds: since.max(0.0),
+        light: rocket_light(light.0, light.1),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use dfo_scene::events::rocket::rocket_flights;
+
+    #[test]
+    fn the_show_and_its_mounds_for_the_pass() {
+        let look = rocket_look();
+        assert_eq!((look.coats.len(), look.manes.len()), (6, 6));
+        let ms = dfo_scene::events::rocket::rocket_mounds(100.0, 100.0);
+        assert!(!ms.is_empty());
+        let placed = placed_mounds(&ms, [50.0, 50.0], 3.0, &|x, _| (x > 60.0).then_some(7.0));
+        for (m, p) in ms.iter().zip(&placed) {
+            assert_eq!(p.at[0], (m.x - 50.0) as f32);
+            assert_eq!(p.at[1], if m.x - 50.0 > 60.0 { 7.0 } else { 3.0 });
+        }
+        let fl = rocket_flights(1_000_000.0, 0.0);
+        let show = rocket_show(&fl, 60.0, 1.0, 1.0, 0.0, 60.0, [0.0; 3], ([0.0; 3], 0.0));
+        let (h, p) = dfo_scene::events::rocket::rocket_sky(&fl, 60.0, [0.0; 3]);
+        assert_eq!((show.horses.len(), show.puffs.len()), (h.len(), p.len()));
+        assert_eq!(show.light, 0.35);
+    }
 
     // Pinned from a Node run of rocketEvent.js.
     #[test]

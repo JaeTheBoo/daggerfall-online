@@ -23,6 +23,7 @@ pub mod piece_loft;
 pub mod poses;
 pub mod rig;
 pub mod size;
+pub mod traveller_sprites;
 pub mod unit;
 pub mod werewolf_skin;
 

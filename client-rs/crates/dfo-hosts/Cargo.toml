@@ -31,6 +31,8 @@ dfo-motor = { path = "../dfo-motor" }
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 # A place of interest's matrices and lights (poiRuntime.js), placed by the land host.
 dfo-actors = { path = "../dfo-actors" }
+# the living world's trips, wagons, seeds and lines, which the roads' parties are laid out by.
+dfo-society = { path = "../dfo-society" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip"] }
