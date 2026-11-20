@@ -11,8 +11,9 @@ use dfo_assets::sky::SkyFile;
 use dfo_intent::{world_pixel_key, Place, Pose};
 use dfo_render::lights::{dungeon_lighting, nearest_lights, player_torch_light, TORCH_OFFSET};
 use dfo_render::{Fog, Lighting, PointLight, SceneData, SkyPanorama};
-use dfo_scene::build::{all_locations, lay_grid, load_site, read_arena2, EYE_HEIGHT};
+use dfo_scene::build::{all_locations, lay_grid_with, load_site, read_arena2, EYE_HEIGHT};
 use dfo_scene::dungeon::{online_size, DungeonSite};
+use dfo_scene::own::OwnBake;
 use dfo_scene::places::{place_at, PlacesBake, Stand, Templates};
 use dfo_scene::Built;
 use dfo_terrain::{in_bay, TERRAIN_SIZE};
@@ -277,6 +278,22 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 
 /// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
 static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+/// The port's own blocks (the Imperial City, the capitals' landmarks, the town walls), read once: the bake is about
+/// 51 MB. None without it: those cells stand nothing.
+static OWN: OnceLock<Option<OwnBake>> = OnceLock::new();
+
+fn own_bake() -> Option<&'static OwnBake> {
+    OWN.get_or_init(|| {
+        OwnBake::load_default()
+            .map_err(|e| {
+                if dfo_scene::own::default_path().exists() {
+                    eprintln!("dfo-app: the port's own blocks not laid ({e})");
+                }
+            })
+            .ok()
+    })
+    .as_ref()
+}
 
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
@@ -294,7 +311,7 @@ fn town_past_the_bay(arena2: &Path, px: i32, py: i32) -> Result<Option<(Built, L
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let Some((stand, grid)) = place_at(bake, templates, &blocks, px, py) else { return Ok(None) };
-    let built = lay_grid(arena2, &grid)?;
+    let built = lay_grid_with(arena2, &blocks, &grid, own_bake())?;
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
