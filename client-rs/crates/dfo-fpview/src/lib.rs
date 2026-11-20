@@ -5,6 +5,7 @@
 //! - [`kind`]: the animation set an item swings and its metal dye (src/combat/fpsWeapon.js).
 //! - [`view`]: the machine's frame as a screen sprite, through dfo-render's `fp_weapon` placement.
 //! - [`widget`]: Weapon Widget's sheathe offset, bob, inertia and rect (src/combat/weapon/weaponWidgetMotion.js).
+//! - [`technique_fx`]: a weapon technique's camera springs, hands' dip and moment cues (src/combat/technique/techniqueFx.js).
 //! - [`arm`]: the Morrowind arm's pace and pose tables (src/combat/fpArm.js); its meshes and clips are dfo-mw's.
 //!
 //! The client only draws: the hit frame is a cue for the picture and its sound, and hits and damage are the
@@ -15,5 +16,6 @@
 pub mod arm;
 pub mod kind;
 pub mod machine;
+pub mod technique_fx;
 pub mod view;
 pub mod widget;

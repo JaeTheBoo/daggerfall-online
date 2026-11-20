@@ -12,12 +12,16 @@ pub mod cues;
 #[cfg(feature = "device")]
 pub mod device;
 pub mod dynamics;
+pub mod ears;
+pub mod eg_reverb;
 pub mod engine;
 pub mod gather;
 pub mod head;
+pub mod horse;
 pub mod immersive;
 pub mod impact;
 pub mod made;
+pub mod midi_out;
 pub mod mix;
 pub mod music;
 pub mod packs;
